@@ -16,15 +16,15 @@ export const blank:Options={size:0,maxMinutes:0,needs:[]}
 
 // Classify the standard game. A custom deck can change the reading level
 // or subject matter. A game's title and category alone aren't sufficient.
-const typing=new Set<Game>(['draw','identity','estimate','punchline','whosaid','sync','relay','museum','bill'])
-const talking=new Set<Game>(['cross','rank','imposter','mime','describe','signal','market','edit','jobs','train','table','setlist','plot','buzzer','tales'])
-const personal=new Set<Game>(['likely','dilemma','readroom','whosaid','spotlight','tales'])
-const visual=new Set<Game>(['signal','recall','interval','press','mosaic','plot','shelf','lens','sky','shop'])
+const typing=new Set<Game>(['dub','draw','identity','estimate','punchline','whosaid','sync','relay','museum','bill'])
+const talking=new Set<Game>(['taxi','cross','rank','imposter','mime','describe','signal','market','edit','jobs','train','table','setlist','plot','buzzer','tales'])
+const personal=new Set<Game>(['photo','likely','dilemma','readroom','whosaid','spotlight','tales'])
+const visual=new Set<Game>(['photo','signal','recall','interval','press','mosaic','plot','shelf','lens','sky','shop'])
 const spotlight=new Set<Game>(['cross','imposter','mime','describe','edit','jobs','setlist','plot','buzzer','tales'])
 export function meets(id:Game,need:Need) {
   switch(need){
     case 'taps':return !typing.has(id)
-    case 'quiet':return !talking.has(id)&&id!=='mix'&&id!=='spotted'
+    case 'quiet':return !talking.has(id)&&!['mix','intro','dub'].includes(id)&&id!=='spotted'
     case 'offstage':return !spotlight.has(id)
     case 'neutral':return !personal.has(id)
     case 'visual':return visual.has(id)

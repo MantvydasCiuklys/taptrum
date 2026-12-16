@@ -10,6 +10,10 @@ import { scenes as mosaicScenes } from '../shared/mosaic.mjs'
 import { pictures } from '../shared/plot.mjs'
 import { belongings } from '../shared/shelf.mjs'
 import { tales } from '../shared/tales.mjs'
+import { polls } from './decks/poll.mjs'
+import { tracks } from './decks/intro.mjs'
+import { photoPrompts } from './decks/photo.mjs'
+import { scenes as dubScenes } from '../shared/dub.mjs'
 import { rankings } from './rankings.mjs'
 import { wordTopics } from './crosswords.mjs'
 import { circuitWords } from './decks/circuit.mjs'
@@ -101,6 +105,10 @@ const decks = {
   shop: belongings,
   tales,
   rank: rankings,
+  poll: polls,
+  intro: tracks,
+  photo: photoPrompts,
+  dub: dubScenes,
   cross: wordTopics,
 }
 
@@ -124,7 +132,7 @@ export function shuffle(items) {
 }
 
 const quizKeys = decks.quiz.map(card=>questionKey(card.question))
-const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank'])
+const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro'])
 const topics = new Map()
 const general = 'General knowledge'
 for (const name of topical) {
@@ -166,6 +174,7 @@ export function validTopics(game, values) {
 export function chooseCategory(room, rounds) {
   room.activeCategory = undefined
   const {game} = room
+  if (game === 'intro' && room.playlist) return
   if (!room.settings?.[game]?.randomCategory || room.customPacks?.[game]?.mode === 'only') return
   const available = browseDeck(room).topics
   const needed = game === 'identity' ? rounds * room.players.length : rounds
@@ -307,7 +316,14 @@ export function take(room, count, filter) {
     const poolNow = available.length ? available : candidates
     let fewest = Infinity
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
-    const leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
+    let leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
+    if (game === 'intro') {
+      // Prefer a new composer, but never let that force a repeated tune.
+      const artist = i => cards[i]?.credit.split(' · ')[0]
+      const last = recent.slice(-2).map(artist)
+      const other = leastUsed.filter(i => !last.includes(artist(i)))
+      if (other.length) leastUsed = other
+    }
     const index = game === 'quiz' ? quiz.pick(room, leastUsed, recent, quick, i) : leastUsed[randomInt(leastUsed.length)]
     draws[index] = (draws[index] ?? 0) + 1
     thisDeal.add(index)
@@ -343,7 +359,7 @@ export function deal(room) {
   if (room.game === 'sync') return { prompt: card, matches: [] }
   if (room.game === 'readroom') return { stage: 'raise', prompt: card }
   if (room.game === 'museum') return { ...card, stage: 'write', prompt: card.name }
-  if (room.game === 'punchline') return { stage: 'write', prompt: card }
+  if (room.game === 'punchline' || room.game === 'photo') return { stage: 'write', prompt: card }
   if (deckKey(room.game) === 'quiz') {
     const order = shuffle(card.choices.map((_, i) => i))
     return { ...card, quizCard:room.history.quiz.recent.at(-1),

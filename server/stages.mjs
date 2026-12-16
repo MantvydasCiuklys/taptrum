@@ -2,6 +2,8 @@ import { shuffle } from './deal.mjs'
 import { publishEdit } from './edit.mjs'
 import { openTaleVote } from './tales.mjs'
 import { openBillVote } from './bill.mjs'
+import { dubBallot } from './dub.mjs'
+import { openPhotos } from './photo.mjs'
 import { openRevision, rankEligible } from './rank.mjs'
 
 export const extensionMs = 30_000
@@ -17,6 +19,7 @@ export function openBallot(room) {
   const writers = players.filter(p => p.answer !== undefined)
   let hasOptions = true
   if (room.game === 'bill') openBillVote(room)
+  else if (room.game === 'photo') hasOptions = openPhotos(room)
   else if (card.stage === 'rank') hasOptions = openRevision(room)
   else if (card.stage === 'edit') publishEdit(room)
   else if (card.stage === 'tell') hasOptions = openTaleVote(room)
@@ -39,6 +42,7 @@ export function openBallot(room) {
         labels.push({ author: '', text: card.use }, { author: '', text: card.fake })
       }
       const entries = shuffle(labels)
+      if (room.game === 'dub') dubBallot(card, entries)
       if (room.game === 'museum') card.correct = entries.findIndex(entry => entry.text === card.use)
       if (room.game === 'whosaid') room.facts = entries
       else card.entries = entries
@@ -69,7 +73,7 @@ export function eligible(room, player) {
   if (player.id === room.drawer) return false
   if (room.game === 'signal') return room.card.calls.some(call => call.to === player.id)
   // With just one submission, its author has no legal choice to make.
-  if (room.game === 'punchline' && room.card.entries?.length === 1) {
+  if (['punchline', 'photo', 'dub'].includes(room.game) && room.card.entries?.length === 1) {
     return player.id !== room.card.entries[0].author
   }
   return true

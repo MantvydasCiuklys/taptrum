@@ -35,6 +35,13 @@ export default function Sketch(props:Props & {socket?:Socket}){
           <Poster name={'Taptrum-Sketch-It-'+room.round} describe={'Sketch It · Round '+room.round}
             create={()=>makeDrawing(canvas,room.round)} personal/>
           {isArtist&&<Permit {...props}/>}
+          {isArtist&&room.cameoOK!==undefined&&<label className="poster-permit">
+            <input type="checkbox" checked={room.cameoOK} disabled={props.busy}
+              onChange={event=>props.action({type:'cameo',allow:event.target.checked})}/>
+            <span>Use this drawing in Dub the Scene
+              <small>It can appear once in this room.</small>
+            </span>
+          </label>}
         </div>}
       </div>
     </div>

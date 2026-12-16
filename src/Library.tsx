@@ -192,6 +192,8 @@ export function Library({busy,choose,current,joined=0,cancel,searchSlot}:Library
         </section>:
         groups.map(({title,ids},index)=>{
           const featured=grouped&&index===0&&ids.length===4
+          const arrivals=ids.length===5&&(grouped?title==='Just added':tag==='New games')
+          const cards=arrivals?(wide?'posters arrivals':'rows'):featured||!grouped?'posters':'rows'
           return <section className="shelf" key={title} aria-labelledby={'shelf-'+index}>
             <div className="shelf-heading">
               <h2 id={'shelf-'+index}>{title}{!featured&&!extras&&<span aria-live="polite">{ids.length}</span>}</h2>
@@ -207,7 +209,7 @@ export function Library({busy,choose,current,joined=0,cancel,searchSlot}:Library
                 </div>
               </div>}
             </div>
-            <div className={'deck '+(compact?'compact':featured||!grouped?'posters':'rows')}>
+            <div className={'deck '+(compact?'compact':cards)}>
               {ids.map((id,i)=><GameTile key={id} id={id} players={size} saved={saved.includes(id)} priority={index===0&&i<6}
                 busy={busy} changing={!!current} choose={()=>choose(id)} preview={()=>setLooking(id)} save={()=>toggleSaved(id)}/>)}
             </div>

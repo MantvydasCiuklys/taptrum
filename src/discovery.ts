@@ -6,6 +6,11 @@ import type { Game } from './protocol'
 
 // Use the words a group might actually say while picking a game.
 const synonyms:Partial<Record<Game,string>>={
+  taxi:'cab driving car racing co op cooperative team driver steering navigator road city directions',
+  poll:'guess rank sort popularity real survey polls opinions answers percent statistics crowd family feud',
+  photo:'pictures photos camera roll gallery competition challenge photo contest anonymous voting',
+  dub:'someone say something sounds sound effects dubbing movie film animation video clip voice captions voiceover jokes writing funny lines',
+  intro:'playlist local hits decades mp3 music guess song musical instruments sound audio melody tunes genre classical eras notes listening',
   quiz: 'nba basketball football soccer olympics formula 1 f1 books movies geography capitals technology animals quizzes quiz questions general knowledge multiple choice history sports sport music food drink world travel movie cinema television puzzles science language',
   imposter:'impostor undercover who is the imposter secret traitor spy lie lying hidden roles deception social deduction odd one out',
   draw:'doodle draw drawing pictures art sketching artist guess the drawing',

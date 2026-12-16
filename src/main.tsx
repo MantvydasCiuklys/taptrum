@@ -16,6 +16,7 @@ import {syncPreview} from './previewLinks'
 import { rememberGame, rememberQuestion, historyForRoom, savePlayed, store } from './preferences'
 import { currentSeat, enterLink, forgetPlayer, forgetSeat, rememberPlayer, saveSeat } from './seats'
 import { useWakeLock } from './useWakeLock'
+import {clearSongs} from './music/localClips'
 import { retireDraft } from './play/useDraft'
 import * as sound from './sound'
 import type { Action, Room, Ack, Reservation } from './protocol'
@@ -149,6 +150,7 @@ function App(){
     })
   }
   function clearRoom(reason:string){
+    clearSongs()
     if(!currentSeat()&&!last.current)return
     forgetSeat()
     retireDraft()

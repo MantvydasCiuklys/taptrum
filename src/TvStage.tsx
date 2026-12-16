@@ -73,7 +73,7 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
     view={...room,shop:{...room.shop,shops:ranked.slice(offset,offset+6)}}
   }
   return <div inert className="tv-game">
-    <Stage room={view} socket={socket}
+    <Stage room={{...view,display:true}} socket={socket}
       busy action={()=>{}} returnLobby={()=>{}}/>
     {rotate&&<p className="tv-listen">Shop windows · {offset?2:1} / 2</p>}
     {music&&room.phase==='play'&&<p className="tv-listen"><Headphones/>Sound plays on the host’s device</p>}

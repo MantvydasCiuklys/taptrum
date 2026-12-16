@@ -294,6 +294,41 @@ export const games = {
     rules:'Take turns picking squares. Say a new word that fits the letter and category. For C and Animals, try cat. Your team can help. A player on the other team checks each word.',
     scoring:'An accepted word wins the square. Make a line of three in any direction to win. If the board fills or 14 turns pass, the team with more squares wins.',
   },
+  poll:{
+    title:'Beat the Poll',min:1,duration:'4 min',seconds:30,rounds:5,lengths:[3,5,7,10],
+    tags:['Trivia','Social','Guessing','Quick play'],color:'#72acff',
+    line:'Guess how real people answered a poll.',
+    rules:'Read the question. Tap four answers from most to least popular, then lock in your order. Compare your picks with the room and the published results.',
+    scoring:'Earn 100 points for each pair in the right order. All six pairs correct earns 600 points.',
+  },
+  taxi:{
+    title:'Backseat Drivers',min:2,duration:'4 min',seconds:22,rounds:6,lengths:[3,6,9,12],
+    tags:['Teamwork','Skill','Quick play'],color:'#ffbe52',team:true,
+    line:'Share one taxi. Talk your way across town.',
+    rules:'The navigator calls out the destination. The driver checks the map, calls out the street and steers. Everyone else sets their own control for that street. Swap jobs at the next junction.',
+    scoring:'Get 75% of the controls right across the trip to catch your flight. Match every control for a perfect junction.',
+  },
+  photo:{
+    title:'Photo Finish',min:3,duration:'6 min',seconds:75,rounds:3,lengths:[1,3,5],
+    tags:['Creative','Social'],color:'#4de1c1',
+    line:'Find a photo for the prompt. Vote for a favorite.',
+    rules:'Pick one photo you have permission to share. Preview it, then share it with the whole room or pass. Vote for your favorite. Owners appear after the vote.',
+    scoring:'Each vote earns the owner 100 points. You can pass on sharing and still vote. Photos leave the server after the round.',
+  },
+  dub:{
+    title:'Dub the Scene',min:3,duration:'5 min',seconds:45,rounds:3,lengths:[1,3,5,7],
+    tags:['Creative','Social','Words'],color:'#bb9cff',
+    line:'Give a silent scene a new punchline.',
+    rules:'Watch the scene, then write the missing line. Pick a sound effect to go with someone else’s line. Listen on the host’s device or read the captions, then vote for the funniest take.',
+    scoring:'Earn 100 points per vote. You can’t vote for your own line.',
+  },
+  intro:{
+    title:'Name That Intro',min:1,duration:'4 min',seconds:30,rounds:5,lengths:[3,5,7,10],
+    tags:['Music','Guessing','Trivia','Quick play'],color:'#ff857c',
+    line:'Recognize a tune from the first few notes.',
+    rules:'Turn up the host’s sound. Play built-in melodies or add your own songs in the lobby. Pick one of four titles. Wait for a longer clip if you need a hint. You get one guess.',
+    scoring:'A correct answer earns 1,000 points on the first clip, 700 on the second and 400 on the last.',
+  },
   shop:{
     title:'Pop-Up Shop',min:2,duration:'4 min',seconds:20,rounds:3,lengths:[1,3,5],
     tags:['Skill','Quick play'],color:'#ffb77b',
@@ -306,6 +341,7 @@ export const games = {
 export function isTeam(id){ return games[id]?.team === true }
 
 const accuracyScoring = {
+  intro:'Every correct answer earns 1,000 points, even after the last clip.',
   quiz:'Every correct answer earns 1,000 points. You have the whole round to decide.',
   draw:'Every correct guess earns 1,000 points. The artist earns 500 per correct guess.',
   identity:'Every correct name earns 1,000 points, even if someone else solves theirs first.',

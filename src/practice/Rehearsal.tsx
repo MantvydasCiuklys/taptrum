@@ -8,10 +8,15 @@ import {core,prepare} from './core'
 import {social} from './social'
 import {creative} from './creative'
 import {skill} from './skill'
+import {taxi} from './taxi'
+import {poll} from './poll'
+import {photo} from './photo'
+import {dub} from './dub'
+import {intro} from './intro'
 import {play} from '../sound'
 import './practice.css'
 
-const examples={...core,...creative,...skill,...social}
+const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro}
 
 type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
 
@@ -19,6 +24,8 @@ type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boole
 // same props its live screen would show, even during the private steps.
 function sharedView(room:Room):Room{
   const shared={...room,me:'host',answer:undefined,role:undefined,mine:undefined,isAuthor:false}
+  if(shared.taxi)shared.taxi={...shared.taxi,job:undefined}
+  if(shared.photo)shared.photo={...shared.photo,mine:undefined}
   if(shared.shop){
     const {pick,traders,shops}=shared.shop
     shared.shop={pick,traders,shops}

@@ -7,7 +7,9 @@ import type { Game } from './protocol'
 // Discovery is a tour through the catalog. A game can have multiple tags
 // for filtering, but occupies just one spot on the page.
 type Section = {title:string; ids:Game[]}
+const latest:Game[]=['taxi','poll','photo','dub','intro']
 const sections:Section[]=[
+  {title:'Just added',ids:latest},
   {title:'Quick rounds',ids:['dilemma','sync','interval','recall','estimate','mix']},
   {title:'Get to know each other',ids:['likely','whosaid','spotlight','tales','readroom','rank']},
   {title:'Bluff & deduce',ids:['imposter','train','museum','table','edit','market']},
@@ -17,7 +19,6 @@ const sections:Section[]=[
   {title:'Teamwork & strategy',ids:['signal','sky','shop','shelf','mosaic','press','spotted']},
 ]
 const starters:Game[]=['imposter','quiz','draw','likely','identity','dilemma','mime','sync','atlas','punchline','recall','mosaic']
-const latest:Game[]=['shop','cross','sky','rank','bill','lens','tales','shelf','buzzer','plot','setlist','spotted','museum','mosaic','vault','table','train','press','jobs','atlas','spotlight','mix']
 
 export function discover(eligible:Game[],played:Game[],current?:Game){
   const pool = new Set(eligible)

@@ -44,6 +44,12 @@ import Perform from './play/Perform'
 import Sync from './play/Sync'
 import Party from './play/Party'
 import Choices from './play/Choices'
+import Taxi,{TaxiResult} from './play/Taxi'
+import Poll from './play/Poll'
+import {hasSongs} from './music/localClips'
+import PhotoRound from './play/PhotoRound'
+import Dub from './play/Dub'
+import Intro from './play/Intro'
 import Estimate from './play/Estimate'
 import Identity from './play/Identity'
 import Imposter from './play/Imposter'
@@ -94,6 +100,11 @@ export default function Stage(props:GameProps&{returnLobby:()=>void}){
 }
 export function Round(props:Props & {socket?:Socket}){
   switch(props.room.game){
+    case 'taxi':return <Taxi {...props}/>
+    case 'poll':return <Poll {...props}/>
+    case 'photo':return <PhotoRound {...props}/>
+    case 'dub':return <Dub {...props}/>
+    case 'intro':return <Intro {...props}/>
     case 'shop':return <Shop {...props}/>
     case 'cross':return <Cross {...props}/>
     case 'sky':return <Sky {...props}/>
@@ -204,6 +215,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
 
 function Outcome({room,winners}:{room:Room;winners:Room['players']}){
   switch(room.game){
+    case 'taxi':return <TaxiResult room={room}/>
     case 'plot':return <PlotResult room={room}/>
     case 'setlist':return <SetlistResult room={room}/>
     case 'spotted':return <SpottedResult room={room}/>
@@ -237,7 +249,8 @@ export function Results({room,action,busy}:Props){
   const winners=finished.filter(p=>high>0&&p.score===high)
   const host=room.me==='host'
   const away=room.players.filter(p=>!p.left&&!p.connected)
-  const review=!!room.waitingCount||away.length>0
+  const needsSongs=!!room.playlist&&(host||room.hosting)&&!room.display&&!hasSongs(room)
+  const review=!!room.waitingCount||away.length>0||needsSongs
   const ready=room.players.filter(p=>p.connected).length>=games[room.game].min
   return <main className="room results">
     {(winners.length>0||gallery||isTeam(room.game))&&<div className="confetti" aria-hidden="true">{Array.from({length:42},(_,i)=><i key={i} style={{left:(i*17.53%100)+'%',animationDelay:(i%11)*.13+'s'}}/>)}</div>}
@@ -249,7 +262,7 @@ export function Results({room,action,busy}:Props){
     {away.length>0&&(host||room.me===room.remote)&&<p role="status">{away.length===1?away[0].name+' is reconnecting. Their seat is saved.':away.length+' players are reconnecting. Their seats are saved.'}</p>}
     {!review&&(host||room.me===room.remote)&&<QuizSupply room={room} widen={widen} change={allowWider}/>}
     {(host||room.me===room.remote)?<div className="result-actions">
-      {review?<button className="primary" disabled={busy} onClick={()=>action({type:'lobby'})}><Users/>Review players</button>:<>
+      {review?<button className="primary" disabled={busy} onClick={()=>action({type:'lobby'})}><Users/>{needsSongs?'Review playlist':'Review players'}</button>:<>
         <button className="secondary" disabled={busy} onClick={()=>action({type:'lobby'})}><ArrowLeft/>Back to lobby</button>
         <button className={room.queue.length?"secondary":"primary"} disabled={!ready||busy} onClick={()=>action({type:'start',widen:widen||undefined,restartPack:replayPack(room)})}><RotateCcw/>{replayPack(room)?'Replay pack':'Play again'}</button>
       </>}

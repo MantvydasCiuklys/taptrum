@@ -1,6 +1,11 @@
 import type {Game} from './protocol'
 
 export const gameLines:Record<Game,string>={
+  taxi:'Work together to drive one taxi across town.',
+  photo:'Find a photo that fits. Vote for a favorite.',
+  poll:'Guess how real people ranked four answers.',
+  dub:'Write the missing line in a short scene.',
+  intro:'Name the tune from a few notes.',
   quiz:'Race to tap the right answer.',
   imposter:'Spot who’s bluffing about the word.',
   draw:'Draw a word for friends to guess.',
