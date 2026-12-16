@@ -1,3 +1,6 @@
+import { quizIndex, selectedDifficulty } from './quiz.mjs'
+import { gradedQuiz } from './decks/graded-quiz.mjs'
+import { partyTrivia } from './decks/party-trivia.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { extraImposterWords } from './decks/imposter-extra.mjs'
 import { games } from '../shared/games.mjs'
@@ -62,7 +65,7 @@ function identityCategory({name, category}) {
 const originals = [...trivia, ...extraTrivia, ...languageQuiz, ...screenQuiz, ...puzzleQuiz,
   ...worldFoodQuiz, ...travelQuiz, ...musicScienceQuiz, ...nbaTrivia, ...nbaExtra, ...scienceTrivia, ...historyTrivia]
 const decks = {
-  quiz: [...originals, ...expandedQuiz],
+  quiz: gradedQuiz(originals, expandedQuiz, partyTrivia),
   likely: [...likely, ...likelyExtra],
   draw: words,
   imposter: [...imposterWords, ...extraImposterWords],
@@ -151,27 +154,6 @@ export function validQuizIds(seen) {
   return true
 }
 
-// Only break ties within the host's least-used candidates. These counts
-// exist for one draw and never enter host history or the public deck view.
-function optedIn(room, player) {
-  return player.seenQuiz?.length && !player.resting && player.token !== null &&
-    player.id !== room.host?.playerId && (player.socket || player.connected)
-}
-
-function preferFreshQuiz(room, candidates) {
-  if (candidates.length < 2) return candidates
-  let counts
-  for (const player of room.players ?? []) {
-    if (!optedIn(room, player)) continue
-    counts ??= new Uint8Array(decks.quiz.length)
-    for (const id of player.seenQuiz) counts[id]++
-  }
-  if (!counts) return candidates
-  let fewest = Infinity
-  for (const id of candidates) fewest = Math.min(fewest, counts[id])
-  return candidates.filter(id => counts[id] === fewest)
-}
-
 export function validTopics(game, values) {
   const available = topics.get(deckKey(game)) ?? []
   return Array.isArray(values) && values.length <= available.length &&
@@ -202,28 +184,12 @@ export function selectedTopics(room) {
   return room.settings?.[room.game]?.topics ?? (room.game === 'spotted' ? ['At a party'] : [])
 }
 
-// Cache only aggregate counters, keyed by immutable deal history. No extra
-// room state needs to be persisted or transmitted. A typical mixed draw
-// visits the chosen category instead of filtering all 50,000 cards.
-const supplies = new WeakMap()
-function quizSupply(history) {
-  if (supplies.has(history)) return supplies.get(history)
-  const counts = topics.get('quiz').map(({indexes}) =>
-    indexes.reduce((sum, id) => sum + Number(!history.draws[id]), 0))
-  supplies.set(history, counts)
-  return counts
-}
+const quiz = quizIndex(decks.quiz, topics.get('quiz'), randomInt)
 
 export function browseDeck(room) {
   const game = deckKey(room.game)
   if (!decks[game]) return
-  if (game === 'quiz') {
-    const history = room.history?.quiz
-    const counts = history && quizSupply(history)
-    const groups = topics.get(game).map(({name, indexes}, i) =>
-      ({name, size:indexes.length, fresh:counts?.[i] ?? indexes.length}))
-    return {size: decks.quiz.length, fresh:groups.reduce((n, t) => n + t.fresh, 0), topics:groups}
-  }
+  if (game === 'quiz') return quiz.browse(room)
   const hits = room.history?.[game]?.draws ?? []
   const count = indexes => ({
     size: indexes.length,
@@ -240,6 +206,10 @@ export function browseDeck(room) {
 function pool(room) {
   const selected = selectedTopics(room)
   const key = deckKey(room.game)
+  if (key === 'quiz') {
+    if (!selected.length && selectedDifficulty(room) === 'mixed') return defaultPools.quiz
+    return quiz.pool(room, selected)
+  }
   if (selected?.length && topics.has(key)) {
     const choices = topics.get(key).filter(topic => selected.includes(topic.name))
     if (choices.length) return choices.flatMap(topic => topic.indexes)
@@ -296,56 +266,6 @@ function historyLength(game) {
   return rounds
 }
 
-const quizGroups = topics.get('quiz')
-const quizGroupId = new Uint16Array(decks.quiz.length)
-quizGroups.forEach(({indexes}, group) => {
-  for (const id of indexes) quizGroupId[id] = group
-})
-
-// When mixing, rotate categories so one big collection cannot monopolize
-// a game. Unseen questions always come first, even at the end of a cycle.
-function variedGroup(groups, recent, mixed) {
-  const prior = recent.map(id => quizGroupId[id])
-  let oldest = Infinity
-  for (const group of groups) oldest = Math.min(oldest, prior.lastIndexOf(group))
-  const next = groups.filter(group => prior.lastIndexOf(group) === oldest)
-  if (mixed && randomInt(2) === 0) {
-    const broad = next.filter(i => quizGroups[i].indexes[0] < originals.length)
-    if (broad.length) return broad[randomInt(broad.length)]
-  }
-  return next[randomInt(next.length)]
-}
-
-function quickQuizPool(room, previous) {
-  const names = selectedTopics(room)
-  const counts = quizSupply(previous)
-  const groups = []
-  for (let i = 0; i < quizGroups.length; i++) {
-    if (counts[i] && (!names.length || names.includes(quizGroups[i].name))) groups.push(i)
-  }
-  if (!groups.length) return
-  const group = variedGroup(groups, previous.recent, !names.length)
-  return quizGroups[group].indexes
-}
-
-function quizPick(room, leastUsed, recent, singleGroup) {
-  let options = preferFreshQuiz(room, leastUsed)
-  if (!singleGroup && options.length > 1) {
-    const groups = new Set()
-    for (const id of options) groups.add(quizGroupId[id])
-    const chosen = variedGroup([...groups], recent, !selectedTopics(room).length)
-    options = options.filter(id => quizGroupId[id] === chosen)
-  }
-  // Alternate broader introductory material with deeper cuts. This only
-  // breaks ties after respecting the host's and guests' play histories.
-  if (options.length > 10 && randomInt(3) !== 0) {
-    const first = options.filter(id => id < originals.length)
-    if (first.length) options = first
-    else options = options.slice(0, Math.ceil(options.length / 3))
-  }
-  return options[randomInt(options.length)]
-}
-
 // Prefer unseen cards in the selected topics. If they run out, a quiz can
 // draw unseen questions elsewhere too. Once a full deck has been played,
 // exclude recent cards *before* counting uses. Otherwise a new expansion
@@ -354,8 +274,7 @@ export function take(room, count, filter) {
   const game = deckKey(room.game)
   const cards = decks[game]
   const previous = room.history?.[game] ?? freshDeck(cards)
-  const quick = game === 'quiz' && count === 1 && !filter && !room.customPacks?.quiz &&
-    !room.players?.some(player => optedIn(room, player)) && quickQuizPool(room, previous)
+  const quick = game === 'quiz' && count === 1 && !filter && quiz.freshPool(room, selectedTopics(room), previous)
   const selected = quick || pool(room)
   // A custom question can match a built-in that still looks fresh in the
   // host's history. Exclude it from both pools before checking for repeats.
@@ -369,9 +288,9 @@ export function take(room, count, filter) {
   if (game === 'setlist' && room.card?.cues) {
     choices = choices.filter(i => !room.card.cues.includes(cards[i].prompt))
   }
-  if (game === 'quiz' && selected.length < cards.length &&
+  if (game === 'quiz' && !quick && selectedTopics(room).length &&
     !room.activeCategory && room.settings?.[room.game]?.widen === true && choices.every(index => draws[index])) {
-    const unseen = defaultPools.quiz.filter(index => !draws[index] && eligible(index))
+    const unseen = quiz.pool(room, []).filter(index => !draws[index] && eligible(index))
     if (unseen.length) choices = unseen
   }
   const within = Math.min(historyLength(game), choices.length - 1)
@@ -389,18 +308,14 @@ export function take(room, count, filter) {
     let fewest = Infinity
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
     const leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
-    const index = game === 'quiz' ? quizPick(room, leastUsed, recent, quick) : leastUsed[randomInt(leastUsed.length)]
+    const index = game === 'quiz' ? quiz.pick(room, leastUsed, recent, quick, i) : leastUsed[randomInt(leastUsed.length)]
     draws[index] = (draws[index] ?? 0) + 1
     thisDeal.add(index)
     recent.push(index)
     picked.push(cards[index])
   }
   const updated = { draws, recent: recent.slice(-historyLength(game)) }
-  if (game === 'quiz') {
-    const counts = quizSupply(previous).slice()
-    for (const id of thisDeal) if (!previous.draws[id]) counts[quizGroupId[id]]--
-    supplies.set(updated, counts)
-  }
+  if (game === 'quiz') quiz.remember(previous, updated, thisDeal)
   room.history = { ...room.history, [game]: updated }
   return picked
 }

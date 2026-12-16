@@ -1,6 +1,7 @@
 import {Check, CheckCircle2, Users} from 'lucide-react'
 import {useLayoutEffect,useRef} from 'react'
 import {Face, type Props} from '../players'
+import {difficultyLabels} from '../quizLevels'
 import {Hint, Prompt} from './controls'
 
 // Keep the same suspects in clue order even if their phones go offline.
@@ -45,12 +46,20 @@ export default function Choices({room,busy,action}:Props){
   const most=Math.max(...counts)
   const winners=counts.filter(t=>most>0&&t===most).length
   const prompt = hidden?'Who is the imposter?':room.prompt
+  const level=room.questionDifficulty
+  const label=level?room.category+' · '+difficultyLabels[level]:room.category
+  const right=room.correct==null?0:counts[room.correct]
+  const only=quiz&&reveal&&right===1&&total>=3?
+    room.players.find(p=>room.answers?.[p.id]===room.correct):undefined
+  const headline=only?(only.id===room.me?'Only you got it!':'Only '+only.name+' got it!'):
+    total>=3&&right===room.players.length?'Everyone got it!':
+    total>=3&&total===room.players.length&&right===0&&most===total?'Everyone fell for the same answer!':null
   const picked = room.answer!==undefined
   const locked = reveal||picked
   const title = hidden&&reveal?(room.caught?'Imposter caught':'Imposter escaped'):prompt
 
   return <>
-    <Prompt title={title} caption={quiz?room.category:room.game==='dilemma'?'Choose one':hidden&&!reveal?'Secret vote':undefined}/>
+    <Prompt title={title} caption={quiz?label:room.game==='dilemma'?'Choose one':hidden&&!reveal?'Secret vote':undefined}/>
     {hidden&&reveal&&<div className="secret-reveal">
       <span>Imposter <b>{room.players.find(p=>p.id===room.imposter)?.name}</b></span>
       <span>Secret word <b>{room.word}</b></span>
@@ -79,7 +88,7 @@ export default function Choices({room,busy,action}:Props){
         </button>
       })}
     </div>
-    {reveal&&quiz&&<p className="fact">{room.fact}</p>}
+    {reveal&&quiz&&<p className="fact">{headline&&<strong className="quiz-highlight">{headline} </strong>}{room.fact}</p>}
     {reveal&&!quiz&&!hidden&&<p className="fact">{most===0?'No votes this round.':winners>1?'It’s a tie. Every top pick counts.':poll?'The room picked '+room.players[counts.indexOf(most)].name+'.':Math.round(most*100/total)+'% chose option '+('AB'[counts.indexOf(most)])+'.'}</p>}
     {!reveal&&(room.game==='vault'?
       <Hint label={picked?'Answer locked. Keep it secret.':'Answer privately. Next, decide whose answer to trust.'} positive={picked}/>:

@@ -87,15 +87,22 @@ export function customView(room, seat) {
 // Mixed packs switch to the built-in deck once every custom card is used.
 export function beginQuiz(room, restart) {
   const pack = room.customPacks?.quiz
+  room.quizTurns = undefined
   if (!pack) return
   if (restart) {
     pack.used = []
     pack.builtinNext = false
   }
-  if (pack.mode === 'only') {
-    const left = pack.cards.length - pack.used.length
+  const left = pack.cards.length - pack.used.length
+  const rounds = room.lengths?.quiz ?? games.quiz.rounds
+  if (pack.mode === 'mix') {
+    // Precompute built-in round numbers before the custom cursor moves.
+    const start = pack.builtinNext ? 2 : 1
+    const custom = new Set(Array.from({length:left}, (_, i) => start + i * 2))
+    room.quizTurns = Array.from({length:rounds}, (_, i) => i + 1).filter(round => !custom.has(round))
+  } else {
     check(left > 0, 'Every question has been played. Choose Replay pack to start over.')
-    room.customRounds = Math.min(room.lengths?.quiz ?? games.quiz.rounds, left)
+    room.customRounds = Math.min(rounds, left)
   }
 }
 

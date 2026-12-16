@@ -2,6 +2,8 @@ import {useState} from 'react'
 import {Check, ChevronDown, ChevronRight, LayoutGrid, SlidersHorizontal} from 'lucide-react'
 import {secondsFor,paceOptions} from '../shared/timing.mjs'
 import {Modal} from './Dialog'
+import DifficultyControl from './DifficultyControl'
+import {topicsAtLevel} from './quizLevels'
 import CrossingBuilder from './CrossingBuilder'
 import CustomCards from './CustomCards'
 import Categories,{categoryLabel,currentSelection,hasCategories} from './Categories'
@@ -73,7 +75,8 @@ function MomentBuilder({room,busy,action,close}:Props&{close:()=>void}){
 function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const {game,deck}=room
   const meta=games[game]
-  const available=deck?.topics??[]
+  const [difficulty,setDifficulty]=useState(room.difficulty??'mixed')
+  const available=topicsAtLevel(deck?.topics??[],difficulty)
   const fixed=!meta.lengths.length
   const [rounds,pick]=useState(room.total)
   const [pace,setPace]=useState(room.pace??1)
@@ -104,7 +107,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   function apply(){
     const custom=selected===null?{mode:'off' as const}:selected
     action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,pace,topics,custom,widen:trivia?widen:undefined,
-      randomCategory:categories?randomCategory:undefined,
+      difficulty:trivia?difficulty:undefined, randomCategory:categories?randomCategory:undefined,
       accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},close)
   }
   return <>
@@ -118,6 +121,8 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
           {!randomCategory&&<small>{newCards.toLocaleString()} new</small>}<ChevronRight/>
         </button>
       </fieldset>}
+      {trivia&&pack?.mode!=='only'&&
+        <DifficultyControl value={difficulty} onChange={setDifficulty} custom={!!pack} details/>}
       <fieldset>
         <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':'Rounds'}</legend>
         {fixed?<p>One turn for every player.</p>:<div className="segmented">
@@ -178,11 +183,11 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       </fieldset>}
     </div>
     <div className="setup-actions">
-      <button className="text-button" onClick={()=>{pick(meta.rounds);choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
+      <button className="text-button" onClick={()=>{pick(meta.rounds);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
       <button className="primary" onClick={apply} disabled={busy}>Apply settings</button>
     </div>
   </Modal>
-  {picking&&<Categories room={room} value={selection} rounds={rounds} mixed={!!pack}
+  {picking&&<Categories room={room} value={selection} difficulty={difficulty} rounds={rounds} mixed={!!pack}
     busy={busy} embedded close={()=>setPicking(false)} apply={choice=>{choose(choice);setPicking(false)}}/>}
   </>
 }
@@ -218,6 +223,8 @@ export default function GameSettings(props:Props){
       </button>}
       <button className="small secondary" onClick={()=>setOpen(true)}><SlidersHorizontal/>Settings</button>
     </div>
+    {categories&&room.difficulty&&<DifficultyControl value={room.difficulty} custom={!!room.custom}
+      busy={props.busy} onChange={difficulty=>props.action({type:'configure',difficulty})}/>}
     {picking&&categories&&<Categories room={room} value={value} rounds={total} mixed={!!room.custom}
       busy={props.busy} close={()=>setPicking(false)} apply={selection=>props.action({type:'configure',...selection},()=>setPicking(false))}/>}
     {open&&<Panel {...props} close={()=>setOpen(false)}/>}

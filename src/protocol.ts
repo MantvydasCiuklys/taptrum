@@ -1,6 +1,9 @@
 export type Game = keyof typeof import('../shared/games.mjs').games
 export type History = Partial<Record<Game,{draws:number[];recent:number[];packed?:string} | number[]>>
-export type Topic = {name:string;size:number;fresh:number}
+export type QuizLevel = 'easy'|'medium'|'hard'
+export type Difficulty = QuizLevel|'mixed'
+type Supply = {size:number;fresh:number}
+export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[]}
 export type Stage = 'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
 export type Phase = 'lobby' | 'play' | 'reveal' | 'final'
@@ -190,6 +193,8 @@ export type Room = {
   pace: number
   topics: string[]
   randomCategory?: boolean
+  difficulty?: Difficulty
+  questionDifficulty?: QuizLevel
   deck?: Deck
   history?: History // only on host
   finishers?: string[]
@@ -265,7 +270,7 @@ export type Action = {position?:string} & (
  | {type:'showChain';index:number;step?:number}
  | {type:'cross';round:number;op:'pick'|'pass'|'accept';slot?:number}
  | {type:'freshQuiz';seen:number[]|string|null}
- | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;custom?:import('./customData').FullPack|{mode:'off'}}
+ | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;custom?:import('./customData').FullPack|{mode:'off'}}
  | {type:'start';widen?:boolean;restartPack?:boolean}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[]}

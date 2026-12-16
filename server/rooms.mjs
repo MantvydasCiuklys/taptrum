@@ -1,3 +1,4 @@
+import { difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws, packQuiz } from '../shared/quiz-codec.mjs'
 import { games } from '../shared/games.mjs'
 import { paceOptions, secondsFor } from '../shared/timing.mjs'
@@ -140,6 +141,7 @@ export function roomState(room, seat) {
     accuracyOnly: !!room.accuracyOnly,
     widen: !room.activeCategory && room.settings?.[game]?.widen === true,
     randomCategory: !!room.settings?.[game]?.randomCategory,
+    ...(deckKey(game) === 'quiz' ? {difficulty:selectedDifficulty(room)} : {}),
     remote: room.remote, position: position(room), me: player.id, gameInstance: room.gameInstance ?? code,
     ...(game === 'relay' ? relayView(room, player) : turnView(room, player, reveal)),
     players: room.players.map(p => ({
@@ -695,7 +697,11 @@ function hostAction(room, action, seat) {
     case 'configure': {
       check(room.phase === 'lobby', 'Return to the lobby to change game settings.')
       const { game } = room
-      const { rounds, pace, topics, accuracyOnly, widen, columns, randomCategory } = action
+      const { rounds, pace, topics, accuracyOnly, widen, columns, randomCategory, difficulty } = action
+      if (difficulty !== undefined) {
+        check(deckKey(game) === 'quiz' && (difficulty === 'mixed' || difficulties.includes(difficulty)),
+          'Choose Easy, Medium, Hard or Mixed.')
+      }
       if (randomCategory !== undefined) {
         check(['quiz','vault','identity','imposter'].includes(game) && typeof randomCategory === 'boolean' &&
           (!randomCategory || !topics?.length), 'Choose either random or specific categories.')
@@ -726,6 +732,7 @@ function hostAction(room, action, seat) {
       if (accuracyOnly !== undefined) room.accuracyOnly = accuracyOnly
       if (columns !== undefined) settings.columns = columns
       if (widen !== undefined) settings.widen = widen
+      if (difficulty !== undefined) settings.difficulty = difficulty
       if (pace !== undefined) settings.pace = pace
       if (randomCategory !== undefined) settings.randomCategory = randomCategory
       if (randomCategory) settings.topics = []

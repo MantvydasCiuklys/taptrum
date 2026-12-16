@@ -335,3 +335,5 @@
   width:fit-content;margin:12px auto;padding:12px 16px;border-radius:13px;background:var(--panel);border:1px solid var(--line)}
 .quiz-supply small{display:block;margin-top:2px;font-size:13px;color:var(--text)}
 .quiz-supply input{accent-color:var(--lime);width:19px;height:19px;flex:none}
+
+.quiz-highlight{color:var(--lime);font-weight:620;overflow-wrap:anywhere}
