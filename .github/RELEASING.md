@@ -9,4 +9,12 @@ Use the repository's `staging` branch for integration and `main` for production 
 
 GitHub branch protection requires a pull request and the **Require staging source** check on `main`. No second reviewer is required.
 
-Railway production is staged. Merging this setup does not activate the production service. Before the first release, configure the separate live Clerk instance and production origin, then review the Railway production configuration for `main`. Never copy development keys or test databases into production.
+Railway automatically deploys `main` to production. Each deployment ends active rooms on that service.
+
+## Private production
+
+Until the live domain and Clerk instance are ready, set `RAILWAY_PRIVATE_MODE=true` and `VITE_CLERK_ENVIRONMENT=production` for both build and runtime. Keep public routes disconnected. The build type-checks Taptrum and emits only a private marker. Only `GET /healthz` responds with HTTP 200 and `{"ok":true,"private":true}`. Other requests return HTTP 503. There are no rooms, guest play or sign-in in this mode. Leave the flag unset on test and locally.
+
+## Enable public production
+
+Configure the verified custom HTTPS domain, then supply `VITE_ACCOUNTS_ENABLED=true`, the production `VITE_CLERK_PUBLISHABLE_KEY` (`pk_live_`) and one exact `VITE_CLERK_ALLOWED_ORIGINS` value without a trailing slash. For example, `https://play.example.com` requires a live key for `clerk.play.example.com`. Keep `VITE_CLERK_ENVIRONMENT=production`. Set `RAILWAY_PRIVATE_MODE=false` at build and runtime and rebuild before routing traffic. Verify sign-in and guest play. Changing the flag without rebuilding prevents startup.

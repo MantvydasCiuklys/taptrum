@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env.development.local server/index.mjs --dev",
     "build": "tsc --noEmit && vite build",
-    "start": "node server/index.mjs",
+    "start": "node server/start.mjs",
     "test": "node --test test/*.test.mjs",
     "build:site": "tsc --noEmit && node scripts/build-site.mjs && node scripts/verify-site.mjs"
   },
