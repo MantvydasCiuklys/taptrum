@@ -1,0 +1,336 @@
+import type {Room} from '../protocol'
+import {rankFocus,rankResult,rankRecap} from '../../shared/rank.mjs'
+import type {Examples,Frame} from './model'
+
+function poll(answer:string|number, votes:Record<string,string|number>):Frame {
+  const answers={...votes,you:answer}
+  const counts=new Map<string|number,number>()
+  for(const pick of Object.values(answers)) counts.set(pick,(counts.get(pick)??0)+1)
+  const won=counts.get(answer)===Math.max(...counts.values())
+  return {patch:{phase:'reveal',answer,answers},gain:won?500:0}
+}
+
+// Match the live spelling rules without importing the server or its decks.
+function syncKey(value:string) {
+  return value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'')
+    .replace(/^[^\p{L}\p{N}]*(?:a|an|the)[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/u,'')
+    .replace(/[^\p{L}\p{N}]/gu,'')
+}
+
+export const social:Examples={
+  cross:{
+    start:{stage:'pick',round:9,total:14,cross:{
+      sides:[['you','finn'],['maya','jo']],speaker:'you',judge:'maya',team:0,
+      letters:['A','B','C'],categories:['Animals','Food','Places'],board:[0,0,-1,1,1,0,0,1,1],
+    }},
+    guide:r=>r.phase==='reveal'?r.cross?.line?'That completes a line. In live play, teams take turns speaking and judging.':
+      'Passing leaves the square open for the next team. Try again to finish a line.':
+      r.stage==='pick'?'You’re up. Tap the open square at Animals and C to complete the top row.':
+      'Say an animal starting with C, like cat. Maya will check your word.',
+    advance:r=>r.stage==='judge'?'Maya accepts':undefined,
+    move(r,m):Frame|undefined{
+      const game=r.cross!
+      if(r.stage==='pick'&&m.type==='cross'){
+        if(m.op==='pick'&&m.slot===2)return {patch:{stage:'judge',cross:{...game,slot:2}}}
+        if(m.op==='pass')return {patch:{phase:'reveal',cross:{...game,winner:-1}}}
+      }
+      if(r.stage==='judge'&&m.type==='continue')return {patch:{phase:'reveal',cross:{
+        ...game,board:game.board.map((v,i)=>i===2?0:v),winner:0,line:[0,1,2],
+        last:{team:0,slot:2,accepted:true},
+      }}}
+    },
+  },
+  rank:{
+    start:{stage:'rank',category:'What if?',prompt:'What would make the best gift for a visitor from the moon?',
+      review:{items:['guitar','plant','pizza','camera']}},
+    guide:r=>r.phase==='reveal'?'The arrows show how the room’s ranking moved after the debate.':
+      r.stage==='rank'?'Pick your favorite gift first, then tap the rest in order.':
+      'Imagine hearing a good case for a different gift. Keep your order or try a new one.',
+    move(r,m):Frame|undefined{
+      if(m.type!=='answer'||typeof m.value!=='string'||[...m.value].sort().join('')!=='0123')return
+      const base=[r.review!.previous??m.value,'1032','0312','2031']
+      const previous=base[0]
+      const items=r.review!.items
+      const review={items,previous,...rankFocus(base)}
+      if(r.stage==='rank')return {patch:{stage:'revise',review}}
+      const tally=rankResult(items,base,[m.value,'1302','1032','2031'])
+      return {patch:{phase:'reveal',answer:m.value,review:{...review,...tally},recap:rankRecap(undefined,tally)}}
+    },
+  },
+  tales:{
+    start:{stage:'tell',prompt:'',tale:{speaker:'you',lie:1,ideas:['Childhood ambitions','A favorite meal','Your first big adventure']}},
+    guide:r=>r.tale?.passed?'Anyone can pass a turn. No points change hands.':
+      r.phase==='reveal'?'Finn caught the lie. You fooled Maya and Jo for 1,000 points.':
+      r.stage==='tell'?'Tap any number to move the lie. Say all three statements aloud, then open voting.':
+      'Maya, Finn and Jo are voting for the statement they think you made up.',
+    advance:r=>r.stage==='vote'?'Show votes':undefined,
+    move:(r,m):Frame|undefined=>{
+      const tale=r.tale!
+      const lie=tale.lie!
+      if(r.stage==='tell'){
+        if(m.type==='taleLie')return {patch:{tale:{...tale,lie:m.value}}}
+        if(m.type==='answer')return m.value===-1?{patch:{phase:'reveal',tale:{speaker:tale.speaker,passed:true},answers:{}}}:
+          {patch:{stage:'vote',tale:{lie,speaker:tale.speaker}}}
+      }
+      if(r.stage==='vote'&&m.type==='continue')return {gain:1000,patch:{
+        phase:'reveal',answers:{finn:lie,maya:(lie+1)%3,jo:(lie+2)%3},
+      }}
+    },
+  },
+  buzzer:{
+    start:{prompt:'Open Floor',buzzer:{number:1,state:'open',entries:[],revision:1}},
+    guide:r=>r.phase==='reveal'?'One point for you. In a live room the host can ask as many questions as they like.':
+      r.buzzer?.entries.length?'You buzzed first! Say your answer out loud, then let the host mark it correct.':
+      'Imagine the host asks “How many sides does a triangle have?” Buzz in to answer.',
+    advance:r=>r.phase==='play'&&r.buzzer?.entries.length?'Mark correct':undefined,
+    move:(r,m)=>{
+      if(r.phase!=='play'||!r.buzzer)return
+      if(m.type==='buzz'&&m.op==='buzz')return {patch:{buzzer:{...r.buzzer,entries:[{id:'you'},{id:'maya'},{id:'jo'}]}}}
+      if(m.type==='continue')return {gain:1,patch:{phase:'reveal',buzzer:{...r.buzzer,
+        state:'closed',entries:[{id:'you',result:'correct'},{id:'maya'},{id:'jo'}]}}}
+    },
+  },
+  plot:{
+    start:{prompt:'Plot Twist',round:1,total:2,plot:{
+      chapters:[{id:'maya',pictures:['lighthouse','fox']}],next:'you',
+      options:['key','boat','rainbow'],votes:0,
+    }},
+    guide:r=>r.phase==='reveal'?'Finish with one line about the shooting star. You can save your illustrated story below.':
+      r.round===1?'Maya has just spotted a fox at the lighthouse. Vote on a twist for your own chapter.':
+      'Work the new picture into your ending, then tap “Finish story”.',
+    move:(r,m)=>{
+      if(r.phase!=='play'||m.type!=='story'||!r.plot)return
+      const {chapters,options}=r.plot
+      if(r.round===1&&m.index!=null)return {patch:{round:2,plot:{
+        chapters:[...chapters,{id:'you',pictures:[options[m.index]]}],options:['comet','camera','balloon'],votes:1,
+      }}}
+      if(r.round===2)return {patch:{phase:'reveal',plot:{chapters,options:[],votes:1,credits:'comet'}}}
+    },
+  },
+  setlist:{
+    start:{prompt:'On Repeat',setlist:{
+      cues:['A color in the title','A tune for a road trip'],revision:0,passed:false,
+      tracks:[],total:0,voices:[],
+    }},
+    guide:r=>r.phase==='reveal'?'You and Maya added two songs. Keep going until the timer runs out in a live game.':
+      !r.setlist?.mic?'Tap a cue you can think of a song for. There’s no recording.':
+      r.setlist.mic.id==='you'?'Name a song or hum it out loud, then let Maya recognize it below.':
+      'Maya is humming a familiar song. Pretend you recognize it and tap “I know it”.',
+    advance:r=>r.phase==='play'&&r.setlist?.mic?.id==='you'?'Maya knows it':undefined,
+    move:(r,m)=>{
+      if(r.phase!=='play'||!r.setlist)return
+      const state=r.setlist
+      const revision=state.revision+1
+      const {mic}=state
+      const cues=state.cues.slice()
+      const offer=(id:string,index:number)=>({id,index,until:Date.now()+15000})
+      if(!mic&&m.type==='song'&&m.op==='take'&&m.index!==undefined){
+        return {patch:{setlist:{...state,revision,mic:offer('you',m.index)}}}
+      }
+      if(!mic)return
+      if(m.type==='song'&&m.op==='pass'&&!state.passed&&mic.id==='you'){
+        cues[mic.index]='A song to start a party'
+        return {patch:{setlist:{...state,revision,passed:true,cues,mic:undefined}}}
+      }
+      const lead=mic.id==='you'
+      if(lead?m.type!=='continue':m.type!=='song'||m.op!=='know')return
+      const tracks=[...state.tracks,{cue:cues[mic.index],lead:mic.id,listener:lead?'maya':'you'}]
+      cues[mic.index]='A song about the weather'
+      return {patch:{phase:lead?'play':'reveal',setlist:{...state,cues,revision,tracks,total:tracks.length,
+        voices:[...state.voices,mic.id],mic:lead?offer('maya',1-mic.index):undefined}}}
+    },
+  },
+  mosaic:{
+    start:{columns:6,prompt:'Port Aurora',mosaic:{
+      scene:'harbor',placed:{maya:8,finn:6,jo:8},
+      tiles:Array.from({length:24},(_,i)=>i===8?16:i===16?8:i),
+    }},
+    guide(room){return room.phase==='reveal'?'Complete! A live puzzle stays open for anyone to join until the picture is finished.':
+      'Two pieces are left. Tap one loose piece, then the other to swap them.'},
+    move(room,move){
+      if(move.type!=='swap')return
+      const board=room.mosaic!
+      return {patch:{phase:'reveal',mosaic:{
+        ...board,tiles:board.tiles.map((_,i)=>i),placed:{...board.placed,you:2},
+      }},ack:{correct:true}}
+    },
+  },
+  vault:{
+    start:{stage:'guess',category:'Travel',vault:{bank:500,pot:500,eligible:[]},
+      prompt:'Which city has a district called Montmartre?',choices:['Rome','Paris','Madrid','Vienna']},
+    guide(room){
+      return room.phase==='reveal'?'The group went with your pick. In a full game, the most votes decide whose answer counts.':
+        room.stage==='guess'?'Start with 500 in the pot. Make a secret guess before the group decides who to back.':
+        'Maya knows France well. Make your pick, then save the 500 or risk it for more.'
+    },
+    move(room,move){
+      if(move.type!=='answer')return
+      if(room.stage==='guess')return {patch:{stage:'back',vault:{
+        ...room.vault!,guess:Number(move.value),eligible:['you','maya','finn','jo'],
+      }}}
+      const guesses:Record<string,number>={you:room.vault!.guess!,maya:1,finn:2,jo:3}
+      const selected=String(move.value)
+      const won=guesses[selected]===1
+      const banked=!!move.bank
+      const stake=banked?500:1000
+      return {patch:{
+        answer:selected,answers:{you:selected,maya:'maya',finn:selected,jo:'jo'},phase:'reveal',
+        correct:1,fact:'The white dome of Sacré-Cœur crowns the hill of Montmartre in northern Paris.',
+        vault:{...room.vault!,banked,guesses,ballots:{you:banked,maya:true,finn:banked,jo:false},
+          won,stake,selected,banking:banked,previousPot:500,pot:0,bank:500+(won?stake+500:banked?500:0)},
+      }}
+    },
+  },
+  table:{
+    start:{table:{
+      seats:['you','maya','finn','jo'],swaps:[],
+      goal:{allies:['you','jo'],pair:['you','finn'],together:true,met:false},
+      incoming:[{id:1,from:'maya',to:'you'}],
+    }},
+    guide(room){
+      if(room.phase==='reveal')return room.table?.goal?.met?'That swap put you next to Finn. Both sides can win in the same round.':'Finn is still across the table. Try swapping with Maya next time.'
+      return room.table?.incoming?.length?'Maya wants to switch. Accept her offer to sit next to Finn.':'Tap a neighbor to propose a swap. In this practice round they’ll accept.'
+    },
+    move(room,move){
+      if(move.type!=='table')return
+      const table=room.table!
+      if(move.op==='decline'||move.op==='cancel')return {patch:{table:{...table,incoming:[],outgoing:undefined}}}
+      const other=move.op==='accept'?'maya':move.op==='offer'?move.to:undefined
+      const seats=table.seats.map(id=>other?(id==='you'?other:id===other?'you':id):id)
+      const met=Math.abs(seats.indexOf('you')-seats.indexOf('finn'))!==2
+      const goal={...table.goal!,met}
+      return {gain:met?1000:0,patch:{
+        phase:'reveal',table:{seats,swaps:other?[['you',other]]:[],goal,goals:[
+          goal,{allies:['maya','finn'],pair:['maya','jo'],together:true,met},
+        ]},
+      }}
+    },
+  },
+  likely:{
+    start:{prompt:'Who’s most likely to bring a label maker on vacation?'},
+    guide:room=>{
+      if(room.phase!=='reveal')return 'Maya sorts her socks by color. Guess who the group will pick.'
+      if(room.answer==='finn')return 'You made it a tie. Both Maya and Finn voters score 500.'
+      return room.answer==='maya'?'You picked the favorite! Everyone who voted for Maya gets 500.'
+        :'Maya got the most votes. Her voters each earn 500.'
+    },
+    move(room,move){
+      if(move.type!=='answer'||!room.players.some(p=>p.id===move.value))return
+      return poll(move.value,{maya:'finn',finn:'maya',jo:'maya'})
+    },
+  },
+
+  dilemma:{
+    start:{
+      prompt:'Would you rather…',
+      choices:['Undo a bad haircut','Skip awkward small talk'],
+    },
+    guide:room=>room.phase!=='reveal'?'Pick a perk. You get 500 if your side wins or ties.'
+      :room.answer===0?'Two votes each! Both sides score 500 in a tie.'
+      :'Three of you skipped small talk. Everyone on that side gets 500.',
+    move(_,move){
+      if(move.type!=='answer'||(move.value!==0&&move.value!==1))return
+      return poll(move.value,{maya:1,finn:0,jo:1})
+    },
+  },
+
+  readroom:{
+    start:{stage:'raise',prompt:'Have you ever signed a birthday card without reading it?'},
+    guide:room=>{
+      if(room.stage==='raise')return 'Answer yes or no. The group only sees the total.'
+      if(room.phase!=='reveal')return 'All four of you answered. Guess the yes count, including yourself.'
+      const gap=Math.abs(Number(room.answer)-room.correct!)
+      return gap===0?'Exactly right! A perfect prediction earns 1,000.'
+        :gap===1?'Just one away! That still earns 500.'
+        :'An exact guess earns 1,000. Come within one to earn 500.'
+    },
+    move(room,move){
+      if(move.type!=='answer'||typeof move.value!=='number')return
+      const answer=move.value
+      if(room.stage==='raise'){
+        if(answer!==0&&answer!==1)return
+        // Two simulated yeses. Keep only the total when switching to predictions.
+        return {patch:{stage:'predict',respondents:4,correct:2+answer}}
+      }
+      if(!Number.isInteger(answer)||answer<0||answer>4)return
+      const correct=room.correct!
+      const gap=Math.abs(answer-correct)
+      return {
+        patch:{phase:'reveal',answer,correct,answers:{you:answer,maya:3,finn:1,jo:2}},
+        gain:gap===0?1000:gap===1?500:0,
+      }
+    },
+  },
+
+  punchline:{
+    start:{stage:'write',prompt:'An honest slogan for an alarm clock'},
+    guide:room=>room.stage==='write'?'Try a short joke. Your reply joins three others without names.'
+      :room.phase!=='reveal'?'Pick your favorite. Nobody can vote for their own line.'
+      :'Your reply got one vote. Every vote for your line earns you 500.',
+    move(room,move){
+      if(move.type!=='answer')return
+      const answer=move.value
+      if(room.stage==='write'){
+        if(typeof answer!=='string'||!answer.trim())return
+        return {patch:{
+          stage:'vote',mine:2,
+          choices:['We break dreams for a living.','Nine more minutes. Forever.',
+            answer.trim(),'Your first argument of the day.'],
+        }}
+      }
+      if(typeof answer!=='number'||answer===room.mine||!room.choices?.[answer])return
+      const authors=['jo','maya','you','finn']
+      const answers={you:answer,maya:2,finn:0,jo:1}
+      const votes=Object.values(answers).filter(index=>authors[index]==='you').length
+      return {patch:{phase:'reveal',answer,answers,authors},gain:votes*500}
+    },
+  },
+
+  whosaid:{
+    start:{stage:'write',prompt:'Write one surprising fact about yourself.'},
+    guide:room=>room.stage==='write'?'A made-up fact is fine for practice. Next you’ll guess a friend’s fact.'
+      :room.phase!=='reveal'?'Jo runs a bakery. Finn loves hiking. Maya collects fossils. Who wrote it?'
+      :room.answer==='jo'?'You found the baker! Jo’s own vote stays hidden. You get 500.'
+      :'Jo wrote it. The author votes as a decoy, so only three votes count.',
+    move(room,move){
+      if(move.type!=='answer'||typeof move.value!=='string')return
+      if(room.stage==='write'){
+        if(!move.value.trim())return
+        return {patch:{stage:'vote',prompt:'I once made a wedding cake on a moving train.'}}
+      }
+      const answer=move.value
+      if(!room.players.some(p=>p.id===answer))return
+      const author='jo'
+      return {
+        patch:{phase:'reveal',answer,author,answers:{you:answer,maya:'jo',finn:'maya'}},
+        gain:answer===author?500:0,
+      }
+    },
+  },
+
+  sync:{
+    start:{prompt:'Something you put on fries'},
+    guide:room=>{
+      if(room.phase!=='reveal')return 'Think of a sauce or seasoning. Try to write the same word as a friend.'
+      const group=room.matches?.find(g=>g.ids.includes(room.me))
+      if(!group||group.ids.length===1)return 'Maya and Jo matched. Try “ketchup” next time to join them.'
+      return group.ids.length===3?'You matched two friends. That’s 250 each for a total of 500.'
+        :'You and Finn matched! One match earns each of you 250.'
+    },
+    move(_,move){
+      if(move.type!=='answer'||typeof move.value!=='string'||!move.value.trim())return
+      const answer=move.value.trim()
+      const answers={maya:'Ketchup',finn:'Salt',jo:'Ketchup',you:answer}
+      const matches:NonNullable<Room['matches']>=[]
+      for(const [id,text] of Object.entries(answers)){
+        const key=syncKey(text)
+        const match=matches.find(group=>syncKey(group.text)===key)
+        if(match)match.ids.push(id)
+        else matches.push({text,ids:[id]})
+      }
+      matches.sort((a,b)=>b.ids.length-a.ids.length)
+      const group=matches.find(g=>g.ids.includes('you'))!
+      return {patch:{phase:'reveal',answer,answers,matches},gain:250*(group.ids.length-1)}
+    },
+  },
+}

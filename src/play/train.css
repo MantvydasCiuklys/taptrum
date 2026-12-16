@@ -1,0 +1,75 @@
+.train-case{container:rail / inline-size}
+.train-case .hint,.case-directions{margin:12px auto 0;text-wrap:balance;line-height:1.42;font-weight:500;font-size:clamp(16px,2cqw,22px);color:var(--text)}
+.train-case .hint.positive{color:var(--lime)}
+.case-outcome,.evidence strong,.route-path,.passenger,.route-stamp{display:flex;align-items:center;gap:8px}
+.case-outcome{font-size:clamp(16px,2cqw,22px);font-weight:630;justify-content:center;margin-bottom:9px}
+.train-case .route-board{margin:22px auto 0;display:grid;gap:clamp(14px,2.2cqw,30px);max-width:1100px}
+.line-map{margin:0;padding:0;list-style:none;display:flex;justify-content:center}
+.line-map li{width:20%;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.line-map li::before,.line-map li::after{content:"";position:absolute;top:calc(var(--dot)/2 - 1.5px);height:3px;background:var(--accent);width:52%;left:50%}
+.line-map li:first-child::after,.line-map li:last-child::before{display:none}
+.line-map li::after{left:auto;right:50%}
+.line-map li{--dot:clamp(25px,3.2cqw,37px)}
+.line-map b,.route-path b{display:grid;place-items:center;background:var(--accent);color:#1c1830;border-radius:50%;z-index:1}
+.line-map b{height:var(--dot);width:var(--dot);font-size:clamp(14px,2cqw,21px);box-shadow:inset 0 0 0 3px #ffffff54}
+.line-map span{font-size:clamp(13px,1.94cqw,22px);font-weight:640;letter-spacing:-.03em;text-wrap:balance}
+.ticket-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(9px,1.4cqw,20px)}
+.train-ticket{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:12px;background:#202026;border:1px solid var(--line);border-radius:18px;padding:clamp(15px,2cqw,24px);text-align:left;letter-spacing:-.015em}
+.train-ticket.inspected{border-color:var(--accent);background:#292439}
+@media(hover:hover){.train-ticket:not(:disabled):hover{border-color:var(--accent);background:#292439}}
+.train-ticket.right{background:#252d18;border-color:var(--lime)}
+.train-ticket.right .passenger{color:var(--lime)}
+.train-ticket.eliminated{opacity:.57}
+.passenger{font-size:clamp(17px,2.35cqw,28px);justify-content:space-between;align-self:end}
+.passenger b{font-weight:720}
+.passenger>svg{color:var(--accent)}
+.route-stamp{grid-row:1/3;grid-column:2;font-size:clamp(14px,1.7cqw,19px);padding-left:1.1em;border-left:1px dashed #fff3;flex-direction:column;justify-content:center;width:5em;color:var(--accent);align-self:stretch}
+.route-stamp svg{width:1.8em;height:1.8em}
+.route-path{font-size:clamp(15px,1.98cqw,22px);gap:.36em;align-self:start;font-weight:510;letter-spacing:-.024em;white-space:nowrap}
+.route-path svg{color:var(--text);width:1.1em;margin-inline:.13em}
+.route-path b{font-size:.75em;width:1.5em;height:1.5em}
+.evidence{display:flex;align-items:flex-start;gap:20px;justify-content:center;line-height:1.45;text-align:left;font-size:clamp(16px,1.95cqw,21px);padding:15px 18px;border-radius:14px;background:#b097fa14}
+.evidence strong{color:var(--accent);font-weight:630;flex:none}
+.evidence p{margin:0;text-wrap:pretty}
+.evidence p+p{margin-top:4px}
+.evidence svg{width:1.15em;height:1.15em}
+.inspection{color:var(--text);font-size:15px;line-height:1.4;text-wrap:balance}
+@container rail (max-width:710px){
+ .train-case .route-board{margin-top:16px}
+ .ticket-stack{grid-template-columns:1fr}
+ .train-ticket{padding:12px 14px;border-radius:13px;gap:6px 8px}
+ .route-path{font-size:clamp(14px,4.3cqw,17px)}
+ .route-stamp{width:4.1em;padding-left:.7em;gap:5px}
+ .route-stamp svg{width:1.5em;height:1.5em}
+ .passenger>svg{height:18px;width:18px}
+ .evidence{flex-direction:column;gap:3px;padding:12px 14px;font-size:15px}
+ .evidence strong{font-size:14px}
+ .evidence div{max-width:100%}
+ .evidence p+p{margin-top:3px}
+ .line-map span{font-size:clamp(11px,3.78cqw,16px)}
+ .train-case .hint,.case-directions{font-size:15px}
+}
+@container rail (max-width:314px){
+ .route-path b{display:none}
+ .line-map li{--dot:21px}
+ .line-map b{font-size:12px}
+ .train-ticket{padding-inline:10px}
+}
+@media(max-width:500px) and (max-height:800px){
+ .player .train-case .route-board{gap:10px;margin-top:12px}
+ .player .train-case .line-map{margin-bottom:3px}
+ .player .train-case .ticket-stack{gap:6px}
+ .player .train-case .train-ticket{padding-block:8px;gap:4px}
+ .player .train-case .route-path svg{height:18px}
+ .player .train-case .evidence{padding:9px 12px}
+ .player .train-case .hint{margin-top:8px}
+}
+@media(max-height:850px){
+ .match:has(.train-case) .gameplay{margin:31px auto 18px}
+ .host .train-case h1{font-size:clamp(27px,2.95vw,39px)}
+ .host .train-case .route-board{gap:17px}
+ .host .train-ticket{padding-block:14px;gap:9px}
+ .host .train-case .evidence{font-size:18px;padding-block:10px}
+ .host .train-case .evidence div{display:flex;gap:10px 25px;flex-wrap:wrap}
+ .host .train-case .evidence p{margin:0}
+}

@@ -1,0 +1,157 @@
+.tales{container:tales / inline-size;min-width:0;font-variant-numeric:tabular-nums}
+.tale-byline,.tale-guide,.tale-guide strong,.tale-idea>div,.tale-idea span,.tale-actions{
+  display:flex;align-items:center;justify-content:center;gap:9px
+}
+.tale-byline{
+  margin:0 auto clamp(13px,2.5cqi,23px);gap:13px;line-height:1.25;
+  font-weight:550;color:var(--text);font-size:clamp(15px,2cqi,19px)
+}
+.tale-byline .face{
+  color:var(--light);font-size:clamp(17px,2.5cqi,24px);max-width:60%;gap:9px;letter-spacing:-.03em
+}
+.tale-byline .face+span{padding-left:13px;border-left:1px solid var(--line-hi)}
+.tale-byline .avatar{width:clamp(32px,5cqi,45px)!important;height:auto!important;aspect-ratio:1}
+.match .tales h1{
+  font:755 clamp(25px,7.2cqi,50px)/1.16 var(--display);letter-spacing:-.044em;
+  margin:0 auto;text-wrap:balance
+}
+.tale-guide{
+  color:var(--text);letter-spacing:-.021em;font-size:clamp(16px,3.5cqi,23px);
+  line-height:1.42;max-width:27em;margin:0 auto;flex-wrap:wrap;gap:5px 13px;text-wrap:balance
+}
+.tale-guide strong{
+  gap:6px;color:var(--lime);font-weight:600
+}
+.tale-guide svg.lucide,.tale-byline svg.lucide{width:1.09em;height:1.09em}
+
+/* Each speech bubble is the same size on both sides of the vote. */
+.tale-numbers{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  list-style:none;gap:2.4%;width:min(100%,790px,90dvh);
+  margin:clamp(25px,4.7cqi,49px) auto clamp(18px,3.25cqi,36px);padding:0
+}
+.tale-numbers li{
+  container:statement / inline-size;min-width:0;
+  --bubble-top:#38383f;--bubble-base:#232328;--bubble-shadow:#121216;--bubble-edge:#51515a;
+  --voice:#f9f9fc
+}
+.tale-card{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4cqi;position:relative;isolation:isolate;width:100%;aspect-ratio:120/118;
+  border-radius:17%;color:var(--voice);padding:0 0 17%;
+  -webkit-user-select:none;user-select:none
+}
+.tale-bubble{
+  position:absolute;inset:0;z-index:-1;width:100%;height:100%;overflow:visible;
+  filter:drop-shadow(0 3px 3px #05050755)
+}
+.tale-card b{font:800 40cqi/1 var(--display);letter-spacing:-.055em}
+.tale-card b:has(+span){font-size:31cqi}
+.tale-card span{font-size:clamp(15px,15cqi,26px);font-weight:640;line-height:1.12;letter-spacing:-.026em}
+.tale-card small{
+  position:absolute;top:0;left:50%;transform:translate(-50%,-36%);
+  background:#f8f6ff;color:#201a23;border-radius:99px;line-height:1.35;
+  padding:3px .65em;white-space:nowrap;font-size:clamp(11px,9.4cqi,17px);font-weight:660;
+  box-shadow:0 2px 4px #190d1729
+}
+.tale-count{
+  display:block;margin-top:5px;color:var(--text);line-height:1.35;
+  font-size:clamp(14px,13.5cqi,23px);letter-spacing:-.021em;font-weight:540
+}
+.tale-numbers li.tale-pick{
+  --bubble-top:#4d3932;--bubble-base:#392723;--bubble-edge:var(--accent);--voice:var(--accent)
+}
+.tale-numbers li.tale-lie,.tale-listen .tale-numbers li{
+  --bubble-top:#ffcb98;--bubble-base:var(--accent);--bubble-edge:#ffcfab;
+  --bubble-shadow:#b96639;--voice:#362017
+}
+.tale-numbers .tale-lie .tale-count{color:var(--accent);font-weight:650}
+.tale-listen .tale-numbers{width:min(93%,675px,86dvh);margin-block:clamp(28px,6cqi,64px) clamp(26px,5cqi,54px)}
+.tale-listen .tale-numbers li:first-child{transform:rotate(-8deg)}
+.tale-listen .tale-numbers li:nth-child(2){transform:translateY(-7%)}
+.tale-listen .tale-numbers li:last-child{transform:rotate(8deg)}
+.tale-listen .tale-numbers li:last-child .tale-bubble{transform:scaleX(-1)}
+@media(hover:hover){
+  button.tale-card:enabled:hover{--bubble-edge:var(--accent);transform:translateY(-3px)}
+  .tale-idea button:hover{color:white}
+}
+
+/* Private order and idea carousel live only on the storyteller's phone. */
+.tale-private{max-width:495px;margin-inline:auto}
+.tale-private .tale-byline{
+  color:var(--accent);font-weight:590;font-size:clamp(14px,4.2cqi,17px);
+  gap:6px;margin-bottom:9px
+}
+.match .tale-private h1{font-size:clamp(23px,6.95cqi,34px)}
+.tale-private p{
+  line-height:1.4;font-size:clamp(15px,4.25cqi,18px);
+  margin:10px auto 0;letter-spacing:-.018em;text-wrap:balance
+}
+.tale-private h1+p{color:var(--light);max-width:25em}
+.tale-private .tale-numbers{margin:clamp(14px,2.5dvh,24px) auto 0}
+.tale-private .tale-numbers+p{margin-top:4px}
+.tale-idea{
+  margin:clamp(16px,2.65dvh,25px) auto 0;text-align:left;
+  border:1px solid var(--line);border-radius:16px;background:var(--panel);
+  padding:2px clamp(13px,4cqi,19px) 14px
+}
+.tale-idea>div{
+  justify-content:space-between;gap:5px;min-height:43px;
+  font-size:clamp(14px,4cqi,16px);font-weight:550;color:var(--text)
+}
+.tale-idea button,.tale-idea span{gap:6px}
+.tale-idea button{min-height:44px;color:var(--accent);font-size:inherit;font-weight:570}
+.tale-idea svg.lucide{width:1.06em;height:1.06em}
+.tale-idea strong{
+  display:block;min-height:2.48em;letter-spacing:-.021em;font-size:clamp(17px,4.8cqi,21px);
+  line-height:1.24;font-weight:610;text-wrap:pretty
+}
+.tale-idea+p{font-size:clamp(14px,4cqi,16px);margin-top:11px}
+.tale-actions{margin-top:clamp(14px,2.35dvh,25px);gap:clamp(12px,4.55cqi,23px)}
+.tale-actions .primary{flex:1;min-height:51px;font-size:clamp(16px,4.7cqi,18px);padding:0 11px}
+.tale-actions .text-button{color:var(--text);min-height:48px;font-size:clamp(15px,4.3cqi,17px);padding:0 7px}
+.tale-actions .text-button:hover{color:var(--light)}
+
+@container tales (max-width:420px){
+  .tale-byline{gap:9px}
+  .tale-byline .face+span{padding-left:9px}
+  .tale-guide{max-width:21em}
+}
+@container tales (max-width:315px){
+  .tale-idea{padding-inline:10px}
+  .tale-idea button,.tale-idea span{gap:4px}
+  .tale-actions .text-button{padding-inline:3px}
+  .tale-actions .primary{gap:5px}
+}
+@media(max-height:830px){
+  .room.match:has(.tales){padding-block:clamp(12px,2dvh,18px)}
+  .room.match:has(.tales) .gameplay{margin-block:34px 19px}
+  .room.host .tales h1{font-size:clamp(28px,5.25dvh,40px)}
+  .room.host .tale-byline{margin-bottom:12px}
+  .room.host .tale-numbers{width:min(100%,76dvh);margin-block:30px 19px}
+  .room.host .tale-listen .tale-numbers{width:min(92%,73dvh);margin-block:40px 29px}
+}
+@media(max-height:715px),(min-width:991px) and (max-height:940px){
+  .room.player:has(.tales) .gameplay{margin-block:28px 13px}
+  .tale-private .tale-byline{margin-bottom:5px}
+  .tale-private p{margin-top:6px;font-size:14px;line-height:1.33}
+  .tale-private .tale-numbers{margin-top:10px;width:min(100%,49dvh)}
+  .tale-private .tale-numbers+p{margin-top:1px}
+  .tale-idea{margin-top:11px;padding-block:0 10px}
+  .tale-idea button,.tale-idea>div{min-height:38px;font-size:14px}
+  .tale-idea strong{font-size:16px}
+  .tale-idea+p{font-size:13.5px;margin-top:8px}
+  .tale-actions{margin-top:10px}
+  .tale-actions .primary{min-height:46px}
+}
+@media(min-width:991px){
+  .sample-side .tales h1{font-size:clamp(21px,6.85cqi,31px)}
+  .sample-side .tale-guide{font-size:16px}
+  .sample-side .tale-numbers{width:min(94%,440px);margin-block:23px 12px}
+  .sample-side .tale-private .tale-numbers{width:min(100%,280px);margin-block:10px 0}
+  .sample-side .tale-listen .tale-numbers{margin-block:32px 24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .tale-numbers button{transition:none}
+  button.tale-card:enabled:hover{transform:none}
+}

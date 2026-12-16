@@ -1,0 +1,258 @@
+import { useEffect, useState } from 'react'
+import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, Play, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
+import {Modal} from './Dialog'
+import type { Socket } from 'socket.io-client'
+import {NightSummary} from './Night'
+import {ArrivalCount} from './Arrivals'
+import {QuizSupply,replayPack} from './QuizSupply'
+import { games, isTeam } from './games'
+import { Face, finalists, ScoreList, type Props } from './players'
+import Signal,{TeamResult} from './play/Signal'
+import Circuit from './play/Circuit'
+import Spotlight,{MutualPicks} from './play/Spotlight'
+import OneEdit from './play/OneEdit'
+import MissingMix from './play/MissingMix'
+import Market from './play/Market'
+import Atlas from './play/Atlas'
+import Jobs from './play/Jobs'
+import Press from './play/Press'
+import Train from './play/Train'
+import Table from './play/Table'
+import Vault,{VaultTotal} from './play/Vault'
+import Shop from './play/Shop'
+import Cross,{CrossResult} from './play/Cross'
+import Sky,{SkyResult} from './play/Sky'
+import Rank,{RankResult} from './play/Rank'
+import Bill,{BillResult} from './play/Bill'
+import Lens,{LensResult} from './play/Lens'
+import Mosaic,{MosaicResult} from './play/Mosaic'
+import Spotted,{SpottedResult} from './play/Spotted'
+import Shelf from './play/Shelf'
+import Tales from './play/Tales'
+import Buzzer from './play/Buzzer'
+import Plot,{PlotResult} from './play/Plot'
+import Setlist,{SetlistResult} from './play/Setlist'
+import {FinishGame} from './play/FinishGame'
+import Curio from './play/Curio'
+import {JoinCard} from './JoinCard'
+import Interval from './play/Interval'
+import Recall from './play/Recall'
+import Relay from './play/Relay'
+import {StoryPrint} from './play/SketchPosters'
+import {duration, nextStep, roundLabel, remaining} from './play/round'
+import Perform from './play/Perform'
+import Sync from './play/Sync'
+import Party from './play/Party'
+import Choices from './play/Choices'
+import Estimate from './play/Estimate'
+import Identity from './play/Identity'
+import Imposter from './play/Imposter'
+import Sketch from './play/Sketch'
+import Timeline from './play/Timeline'
+import type { Room } from './protocol'
+import {play} from './sound'
+
+function Countdown({room,busy,action}:Props){
+  const [end] = useState(()=>Date.now()+remaining(room))
+  const [left,setLeft] = useState(remaining(room))
+  useEffect(()=>{
+    const timer = window.setInterval(()=>setLeft(Math.max(0,end-Date.now())),100)
+    return ()=>window.clearInterval(timer)
+  },[end])
+  const seconds=Math.ceil(left/1000)
+  useEffect(()=>{
+    if(room.game!=='interval'&&(room.me==='host'||room.hosting)&&seconds>0&&seconds<4)play('tick')
+  },[seconds,room.me,room.hosting,room.game])
+  const time=duration(room)+30*room.extensions
+  if(room.game==='interval')return <span className="hold-note">{seconds<=4?'Finish now':'One try'}</span>
+  const label=seconds<60?seconds+'s':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+  return <div className={'countdown'+(seconds<=5?' hurry':'')}>
+    <span><span role="timer"><Clock3/>{label}</span>
+      {room.canPause&&room.me==='host'&&<button className="pause-clock" aria-label="Pause game" title="Pause game"
+        disabled={busy} onClick={()=>action({type:'pause'})}><Pause/></button>}
+    </span>
+    <div className="timer-track"><div style={{width:Math.min(100,Math.max(0,left/time/10))+'%'}}/></div>
+  </div>
+}
+
+function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
+  const control=room.me==='host'||room.me===room.remote
+  const sec=Math.ceil(remaining(room)/1000)
+  return <section className="take-break" aria-live="polite">
+    <span><Pause/></span>
+    <h1>Game paused</h1>
+    <p>{sec===1?'1 second':sec+' seconds'} left in this {room.stage?'stage':'round'}.</p>
+    {control?<><button className="primary" disabled={busy} onClick={()=>action({type:'unpause'})}><Play/>Resume game</button>
+      <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button></>:
+      <p className="phone-hint">The host will resume the game.</p>}
+  </section>
+}
+
+type GameProps=Props&{socket:Socket}
+export default function Stage(props:GameProps&{returnLobby:()=>void}){
+  return props.room.phase==='final'?<Results {...props}/>:<Match {...props}/>
+}
+export function Round(props:Props & {socket?:Socket}){
+  switch(props.room.game){
+    case 'shop':return <Shop {...props}/>
+    case 'cross':return <Cross {...props}/>
+    case 'sky':return <Sky {...props}/>
+    case 'rank':return <Rank {...props}/>
+    case 'bill':return <Bill {...props}/>
+    case 'lens':return <Lens {...props}/>
+    case 'mosaic':return <Mosaic {...props}/>
+    case 'spotted':return <Spotted {...props}/>
+    case 'tales':return <Tales {...props}/>
+    case 'shelf':return <Shelf {...props}/>
+    case 'buzzer':return <Buzzer {...props}/>
+    case 'plot':return <Plot {...props}/>
+    case 'setlist':return <Setlist {...props}/>
+    case 'museum':return <Curio {...props}/>
+    case 'vault':return <Vault {...props}/>
+    case 'atlas':return <Atlas {...props}/>
+    case 'jobs':return <Jobs {...props}/>
+    case 'press':return <Press {...props}/>
+    case 'train':return <Train {...props}/>
+    case 'table':return <Table {...props}/>
+    case 'spotlight':return <Spotlight {...props}/>
+    case 'circuit':return <Circuit {...props}/>
+    case 'edit':return <OneEdit {...props}/>
+    case 'mix':return <MissingMix {...props}/>
+    case 'market':return <Market {...props}/>
+    case 'interval':return <Interval {...props}/>
+    case 'signal':return <Signal {...props}/>
+    case 'recall':return <Recall {...props}/>
+    case 'relay':return <Relay {...props}/>
+    case 'mime':
+    case 'describe':return <Perform {...props}/>
+    case 'sync':return <Sync {...props}/>
+    case 'readroom':
+    case 'punchline':
+    case 'whosaid':return <Party {...props}/>
+    case 'draw':return <Sketch {...props}/>
+    case 'imposter':return <Imposter {...props}/>
+    case 'identity':return <Identity {...props}/>
+    case 'estimate':return <Estimate {...props}/>
+    case 'timeline':return <Timeline {...props}/>
+    default:return <Choices {...props}/>
+  }
+}
+
+function PhoneScore({room}:{room:Room}){
+  const [open,setOpen]=useState(false)
+  const me=room.players.find(p=>p.id===room.me)!
+  const standings=room.phase==='reveal'&&room.players.length>1
+  return <>
+    <div className="my-score">
+      <Face player={me} small/>
+      {room.phase==='reveal'&&me.gain>0&&<strong className="earned">+{me.gain}</strong>}
+      <strong>{me.score.toLocaleString()} pts</strong>
+      {standings&&<button className="view-scores" onClick={()=>setOpen(true)} aria-label="View scores">
+        <ChartNoAxesColumn/><span>Scores</span><ChevronRight/>
+      </button>}
+    </div>
+    {standings&&open&&<Modal className="phone-standings" close={()=>setOpen(false)}>
+      <h2 id="modal-title">Scores</h2>
+      <p>{games[room.game].title} · {roundLabel(room)}</p>
+      <ScoreList room={room}/>
+      <button className="secondary" onClick={()=>setOpen(false)}>Back to round</button>
+    </Modal>}
+  </>
+}
+
+export function Match(props:GameProps & {returnLobby:()=>void}){
+  const {room,busy,action,returnLobby}=props
+  const host=room.me==='host'
+  const reveal=room.phase==='reveal'
+  const me=room.players.find(p=>p.id===room.me)
+  const eligible=room.players.filter(p=>p.eligible!==false && (p.connected||p.answered))
+  const answered=eligible.filter(p=>p.answered).length
+  const step=nextStep(room)
+  const gallery=room.game==='relay'
+  const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!isTeam(room.game)
+  const untimed=!games[room.game].seconds
+  return <main className={'room match '+(host?'host':'player')}>
+    <div className="round-bar">
+      <span>{games[room.game].title}</span>
+      <span>{roundLabel(room)}</span>
+      {reveal?<strong>{gallery?'Gallery':'Results'}</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}
+    </div>
+    {!!room.pausedMs&&<Break {...props}/>}
+    <div className="gameplay" hidden={!!room.pausedMs} inert={!!room.pausedMs}>
+      <Round key={room.gameInstance+'-'+room.round+'-'+room.stage} {...props}/>
+      {untimed&&room.game!=='buzzer'&&host&&!reveal&&<JoinCard room={room} live/>}
+    </div>
+    {room.pausedMs?null:host?<div className="host-action">
+      <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
+      {step.status&&<span><Users/>{answered} / {eligible.length} {step.status}</span>}
+      <div className="action-buttons">
+        {!reveal&&!untimed&&room.extensions<4&&<button className="extend secondary" disabled={busy}
+          aria-label="Add 30 seconds" title="Add 30 seconds" onClick={()=>action({type:'extend'})}><TimerReset/>+30s</button>}
+        {untimed&&!reveal?<FinishGame room={room} action={action} busy={busy}/>:<button className={step.action==='reveal'||gallery&&reveal?'secondary':'primary'} disabled={busy} onClick={()=>action({type:step.action})}>
+          {step.label}<ArrowRight/>
+        </button>}
+      </div>
+    </div>:<>
+      {!reveal&&room.phoneMode&&step.status&&eligible.length>1&&<div className="phone-count" role="status"><Users/>{answered} / {eligible.length} {step.status}</div>}
+      {me&&scored&&<PhoneScore room={room} key={room.round}/>}
+      {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
+    </>}
+    {reveal&&host&&scored&&<ScoreList room={room}/>}
+    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}<ArrowRight/></button>:<p className="phone-hint">Waiting for the host…</p>)}
+  </main>
+}
+
+function Outcome({room,winners}:{room:Room;winners:Room['players']}){
+  switch(room.game){
+    case 'plot':return <PlotResult room={room}/>
+    case 'setlist':return <SetlistResult room={room}/>
+    case 'spotted':return <SpottedResult room={room}/>
+    case 'cross':return <CrossResult room={room}/>
+    case 'sky':return <SkyResult room={room}/>
+    case 'rank':return <RankResult room={room}/>
+    case 'bill':return <BillResult room={room}/>
+    case 'lens':return <LensResult room={room}/>
+    case 'mosaic':return <MosaicResult room={room}/>
+    case 'vault':return <VaultTotal room={room}/>
+    case 'relay':return <>
+      <Images className="trophy"/><h1>That’s a wrap!</h1>
+      <p>{room.chainCount??room.players.length} stories · {room.total} rounds</p>
+    </>
+  }
+  if(isTeam(room.game))return <TeamResult room={room}/>
+  const title=!winners.length?'No points this time':winners.length>1?'It’s a tie!':
+    winners[0].id===room.me?'You win!':winners[0].name+' wins!'
+  return <>
+    <Trophy className="trophy"/><h1>{title}</h1>
+    <p>{games[room.game].title} · Final scores</p>
+    <ScoreList room={room} final/>
+  </>
+}
+
+export function Results({room,action,busy}:Props){
+  const [widen,allowWider]=useState(false)
+  const gallery=room.game==='relay'
+  const finished=finalists(room)
+  const high=Math.max(0,...finished.map(p=>p.score))
+  const winners=finished.filter(p=>high>0&&p.score===high)
+  const host=room.me==='host'
+  const away=room.players.filter(p=>!p.left&&!p.connected)
+  const review=!!room.waitingCount||away.length>0
+  const ready=room.players.filter(p=>p.connected).length>=games[room.game].min
+  return <main className="room results">
+    {(winners.length>0||gallery||isTeam(room.game))&&<div className="confetti" aria-hidden="true">{Array.from({length:42},(_,i)=><i key={i} style={{left:(i*17.53%100)+'%',animationDelay:(i%11)*.13+'s'}}/>)}</div>}
+    <Outcome room={room} winners={winners}/>
+    {gallery&&<StoryPrint room={room} action={action} busy={busy}/>}
+    {room.mutual?.length?<MutualPicks room={room}/>:null}
+    <NightSummary room={room} busy={busy} action={action}/>
+    <ArrivalCount room={room}/>
+    {away.length>0&&(host||room.me===room.remote)&&<p role="status">{away.length===1?away[0].name+' is reconnecting. Their seat is saved.':away.length+' players are reconnecting. Their seats are saved.'}</p>}
+    {!review&&(host||room.me===room.remote)&&<QuizSupply room={room} widen={widen} change={allowWider}/>}
+    {(host||room.me===room.remote)?<div className="result-actions">
+      {review?<button className="primary" disabled={busy} onClick={()=>action({type:'lobby'})}><Users/>Review players</button>:<>
+        <button className="secondary" disabled={busy} onClick={()=>action({type:'lobby'})}><ArrowLeft/>Back to lobby</button>
+        <button className={room.queue.length?"secondary":"primary"} disabled={!ready||busy} onClick={()=>action({type:'start',widen:widen||undefined,restartPack:replayPack(room)})}><RotateCcw/>{replayPack(room)?'Replay pack':'Play again'}</button>
+      </>}
+    </div>:<p>Waiting for the host…</p>}
+  </main>
+}

@@ -1,0 +1,73 @@
+.vault{container:vault / inline-size}
+.balances,.balances>div,.backers button,.final-answer .expert,.vault-recap details>div{display:flex;justify-content:center;align-items:center;gap:11px}
+.balances{max-width:500px;margin:0 auto 25px}
+.balances>div{min-width:0;flex:1;background:var(--panel);border:1px solid var(--line);padding:11px 18px;border-radius:13px;color:#d6d6de;justify-content:flex-start;font-size:16px;font-weight:570}
+.balances svg{color:var(--lime);width:21px;height:21px}
+.balances div+div svg{color:var(--accent)}
+.balances b{color:#fff;margin-left:auto;font-size:20px;font-weight:670;font-variant-numeric:tabular-nums}
+.council>p,.vault-recap>p{margin:9px auto 0;text-wrap:balance;font-size:clamp(15px,1.73cqw,21px)}
+.backers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));max-width:900px;gap:10px;margin:22px auto 26px}
+.backers button,.vault-risk button{min-width:0;justify-content:flex-start;background:var(--panel);border:1px solid var(--line-hi);border-radius:14px;min-height:60px;text-align:left;padding:10px 17px}
+.backers button{gap:5px}
+.backers button .face{margin-right:auto;min-width:0}
+.backers button small{font-size:13px;color:var(--text)}
+.backers button>svg{height:18px;width:18px;flex-shrink:0}
+.vault-risk{max-width:510px;margin:0 auto}
+.vault-risk h2{font-size:clamp(19px,2.45cqw,29px);margin-bottom:14px}
+.vault-risk>div{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.vault-risk button{display:grid;grid-template-columns:auto 1fr;gap:3px 11px;align-items:center;padding-block:14px}
+.vault-risk button b{font-size:18px;font-weight:640}
+.vault-risk button svg{grid-row:span 2;width:23px;color:var(--accent)}
+.vault-risk button span{font-weight:490;line-height:1.34;color:#b8b8c2;font-size:14px}
+@media(hover:hover){
+ .vault button:not(:disabled):not(.primary):hover{border-color:var(--accent)}
+}
+.vault button[aria-pressed=true]{background:#ffce580f;border-color:var(--accent);color:var(--accent)}
+.council .primary{width:min(100%,360px);margin:22px auto 0}
+.council .sealed-guess{font-size:14px;margin-top:16px}
+.council .vault-stake{color:var(--accent)}
+.final-answer{border:1px solid var(--line);border-radius:19px;background:var(--panel);padding:28px;margin:22px auto;max-width:790px}
+.final-answer h2{font-size:clamp(19px,2.8cqw,34px)}
+.final-answer p{margin-top:14px}
+.final-answer .expert{background:#ff836c0b;border:1px solid #ff92734d;border-radius:13px;padding:12px 15px;margin:22px auto 0;max-width:510px;font-size:18px}
+.expert>svg{color:var(--red);flex-shrink:0}
+.final-answer .expert.correct{background:#d2ff540a;border-color:#d2ff5442}
+.expert.correct>svg{color:var(--lime)}
+.final-answer .expert>span:nth-child(2),.vault-recap details>div>span:last-child{font-weight:630;margin-left:auto;text-align:right}
+.vault-recap>p{max-width:730px;line-height:1.4}
+.vault-recap details{margin:15px auto 0;max-width:550px}
+.vault-recap summary{padding:8px;color:var(--accent);cursor:pointer;font-weight:600}
+.vault-recap details>div{padding:9px 4px;border-bottom:1px solid var(--line)}
+@container vault (max-width:630px){
+ .balances{gap:8px;margin-bottom:20px}
+ .balances>div{padding:9px 11px;gap:7px;font-size:14px}
+ .balances svg{width:17px;height:17px}
+ .balances b{font-size:16px}
+ .backers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px auto 19px}
+ .backers button{padding:8px 10px;font-size:15px;min-height:53px;border-radius:11px}
+ .backers button small{font-size:12px}
+ .backers button .face{gap:7px;font-size:14px}
+ .backers .face>svg{width:27px;height:27px}
+ .vault-risk button{justify-content:center;text-align:center;grid-template-columns:1fr;justify-items:center;gap:6px;padding:11px 7px}
+ .vault-risk button svg{height:20px}
+ .vault-risk button span{font-size:13px}
+ .vault-risk button b{font-size:16px}
+ .final-answer{padding:18px 14px;margin:18px auto}
+ .final-answer .expert{padding:11px 10px;margin-top:16px;gap:6px;font-size:15px}
+ .final-answer .expert .face{gap:6px;font-size:14px;max-width:49%}
+ .final-answer .expert>svg{width:18px}
+ .final-answer p,.vault-recap details{font-size:14px}
+}
+@media(max-height:850px){
+ .match:has(.vault) .gameplay{margin:35px auto 21px}
+ .vault .balances{margin-bottom:17px}
+ .host .vault h1{font-size:clamp(29px,2.9vw,40px)}
+ .host .vault .question{margin-bottom:23px}
+ .host .vault .choice{min-height:77px;font-size:clamp(20px,1.76vw,24px)}
+ .host .vault .hint{margin-top:15px}
+ .host .vault .backers{margin-block:15px}
+ .host .vault .backers button{min-height:52px;padding-block:7px}
+ .host .vault .balances>div{padding-block:8px}
+ .host .final-answer{padding:20px;margin:14px auto}
+ .host .final-answer h2{font-size:clamp(23px,2.1vw,29px)}
+}

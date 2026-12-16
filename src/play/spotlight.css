@@ -1,0 +1,23 @@
+.spot-name,.spot-recap>div,.mutual-picks div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+.spot-name{font-weight:620;font-size:18px;margin-bottom:16px}
+.spot-name>span:last-child{font-size:15px;color:var(--text);font-weight:520;border-left:1px solid var(--line);padding-left:12px}
+.spot-guide{font-size:clamp(17px,1.4vw,25px);color:var(--accent);font-weight:610;margin:15px auto 24px;text-wrap:pretty}
+.change-pick{justify-content:flex-start;max-width:480px;margin:26px auto 18px;width:100%;padding:14px 16px}
+.change-pick b{font-weight:620;text-align:left}
+.change-pick span{margin-left:auto;color:var(--text);font-size:14px}
+.predict-friends .predict-grid{margin:18px auto 0}
+.spot-recap p{margin:23px auto 12px;font-size:18px;text-wrap:balance}
+.spot-recap .face{font-weight:580;font-size:15px}
+.spot-recap b{color:var(--light)}
+.mutual-picks{margin:0 auto 20px;font-size:15px;color:var(--text)}
+.mutual-picks summary{cursor:pointer;color:var(--accent)}
+.mutual-picks div{margin-top:14px;gap:7px}
+.mutual-picks span{border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+@media(max-width:600px){
+  .spot-name{font-size:16px;gap:8px}
+  .spot-name>span:last-child{font-size:14px;padding-left:9px}
+  .spot-name .face{max-width:51%}
+  .spot-guide{margin:12px auto 18px}
+  .spotlight .choice{font-size:17px}
+  .spot-recap p{font-size:16px}
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<rect fill="#263365" x="0" y="0" width="240" height="240"/>
+<path fill="#6944AD" d="M0 157 Q112 128 240 123V240H0Z"/>
+<circle fill="#FFF1CA" cx="66" cy="49" r="27"/>
+<circle fill="#263365" cx="77" cy="42" r="25"/>
+<g transform="translate(17 74) scale(0.65)">
+<path fill="#FFCB53" d="M0-10 Q1-1 8 0 Q1 1 0 10 Q-1 1-8 0 Q-1-1 0-10"/>
+</g>
+<g transform="translate(126 29) scale(0.88)">
+<path fill="#FFCB53" d="M0-10 Q1-1 8 0 Q1 1 0 10 Q-1 1-8 0 Q-1-1 0-10"/>
+</g>
+<g transform="translate(217 33) scale(0.62)">
+<path fill="#FFCB53" d="M0-10 Q1-1 8 0 Q1 1 0 10 Q-1 1-8 0 Q-1-1 0-10"/>
+</g>
+<g transform="translate(104 61) scale(0.48)">
+<path fill="#FFCB53" d="M0-10 Q1-1 8 0 Q1 1 0 10 Q-1 1-8 0 Q-1-1 0-10"/>
+</g>
+<g transform="translate(225 143) scale(0.48)">
+<path fill="#FFCB53" d="M0-10 Q1-1 8 0 Q1 1 0 10 Q-1 1-8 0 Q-1-1 0-10"/>
+</g>
+<circle fill="#FFF1CA" cx="17" cy="16" r="1.6"/>
+<circle fill="#FFF1CA" cx="31" cy="92" r="1.3"/>
+<circle fill="#FFF1CA" cx="91" cy="73" r="1.7"/>
+<circle fill="#FFF1CA" cx="163" cy="23" r="1.5"/>
+<circle fill="#FFF1CA" cx="231" cy="91" r="1.3"/>
+<circle fill="#FFF1CA" cx="147" cy="179" r="1.8"/>
+<circle fill="#FFF1CA" cx="106" cy="15" r="1.2"/>
+<path fill="#141B35" d="M0 183H16V156H20Q7 145 26 129Q46 147 32 156H36V193H97V212H140V194H174V176L181 173Q165 156 194 142Q220 156 208 173L215 176V194H240V240H0Z"/>
+<path fill="none" stroke="#141B35" stroke-width="2.3" d="M26 135V111 M194 151V131"/>
+<path fill="#263365" d="M0 232 Q10 213 47 217 Q29 206 49 195Q74 205 57 221 H78V229 H164V207H169 Q180 191 188 204H204 V186H229V235Z"/>
+<rect fill="#6944AD" x="175" y="176" width="38" height="3"/>
+<rect fill="#FFCB53" x="181" y="181" width="5" height="10" rx="2.5"/>
+<rect fill="#FFCB53" x="192" y="181" width="5" height="10" rx="2.5"/>
+<rect fill="#FFCB53" x="203" y="181" width="5" height="10" rx="2.5"/>
+<rect fill="#FFCB53" x="25" y="165" width="4" height="6" rx="1"/>
+<rect fill="#FFCB53" x="28" y="192" width="4" height="6" rx="1"/>
+<rect fill="#FFCB53" x="12" y="207" width="4" height="6" rx="1"/>
+<rect fill="#FFCB53" x="112" y="223" width="4" height="6" rx="1"/>
+<rect fill="#FFCB53" x="146" y="201" width="4" height="6" rx="1"/>
+<rect fill="#FFCB53" x="188" y="214" width="4" height="6" rx="1"/>
+<rect fill="#FFCB53" x="225" y="210" width="4" height="6" rx="1"/>
+<path fill="none" stroke="#FFCB53" stroke-width="2.8" d="M42 117Q29 126 20 116 M48 127Q38 142 25 131 M55 139Q44 148 37 145 M62 150Q50 163 43 158 M69 161Q55 174 52 172 M76 172Q64 184 56 181 M83 183Q69 196 63 193 M90 192Q81 204 69 202" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="none" stroke="#FFCB53" stroke-width="2.5" d="M176 50Q183 49 186 41 M181 63Q194 60 196 53 M187 73Q202 68 201 59 M193 83Q207 79 207 73 M198 93Q216 91 216 80 M205 103Q220 102 221 93 M214 114Q223 113 225 104" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="#A52F4B" d="M39 114C99 164 114 31 176 46L217 115 C152 98 147 232 86 194Z"/>
+<path fill="#F34C47" d="M39 114 C99 164 114 31 176 46L217 115 C149 89 176 204 84 141Z"/>
+<path fill="#FFCB53" d="M39 114 C99 164 114 31 176 46L182 56 C104 45 103 188 46 127Z"/>
+<path fill="#FFCB53" d="M81 184 C145 216 155 90 210 105 L217 115 C152 98 147 232 86 194Z"/>
+<path fill="none" stroke="#FFCB53" stroke-width="5" d="M50 126L88 194M171 49L209 110"/>
+<path fill="#A52F4B" d="M61 142 C100 162 129 52 170 65 L191 94 C152 89 135 184 86 180Z"/>
+<path fill="#FFCB53" d="M64 144L91 143 109 124 115 146 98 173 86 176Z M166 70L180 92 155 101 138 98 147 78Z"/>
+<path fill="#F34C47" d="M74 149L85 150 97 142 99 151 90 168Z M155 81L165 76 171 88 158 92 150 92Z"/>
+<g transform="translate(128 124) rotate(24)">
+<path fill="#FFCB53" d="M0-42 L10-18 24-18 19-5 29 0 16 9 14 20 7 17 0 40-8 20-19 21-16 7-29 0-19-7-22-18-9-17Z"/>
+<path fill="#263365" d="M0-27L8-10 20 0 6 9 0 27-6 9-19 0-7-10Z"/>
+<path fill="#FFF1CA" d="M0-11L9 0 0 11-8 0Z"/>
+</g>
+<path fill="none" stroke="#FFF1CA" stroke-width="2.7" d="M79 103Q114 77 120 70 M18 100Q39 98 49 104 M156 177Q168 152 179 146" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

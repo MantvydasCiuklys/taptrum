@@ -1,0 +1,65 @@
+.relay-entry{margin:auto;max-width:570px}
+.relay-entry .question{margin-bottom:15px}
+.relay-entry .primary{width:100%;margin-top:14px}
+.relay-entry>p{font-size:14px;margin-top:12px}
+.relay-entry textarea{
+  border-radius:14px;background:var(--panel);border:1px solid var(--line-hi);color:inherit;
+  font:530 18px/1.35 var(--body);letter-spacing:-.02em;padding:13px 15px;resize:vertical;min-height:75px;
+  width:100%;margin:16px auto 0;display:block
+}
+.relay-entry textarea:focus{border-color:var(--accent);outline:none}
+.gallery-symbol{color:var(--accent);margin:0 auto 15px}
+svg.lucide.gallery-symbol{width:49px;height:49px;stroke-width:1.55}
+.gallery-frame,.page-gallery,.fragment>div{display:flex;align-items:center;justify-content:center;gap:19px}
+.gallery-frame{width:min(100%,1080px);min-height:min(350px,38vh);margin:auto}
+.fragment{flex:1;min-width:0;max-width:min(540px,72vh);text-align:center}
+.fragment:last-child{animation:appear .24s ease both}
+@keyframes appear{from{transform:translateY(8px);opacity:.2}}
+.fragment.caption{border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:30px}
+.fragment.caption:only-child{padding:44px 30px;max-width:min(100%,680px)}
+.fragment h2{font-size:clamp(24px,2.4vw,36px);line-height:1.3}
+.fragment:only-child h2{font-size:clamp(28px,3vw,48px)}
+.fragment>div:first-child{color:var(--accent);text-align:center;font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:14px}
+.fragment .face{font-size:17px;color:var(--light)}
+.fragment canvas,.relay-entry canvas{display:block;width:100%;aspect-ratio:8/5;border-radius:16px;background:white}
+.gallery-frame svg.arrow{color:var(--text);width:32px;height:32px}
+.page-gallery{gap:12px;margin:26px auto 0}
+.page-gallery .icon{border:1px solid var(--line)}
+.page-gallery .icon:disabled{opacity:.42}
+.page-gallery span{font-size:16px;color:var(--text);padding:0 10px}
+.page-gallery .primary{min-width:187px}
+@media(max-width:760px){
+  .page-gallery{gap:7px;margin-top:18px}
+  .page-gallery span{display:none}
+  .page-gallery .primary{min-width:0;flex:1;padding:0 6px;font-size:15px}
+  .gallery-frame{flex-direction:column;gap:12px;min-height:240px}
+  .fragment{width:100%;max-width:420px;flex:auto}
+  .fragment.caption,.fragment.caption:only-child{padding:19px 16px}
+  .fragment h2{font-size:22px}
+  .fragment>div:first-child{margin-bottom:10px;font-size:15px}
+  .fragment .face{font-size:15px}
+  .gallery-frame svg.arrow{width:20px;height:20px;transform:rotate(90deg)}
+}
+.story-prints{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin-top:17px}
+.story-prints .posters-row,.story-prints .choose-story{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.story-prints .posters-row:empty,.story-prints:empty{display:none}
+.story-prints .choose-story label{position:relative;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:44px;border:1px solid var(--line-hi);border-radius:12px;padding:0 13px;font-weight:600;font-size:15px}
+.story-prints .choose-story select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.story-prints .choose-story label:focus-within{outline:2px solid var(--lime);outline-offset:3px}
+.story-prints .choose-story label svg{width:16px;height:16px}
+.poster-permit{display:flex;align-items:center;gap:11px;cursor:pointer;line-height:1.42;min-height:44px;color:var(--text);font-size:14px;text-align:left;letter-spacing:-.01em}
+.poster-permit input{margin:0;accent-color:var(--lime);width:20px;height:20px;cursor:pointer;flex:none}
+.poster-permit small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.results .story-prints{flex-direction:column;gap:10px;width:100%;max-width:590px;margin:22px auto 0}
+.results .story-prints .art-caption{font:500 14px/1.48 var(--body);color:var(--text);margin:0 auto;text-wrap:balance;max-width:430px}
+.results .story-prints .posters-row{margin-top:5px}
+.drawing-poster{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;margin-top:16px}
+.drawing-poster .save-poster{width:100%}
+.host .drawing-poster{margin-top:22px}
+@media(max-width:600px){
+  .story-prints{flex-direction:column}
+  .story-prints .choose-story,.story-prints .posters-row,.story-prints .posters-row button{width:100%}
+  .story-prints .choose-story button{width:auto;flex:1}
+  .story-prints .save-poster{padding-inline:10px}
+  .results .story-prints{gap:9px}
+}

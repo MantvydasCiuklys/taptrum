@@ -1,0 +1,43 @@
+.story-wait{padding-block:7vh}
+.story-wait .story-symbol{margin:0 auto 23px;width:62px;height:62px;color:var(--accent);stroke-width:1.55}
+.story-line mark{display:inline;padding:0 .14em .025em;background:#ff985414;color:var(--accent);border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.story-line mark.featured{color:var(--bg);background:var(--accent)}
+.story-line sup{font:670 .43em var(--body);margin-right:.16em;vertical-align:super}
+.match h1.story-line{font-size:clamp(28px,2.77vw,50px);line-height:1.48;text-wrap:pretty;letter-spacing:-.032em}
+.original-story .story-line mark{background:transparent;color:inherit;padding:0}
+.original-story .story-line mark.featured{color:var(--lime)}
+.original-story .story-line sup{display:none}
+.edit-options,.edit-votes{display:grid;gap:12px;margin:20px auto 13px}
+.edit-votes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.edit-final,.edit-options button,.edit-votes button,.edit-votes button>span,.edit-options button>span{display:flex;align-items:center;justify-content:center;gap:12px}
+.edit-options button,.edit-votes button{padding:14px 18px;font-size:clamp(19px,1.54vw,29px);border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:left;min-height:84px;justify-content:flex-start}
+.edit-votes button>span,.edit-options button>span{width:1.92em;height:1.92em;flex-shrink:0;background:#ffffff0d;font-size:.95em;font-weight:650;border-radius:10px}
+.edit-votes b,.edit-options b{font-weight:620;letter-spacing:-.02em}
+.edit-votes small{margin-left:auto;font-size:.81em;white-space:nowrap;color:var(--text);font-weight:540}
+.edit-options button[aria-pressed=true],.edit-votes .ballot-picked{border-color:var(--accent);background:#ff935a11}
+.edit-votes .real-edit{border-color:#ff9d7585;background:#ff9d750c}
+.edit-votes .real-edit s{color:var(--accent);text-decoration-thickness:2px}
+.edit-votes .real-edit>span{background:var(--accent);color:var(--bg)}
+.edit-votes .ballot-picked>span,.edit-options [aria-pressed=true]>span{background:var(--accent);color:var(--bg)}
+.edit-options s{color:var(--text);font-weight:510;text-decoration-thickness:1px}
+.edit-options s,.edit-options b{min-width:0;flex:1}
+.edit-options button>svg{width:17px}
+.edit-instruction,.edit-final{margin:24px auto 18px;font-size:19px;color:var(--text)}
+.edit-final .face{color:#fff}
+.edit-custom{display:block;text-align:left;font-size:15px;margin-top:18px}
+.edit-custom input{margin-top:7px}
+.edit-custom button{margin-top:3px}
+.share-story{width:100%;margin-top:13px}
+.player .edit-options,.player .edit-votes{grid-template-columns:1fr}
+.player .edit-options button,.player .edit-votes button{padding:11px 13px;gap:10px;min-height:58px;font-size:17px;border-radius:13px}
+.player h1.story-line{font-size:clamp(22px,5.75vw,29px);line-height:1.48}
+.player .edit-instruction,.player .edit-final{font-size:16px;flex-wrap:wrap}
+.player .edit-final{margin:17px auto 0}
+@media(max-width:760px){
+  .edit-votes{grid-template-columns:1fr}
+  .edit-votes button{min-height:56px;padding:12px;font-size:16px}
+  .edit-options{text-align:left;gap:8px}
+  .story-edit .kicker{font-size:14px}
+  .player .edit-options button{font-size:15px}
+  .player .story-vote .fact{margin-top:15px}
+}

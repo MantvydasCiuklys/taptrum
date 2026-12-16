@@ -1,0 +1,190 @@
+.pack-section,.pack-open,.pack-head,.pack-pager,.pack-bottom>div,.pack-item,.pack-answers>div {
+  display:flex;
+  align-items:center;
+}
+.pack-section {
+  background:#ffffff06;
+  border:1px solid var(--line-hi);
+  border-radius:14px;
+  margin-top:22px;
+}
+.pack-section:not(:last-child) {margin-bottom:22px}
+.pack-section .icon {margin-right:5px}
+.pack-open {
+  flex:1;
+  min-width:0;
+  justify-content:flex-start;
+  gap:14px;
+  padding:15px;
+  text-align:left;
+  font-size:16px;
+  font-weight:645;
+  border-radius:inherit;
+}
+.pack-open>svg {width:23px;height:23px;color:var(--lime)}
+.pack-open strong {
+  white-space:nowrap;
+  flex-shrink:0;
+  margin-left:auto;
+  font-size:14px;
+  font-weight:620;
+  color:var(--lime);
+}
+.pack-open small,.pack-item small,.pack-field small,.pack-answers legend span {
+  display:block;
+  color:var(--text);
+  font-size:13px;
+  font-weight:480;
+  line-height:1.45;
+}
+.pack-open small {margin-top:3px}
+.pack-editor {
+  --pack-pad:26px;
+  width:min(520px,calc(100vw - 24px));
+  max-width:none;
+  max-height:94dvh;
+  overflow:hidden;
+  text-align:left;
+}
+.pack-editor[open] {display:flex;flex-direction:column}
+.pack-editor [hidden] {display:none}
+.pack-head {
+  flex-shrink:0;
+  gap:10px;
+  border-bottom:1px solid var(--line);
+  padding:19px var(--pack-pad);
+}
+.pack-head>div {margin-right:auto;min-width:0}
+.pack-head>div span {display:block;font-size:13px;font-weight:580;color:var(--lime);margin-bottom:3px}
+.pack-head h2 {font-size:26px;letter-spacing:-.042em;line-height:1.16}
+.pack-head h2:focus {outline:0}
+.pack-editor .icon {flex:none}
+.pack-head>.icon:first-child {margin-left:-10px}
+.pack-head>.icon:last-child {margin-right:-10px}
+.pack-saved {white-space:nowrap}
+.pack-content {
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  padding:20px var(--pack-pad) var(--pack-pad);
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scroll-padding:16px;
+}
+.pack-content>* {flex-shrink:0}
+.pack-content p,.pack-bottom p {font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.pack-editor [role="alert"] {color:var(--red)}
+.pack-editor [role="status"] {color:var(--lime)}
+.pack-content .dialog-actions {margin-top:4px}
+.pack-editor button:disabled:not(.primary) {opacity:.35;cursor:default}
+.pack-pager {gap:6px;margin:-6px 0 -3px}
+.pack-pager>span {font-size:14px;font-weight:590;font-variant-numeric:tabular-nums;padding:0 6px}
+.pack-pager .icon {min-width:39px;height:39px;background:#ffffff09}
+.pack-pager .icon:last-child {background:none;margin-right:-5px}
+.pack-pager .text-button {color:var(--lime);margin-left:auto}
+.pack-pager .icon svg,.pack-item .icon svg {width:18px;height:18px}
+.pack-field,.pack-answers legend {font-size:15px;font-weight:610}
+.pack-field {display:flex;flex-direction:column;gap:7px}
+.pack-field>span {display:flex;align-items:center;justify-content:space-between}
+.pack-editor input,.pack-editor textarea {
+  font:460 16px/1.35 var(--body);
+  letter-spacing:-.013em;
+  padding:11px 13px;
+}
+.pack-editor textarea {
+  display:block;
+  width:100%;
+  border-radius:11px;
+  border:1px solid var(--line-hi);
+  color:inherit;
+  background:var(--bg);
+  resize:vertical;
+  min-height:67px;
+}
+.pack-editor textarea[rows="7"] {line-height:1.6}
+.pack-editor textarea::placeholder {color:#909099}
+.pack-editor textarea:focus {outline:0;border-color:var(--lime)}
+.pack-answers legend {width:100%;margin-bottom:8px}
+.pack-answers legend span {float:right;margin-top:1px}
+.pack-answers>div {gap:9px}
+.pack-answers>div+div {margin-top:8px}
+.pack-answers label {position:relative;cursor:pointer}
+.pack-answers label input {
+  position:absolute;
+  opacity:0;
+  width:100%;
+  height:100%;
+  padding:0;
+  margin:0;
+  cursor:pointer;
+}
+.pack-answers label span {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:49px;
+  height:45px;
+  background:var(--raised);
+  border:1px solid var(--line-hi);
+  border-radius:10px;
+  font-weight:675;
+  gap:3px;
+  color:var(--light);
+}
+.pack-answers label input:checked+span {background:var(--lime);border-color:var(--lime);color:var(--bg)}
+.pack-answers label input:focus-visible+span {outline:2px solid var(--lime);outline-offset:3px}
+.pack-answers label svg {width:15px;height:15px;stroke-width:3}
+.pack-mode {margin-top:4px}
+.pack-mode .segmented button {font-size:15px;min-height:40px}
+.pack-mode [aria-pressed=true]::before {content:'';display:inline-block;width:6px;height:6px;background:var(--lime);border-radius:100%}
+.pack-mode .segmented button {flex-direction:row;gap:7px}
+.pack-mode p {font-size:13px;margin-top:8px}
+.pack-bottom {
+  flex-shrink:0;
+  border-top:1px solid var(--line);
+  padding:15px var(--pack-pad) 18px;
+}
+.pack-bottom p {margin-bottom:12px}
+.pack-bottom>div {justify-content:space-between;gap:10px}
+.pack-bottom .primary {min-width:43%}
+.pack-item {
+  gap:4px;
+  padding:0 6px 0 14px;
+  background:var(--raised);
+  border-radius:14px;
+}
+.pack-item+.pack-item {margin-top:-6px}
+.pack-item button:first-child {
+  min-width:0;
+  flex:1;
+  text-align:left;
+  flex-direction:column;
+  align-items:stretch;
+  gap:4px;
+  padding:12px 0;
+}
+.pack-item button:first-child span {overflow-wrap:anywhere}
+@media (hover:hover) {
+  .pack-open:hover,.pack-pager .icon:enabled:hover {background:#ffffff08}
+  .pack-item button:first-child:hover,.pack-saved:hover {color:var(--lime)}
+}
+@media (max-width:540px) {
+  .pack-editor {--pack-pad:17px;border-radius:20px}
+  .pack-head {padding-block:15px;gap:6px}
+  .pack-head h2 {font-size:23px}
+  .pack-open {padding:13px;gap:10px}
+  .pack-open strong,.pack-mode .segmented button {font-size:13px}
+  .pack-content {gap:14px;padding-top:16px}
+  .pack-bottom {padding-block:12px}
+  .pack-bottom .primary {padding-inline:13px}
+  .pack-section {margin-top:19px}
+}
+@media (max-width:375px) {
+  .pack-saved svg,.pack-mode [aria-pressed=true]::before,.pack-open>svg {display:none}
+  .pack-head h2 {font-size:21px}
+  .pack-pager {gap:4px}
+  .pack-pager>span {padding:0 1px}
+  .pack-pager .icon {min-width:34px}
+  .pack-mode .segmented button {font-size:12px}
+}

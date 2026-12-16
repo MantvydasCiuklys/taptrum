@@ -1,0 +1,83 @@
+import {useEffect,useRef,useState} from 'react'
+import {Fingerprint,Timer,Trophy} from 'lucide-react'
+import {Face,type Props} from '../players'
+import {Hint,Prompt} from './controls'
+import {Responses} from './Party'
+
+export default function Interval({room,action,busy}:Props){
+  const start=useRef<{time:number;source:number|string}|null>(null)
+  const [pressed,hold]=useState(false)
+  const target=room.targetMs??0
+  const time=(target/1000).toFixed(1)+' seconds'
+  useEffect(()=>{
+    function cancel(){
+      start.current=null
+      hold(false)
+    }
+    window.addEventListener('blur',cancel)
+    return ()=>window.removeEventListener('blur',cancel)
+  },[])
+  if(room.phase==='reveal'){
+    const result=room.players.map(player=>{
+      const ms=room.answers?.[player.id]
+      return {player,ms,diff:typeof ms==='number'?Math.abs(ms-target):Infinity}
+    }).sort((a,b)=>a.diff-b.diff)
+    return <>
+      <Prompt title={time} caption="Target"/>
+      <div className="timing-results">{result.map(({player,ms,diff})=>
+        <div key={player.id} className={player.gain?'winner':''}>
+          <Face player={player} small/>
+          {typeof ms==='number'?<>
+            <span>{(ms/1000).toFixed(3)}s</span>
+            <strong>{diff===0?'Exact':diff+' ms off'}{!!player.gain&&<Trophy/>}</strong>
+          </>:<span>Missed</span>}
+        </div>)}</div>
+    </>
+  }
+  if(room.me==='host')return <>
+    <Timer className="gallery-symbol"/>
+    <Prompt title={time} caption="Hold for"/>
+    <p className="lead">Hold the button on your phone. Let go when you think you’ve hit the target.</p>
+    <Responses room={room}/>
+  </>
+  const answered=room.answer!==undefined
+  function begin(source:number|string,time:number){
+    if(start.current||busy||answered)return
+    start.current={source,time}
+    hold(true)
+  }
+  function finish(source:number|string,time?:number){
+    if(start.current?.source!==source)return
+    const since=start.current.time
+    start.current=null
+    hold(false)
+    if(time!==undefined)action({type:'answer',round:room.round,value:Math.max(0,Math.round(time-since))})
+  }
+  return <div className="hold-game">
+    <Prompt title={time} caption="Hold for"/>
+    {answered?<Hint label="Time saved" positive/>:<>
+      <button className={'press-pad'+(pressed?' holding':'')} aria-pressed={pressed} disabled={busy}
+        onContextMenu={e=>e.preventDefault()}
+        onPointerDown={e=>{
+          if(e.button!==0||!e.isPrimary||pressed)return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          begin(e.pointerId,e.timeStamp)
+        }}
+        onPointerUp={e=>finish(e.pointerId,e.timeStamp)}
+        onPointerCancel={e=>finish(e.pointerId)}
+        onLostPointerCapture={e=>finish(e.pointerId)}
+        onKeyDown={e=>{
+          if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)begin(e.key,e.timeStamp)}
+        }}
+        onKeyUp={e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();finish(e.key,e.timeStamp)}}}
+        onClick={e=>{
+          if(e.detail!==0)return
+          if(pressed)finish('assist',e.timeStamp)
+          else begin('assist',e.timeStamp)
+        }}>
+        <Fingerprint/>{pressed?'Release to stop':'Hold here'}
+      </button>
+      <p className="phone-help">One try. Release when the time feels right.</p>
+    </>}
+  </div>
+}

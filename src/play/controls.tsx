@@ -1,0 +1,47 @@
+import { useRef, useState } from 'react'
+import { CheckCircle2, Send } from 'lucide-react'
+import type { Props } from '../players'
+import {useDraft} from './useDraft'
+import * as sound from '../sound'
+
+export function Prompt({title,caption}:{title:string;caption?:string}){
+  return <div className="question">
+    {caption&&<strong className="kicker">{caption}</strong>}
+    <h1>{title}</h1>
+  </div>
+}
+
+export function Hint({label,positive}:{label:string;positive?:boolean}){
+  return <div className={'hint'+(positive?' positive':'')} role="status">{positive&&<CheckCircle2/>}<span>{label}</span></div>
+}
+
+export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean}){
+  const [guess,setGuess]=useDraft(room)
+  const [rejected,setRejected]=useState('')
+  const [close,setClose]=useState(false)
+  const field=useRef<HTMLInputElement>(null)
+  const solved=room.players.find(p=>p.id===room.me)?.answered
+  if(solved)return <Hint label={(names&&room.first===room.me?'You got it first!':'You got it!')+(names?' You’re '+room.identities?.[room.me]+'.':'')} positive/>
+  return <>
+    <form className="guess" onSubmit={e=>{
+      e.preventDefault()
+      const answer=guess.trim()
+      if(!answer||busy)return
+      field.current?.focus()
+      action({type:'answer',round:room.round,value:answer},ack=>{
+        if(ack.correct) sound.play('correct')
+        else {
+          sound.play(ack.close?'ready':'wrong')
+          setRejected(answer)
+          setClose(!!ack.close)
+        }
+        if(!ack.close)setGuess(value=>value.trim()===answer?'':value)
+      })
+    }}>
+      <input ref={field} maxLength={60} placeholder={names?'Enter a name':'Type your guess'} aria-label="Your guess"
+        autoComplete="off" autoCorrect="off" value={guess} onChange={e=>setGuess(e.target.value)}/>
+      <button className="primary" aria-label="Submit guess" disabled={busy||!guess.trim()}><Send/></button>
+    </form>
+    {rejected&&<p className={'try-again'+(close?' close-name':'')} role="status">{close?'Very close. Check the spelling and try again.':'“'+rejected+'” isn’t it. Try again.'}</p>}
+  </>
+}

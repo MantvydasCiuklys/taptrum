@@ -1,0 +1,242 @@
+.room.match:has(.cross-stage){padding-block:clamp(12px,2.15dvh,28px)}
+.room.match:has(.cross-stage) .gameplay{margin-block:clamp(31px,4.65dvh,56px) clamp(14px,2.3dvh,28px)}
+.room.match.host:has(.cross-stage){width:min(91%,1420px)}
+.cross-stage{
+  container:word-cross / inline-size;width:100%;margin-inline:auto;
+  font-variant-numeric:tabular-nums
+}
+.player .cross-stage{max-width:478px}
+.cross-coral{--side:#ff8c7b}
+.cross-blue{--side:#81b6ff}
+.cross-layout{
+  display:grid;align-items:center;grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:"coral blue" "turn turn" "grid grid" "actions actions";
+  gap:clamp(16px,2.72dvh,29px) clamp(8px,2.73cqi,16px)
+}
+.cross-turn{grid-area:turn;min-width:0}
+.cross-stage .cross-turn h1{
+  margin:0 auto;overflow-wrap:anywhere;
+  font:760 clamp(24px,7.46cqi,34px)/1.16 var(--display);letter-spacing:-.044em
+}
+.cross-turn p,.cross-foot p{
+  font-size:clamp(15px,4.42cqi,20px);line-height:1.35;
+  text-wrap:balance;letter-spacing:-.013em
+}
+.cross-turn p{margin:7px auto 0}
+.cross-turn bdi,.cross-foot bdi{color:var(--side)}
+.cross-turn p bdi,.cross-foot p bdi{font-weight:620}
+.cross-pair{display:inline-flex;align-items:center;justify-content:center;gap:.38em;max-width:100%}
+.cross-pair bdi:first-child{flex:none}
+.cross-pair bdi:last-child{min-width:0;color:inherit;overflow-wrap:anywhere}
+.cross-pair>span{font:520 .91em/1 var(--body);color:var(--muted)}
+.cross-turn .cross-pair bdi:first-child{
+  display:grid;place-items:center;min-width:1.46em;min-height:1.46em;line-height:1.15;
+  padding:0 .16em;border-radius:.3em;
+  background:color-mix(in srgb,var(--side) 12%,transparent)
+}
+.cross-turn h1:has(.cross-pair){display:flex;align-items:center;justify-content:center}
+
+/* The hollow pieces carry the team shape at small sizes too. */
+.cross-mark{
+  display:inline-block;position:relative;flex:none;
+  width:1em;aspect-ratio:1;vertical-align:middle;
+  --rim:0%;--hole:23%;--radius:50%
+}
+.cross-mark.cross-blue{--rim:10%;--hole:29%;--radius:18%;transform:rotate(45deg)}
+.cross-mark::before,.cross-mark::after{
+  content:"";position:absolute;inset:var(--rim);border-radius:var(--radius)
+}
+.cross-mark::before{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--side) 78%,white),var(--side) 59%,color-mix(in srgb,var(--side) 85%,black))
+}
+.cross-mark::after{inset:var(--hole);background:#201e23}
+.cross-team{
+  min-width:0;border-radius:clamp(12px,3.32cqi,20px);
+  background:var(--panel);border:1px solid var(--line);
+  padding:clamp(10px,3.26cqi,16px)
+}
+.cross-team.cross-coral{grid-area:coral}
+.cross-team.cross-blue{grid-area:blue}
+.cross-team.current{
+  background:linear-gradient(140deg,color-mix(in srgb,var(--side) 13%,transparent),transparent 86%),var(--panel);
+  border-color:color-mix(in srgb,var(--side) 62%,transparent)
+}
+.cross-stage .cross-team h2{
+  display:flex;align-items:center;gap:.33em;min-width:0;
+  margin:0;padding:0;white-space:nowrap;color:var(--side);
+  font:740 clamp(16px,4.92cqi,23px)/1.12 var(--display);letter-spacing:-.028em
+}
+.cross-team h2 small{
+  padding:3px .35em;border-radius:5px;letter-spacing:-.02em;
+  font:610 max(11px,.67em)/1.12 var(--body);
+  background:color-mix(in srgb,var(--side) 14%,transparent)
+}
+.cross-team h2 b{margin-left:auto;font-size:1.23em;letter-spacing:-.029em;font-weight:790}
+.cross-members{display:none}
+
+/* The two axes use the same tracks as the cells, including when a
+   custom category needs an extra line or uses a right-to-left script. */
+.cross-board{
+  grid-area:grid;width:100%;margin-inline:auto;max-width:475px;min-width:0;
+  container:word-board / inline-size
+}
+.cross-field{
+  --tile-gap:clamp(6px,2.12cqi,13px);
+  display:grid;grid-template-columns:minmax(0,36fr) minmax(0,64fr);
+  gap:var(--tile-gap) clamp(10px,3.22cqi,21px);
+  align-items:stretch
+}
+.cross-axis{
+  display:flex;align-items:center;justify-content:flex-end;gap:.25em;
+  color:var(--text);font-size:clamp(12px,3.85cqi,19px);letter-spacing:-.018em;
+  white-space:nowrap
+}
+.cross-axis svg.lucide{width:1em;height:1em}
+.cross-letters,.cross-categories,.cross-squares{display:grid;gap:var(--tile-gap)}
+.cross-letters,.cross-squares{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cross-categories,.cross-squares{grid-template-rows:repeat(3,1fr)}
+.cross-letters{
+  align-items:center;justify-items:center;font:790 clamp(25px,8.8cqi,50px)/1.07 var(--display);
+  letter-spacing:-.023em
+}
+.cross-categories{
+  align-items:center;justify-items:end;text-align:right;
+  font:680 clamp(14px,4.69cqi,27px)/1.16 var(--display);letter-spacing:-.03em
+}
+.cross-categories bdi{max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.cross-categories .long{font-size:clamp(12px,3.97cqi,24px);line-height:1.15}
+.cross-field .lit{color:var(--side)}
+.cross-squares{
+  width:100%;min-height:100%;aspect-ratio:1;
+  position:relative;isolation:isolate
+}
+.cross-square{
+  min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;
+  border-radius:clamp(11px,3.5cqi,22px);
+  border:1px solid var(--line);background:linear-gradient(155deg,#212126,#1b1b1f)
+}
+.cross-square i{display:block;width:clamp(4px,1.42cqi,8px);aspect-ratio:1;border-radius:50%;background:#ffffff26}
+.cross-square.claimed{
+  background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--side) 12%,transparent),transparent 93%),var(--panel);
+  border-color:color-mix(in srgb,var(--side) 18%,transparent)
+}
+.cross-square .cross-mark{
+  width:60%;filter:drop-shadow(0 2px 3px #0004)
+}
+.cross-square .cross-mark::before{box-shadow:inset 0 2px #ffffff35,inset 0 -2px #0002}
+.cross-square .cross-mark::after{
+  background:color-mix(in srgb,var(--side) 6%,var(--panel));
+  box-shadow:inset 0 2px 2px #0005,0 1px #ffffff52
+}
+button.cross-square{
+  border-color:color-mix(in srgb,var(--side) 46%,transparent);
+  color:var(--side);background:color-mix(in srgb,var(--side) 9%,var(--panel))
+}
+.cross-square svg.lucide{width:36%;height:auto;stroke-width:2.25}
+.cross-square.pending,.cross-square.winner{
+  border-color:var(--side);background:color-mix(in srgb,var(--side) 15%,var(--panel));
+  box-shadow:inset 0 0 0 1px var(--side),0 0 18px color-mix(in srgb,var(--side) 10%,transparent)
+}
+.cross-square.pending svg.lucide{color:var(--side);width:59%}
+.cross-streak{
+  position:absolute;pointer-events:none;z-index:1;color:var(--side);overflow:visible;
+  top:calc((100% - 2 * var(--tile-gap)) / 6);left:calc((100% - 2 * var(--tile-gap)) / 6);
+  width:calc((100% + var(--tile-gap)) * 2 / 3);height:calc((100% + var(--tile-gap)) * 2 / 3);
+  filter:drop-shadow(0 1px 2px #17141aab)
+}
+@media(hover:hover){
+  button.cross-square:enabled:hover{
+    border-color:var(--side);background:color-mix(in srgb,var(--side) 19%,var(--panel))
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  .cross-square.recent,.cross-square.pending{animation:cross-claim .28s ease-out}
+  .cross-streak line{stroke-dasharray:1;animation:cross-connect .49s ease-out}
+}
+@keyframes cross-claim{from{transform:scale(.84);opacity:.45}72%{transform:scale(1.045)}}
+@keyframes cross-connect{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+.cross-foot,.cross-choice{
+  display:flex;align-items:center;justify-content:center;gap:11px
+}
+.cross-foot{grid-area:actions;min-width:0}
+.cross-foot p{min-width:0;overflow-wrap:anywhere}
+.cross-foot button{flex:none;min-height:47px}
+.cross-foot .cross-last>span:first-child{
+  display:inline-flex;align-items:center;color:var(--side);gap:.36em;font-weight:590
+}
+.cross-last .cross-mark{width:.94em}
+.cross-last .cross-pair{vertical-align:middle;gap:.27em;color:var(--light)}
+.cross-foot:has(>.secondary){justify-content:space-between}
+.cross-foot:has(>.secondary) p{text-align:left;text-wrap:pretty}
+.cross-choice{width:100%;max-width:465px}
+.cross-choice .primary{flex:1;padding-inline:11px}
+.cross-result .cross-layout{grid-template-areas:"turn turn" "coral blue" "grid grid"}
+.cross-result .cross-turn h1{display:flex;align-items:center;justify-content:center;gap:.34em}
+.cross-turn h1 svg.lucide{width:1.07em;height:1.07em;color:var(--side)}
+.cross-result .cross-turn p{margin-top:5px}
+.results .cross-result{margin-bottom:clamp(16px,2.7dvh,28px)}
+
+/* Wide displays keep the teams and board in one row. */
+@container word-cross (min-width:745px){
+  .cross-stage .cross-layout{
+    grid-template-areas:"turn turn turn" "coral grid blue" "actions actions actions";
+    grid-template-columns:minmax(0,1fr) min(49cqi,max(355px,107dvh - 340px)) minmax(0,1fr);
+    gap:clamp(11px,1.85dvh,25px) clamp(16px,3cqi,48px)
+  }
+  .cross-stage .cross-turn h1{font-size:clamp(32px,min(4.51cqi,5.45dvh),55px)}
+  .cross-stage .cross-turn p,.cross-stage .cross-foot p{font-size:clamp(17px,1.85cqi,23px)}
+  .cross-board{max-width:640px}
+  .cross-team{width:100%;max-width:310px;padding:clamp(13px,1.64cqi,23px)}
+  .cross-team.cross-coral{justify-self:end}
+  .cross-team.cross-blue{justify-self:start}
+  .cross-stage .cross-team h2{font-size:clamp(19px,2.1cqi,30px)}
+  .cross-members{
+    margin-top:clamp(12px,1.76dvh,20px);padding-top:clamp(12px,1.76dvh,20px);
+    border-top:1px solid var(--line);display:grid;gap:clamp(8px,1.34dvh,16px)
+  }
+  .cross-members>div{display:flex;align-items:center;gap:7px}
+  .cross-members .face{font-size:clamp(15px,1.57cqi,21px);justify-content:start;gap:clamp(7px,.8cqi,11px)}
+  .cross-members .avatar{width:clamp(26px,min(2.7cqi,4dvh),38px)!important;height:auto!important;aspect-ratio:1}
+  .cross-members>div>svg.lucide{color:var(--side);margin-left:auto;width:1.3em;height:1.3em;stroke-width:2.15}
+  .cross-foot:has(>.secondary){justify-content:center;gap:21px}
+  .cross-foot .secondary{min-height:43px;font-size:16px;padding-inline:17px}
+  .cross-result .cross-layout{
+    grid-template-areas:"turn turn turn" "coral grid blue";
+    grid-template-columns:minmax(0,1fr) min(48cqi,395px) minmax(0,1fr);column-gap:18px
+  }
+  .cross-result .cross-team{padding:12px}
+}
+@container word-cross (max-width:744px) and (min-width:479px){
+  .cross-layout{max-width:470px;margin:auto}
+  .cross-layout .cross-turn h1{font-size:29px}
+  .cross-layout p{font-size:17px}
+  .cross-stage .cross-team h2{font-size:19px}
+}
+@container word-cross (max-width:345px){
+  .cross-team{padding:9px}
+  .cross-stage .cross-team h2{font-size:15px;gap:4px}
+  .cross-foot button{font-size:15px;padding-inline:13px;gap:6px}
+  .cross-foot button svg.lucide{width:18px;height:18px}
+}
+@media(max-height:740px){
+  .room.match:has(.cross-stage){padding-block:10px}
+  .room.match:has(.cross-stage) .gameplay{margin-block:28px 10px}
+  .cross-layout{row-gap:13px}
+}
+@media(max-height:640px){
+  .room.player .cross-layout{row-gap:10px}
+  .room.player .cross-board{max-width:289px}
+  .cross-stage .cross-turn h1{font-size:22px}
+  .cross-turn p{margin-top:4px}
+  .cross-foot button{min-height:44px}
+}
+.sample-side .cross-layout{row-gap:12px}
+.sample-side .cross-team{padding:8px}
+.sample-side .cross-team h2{font-size:16px}
+.sample-side .cross-stage .cross-turn h1{font-size:21px}
+.sample-side .cross-stage .cross-turn p{font-size:14px;margin-top:4px}
+.sample-side .cross-foot p{font-size:14px}
+.sample-side .cross-foot button{padding-inline:12px;font-size:15px;min-height:43px}
+.sample-side .cross-board{max-width:305px}
+.sample-side .cross-layout{max-width:375px;margin-inline:auto}

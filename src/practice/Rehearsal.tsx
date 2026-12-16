@@ -1,0 +1,131 @@
+import {useLayoutEffect,useRef,useState} from 'react'
+import {ArrowRight, CheckCircle2, Lightbulb, Monitor, RotateCcw, Smartphone} from 'lucide-react'
+import {Round} from '../Room'
+import {games,isTeam} from '../games'
+import type {Ack,Game,Room} from '../protocol'
+import {initial,type Example,type Move} from './model'
+import {core,prepare} from './core'
+import {social} from './social'
+import {creative} from './creative'
+import {skill} from './skill'
+import {play} from '../sound'
+import './practice.css'
+
+const examples={...core,...creative,...skill,...social}
+
+type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
+
+// Keep all moves inside this component. The public pane only receives the
+// same props its live screen would show, even during the private steps.
+function sharedView(room:Room):Room{
+  const shared={...room,me:'host',answer:undefined,role:undefined,mine:undefined,isAuthor:false}
+  if(shared.shop){
+    const {pick,traders,shops}=shared.shop
+    shared.shop={pick,traders,shops}
+  }
+  if(shared.sky){
+    const {targets,max,first,tops,solution}=shared.sky
+    shared.sky={targets,max,first,tops,solution}
+  }
+  if(shared.review)shared.review={...shared.review,previous:undefined}
+  if(shared.bill){
+    const {crews,pictures}=shared.bill
+    const visible=({ideas:_,target,title,...rest}:typeof crews[0])=>({
+      ...rest,target:room.phase==='play'?undefined:target,title:room.stage==='write'?undefined:title,
+    })
+    shared.bill={pictures,crews:[visible(crews[0]),visible(crews[1])]}
+  }
+  if(room.phase==='reveal'&&shared.shelf)shared.shelf={...shared.shelf,question:undefined}
+  if(room.phase==='play'){
+    shared.word=undefined
+    shared.identities=undefined
+    shared.prediction=undefined
+    shared.clues=undefined
+    shared.call=undefined
+    if(shared.tale)shared.tale={speaker:shared.tale.speaker}
+    if(shared.table)shared.table={seats:shared.table.seats,swaps:shared.table.swaps}
+    if(shared.lens)shared.lens={...shared.lens,tiles:shared.lens.tiles.map(tile=>({...tile,choices:[]}))}
+    if(shared.shelf)shared.shelf={items:shared.shelf.items}
+    if(shared.plot)shared.plot={...shared.plot,vote:undefined}
+    if(shared.spotted)shared.spotted={stats:shared.spotted.stats,last:shared.spotted.last}
+    if(shared.vault)shared.vault={bank:shared.vault.bank,pot:shared.vault.pot,eligible:shared.vault.eligible}
+    if(shared.game==='market'&&shared.market)shared.market={...shared.market,hints:[]}
+    if(shared.train)shared.train={tickets:shared.train.tickets,stops:shared.train.stops,clues:[]}
+    if(shared.game==='edit'&&shared.stage==='edit')shared.prompt=''
+  }
+  return shared
+}
+
+export default function Rehearsal(props:Props){
+  const [take,again]=useState(0)
+  const example=examples[props.game]
+  if(!example)return <>
+    <h2 id="modal-title">{games[props.game].title}</h2>
+    <p>{games[props.game].rules}</p><button className="primary" onClick={props.close}>Back to rules</button>
+  </>
+  return <Take key={take} {...props} example={example} retry={()=>again(n=>n+1)}/>
+}
+
+function Take({game,example,retry,launch,current,busy}:Props&{example:Example;retry:()=>void}){
+  const [room,setRoom]=useState(()=>prepare(initial(game,example)))
+  const [big,onTv]=useState(false)
+  const ref=useRef<HTMLDivElement>(null)
+  const result=room.phase==='reveal'
+  const actor=room.players.find(p=>p.id===room.me)!
+  const score=result&&actor.answered&&!isTeam(game)&&game!=='relay'&&game!=='bill'&&game!=='cross'
+  const next=!result?example.advance?.(room):undefined
+  const accent=games[game].color
+  const step=[room.phase,room.round,room.stage].join('-')
+  useLayoutEffect(()=>{
+    ref.current?.closest('dialog')?.scrollTo(0,0)
+    ref.current?.querySelectorAll('.sample-side').forEach(side=>side.scrollTo(0,0))
+  },[step,big])
+
+  function action(move:Move,done?:(ack:Ack)=>void){
+    const frame=example.move(room,move)
+    if(!frame)return
+    const {gain,patch,ack}=frame
+    const updated={...room,...patch}
+    if(gain!=null){
+      updated.players=updated.players.map(p=>p.id===room.me?{...p,gain,score:gain,answered:true}:p)
+    }
+    if(updated.phase==='reveal'&&!result&&!ack)play(gain?'correct':'reveal')
+    done?.({ok:true,...ack})
+    setRoom(updated)
+    if(move.type!=='showChain')onTv(false)
+  }
+  const label=result?'Round complete':'Practice round'
+  return <div className={'rehearsal theme-'+game+(big?' show-tv':'')} ref={ref} style={{'--accent':accent} as React.CSSProperties}>
+    <header className="sample-intro">
+      <img alt="" src={'/games/'+game+'.webp'}/>
+      <div><span>{label} · Sample players</span><h2 id="modal-title">{games[game].title}</h2></div>
+    </header>
+    <div className="sample-guide" role="status">{result?<CheckCircle2/>:<Lightbulb/>}
+      <p>{example.guide(room)}</p>{score&&<b>{actor.gain>0?'+':''}{actor.gain.toLocaleString()} pts</b>}
+    </div>
+    <div className="sample-switch" role="group" aria-label="Preview a screen">
+      <button aria-pressed={!big} onClick={()=>onTv(false)}><Smartphone/>Your phone</button>
+      <button aria-pressed={big} onClick={()=>onTv(true)}><Monitor/>Big screen</button>
+    </div>
+    <div className="sample-panes">
+      <section className="sample-pane tv-side">
+        <h3><Monitor/>Big screen</h3>
+        <div className="sample-side match host">
+          <Round key={step} room={sharedView(room)} busy={false} action={()=>{}}/>
+        </div>
+      </section>
+      <section className="sample-pane phone-side">
+        <h3><Smartphone/>Your phone{!result&&<span>Play here</span>}</h3>
+        <div className="sample-side match player">
+          <Round key={step} room={room} busy={false} action={action}/>
+        </div>
+      </section>
+    </div>
+    {(big||result||next)&&<footer className="sample-footer">
+      {result?<><button className="secondary" onClick={retry}><RotateCcw/>Try again</button>
+        <button className="primary" disabled={busy} onClick={launch}>{current?'Choose game':'Host game'}<ArrowRight/></button>
+      </>:big?<button className="primary" onClick={()=>onTv(false)}><Smartphone/>Back to phone</button>:
+        <button className="primary" onClick={()=>action({type:'continue'})}>{next}<ArrowRight/></button>}
+    </footer>}
+  </div>
+}

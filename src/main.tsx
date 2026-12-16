@@ -1,0 +1,272 @@
+import { cloudSocket } from './cloud'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { createRoot } from 'react-dom/client'
+import { io } from 'socket.io-client'
+import { CircleHelp, LogOut, Maximize, Minimize, ScanLine, Volume2, VolumeX, X } from 'lucide-react'
+import {Modal} from './Dialog'
+import {AlbumProvider,MyPosters} from './Album'
+import {DeliveryStatus} from './DeliveryStatus'
+import {Remote} from './Remote'
+import {Invite,Reserved} from './Arrivals'
+import { HowTo, Join } from './Home'
+import { games } from './games'
+import { Library } from './Library'
+import {syncPreview} from './previewLinks'
+import { rememberGame, rememberQuestion, restore, savePlayed, store } from './preferences'
+import { currentSeat, enterLink, forgetPlayer, forgetSeat, rememberPlayer, saveSeat } from './seats'
+import { useWakeLock } from './useWakeLock'
+import { retireDraft } from './play/useDraft'
+import * as sound from './sound'
+import type { Action, Room, Ack, Reservation } from './protocol'
+import './style.css'
+import './room.css'
+import './lobby.css'
+
+const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : io({autoConnect:false})
+const loadLobby=()=>import('./Lobby')
+const loadStage=()=>import('./Room')
+const Lobby=lazy(loadLobby)
+const Stage=lazy(loadStage)
+
+// A room can outlive the site version its host opened. Refresh once if the
+// old chunks disappeared during a release. The tab retains its seat.
+window.addEventListener('vite:preloadError',event=>{
+  try{
+    const key='taptrum-reloaded'
+    if(Date.now()-Number(sessionStorage.getItem(key)??0)<60000)return
+    sessionStorage.setItem(key,String(Date.now()))
+    event.preventDefault()
+    location.reload()
+  }catch{}
+})
+let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
+if(joinCode) enterLink(joinCode)
+
+type Panel = 'join'|'playHere'|'help'|'exit'|'lobby'|null
+
+function App(){
+  const [room,setRoom] = useState<Room|null>(null)
+  const [reservation,reserve]=useState<Reservation|null>(null)
+  const [panel,setPanel] = useState<Panel>(joinCode&&!currentSeat()?'join':null)
+  const sfx = useSyncExternalStore(sound.onChange,sound.isEnabled)
+  const [full,setFull] = useState(false)
+  const [offline,setOffline] = useState(false)
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState('')
+  const [notice,setNotice] = useState('')
+  const [restoring,setRestoring] = useState(!!currentSeat())
+  const last = useRef<Room|null>(null)
+  const active = useRef(false)
+  const host = room?.me==='host'||room?.hosting
+  const seated=room??reservation
+  const betweenSightings=room?.game==='spotted'&&room.phase==='play'&&room.me!=='host'
+  useWakeLock((!!reservation&&!reservation.resting)||!!room&&!betweenSightings&&(host||room.phase==='play'||room.phase==='reveal'||room.remote===room.me))
+  // Prepare play while guests assemble so the clock never waits on game art.
+  useEffect(()=>{
+    if(room?.phase==='lobby')void loadStage().catch(()=>{})
+  },[room?.phase])
+
+  function show(next:Panel){
+    setError('')
+    setPanel(next)
+    if(!next && joinCode) {
+      history.replaceState(null,'','/')
+      joinCode=''
+    }
+  }
+  useEffect(()=>{
+    if(!notice) return
+    const handle = window.setTimeout(()=>setNotice(''),4200)
+    return ()=>window.clearTimeout(handle)
+  },[notice])
+  function action(data:Action, done?:(ack:Ack)=>void){
+    if(active.current) return
+    if(!socket.connected){
+      setNotice('Connecting to Taptrum. Try again in a moment.')
+      return
+    }
+    if(room?.position && !['leave','end','resume','join','create'].includes(data.type)){
+      data={...data,position:room.position}
+    }
+    if(data.type==='answer' && room?.stage) data={...data,stage:room.stage}
+    if(data.type==='create'||data.type==='join'||data.type==='resume')void loadLobby().catch(()=>{})
+    active.current=true
+    setBusy(true)
+    setError('')
+    setNotice('')
+    socket.timeout(8000).emit('action',data,(err:Error|null,result:Ack)=>{
+      setBusy(false)
+      active.current=false
+      if(err){
+        setNotice('Couldn’t reach the room. Please try again.')
+        if(socket.connected) socket.disconnect().connect()
+        return
+      }
+      if(!result.ok){
+        const reason = result.error??'Couldn’t complete that action.'
+        if(data.type==='resume'){
+          forgetPlayer(data.token)
+          if(!currentSeat()||(!last.current&&joinCode)){
+            forgetSeat()
+            setRestoring(false)
+            setPanel('join')
+            setError('That seat has expired. Enter a name to join again.')
+          }else clearRoom(reason)
+        }
+        else if(data.type==='join'||data.type==='playHere') setError(reason)
+        else setNotice(reason)
+        return
+      }
+      if(data.type==='join'||data.type==='playHere'||data.type==='profile'){
+        store('name',data.name)
+        store('avatar',data.type!=='profile'&&data.autoAvatar?null:data.avatar)
+      }
+      if(result.token&&result.code) saveSeat({code:result.code,token:result.token})
+      if(data.type==='create')syncPreview()
+      if(data.type!=='answer') show(null)
+      done?.(result)
+    })
+  }
+  function clearRoom(reason:string){
+    if(!currentSeat()&&!last.current)return
+    forgetSeat()
+    retireDraft()
+    setRestoring(false)
+    last.current=null
+    setRoom(null)
+    reserve(null)
+    show(null)
+    if(reason!=='You left the room.') setNotice(reason)
+  }
+  useEffect(()=>{
+    const onFull = ()=>setFull(!!document.fullscreenElement)
+    const onConnect = ()=>{
+      setOffline(false)
+      const seat = currentSeat()
+      if(seat) action({type:'resume',code:seat.code,token:seat.token})
+    }
+    const onDisconnect = ()=>setOffline(true)
+    const onState = (next:Room|Reservation)=>{
+      retireDraft(next.phase==='waiting'?undefined:next)
+      if(next.phase==='waiting'){
+        last.current=null
+        rememberPlayer(next)
+        reserve(next)
+        setRoom(null)
+        setRestoring(false)
+        return
+      }
+      reserve(null)
+      const prev = last.current
+      if(next.phase==='play'&&next.buzzer&&prev?.buzzer&&prev.gameInstance===next.gameInstance){
+        const current=next.buzzer.entries.find(e=>!e.result)?.id
+        const old=prev.buzzer.entries.find(e=>!e.result)?.id
+        const speaker=next.me==='host'||next.hosting
+        if(next.buzzer.state==='open'&&current&&current!==old&&(speaker||next.me===current))sound.play('buzz')
+        if(speaker&&next.buzzer.state==='closed'&&prev.buzzer.state==='open'&&
+          next.buzzer.entries.some(e=>e.result==='correct'))sound.play('correct')
+      }
+      if(prev?.pausedMs && next.phase==='play'&&!next.pausedMs)sound.play('ready')
+      if(prev?.phase!==next.phase || prev.round!==next.round || prev.gameInstance!==next.gameInstance){
+        window.scrollTo(0,0)
+        if(next.phase==='reveal' && next.me!=='host'){
+          const player=next.players.find(p=>p.id===next.me)
+          sound.play(player?.gain?'correct':'reveal')
+        }else if(next.phase!=='lobby') sound.play(next.phase)
+      }
+      if(next.phase==='lobby' && next.players.length>(prev?.players.length??0)){
+        const ready=next.players.filter(p=>p.connected&&!p.resting).length===games[next.game].min
+        sound.play(ready?'ready':'join')
+      }
+      const newStep=(next.stage&&prev?.stage&&prev.stage!==next.stage)||
+        (next.shop&&prev?.shop&&next.shop.pick!==prev.shop.pick)
+      if(next.phase==='play' && newStep && next.round===prev?.round) {
+        window.scrollTo(0,0)
+        sound.play('ready')
+      }
+      if(next.phase==='play'&&next.gameInstance!==prev?.gameInstance)rememberGame(next.game)
+      if(next.me==='host'||next.hosting){
+        savePlayed(next.history)
+      }else{
+        rememberPlayer(next)
+        rememberQuestion(next)
+      }
+      last.current=next
+      setRoom(next)
+      setRestoring(false)
+    }
+    socket.on('connect',onConnect).on('disconnect',onDisconnect).on('connect_error',onDisconnect)
+      .on('state',onState).on('closed',clearRoom)
+    socket.connect()
+    document.addEventListener('fullscreenchange',onFull)
+    document.addEventListener('pointerdown',sound.unlock)
+    const onVisible = ()=>{
+      if(!document.hidden && !socket.connected) socket.connect()
+    }
+    document.addEventListener('visibilitychange',onVisible)
+    return ()=>{
+      document.removeEventListener('fullscreenchange',onFull)
+      document.removeEventListener('pointerdown',sound.unlock)
+      document.removeEventListener('visibilitychange',onVisible)
+      socket.removeAllListeners().disconnect()
+    }
+  },[])
+  const expand = async()=>{
+    try {
+      if(document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch {setNotice('Full screen isn’t available in this browser.')}
+  }
+  const goHome = ()=>{if(seated) show('exit'); else show(null)}
+  const exitText = host?'End room':'Leave room'
+
+  if(panel==='join'&&joinCode&&!seated)return <div className="app invite-entry">
+    <header className="site-header"><div className="shell topbar">
+      <button className="brand" aria-label="Taptrum home" onClick={goHome}><img alt="" src="/taptrum.svg"/>Taptrum</button>
+      <button className="icon" onClick={goHome} aria-label="Close"><X/></button>
+    </div></header>
+    <main className="invite-sheet">
+      <Join linked error={error} initialCode={joinCode} busy={busy} onSubmit={action}/>
+      {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
+    </main>
+  </div>
+
+  const accent=seated?games[seated.game].color:'#d2ff54'
+  return <div style={{'--accent':accent} as React.CSSProperties} className={'app '+(seated?'in-room theme-'+seated.game:'')} onClickCapture={e=>{
+    if((e.target as HTMLElement).closest('button:not(.mute)')) {sound.unlock();sound.play('tap')}
+  }}>
+    <header className="site-header"><div className="shell topbar">
+      <button className="brand" aria-label="Taptrum home" onClick={goHome}><img alt="" src="/taptrum.svg"/>Taptrum</button>
+      <nav aria-label="Game controls">
+        {host&&room&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
+        {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy} back={()=>show('lobby')}/>}
+        {!seated&&<MyPosters/>}
+        <button className="head-help" onClick={()=>show('help')} aria-label="How to play"><CircleHelp/><span>How to play</span></button>
+        <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}</button>
+        {document.fullscreenEnabled&&<button className="icon expand" onClick={expand} aria-label={full?'Exit fullscreen':'Enter fullscreen'} title={full?'Exit fullscreen':'Enter fullscreen'}>{full?<Minimize/>:<Maximize/>}</button>}
+        {!seated&&<button className="primary join-button" onClick={()=>show('join')}><ScanLine/>Join room</button>}
+        {seated&&<button className="head-exit" onClick={goHome} aria-label={exitText}><LogOut/><span>{exitText}</span></button>}
+      </nav>
+    </div></header>
+    {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
+    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading">Rejoining the room…</main> : <Library busy={busy} choose={game=>action({type:'create',game,history:restore('decks',{})})}/> :
+      <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
+        {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy} help={()=>show('help')} playHere={()=>show('playHere')}/> :
+          <Stage room={room} socket={socket} action={action} busy={busy} returnLobby={()=>show('lobby')}/>}
+      </Suspense>}
+    {panel&&<Modal close={()=>show(null)}>
+      {panel==='help'&&<HowTo game={room?.game} accuracyOnly={room?.accuracyOnly}/>}
+      {panel==='join'&&<Join error={error} initialCode={joinCode} busy={busy} onSubmit={action}/>}
+      {panel==='playHere'&&room&&<Join hosting error={error} initialCode={room.code} busy={busy} onSubmit={action}/>}
+      {seated&&(panel==='lobby'||panel==='exit')&&<>
+        <h2 id="modal-title">{panel==='lobby'?'Back to lobby?':exitText+'?'}</h2>
+        <p>{panel==='lobby'?'This ends the current game. Everyone stays in the room and keeps their game night wins.':reservation?'This gives up your spot in the next game.':host?'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
+        <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className="primary" disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
+      </>}
+      {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
+    </Modal>}
+    {!panel && (offline?!seated:notice)&& <div className="toast" role="status">{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</div>}
+  </div>
+}
+
+createRoot(document.getElementById('root')!).render(<AlbumProvider><App/></AlbumProvider>)

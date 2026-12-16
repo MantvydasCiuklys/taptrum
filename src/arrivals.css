@@ -1,0 +1,26 @@
+.invite-button,.arrival-count,.running-now{display:flex;align-items:center;gap:9px}
+.invite-button{min-height:38px;min-width:40px;padding:0 12px;color:#ebebef;background:#ffffff08;border:1px solid var(--line);border-radius:11px;font-size:15px;letter-spacing:.045em;font-weight:650;margin-right:5px}
+.invite-button svg{width:17px}
+.invite-button:hover{border-color:var(--line-hi);background:#ffffff10}
+.invite-button b{display:grid;place-items:center;min-width:20px;height:20px;font-size:12px;font-weight:680;letter-spacing:0;border-radius:20px;color:var(--bg);background:var(--lime)}
+.invite-now{text-align:center;width:min(410px,calc(100vw - 28px))}
+.invite-now .dialog-content h2{padding:0 17px;margin-bottom:12px}
+.invite-now .scan{padding:0;border:0}
+.invite-now .qr-link{margin-block:20px;width:min(100%,32vh)}
+.arrival-count{justify-content:center;color:var(--lime);font-size:15px;font-weight:560;margin:17px auto 0}
+.arrival-count svg{width:18px}
+.results .arrival-count + .result-actions{margin-top:16px}
+.reserved{max-width:418px}
+.reserved .in-label{margin:19px auto 22px}
+.reserved>p{margin:19px auto 30px;text-wrap:pretty}
+.reserved .text-button{color:var(--text);margin-top:18px}
+.running-now{gap:16px;padding:12px;background:var(--panel);border-radius:16px;border:1px solid var(--line);text-align:left}
+.running-now img{width:98px;height:66px;object-fit:cover;border-radius:11px}
+.running-now small{font-weight:490;color:var(--text);font-size:14px}
+.running-now strong{font:710 20px var(--display);display:block;letter-spacing:-.03em}
+@media(max-width:760px){
+  .invite-button{min-width:36px;min-height:36px;margin-right:3px;padding:0 9px;gap:6px}
+  .invite-button span{display:none}
+  .invite-button svg{width:17px}
+  .invite-now .dialog-content h2{padding:0 12px}
+}

@@ -1,0 +1,10 @@
+node_modules
+dist
+*.log
+.env*
+*.zip
+build
+sites
+
+.openai/
+.DS_Store

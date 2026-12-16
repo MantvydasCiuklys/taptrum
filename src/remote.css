@@ -1,0 +1,32 @@
+.person-menu,.remote-panel{text-align:left}
+.person-menu h2 .face{font-size:24px;letter-spacing:-.03em;font-weight:720;max-width:100%}
+.person-menu p+p{margin-top:10px}
+.person-menu .primary{margin-top:25px;width:100%}
+.person-menu .dialog-actions .primary{margin-top:0}
+.person-menu .remove{color:var(--red);margin-top:12px;width:100%}
+button.phone-remote{display:flex;align-items:center;gap:7px;min-height:39px;padding:0 12px;color:var(--lime);font-size:14px;border:1px solid #d2ff5440;border-radius:11px;margin-right:8px}
+.phone-remote svg{width:18px;height:18px}
+.remote-buttons{display:grid;gap:10px;margin:20px auto 10px}
+.remote-panel .text-button{width:100%}
+.remote-hint,.remote-lobby,.remote-lobby>div,.remote-lobby .remote-selection,.remote-roster{display:flex;justify-content:center;align-items:center;gap:8px}
+.remote-hint{color:var(--lime);font-size:15px;font-weight:580;margin:12px auto}
+.remote-hint svg{width:18px;height:18px}
+.remote-lobby{margin:18px auto 0;flex-direction:column;align-items:stretch}
+.remote-lobby>div{justify-content:space-between}
+.remote-lobby .lobby-setting{border:0;padding:0}
+.remote-lobby .lobby-setting .settings-summary{display:none}
+.remote-selection{flex:1}
+.remote-lobby>div .secondary{min-height:44px;font-size:14px}
+.remote-lobby .primary{margin-top:5px}
+.remote-roster{color:var(--text);font-size:14px;margin:5px auto 20px;gap:6px}
+.remote-roster svg,.players button .lucide-monitor-play{color:var(--lime);height:17px;width:17px}
+.remote-roster span{color:var(--light);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%}
+button.remote-next{margin:12px auto 0;min-width:210px}
+@media(max-width:540px){
+  button.phone-remote{font-size:13px;padding:0 8px;min-height:36px;margin-right:3px}
+  .phone-remote svg{height:16px;width:16px}
+}
+@media(max-width:359px){
+  button.phone-remote{min-width:36px;margin:0}
+  .phone-remote span{display:none}
+}

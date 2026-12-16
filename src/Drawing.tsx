@@ -1,0 +1,302 @@
+import { memo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
+import { Check, Eraser, Trash2, Undo2 } from 'lucide-react'
+import type { Socket } from 'socket.io-client'
+import type { Ink, Point, Stroke } from './protocol'
+import { MAX_STROKES, readDraft, saveDraft, snapshot } from './drawingDraft'
+import './drawing.css'
+
+const palette = [
+  ['Ink', '#221936'], ['Red', '#f13356'], ['Orange', '#ff8b29'],
+  ['Yellow', '#ffdc35'], ['Green', '#36d988'], ['Blue', '#3283ff'],
+  ['Purple', '#9d55f8'],
+]
+const widths = ['Fine', 'Medium', 'Bold']
+const white = '#ffffff'
+
+// Coordinates on the wire stay in an 800 × 500 space on every device.
+function point(event: PointerEvent<HTMLCanvasElement>): Point {
+  const box = event.currentTarget.getBoundingClientRect()
+  return [
+    Math.min(800, Math.max(0, Math.round(800 * (event.clientX - box.left) / box.width))),
+    Math.min(500, Math.max(0, Math.round(500 * (event.clientY - box.top) / box.height))),
+  ]
+}
+
+function paint(ctx: CanvasRenderingContext2D, { points, color, size }: Stroke, offset = 0) {
+  if (!points.length) return
+  const [x, y] = points[offset]
+  ctx.beginPath()
+  if (points.length === 1) {
+    ctx.fillStyle = color
+    ctx.arc(x, y, size / 2, 0, Math.PI * 2)
+    ctx.fill()
+    return
+  }
+  ctx.strokeStyle = color
+  ctx.lineWidth = size
+  ctx.lineJoin = ctx.lineCap = 'round'
+  ctx.moveTo(x, y)
+  for (let i = offset + 1; i < points.length; i++) ctx.lineTo(...points[i])
+  ctx.stroke()
+}
+
+export function redraw(ctx: CanvasRenderingContext2D, strokes: Stroke[]) {
+  ctx.fillStyle = white
+  ctx.fillRect(0, 0, 800, 500)
+  strokes.forEach(stroke => paint(ctx, stroke))
+}
+
+export const Picture = memo(function Picture({ strokes }: { strokes: Stroke[] }) {
+  const board = useRef<HTMLCanvasElement>(null)
+  useLayoutEffect(() => {
+    redraw(board.current!.getContext('2d')!, strokes)
+  }, [strokes])
+  return <div className="sketch-board">
+    <canvas ref={board} width={800} height={500} aria-label="Previous drawing" />
+  </div>
+})
+
+type Props = { socket: Socket; canDraw: boolean; active: boolean; position?:string; finished?:(canvas:HTMLCanvasElement|null)=>void }
+type Draft = { draftKey: string; onChange: (strokes: Stroke[]) => void }
+
+export default function Drawing(props: Props) {
+  return <Board {...props} />
+}
+
+export function LocalDrawing({ draftKey, onChange, disabled }: Draft & { disabled: boolean }) {
+  return <Board key={draftKey} draftKey={draftKey} onChange={onChange} canDraw={!disabled} active />
+}
+
+type BoardProps = Omit<Props, 'socket'> & Partial<Draft> & { socket?: Socket }
+
+function Board({ socket, canDraw, active, draftKey, onChange, position, finished }: BoardProps) {
+  const board = useRef<HTMLCanvasElement>(null)
+  const strokes = useRef<Stroke[]>([])
+  const pointer = useRef<{ id: number; type: string } | null>(null)
+  const lastPen = useRef(-Infinity)
+  const queued = useRef<Point[]>([])
+  const timer = useRef<number | undefined>(undefined)
+  const notify = useRef(onChange)
+  const restored = useRef(false)
+  const [ready, setReady] = useState(false)
+  const [status, setStatus] = useState<'empty' | 'open' | 'full'>('empty')
+  const hasInk = status !== 'empty'
+  const [color, setColor] = useState(palette[0][1])
+  const [weight, setWeight] = useState(1)
+  const [erasing, setErasing] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const editable = canDraw && active
+  useEffect(()=>{
+    if(finished)finished(!active&&ready&&hasInk?board.current:null)
+  },[finished,active,ready,hasInk])
+
+  useLayoutEffect(() => { notify.current = onChange }, [onChange])
+
+  function updateStatus(length: number) {
+    setStatus(!length ? 'empty' : !socket && length >= MAX_STROKES ? 'full' : 'open')
+  }
+
+  function apply(ink: Ink) {
+    const ctx = board.current?.getContext('2d')
+    if (!ctx) return
+    const lines = strokes.current
+    if (ink.op === 'add') {
+      const line = lines.at(-1)
+      if (!line) return
+      const from = line.points.length - 1
+      line.points.push(...ink.points)
+      paint(ctx, line, from)
+      return
+    }
+    if (ink.op === 'start') {
+      lines.push({ ...ink.stroke, points: [...ink.stroke.points] })
+      paint(ctx, ink.stroke)
+    } else {
+      if (ink.op === 'undo') lines.pop()
+      else lines.length = 0
+      redraw(ctx, lines)
+    }
+    updateStatus(lines.length)
+  }
+
+  function resetPointer() {
+    window.clearTimeout(timer.current)
+    timer.current = undefined
+    queued.current = []
+    pointer.current = null
+  }
+
+  useEffect(() => {
+    const ctx = board.current!.getContext('2d')!
+    ctx.setTransform(2, 0, 0, 2, 0, 0)
+    function sync() { socket?.emit('sync') }
+    function restore(lines: Stroke[]) {
+      resetPointer()
+      strokes.current = lines
+      redraw(ctx, lines)
+      updateStatus(lines.length)
+      setReady(true)
+    }
+    function disconnect() {
+      resetPointer()
+      setReady(false)
+    }
+    if (!socket) {
+      if (draftKey === undefined) return
+      const saved = readDraft(draftKey)
+      restore(saved)
+      if (!restored.current) {
+        restored.current = true
+        notify.current?.(saved.slice())
+      }
+      function pause() {
+        if (pointer.current && document.hidden) {
+          flush()
+          resetPointer()
+        }
+      }
+      document.addEventListener('visibilitychange', pause)
+      return () => {
+        document.removeEventListener('visibilitychange', pause)
+        if (pointer.current) saveDraft(draftKey, snapshot(strokes.current))
+        resetPointer()
+      }
+    }
+    socket.on('canvas', restore)
+    socket.on('ink', apply)
+    socket.on('disconnect', disconnect)
+    socket.on('connect', sync)
+    if (socket.connected) sync()
+    return () => {
+      resetPointer()
+      socket.off('canvas', restore)
+      socket.off('ink', apply)
+      socket.off('disconnect', disconnect)
+      socket.off('connect', sync)
+    }
+  }, [socket, active, draftKey, position])
+
+  useLayoutEffect(() => {
+    if (!socket && !editable && pointer.current) {
+      flush()
+      resetPointer()
+    }
+  }, [socket, editable])
+
+  // Paint immediately on the phone and batch moves for the other screens.
+  function flush() {
+    window.clearTimeout(timer.current)
+    timer.current = undefined
+    if (draftKey !== undefined) {
+      const copy = snapshot(strokes.current)
+      saveDraft(draftKey, copy)
+      notify.current?.(copy)
+    } else if (queued.current.length && socket?.connected) {
+      socket.emit('ink', { op: 'add', points: queued.current, position })
+    }
+    queued.current = []
+  }
+
+  function send(ink: Ink) {
+    if (!ready || !editable || socket?.connected === false || pointer.current !== null) return
+    apply(ink)
+    if (socket) socket.emit('ink', {...ink,position})
+    else if (ink.op === 'start') timer.current = window.setTimeout(flush, 250)
+    else flush()
+  }
+
+  function begin(event: PointerEvent<HTMLCanvasElement>) {
+    if (!ready || !editable || socket?.connected === false || event.button !== 0) return
+    // Ignore secondary fingers and large palm contacts. Give a stylus priority
+    // if the side of the hand touched the board just before its tip.
+    if (event.pointerType === 'touch' && (!event.isPrimary || Math.max(event.width, event.height) > 56 ||
+      performance.now() - lastPen.current < 450)) return
+    if (event.pointerType === 'pen' && pointer.current?.type === 'touch') {
+      resetPointer()
+      send({ op: 'undo' })
+    }
+    if (pointer.current || (!socket && (strokes.current.length >= MAX_STROKES ||
+      (erasing && !strokes.current.length)))) return
+    setConfirming(false)
+    event.currentTarget.setPointerCapture(event.pointerId)
+    send({ op: 'start', stroke: {
+      color: erasing ? white : color,
+      size: (erasing ? [18, 34, 50] : [5, 11, 24])[weight],
+      points: [point(event)],
+    } })
+    pointer.current = { id: event.pointerId, type: event.pointerType }
+  }
+
+  function move(event: PointerEvent<HTMLCanvasElement>) {
+    if (pointer.current?.id !== event.pointerId || !editable) return
+    const p = point(event)
+    const last = strokes.current.at(-1)?.points.at(-1)
+    if (last && last[0] === p[0] && last[1] === p[1]) return
+    apply({ op: 'add', points: [p] })
+    if (!socket) {
+      timer.current ??= window.setTimeout(flush, 250)
+      return
+    }
+    queued.current.push(p)
+    if (queued.current.length >= 24) flush()
+    else timer.current ??= window.setTimeout(flush, 32)
+  }
+
+  function finish(event: PointerEvent<HTMLCanvasElement>) {
+    if (pointer.current?.id !== event.pointerId) return
+    if (pointer.current.type === 'pen') lastPen.current = performance.now()
+    if (event.type === 'pointerup') move(event)
+    flush()
+    pointer.current = null
+  }
+
+  return (
+    <div className="sketch-board">
+      <canvas ref={board} width={1600} height={1000} data-editable={editable}
+        aria-label={editable ? 'Draw here' : socket ? 'Live drawing' : 'Your drawing'}
+        onPointerDown={begin} onPointerMove={move} onPointerUp={finish}
+        onPointerCancel={finish} onLostPointerCapture={finish} />
+      {(editable || !socket) && <fieldset className="sketch-tools" disabled={!editable} aria-label="Drawing tools">
+        {status === 'full' && <p role="status">Stroke limit reached. Undo a stroke or clear to keep drawing.</p>}
+        <div className="sketch-colors">
+          {palette.map(([name, value], i) => (
+            <button type="button" key={value} title={name} aria-label={name}
+              aria-pressed={color === value && !erasing}
+              onClick={() => { setColor(value); setErasing(false); setConfirming(false) }}>
+              <span style={{ backgroundColor: value }}>
+                {color === value && !erasing && <Check size={18} strokeWidth={4}
+                  color={i >= 2 && i <= 4 ? '#211735' : 'white'} />}
+              </span>
+            </button>
+          ))}
+        </div>
+        {confirming ? (
+          <div className="sketch-confirm" role="group" aria-label="Confirm clear"
+            onKeyDown={e => { if (e.key === 'Escape') setConfirming(false) }}>
+            <span>Clear drawing?</span>
+            <button type="button" autoFocus onClick={() => setConfirming(false)}>Cancel</button>
+            <button type="button" disabled={!ready}
+              onClick={() => { send({ op: 'clear' }); setConfirming(false) }}>Clear</button>
+          </div>
+        ) : (
+          <div className="sketch-actions">
+            <div className="sketch-widths">
+              {widths.map((name, i) => (
+                <button type="button" key={name} title={name} aria-label={name}
+                  aria-pressed={i === weight} onClick={() => setWeight(i)}>
+                  <span style={{ width: 5 + 5 * i }} />
+                </button>
+              ))}
+            </div>
+            <button type="button" aria-label="Eraser" title="Eraser"
+              aria-pressed={erasing} onClick={() => setErasing(!erasing)}><Eraser /></button>
+            <button type="button" aria-label="Undo" title="Undo"
+              disabled={!ready || !hasInk} onClick={() => send({ op: 'undo' })}><Undo2 /></button>
+            <button type="button" aria-label="Clear drawing" title="Clear drawing"
+              disabled={!ready || !hasInk} onClick={() => setConfirming(true)}><Trash2 /></button>
+          </div>
+        )}
+      </fieldset>}
+    </div>
+  )
+}

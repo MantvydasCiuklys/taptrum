@@ -1,0 +1,160 @@
+.dinner{container:dinner / inline-size}
+.dinner header p,.dinner-update,.dinner-controls p,.dinner-done p{
+  font-size:clamp(15px,1.9cqi,22px);line-height:1.4;text-wrap:balance
+}
+.dinner header p{margin-top:12px}
+.dinner-secret,.dinner-requests{
+  border-radius:16px;border:1px solid var(--line);text-align:left;padding:12px 16px
+}
+.dinner-secret{background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
+.dinner-secret button,.dinner-secret button span,.dinner-secret>div,.dinner-secret strong,
+.dinner-requests>div>div,.dinner-update,.dinner-controls>div,.dinner-done strong,
+.dinner-outcome article>div,.dinner-outcome article span,.dinner-outcome details p{
+  display:flex;align-items:center;gap:8px
+}
+.dinner-secret button{
+  width:100%;min-height:38px;margin:-7px 0;color:var(--accent);font-size:14px;font-weight:630
+}
+.dinner-secret button span{margin-left:auto;color:var(--text);font-weight:520}
+.dinner-secret svg.lucide,.dinner-controls svg.lucide,.dinner-done svg.lucide{width:17px;height:17px}
+.dinner-secret h1,.sample-side .dinner-secret h1{
+  font-size:clamp(20px,6.4cqi,26px);line-height:1.25;letter-spacing:-.035em;
+  margin:12px 0 9px;text-wrap:pretty
+}
+.dinner-secret>div{justify-content:space-between;line-height:1.3;color:var(--text);font-size:14px;gap:12px}
+.dinner-secret strong{white-space:nowrap;font-weight:590;gap:4px}
+.dinner .met{color:var(--lime)}
+
+/* The avatar centers trace the table rim. Position each guest by ID so a
+   confirmed trade moves just those two guests, in both views. */
+.dinner-board{
+  --chair:clamp(44px,7cqi,76px);
+  --seat-type:clamp(14px,2.05cqi,22px);
+  --rim-offset:calc(var(--seat-type)*.8);
+  position:relative;height:clamp(294px,43cqi,462px);
+  margin:clamp(12px,2cqi,24px) auto
+}
+.dinner-top{
+  position:absolute;inset:calc(13% - var(--rim-offset)) 10% calc(13% + var(--rim-offset));
+  display:grid;place-items:center;border-radius:50%;background:var(--panel);
+  background:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--accent) 7%,var(--panel)),#191a1e 88%);
+  border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));
+  box-shadow:0 7px 0 2px #18181b,0 9px 0 2px var(--line),inset 0 0 0 6px #ffffff06
+}
+.dinner-top::before,.dinner-top::after{
+  content:"";position:absolute;border-radius:inherit;inset:6% 3%;
+  border:1px solid color-mix(in srgb,var(--accent) 19%,transparent)
+}
+.dinner-top::after{inset:7.25% 3.7%;opacity:.55}
+.dinner-top>div{display:grid;justify-items:center;position:relative;line-height:1.24;gap:2px}
+.dinner-top svg.lucide{color:var(--accent);height:clamp(20px,3cqi,33px);width:auto;margin-bottom:5px}
+.dinner-top b{font:750 clamp(24px,4.3cqi,48px)/1.1 var(--display);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.dinner-top span{font-size:clamp(14px,1.9cqi,21px);font-weight:530;color:var(--text)}
+.dinner-board ol{list-style:none;padding:0;margin:0}
+.dinner-board li{
+  position:absolute;left:var(--seat-x);top:var(--seat-y);width:18%;
+  transform:translate(-50%,-50%);transition:left .5s cubic-bezier(.36,0,.25,1),top .5s cubic-bezier(.36,0,.25,1)
+}
+.dinner-board.crowded li{width:15.75%}
+.dinner-board button{flex-direction:column;width:100%;gap:4px;border-radius:15px}
+.dinner-chair{
+  position:relative;display:grid;place-items:center;border-radius:50%;
+  width:var(--chair);height:var(--chair);background:var(--bg);
+  border:3px solid var(--bg);box-shadow:0 0 0 1px #ffffff36;
+  transition:box-shadow .18s,transform .18s
+}
+.dinner-chair .avatar{width:100%!important;height:100%!important}
+.dinner-chair .dinner-badge{
+  position:absolute;display:grid;place-items:center;right:-12%;bottom:-6%;
+  width:max(18px,43%);aspect-ratio:1;border:2px solid var(--bg);border-radius:50%;
+  background:var(--light);color:var(--bg)
+}
+.dinner-badge svg.lucide{width:65%;height:65%;stroke-width:2.6}
+.dinner-name{
+  display:block;max-width:100%;padding:2px 6px 3px;border-radius:8px;
+  background:var(--bg);line-height:1.22;letter-spacing:-.026em;font-weight:630;
+  font-size:var(--seat-type);text-overflow:ellipsis;white-space:nowrap;overflow:hidden
+}
+.dinner-board .mine .dinner-chair{box-shadow:0 0 0 2px var(--accent)}
+.dinner-board .mine .dinner-name{color:var(--accent)}
+.dinner-board .settled .avatar,.dinner-board .away .avatar{opacity:.63}
+.dinner-board .picked .dinner-chair,.dinner-board .negotiating .dinner-chair{
+  box-shadow:0 0 0 2px var(--lime),0 0 0 7px #d2ff5416
+}
+.dinner-board :is(.picked,.negotiating) .dinner-badge{
+  background:var(--lime)
+}
+.dinner-board :is(.picked,.negotiating) .dinner-name{color:var(--lime)}
+.dinner-update{justify-content:center;margin:4px auto 12px;color:var(--light)}
+.dinner-update svg.lucide{color:var(--accent);height:1.15em;width:1.15em}
+@media(hover:hover){
+  .dinner-board button:enabled:hover .dinner-chair{box-shadow:0 0 0 2px var(--lime);transform:translateY(-2px)}
+}
+
+.dinner-requests{background:var(--panel);margin-top:11px}
+.dinner-requests p{font-size:14px;line-height:1.3;color:var(--light);margin-bottom:7px}
+.dinner-requests>div{max-height:166px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.dinner-requests>div>div{min-height:53px;line-height:1.2}
+.dinner-requests>div>div+div{border-top:1px solid var(--line)}
+.dinner-requests strong{margin-right:auto;font-weight:620}
+.dinner-requests button{min-height:42px;font-size:14px;padding:0 12px;border-radius:10px}
+.dinner-controls>div{justify-content:center;gap:10px}
+.dinner-controls p{margin-bottom:12px}
+.dinner-controls button{padding:7px 14px;min-height:49px}
+.dinner-controls .primary{flex:1.55;min-width:0}
+.dinner-controls .secondary{flex:1}
+.dinner-controls .dinner-pending{justify-content:space-between;text-align:left;font-size:16px}
+.dinner-pending .secondary{flex:none}
+.dinner-done strong{justify-content:center;color:var(--lime);margin-bottom:5px;font-weight:600}
+.dinner-outcome>div{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,288px),1fr))}
+.dinner-outcome article{padding:13px 16px;border:1px solid var(--line);border-radius:14px;text-align:left;background:var(--panel)}
+.dinner-outcome article.personal{border-color:color-mix(in srgb,var(--accent) 58%,transparent)}
+.dinner-outcome article>div{justify-content:space-between;line-height:1.3}
+.dinner-outcome article strong{font-size:clamp(15px,1.7cqi,20px);font-weight:620}
+.dinner-outcome article span{gap:4px;white-space:nowrap;font-size:14px}
+.dinner-outcome article span:not(.met){color:var(--red)}
+.dinner-outcome article svg.lucide{width:17px;height:17px}
+.dinner-outcome article p{margin:5px 0 0;font-size:clamp(15px,1.6cqi,19px);line-height:1.35}
+.dinner-outcome details{margin-top:14px}
+.dinner-outcome summary{cursor:pointer;color:var(--accent);font-size:15px}
+.dinner-outcome details p{justify-content:center;margin-top:6px}
+
+@container dinner (max-width:565px){
+  .dinner-board{
+    --chair:clamp(36px,11.6cqi,48px);--seat-type:clamp(13px,4cqi,16px);
+    height:clamp(225px,71cqi,288px)
+  }
+  .dinner-board li{width:21%}
+  .dinner-board.crowded{height:clamp(374px,112cqi,462px);--chair:clamp(35px,10.9cqi,44px)}
+  .dinner-board.crowded li{width:23.5%;left:var(--tall-x);top:var(--tall-y)}
+  .dinner-board.crowded .dinner-top{inset:calc(10% - var(--rim-offset)) 13% calc(10% + var(--rim-offset))}
+  .dinner-board button{gap:3px}
+  .dinner-chair{border-width:2px}
+  .dinner-name{padding:2px 4px}
+  .dinner-top svg.lucide{margin-bottom:2px}
+  .dinner-secret,.dinner-requests{padding:11px 13px}
+  .dinner-controls button{font-size:15px}
+}
+@container dinner (max-width:340px){
+  .dinner-requests>div>div{gap:5px}
+  .dinner-requests button{padding:0 8px;font-size:13px}
+  .dinner-requests .avatar{display:none}
+  .dinner-top b{font-size:22px}
+  .dinner-top span{font-size:13px}
+  .dinner-controls button{padding-inline:10px}
+  .dinner-controls .dinner-pending{font-size:14px}
+  .dinner-secret>div{font-size:13px}
+}
+@media(max-height:850px){
+  .room.match:has(.dinner) .gameplay{margin-block:32px 19px}
+  @container dinner (min-width:566px){
+    .host .dinner-board{
+      --chair:clamp(44px,7cqi,60px);--seat-type:clamp(14px,2.05cqi,19px);
+      height:clamp(300px,43cqi,355px)
+    }
+    .host .dinner-board.crowded{min-height:375px}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .dinner-board li,.dinner-chair{transition:none}
+}

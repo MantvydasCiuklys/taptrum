@@ -1,0 +1,279 @@
+import {useEffect, useId, useRef, useState} from 'react'
+import {createPortal} from 'react-dom'
+import {
+  ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Download,
+  FolderOpen, Layers, Plus, Trash2, Upload, X,
+} from 'lucide-react'
+import {customGames, customLimits as max} from '../shared/custom.mjs'
+import {games} from './games'
+import type {Game} from './protocol'
+import {
+  blankCard, CardError, downloadPack, examples, importPack, makePack, readLibrary, writeLibrary,
+  type CustomCard, type CustomPack, type FullPack, type QuizCard, type SavedPack, type SecretCard,
+} from './customData'
+import './custom.css'
+
+export type {CustomCard, CustomPack} from './customData'
+
+type Props = {
+  game: Game
+  value?: CustomPack | null
+  onChange: (pack:FullPack | null) => void
+  needed?: number
+  busy?: boolean
+}
+
+const countText = (n:number) => n + (n===1?' card':' cards')
+
+export default function CustomCards({game,value,onChange,needed,busy}:Props){
+  const [open,setOpen]=useState(false)
+  if(!customGames.includes(game))return null
+  const label=value ? value.cards?'Edit':'Replace' : 'Create'
+  return <section className="pack-section">
+    <button type="button" className="pack-open" aria-haspopup="dialog" disabled={busy} onClick={()=>setOpen(true)}>
+      <Layers aria-hidden="true"/>
+      <span>Custom pack<small>{value ? countText(value.count)+' · '+(value.mode==='mix'?'Mixed':'Custom only')
+        :'Make your own or open a saved pack.'}</small></span>
+      <strong>{label}</strong>
+    </button>
+    {value&&<button type="button" className="icon" title="Remove custom pack" aria-label="Remove custom pack"
+      disabled={busy} onClick={()=>onChange(null)}><X/></button>}
+    {open&&<PackEditor key={game} game={game} value={value} needed={needed} busy={busy} close={()=>setOpen(false)}
+      onChange={pack=>{onChange(pack);setOpen(false)}}/>}
+  </section>
+}
+
+function QuizFields({card,update}:{card:QuizCard;update:(card:QuizCard)=>void}){
+  return <>
+    <label className="pack-field">Question
+      <textarea rows={2} autoComplete="off" maxLength={max.quiz} value={card.question} placeholder="Where did we first meet?"
+        onChange={e=>update({...card,question:e.target.value})}/>
+    </label>
+    <fieldset className="pack-answers">
+      <legend>Answers <span>Tap the correct letter</span></legend>
+      {card.choices.map((answer,i)=>{
+        const letter='ABCD'[i]
+        return <div key={i}>
+          <label>
+            <input type="radio" name="correct" checked={card.correct===i} aria-label={'Mark answer '+letter+' correct'}
+              onChange={()=>update({...card,correct:i})}/>
+            <span>{letter}{card.correct===i&&<Check aria-hidden="true"/>}</span>
+          </label>
+          <input value={answer} autoComplete="off" maxLength={max.choice} aria-label={'Answer '+letter} placeholder={'Answer '+letter}
+            onChange={e=>update({...card,choices:card.choices.map((text,j)=>i===j?e.target.value:text)})}/>
+        </div>
+      })}
+    </fieldset>
+  </>
+}
+
+function SecretFields({card,update}:{card:SecretCard;update:(card:SecretCard)=>void}){
+  return <>
+    <label className="pack-field">Secret word
+      <input autoComplete="off" maxLength={max.imposter} value={card.word} placeholder="Ferris wheel"
+        onChange={e=>update({...card,word:e.target.value})}/>
+    </label>
+    <label className="pack-field">Hint
+      <input autoComplete="off" maxLength={max.hint} value={card.category} placeholder="At the fair"
+        onChange={e=>update({...card,category:e.target.value})}/>
+    </label>
+    <p>Everyone sees the hint. Keep it broad so the imposter has to bluff.</p>
+  </>
+}
+
+type View='edit'|'saved'|'save'
+type Confirmation={title:string;detail:string;label:string;run:()=>void}
+
+function PackEditor({game,value,needed,busy,onChange,close}:Props & {close:()=>void}){
+  const dialog=useRef<HTMLDialogElement>(null)
+  const title=useRef<HTMLHeadingElement>(null)
+  const file=useRef<HTMLInputElement>(null)
+  const heading=useId()
+  const [view,setView]=useState<View>('edit')
+  const [confirm,ask]=useState<Confirmation>()
+  const [saved,setSaved]=useState(()=>readLibrary(game))
+  const [name,setName]=useState('')
+  const [error,setError]=useState('')
+  const [notice,setNotice]=useState('')
+  const [dirty,setDirty]=useState(false)
+  const [index,select]=useState(0)
+  const [mode,setMode]=useState(value?.mode??'mix')
+  const [list,setList]=useState<CustomCard[]>(()=>value?.cards??[blankCard(game)])
+  const [text,setText]=useState(()=>value?.cards?.join('\n')??'')
+  const single=game in examples
+  const cards=single ? text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean) : list
+  const current=list[index]
+  const target=mode==='mix'?Math.ceil((needed??0)/2):needed??0
+  const help=game==='quiz'?(mode==='mix'?
+    'Alternate with built-in questions. If your pack runs out, built-in questions fill the remaining rounds.':
+    'Only your questions appear. Play ends after the last unique question.'):
+    mode==='mix'?'Your cards alternate with built-in cards.':'Only the cards in this pack will appear.'
+  const titleText=confirm?.title??(view==='save'?'Save a copy':view==='saved'?'Saved packs':'Custom pack')
+
+  useEffect(()=>{
+    const node=dialog.current!
+    node.showModal()
+    return ()=>node.close()
+  },[])
+  useEffect(()=>{
+    if(view!=='save' || confirm)title.current?.focus({preventScroll:true})
+  },[view,confirm])
+
+  function navigate(next:View) {
+    setError('');setNotice('');setView(next)
+    if(next==='saved')setSaved(readLibrary(game))
+  }
+  function change() {
+    setDirty(true);setError('');setNotice('')
+  }
+  function dismiss() {
+    if(confirm)return ask(undefined)
+    if(view!=='edit')return navigate('edit')
+    if(!dirty)return close()
+    ask({title:'Discard edits?',detail:'Your changes haven’t been saved or applied.',label:'Discard',run:close})
+  }
+  function update(card:CustomCard) {
+    change()
+    setList(list.map((item,i)=>i===index?card:item))
+  }
+  function checked(done:(pack:FullPack)=>void) {
+    try {done(makePack(game,mode,cards))}
+    catch(err) {
+      if(err instanceof CardError && !single)select(err.index)
+      setError((err as Error).message)
+    }
+  }
+  function add() {
+    checked(()=>{
+      change();select(list.length);setList([...list,blankCard(game)])
+    })
+  }
+  function remove() {
+    function discard() {
+      change()
+      setList(list.filter((_,i)=>i!==index))
+      select(Math.min(index,list.length-2))
+    }
+    if(typeof current==='string')return
+    const empty='question' in current ? !current.question&&!current.choices.some(Boolean) : !current.word&&!current.category
+    if(empty)return discard()
+    ask({title:'Delete card '+(index+1)+'?',detail:'This removes it from the pack you’re editing.',
+      label:'Delete',run:discard})
+  }
+  function open(pack:FullPack, imported=false) {
+    function replace(){
+      if(single)setText(pack.cards.join('\n'))
+      else setList(pack.cards)
+      select(0);setMode(pack.mode);setDirty(imported);navigate('edit')
+      if(imported)setNotice('Imported. Save a copy to keep it on this device.')
+    }
+    if(!dirty)return replace()
+    ask({title:'Replace your edits?',detail:'Opening this pack will discard unsaved changes in the editor.',
+      label:'Replace',run:replace})
+  }
+  function save() {
+    const clean=name.normalize('NFKC').trim().replace(/\s+/gu,' ')
+    if(!clean)return setError('Enter a pack name.')
+    const library=readLibrary(game)
+    if(library.some(pack=>pack.name.toLowerCase()===clean.toLowerCase()))return setError('Choose a different name. You already have a copy with this name.')
+    checked(pack=>{
+      const next=[{...pack,game,name:clean},...library]
+      writeLibrary(game,next)
+      setSaved(next);setDirty(false);setName('');navigate('edit');setNotice('Saved on this device. Choose Use pack to play it.')
+    })
+  }
+  function forget(pack:SavedPack) {
+    ask({title:'Delete this pack?',detail:'“'+pack.name+'” will be removed from this browser. The room stays the same.',
+      label:'Delete',run:()=>{
+        const next=readLibrary(game).filter(p=>p.name!==pack.name)
+        try {writeLibrary(game,next);setSaved(next);setError('');setNotice('Deleted from this device.')}
+        catch(err) {setError((err as Error).message)}
+      }})
+  }
+  async function load(selected:File){
+    try {open(await importPack(game,selected),true)}
+    catch(err) {setError((err as Error).message)}
+  }
+
+  return createPortal(<dialog className="pack-editor" ref={dialog} aria-labelledby={heading}
+    onCancel={e=>{e.preventDefault();e.stopPropagation();dismiss()}}
+    onClick={e=>{if(e.target===dialog.current)dismiss()}}>
+    <div className="pack-head">
+      {view!=='edit'&&!confirm&&<button className="icon" aria-label="Back to editor" onClick={dismiss}><ArrowLeft/></button>}
+      <div>
+        <span>{games[game].title}</span>
+        <h2 tabIndex={-1} ref={title} id={heading}>{titleText}</h2>
+      </div>
+      {view==='edit'&&!confirm&&<button className="text-button pack-saved" onClick={()=>navigate('saved')}>
+        <FolderOpen aria-hidden="true"/>Saved{saved.length?' ('+saved.length+')':''}
+      </button>}
+      {view==='edit'&&!confirm&&<button className="icon" aria-label="Close custom pack" onClick={dismiss}><X/></button>}
+    </div>
+    {confirm?<div className="pack-content">
+      <p>{confirm.detail}</p>
+      <div className="dialog-actions">
+        <button className="secondary" onClick={dismiss}>Cancel</button>
+        <button className="primary" onClick={()=>{ask(undefined);confirm.run()}}>{confirm.label}</button>
+      </div>
+    </div>:view==='edit'?<>
+      <div className="pack-content pack-form">
+        {value&&!value.cards&&<p>Only the creator can edit the current pack. Using this one replaces it.</p>}
+        {single?<label className="pack-field">
+          <span>{examples[game as keyof typeof examples][0]}<small>{cards.length} / {max.cards}</small></span>
+          <textarea rows={7} autoComplete="off" placeholder={examples[game as keyof typeof examples][1]} value={text}
+            onChange={e=>{change();setText(e.target.value)}}/>
+          <small>Enter one per line, up to {max[game as keyof typeof examples]} characters each.</small>
+        </label>:<>
+          <div className="pack-pager">
+            <button className="icon" aria-label="Previous card" disabled={!index} onClick={()=>{select(index-1);setError('')}}><ChevronLeft/></button>
+            <span aria-live="polite">{index+1} / {list.length}</span>
+            <button className="icon" aria-label="Next card" disabled={index+1===list.length} onClick={()=>{select(index+1);setError('')}}><ChevronRight/></button>
+            <button className="text-button" onClick={add} disabled={list.length>=max.cards}><Plus/>Add card</button>
+            <button className="icon" aria-label="Delete card" onClick={remove} disabled={list.length===1}><Trash2/></button>
+          </div>
+          {typeof current!=='string' && ('question' in current
+            ?<QuizFields card={current} update={update}/>
+            :<SecretFields card={current} update={update}/>)}
+        </>}
+        <div className="pack-mode">
+          <div className="segmented" role="group" aria-label="Card selection">
+            <button aria-pressed={mode==='mix'} onClick={()=>{change();setMode('mix')}}>Mix with built-in</button>
+            <button aria-pressed={mode==='only'} onClick={()=>{change();setMode('only')}}>Custom only</button>
+          </div>
+          <p>{help} {game!=='quiz'&&cards.length>0&&cards.length<target ? 'Add '+(target-cards.length)+' more to avoid repeats.':''}</p>
+        </div>
+      </div>
+      <div className="pack-bottom">
+        {error?<p role="alert">{error}</p>:notice&&<p role="status">{notice}</p>}
+        <div>
+          <button className="text-button" onClick={()=>checked(()=>navigate('save'))}><Bookmark/>Save a copy</button>
+          <button className="primary" disabled={busy} onClick={()=>checked(onChange)}>Use pack</button>
+        </div>
+      </div>
+    </>:view==='save'?<form className="pack-content" onSubmit={e=>{e.preventDefault();save()}}>
+      <label className="pack-field">Pack name
+        <input autoFocus autoComplete="off" maxLength={42} value={name} onChange={e=>{setName(e.target.value);setError('')}} placeholder="Friday night"/>
+      </label>
+      <p>Only saved in this browser. Anyone using this browser profile can open these cards.</p>
+      {error&&<p role="alert">{error}</p>}
+      <button className="primary" type="submit"><BookmarkCheck/>Save on this device</button>
+    </form>:<div className="pack-content">
+      <p>{saved.length?'Saved in this browser for '+games[game].title+'.':'No saved packs for this game yet. Create a pack and choose Save a copy to keep it here.'}</p>
+      {saved.map(pack=><div key={pack.name} className="pack-item">
+        <button onClick={()=>open(pack)}>
+          <span>{pack.name}</span>
+          <small>{countText(pack.count)} · {pack.mode==='mix'?'Mixed':'Custom only'}</small>
+        </button>
+        <button className="icon" aria-label={'Download '+pack.name+' as JSON'} title="Download JSON" onClick={()=>downloadPack(pack)}><Download/></button>
+        <button className="icon" aria-label={'Delete '+pack.name} title="Delete pack" onClick={()=>forget(pack)}><Trash2/></button>
+      </div>)}
+      <input type="file" ref={file} hidden accept=".json,application/json" onChange={e=>{
+        const chosen=e.target.files?.[0]
+        e.target.value=''
+        if(chosen)void load(chosen)
+      }}/>
+      {error?<p role="alert">{error}</p>:notice&&<p role="status">{notice}</p>}
+      <button className="secondary" onClick={()=>file.current?.click()}><Upload/>Import JSON</button>
+    </div>}
+  </dialog>,document.body)
+}

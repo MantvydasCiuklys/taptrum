@@ -1,0 +1,77 @@
+import { useState } from 'react'
+import { Check, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
+import GettingStarted from './GettingStarted'
+import { games,scoringFor,resultHeading } from './games'
+import { GameArt,GameMeta } from './GameArt'
+import type { Action,Game } from './protocol'
+import { restore } from './preferences'
+import { previousPlayer } from './seats'
+import Avatar, {avatarNames} from './Avatar'
+
+export function HowTo({game,accuracyOnly,players}:{game?:Game;accuracyOnly?:boolean;players?:number}){
+  if(game)return <>
+    <h2 id="modal-title" aria-live="polite">{games[game].title}</h2>
+    <GameArt key={game} id={game} priority animated/>
+    <GameMeta id={game} players={players}/>
+    <h3>How to play</h3>
+    <p>{games[game].rules}</p>
+    <h3>{resultHeading(game)}</h3>
+    <p>{scoringFor(game,accuracyOnly)}</p>
+  </>
+  return <>
+    <h2 id="modal-title">How to play</h2>
+    <GettingStarted/>
+  </>
+}
+
+export function IconPicker({avatar,select,optional=false}:{avatar:number|null;select:(i:number)=>void;optional?:boolean}){
+  return <fieldset><legend>Pick an icon{optional&&<span className="optional-icon">Optional</span>}</legend>
+    <div className="avatars">{avatarNames.map((label,i)=><button key={i} type="button" aria-label={label}
+      aria-pressed={avatar===i} onClick={()=>select(i)}>
+      <Avatar index={i}/>{avatar===i&&<Check size={14}/>}
+    </button>)}</div>
+  </fieldset>
+}
+
+export function Join({initialCode,onSubmit,busy,error,hosting,linked}:{initialCode:string;onSubmit:(a:Action)=>void;busy:boolean;error:string;hosting?:boolean;linked?:boolean}) {
+  const [name,setName] = useState(()=>restore('name',''))
+  const [code,setCode] = useState(initialCode)
+  const [avatar,select] = useState<number|null>(()=>{
+    const choice=restore<number|null>('avatar',null)
+    return choice!==null&&Number.isInteger(choice)&&choice>=0&&choice<12?choice:null
+  })
+  const [edit,editCode]=useState(!linked||initialCode.length!==4)
+  const [alternate,switchPlayer]=useState(false)
+  const resume=hosting?undefined:previousPlayer(code)
+  return <form className="join-form" onSubmit={(event)=>{
+    event.preventDefault()
+    if(busy||code.length!==4||!name.trim())return
+    if(resume?.player===name.trim())onSubmit({type:'resume',code,token:resume.token})
+    else {
+      const data={name:name.trim(),avatar:avatar??Math.floor(Math.random()*12),autoAvatar:avatar===null}
+      onSubmit(hosting?{type:'playHere',...data}:{type:'join',code,...data})
+    }
+  }}>
+    {linked?<h1>Join {edit?'a room':<>room <b>{code}</b><button type="button" className="icon" onClick={()=>editCode(true)} aria-label="Edit room code"><Pencil/></button></>}</h1>:
+      <h2 id="modal-title">{hosting?'Host and play':'Join a room'}</h2>}
+    {hosting?<p className="hosting-explainer">You’ll control the game and play here. Keep this screen private once you start.</p>:
+      edit&&<label>Room code<input autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()} autoCapitalize="characters" autoComplete="off" placeholder="ABCD" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))}/></label>}
+    {resume&&!alternate?<div className="returning">
+      <p>Your spot is saved on this device.</p>
+      <button type="button" className="primary" disabled={busy}
+        onClick={()=>onSubmit({type:'resume',code,token:resume.token})}>
+        <RotateCcw/>Rejoin as {resume.player}
+      </button>
+      <button type="button" className="text-button" disabled={busy} onClick={()=>{setName('');switchPlayer(true)}}>Play as someone else</button>
+      {error&&<div role="alert" className="form-error">{error}</div>}
+    </div>:<>
+    <label>{resume?'Join with another name':'Your name'}<input autoFocus={alternate||!!initialCode&&!name&&!linked} maxLength={16} placeholder="Enter your name" autoComplete="nickname" value={name} onChange={e=>setName(e.target.value)}/></label>
+    <IconPicker avatar={avatar} optional select={i=>select(avatar===i?null:i)}/>
+    {error&&<div role="alert" className="form-error">{error}</div>}
+    <button type="submit" className="primary" disabled={busy||code.length!==4||!name.trim()||resume?.player===name.trim()}>{busy?'Joining…':hosting?'Join as host':'Join game'}</button>
+    {resume&&<button type="button" className="text-button" onClick={()=>switchPlayer(false)}>Back to {resume.player}’s spot</button>}
+    </>}
+    {hosting&&<a className="open-player" href={'/?join='+code} target="_blank" rel="noopener noreferrer">Join in a new tab<ExternalLink/></a>}
+  </form>
+}
+

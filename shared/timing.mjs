@@ -1,0 +1,21 @@
+import { games } from './games.mjs'
+
+export const paceOptions = [
+  { label: 'Quick', value: .75 },
+  { label: 'Standard', value: 1 },
+  { label: 'Relaxed', value: 1.5 },
+  { label: 'Double time', value: 2 },
+]
+
+export function secondsFor(game, pace = 1, stage) {
+  let base = games[game].seconds
+  if (stage === 'vote' || stage === 'predict') base = game === 'train' ? 60 : 25
+  if (game === 'bill' && stage === 'vote') base = 30
+  if (game === 'museum' && stage === 'vote') base = 40
+  if (stage === 'judge') base = 20
+  if (stage === 'revise') base = 60
+  if (stage === 'caption') base = 30
+  if (stage === 'retry') base = game === 'sky' ? 40 : 25
+  if (stage === 'dispute') base = 35
+  return Math.round(base * pace)
+}

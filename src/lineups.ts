@@ -1,0 +1,77 @@
+import {games,gameIds,isTeam} from './games'
+import type {Game,Room} from './protocol'
+import {restore,store} from './preferences'
+import {hiddenGames,meets,minutes,needs} from './filters'
+export {minutes} from './filters'
+
+export const MAX=6
+export const budgets=[10,20,30,45]
+export type MixStyle={name:string;hint:string;allows:(game:Game)=>boolean}
+export const styles:MixStyle[]=[
+  {name:'Any style',hint:'We’ll mix up the types of games.',allows:()=>true},
+  {name:'First time together',hint:'No typing, performing or personal questions.',
+    allows:id=>meets(id,'neutral')&&meets(id,'offstage')&&meets(id,'taps')},
+  ...needs.map(rule=>({name:rule.name,hint:rule.hint+'.',allows:(id:Game)=>meets(id,rule.key)})),
+  ...['Trivia','Bluffing','Creative','Words','Guessing'].map(tag=>({
+    name:tag,hint:'Only games in '+tag+'.',allows:(id:Game)=>games[id].tags.includes(tag)
+  }))
+]
+export type Lineup={title:string;games:Game[]}
+export function loadLists(){
+  const data=restore<Lineup[]>('lineups',[])
+  if(!Array.isArray(data))return []
+  return data.filter(item=>typeof item?.title==='string'&&Array.isArray(item.games)&&item.games.length>0
+    &&item.games.length<=MAX&&item.games.every((id:Game)=>gameIds.includes(id)))
+}
+export function saveLists(lists:Lineup[]){
+  store('lineups',lists)
+  return JSON.stringify(loadLists())===JSON.stringify(lists)
+}
+export function connected(room:Room){
+  return room.players.filter(p=>p.connected&&!p.resting&&!p.left).length
+}
+export function lengthOf(list:Game[],n:number){
+  return list.reduce((sum,id)=>sum+minutes(id,n),0)
+}
+export function durationText(n:number,prefix=''){
+  return Number.isFinite(n)?prefix+n+' min':'Untimed'
+}
+export function alternatives(room:Room,playing:Game[],hidden=hiddenGames()){
+  const count=connected(room)
+  const exclude=new Set([room.game,...room.queue,...playing,...hidden,...(room.excluded??[])])
+  return gameIds.filter(id=>!exclude.has(id)&&(!count||games[id].min<=count))
+}
+
+// Make a short varied set. Suggestions get first choice, contemporary repeats
+// get a penalty, and the first pick favors an easy warm-up. All timings
+// are estimates with standard timers and room for a short reveal.
+export function mixQueue(room:Room,budget:number,omit:Game[]=[],style:MixStyle=styles[0]){
+  const count=connected(room)
+  const target=MAX-room.queue.length
+  const recent=new Set(room.night.games.slice(0,6).map(entry=>entry.game))
+  const mix:Game[]=[]
+  const hidden=hiddenGames()
+  let left=budget
+  while(mix.length<target){
+    const previous=mix.at(-1)??room.queue.at(-1)??room.game
+    const tags=new Set(mix.map(id=>games[id].tags[0]))
+    const next=alternatives(room,mix,hidden)
+      .filter(id=>style.allows(id)&&minutes(id,count)<=left)
+      .map(id=>{
+        const tag=games[id].tags[0]
+        const votes=room.suggestions.find(s=>s.game===id)?.votes??0
+        const easy=games[id].tags.includes('Quick play')
+        const last=left<=10||mix.length===target-1
+        const bonus=(!mix.length&&easy?2:0)+(isTeam(id)&&mix.length>0&&!mix.some(isTeam)?2:0)
+        const penalty=(recent.has(id)?7:0)+(tag===games[previous].tags[0]?5:0)+(tags.has(tag)?1.5:0)
+        const fitting=last?minutes(id,count)/left*2:0
+        const priority=votes*9+bonus+fitting-penalty+Math.random()*4-(omit.includes(id)?9:0)
+        return {id,priority}
+      })
+      .sort((a,b)=>b.priority-a.priority)[0]
+    if(!next)break
+    mix.push(next.id)
+    left-=minutes(next.id,count)
+  }
+  return mix
+}

@@ -1,0 +1,61 @@
+.atlas{max-width:1020px;margin:auto}
+.atlas-title{margin-bottom:20px}
+.atlas-title h1 span{font:520 .65em var(--body);letter-spacing:-.035em;color:var(--text)}
+.atlas-title h1 span::before{content:' · ';white-space:pre}
+.map-caption,.map-tools,.map-tools>span,.closest-pins button,.city-destination{display:flex;align-items:center;justify-content:center;gap:7px}
+.map-caption{font-weight:500;margin:8px auto 0;font-size:17px;line-height:1.4;color:#c5c5cf}
+.map-caption svg{color:var(--lime);width:18px}
+.earth{isolation:isolate;overflow:hidden;border-radius:17px;border:1px solid #7496a74d;background:#14171a}
+.earth-frame{position:relative;overflow:hidden;touch-action:none;user-select:none;cursor:crosshair;aspect-ratio:2.4;background:repeating-linear-gradient(-45deg,#12202b 0 8px,#142330 8px 10px);-webkit-touch-callout:none}
+.earth-frame:active{cursor:grabbing}
+.earth-frame:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.earth-frame>*{position:absolute;pointer-events:none}
+.earth-frame img{max-width:none}
+.earth .pin-lines{inset:0;stroke:#f7f8f9;stroke-width:1;stroke-opacity:.32;stroke-dasharray:4 4}
+.earth .pin-lines .selected{stroke:var(--accent);stroke-width:2;stroke-opacity:.95}
+.my-map-pin{color:#fff;transform:translate(-50%,-93%);filter:drop-shadow(0 2px 5px #03081ad9)}
+.my-map-pin svg{fill:#fa714f;width:34px;height:34px;stroke-width:1.7}
+.city-pin,.city-destination{border-radius:50%;background:#101012ed;font-variant-numeric:tabular-nums;color:#fafafa;display:grid;place-items:center;min-width:24px;height:24px;padding:0 1px;transform:translate(-50%,-50%);box-shadow:0 1px 6px #0006;border:1px solid #ffffffab;font-size:13px;font-weight:630}
+.city-pin.selected{color:var(--bg);background:var(--accent);border-color:white}
+.city-destination{width:24px;min-width:24px;height:24px;padding:0;background:transparent;color:var(--lime);border:0;box-shadow:none;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 3px #000)}
+.city-destination svg{width:24px;height:24px;stroke-width:2.3}
+.map-tools{background:#1c242a;padding:4px 8px;gap:3px;border-top:1px solid #ffffff14}
+.map-tools>span{flex:1;font-size:14px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#e1e9ed}
+.map-tools button{width:40px;height:40px;border-radius:10px;flex-shrink:0}
+.map-tools button:enabled:hover{background:#ffffff12}
+.map-tools button:disabled{opacity:.34}
+.map-tools button svg{width:18px}
+.pin-save{width:100%;margin:18px auto 0}
+.host .landed .pin-board{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,28%);gap:16px}
+.closest-pins{display:flex;flex-direction:column;gap:6px;max-height:min(42vh,360px);padding-right:3px;overflow:auto;scrollbar-width:thin}
+.closest-pins button{padding:10px 14px;text-align:left;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:16px;gap:10px}
+.closest-pins button[aria-pressed=true]{border-color:var(--accent);background:#ffad8512}
+.closest-pins button>b{font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+.closest-pins button .face{margin-right:auto;min-width:0}
+.closest-pins button>span:last-child{font-size:15px;color:var(--light);white-space:nowrap}
+.atlas .city-credit{font-size:12px;margin:11px auto;color:#92939c}
+.host .landed .earth-frame{aspect-ratio:2}
+.host:has(.atlas) .gameplay{margin:36px auto 16px}
+@media(min-width:761px){
+ .host .atlas:not(.landed){max-width:min(100%,105vh)}
+}
+.player .earth-frame{aspect-ratio:1.54}
+.player .closest-pins{margin-top:16px}
+.player .atlas-title p{font-size:15px}
+@media(max-width:760px){
+ .host .landed .pin-board{display:block}
+ .host .closest-pins{margin-top:14px}
+ .atlas-title{margin-bottom:16px}
+ .atlas-title .map-caption{font-size:15px}
+}
+@media(max-width:460px){
+ .player .earth-frame{aspect-ratio:1.35}
+ .map-tools button{width:34px;height:40px}
+ .map-tools{padding:3px;gap:0}
+ .map-tools>span{font-size:13px}
+}
+.sample-side.host .landed .pin-board{display:block}
+.sample-side.host .closest-pins{margin-top:12px}
+.sample-side .atlas .city-credit{font-size:12px}
+.sample-side .map-tools button{width:34px}
+.sample-side .map-tools>span{font-size:13px}

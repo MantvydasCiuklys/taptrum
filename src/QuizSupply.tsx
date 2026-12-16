@@ -1,0 +1,50 @@
+import {Layers} from 'lucide-react'
+import type {Room} from './protocol'
+import type {CustomPack, QuizCard} from './customData'
+import {questionKey} from '../shared/custom.mjs'
+
+// The host and the remote can see the remaining count. Only the editor
+// has the card texts needed to preview how changes affect that count.
+export function leftInPack(previous?:CustomPack, next?:CustomPack|null){
+  if(!next)return 0
+  if(next===previous)return next.remaining??next.count
+  if(!previous?.cards||!previous.used||!next.cards)return next.count
+  const seen=new Set(previous.used.map(i=>questionKey((previous.cards![i] as QuizCard).question)))
+  return next.cards.filter(card=>!seen.has(questionKey((card as QuizCard).question))).length
+}
+
+export function replayPack(room:Room){
+  return room.game==='quiz'&&room.custom?.mode==='only'&&room.custom.remaining===0
+}
+
+const count=(n:number)=>n.toLocaleString()+(n===1?' question':' questions')
+
+// Both trivia games draw from the same host history, although they may
+// have different topics. Never send a guest a list of upcoming cards.
+export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?:(value:boolean)=>void}){
+  const {deck,topics,custom}=room
+  if((room.game!=='quiz'&&room.game!=='vault')||!deck)return null
+  const left=custom?.remaining??custom?.count??0
+  if(custom?.mode==='only'){
+    if(!change)return <span className="supply-count">{left?left+' new':'Pack complete'}</span>
+    return <div className="quiz-supply"><p><Layers/>{left?
+      count(left)+' left in your pack. Play again to continue.':
+      'Pack complete. Replay to reshuffle all '+count(custom.count)+'.'}</p></div>
+  }
+  const remaining=topics.length?deck.topics.filter(t=>topics.includes(t.name)).reduce((sum,t)=>sum+t.fresh,0):deck.fresh
+  const elsewhere=deck.fresh-remaining
+  const builtIns=room.total-(custom?Math.min(custom.builtinNext?Math.floor(room.total/2):Math.ceil(room.total/2),left):0)
+  const tight=remaining<builtIns
+  if(!change)return <span className="supply-count">{custom?left+' custom left':
+    remaining.toLocaleString()+' new'+(tight&&elsewhere>0&&room.widen?' + other topics':'')}</span>
+  const more=tight&&elsewhere>0
+  const offer=more&&room.widen===false
+  return <div className="quiz-supply">
+    {custom&&<p><Layers/>{left?count(left)+' left in your pack.':'Custom pack complete. Built-in questions will fill in.'}</p>}
+    <p>{!custom&&<Layers/>}{!deck.fresh?'You’ve seen every question. Recent ones sit out first.':
+      remaining.toLocaleString()+' unseen '+(custom?'built-in ':'')+(remaining===1?'question':'questions')+(topics.length?' in your topics':' left')+(more&&room.widen?' · Other topics fill in':'')}</p>
+    {offer&&<label><input type="checkbox" checked={!!widen} onChange={e=>change(e.target.checked)}/>
+      <span>Use fresh questions from other topics too <small>{elsewhere.toLocaleString()} more available</small></span>
+    </label>}
+  </div>
+}

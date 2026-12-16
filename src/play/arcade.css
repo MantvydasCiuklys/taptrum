@@ -1,0 +1,55 @@
+.signal-out{border-radius:18px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);padding:22px 12px;background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.signal-out h1{font-size:clamp(23px,6.6vw,33px);max-width:520px;line-height:1.4}
+.signal-symbol,.signal-results>div,.timing-results>div,.timing-results strong,.tile-order,.recall-results>div,.team-totals{display:flex;align-items:center;justify-content:center;gap:12px}
+.signal-out .signal-symbol{display:inline-flex;color:var(--accent);gap:7px;vertical-align:bottom}
+.signal-out .signal-symbol svg{width:1em;height:1em}
+.signal-help{margin:18px auto;text-wrap:balance}
+.signals,.tile-matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.signals button,.tile-matrix button{background:var(--panel);border:1px solid var(--line);border-radius:15px;min-height:clamp(78px,11vh,116px);font-size:16px}
+.signals .signal-symbol{flex-direction:column;gap:7px}
+.signals .signal-symbol svg{width:29px;height:29px;stroke-width:1.7}
+.signals .picked{color:var(--accent);background:#69ffce14;border-color:currentColor}
+.signal-results,.recall-results,.timing-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:10px}
+.signal-results>div,.timing-results>div,.recall-results>div{border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--panel);text-align:left;justify-content:flex-start;font-size:16px;min-width:0}
+.signal-results .signal-symbol,.timing-results .face,.recall-results .face{margin-right:auto;gap:8px}
+.signal-results .signal-symbol{margin-left:auto;margin-right:0}
+.signal-results .lucide-check,.timing-results .winner strong{color:var(--lime)}
+.signal-results .lucide-x{color:var(--red)}
+.team-totals{margin:24px auto 30px}
+.team-totals>div{display:grid;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;flex:1}
+.team-totals strong{color:var(--accent);font:730 clamp(25px,3vw,36px) var(--display);letter-spacing:-.04em}
+.team-totals span{font-size:15px;color:var(--text)}
+.timing-results{font-variant-numeric:tabular-nums;max-width:880px;margin:auto}
+.timing-results>div>span:nth-child(2){font-size:15px}
+.timing-results strong{min-width:106px;justify-content:flex-end;gap:7px;font-size:15px;font-weight:600;color:var(--text)}
+.timing-results>div.winner{border-color:var(--lime);background:#ccff5415}
+.timing-results strong svg{width:17px}
+.hold-game{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.press-pad{border:1px solid var(--accent);border-radius:100%;width:min(243px,31vh,68vw);aspect-ratio:1;flex-direction:column;gap:13px;color:var(--accent);font-size:20px;touch-action:none;transition:background .12s,transform .12s;margin-bottom:12px;background:color-mix(in srgb,var(--accent) 8%,var(--bg));box-shadow:0 0 0 9px color-mix(in srgb,var(--accent) 8%,var(--bg))}
+.press-pad svg{width:53px;height:53px;stroke-width:1.5}
+.press-pad.holding{background:var(--accent);color:var(--bg)}
+.match h1.recall-title{font-size:clamp(25px,3.55vw,43px)}
+.tile-matrix{margin:20px auto;width:min(100%,42vh,408px)}
+.tile-matrix button{aspect-ratio:1;font-size:clamp(23px,4vh,39px);min-height:0;font-weight:650;font-family:var(--display)}
+.tile-matrix button.lit{background:var(--lime);color:var(--bg);border-color:transparent;box-shadow:0 0 36px #d2ff543b}
+.tile-matrix button:active:not(:disabled){background:var(--accent);color:var(--bg)}
+.tile-order{gap:7px;margin:12px auto;font-size:19px;font-weight:670;font-variant-numeric:tabular-nums}
+.tile-order span{background:var(--raised);width:38px;min-width:0;height:42px;border-radius:9px;display:grid;place-items:center}
+.tile-order span.set{color:var(--accent)}
+.tile-order span.miss{background:#ff72661c;color:var(--red)}
+.tile-order span.right{color:var(--lime)}
+.recall-results{margin-top:24px}
+.recall-results .tile-order{font-size:15px;margin:0;gap:4px;max-width:65%}
+.recall-results .tile-order span{width:23px;height:30px;border-radius:6px}
+@media(max-width:760px){
+  .signal-results>div,.timing-results>div,.recall-results>div{gap:7px;padding:10px;font-size:15px}
+  .signal-results .face,.timing-results .face,.recall-results .face{font-size:14px;gap:7px}
+  .team-totals>div{padding:17px 9px}
+  .team-totals span{font-size:13px}
+  .timing-results>div>span:nth-child(2),.timing-results strong{font-size:14px}
+  .timing-results strong{min-width:83px}
+  .timing-results strong svg{display:none}
+  .tile-order{gap:5px;font-size:17px}
+  .tile-order span{height:36px}
+  .tile-matrix{gap:8px}
+}

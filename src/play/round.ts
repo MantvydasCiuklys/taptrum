@@ -1,0 +1,95 @@
+import {secondsFor} from '../../shared/timing.mjs'
+import type {Room} from '../protocol'
+
+export function duration(room:Room){
+  return secondsFor(room.game,room.pace,room.stage)
+}
+
+export function remaining(room:Room) {
+  return room.pausedMs??Math.max(0,room.endAt-room.serverNow)
+}
+
+export function nextStep(room:Room){
+  const progress=()=>{
+    switch(room.stage){
+      case 'guess':return 'answered'
+      case 'back':return 'voted'
+      case 'inspect':return 'inspected'
+      case 'tell':
+      case 'pitch':
+      case 'edit':return ''
+      case 'dispute':return 'voted'
+      case 'pin':
+      case 'retry':return 'pinned'
+      case 'sketch':
+      case 'caption':
+      case 'write':return 'submitted'
+      case 'vote':return 'voted'
+      case 'predict':return 'predicted'
+      case 'clues':return ''
+    }
+    if(room.performer)return ''
+    if(room.game==='setlist')return ''
+    if(room.game==='table')return 'seated'
+    if(room.game==='draw'||room.game==='identity')return 'solved'
+    if(room.game==='atlas')return 'pinned'
+    if(room.game==='likely'||room.game==='dilemma')return 'voted'
+    return 'answered'
+  }
+  const last=room.round===room.total
+  if(room.phase==='reveal')return {
+    action:'next' as const,
+    label:room.game==='relay'?'Finish':last?'See results':'Next round',
+  }
+  if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
+  if(room.game==='cross')return {action:'reveal' as const,label:'Skip turn',status:''}
+  if(room.game==='sky')return {action:'reveal' as const,label:'Check the sky',status:'ready'}
+  if(room.stage==='rank')return {action:'vote' as const,label:'Open debate',status:'ranked'}
+  if(room.stage==='revise')return {action:'reveal' as const,label:'Show results',status:'decided'}
+  if(room.game==='bill')return room.stage==='write'?
+    {action:'vote' as const,label:'Open matching',status:'titles in'}:
+    {action:'reveal' as const,label:'Reveal posters',status:'matched'}
+  if(room.game==='lens'||room.game==='mosaic'||room.game==='spotted'||room.game==='buzzer')return {action:'reveal' as const,label:'Finish game',status:''}
+  if(room.game==='plot')return {action:'reveal' as const,label:last?'Finish story':'Next chapter',status:''}
+  const status=progress()
+  if(room.stage==='study')return {action:'vote' as const,label:'Hide shelf',status:''}
+  if(room.game==='shelf')return {action:'reveal' as const,label:'Show shelf',status:'answered'}
+  if(room.stage==='guess')return {action:'vote' as const,label:'Choose a player',status}
+  if(room.stage==='back')return {action:'reveal' as const,label:'Reveal answer',status}
+  if(room.stage==='inspect')return {action:'vote' as const,label:'Discuss & vote',status}
+  if(room.stage==='tell')return {action:'vote' as const,label:'Open voting',status}
+  if(room.stage==='pitch')return {action:'vote' as const,label:'Open guesses',status}
+  if(room.stage==='edit')return {action:'vote' as const,label:'Auto-edit & vote',status}
+  if(room.stage==='raise'||room.stage==='clues'||room.stage==='write'){
+    return {action:'vote' as const, label:room.stage==='raise'?'Start predictions':'Start voting',status}
+  }
+  const label=()=>{
+    if(room.game==='setlist')return 'End round'
+    if(room.performer||room.game==='interval')return 'End turn'
+    if(room.game==='table')return 'Reveal goals'
+    if(room.game==='signal')return 'Show signals'
+    if(room.game==='market')return 'Show meeting point'
+    if(room.game==='atlas')return 'Show all pins'
+    if(room.game==='circuit')return 'Show paths'
+    if(room.game==='recall')return 'Show sequence'
+    if(room.game==='relay')return last?'Open gallery':'Pass it on'
+    if(room.game==='sync')return 'Show matches'
+    if(room.game==='timeline')return 'Show order'
+    if(status==='voted')return 'Reveal votes'
+    return 'Reveal answer'
+  }
+  return {action:'reveal' as const, label:label(),status}
+}
+
+export function roundLabel(room:Room) {
+  if(room.game==='shop')return 'Round '+room.round+'/'+room.total+(room.phase==='play'?' · Pick '+room.shop?.pick+'/3':'')
+  if(room.game==='cross')return 'Turn '+room.round+' / 14'
+  if(room.game==='buzzer')return 'Question '+(room.buzzer?.number??1)
+  if(room.game==='plot')return 'Chapter '+room.round+' / '+room.total
+  if(room.game==='spotted')return room.prompt
+  if(room.game==='lens')return (room.lens?.tiles.length??16)+' close-ups'
+  if(room.game==='mosaic')return (room.mosaic?.tiles.length??24)+' pieces'
+  if(room.game==='whosaid'&&room.stage==='write')return 'Write a fact'
+  if(room.game==='relay'&&room.phase==='reveal')return 'Story '+((room.chainIndex??0)+1)+' / '+room.chainCount
+  return (room.performer?'Turn ':'Round ')+room.round+' / '+room.total
+}

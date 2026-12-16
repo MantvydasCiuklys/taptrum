@@ -1,0 +1,51 @@
+.settings-summary,.setup-actions,.segmented,.topic-options{display:flex;align-items:center;gap:8px}
+.settings-summary{flex-wrap:wrap;font-size:15px;gap:4px 12px;color:#ceced6}
+.settings-summary span{display:inline-flex;align-items:center;gap:12px}
+.settings-summary span+span::before{content:'';border-radius:100%;width:3px;height:3px;background:var(--muted)}
+.lobby-setting .small{flex-shrink:0}
+.setup{width:min(528px,calc(100vw - 28px));text-align:left}
+.setup .dialog-content{padding-bottom:0}
+.setup legend{font-size:16px;font-weight:650;margin-bottom:12px}
+.setup fieldset+fieldset{margin-top:24px}
+.setup fieldset p{font-size:14px;margin-top:12px}
+.segmented{background:var(--bg);border-radius:13px;border:1px solid var(--line);padding:4px;gap:4px}
+.segmented button{flex:1;min-height:44px;border-radius:9px;color:#b9b9c3;font-size:17px;font-weight:620;gap:2px;flex-direction:column}
+.segmented button[aria-pressed=true]{background:var(--raised);color:white;box-shadow:inset 0 0 0 1px var(--line-hi)}
+.segmented button[aria-pressed=true] span{color:var(--lime)}
+.timer-options button{min-height:58px}
+.scoring-options button{font-size:14px;line-height:1.25;padding:5px}
+.timer-options span{color:var(--text);font-size:12px;font-weight:500;line-height:1.3}
+.topic-options{flex-wrap:wrap}
+.topic-options.occasion{display:grid;grid-template-columns:repeat(2,1fr)}
+.topic-options.occasion button{min-height:48px;border-radius:12px}
+.topic-options button{border:1px solid var(--line-hi);border-radius:20px;min-height:37px;font-size:14px;font-weight:550;padding:0 13px;color:#c5c5ce;gap:4px}
+.topic-options button[aria-pressed=true]{border-color:#d2ff54c0;background:#d2ff5410;color:var(--lime)}
+.topic-options svg{width:15px;height:15px}
+.fresh-switch{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.42;font-weight:540;background:#ffffff06;border-radius:12px;border:1px solid var(--line);padding:13px;margin-top:13px;cursor:pointer}
+.fresh-switch input{width:19px;height:19px;flex-shrink:0;accent-color:var(--lime);cursor:pointer;padding:0}
+.setup fieldset .fresh-cards{color:var(--light)}
+.setup fieldset .history-note{font-size:13px}
+.setup-actions{margin-top:24px;border-top:1px solid var(--line);padding:18px 0 22px;justify-content:space-between;position:sticky;bottom:0;background:var(--panel)}
+.setup-actions .text-button{padding:0 9px}
+@media (hover:hover){
+  .topic-options button:hover,.segmented button:hover{background:#ffffff0b}
+}
+@media(max-width:760px){
+  .settings-summary{font-size:14px;gap:4px 8px}
+  .settings-summary span{gap:7px}
+  .lobby-setting .small{gap:6px;min-height:40px}
+  .setup fieldset+fieldset{margin-top:19px}
+  .setup fieldset p{font-size:13px}
+  .setup-actions{padding:13px 0 18px}
+  .timer-options button{font-size:15px}
+  .timer-options span{font-size:11px}
+  .topic-options{gap:7px}
+  .topic-options button{padding:0 12px}
+}
+
+.cross-editor-fields>div{display:grid;gap:8px}
+.cross-editor-fields>label{display:block;font-size:14px;font-weight:600;margin:15px 0 8px}
+.cross-editor-fields>div:first-of-type{grid-template-columns:repeat(3,1fr)}
+.cross-editor-fields input{width:100%;min-width:0;height:44px;font-size:16px;padding:0 12px}
+.cross-editor-fields>div:first-of-type input{text-transform:uppercase;text-align:center;font-weight:700}
+.crossing-editor .setup-actions{z-index:1}

@@ -1,0 +1,84 @@
+.night{width:min(580px,calc(100vw - 28px));text-align:left}
+.night .dialog-content{padding-bottom:0}
+.night h2{margin-bottom:20px}
+.night h3{margin:23px 0 10px}
+.night p{font-size:14px}
+.night h3 span{color:var(--text);font:500 14px var(--body);margin-left:7px;letter-spacing:-.02em}
+.night .icon svg,.open-night svg,.night-tabs svg{width:17px;height:17px}
+.night .icon{min-width:36px;height:36px}
+.open-night b{border-radius:8px;color:var(--lime);font-size:13px;font-weight:650}
+.open-night i{height:7px;width:7px;border-radius:100%;background:var(--lime)}
+.queue-list>div,.night-list button,.queue-title,.night-tabs,.night-close,.night-search,.suggestions,.night-scores>div,.night-history>div,.night-summary>div,.up-next,.waiting-queue{
+  display:flex;align-items:center;gap:12px
+}
+.night-tabs{gap:4px;padding:4px;border-radius:13px;background:var(--bg);margin-bottom:20px}
+.night-tabs button{flex:1;min-height:39px;font-size:15px;border-radius:9px;color:var(--text)}
+.night-tabs button[aria-pressed=true]{background:var(--raised);color:white}
+.queue-title{justify-content:space-between;margin:9px 0}
+.queue-title h3{margin:0}
+.queue-title .text-button{color:var(--lime)}
+.queue-list>div,.night-list button,.night-history>div,.night-scores>div{border-radius:12px;background:#ffffff06;padding:9px 12px;width:100%;min-height:58px;gap:12px}
+.queue-list,.night-list,.night-history,.night-scores{display:grid;gap:6px}
+.queue-list .order{font-size:14px;font-weight:570;color:var(--text);width:15px;text-align:center}
+.queue-list>div{padding:9px;gap:5px}
+.queue-list .game-art,.night-list .game-art,.night-history .game-art{width:64px;height:42px;border-radius:8px}
+.queue-list .game-art{margin-right:7px}
+.queue-list b,.night-list b,.night-history strong{font-size:16px;font-weight:620;letter-spacing:-.025em}
+.queue-list b,.night-list button>div,.night-scores .face{margin-right:auto;min-width:0}
+.queue-list .icon:disabled{opacity:.25}
+.night-search{margin:14px auto 10px;border-radius:12px;background:var(--bg);padding:0 12px;border:1px solid var(--line);gap:10px}
+.night-search:focus-within{border-color:var(--accent)}
+.night-search svg{color:var(--text);width:17px}
+.night-search input{border:0;font-size:16px;padding:11px 0;flex:1}
+.night-list button{justify-content:flex-start;background:none;padding:9px;text-align:left;border:1px solid transparent}
+.night-list button>div{display:grid;gap:5px}
+.night-list button span{font-size:13px;color:var(--text);font-weight:500;letter-spacing:-.012em}
+.night-list .suggestions{gap:5px}
+.night-list button>svg{width:18px;margin-right:8px}
+.night-list button .suggestions,.night-list button.chosen-game>svg{color:var(--lime)}
+.night-list button .short{color:#ffb677}
+.suggestions svg{width:14px}
+.night-list button:hover,.up-next:enabled:hover{background:#ffffff0b}
+.night-list .chosen-game{border-color:#d2ff5480;background:#d2ff5409}
+.night .full{margin-top:14px}
+.night-close{justify-content:flex-end;position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);margin-top:15px;padding:14px 0 19px}
+.night-close .primary{min-width:135px}
+.night-scores{margin:17px auto}
+.night-scores>div{gap:8px;padding:9px 15px}
+.night-scores svg.lucide-crown{color:var(--lime)}
+.night-scores b{font-weight:690}
+.night-scores>div>span:last-child,.night-history>div>span{font-size:14px;color:var(--text)}
+.night-scores .mine{box-shadow:inset 0 0 0 1px var(--accent)}
+.night-history>div{background:transparent;padding-inline:0}
+.night-history>div>span{margin-left:auto;text-align:right;max-width:49%}
+.night-summary{margin:20px auto;max-width:480px}
+.night-summary>div,.waiting-queue{justify-content:center;flex-wrap:wrap;gap:22px}
+.night-summary>div:has(.open-night:only-child){gap:0}
+.night-summary .open-night,.waiting-queue .open-night{border-color:transparent;background:none;color:var(--text)}
+.night-summary button.open-night:hover,.waiting-queue .open-night:hover{color:white}
+.night-summary .text-button{color:var(--text)}
+.night-summary .text-button svg:last-child{width:15px}
+.guest-pick{display:block;color:var(--lime);font-size:15px;margin-bottom:8px}
+.up-next{width:100%;padding:12px 16px 12px 12px;border:1px solid var(--line-hi);background:var(--panel);border-radius:15px;justify-content:flex-start;gap:18px;margin:12px auto}
+.up-next img{width:86px;height:55px;object-fit:cover;border-radius:10px}
+.up-next span{display:grid;font-size:14px;color:var(--text);font-weight:520;gap:4px;text-align:left;margin-right:auto}
+.up-next b{color:#fff;font-size:20px;font-weight:670;letter-spacing:-.035em}
+.up-next svg{color:var(--lime)}
+.waiting-queue{margin:9px 0}
+.waiting-queue+.instructions{margin-top:14px}
+@media(max-width:760px){
+  .lobby-title .open-night span{display:none}
+  .lobby-title .open-night{padding:0 8px;gap:4px}
+  .lobby-title .open-night svg{width:18px;height:18px}
+  .night .dialog-content{padding-inline:16px}
+  .queue-list .game-art{display:none}
+  .queue-list>div{gap:3px;padding:6px 5px}
+  .queue-list .order{margin-right:5px}
+  .night-list button{padding:6px 4px;gap:9px}
+  .night-list button>svg{margin-right:4px}
+  .night-list .game-art,.night-history .game-art{width:52px;height:37px}
+  .night-list b,.queue-list b,.night-history strong{font-size:15px}
+  .night-history>div{gap:8px}
+  .night-tabs button{font-size:14px;gap:6px}
+  .night-summary>div{gap:6px}
+}

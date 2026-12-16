@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<rect fill="#263365" x="0" y="0" width="240" height="240"/>
+<circle fill="#3652BE" cx="119" cy="132" r="108"/>
+<circle fill="#FFCB53" cx="145" cy="58" r="30"/>
+<circle fill="#3652BE" cx="156" cy="49" r="26"/>
+<path fill="#141B35" d="M0 104L40 75L53 94L79 63L128 116L187 80L240 118V240H0Z"/>
+<path fill="#00625F" d="M0 155L33 110L57 129L121 99L160 138L214 89L240 125V240H0Z"/>
+<path fill="#141B35" d="M0 192L120 166L240 187V240H0Z"/>
+<path fill="#263365" d="M0 231L120 197L240 234L240 240H0Z"/>
+<path fill="#F34C47" d="M35 107Q82 90 120 118Q160 92 206 107L220 188Q164 177 129 202Q121 212 109 202Q67 179 20 190Z"/>
+<path fill="#141B35" d="M33 116L120 124L207 115L216 184Q163 172 121 199Q72 179 24 185Z"/>
+<path fill="#FFCB53" d="M33 112L120 122L206 109L216 179Q160 170 120 195Q77 173 25 180Z"/>
+<path fill="#FFF1CA" d="M36 101L120 118L204 96L214 171Q169 165 120 191Q80 169 27 173Z"/>
+<path fill="#ABDDF3" d="M40 92Q74 80 120 112Q163 79 201 89L212 166Q165 162 120 191Q80 164 29 168Z"/>
+<path fill="#FFF1CA" d="M42 90Q80 72 120 112L120 190Q84 155 31 162Z"/>
+<path fill="#FFF1CA" d="M120 112Q160 62 199 84L209 158Q159 153 120 190Z"/>
+<path fill="#ABDDF3" d="M120 113Q106 94 88 90L99 161L120 190ZM120 190Q136 143 170 133L158 85Q131 95 120 113Z"/>
+<path fill="#FFCB53" d="M74 159L91 164L90 196L81 190L72 198Z"/>
+<path fill="#FFF1CA" d="M120 188Q113 133 94 88Q110 74 92 45Q123 65 120 112Z"/>
+<path stroke="#FFCB53" stroke-width="2" fill="none" d="M118 115V186"/>
+<path stroke="#ABDDF3" stroke-width="2.4" fill="none" d="M49 104Q69 99 88 110M48 114Q68 110 90 121M47 124Q68 120 92 132M46 134Q67 131 81 136M169 101L191 98M171 111L193 108M173 121L195 118M175 131L196 128"/>
+<path fill="#FFCB53" d="M63 32q0 11 8.25 11q-8.25 0 -8.25 11q0 -11 -8.25 -11q8.25 0 8.25 -11Z"/>
+<path fill="#FFF1CA" d="M186 43q0 7 5.25 7q-5.25 0 -5.25 7q0 -7 -5.25 -7q5.25 0 5.25 -7Z"/>
+<path fill="#FFF1CA" d="M116 15q0 5 3.75 5q-3.75 0 -3.75 5q0 -5 -3.75 -5q3.75 0 3.75 -5Z"/>
+<circle fill="#FFF1CA" cx="78" cy="28" r="2"/><circle fill="#FFF1CA" cx="172" cy="67" r="2"/><circle fill="#FFF1CA" cx="201" cy="31" r="2"/><circle fill="#FFF1CA" cx="43" cy="68" r="2"/><circle fill="#FFF1CA" cx="105" cy="42" r="1.5"/>
+</svg>

@@ -1,0 +1,136 @@
+// Start the app first, then run node test/play.mjs to exercise three separate devices.
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { PNG } from 'pngjs'
+import jsQR from 'jsqr'
+import { trivia } from '../server/content.mjs'
+
+const url = process.env.APP_URL || 'http://localhost:3000'
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' })
+const errors = []
+const button = (view, name) => view.getByRole('button', { name, exact: true })
+async function visit(view, address) {
+  const response = await view.goto(address, { waitUntil: 'networkidle' })
+  assert.equal(response.status(), 200, address + ' returned HTTP ' + response.status())
+}
+
+// browser.newPage creates a fresh browser context with independent session storage.
+async function device(width, height, mobile = true) {
+  const view = await browser.newPage({
+    viewport: { width, height }, hasTouch: mobile, isMobile: mobile, reducedMotion: 'reduce',
+  })
+  view.on('pageerror', error => { console.error(error); errors.push(error.message) })
+  view.setDefaultTimeout(7500)
+  return view
+}
+
+async function join(phone, name, avatar) {
+  await phone.getByLabel('Your name').fill(name)
+  await button(phone, avatar).tap()
+  await button(phone, 'Join game').tap()
+  await button(phone, 'Leave room').waitFor()
+}
+
+async function startNextGame(host, title, code) {
+  await button(host, 'Change game').click()
+  await host.getByRole('button').filter({ hasText: title }).click()
+  await host.getByRole('heading', { name: title, exact: true }).waitFor()
+  assert.equal((await host.locator('.code').textContent()).trim(), code)
+  await button(host, 'Start game').click()
+}
+
+async function waitForInk(view, x = 0.5) {
+  await view.waitForFunction(x => {
+    const canvas = document.querySelector('canvas[aria-label="Live drawing"]')
+    if (!canvas) return false
+    const pixel = canvas.getContext('2d').getImageData(canvas.width * x, canvas.height / 2, 1, 1).data
+    return pixel[3] === 255 && pixel[0] < 100
+  }, x)
+}
+
+try {
+  const [host, first, second] = await Promise.all([
+    device(1280, 720, false), device(390, 844), device(360, 740),
+  ])
+  await visit(host, url)
+  await button(host, 'Host Trivia Rush').click()
+
+  // Scan the rendered QR, including the actual host screen's sizing and contrast.
+  const qr = PNG.sync.read(await host.locator('.qr-code').screenshot())
+  const scan = jsQR(new Uint8ClampedArray(qr.data), qr.width, qr.height)
+  assert.ok(scan, 'Could not decode the QR on the host screen')
+  const code = (await host.locator('.code').textContent()).trim()
+  assert.match(code, /^[A-Z]{4}$/)
+  assert.equal(new URL(scan.data).searchParams.get('join'), code)
+  assert.ok(await button(host, 'Start game').isDisabled())
+  await Promise.all([visit(first, scan.data), visit(second, url)])
+  assert.equal(await first.getByLabel('Room code').inputValue(), code)
+  await button(second, 'Join a room').tap()
+  await second.getByLabel('Room code').fill(code.toLowerCase())
+  await Promise.all([join(first, 'Luna', 'Frog'), join(second, 'Milo', 'Ghost')])
+  await host.getByText('Luna', { exact: true }).waitFor()
+  await host.getByText('Milo', { exact: true }).waitFor()
+  console.log('Both phones joined via QR and manual code')
+
+  await button(host, 'Start game').click()
+  for (let round = 1; round <= 7; round++) {
+    await first.locator('.choice:enabled').first().waitFor()
+    const questionText = await first.locator('.prompt').textContent()
+    const card = trivia.find(entry => questionText === entry.question)
+    assert.ok(card, 'Expected a trivia prompt')
+    await Promise.all([
+      first.locator('.choice').nth(card.correct).tap(),
+      second.locator('.choice').nth((card.correct + 1) % 4).tap(),
+    ])
+    await host.getByText(card.fact).waitFor()
+    await button(host, round === 7 ? 'See results' : 'Next round').click()
+  }
+  await host.getByText('Luna wins!').waitFor()
+  await first.getByText('You win!').waitFor()
+  await button(host, 'Back to lobby').click()
+  console.log('Completed all seven trivia rounds and returned to the lobby')
+
+  await startNextGame(host, 'Sketch It!', code)
+  await Promise.all([first, second].map(phone => phone.locator('canvas').waitFor()))
+  const [artist, guesser] = await first.locator('[data-word]').isVisible() ? [first, second] : [second, first]
+  const word = (await artist.locator('[data-word]').textContent()).trim()
+  assert.ok(word)
+  assert.equal(await guesser.locator('[data-word]').count(), 0)
+  const swatches = await artist.locator('.sketch-colors span').evaluateAll(nodes =>
+    nodes.map(node => node.getBoundingClientRect().width))
+  assert.ok(swatches.length === 7 && swatches.every(width => width >= 24), 'All drawing colors must be visible')
+  const canvas = artist.getByLabel('Draw here')
+  await canvas.tap()
+  await Promise.all([waitForInk(host), waitForInk(guesser)])
+  // A line also exercises incremental coordinates after the initial touch.
+  const { x, y, width, height } = await canvas.boundingBox()
+  await artist.mouse.move(x + width * 0.3, y + height / 2)
+  await artist.mouse.down()
+  await artist.mouse.move(x + width * 0.7, y + height / 2, { steps: 12 })
+  await artist.mouse.up()
+  await waitForInk(host, 0.65)
+  await guesser.reload()
+  await waitForInk(guesser, 0.65)
+  const input = guesser.getByPlaceholder('Type your guess')
+  await input.fill('spinning turnip')
+  await input.press('Enter')
+  await host.getByText('spinning turnip').waitFor()
+  await input.fill(word)
+  await input.press('Enter')
+  await button(host, 'Next round').waitFor()
+  await button(host, 'Back to lobby').click()
+  await button(host.getByRole('dialog'), 'Back to lobby').click()
+  console.log('Verified touch drawing, synchronized pixels, reconnection and guess checking')
+
+  await startNextGame(host, 'Most Likely', code)
+  await Promise.all([first, second].map(phone => phone.locator('.vote').filter({ hasText: 'Luna' }).tap()))
+  await host.getByText('The room picked Luna!').waitFor()
+  assert.deepEqual(await host.locator('.score').allTextContents(), ['500', '500'])
+  await button(host, 'End room').click()
+  await button(host.getByRole('dialog'), 'End room').click()
+  await Promise.all([host, first, second].map(view => button(view, 'Join a room').waitFor()))
+  assert.deepEqual(errors, [])
+  console.log('Verified voting, reveal and room closure on all devices')
+} finally {
+  await browser.close()
+}

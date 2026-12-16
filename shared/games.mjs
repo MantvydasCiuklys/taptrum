@@ -1,0 +1,326 @@
+// Display and timing metadata is shared. Secrets and prompts only live on the server.
+export const games = {
+  quiz: {
+    title: 'Trivia Rush', min: 1, duration: '5 min', seconds: 20, rounds: 7, lengths:[5,7,10,15],
+    tags: ['Trivia', 'Quick play'], color:'#b69afa',
+    line:'Beat the clock on a mix of trivia questions.',
+    rules: 'Choose one of four answers on your phone. See the correct choice once everyone answers.',
+    scoring: 'Earn 500–1,000 points for a correct answer. Faster answers earn more.',
+  },
+  imposter: {
+    title: 'Imposter', min: 3, duration: '8 min', seconds: 120, rounds: 3, lengths:[1,3,5],
+    tags:['Social', 'Bluffing'], color:'#ff776e',
+    line:'Give a clue. Spot who’s bluffing.',
+    rules:'Everyone except one player gets the same secret word. Take turns giving a short clue out loud. The imposter has to bluff. Discuss, then vote on your phones.',
+    scoring:'If the imposter gets the most votes, everyone else earns 500 points. A tie or a wrong pick gives the imposter 1,000.',
+  },
+  draw: {
+    title:'Sketch It', min:2, duration:'10 min', seconds:60, rounds:0, lengths:[],
+    tags:['Creative', 'Guessing'], color:'#ffcb68',
+    line:'Sketch a secret word for the room to guess.',
+    rules:'Each player gets a turn to draw on their phone. Everyone else types their guesses. No letters or numbers.',
+    scoring:'A quick guess earns up to 1,000 points. The artist earns 500 per correct guess.',
+  },
+  identity: {
+    title:'Who Am I?', min:2, duration:'6 min', seconds:60, rounds:4, lengths:[2,4,6],
+    tags:['Guessing','Trivia'], color:'#72b4ff',
+    line:'Race to uncover your secret identity.',
+    rules:'Each phone gets a different mystery name. Ask friends yes-or-no questions out loud, or use the four clues that appear over time. Type your guess before the others do.',
+    scoring:'The first to solve earns a 300-point bonus. Every correct guess earns up to 1,000 points for speed.',
+  },
+  likely: {
+    title:'Most Likely', min:2, duration:'5 min', seconds:25, rounds:5, lengths:[3,5,8,12],
+    tags:['Social','Quick play'], color:'#69e6cb',
+    line:'Find out how well you know your friends.',
+    rules:'Read the prompt, then vote on your phone for the person who fits it best. You can pick yourself. Votes stay hidden until the reveal.',
+    scoring:'Earn 500 points for picking the most popular answer. Ties count too.',
+  },
+  estimate: {
+    title:'Close Enough', min:1, duration:'5 min', seconds:25, rounds:6, lengths:[3,6,9,12],
+    tags:['Trivia','Guessing'], color:'#ff94cf',
+    line:'The closest number wins.',
+    rules:'Estimate the answer to a numerical question. Enter a whole number on your phone before the timer runs out. You can go over or under.',
+    scoring:'The closest guess gets 1,000 points. Tied guesses share first place.',
+  },
+  dilemma:{
+    title:'Split Decision',min:2,duration:'4 min',seconds:20,rounds:6,lengths:[3,6,9,12],
+    tags:['Social','Quick play'], color:'#8adff5',
+    line:'Pick a side and try to read the room.',
+    rules:'Which option would you choose? Tap one on your phone. See how the group split once everyone decides.',
+    scoring:'Score 500 points for picking the more popular side. If the vote splits evenly, everyone who voted scores.',
+  },
+  timeline:{
+    title:'Time Warp',min:1,duration:'6 min',seconds:35,rounds:5,lengths:[3,5,8],
+    tags:['Trivia','Quick play'],color:'#ffad78',
+    line:'Put four moments in chronological order.',
+    rules:'Tap the events from earliest to latest. Tap an event again to remove it. Lock in your order before time runs out.',
+    scoring:'Earn 250 points for each event in the right position.',
+  },
+  readroom:{
+    title:'Read the Room',min:3,duration:'5 min',seconds:18,rounds:5,lengths:[3,5,8],
+    tags:['Social','Guessing'],color:'#d2ff54',
+    line:'Guess how many friends said yes.',
+    rules:'Answer a “Have you ever…?” question in private. Next, predict how many people said yes, including you. Only the total and the predictions are shown.',
+    scoring:'An exact prediction earns 1,000 points. Get within one to earn 500.',
+  },
+  punchline:{
+    title:'Punchline',min:3,duration:'8 min',seconds:45,rounds:5,lengths:[3,5,8],
+    tags:['Creative','Social'],color:'#ed85ec',
+    line:'Write a one-liner. Win the room.',
+    rules:'Write a funny reply on your phone. The replies appear in random order without names. Vote for your favorite. You can’t pick your own.',
+    scoring:'Every vote for your reply earns you 500 points.',
+  },
+  whosaid:{
+    title:'Who Said It?',min:3,duration:'6 min',seconds:60,rounds:0,lengths:[],
+    tags:['Social','Guessing'],color:'#7ebaff',
+    line:'Match an anonymous fact to a friend.',
+    rules:'Write a surprising fact about yourself. The group guesses who wrote each fact. When yours appears, tap any name to keep your cover.',
+    scoring:'Earn 500 points for each correct guess. Your vote on your own fact stays hidden and doesn’t count.',
+  },
+  mime:{
+    title:'Act It Out',min:2,duration:'8 min',seconds:60,rounds:0,lengths:[],
+    tags:['Creative','Guessing'],color:'#ffbd71',
+    line:'A fast round of silent charades.',
+    rules:'Take turns acting out the prompts on your phone. No talking or spelling. Everyone else shouts out guesses. Tap Got it when someone guesses correctly, or pass to get another prompt.',
+    scoring:'The actor gets 250 points per correct guess. Everyone acts once. Passing is free.',
+  },
+  sync:{
+    title:'In Sync',min:2,duration:'4 min',seconds:20,rounds:5,lengths:[3,5,8,12],
+    tags:['Social','Quick play','Words'],color:'#76e3d6',
+    line:'Think of the same word as your friends.',
+    rules:'Read the category and type one short answer in secret. Try to write exactly what your friends will write. Keep it simple.',
+    scoring:'You get 250 points for each person who matches you. Capital letters, punctuation and spaces don’t matter.',
+  },
+  describe:{
+    title:'Off Limits',min:2,duration:'8 min',seconds:60,rounds:0,lengths:[],
+    tags:['Words','Guessing','Creative'],color:'#ff968f',
+    line:'Give clues without the obvious words.',
+    rules:'Describe the secret word without saying it or the three banned words. Everyone else guesses out loud. Tap Got it for a correct guess. If you slip up, pass.',
+    scoring:'The speaker earns 250 points per correct guess. Everyone takes one turn. Passing is free.',
+  },
+  relay:{
+    title:'Sketch Relay',min:3,duration:'7 min',seconds:60,rounds:4,lengths:[2,4,6],
+    tags:['Creative','Social','Guessing'],color:'#ba94fc',
+    line:'Pass a sketch. Watch the story change.',
+    rules:'Draw the scene on your phone. Someone else gets your sketch and writes a caption. Keep passing drawings and captions until the final reveal.',
+    scoring:'Play for laughs. Watch each story unfold one drawing or caption at a time.',
+  },
+  signal:{
+    title:'Signal Swap',team:true,min:2,duration:'4 min',seconds:20,rounds:6,lengths:[3,6,9,12],
+    tags:['Teamwork','Quick play'],color:'#64e5d7',
+    line:'Call out clues. Get every signal through.',
+    rules:'Say the name and symbol on your phone out loud. Listen for someone to say your name, then tap the symbol they call out. Everyone plays at once.',
+    scoring:'Work as one team. Each correct tap delivers a signal. Get every signal through for a perfect round.',
+  },
+  interval:{
+    title:'Hold It',min:1,duration:'3 min',seconds:22,rounds:5,lengths:[3,5,8,12],
+    tags:['Quick play','Skill'],color:'#ff9dcc',
+    line:'Can you feel exactly five seconds?',
+    rules:'Press and hold the button on your phone. Let go when you think the target time has passed. You have one attempt per round.',
+    scoring:'The closest time earns 1,000 points. Ties count too.',
+  },
+  recall:{
+    title:'Afterglow',min:1,duration:'4 min',seconds:28,rounds:5,lengths:[3,5,8],
+    tags:['Quick play','Skill'],color:'#85b2ff',
+    line:'Remember the pattern as it lights up.',
+    rules:'Watch the numbered tiles light up. Once they go dark, tap the same sequence on your phone and lock it in. The pattern gets longer as you go.',
+    scoring:'Get 150 points for each tile in the right place and 300 extra for a perfect sequence.',
+  },
+  market:{
+    title:'Meeting Point',min:2,duration:'5 min',seconds:50,rounds:4,lengths:[2,4,6,8],
+    tags:['Teamwork','Guessing'],color:'#88e5bd',team:true,
+    line:'Combine private clues to meet at one stall.',
+    rules:'Read your clue out loud. Only one stall fits all the clues. Agree on a meeting point, then everyone pins it on their phone. Larger groups share some clues.',
+    scoring:'Work as one team. Get every pin right to solve the map. A wrong pin gives the team one more try if everyone submits before time runs out.',
+  },
+  circuit:{
+    title:'Word Circuit',min:1,duration:'4 min',seconds:40,rounds:4,lengths:[2,4,6,8],
+    tags:['Words','Skill','Quick play'],color:'#ffdc65',
+    line:'Chain nine words, one letter at a time.',
+    rules:'Start anywhere. Tap a word starting with the last letter of the previous one. Use each tile once. Try a different route with Undo or lock in a shorter chain.',
+    scoring:'Earn 100 per link and 200 for using all nine tiles. With two or more submissions, each link only you found adds 50.',
+  },
+  edit:{
+    title:'One Edit',min:2,duration:'8 min',seconds:40,rounds:0,lengths:[],
+    tags:['Bluffing','Social','Trivia'],color:'#ff9d75',
+    line:'Change one detail in a true story. Sell the lie.',
+    rules:'Take turns as storyteller. Secretly change one of three details in a true story. Pick a suggestion or write your own, then defend the story out loud. Everyone else votes for the changed detail.',
+    scoring:'Earn 500 points for spotting the edit. The storyteller earns 500 per person fooled. If time runs out, Taptrum makes the edit and only voters can score.',
+  },
+  mix:{
+    title:'Missing Mix',min:1,duration:'4 min',seconds:35,rounds:5,lengths:[3,5,8,12],
+    tags:['Music','Guessing','Quick play'],color:'#bea4ff',
+    line:'Listen twice. Which instrument dropped out?',
+    rules:'Turn up the volume on the host’s device. Listen to the full band, then the same loop with one part missing. Pick the missing instrument on your phone. The host can replay both mixes.',
+    scoring:'One guess per player. Each correct answer earns 1,000 points. Listen to the missing part on its own after the reveal.',
+  },
+  spotlight:{
+    title:'Spotlight',min:2,duration:'5 min',seconds:35,rounds:0,lengths:[],
+    tags:['Social','Guessing'],color:'#6bd9f7',
+    line:'Who knows you best? Put it to the room.',
+    rules:'Take turns in the spotlight. Pick your honest answer and predict how many friends will guess it. Everyone else secretly picks what they think you chose. Save the discussion for the reveal.',
+    scoring:'Earn 500 points for reading a friend correctly. On your turn, earn 500 for predicting the exact number of matches.',
+  },
+  atlas:{
+    title:'City Drop',min:1,duration:'5 min',seconds:40,rounds:5,lengths:[3,5,8,12],
+    tags:['Trivia','Guessing','Skill'],color:'#ffac85',
+    line:'Drop a pin as close to the city as you can.',
+    rules:'Find the city on your phone. Tap the map to drop a pin, then zoom in or drag the map to refine your guess. Lock it in to compare distances. Everyone sees their own pin until the reveal.',
+    scoring:'Within 50 km earns 1,000 points. Every additional 2,000 km halves your score. Only distance counts.',
+  },
+  jobs:{
+    title:'Odd Jobs',min:2,duration:'7 min',seconds:45,rounds:0,lengths:[],
+    tags:['Creative','Social','Guessing'],color:'#92bfff',
+    line:'Give a familiar object an unlikely sales pitch.',
+    rules:'Take turns selling something within reach. Your phone gives you an unusual use for it. Pitch the idea out loud without saying the words on your card. Open guesses when you finish. Everyone else picks from three possible uses.',
+    scoring:'A correct guess earns 500 points. The seller gets 250 points per correct guess.',
+  },
+  press:{
+    title:'Double Duty',min:1,duration:'4 min',seconds:40,rounds:4,lengths:[2,4,6,8],
+    tags:['Skill','Quick play','Teamwork'],color:'#84f0cb',
+    line:'Share a phone and copy the pattern, stamp by stamp.',
+    rules:'Play alone or in pairs on one phone. Copy the row from left to right. One person picks the stamp. The other sets its direction and ink. Both confirm to print. Switch roles after each round.',
+    scoring:'Each stamp in the right spot earns 200 points. Finish a perfect row quickly for up to 500 extra points. You share one score per phone.',
+  },
+  train:{
+    title:'Last Train',min:2,duration:'7 min',seconds:35,rounds:3,lengths:[1,3,5,8],
+    tags:['Teamwork','Guessing','Social'],color:'#c0aeff',team:true,
+    line:'Four passengers. One mystery. Compare your clues.',
+    rules:'Read your witness clue. Inspect one passenger for a second clue. Then share what you know out loud and agree on the only ticket that fits. Each person casts a final vote.',
+    scoring:'Solve a case when more than half the votes are correct. Get a perfect round when every player votes correctly. Inspections stay private and never count as votes.',
+  },
+  table:{
+    title:'Table Talk',min:4,duration:'5 min',seconds:75,rounds:3,lengths:[1,3,5],
+    tags:['Social','Bluffing','Teamwork'],color:'#ff8eb4',
+    line:'Make a deal to get the right neighbors.',
+    rules:'You and your allies share a secret seating goal. Talk it over, then tap a guest to offer a swap. You both have to agree. Swap once or choose Stay here to keep your seat.',
+    scoring:'Everyone on your side earns 1,000 points if your pair ends up where you wanted. The first and last seats are neighbors.',
+  },
+  vault:{
+    title:'Bank It',min:2,duration:'6 min',seconds:25,rounds:6,lengths:[4,6,8,10],
+    tags:['Trivia','Teamwork','Social'],color:'#ffe075',team:true,
+    line:'Back a friend’s answer. Bank the points or risk it all.',
+    rules:'Answer privately. Then vote for the player you trust most on that subject, even if it’s you. The group uses their answer. A draw picks a tied player at random.',
+    scoring:'Start with 500 points for a hit. When you have points, vote to bank them and play for 500 again, or risk the pot for 1,000 more. A miss clears the pot. Ties favor banking. The last pot goes straight to the bank.',
+  },
+  mosaic:{
+    title:'Mosaic',min:1,duration:'Untimed',seconds:0,rounds:1,lengths:[1],
+    tags:['Teamwork','Skill'],color:'#6edcd1',team:true,
+    line:'Piece together a scene. Drop in whenever you like.',
+    rules:'Tap a piece, then tap where you think it belongs. If either piece lands in the right spot, they swap. Hold the reference button to see the finished picture. Anyone can scan in as you play.',
+    scoring:'Correct pieces lock in place for everyone. Complete the picture together, at your own pace.',
+  },
+  museum:{
+    title:'Curio',min:2,duration:'6 min',seconds:50,rounds:3,lengths:[1,3,5,7],
+    tags:['Bluffing','Creative','Trivia'],color:'#ffa183',
+    line:'Invent a use for a mystery object. Spot the real one.',
+    rules:'Write a convincing fake label for an unusual museum piece. Your label joins everyone else’s, one house bluff and the real description. Vote for the real one.',
+    scoring:'Get 500 points for spotting the real label and 250 for every vote your bluff gets.',
+  },
+  spotted:{
+    title:'Spotted',min:1,duration:'Untimed',seconds:0,rounds:1,lengths:[1],
+    tags:['Social','Teamwork'],color:'#ffbb7a',team:true,
+    line:'Spot everyday moments as the party unfolds.',
+    rules:'Keep an eye out for the nine moments on your card. Tap one when it happens, or tap again to undo. Phrases in any language count. Swap one unmarked square if it doesn’t suit your group.',
+    scoring:'Three in a row, across, down or diagonally, makes a line for the room. Put your phone down between sightings. Anyone can join until the host finishes.',
+  },
+  setlist:{
+    title:'On Repeat',min:2,duration:'4 min',seconds:60,rounds:3,lengths:[1,3,5],
+    tags:['Music','Teamwork','Quick play'],color:'#9bb5ff',team:true,
+    line:'Name or hum a song the room will recognize.',
+    rules:'Tap either cue and name or hum a song that fits. Any language works. Other players have 15 seconds to tap “I know it” if they recognize a match. You can pass once per round.',
+    scoring:'Each song someone else recognizes adds one to the group total. Use a different song each time. You can join in just by listening and tapping.',
+  },
+  plot:{
+    title:'Plot Twist',min:2,duration:'3 min',seconds:30,rounds:1,lengths:[],
+    tags:['Creative','Teamwork','Social'],color:'#ef9cc9',team:true,
+    line:'Tell a story. Let the room choose the next twist.',
+    rules:'Start a story out loud using the first two pictures. Everyone else votes on a picture for the next storyteller. Pass it on when you’re ready or let the timer run out.',
+    scoring:'Each person adds one chapter in any language. The last storyteller wraps it up. Then use the final picture to add one last line together.',
+  },
+  buzzer:{
+    title:'Open Floor',min:1,duration:'Untimed',seconds:0,rounds:1,lengths:[1],
+    tags:['Trivia','Social'],color:'#ff996c',
+    line:'Ask your own questions. Turn phones into buzzers.',
+    rules:'The host asks a question out loud and opens the buzzers. Tap once to get in line. When your name comes up, say your answer. Share a phone to play as a team.',
+    scoring:'The room takes buzzes in the order they arrive. Correct earns one point and ends the question. Pass gives the next person a chance. The host can adjust scores at any time.',
+  },
+  shelf:{
+    title:'Lost & Found',min:1,duration:'3 min',seconds:14,rounds:3,lengths:[1,3,5],
+    tags:['Skill','Teamwork','Quick play'],color:'#89d6fa',team:true,
+    line:'Remember the shelf. Piece it back together.',
+    rules:'Look closely at the nine objects and their spaces. When the shelf disappears, everyone gets a different question. Talk it over if you like, then tap your answer.',
+    scoring:'Every correct answer adds one point to the group total. Get every question right for a perfect round.',
+  },
+  tales: {
+    title:'Tall Tales', min:2, duration:'8 min', seconds:75, rounds:1, lengths:[],
+    tags:['Social','Bluffing','Guessing'], color:'#fcab77',
+    line:'Tell two truths and a lie. Who can spot the lie?',
+    rules:'When it’s your turn, check the order on your phone. Say three things about yourself aloud, making one up. Everyone else listens and votes for the lie. Pick an idea or use your own. You can always pass.',
+    scoring:'Earn 500 points for spotting a lie. When you’re telling the story, earn 500 for each person you fool.',
+  },
+  lens:{ 
+    title:'Under Glass',min:1,duration:'Untimed',seconds:0,rounds:1,lengths:[1],
+    tags:['Teamwork','Skill','Guessing'],color:'#8aebbc',team:true,
+    line:'Identify tiny details together. Zoom out for a clue.',
+    rules:'Tap a close-up on your phone. Pick the object it belongs to. A miss zooms the picture out and removes that choice for everyone. Join in whenever you like.',
+    scoring:'Each picture is worth 3 stars. Every miss costs one. Reveal the whole board together or let the host end the game early.',
+  },
+  bill:{
+    title:'Double Bill',min:4,duration:'6 min',seconds:40,rounds:4,lengths:[2,4,6],
+    tags:['Creative','Guessing','Teamwork'],color:'#ffbd63',
+    line:'Two crews. Six posters. Match both movie titles.',
+    rules:'Each director gets a secret poster. Write a movie title or use a suggestion. Avoid picture names, colors and numbers. Everyone matches both titles to posters. Directors only guess the other crew’s.',
+    scoring:'Your crew gets 2 points if at least half its guesses match your own poster, plus 1 if at least half match the other crew’s. Directors rotate each round.',
+  },
+  rank:{
+    title:'Second Thoughts',min:3,duration:'6 min',seconds:35,rounds:3,lengths:[1,3,5],
+    tags:['Social','Creative'],color:'#6ce1ce',team:true,
+    line:'Rank four objects. Can you change anyone’s mind?',
+    rules:'Tap the objects in order, best to worst. Debate the one that divided the room. Keep your ranking or change it. If you all agree, you can skip the debate.',
+    scoring:'Each ballot gives 3, 2, 1 and 0 points in order. See what moved up, what fell and how many people changed their minds. Only group results appear.',
+  },
+  sky:{
+    title:'Star Chart',min:2,duration:'5 min',seconds:40,rounds:3,lengths:[1,3,5],
+    tags:['Teamwork','Skill','Quick play'],color:'#a6adff',team:true,
+    line:'Play three cards in silence. Match the sky together.',
+    rules:'Place one card under each symbol without talking. The highest card in each column sets its symbol for the whole group. Miss one and everyone gets a clue for a second try.',
+    scoring:'Earn a point for each matching column on your final try. Match all three for a perfect round. If you run out of time, your cards play in their starting order or repeat your first try.',
+  },
+  cross:{
+    title:'Word Crossing',min:2,duration:'5 min',seconds:18,rounds:14,lengths:[14],
+    tags:['Teamwork','Words','Quick play'],color:'#ff8c7b',
+    line:'Name a word aloud. Claim three squares in a row.',
+    rules:'Take turns picking squares. Say a new word that fits the letter and category. For C and Animals, try cat. Your team can help. A player on the other team checks each word.',
+    scoring:'An accepted word wins the square. Make a line of three in any direction to win. If the board fills or 14 turns pass, the team with more squares wins.',
+  },
+  shop:{
+    title:'Pop-Up Shop',min:2,duration:'4 min',seconds:20,rounds:3,lengths:[1,3,5],
+    tags:['Skill','Quick play'],color:'#ffb77b',
+    line:'Keep one item. Pass the tray. Build the best shop.',
+    rules:'Pick one item and pass the rest to your neighbor. Everyone chooses at once. Fill your shop with three items each round. If time runs out, you get the item that adds the most points now.',
+    scoring:'Add the prices. Get 3 extra points for two items in the same category, or 9 extra for all three. The highest total wins.',
+  },
+}
+
+export function isTeam(id){ return games[id]?.team === true }
+
+const accuracyScoring = {
+  quiz:'Every correct answer earns 1,000 points. You have the whole round to decide.',
+  draw:'Every correct guess earns 1,000 points. The artist earns 500 per correct guess.',
+  identity:'Every correct name earns 1,000 points, even if someone else solves theirs first.',
+  press:'Earn 200 points per match and another 500 for a perfect row. You share one score per phone.',
+}
+export function hasSpeedBonus(id){ return Object.hasOwn(accuracyScoring,id) }
+export function scoringFor(id,accuracyOnly=false){
+  return accuracyOnly&&hasSpeedBonus(id)?accuracyScoring[id]:games[id].scoring
+}
+
+export function resultHeading(id){
+  if(id==='relay')return 'The gallery'
+  if(id==='plot')return 'The ending'
+  if(id==='rank')return 'How the room decides'
+  if(id==='mosaic')return 'Finishing the puzzle'
+  if(id==='spotted')return 'Making a line'
+  return isTeam(id)?'Group goal':'Scoring'
+}

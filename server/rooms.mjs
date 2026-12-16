@@ -1,0 +1,989 @@
+import { games } from '../shared/games.mjs'
+import { paceOptions, secondsFor } from '../shared/timing.mjs'
+import { browseDeck, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validQuizIds, validTopics } from './deal.mjs'
+import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
+import { arcadeDeal } from './arcade.mjs'
+import { marketDeal, shouldRetry } from './market.mjs'
+import { circuitDeal } from './circuit.mjs'
+import { editDeal } from './edit.mjs'
+import { pressDeal } from './press.mjs'
+import { trainDeal } from './train.mjs'
+import { tableDeal, tableMove, tableSettled } from './table.mjs'
+import { vaultDeal } from './vault.mjs'
+import { mosaicColumns, mosaicDeal, mosaicMove } from './mosaic.mjs'
+import { lensColumns, lensDeal, uncover } from './lens.mjs'
+import { spottedDeal, spottedJoin, spottedMove } from './spotted.mjs'
+import { setlistDeal, songMove } from './setlist.mjs'
+import { finishChapter, plotDeal, storyMove } from './plot.mjs'
+import { buzzerDeal, buzzerMove, removeBuzz } from './buzzer.mjs'
+import { shelfDeal } from './shelf.mjs'
+import { taleLie, talesDeal } from './tales.mjs'
+import { billDeal, billMove, emptyCrew } from './bill.mjs'
+import { rankDeal } from './rank.mjs'
+import { retrySky, skyDeal } from './sky.mjs'
+import { nextShopPick, shopDeal } from './shop.mjs'
+import { crossDeal, crossMove, customGrid, nextCrossTurn, refreshCrossRoles } from './cross.mjs'
+import { beginQuiz, configureCustom, customView, takeCustom } from './custom.mjs'
+import { questionKey } from '../shared/custom.mjs'
+import { beginRelayLeg, contribute, relayView, selectPrint, showChain } from './relay.mjs'
+import { check, cleanText, finishScoring, InvalidAction, submit, turnView } from './rules.mjs'
+import { eligible, extensionMs, isOpeningStage, openBallot } from './stages.mjs'
+import { validBrush, validPoints } from './strokes.mjs'
+export { check, InvalidAction } from './rules.mjs'
+
+const letters = 'BCDFGHJKMNPQRSTVWXYZ'
+const randomHex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), byte => byte.toString(16).padStart(2, '0')).join('')
+// Keep one session per device. The host's optional player owns a place in
+// the roster, while credentials, socket, heartbeat and admin rights all
+// stay on room.host. Only a null token marks a player who explicitly left.
+const participants = room => [room.host, ...room.players.filter(p => p.id !== room.host.playerId)]
+export const members = room => [...participants(room), ...(room.waiting ?? [])]
+export function playingSeat(room, seat) {
+  if (seat !== room.host || !seat.playerId) return seat
+  return room.players.find(p => p.id === seat.playerId) ?? seat
+}
+
+export const isWaiting = (room, seat) => room.waiting?.includes(seat) ?? false
+// Untimed games can accept new players throughout play. Spotted also
+// lets everyone put their phones away, including a host playing along.
+const untimedDeals = { mosaic: mosaicDeal, lens: lensDeal, spotted: spottedDeal, buzzer: buzzerDeal }
+const untimed = game => Object.hasOwn(untimedDeals, game)
+const openRoster = room => room.phase === 'lobby' || (room.phase === 'play' && untimed(room.game))
+const liveSpotted = room => room.game === 'spotted' && room.phase === 'play'
+const sleepGrace = 45 * 60_000
+const lobbyGrace = 90_000
+function seatDeadline(room, seat) {
+  const grace = seat.resting || liveSpotted(room) ? sleepGrace : lobbyGrace
+  return Math.max(seat.seenAt + grace, seat.lobbyUntil ?? 0)
+}
+export const hostTimeout = room => liveSpotted(room) ? sleepGrace : 10 * 60_000
+export const seatExpired = (room, seat, now) => seat !== room.host && seat.id !== room.host.playerId &&
+  (openRoster(room) || isWaiting(room, seat)) && seat.seenAt != null && now >= seatDeadline(room, seat)
+const online = p => !!p.socket || p.connected === true
+const ready = p => !p.resting && online(p)
+export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz'
+const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause'])
+const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setlist'].includes(game)
+const rotates = game => ['draw','mime','describe','edit','spotlight','jobs','plot','tales'].includes(game)
+
+function position(room) {
+  const parts = [room.game, room.gameInstance, room.phase, room.round, room.card?.stage, room.relay?.index, room.relay?.step]
+  if (room.game === 'shop') parts.push(room.card?.pick)
+  // Both edges of a break invalidate pending actions, even if they happen
+  // in the same millisecond or a phone misses the paused view altogether.
+  if (room.clockRevision) parts.push(room.clockRevision)
+  return parts.join('.')
+}
+
+function total(room) {
+  if (room.phase === 'final') return room.round
+  // A new word needs at least three speakers. Leave time on the reveal
+  // for a sleeping phone to rejoin, or let the host finish with scores.
+  if (room.phase === 'reveal' && room.game === 'imposter' &&
+      room.players.filter(ready).length < games.imposter.min) return room.round
+  // Keep the current seating or dealt cards through this reveal. Stop
+  // after it if explicit departures leave too few for the next puzzle.
+  if (['table', 'sky', 'shop','imposter'].includes(room.game) && room.phase !== 'lobby' && tooFewPlayers(room)) return room.round
+  if (room.game === 'bill' && emptyCrew(room)) return room.round
+  if (room.phase === 'lobby' && (rotates(room.game) || room.game === 'whosaid')) {
+    return Math.max(games[room.game].min, room.players.filter(ready).length)
+  }
+  if (rotates(room.game)) return room.order.length
+  if (room.game === 'whosaid') return room.facts ? Math.max(1, room.facts.length) : Math.max(games.whosaid.min, room.players.length)
+  const length = room.lengths?.[room.game] ?? games[room.game].rounds
+  const pack = room.customPacks?.quiz
+  if (room.phase !== 'lobby' && room.game === 'quiz' && pack?.mode === 'only') return room.customRounds ?? Math.min(length, pack.cards.length)
+  return length
+}
+
+function checkGame(game) {
+  check(typeof game === 'string' && Object.hasOwn(games, game), 'Choose a game.')
+}
+
+function quizPreferenceAvailable(room, seat) {
+  return room.phase === 'lobby' && seat !== room.host && seat.id !== room.host.playerId &&
+    seat.token !== null && room.players.includes(seat) &&
+    (deckKey(room.game) === 'quiz' || seat.seenQuiz !== undefined)
+}
+
+function setFreshQuiz(room, seat, seen) {
+  check(quizPreferenceAvailable(room, seat), 'Change this preference as a guest in the quiz lobby.')
+  // Let an opted-in guest withdraw even after the host changes games.
+  if (seen === null) {
+    delete seat.seenQuiz
+    return
+  }
+  check(deckKey(room.game) === 'quiz', 'Choose Trivia Rush or Bank It first.')
+  check(validQuizIds(seen), 'Check the list of previously played questions.')
+  seat.seenQuiz = [...seen]
+}
+
+// Project a separate view for each device. Never serialize private seats, the
+// deck, or results-in-progress (including gains, which would give answers away).
+export function roomState(room, seat) {
+  const { code, game, phase, round, endAt } = room
+  if (isWaiting(room, seat)) {
+    const { id, name, avatar } = seat
+    return { code, game, me: id, waiting: true, guest: { id, name, avatar }, serverNow: Date.now(),
+      phase: 'waiting', ...(seat.resting ? { resting: true } : {}) }
+  }
+  const reveal = phase === 'reveal' || phase === 'final'
+  const player = playingSeat(room, seat)
+  const base = {
+    code, game, phase, round, total: total(room), endAt, extensions: room.extensions ?? 0, serverNow: Date.now(),
+    pace: room.settings?.[game]?.pace ?? 1, topics: selectedTopics(room),
+    accuracyOnly: !!room.accuracyOnly,
+    widen: room.settings?.[game]?.widen !== false,
+    remote: room.remote, position: position(room), me: player.id, gameInstance: room.gameInstance ?? code,
+    ...(game === 'relay' ? relayView(room, player) : turnView(room, player, reveal)),
+    players: room.players.map(p => ({
+      id: p.id, name: p.name, avatar: p.avatar, connected: online(p), left: p.token === null,
+      ...(p.resting ? { resting: true } : {}),
+      eligible: !p.resting && (phase !== 'play' || eligible(room,p)),
+      answered: p.answer !== undefined, score: p.score, gain: reveal ? p.gain : 0,
+    })),
+  }
+  if (room.host.playerId) base.phoneMode = true
+  if (phase === 'final' && room.finishers) base.finishers = room.finishers
+  if (player !== seat) base.hosting = true
+  if (quizPreferenceAvailable(room, seat)) base.freshQuiz = seat.seenQuiz !== undefined
+  if (game === 'mosaic') base.columns = mosaicColumns(room)
+  if (game === 'lens') base.columns = lensColumns(room)
+  if (game === 'cross' && phase === 'lobby' && room.settings?.cross?.wordGrid) {
+    base.wordGrid = room.settings.cross.wordGrid
+  }
+  if (phase === 'play') {
+    base.canPause = canPause(game)
+    if (room.pausedAt != null) {
+      base.pausedMs = endAt - room.pausedAt
+      base.endAt = 0
+    }
+  }
+  // Personal nominations follow the player. A private pack belongs to
+  // the same controller across switches between hosting and playing.
+  if (phase === 'lobby' || phase === 'final') Object.assign(base, nightView(room, player), customView(room, seat))
+  if (seat === room.host || seat.id === room.remote) {
+    base.waitingCount = room.waiting?.length ?? 0
+    if (phase === 'lobby' || (phase === 'final' && deckKey(game) === 'quiz')) base.deck = browseDeck(room)
+  }
+  // History indexes may reveal private trays, ideas or missing objects.
+  const hideHistory = phase === 'play' && (game === 'tales' || game === 'shop' || (game === 'shelf' && room.card?.stage === 'vote'))
+  if (seat === room.host && !hideHistory) {
+    const key = deckKey(game)
+    if (room.history?.[key]) base.history = { [key]: room.history[key] }
+    // A remote can advance past a quiz before the TV resumes polling.
+    // Catch the host up between games, even if the active title changed.
+    if (key !== 'quiz' && (phase === 'lobby' || phase === 'final') && room.history?.quiz) {
+      base.history = { ...base.history, quiz: room.history.quiz }
+    }
+  }
+  return base
+}
+
+function publish(room) {
+  // A waiting phone gets its private view on entry and no game events
+  // until its seat is promoted in the lobby.
+  for (const seat of participants(room)) seat.socket?.emit('state', roomState(room, seat))
+}
+
+function cancelAnswerGrace(player) {
+  if (!player.answerGrace) return
+  clearTimeout(player.answerGrace)
+  delete player.answerGrace
+}
+
+// Leave an extension on the same clock, but drop pending reconnects
+// whenever play stops, pauses or moves to a different stage.
+function stopClock(room) {
+  clearTimeout(room.timer)
+  room.players.forEach(cancelAnswerGrace)
+}
+
+function resetTurn(room) {
+  stopClock(room)
+  room.endAt = 0
+  room.pausedAt = undefined
+  room.clockRevision = 0
+  room.extensions = 0
+  room.card = undefined
+  room.drawer = undefined
+  delete room.posterOK
+  room.performance = undefined
+  room.guesses = []
+  room.strokes = []
+  room.pointCount = 0
+  for (const p of room.players) {
+    delete p.spotted
+    p.answer = undefined
+    p.gain = 0
+  }
+}
+
+function setDeadline(room, endAt) {
+  clearTimeout(room.timer)
+  room.endAt = endAt
+  // Only local Socket.IO rooms have a socket property. An unplugged host
+  // can still have an active game on its players' devices.
+  if (Object.hasOwn(room.host, 'socket')) {
+    room.timer = setTimeout(() => {
+      advanceClock(room, endAt)
+      publish(room)
+    }, Math.max(0, endAt - Date.now())).unref()
+  }
+}
+
+function pause(room) {
+  const now = Date.now()
+  check(room.phase === 'play' && room.endAt > now, 'There’s no active timer.')
+  check(canPause(room.game), 'This game can’t be paused.')
+  stopClock(room)
+  // Keep the original deadline in the server snapshot. Its distance from
+  // pausedAt includes every extension and stays constant across reloads.
+  room.pausedAt = now
+  room.clockRevision = (room.clockRevision ?? 0) + 1
+}
+
+function unpause(room) {
+  check(room.phase === 'play' && room.pausedAt != null, 'The game isn’t paused.')
+  const remaining = room.endAt - room.pausedAt
+  room.pausedAt = undefined
+  room.clockRevision++
+  setDeadline(room, Date.now() + remaining)
+  // Recheck the roster after the break. Someone may have returned, or the
+  // last person still due to act may have left.
+  checkPerformer(room)
+  revealIfComplete(room)
+}
+
+function duration(room) {
+  return secondsFor(room.game, room.settings?.[room.game]?.pace, room.card.stage) * 1000
+}
+
+function beginRound(room, startAt = Date.now()) {
+  resetTurn(room)
+  room.phase = 'play'
+  room.round++
+  if (untimed(room.game)) {
+    room.card = untimedDeals[room.game](room)
+    return
+  }
+  if (room.game === 'relay') room.card = beginRelayLeg(room)
+  else if (room.game === 'market') room.card = marketDeal(room)
+  else if (room.game === 'circuit') room.card = circuitDeal(room)
+  else if (room.game === 'edit') room.card = editDeal(room)
+  else if (room.game === 'press') room.card = pressDeal(room)
+  else if (room.game === 'train') room.card = trainDeal(room)
+  else if (room.game === 'table') room.card = tableDeal(room)
+  else if (room.game === 'vault') room.card = vaultDeal(room)
+  else if (room.game === 'setlist') room.card = setlistDeal(room)
+  else if (room.game === 'plot') room.card = plotDeal(room)
+  else if (room.game === 'shelf') room.card = shelfDeal(room)
+  else if (room.game === 'tales') room.card = talesDeal(room)
+  else if (room.game === 'bill') room.card = billDeal(room)
+  else if (room.game === 'rank') room.card = rankDeal(room)
+  else if (room.game === 'sky') room.card = skyDeal(room)
+  else if (room.game === 'shop') room.card = shopDeal(room)
+  else if (room.game === 'cross') room.card = crossDeal(room)
+  else if (['signal', 'interval', 'recall'].includes(room.game)) room.card = arcadeDeal(room)
+  else room.card = takeCustom(room) ?? deal(room)
+  if (room.game === 'quiz' || room.game === 'vault') {
+    (room.questionsThisGame ??= []).push(questionKey(room.card.question))
+  }
+  if (['draw','mime','describe'].includes(room.game)) {
+    const performer = room.order[room.round - 1]
+    if (room.game === 'draw') room.drawer = performer
+    else room.performance = { performer, solved: 0, marks: [] }
+  }
+  setDeadline(room, startAt + duration(room))
+}
+
+function startVote(room, now) {
+  check(room.phase === 'play' && isOpeningStage(room), 'Voting isn’t available.')
+  stopClock(room)
+  if (openBallot(room)) setDeadline(room, now + duration(room))
+  else revealRound(room)
+}
+
+// A Worker invocation can arrive after several deadlines. Anchor subsequent
+// legs at the previous deadline, so late polls don't lengthen the match.
+export function advanceClock(room, now) {
+  if (room.phase !== 'play' || !room.endAt || room.pausedAt != null || now < room.endAt) return false
+  while (room.phase === 'play' && now >= room.endAt) {
+    if (isOpeningStage(room)) startVote(room, room.endAt)
+    else revealRound(room, room.endAt)
+  }
+  return true
+}
+
+export function revealRound(room, now = Date.now()) {
+  if (room.phase !== 'play' || room.pausedAt != null) return
+  if (room.game === 'plot') finishChapter(room)
+  if ((room.game === 'relay' || room.game === 'plot') && room.round < total(room)) return beginRound(room, now)
+  stopClock(room)
+  // A late cloud poll anchors a new turn or retry at the last deadline.
+  if ((room.game === 'sky' && retrySky(room)) ||
+      (room.game === 'shop' && nextShopPick(room)) ||
+      (room.game === 'cross' && nextCrossTurn(room, total(room)))) {
+    setDeadline(room, now + duration(room))
+    return
+  }
+  room.phase = 'reveal'
+  room.endAt = 0
+  finishScoring(room)
+  // A finished board or story goes straight to the final screen.
+  if (untimed(room.game) || room.game === 'plot' || room.game === 'cross') {
+    recordGame(room)
+    room.phase = 'final'
+  }
+}
+
+function completesOnAnswers(room) {
+  return room.phase === 'play' && room.pausedAt == null && !room.performance && room.card?.stage !== 'clues' &&
+    !untimed(room.game) && !['setlist', 'plot', 'table', 'cross'].includes(room.game)
+}
+
+const writingTitles = room => room.game === 'bill' && room.card?.stage === 'write'
+
+// Socket.IO reports a page reload as a disconnect. Keep the missing
+// answer pending briefly without claiming the player is still online.
+// Cloud rooms already have a heartbeat grace period.
+function waitForAnswer(room, player) {
+  if (!completesOnAnswers(room) || writingTitles(room) || room.endAt <= Date.now() ||
+    player.answer !== undefined || !eligible(room, player)) return
+  const turn = position(room)
+  const timer = setTimeout(() => {
+    if (player.answerGrace !== timer) return
+    delete player.answerGrace
+    if (online(player) || position(room) !== turn || room.endAt <= Date.now()) return
+    revealIfComplete(room)
+    if (position(room) !== turn) publish(room)
+  }, 5500).unref()
+  player.answerGrace = timer
+}
+
+export function revealIfComplete(room) {
+  if (room.phase !== 'play') return
+  if (room.game === 'cross') {
+    if (room.pausedAt == null && refreshCrossRoles(room)) revealRound(room)
+    return
+  }
+  if (room.game === 'lens') {
+    if (room.card.lens.tiles.every(tile => tile.stars !== undefined)) revealRound(room)
+    return
+  }
+  if (room.game === 'mosaic') {
+    if (room.card.mosaic.tiles.every((piece, i) => piece === i)) revealRound(room)
+    return
+  }
+  if (room.game === 'table') {
+    if (tableSettled(room)) revealRound(room)
+    return
+  }
+  if (!completesOnAnswers(room)) return
+  if (room.game === 'rank' && room.card.stage === 'revise' && !room.players.some(p => eligible(room, p))) {
+    return revealRound(room)
+  }
+  // A director can reconnect until the writing deadline. An explicit
+  // departure removes that obligation and lets a suggestion stand in.
+  const waitForDirectors = writingTitles(room)
+  const active = room.players.filter(p => (waitForDirectors || online(p) || p.answerGrace) && eligible(room, p))
+  if ((!active.length && !waitForDirectors) || active.some(p => p.answer === undefined)) return
+  if (room.game === 'market' && shouldRetry(room,active)) {
+    setDeadline(room,Date.now()+duration(room))
+    return
+  }
+  if (isOpeningStage(room)) startVote(room, Date.now())
+  else revealRound(room)
+}
+
+function broadcastCanvas(room) {
+  for (const seat of participants(room)) seat.socket?.emit('canvas', room.strokes)
+}
+
+// Keep a bounded replay buffer for reconnecting clients. Echo only validated
+// fields to other devices, not arbitrary data sent by the drawer.
+export function ink({ room, seat }, event) {
+  if (room.phase !== 'play' || room.pausedAt != null || room.drawer !== playingSeat(room, seat).id || room.endAt <= Date.now() || isWaiting(room, seat)) return
+  if ((room.clockRevision || event?.position != null) && event?.position !== position(room)) return
+  const { op, stroke } = event ?? {}
+  let update = { op }
+  if (op === 'clear') {
+    room.strokes = []
+    room.pointCount = 0
+  } else if (op === 'undo') {
+    room.pointCount -= room.strokes.pop()?.points.length ?? 0
+  } else {
+    if (op !== 'start' && op !== 'add') return
+    const points = op === 'start' ? stroke?.points : event.points
+    if (!validPoints(points, 100)) return
+    if (room.pointCount + points.length > 20_000) return
+    if (op === 'start') {
+      const { color, size } = stroke
+      if (room.strokes.length >= 1000 || !validBrush(stroke)) return
+      update.stroke = { color, size, points }
+      room.strokes.push(update.stroke)
+    } else {
+      if (!room.strokes.length) return
+      update.points = points
+      room.strokes.at(-1).points.push(...points)
+    }
+    room.pointCount += points.length
+  }
+  for (const other of participants(room)) if (other !== seat) other.socket?.emit('ink', update)
+  return true
+}
+
+function unbind(seat, reason) {
+  clearTimeout(seat.grace)
+  if (seat.socket) {
+    seat.socket.data.session = null
+    if (reason) seat.socket.emit('closed', reason)
+    seat.socket = null
+  }
+}
+
+function closeRoom(rooms, room, reason) {
+  rooms.delete(room.code)
+  stopClock(room)
+  clearTimeout(room.expiry)
+  for (const seat of members(room)) unbind(seat, reason)
+}
+
+function refreshExpiry(rooms, room) {
+  clearTimeout(room.expiry)
+  const delay = room.host.socket ? 3 * 60 * 60_000 : hostTimeout(room)
+  room.expiry = setTimeout(() => closeRoom(rooms, room, 'This room expired.'), delay).unref()
+}
+
+export function createRoom(game, history) {
+  checkGame(game)
+  const code = Array.from({ length: 4 }, () => letters[randomInt(letters.length)]).join('')
+  const host = { id: 'host', token: randomHex(24) }
+  const room = { code, game, host, players: [], waiting: [], phase: 'lobby', round: 0, history: cleanHistory(history), lengths: {} }
+  resetTurn(room)
+  return room
+}
+
+export function joinPlayer(room, action) {
+  const reserved = [...room.players, ...(room.waiting ?? [])].filter(p => p.token !== null)
+  check(reserved.length < 12, 'This room is full.')
+  const name = cleanText(action.name, 16)
+  const { avatar } = action
+  check(name, 'Enter a name of up to 16 characters.')
+  check(!reserved.some(p => p.name.toLowerCase() === name.toLowerCase()), 'That name is taken. Try another.')
+  check(Number.isInteger(avatar) && avatar >= 0 && avatar < 12, 'Choose an avatar.')
+  // Keep deliberate choices. Assign an unused symbol when left on automatic.
+  const free = action.autoAvatar === true ?
+    Array.from({length:12}, (_, i) => i).filter(i => reserved.every(p => p.avatar !== i)) : []
+  const seat = { id: randomHex(8), token: randomHex(24), name,
+    avatar: free.length ? free[randomInt(free.length)] : avatar, score: 0, gain: 0 }
+  if (liveSpotted(room)) spottedJoin(seat, room.card.pool)
+  if (openRoster(room)) room.players.push(seat)
+  else (room.waiting ??= []).push(seat)
+  return seat
+}
+
+function enter(rooms, socket, action) {
+  check(!socket.data.session, 'Leave the current room first.')
+  let room, seat
+  if (action.type === 'create') {
+    check(rooms.size < 1000, 'All rooms are busy. Please try again later.')
+    do room = createRoom(action.game, action.history)
+    while (rooms.has(room.code))
+    seat = room.host
+    rooms.set(room.code, room)
+  } else {
+    room = rooms.get(cleanText(action.code, 4).toUpperCase())
+    check(room, 'Room not found. Check the code and try again.')
+    if (action.type === 'resume') {
+      seat = members(room).find(p => p.token && p.token === action.token)
+      check(seat && !seatExpired(room, seat, Date.now()), 'Your seat is no longer available.')
+      cancelAnswerGrace(playingSeat(room, seat))
+      unbind(seat, 'This seat opened on another device.')
+    } else {
+      seat = joinPlayer(room, action)
+    }
+  }
+  seat.socket = socket
+  delete seat.seenAt
+  if (seat === room.host && seat.playerId) playingSeat(room, seat).connected = true
+  socket.data.session = { room, seat }
+  if (room.host.socket) refreshExpiry(rooms, room)
+  return { room, seat }
+}
+
+function removePlayer(room, seat) {
+  delete seat.seenQuiz
+  if (room.game === 'buzzer' && room.phase === 'play') removeBuzz(room, seat.id)
+  if (room.remote === seat.id) room.remote = undefined
+  if (isWaiting(room, seat)) room.waiting = room.waiting.filter(p => p !== seat)
+  else room.players = room.players.filter(p => p !== seat)
+  clearTimeout(seat.grace)
+}
+
+// Workers check seenAt on every request. Socket.IO needs a timer, including
+// when an offline seat returns from a match with some grace remaining.
+function scheduleRemoval(room, seat) {
+  if (!Object.hasOwn(room.host, 'socket') || seat.id === room.host.playerId) return
+  clearTimeout(seat.grace)
+  seat.grace = setTimeout(() => {
+    if (online(seat) || (!openRoster(room) && !isWaiting(room, seat))) return
+    removePlayer(room, seat)
+    publish(room)
+  }, Math.max(0, seatDeadline(room, seat) - Date.now())).unref()
+}
+
+function returnFromRest(player, now) {
+  delete player.resting
+  // Give a sleeping guest a full lobby grace period. Keep the real
+  // heartbeat so a cloud poll won't count the absent player as online.
+  if (!online(player)) player.lobbyUntil = now + lobbyGrace
+}
+
+function setResting(room, seat, { id, resting }) {
+  check(room.phase === 'lobby', 'Choose whether to sit out in the lobby.')
+  check(typeof resting === 'boolean', 'Choose whether to sit out.')
+  if (id !== undefined) check(seat === room.host && !seat.playerId, 'Only the TV host can change another seat.')
+  const player = id === undefined ? seat : room.players.find(p => p.id === id)
+  check(player !== room.host, 'The host can’t sit out.')
+  check(player && player.token !== null && room.players.includes(player), 'That player isn’t in the lobby.')
+  check(player.id !== room.remote, 'Take the remote back first.')
+  if (!!player.resting === resting) return
+  if (resting) player.resting = true
+  else returnFromRest(player, Date.now())
+  if (!online(player)) scheduleRemoval(room, player)
+}
+
+function prepareRoster(room, starting) {
+  const now = Date.now()
+  const returning = room.phase !== 'lobby'
+  room.phase = 'lobby'
+  // Only guests coming back from a game have used their break. A lobby
+  // refresh or a change of game must leave pending requests intact.
+  for (const p of room.waiting ?? []) {
+    if (p.resting && !seatExpired(room, p, now)) returnFromRest(p, now)
+    room.players.push(p)
+  }
+  room.waiting = []
+  for (const p of room.players) {
+    if (returning && !online(p) && !p.resting) p.lobbyUntil = now + lobbyGrace
+    if (p.token === null || (!online(p) && seatExpired(room, p, now))) {
+      removePlayer(room, p)
+      continue
+    }
+    // Don't deal a role to a disconnected phone, or discard its place
+    // and game-night wins. Drop-in games can accept it immediately.
+    if (starting && !online(p) && !untimed(room.game)) {
+      p.resting = true
+      if (room.remote === p.id) room.remote = undefined
+    }
+    if (!online(p)) scheduleRemoval(room, p)
+    p.score = 0
+  }
+  // Move the original seat objects before dealing roles or making a
+  // rotation. Their tokens, sockets and game-night records stay intact.
+  if (starting) {
+    room.waiting = room.players.filter(p => p.resting)
+    room.players = room.players.filter(p => !p.resting)
+  }
+}
+
+function tooFewPlayers(room) {
+  return room.players.filter(p => p.token !== null).length < games[room.game].min
+}
+
+function checkPerformer(room) {
+  if (!rotates(room.game) || room.phase !== 'play' || room.pausedAt != null) return
+  const performer = room.order[room.round - 1]
+  const tooFew = tooFewPlayers(room)
+  if (!tooFew && room.players.some(p => p.id === performer && p.token !== null)) return
+  // The lie is locked once voting opens. Let the listeners finish voting
+  // even if the storyteller leaves after telling the story.
+  if (!tooFew && room.game === 'tales' && room.card.stage === 'vote') return
+  // An absent editor gets an automatic edit before the vote or reveal.
+  if (room.game === 'edit' && room.card.stage === 'edit') startVote(room, Date.now())
+  if (room.game !== 'edit' || tooFew) revealRound(room)
+}
+
+export function leavePlayer(room, seat) {
+  // Preserve the roster during matches: past votes and artwork refer to it.
+  seat.token = null
+  delete seat.skipped
+  delete seat.seenQuiz
+  if (room.remote === seat.id) room.remote = undefined
+  if (openRoster(room) || isWaiting(room, seat)) removePlayer(room, seat)
+  // A temporarily disconnected artist or performer keeps their place in the
+  // rotation. Only an explicit departure removes a future turn.
+  else if (rotates(room.game)) {
+    if (tooFewPlayers(room)) room.order.length = room.round
+    else if (room.order.indexOf(seat.id) >= room.round) room.order = room.order.filter(id => id !== seat.id)
+    checkPerformer(room)
+  }
+}
+
+function depart(rooms, { room, seat }, leaving) {
+  unbind(seat, leaving ? 'You left the room.' : undefined)
+  if (seat === room.host) {
+    if (leaving) closeRoom(rooms, room, 'The host ended the room.')
+    else {
+      refreshExpiry(rooms, room)
+      if (seat.playerId) {
+        const player = playingSeat(room, seat)
+        player.connected = false
+        waitForAnswer(room, player)
+        revealIfComplete(room)
+        publish(room)
+      }
+    }
+    return
+  }
+  const waiting = isWaiting(room, seat)
+  if (leaving) leavePlayer(room, seat)
+  else {
+    seat.seenAt = Date.now()
+    if (openRoster(room) || waiting) scheduleRemoval(room, seat)
+    else waitForAnswer(room, seat)
+  }
+  if (!waiting) revealIfComplete(room)
+  publish(room)
+}
+
+function hostAction(room, action, seat) {
+  switch (action.type) {
+    case 'playHere': {
+      check(room.phase === 'lobby', 'Return to the lobby to join as a player.')
+      check(!room.host.playerId, 'You’re already playing on this device.')
+      const player = joinPlayer(room, action)
+      delete player.token
+      player.connected = true
+      room.host.playerId = player.id
+      room.remote = player.id
+      break
+    }
+    case 'screenOnly': {
+      check(room.phase === 'lobby', 'Return to the lobby to switch to screen only.')
+      const player = playingSeat(room, room.host)
+      check(player !== room.host, 'This device is already screen only.')
+      removePlayer(room, player)
+      delete room.host.playerId
+      break
+    }
+    case 'pause': return pause(room)
+    case 'unpause': return unpause(room)
+    case 'queue': return editQueue(room, action)
+    case 'remote': {
+      check(room.phase === 'lobby', 'Return to the lobby to hand over the remote.')
+      check(!room.host.playerId, 'Switch to screen only before handing over the remote.')
+      const recipient = room.players.find(player => player.id === action.id)
+      check(!recipient?.resting, 'Bring that player back in before giving them the remote.')
+      check(action.id === null || (recipient && online(recipient)), 'Choose a connected player.')
+      room.remote = recipient?.id
+      break
+    }
+    case 'game': {
+      check(room.phase === 'lobby', 'Return to the lobby to change games.')
+      checkGame(action.game)
+      room.game = action.game
+      break
+    }
+    case 'configure': {
+      check(room.phase === 'lobby', 'Return to the lobby to change game settings.')
+      const { game } = room
+      const { rounds, pace, topics, accuracyOnly, widen, columns } = action
+      if (columns !== undefined) {
+        const sizes = game === 'mosaic' ? [6, 9, 12] : game === 'lens' ? [3, 4, 5] : []
+        check(sizes.includes(columns), 'Choose a puzzle size.')
+      }
+      if (widen !== undefined) check(typeof widen === 'boolean', 'Choose a question preference.')
+      if (accuracyOnly !== undefined) check(typeof accuracyOnly === 'boolean', 'Choose a scoring mode.')
+      if (rounds !== undefined) check(games[game].lengths.includes(rounds), 'Choose one of the available lengths.')
+      if (pace !== undefined) check(paceOptions.some(option => option.value === pace), 'Choose a timer.')
+      if (topics !== undefined) check(validTopics(game, topics), 'Select available topics.')
+      const settings = { ...room.settings?.[game] }
+      if (action.wordGrid !== undefined) {
+        check(game === 'cross', 'Choose Word Crossing to set a grid.')
+        settings.wordGrid = customGrid(action.wordGrid)
+      }
+      if (action.custom !== undefined) {
+        check(action.custom && typeof action.custom === 'object', 'Choose a set of cards.')
+        configureCustom(room, action.custom, seat)
+      }
+      if (game === 'quiz' && action.restartPack === true && room.customPacks?.quiz) {
+        room.customPacks.quiz.used = []
+        room.customPacks.quiz.builtinNext = false
+      }
+      if (rounds !== undefined) room.lengths = { ...room.lengths, [game]: rounds }
+      if (accuracyOnly !== undefined) room.accuracyOnly = accuracyOnly
+      if (columns !== undefined) settings.columns = columns
+      if (widen !== undefined) settings.widen = widen
+      if (pace !== undefined) settings.pace = pace
+      if (topics !== undefined) settings.topics = [...new Set(topics)]
+      room.settings = { ...room.settings, [game]: settings }
+      break
+    }
+    case 'kick': {
+      const player = room.players.find(p => p.id === action.id)
+      check(room.phase === 'lobby' && player, 'That player isn’t in the lobby.')
+      check(player.id !== room.host.playerId, 'Switch to screen only to stop playing.')
+      unbind(player, 'The host removed you from the room.')
+      removePlayer(room, player)
+      break
+    }
+    case 'nextGame':
+    case 'lobby':
+    case 'start': {
+      if (action.type === 'nextGame') {
+        room.game = nextGame(room)
+        clearNominations(room)
+      }
+      if (action.type === 'start') {
+        check(room.phase === 'lobby' || room.phase === 'final', 'This game has already started.')
+        check(!room.waiting?.length, 'Players are waiting. Review them in the lobby first.')
+        const min = games[room.game].min
+        check(room.players.filter(ready).length >= min, `You need at least ${min} player${min === 1 ? '' : 's'}.`)
+        if (room.game === 'quiz') beginQuiz(room, action.restartPack === true)
+        if (action.widen === true && deckKey(room.game) === 'quiz') {
+          room.settings = {...room.settings, [room.game]: {...room.settings?.[room.game], widen: true}}
+        }
+      }
+      prepareRoster(room, action.type === 'start')
+      room.round = 0
+      room.finishers = undefined
+      room.facts = undefined
+      room.order = undefined
+      room.relay = undefined
+      room.usedTargets = undefined
+      room.questionsThisGame = undefined
+      room.reads = undefined
+      room.team = undefined
+      room.vault = undefined
+      room.setlist = undefined
+      room.chapters = undefined
+      room.shelfKinds = undefined
+      room.billTeams = undefined
+      room.recap = undefined
+      if (action.type !== 'start') resetTurn(room)
+      else {
+        for (const p of room.players) if (p.nomination === room.game) delete p.nomination
+        room.gameInstance = randomHex(12)
+        if (rotates(room.game)) room.order = shuffle(room.players.map(p => p.id))
+        beginRound(room)
+      }
+      break
+    }
+    case 'extend':
+      check(room.phase === 'play' && room.endAt > Date.now(), 'There’s no active timer.')
+      check((room.extensions ?? 0) < 4, 'You’ve already added two minutes to this timer.')
+      room.extensions = (room.extensions ?? 0) + 1
+      setDeadline(room, room.endAt + extensionMs)
+      break
+    case 'vote':
+      startVote(room, Date.now())
+      break
+    case 'reveal':
+      check(room.phase === 'play', 'There’s no active round.')
+      check(!isOpeningStage(room), 'Finish the first stage before revealing the results.')
+      revealRound(room)
+      break
+    case 'showChain':
+      showChain(room, action)
+      break
+    case 'next':
+      check(room.phase === 'reveal', 'Reveal the results first.')
+      if (room.round === total(room)) {
+        recordGame(room)
+        room.phase = 'final'
+      }
+      else beginRound(room)
+      break
+    default:
+      throw new InvalidAction('Unknown action.')
+  }
+}
+
+function perform(room, seat, { round, turnIndex, solved }) {
+  const turn = room.performance
+  check(room.phase === 'play' && room.round === round && room.endAt > Date.now(), 'This turn has ended.')
+  check(turn && turn.performer === seat.id, 'Only the current performer can mark a card.')
+  check(turnIndex === turn.marks.length + 1, 'That card has already been marked.')
+  check(typeof solved === 'boolean', 'Choose solved or pass.')
+  turn.marks.push({ word: room.card.word, solved })
+  if (solved) {
+    turn.solved++
+    seat.gain += 250
+  }
+  // Deal the next prompt without restarting the shared, extendable timer.
+  room.card = takeCustom(room) ?? deal(room)
+}
+
+function setPosterConsent(room, player, allow) {
+  check(typeof allow === 'boolean', 'Choose whether to allow posters.')
+  check(room.players.includes(player) && player.token !== null, 'Only players can share their work.')
+  if (room.game === 'draw') {
+    check(room.phase === 'reveal' && room.drawer === player.id, 'Only the artist can share this sketch at reveal.')
+    room.posterOK = allow
+    return
+  }
+  check(room.game === 'relay' && (room.phase === 'reveal' || room.phase === 'final') &&
+    room.relay.order.includes(player.id), 'The relay gallery isn’t open.')
+  const permissions = room.relay.allowPosters ??= {}
+  if (allow) permissions[player.id] = true
+  else delete permissions[player.id]
+}
+
+export function playAction(room, seat, action) {
+  check(!isWaiting(room, seat), 'Wait for the host to open the lobby.')
+  // Phone and TV can advance at the same moment. Ignore stale button presses.
+  if (action.position != null || action.type === 'cross' ||
+      (room.game === 'shop' && ['answer', 'reveal', 'next'].includes(action.type)) ||
+      (room.clockRevision && ['story', 'taleLie', 'title', 'matchPosters'].includes(action.type))) {
+    check(action.position === position(room), 'The game has moved on.')
+  }
+  if (room.pausedAt != null) {
+    check(action.type === 'unpause' || action.type === 'lobby', 'The game is paused.')
+  }
+  const player = playingSeat(room, seat)
+  if (action.type === 'freshQuiz') return setFreshQuiz(room, seat, action.seen)
+  if (action.type === 'posterOK') return setPosterConsent(room, player, action.allow)
+  if (action.type === 'selectPrint') return selectPrint(room, player, action.index)
+  if (action.type === 'profile') {
+    check(room.phase === 'lobby' && room.players.includes(player), 'Edit your name in the lobby.')
+    const name = cleanText(action.name,16)
+    check(name, 'Enter a name of up to 16 characters.')
+    check(!room.players.some(p => p !== player && p.name.toLowerCase() === name.toLowerCase()), 'That name is taken. Try another.')
+    check(Number.isInteger(action.avatar) && action.avatar >= 0 && action.avatar < 12, 'Choose an icon.')
+    player.name = name
+    player.avatar = action.avatar
+    return
+  }
+  if (action.type === 'rest') return setResting(room, seat, action)
+  if (action.type === 'nominate') return nominate(room, player, action.game)
+  if (action.type === 'skipTonight') return skipTonight(room, player, action.game)
+  if (action.type === 'perform') return perform(room, player, action)
+  if (action.type === 'taleLie') return taleLie(room, player, action)
+  if (action.type === 'spot') return spottedMove(room, player, action)
+  if (action.type === 'song') return songMove(room, player, action)
+  if (action.type === 'buzz') return buzzerMove(room, player, action)
+  if (action.type === 'cross') {
+    if (crossMove(room, player, action)) revealRound(room)
+    else setDeadline(room, Date.now() + duration(room))
+    return
+  }
+  if (action.type === 'title' || action.type === 'matchPosters') {
+    billMove(room, player, action)
+    revealIfComplete(room)
+    return
+  }
+  if (action.type === 'story') {
+    if (storyMove(room, player, action)) revealRound(room)
+    return
+  }
+  if (action.type === 'uncover') {
+    const result = uncover(room, player, action)
+    // A third miss also opens the tile and can finish the board.
+    revealIfComplete(room)
+    return result
+  }
+  if (action.type === 'swap') {
+    const result = mosaicMove(room, player, action)
+    if (result.correct) revealIfComplete(room)
+    return result
+  }
+  if (action.type === 'table') {
+    tableMove(room, player, action)
+    revealIfComplete(room)
+    return
+  }
+  if (action.type === 'relay' || (room.game === 'relay' && action.type === 'answer')) {
+    contribute(room, player, action)
+    revealIfComplete(room)
+    return
+  }
+  if (action.type === 'answer') {
+    check(player !== room.host, 'Join on a phone to play.')
+    const result = submit(room, player, action)
+    revealIfComplete(room)
+    return result
+  }
+  const remote = seat.id === room.remote && controls.has(action.type)
+  check(seat === room.host || remote, 'Only the host can do that.')
+  hostAction(room, action, seat)
+}
+
+function act(rooms, socket, action, ack) {
+  check(action && typeof action.type === 'string', 'Invalid action.')
+  if (['create', 'join', 'resume'].includes(action.type)) {
+    const { room, seat } = enter(rooms, socket, action)
+    ack({ ok: true, code: room.code, token: seat.token })
+    publish(room)
+    if (isWaiting(room, seat)) socket.emit('state', roomState(room, seat))
+    else if (room.game === 'draw') socket.emit('canvas', room.strokes)
+    return
+  }
+  check(socket.data.session, 'Join a room first.')
+  const { room, seat } = socket.data.session
+  if (action.type === 'leave' || action.type === 'end') {
+    check(action.type === 'leave' || seat === room.host, 'Only the host can end the room.')
+    ack({ ok: true })
+    depart(rooms, { room, seat }, true)
+    return
+  }
+  const timeout = hostTimeout(room)
+  const result = playAction(room, seat, action)
+  ack({ ok: true, ...result })
+  if (room.host.socket || timeout !== hostTimeout(room)) refreshExpiry(rooms, room)
+  if (action.type === 'swap' && !result.correct) return
+  if (privateAction(action.type)) {
+    socket.emit('state', roomState(room, seat))
+    return
+  }
+  publish(room)
+  // A start can move existing lobby sockets into the waiting list.
+  // Send their private reservation once, before any drawing broadcasts.
+  if (action.type === 'start') {
+    for (const guest of room.waiting) guest.socket?.emit('state', roomState(room, guest))
+  }
+  if (room.game === 'draw' && ['start', 'next', 'lobby'].includes(action.type)) broadcastCanvas(room)
+}
+
+export function attachRooms(io) {
+  const rooms = new Map()
+  io.httpServer?.once('close', () => {
+    for (const room of rooms.values()) closeRoom(rooms, room)
+  })
+  io.on('connection', socket => {
+    let since = Date.now(), actions = 0, strokes = 0, syncs = 0
+    function tick() {
+      if (Date.now() - since >= 1000) {
+        since = Date.now()
+        actions = strokes = syncs = 0
+      }
+    }
+    socket.on('action', (action, callback) => {
+      const ack = typeof callback === 'function' ? callback : () => {}
+      try {
+        tick()
+        check(++actions <= 30, 'Please slow down and try again.')
+        act(rooms, socket, action, ack)
+      } catch (error) {
+        if (!(error instanceof InvalidAction)) throw error
+        ack({ ok: false, error: error.message })
+      }
+    })
+    socket.on('ink', data => {
+      tick()
+      if (socket.data.session && ++strokes <= 240) ink(socket.data.session, data)
+    })
+    socket.on('pulse', callback => {
+      if (socket.data.session && typeof callback === 'function') callback()
+    })
+    socket.on('sync', () => {
+      tick()
+      const { room, seat } = socket.data.session ?? {}
+      if (room?.game === 'draw' && !isWaiting(room, seat) && ++syncs <= 5) socket.emit('canvas', room.strokes)
+    })
+    socket.on('disconnect', () => {
+      if (socket.data.session) depart(rooms, socket.data.session, false)
+    })
+  })
+}

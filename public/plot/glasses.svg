@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<rect fill="#ABDDF3" x="0" y="0" width="240" height="240"/>
+<circle fill="#FFF1CA" cx="179" cy="49" r="43"/>
+<path fill="#FFF1CA" d="M0 32Q24 15 48 33Q60 28 70 39L115 42H0Z"/>
+<path fill="#13A696" d="M0 74L42 65L62 72H240V240H0Z"/>
+<path fill="#00625F" d="M0 161Q53 184 101 150Q150 115 240 135V240H0Z"/>
+<path fill="#FFF1CA" d="M0 176Q55 177 117 154Q197 125 240 138V240H0Z"/>
+<path fill="#FFCB53" d="M0 191Q95 189 168 157L240 153V240H0Z"/>
+<path fill="#FF893E" d="M-2 225L166 160L240 153L195 188L6 239Z"/>
+<path fill="#00625F" d="M0 0H94Q60 9 34 9Q89 27 99 58Q55 18 41 24Q66 44 62 68Q46 36 13 30L30 73L0 54Z"/>
+<path stroke="#FFF1CA" stroke-width="2" fill="none" d="M206 86H240M151 81H177M0 147H54M183 121H223M4 87H21"/>
+<path fill="#FF893E" d="M67 191L165 151L211 147L145 183Z"/>
+<g transform="rotate(-10 120 124)"><path fill="#141B35" d="M26 97L122 64Q141 58 149 70L146 75Q138 69 127 74L43 111ZM218 90L142 48Q122 36 110 52L116 58Q125 49 138 58L194 108Z"/><path fill="#141B35" d="M24 90Q58 77 99 88Q120 94 141 88Q181 77 216 90V107L211 111Q207 163 169 164Q140 167 132 126Q128 105 120 105Q112 105 108 126Q100 167 71 164Q33 163 29 111L24 107Z"/><clipPath id="lenses"><path fill="#141B35" d="M40 99Q62 89 101 102Q104 144 77 151C54 157 35 135 40 99Z"/><g transform="translate(240 0) scale(-1 1)"><path fill="#141B35" d="M40 99Q62 89 101 102Q104 144 77 151C54 157 35 135 40 99Z"/></g></clipPath><g clip-path="url(#lenses)"><rect fill="#F34C47" x="35" y="86" width="170" height="77"/><rect fill="#FF893E" x="35" y="111" width="175" height="51"/><circle fill="#FFCB53" cx="173" cy="124" r="21"/><path fill="#141B35" d="M32 123L43 121L54 114L66 122L73 119L93 132L109 133V154H28Z"/><rect fill="#00625F" x="32" y="132" width="181" height="35"/><path fill="#FFCB53" d="M154 133H191L160 136L188 138L164 141L179 145H152L168 139L147 138L170 135Z"/><path fill="#FFF1CA" d="M20 142L68 77L79 78L34 142ZM48 135L77 96L82 96L53 135ZM123 137L153 92L164 90L126 150Z"/></g><path stroke="#FFF1CA" stroke-width="2" fill="none" d="M28 97L35 95M205 95L212 97"/><path fill="#FFF1CA" d="M192 74q0 14 10.5 14q-10.5 0 -10.5 14q0 -14 -10.5 -14q10.5 0 10.5 -14Z"/></g>
+<circle fill="#FFF1CA" cx="184" cy="192" r="3"/><circle fill="#FFF1CA" cx="201" cy="198" r="2"/><circle fill="#FFF1CA" cx="211" cy="180" r="4"/><circle fill="#FFF1CA" cx="46" cy="222" r="3"/>
+</svg>

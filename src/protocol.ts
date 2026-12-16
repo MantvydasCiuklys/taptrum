@@ -1,0 +1,279 @@
+export type Game = keyof typeof import('../shared/games.mjs').games
+export type History = Partial<Record<Game,{draws:number[];recent:number[]} | number[]>>
+export type Topic = {name:string;size:number;fresh:number}
+export type Deck = {size:number;fresh:number;topics:Topic[]}
+export type Stage = 'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
+export type Phase = 'lobby' | 'play' | 'reveal' | 'final'
+export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
+export type Point = [number, number] // x 0-800, y 0-500
+export type Stroke = { color:string; size:number; points:Point[] } // hex #rrggbb, 1..50
+export type Ink = {position?:string} & ({op:'start'; stroke:Stroke} | {op:'add'; points:Point[]} | {op:'undo'|'clear'})
+export type ChainEntry = {id?:string;text?:string;strokes?:Stroke[]}
+export type TableGoal = {allies:string[];pair:[string,string];together:boolean;met:boolean}
+export type TableOffer = {id:number;from:string;to:string}
+export type Stock={item:string;price:number}
+export type Shop={id:string;stock:Stock[];bonus:number}
+export type MarketDay={pick:number;traders:string[];tray?:Stock[];stock?:Stock[];auto?:number[];shops?:Shop[]}
+export type WordGrid={letters:string[];categories:string[]}
+export type Crossing=WordGrid&{
+  sides:[string[],string[]];board:number[];team:number;speaker:string;judge:string
+  slot?:number;last?:{team:number;slot?:number;accepted:boolean};line?:number[];winner?:number
+}
+export type SkyCard={number:number;symbol:number}
+export type SkyPuzzle={
+  targets:number[];max:number;hand?:SkyCard[];first?:SkyCard[]
+  clue?:{index:number;slot:number};previous?:string;tops?:SkyCard[];solution?:SkyCard[];order?:string
+}
+export type Ranking={item:string;before:number;after:number}
+export type Review={items:string[];previous?:string;focus?:number;counts?:number[];rows?:Ranking[];changed?:number;ballots?:number;agreed?:boolean}
+export type Recap={changed:number;ballots:number;agreed:number;best?:Ranking}
+export type Crew={
+  members:string[];director:string;score:number;title?:string;ideas?:string[]
+  target?:number;ready?:boolean;home?:[number,number];away?:[number,number];gain?:number
+}
+export type CloseUp={item:string;center:[number,number];choices:string[];removed:number[];stars?:number;by?:string}
+export type ShelfQuestion={
+  kind:'locate'|'name'|'missing'|'neighbor'
+  space?:number
+  item?:string
+  direction?:'above'|'below'|'to the left of'|'to the right of'
+  choices?:string[]
+  correct?:number
+}
+export type BuzzEntry={id:string;result?:'pass'|'correct'}
+export type Track = {cue:string;lead:string;listener:string}
+export type Reservation = {
+  phase:'waiting'
+  resting?:boolean
+  waiting:true
+  me:string
+  game:Game
+  code:string
+  serverNow:number
+  guest:Pick<Player,'id'|'name'|'avatar'>
+}
+export type Room = {
+  tale?:{speaker:string;ideas?:string[];lie?:number;passed?:boolean}
+  shelf?:{
+    items?:string[]
+    question?:ShelfQuestion
+    hits?:number
+    count?:number
+  }
+  buzzer?:{
+    number:number
+    state:'ready'|'open'|'closed'
+    entries:BuzzEntry[]
+    revision:number
+    undo?:string
+  }
+  plot?:{
+    chapters:{id:string;pictures:string[]}[]
+    next?:string
+    options:string[]
+    vote?:number
+    credits?:string
+    votes:number
+  }
+  setlist?:{
+    cues:string[]
+    revision:number
+    mic?:{id:string;index:number;until:number}
+    passed:boolean
+    tracks:Track[]
+    total:number
+    voices:string[]
+  }
+  spotted?:{
+    card?:string[]
+    marked?:number[]
+    swapped?:boolean
+    stats:{id:string;hits:number;lines:number}[]
+    last?:{id:string;prompt:string;newLines:number}
+  }
+  columns?:number
+  shop?:MarketDay
+  cross?:Crossing
+  wordGrid?:WordGrid
+  sky?:SkyPuzzle
+  review?:Review
+  recap?:Recap
+  bill?:{pictures:string[];crews:[Crew,Crew];ballot?:[number,number]}
+  lens?:{tiles:CloseUp[];last?:number}
+  mosaic?:{
+    scene:string
+    tiles:number[]
+    placed:Record<string,number>
+    last?:{id:string;slots:number[]}
+    missed?:number
+  }
+  vault?:{
+    bank:number
+    pot:number
+    eligible:string[]
+    guess?:number
+    banking?:boolean
+    selected?:string
+    tied?:string[]
+    guesses?:Record<string,number>
+    ballots?:Record<string,boolean>
+    banked?:boolean
+    stake?:number
+    previousPot?:number
+    won?:boolean
+  }
+  table?:{
+    seats:string[]
+    goal?:TableGoal
+    goals?:TableGoal[]
+    incoming?:TableOffer[]
+    outgoing?:TableOffer
+    swaps:[string,string][]
+  }
+  practice?:boolean
+  hosting?:boolean
+  phoneMode?:boolean
+  accuracyOnly?:boolean
+  widen?:boolean
+  quizCard?:number
+  freshQuiz?:boolean
+  place?:{country:string;labels:Record<string,string>;coordinates?:[number,number]}
+  canPause?:boolean
+  pausedMs?:number
+  waitingCount?:number
+  featured?:string
+  prediction?:number
+  mutual?:[string,string][]
+  custom?:import('./customData').CustomPack
+  // Available between games.
+  queue: Game[]
+  night: {played:number;wins:Record<string,number>;games:{game:Game;winners:string[];number:number}[]}
+  suggestions: {game:Game;votes:number}[]
+  skipped?:Game[]
+  excluded?:Game[]
+  nomination?: Game
+  targetMs?: number
+  pattern?: string
+  team?: {hits:number;total:number;perfect:number}
+  train?: {
+    stops:string[]
+    tickets:{from:number;to:number;stamp:string}[]
+    clues:string[]
+    suspicion?:number
+    extra?:string
+  }
+  market?: {size:number;hints:{index:number;text:string;orphan:boolean;spots:number[]}[]}
+  example?:string
+  rare?:string[]
+  editor?:string
+  decoys?:string[]
+  original?:string[]
+  automatic?:boolean
+  audio?:{track:number;missing:number}
+  trackTitle?:string
+  unlockAt?:number
+  call?: {id:string;symbol:string}
+  calls?: {from:string;to:string;symbol:string;chosen?:string;correct:boolean}[]
+  gameInstance?: string
+  remote?: string
+  position?: string
+  printable?:number[]
+  posterOK?:boolean
+  allowPosters?:boolean
+  mySketches?:Stroke[][]
+  chainLength?: number
+  picture?: Stroke[]
+  chain?: ChainEntry[]
+  chainIndex?: number
+  chainStep?: number
+  chainCount?: number
+  pace: number
+  topics: string[]
+  deck?: Deck
+  history?: History // only on host
+  finishers?: string[]
+  category?: string
+  unit?: string // estimate
+  years?: number[] // timeline reveal: years in order of choices as dealt
+  imposter?: string // reveal only
+  caught?: boolean // reveal only
+  role?: 'imposter'|'insider' // phone only
+  stage?: Stage
+  extensions: number
+  performer?: string
+  solved?: number
+  passed?: number
+  turnIndex?: number
+  avoid?: string[]
+  performance?: {word:string;solved:boolean}[]
+  matches?: {text:string;ids:string[]}[]
+  respondents?: number // number of private responses in Read the Room
+  authors?: string[] // reveal only, aligned with the shuffled replies
+  mine?: number // index of a player's own reply
+  author?: string // fact author at reveal
+  isAuthor?: boolean // for the decoy voter only
+  speakers?: string[] // player ids in clue order
+  clues?: string[] // personal identity clues rendered in sequence on phone
+  identities?: Record<string,string> // identities of other players hidden on host, all at reveal
+  first?: string // first correct player id for identity
+  code:string
+  game:Game
+  phase:Phase
+  players: Player[]
+  me:string // 'host' or player id
+  round:number // 1-based when playing
+  total:number // quiz 7, likely 5, draw one each (min 2 rounds)
+  endAt:number // server timestamp ms or 0
+  serverNow:number
+  prompt:string // quiz question or likely prompt
+  choices?:string[] //quiz 
+  correct?:number //quiz reveal
+  fact?:string //quiz reveal
+  answer?:number|string //own quiz index, likely vote id if answered
+  answers?:Record<string,number|string> //quiz or likely at reveal mapped from player id to vote/choice 
+  drawer?:string // id
+  word?:string //only drawer or reveal
+  guesses?:{id:string; text:string; correct:boolean}[] //draw, recent 10 attempts, correct guess text hidden
+}
+export type Credentials = {code:string;token:string}
+export type Action = {position?:string} & (
+ | {type:'rest';resting:boolean;id?:string}
+ | {type:'buzz';number:number;op:'buzz'|'open'|'correct'|'pass'|'close'|'next'|'adjust'|'undo';revision?:number;id?:string;delta?:-1|1}
+ | {type:'story';round:number;index?:number}
+ | {type:'song';round:number;revision:number;op:'take'|'pass'|'know';index?:number}
+ | {type:'spot';round:number;slot:number;prompt:string;op:'mark'|'clear'|'swap'}
+ | {type:'title';round:number;text:string}
+ | {type:'matchPosters';round:number;picks:[number,number]}
+ | {type:'uncover';round:number;slot:number;pick:number;misses:number}
+ | {type:'swap';round:number;slots:[number,number];pieces:[number,number]}
+ | {type:'table';round:number;op:'offer';to:string}
+ | {type:'table';round:number;op:'cancel'|'accept'|'decline';id:number}
+ | {type:'table';round:number;op:'stay'}
+ | {type:'create'|'game'; game:Game;history?:History} // 'game' switches a lobby's game without changing its code or seats
+ | {type:'join'; code:string; name:string; avatar:number;autoAvatar?:boolean}
+ | {type:'playHere'; name:string; avatar:number;autoAvatar?:boolean}
+ | {type:'profile'; name:string; avatar:number}
+ | {type:'screenOnly'}
+ | {type:'resume'; code:string; token:string}
+ | {type:'vote'|'extend'|'pause'|'unpause'}
+ | {type:'perform';round:number;turnIndex:number;solved:boolean}
+ | {type:'selectPrint';index:number}
+ | {type:'posterOK';allow:boolean}
+ | {type:'taleLie';round:number;value:number}
+ | {type:'relay';round:number;strokes:Stroke[]}
+ | {type:'showChain';index:number;step?:number}
+ | {type:'cross';round:number;op:'pick'|'pass'|'accept';slot?:number}
+ | {type:'freshQuiz';seen:number[]|null}
+ | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];custom?:import('./customData').FullPack|{mode:'off'}}
+ | {type:'start';widen?:boolean;restartPack?:boolean}
+ | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
+ | {type:'queue';games:Game[]}
+ | {type:'nominate'|'skipTonight';game:Game|null}
+ | {type:'nextGame'}
+ | {type:'remote';id:string|null}
+ | {type:'kick';id:string}
+ | {type:'answer';round:number;stage?:Stage; value:number|string;replacement?:string;prediction?:number;bank?:boolean} //index or player id or text guess
+)
+export type Ack = {ok:boolean;error?:string; code?:string;token?:string; correct?:boolean;close?:boolean}
+// client to server "action"(Action, ack: (Ack)=>void), "ink"(Ink) incremental, "sync"() request canvas.
+// server to client "state"(Room), "closed"(string reason), "ink"(Ink) incremental (to everyone except drawer), "canvas"(Stroke[]) on join/resume/round change or sync

@@ -1,0 +1,505 @@
+import { secondsFor } from '../shared/timing.mjs'
+import { extensionMs } from './stages.mjs'
+
+import { arcadeSubmit, arcadeView, arcadeScore } from './arcade.mjs'
+import {marketSubmit,marketScore,marketView} from './market.mjs'
+import {scorePaths,validatePath} from './circuit.mjs'
+import {editView,editSubmit,editScore} from './edit.mjs'
+import {spotlightView,spotlightSubmit,spotlightScore} from './spotlight.mjs'
+import {atlasView,atlasSubmit,atlasScore} from './atlas.mjs'
+import {pressSubmit} from './press.mjs'
+import {trainView,trainSubmit,trainScore} from './train.mjs'
+import {tableView,tableScore} from './table.mjs'
+import {vaultView,vaultSubmit,vaultScore} from './vault.mjs'
+import {mosaicScore} from './mosaic.mjs'
+import { lensView } from './lens.mjs'
+import {spottedView} from './spotted.mjs'
+import {setlistView} from './setlist.mjs'
+import {plotView} from './plot.mjs'
+import {buzzerView} from './buzzer.mjs'
+import {shelfView,shelfSubmit,shelfScore} from './shelf.mjs'
+import { talesScore, talesSubmit, talesView } from './tales.mjs'
+import { billScore, billView } from './bill.mjs'
+import { rankScore, rankSubmit, rankView } from './rank.mjs'
+import { skyScore, skySubmit, skyView } from './sky.mjs'
+import { shopScore, shopSubmit, shopView } from './shop.mjs'
+import {instruments,styleFor} from '../shared/music.mjs'
+import { check, cleanText, InvalidAction } from './validation.mjs'
+export { check, cleanText, InvalidAction } from './validation.mjs'
+
+const aliases = {
+  rabbit: ['bunny'], turtle: ['tortoise'], burger: ['hamburger', 'cheeseburger'],
+  donut: ['doughnut'], grapes: ['grape'], cherries: ['cherry'], icecream: ['icecreamcone'],
+  lightning: ['lightningbolt'], tornado: ['twister'], airplane: ['aeroplane', 'plane'],
+  rocket: ['rocketship'], bicycle: ['bike'], helicopter: ['chopper'], truck: ['lorry'],
+  drum: ['drums'], microphone: ['mic'], dice: ['die'], shirt: ['tshirt'], watch: ['wristwatch'],
+  cup: ['mug'], phone: ['telephone', 'smartphone', 'cellphone', 'mobilephone'],
+  television: ['tv'], backpack: ['rucksack'],
+}
+
+function normalized(value) {
+  return value.normalize('NFKD').toLowerCase().replace(/^(?:a|an|the) /, '').replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+// A misspelling can earn a private hint, never a point or an answer leak.
+// Include transposed neighbours as well as a single extra/missing letter.
+function almostName(value, name) {
+  if (name.length < 5 || value.length < 4 || Math.abs(value.length - name.length) > 1) return false
+  let i = 0
+  while (i < value.length && value[i] === name[i]) i++
+  if (value.length < name.length) return value.slice(i) === name.slice(i + 1)
+  if (name.length < value.length) return value.slice(i + 1) === name.slice(i)
+  return value.slice(i + 1) === name.slice(i + 1) ||
+    (value[i] === name[i + 1] && name[i] === value[i + 1] && value.slice(i + 2) === name.slice(i + 2))
+}
+
+function phraseKey(value) {
+  return value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '')
+    .replace(/^[^\p{L}\p{N}]*(?:a|an|the)[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/u, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+// Show each player only information they are allowed to see. In particular,
+// the big screen and the imposter never see the word until the vote finishes.
+export function turnView(room, seat, reveal) {
+  const { card, game, drawer, guesses, players } = room
+  const result = { prompt: '' }
+  if (game === 'draw') {
+    result.drawer = drawer
+    result.guesses = guesses
+    if (reveal || drawer === seat.id) result.word = card
+    if (room.phase === 'reveal') result.posterOK = room.posterOK === true
+    return result
+  }
+  if (room.performance) {
+    const { performer, solved, marks } = room.performance
+    result.performer = performer
+    result.solved = solved
+    result.passed = marks.length - solved
+    result.turnIndex = marks.length + 1
+    if (reveal) result.performance = marks
+    else if (seat.id === performer) {
+      result.word = card.word
+      if (card.avoid) result.avoid = card.avoid
+    }
+    return result
+  }
+  if (!card) return result
+  if (game === 'mosaic') return { prompt: card.prompt, mosaic: card.mosaic, team: room.team }
+  if (game === 'lens') return { prompt: '', lens: lensView(room, seat) }
+  if (game === 'spotted') return spottedView(room, seat)
+  if (game === 'setlist') return { prompt: '', setlist: setlistView(room, seat) }
+  if (game === 'plot') return { prompt: '', plot: plotView(room, seat) }
+  if (game === 'buzzer') return { prompt: '', buzzer: buzzerView(room, seat) }
+  if (game === 'shelf') return shelfView(room, seat, reveal)
+  if (game === 'bill') return billView(room, seat, reveal)
+  if (game === 'rank') return rankView(room, seat, reveal)
+  if (game === 'sky') return skyView(room, seat, reveal)
+  if (game === 'shop') return shopView(room, seat, reveal)
+  if (game === 'cross') return { prompt: '', stage: card.stage, cross: card.cross }
+  if (game === 'identity') {
+    const mine = card.identities[seat.id]
+    if (mine) {
+      result.category = mine.category
+      result.clues = mine.clues
+    }
+    if (reveal || mine) {
+      result.identities = Object.fromEntries(Object.entries(card.identities)
+        .filter(([id]) => reveal || id !== seat.id || seat.answer === true)
+        .map(([id, identity]) => [id, identity.name]))
+    }
+    if (card.first) result.first = card.first
+    return result
+  }
+  if (seat.answer !== undefined) result.answer = seat.answer
+  if (card.stage) result.stage = card.stage
+  if (reveal) {
+    result.answers = Object.fromEntries(players.filter(p => p.answer !== undefined).map(p => [p.id, p.answer]))
+  }
+  switch (game) {
+    case 'tales':
+      result.tale = talesView(room, seat, reveal)
+      break
+    case 'table':
+      Object.assign(result, tableView(room,seat,reveal))
+      break
+    case 'train':
+      Object.assign(result, trainView(room,seat,reveal))
+      break
+    case 'press':
+      result.pattern = card.pattern
+      break
+    case 'jobs':
+      result.featured = card.featured
+      if (reveal || card.stage === 'vote') result.choices = card.choices
+      if (reveal || card.featured === seat.id) result.word = card.choices[card.correct]
+      if (reveal) result.correct = card.correct
+      break
+    case 'atlas':
+      Object.assign(result,atlasView(room,seat,reveal))
+      break
+    case 'spotlight':
+      Object.assign(result,spotlightView(room,seat,reveal))
+      break
+    case 'mix':
+      result.choices = instruments
+      result.trackTitle = styleFor(card.track).name
+      result.unlockAt = card.unlockAt
+      // The host device provides the music, including when it also plays.
+      if (seat === room.host || seat.id === room.host.playerId) result.audio = {track:card.track,missing:card.missing}
+      if (reveal) result.correct = card.missing
+      break
+    case 'edit':
+      Object.assign(result,editView(room,seat,reveal))
+      break
+    case 'circuit':
+      result.choices = card.words
+      if (reveal) Object.assign(result, {example:card.example,rare:card.rare})
+      break
+    case 'market':
+      Object.assign(result,marketView(room,seat,reveal))
+      break
+    case 'interval':
+    case 'recall':
+    case 'signal':
+      Object.assign(result, arcadeView(room, seat, reveal))
+      break
+    case 'vault':
+    case 'quiz':
+      result.prompt = card.question
+      result.category = card.category ?? 'General knowledge'
+      result.choices = card.choices
+      if (game === 'vault') Object.assign(result, vaultView(room, seat, reveal))
+      // Record the current question on guest devices even if someone
+      // returns to the lobby early. Answers still wait for the reveal.
+      if (card.quizCard !== undefined) result.quizCard = card.quizCard
+      if (reveal) Object.assign(result, { correct: card.correct, fact: card.fact })
+      break
+    case 'likely':
+      result.prompt = card
+      break
+    case 'sync':
+      result.prompt = card.prompt
+      if (reveal) result.matches = card.matches
+      break
+    case 'imposter':
+      result.category = card.category
+      result.speakers = card.speakers
+      // A phone that missed the deal can follow the clues until the
+      // next round. Only the original speakers hold roles.
+      if (card.speakers.includes(seat.id)) {
+        result.role = card.imposter === seat.id ? 'imposter' : 'insider'
+        if (result.role === 'insider') result.word = card.word
+      }
+      if (reveal) Object.assign(result, { word: card.word, imposter: card.imposter, caught: card.caught })
+      break
+    case 'estimate':
+      result.prompt = card.question
+      result.unit = card.unit
+      if (reveal) Object.assign(result, { correct: card.answer, fact: card.fact })
+      break
+    case 'dilemma':
+      result.prompt = 'Would you rather…'
+      result.choices = card
+      break
+    case 'timeline':
+      result.prompt = 'Put these events in order'
+      result.choices = card.map(item => item.event)
+      if (reveal) result.years = card.map(item => item.year)
+      break
+    case 'readroom':
+      result.prompt = card.prompt
+      if (card.stage === 'predict') result.respondents = card.respondents
+      if (reveal) result.correct = card.correct
+      break
+    case 'museum':
+    case 'punchline':
+      result.prompt = card.prompt
+      if (card.entries) {
+        result.choices = card.entries.map(entry => entry.text)
+        const mine = card.entries.findIndex(entry => entry.author === seat.id)
+        if (mine >= 0) result.mine = mine
+        if (reveal) result.authors = card.entries.map(entry => entry.author)
+        if (game === 'museum' && reveal) Object.assign(result, { correct: card.correct, fact: card.fact })
+      }
+      break
+    case 'whosaid': {
+      const fact = room.facts?.[room.round - 1]
+      result.prompt = card.stage === 'write' ? 'Write one true fact about yourself.' : fact?.text ?? ''
+      if (fact?.author === seat.id) result.isAuthor = true
+      if (reveal && fact) result.author = fact.author
+      break
+    }
+  }
+  return result
+}
+
+function guessWord(room, player, text, points) {
+  const guess = cleanText(text, 60)
+  check(guess, 'Enter a guess of up to 60 characters.')
+  const value = normalized(guess)
+  const { card } = room
+  if (room.game === 'identity') {
+    const identity = card.identities[player.id]
+    const names = [identity.name, ...identity.aliases].map(normalized)
+    const correct = names.includes(value)
+    if (correct) {
+      if (!room.accuracyOnly) card.first ??= player.id
+      player.answer = true
+      player.gain = points + (card.first === player.id ? 300 : 0)
+    }
+    return { correct, close: !correct && names.some(name => almostName(value, name)) }
+  }
+  const key = normalized(card)
+  const correct = value === key || (Object.hasOwn(aliases, key) && aliases[key].includes(value))
+  room.guesses.push({ id: player.id, text: correct ? '' : guess, correct })
+  if (room.guesses.length > 10) room.guesses.shift()
+  if (correct) {
+    player.answer = true
+    player.gain = points
+    room.players.find(p => p.id === room.drawer).gain += 500
+  }
+  return { correct }
+}
+
+export function submit(room, player, { round, stage, value, replacement, prediction, bank }) {
+  const remaining = room.endAt - Date.now()
+  check(room.phase === 'play' && room.round === round && remaining > 0, 'This round has ended.')
+  check(room.game !== 'bill', 'Submit a title or match the posters.')
+  check(room.game !== 'cross', 'Choose a square or check the spoken word.')
+  // These games also distinguish stages by the answer type or the player's role.
+  const optionalStage = room.game === 'imposter' || room.game === 'museum' || room.game === 'tales'
+  if (room.card.stage && (!optionalStage || stage !== undefined)) {
+    check(stage === room.card.stage, 'The stage changed. Try again.')
+  }
+  check(player.id !== room.drawer && player.answer === undefined, 'You’ve already played this round.')
+  if (room.card.stage === 'write') {
+    if (room.game === 'museum') {
+      const text = cleanText(value, 80)
+      const key = phraseKey(text)
+      check(key, 'Write a label of up to 80 characters.')
+      // Never identify whether a match came from a guest, the collection
+      // or the house bluff. Keep the accepted text private until voting.
+      const taken = [room.card.use, room.card.fake, ...room.players.map(p => p.answer)]
+      check(!taken.some(label => label !== undefined && phraseKey(label) === key),
+        'That label is taken. Try a different idea.')
+      player.answer = text
+      return
+    }
+    const limit = room.game === 'punchline' ? 80 : 100
+    const text = cleanText(value, limit)
+    check(/[^\p{Cf}\p{Mn}\s]/u.test(text), `Write a response of up to ${limit} characters.`)
+    player.answer = text
+    return
+  }
+  // Extra time keeps submissions open without replenishing the speed bonus.
+  const bonusTime = Math.max(0, remaining - extensionMs * (room.extensions ?? 0))
+  const points = room.accuracyOnly ? 1000 :
+    500 + Math.round(500 * Math.min(1, bonusTime / (secondsFor(room.game, room.settings?.[room.game]?.pace) * 1000)))
+  switch (room.game) {
+    case 'shop':
+      shopSubmit(room, player, value)
+      break
+    case 'sky':
+      skySubmit(room, player, value)
+      break
+    case 'rank':
+      rankSubmit(room, player, value)
+      break
+    case 'tales':
+      talesSubmit(room, player, value)
+      break
+    case 'vault':
+      vaultSubmit(room, player, value, bank)
+      break
+    case 'table':
+      throw new InvalidAction('Use a seat offer or choose Happy here.')
+    case 'setlist':
+      throw new InvalidAction('Take the mic or listen for a song you know.')
+    case 'plot':
+      throw new InvalidAction('Choose a picture or pass the story on.')
+    case 'shelf':
+      shelfSubmit(room, player, value)
+      break
+    case 'train':
+      trainSubmit(room, player, value)
+      break
+    case 'press':
+      pressSubmit(room, player, value, points)
+      break
+    case 'jobs': {
+      const mine = player.id === room.card.featured
+      if (room.card.stage === 'pitch') check(mine && value === 'ready','Only the seller can open guesses.')
+      else check(!mine && Number.isInteger(value) && value >= 0 && value < 3, 'Choose a pitch from the list.')
+      break
+    }
+    case 'atlas':
+      atlasSubmit(room,player,value)
+      break
+    case 'spotlight':
+      spotlightSubmit(room,player,value,prediction)
+      break
+    case 'mix':
+      check(Date.now()>=room.card.unlockAt,'Listen to the second mix first.')
+      check(Number.isInteger(value)&&value>=0&&value<4,'Choose one instrument.')
+      if(room.card.missing===value)player.gain=1000
+      break
+    case 'edit':
+      editSubmit(room,player,value,replacement)
+      break
+    case 'circuit':
+      validatePath(room.card,value)
+      break
+    case 'market':
+      marketSubmit(value)
+      break
+    case 'interval':
+    case 'recall':
+    case 'signal':
+      arcadeSubmit(room, player, value)
+      break
+    case 'mime':
+    case 'describe':
+      throw new InvalidAction('Call out your guesses to the performer.')
+    case 'sync': {
+      const text = cleanText(value, 36)
+      const key = phraseKey(text)
+      check(key.length, 'Enter a word or phrase of up to 36 characters.')
+      // Only the first response is accepted, and its original spelling
+      // represents the group at reveal, regardless of seating order.
+      const group = room.card.matches.find(group => phraseKey(group.text) === key)
+      if (group) group.ids.push(player.id)
+      else room.card.matches.push({ text, ids: [player.id] })
+      player.answer = text
+      return
+    }
+    case 'draw':
+    case 'identity':
+      return guessWord(room, player, value, points)
+    case 'quiz':
+      check(Number.isInteger(value) && value >= 0 && value < room.card.choices.length, 'Choose an answer.')
+      if (room.card.correct === value) player.gain = points
+      break
+    case 'imposter':
+      check(room.card.stage === 'vote', 'Wait for voting to start.')
+      check(player.token !== null && room.card.speakers.includes(player.id), 'Only this round’s speakers can vote.')
+      // Going offline or leaving after the deal cannot remove a suspect.
+      check(value !== player.id && room.card.speakers.includes(value), 'Vote for another speaker.')
+      break
+    case 'likely':
+      check(room.players.some(p => p.id === value && p.token !== null), 'Choose a player.')
+      break
+    case 'estimate':
+      check(Number.isInteger(value) && value >= 0 && value <= 999999, 'Enter a whole number from 0 to 999,999.')
+      break
+    case 'dilemma':
+      check(value === 0 || value === 1, 'Choose one of the two options.')
+      break
+    case 'timeline': {
+      check(typeof value === 'string' && /^[0-3]{4}$/.test(value) && new Set(value).size === 4,
+        'Use each event exactly once.')
+      const sorted = room.card.map(item => item.year).sort((a, b) => a - b)
+      player.gain = [...value].filter((index, i) => room.card[index].year === sorted[i]).length * 250
+      break
+    }
+    case 'readroom':
+      if (room.card.stage === 'raise') check(value === 0 || value === 1, 'Choose yes or no.')
+      else check(Number.isInteger(value) && value >= 0 && value <= room.card.respondents, 'Choose a valid count.')
+      break
+    case 'museum':
+    case 'punchline': {
+      const entries = room.card.entries
+      check(Number.isInteger(value) && value >= 0 && value < entries.length, 'Choose a response.')
+      check(entries[value].author !== player.id, 'Vote for someone else’s response.')
+      break
+    }
+    case 'whosaid':
+      check(room.players.some(p => p.id === value), 'Choose a player.')
+      break
+  }
+  player.answer = value
+}
+
+function popularChoices(players) {
+  const votes = new Map()
+  for (const { answer } of players) {
+    if (answer !== undefined) votes.set(answer, (votes.get(answer) ?? 0) + 1)
+  }
+  const high = Math.max(0, ...votes.values())
+  return new Set([...votes.keys()].filter(value => votes.get(value) === high))
+}
+
+// Speed and exact-order points are calculated privately at submission. Games
+// whose results depend on everyone else can only be scored at the reveal.
+export function finishScoring(room) {
+  const { game, card, players, facts, round } = room
+  if (game === 'interval' || game === 'signal' || game === 'recall') arcadeScore(room)
+  else if (game === 'market') marketScore(room)
+  else if (game === 'circuit') scorePaths(room)
+  else if (game === 'edit') editScore(room)
+  else if (game === 'spotlight') spotlightScore(room)
+  else if (game === 'atlas') atlasScore(room)
+  else if (game === 'train') trainScore(room)
+  else if (game === 'table') tableScore(room)
+  else if (game === 'vault') vaultScore(room)
+  else if (game === 'mosaic') mosaicScore(room)
+  else if (game === 'shelf') shelfScore(room)
+  else if (game === 'tales') talesScore(room)
+  else if (game === 'bill') billScore(room)
+  else if (game === 'rank') rankScore(room)
+  else if (game === 'sky') skyScore(room)
+  else if (game === 'shop') shopScore(room)
+  else if (game === 'jobs' && card.stage === 'vote') {
+    const seller = players.find(p => p.id === card.featured)
+    for (const p of players) {
+      if (p === seller || p.answer !== card.correct) continue
+      p.gain = 500
+      if(seller) seller.gain += 250
+    }
+  }
+  else if (game === 'sync') {
+    card.matches.sort((a, b) => b.ids.length - a.ids.length)
+    for (const { ids } of card.matches) {
+      for (const p of players) if (ids.includes(p.id)) p.gain = 250 * (ids.length - 1)
+    }
+  } else if (game === 'likely' || game === 'dilemma') {
+    const popular = popularChoices(players)
+    for (const p of players) if (popular.has(p.answer)) p.gain = 500
+  } else if (game === 'imposter') {
+    const speakers = players.filter(p => card.speakers.includes(p.id))
+    const popular = popularChoices(speakers)
+    card.caught = popular.size === 1 && popular.has(card.imposter)
+    for (const p of speakers) {
+      if (card.caught && p.id !== card.imposter) p.gain = 500
+      if (!card.caught && p.id === card.imposter) p.gain = 1000
+    }
+  } else if (game === 'estimate') {
+    const guesses = players.filter(p => p.answer !== undefined)
+    const distance = p => Math.abs(p.answer - card.answer)
+    const best = Math.min(...guesses.map(distance))
+    for (const p of guesses) if (distance(p) === best) p.gain = 1000
+  } else if (game === 'readroom') {
+    for (const p of players) {
+      if (p.answer === card.correct) p.gain = 1000
+      else if (Math.abs(p.answer - card.correct) === 1) p.gain = 500
+    }
+  } else if (game === 'punchline' || game === 'museum') {
+    for (const p of players) {
+      if (p.answer === undefined) continue
+      if (game === 'museum' && p.answer === card.correct) p.gain += 500
+      const author = card.entries[p.answer].author
+      if (author) players.find(candidate => candidate.id === author).gain += game === 'museum' ? 250 : 500
+    }
+  } else if (game === 'whosaid') {
+    const fact = facts[round - 1]
+    if (fact) {
+      for (const p of players) {
+        // The author participates to avoid giving themselves away. Discard
+        // their decoy before any ballot totals or results leave the server.
+        if (p.id === fact.author) p.answer = undefined
+        else if (p.answer === fact.author) p.gain = 500
+      }
+    }
+  }
+  for (const p of players) p.score += p.gain
+}

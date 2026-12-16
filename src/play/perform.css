@@ -1,0 +1,43 @@
+.performer,.act-stats,.act-stats span,.secret-action,.perform-actions,.off-limits div,.out-loud,.act-log>div,.pair-groups section>div{display:flex;align-items:center;justify-content:center;gap:10px}
+.act-stats{gap:26px;margin:25px auto 0;color:var(--text);font-size:17px}
+.act-stats>span:first-child,.act-log .lucide-check{color:var(--lime)}
+.secret-action{color:var(--text);font-size:15px;margin-bottom:16px}
+.secret-action svg{width:18px}
+.act-card{display:grid;align-content:center;gap:12px;padding:24px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);min-height:clamp(170px,26svh,310px);animation:deal-in .2s ease-out}
+.act-card>span{font-size:16px;color:var(--text)}
+.act-card h1{font-size:clamp(28px,8.5vw,47px);color:var(--accent)}
+@keyframes deal-in{from{transform:translateY(6px);opacity:.5}}
+.off-limits{margin-top:5px;padding-top:15px;border-top:1px solid var(--line)}
+.off-limits strong{font-size:15px;color:var(--text);font-weight:550}
+.off-limits div{margin-top:10px;flex-wrap:wrap}
+.off-limits span{border-radius:10px;padding:7px 12px;font-size:18px;font-weight:650;background:var(--raised)}
+.perform-actions{margin-top:14px}
+.perform-actions button{min-height:68px;font-size:21px;flex:1}
+.perform-actions button:first-child{flex:.65}
+.perform-actions svg{width:24px;height:24px}
+.out-loud{font-size:clamp(18px,2vw,26px);color:var(--text);font-weight:500;line-height:1.35;text-wrap:balance;margin:0 auto 28px}
+.out-loud svg{width:1.3em;height:1.3em;color:var(--accent)}
+.performer{margin-bottom:20px}
+.performer .face{font-size:20px}
+.performer .name{display:none}
+.performer .avatar{width:clamp(75px,11vh,118px)!important;height:auto!important;aspect-ratio:1}
+.act-log,.pair-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin-top:24px}
+.act-log>div,.pair-groups section{background:var(--panel);border-radius:13px;padding:15px 20px;font-size:18px}
+.act-log>div{justify-content:flex-start;text-align:left}
+.act-log .lucide-x{color:var(--muted)}
+.sync-entry{max-width:440px;margin:auto}
+.sync-entry input{margin:18px auto 12px;font-size:20px;line-height:1.6;background:var(--panel)}
+.sync-entry .primary{width:100%}
+.pair-groups{grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr))}
+.pair-groups section{display:grid;align-content:center;gap:15px;border:1px solid var(--line)}
+.pair-groups section>div{flex-wrap:wrap}
+.pair-groups .matched{background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-color:var(--accent)}
+.pair-groups b{font-weight:600;font-size:15px;color:var(--accent)}
+.pair-groups h3{font-size:23px}
+@media(max-width:760px){
+  .act-stats{gap:20px;font-size:16px;margin-top:19px}
+  .out-loud{flex-direction:column}
+  .act-log>div{padding:11px 15px;font-size:16px}
+  .perform-actions button{padding-inline:10px;font-size:19px}
+  .pair-groups section{gap:11px;padding:15px}
+}

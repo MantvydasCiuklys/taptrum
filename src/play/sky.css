@@ -1,0 +1,265 @@
+.room.match:has(.sky-stage){padding-block:clamp(12px,2.1dvh,26px)}
+.room.match:has(.sky-stage) .gameplay{margin-block:clamp(32px,4.7dvh,57px) clamp(14px,2.25dvh,26px)}
+.sky-stage{
+  container:star-chart / inline-size;width:100%;margin-inline:auto;
+  font-variant-numeric:tabular-nums
+}
+.player .sky-stage{max-width:500px}
+.sky-suit-0{--sky-color:#ffcd70;--paper:#ffe6a4;--foil:#f6ac48;--ink:#492606}
+.sky-suit-1{--sky-color:#c6aeff;--paper:#e1d6ff;--foil:#ae8ef6;--ink:#2a154f}
+.sky-suit-2{--sky-color:#78e7ff;--paper:#c6f9ff;--foil:#55cbe7;--ink:#00364b}
+.sky-stage>div{
+  --sky-gap:clamp(14px,2.16dvh,24px);
+  --sky-lane:clamp(9px,3cqi,16px);
+  --sky-orb:min(27cqi,13dvh,125px);
+  --sky-chip:clamp(45px,6.2dvh,56px);
+  --sky-card:min(41cqi,19.6dvh,190px)
+}
+.sky-stage .sky-play.retry{
+  --sky-gap:clamp(10px,1.55dvh,18px);
+  --sky-orb:min(21cqi,9.5dvh,94px);
+  --sky-chip:clamp(41px,5.35dvh,52px);
+  --sky-card:min(36cqi,16.2dvh,168px)
+}
+.sky-stage p,.sky-result p{
+  font-size:clamp(14px,4.14cqi,19px);line-height:1.32;
+  letter-spacing:-.014em;text-wrap:balance
+}
+.match .sky-stage h1{
+  font:760 clamp(24px,7.36cqi,34px)/1.15 var(--display);letter-spacing:-.044em
+}
+.sky-heading p{margin-top:6px}
+.sky-heading p span{white-space:nowrap}
+.sky-stage .sky-direction,.sky-stage .sky-locked,.sky-actions,.sky-clue,.sky-clue strong{
+  display:flex;align-items:center;justify-content:center;gap:.44em
+}
+.sky-stage .sky-locked,.sky-stage .sky-guide{
+  color:var(--accent);font-size:clamp(15px,4.65cqi,20px);font-weight:570;
+  margin-block:calc(var(--sky-gap) * .87)
+}
+.sky-stage .sky-locked{color:var(--lime);margin-block:var(--sky-gap)}
+.sky-direction{margin-top:var(--sky-gap)}
+.sky-direction svg.lucide,.sky-locked svg.lucide{width:1.16em;height:1.16em}
+.sky-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sky-lane)}
+
+/* The same dial and suit colors identify each column at every scale. */
+.sky-targets{margin-top:var(--sky-gap)}
+.sky-target{
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  color:var(--sky-color)
+}
+.sky-target:not(:last-child)::after{
+  content:"";position:absolute;top:calc(var(--sky-orb) * .5);height:1px;background:#c1c6ff37;
+  left:calc(50% + var(--sky-orb) * .49);width:calc(100% + var(--sky-lane) - var(--sky-orb) * .98)
+}
+.sky-target strong{
+  font:700 clamp(16px,4.95cqi,22px)/1.14 var(--display);letter-spacing:-.025em
+}
+.sky-emblem{
+  display:grid;place-items:center;position:relative;
+  width:var(--sky-orb);aspect-ratio:1;isolation:isolate
+}
+.sky-emblem::before,.sky-target.lit .sky-emblem::after{
+  content:"";position:absolute;z-index:-1;inset:-17%;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,currentColor 20%,transparent),transparent)
+}
+.sky-emblem .sky-glyph,.sky-dial{display:block;position:absolute;width:100%;aspect-ratio:1}
+.sky-emblem .sky-glyph{
+  width:59%;filter:drop-shadow(0 3px 5px #0004) drop-shadow(0 0 8px color-mix(in srgb,currentColor 22%,transparent))
+}
+.sky-target.lit .sky-emblem::after{
+  inset:8%;opacity:0;background:none;border:2px solid currentColor
+}
+
+/* Public winners and filled slots align with the three target symbols. */
+.sky-cards{margin-top:var(--sky-gap)}
+.sky-stage .sky-cards h2{
+  display:flex;align-items:center;gap:.85em;margin:0 0 10px;padding:0;
+  color:var(--text);font:540 clamp(13px,4.05cqi,18px)/1.24 var(--body);
+  letter-spacing:-.018em
+}
+.sky-cards h2::before,.sky-cards h2::after{content:"";height:1px;flex:1;background:var(--line)}
+.sky-chip,.sky-blank{
+  display:flex;align-items:center;justify-content:center;
+  min-height:var(--sky-chip);width:100%;position:relative;
+  border-radius:clamp(10px,3cqi,15px);
+  font-size:clamp(12px,3.88cqi,19px);line-height:1.1;
+  gap:.25em;font-weight:600;letter-spacing:-.02em
+}
+.sky-chip{
+  color:var(--sky-color);
+  background:color-mix(in srgb,currentColor 8%,#17181e);
+  border:1px solid color-mix(in srgb,currentColor 19%,transparent)
+}
+.sky-chip .sky-glyph{width:1.37em;height:1.37em;flex:none}
+.sky-chip b{font:780 1.31em/1 var(--display);color:#fff;letter-spacing:-.033em}
+.sky-cards small{display:block;font:510 clamp(12px,3.78cqi,15px)/1.16 var(--body);margin-top:5px;color:var(--text)}
+.sky-verdict{
+  position:absolute;right:-4px;top:-8px;
+  display:grid;place-items:center;width:1.5em;aspect-ratio:1;
+  color:#18171a;border-radius:50%;box-shadow:0 0 0 2px var(--bg)
+}
+.sky-verdict.hit{background:var(--lime)}
+.sky-verdict.miss{background:var(--red)}
+.sky-verdict svg.lucide{width:72%;height:72%;stroke-width:3}
+.sky-slots{margin-top:var(--sky-gap)}
+.sky-slots .sky-chip{border-color:color-mix(in srgb,currentColor 62%,transparent)}
+.sky-blank{
+  font-size:clamp(14px,4.16cqi,18px);color:var(--text);
+  font-weight:540;background:#ffffff03;border:1px dashed #ffffff37;
+  text-transform:capitalize
+}
+.sky-blank.next{color:#d8dbff;background:#a6adff12;border-color:var(--accent)}
+
+/* The clue fills a slot without submitting the rest of the hand. */
+.sky-clue{
+  margin-top:var(--sky-gap);width:100%;min-height:45px;padding:5px 7px 5px 11px;
+  font-size:clamp(14px,4.17cqi,18px);font-weight:500;
+  border-radius:12px;border:1px solid #a6adff46;background:#a6adff11;
+  color:#e4e5ff;gap:.32em
+}
+.sky-clue>svg.lucide{width:1em;height:1em;color:var(--accent)}
+.sky-clue>svg:first-child{width:1.2em;height:1.2em;margin-right:.1em}
+.sky-clue span{font-weight:670}
+.sky-clue strong{
+  flex:none;gap:3px;margin-left:auto;min-height:2.16em;padding:0 .67em;border-radius:8px;
+  font-size:.94em;font-weight:640;color:#191b36;background:#bfc4ff
+}
+.sky-clue.used strong{color:var(--lime);background:transparent}
+.sky-clue strong svg.lucide{width:1em;height:1em;stroke-width:2.3}
+
+/* A bright inset border and dark enamel center distinguish hand cards
+   from the team's high cards. The hand never shifts as cards are played. */
+.sky-card{
+  display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;
+  gap:calc(var(--sky-card) * .041);isolation:isolate;
+  min-height:var(--sky-card);padding-block:10px;overflow:hidden;
+  border:1px solid var(--foil);border-radius:clamp(13px,4.23cqi,21px);
+  background:linear-gradient(147deg,var(--paper) 5%,var(--foil) 96%);
+  color:var(--ink);box-shadow:inset 0 2px #ffffff73,inset 0 -3px #1713311c,0 3px 6px #0002;
+  -webkit-user-select:none;user-select:none
+}
+.sky-card::before{
+  content:"";position:absolute;inset:clamp(4px,1.4cqi,8px);z-index:-1;border-radius:inherit;
+  border:1px solid color-mix(in srgb,currentColor 27%,transparent);
+  box-shadow:0 1px #ffffff57,inset 0 1px #ffffff57
+}
+.sky-card b{
+  font:800 clamp(23px,calc(var(--sky-card) * .25),46px)/1 var(--display);
+  letter-spacing:-.049em
+}
+.sky-card .sky-glyph{
+  width:calc(var(--sky-card) * .365);aspect-ratio:1;
+  border-radius:50%;padding:calc(var(--sky-card) * .038);
+  background:radial-gradient(ellipse at 35% 20%,#353452,#191933 73%);
+  box-shadow:0 1px 1px #fff9,inset 0 2px 3px #07072070,0 0 0 2px #ffffff5c
+}
+.sky-card span{
+  font:760 clamp(14px,calc(var(--sky-card) * .121),22px)/1.1 var(--display);letter-spacing:-.025em
+}
+.sky-card[aria-pressed=true]{opacity:.43;box-shadow:none}
+.sky-actions{gap:10px;margin-top:var(--sky-gap)}
+.sky-actions .primary{flex:1;padding-inline:10px}
+.sky-actions button{min-height:49px;font-size:clamp(16px,4.65cqi,18px)}
+.sky-actions .secondary{padding-inline:clamp(12px,4.8cqi,22px);font-weight:560}
+.sky-actions button svg.lucide{height:1.1em;width:1.1em}
+@media(hover:hover){
+  button.sky-card:enabled:hover{transform:translateY(-3px)}
+  button.sky-card:enabled[aria-pressed=true]:hover{opacity:.72}
+  .sky-clue:enabled:hover{border-color:var(--accent)}
+  button.sky-chip:enabled:hover{border-color:currentColor}
+}
+
+.sky-result{--sky-orb:clamp(96px,19dvh,180px)}
+.sky-result .sky-target{margin:0 auto clamp(10px,2.5dvh,24px)}
+.sky-result .sky-target::after{display:none}
+.sky-result p{font-size:clamp(16px,1.72vw,21px)}
+@media(prefers-reduced-motion:no-preference){
+  .sky-target:nth-child(2){--sky-delay:.11s}
+  .sky-target:nth-child(3){--sky-delay:.22s}
+  .sky-target.lit .sky-emblem::after{animation:sky-flash .74s var(--sky-delay,0s) ease-out}
+  .sky-target.lit .sky-glyph{animation:sky-light .63s var(--sky-delay,0s) ease-out both}
+  .sky-target.lit .sky-dial{animation:sky-turn .8s var(--sky-delay,0s) cubic-bezier(.2,.8,.2,1) both}
+  .sky-slots .sky-chip{animation:sky-drop .17s ease-out}
+}
+@keyframes sky-light{
+  0%{transform:rotate(-15deg) scale(.68);opacity:.56}
+  57%{transform:rotate(4deg) scale(1.16);opacity:1}
+  100%{transform:rotate(0) scale(1)}
+}
+@keyframes sky-flash{from{transform:scale(.53);opacity:.92}to{transform:scale(1.36);opacity:0}}
+@keyframes sky-turn{from{transform:rotate(-68deg);opacity:.12}to{transform:rotate(0);opacity:1}}
+@keyframes sky-drop{from{transform:translateY(6px);opacity:.4}}
+
+@container star-chart (min-width:520px){
+  .sky-stage>div{
+    width:min(87%,935px);margin:auto;--sky-lane:clamp(14px,2.5cqi,38px);
+    --sky-gap:clamp(18px,3.26dvh,38px);--sky-orb:min(24cqi,32dvh)
+  }
+  .sky-stage .sky-board.retry,.sky-stage .sky-reveal:has(.sky-cards+.sky-cards){
+    --sky-gap:clamp(12px,2.1dvh,25px);--sky-orb:min(21cqi,21.5dvh)
+  }
+  .sky-stage .sky-reveal{--sky-orb:min(24cqi,29dvh)}
+  .match .sky-stage h1{font-size:clamp(29px,min(4.8cqi,6.2dvh),54px)}
+  .sky-heading p,.sky-stage .sky-direction{font-size:clamp(16px,2.01cqi,24px)}
+  .sky-target strong{font-size:clamp(19px,2.73cqi,34px)}
+  .sky-stage .sky-cards h2{font-size:clamp(15px,1.79cqi,21px);margin-bottom:clamp(9px,1.5dvh,16px)}
+  .sky-chip{
+    min-height:clamp(50px,8.16dvh,81px);
+    font-size:clamp(14px,2.15cqi,26px);gap:.45em;border-radius:.76em
+  }
+  .sky-chip b{font-size:1.32em}
+  .sky-chip .sky-glyph{width:1.53em;height:1.53em}
+  .sky-verdict{position:static;width:1.23em;margin-left:.22em;box-shadow:none}
+}
+@container star-chart (max-width:340px){
+  .sky-heading p,.sky-stage .sky-direction{font-size:13px}
+  .sky-stage .sky-heading p{letter-spacing:-.024em}
+  .sky-actions{gap:8px}
+  .sky-actions button{font-size:15px;gap:6px}
+  .sky-clue{font-size:13px;gap:4px;padding-inline:7px 5px}
+  .sky-clue strong{font-size:13px;padding-inline:7px}
+}
+@media(max-height:750px){
+  .room.match:has(.sky-stage){padding-block:10px}
+  .room.match:has(.sky-stage) .gameplay{margin-block:28px 12px}
+  .sky-stage .sky-play.retry{
+    --sky-gap:9px;--sky-orb:min(20cqi,8.4dvh);--sky-chip:40px;--sky-card:min(35cqi,16dvh)
+  }
+  .sky-stage .sky-clue{min-height:42px}
+  .sky-actions button{min-height:45px}
+}
+@media(max-height:655px){
+  .sky-stage .sky-play.retry{
+    --sky-gap:7px;--sky-orb:44px;--sky-chip:35px;--sky-card:94px
+  }
+  .sky-stage .sky-heading h1{font-size:21px}
+  .sky-heading p,.sky-cards small{margin-top:3px}
+  .sky-stage .sky-cards h2{margin-bottom:7px}
+  .sky-stage .sky-clue{padding-block:3px;min-height:39px}
+  .sky-card{padding-block:7px}
+  .sky-stage .sky-guide{font-size:14px}
+  .sky-stage .sky-direction{margin-top:10px}
+}
+@media(max-height:620px){
+  .room .sky-play.retry .sky-target{flex-direction:row;justify-content:center}
+  .room .sky-play.retry .sky-target::after,.room .sky-play.retry .sky-dial{display:none}
+  .room .sky-play.retry .sky-emblem{width:30px}
+  .room .sky-play.retry .sky-emblem .sky-glyph{width:23px;height:23px}
+}
+.sample-side .sky-stage>div{
+  --sky-gap:12px;--sky-chip:42px;--sky-orb:min(23cqi,100px);--sky-card:min(37cqi,114px)
+}
+.sample-side .sky-stage h1{font-size:22px}
+.sample-side .sky-stage p{font-size:14px}
+.sample-side .sky-stage .sky-board.retry,.sample-side .sky-stage .sky-play.retry{
+  --sky-gap:8px;--sky-chip:37px;--sky-orb:48px;--sky-card:98px
+}
+.sample-side .sky-clue{min-height:40px;padding-block:4px}
+.sample-side .sky-actions button{min-height:44px}
+.sample-side .sky-card{padding-block:7px}
+.sample-side .sky-cards h2{margin-bottom:8px;font-size:13px}
+.sample-side .sky-cards small{margin-top:3px}
+.sample-side .sky-target strong{font-size:16px}
+.sample-side .sky-heading p{margin-top:4px}
+.sample-side .sky-reveal:has(.sky-cards+.sky-cards){--sky-gap:9px;--sky-chip:38px;--sky-orb:58px}

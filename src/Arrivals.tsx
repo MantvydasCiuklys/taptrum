@@ -1,0 +1,48 @@
+import {useState} from 'react'
+import {CheckCircle2, LogOut, QrCode, UsersRound} from 'lucide-react'
+import Avatar from './Avatar'
+import {Modal} from './Dialog'
+import {JoinCard,atCapacity} from './JoinCard'
+import {games} from './games'
+import type {Reservation,Room} from './protocol'
+import './arrivals.css'
+
+export function ArrivalCount({room}:{room:Room}){
+  const n=room.waitingCount??0
+  if(!n)return null
+  return <div className="arrival-count" role="status"><UsersRound/>{n} {n===1?'player':'players'} joining next game</div>
+}
+
+export function Invite({room}:{room:Room}){
+  const [open,toggle]=useState(false)
+  const n=room.waitingCount??0
+  const dropIn=!games[room.game].seconds&&room.phase==='play'
+  const full=atCapacity(room)
+  return <>
+    <button className="invite-button" onClick={()=>toggle(true)} aria-label={(full?'Rejoin room ':'Invite to room ')+room.code} title={full?'Room full · Scan to rejoin':dropIn?'Join '+games[room.game].title:'Invite for the next game'}>
+      <QrCode/><span>{room.hosting?full?'Rejoin room ':'Invite to room ':''}{room.code}</span>
+      {n>0&&<b aria-label={n+' joining next game'}>{n}</b>}
+    </button>
+    {open&&<Modal close={()=>toggle(false)} className="invite-now">
+      <h2 id="modal-title">{full?'Room full':dropIn?'Join '+games[room.game].title:'Join next game'}</h2>
+      <p>{full?'All 12 seats are taken. Returning players can scan to rejoin on the same phone.':dropIn?'Scan to join in. You can play right away.':'Scan to save a spot. You’ll join when the host returns to the lobby.'}</p>
+      <JoinCard room={room} compact/>
+      <ArrivalCount room={room}/>
+    </Modal>}
+  </>
+}
+
+export function Reserved({seat,leave}:{seat:Reservation;leave:()=>void}){
+  const {guest}=seat
+  return <main className="room reserved">
+    <Avatar index={guest.avatar} size={76}/>
+    <div className="in-label"><CheckCircle2/>{guest.name} · Room {seat.code}</div>
+    <h1>{seat.resting?'Your seat is saved':'You’re in for the next game'}</h1>
+    <p>{seat.resting?'You’re sitting this one out. You’ll be back in the lobby automatically when this game ends.':'Keep this page open. You’ll join automatically when the host returns to the lobby.'}</p>
+    <div className="running-now">
+      <img alt="" src={'/games/'+seat.game+'.webp'}/>
+      <div><small>Current game</small><strong>{games[seat.game].title}</strong></div>
+    </div>
+    <button className="text-button" onClick={leave}><LogOut/>Give up my spot</button>
+  </main>
+}

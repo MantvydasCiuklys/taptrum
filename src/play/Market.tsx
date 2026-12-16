@@ -1,0 +1,69 @@
+import {useState} from 'react'
+import {
+  Apple, Bike, BookOpen, CakeSlice, Camera, Check, Coffee, Croissant, Disc3, Donut, Eye, EyeOff,
+  Flower2, Map, MapPin, Pizza, Shirt, ShoppingBag, Sprout, Watch,
+} from 'lucide-react'
+import type {Props} from '../players'
+import {Hint} from './controls'
+import './market.css'
+
+const shops={Apples:Apple,Coffee,Donuts:Donut,Cakes:CakeSlice,Pizza,Flowers:Flower2,Vinyl:Disc3,
+  Cameras:Camera,Books:BookOpen,Plants:Sprout,Watches:Watch,Bikes:Bike,Shirts:Shirt,
+  Bread:Croissant,Bags:ShoppingBag,Maps:Map}
+
+export default function Market({room,action,busy}:Props){
+  const host=room.me==='host'
+  const reveal=room.phase==='reveal'
+  const retry=room.stage==='retry'
+  const {size,hints}=room.market!
+  const board=room.choices!
+  const [selected,select]=useState<number>()
+  const [help,toggle]=useState(retry)
+  const pin=typeof room.answer==='number'?room.answer:selected
+  const locked=room.answer!==undefined
+  const ready=room.players.filter(p=>p.connected||p.answered)
+  const answers=Object.values(room.answers??{})
+  const found=answers.filter(v=>v===room.correct).length
+  const solved=found===ready.length&&found>0
+  const badge=reveal?(solved?'Map solved!':found+' of '+ready.length+' pins correct'):retry?'One more try':host?size+' clues · One meeting point':'Read your clue out loud'
+  const lead=reveal?'Meet at '+board[room.correct!]:retry?'Compare clues again':'Where do we meet?'
+  return <section className="market">
+    <div className="market-copy">
+      <span className="kicker">{badge}</span>
+      {(host||reveal)&&<h1>{lead}</h1>}
+      {host&&!reveal&&<p>{retry?'The first pins missed the mark. Try another stall together.':
+        'Read the clues on your phones. Find the only stall that fits them all.'}</p>}
+      <div className="market-hints">
+        {hints.map(({index,text,orphan})=>
+          <div key={index}><span>{index+1}</span><div>{!reveal&&orphan&&<small>Extra clue</small>}{text}</div></div>)}
+      </div>
+      {host&&!reveal&&<div className="market-pins"><MapPin/>Everyone pins the same stall.</div>}
+      {!host&&!reveal&&!!hints.length&&<button className="text-button market-assist" aria-pressed={help} onClick={()=>toggle(!help)}>
+        {help?<EyeOff/>:<Eye/>}{help?'Hide highlights':'Show possible stalls'}
+      </button>}
+    </div>
+    <div>
+      <div className="market-grid" role="group" aria-label="Market stalls">
+        {board.map((name,i)=>{
+          const Icon=shops[name as keyof typeof shops]
+          const winner=reveal&&i===room.correct
+          const picked=!host&&i===pin
+          const pins=reveal?answers.filter(a=>a===i).length:0
+          const dim=!host&&!reveal&&help&&hints.some(h=>!h.spots.includes(i))
+          return <button key={i} disabled={host||reveal||locked||busy} aria-pressed={host?undefined:picked}
+            className={[winner?'destination':'',picked?'pinned':'',dim?'unlikely':''].join(' ')}
+            onClick={()=>select(i)}>
+            <Icon aria-hidden="true"/>{name}
+            {reveal&&pins>0?<span aria-label={pins+' pins'}>{pins}</span>:picked||winner?<span><MapPin/></span>:null}
+          </button>
+        })}
+      </div>
+      {!host&&!reveal&&(!locked?
+        <button className="primary market-commit" disabled={selected===undefined||busy}
+          onClick={()=>{if(selected!==undefined)action({type:'answer',value:selected,round:room.round})}}>
+          {selected!==undefined?<><MapPin/>Pin {board[selected]}</>:'Choose a stall'}
+        </button>:<Hint positive label={'Pinned '+board[pin!]+' · Waiting for the team'}/>)}
+      {!host&&reveal&&<p className="my-pin">{pin===room.correct?<><Check/>You found it</>:locked?'You pinned '+board[pin!]:'No pin this time'}</p>}
+    </div>
+  </section>
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+<rect fill="#141B35" x="0" y="0" width="240" height="240"/>
+<path fill="#263365" d="M-5 240V98A125 125 0 0 1 245 98V240Z"/>
+<path fill="#3652BE" d="M16 240V101A104 104 0 0 1 224 101V240Z"/>
+<path fill="#263365" d="M22 240V101A98 98 0 0 1 218 101V240Z"/>
+<path fill="#141B35" d="M40 240V108A80 80 0 0 1 200 108V240Z"/>
+<path stroke="#3652BE" stroke-width="2" fill="none" d="M55 240V110A65 65 0 0 1 185 110V240"/>
+<path fill="#3652BE" d="M0 240L55 167H185L240 240Z"/>
+<path fill="#6FA7FF" d="M19 240L80 167H147L190 240Z"/>
+<path fill="#263365" d="M0 184H240V193H0ZM0 210H240V224H0Z"/>
+<g transform="rotate(42 65 65)"><g transform="translate(8 5)"><circle stroke="#141B35" fill="none" cx="65" cy="65" r="30" stroke-width="21"/><path fill="#141B35" d="M88 55H229V99H215V84H205V96H190V74H88Z"/></g><path fill="#FF893E" d="M88 55H229V99H215V84H205V96H190V74H88Z"/><path fill="#FFCB53" d="M88 55H229V92H220V78H200V90H190V68H88Z"/><path fill="#FFF1CA" d="M85 55H229L223 60H85Z"/><rect fill="#FF893E" x="109" y="49" width="18" height="30" rx="3"/><rect fill="#FFCB53" x="109" y="49" width="14" height="24" rx="2"/><rect fill="#FFF1CA" x="109" y="49" width="14" height="7"/><rect fill="#FF893E" x="133" y="51" width="6" height="26"/><rect fill="#FFCB53" x="133" y="51" width="6" height="19"/><circle fill="#FF893E" cx="25" cy="65" r="8"/><circle fill="#FFCB53" cx="23" cy="63" r="6"/><circle stroke="#FF893E" fill="none" cx="65" cy="65" r="31" stroke-width="18"/><circle stroke="#FFCB53" fill="none" cx="62" cy="62" r="31" stroke-width="15"/><path stroke="#FFF1CA" stroke-width="5" fill="none" d="M28 66A34 34 0 0 1 70 29"/><path stroke="#FFF1CA" stroke-width="3" fill="none" d="M51 83A23 23 0 0 0 84 64"/></g>
+<path fill="#FFF1CA" d="M46 17q0 15 11.25 15q-11.25 0 -11.25 15q0 -15 -11.25 -15q11.25 0 11.25 -15Z"/>
+<path fill="#FFF1CA" d="M166 145q0 9 6.75 9q-6.75 0 -6.75 9q0 -9 -6.75 -9q6.75 0 6.75 -9Z"/>
+<path fill="#FFCB53" d="M149 49q0 12 9 12q-9 0 -9 12q0 -12 -9 -12q9 0 9 -12Z"/>
+<path fill="#6FA7FF" d="M169 86q0 6 4.5 6q-4.5 0 -4.5 6q0 -6 -4.5 -6q4.5 0 4.5 -6Z"/>
+<path fill="#FFCB53" d="M53 131q0 9 6.75 9q-6.75 0 -6.75 9q0 -9 -6.75 -9q6.75 0 6.75 -9Z"/>
+<circle fill="#FFF1CA" cx="137" cy="88" r="2"/><circle fill="#FFF1CA" cx="66" cy="123" r="1.7"/><circle fill="#FFF1CA" cx="117" cy="39" r="2"/>
+</svg>

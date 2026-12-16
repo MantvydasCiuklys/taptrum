@@ -1,0 +1,42 @@
+import {useState} from 'react'
+import Poster from './Poster'
+import {Permit} from './SketchPosters'
+import {makeDrawing} from './sketchPrint'
+import type {Socket} from 'socket.io-client'
+import {type Props} from '../players'
+import Drawing,{Picture} from '../Drawing'
+import Avatar from '../Avatar'
+import {GuessForm} from './controls'
+
+export default function Sketch(props:Props & {socket?:Socket}){
+  const {room,socket}=props
+  const artist=room.players.find(p=>p.id===room.drawer)!
+  const [canvas,finish]=useState<HTMLCanvasElement|null>(null)
+  const isArtist=room.drawer===room.me
+  const isHost=room.me==='host'
+  const reveal=room.phase==='reveal'
+
+  return <>
+    <h1 className="draw-title">{reveal?<>The word was <b>{room.word}</b></>:isArtist?<>Draw <b data-word>{room.word}</b></>:artist.name+' is drawing'}</h1>
+    <div className="draw-grid">
+      {socket?<Drawing socket={socket} canDraw={isArtist} active={!reveal&&!room.pausedMs} position={room.position} finished={reveal?finish:undefined}/>:<Picture strokes={room.picture??[]}/>}
+      <div className="guess-side">
+        {!isArtist&&!isHost&&!reveal&&<GuessForm {...props}/>}
+        {isArtist&&!reveal&&<p className="artist-hint">No letters or numbers.</p>}
+        {isHost&&<h3>Live guesses</h3>}
+        <div className="guesses" aria-live="polite">
+          {!room.guesses?.length&&isHost&&<p>{reveal?'No guesses this round.':'Waiting for guesses…'}</p>}
+          {room.guesses?.slice(isHost?-6:-3).reverse().map((g,i)=>{
+            const player=room.players.find(p=>p.id===g.id)!
+            return <div key={i}><Avatar index={player.avatar} size={29}/><span><strong>{player.name}</strong> {g.correct?<b className="correct-guess">got it!</b>:<span>{g.text}</span>}</span></div>
+          })}
+        </div>
+        {reveal&&canvas&&(isArtist||room.posterOK)&&<div className="drawing-poster">
+          <Poster name={'Taptrum-Sketch-It-'+room.round} describe={'Sketch It · Round '+room.round}
+            create={()=>makeDrawing(canvas,room.round)} personal/>
+          {isArtist&&<Permit {...props}/>}
+        </div>}
+      </div>
+    </div>
+  </>
+}

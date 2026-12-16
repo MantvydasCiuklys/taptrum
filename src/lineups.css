@@ -1,0 +1,57 @@
+.lineup-actions,.mix-time,.mix-total,.mix-total>span,.skip-intro>div,.save-mix>div,.saved-lineups>div,.open-lineup{display:flex;align-items:center;gap:10px}
+.lineup-actions{margin-top:16px;flex-wrap:wrap}
+.queue-skip{display:block;margin-top:3px;color:#ffb677;font-size:13px;font-weight:520}
+.night .return-queue{padding:0 0 10px;color:var(--text);height:auto;min-height:34px;gap:6px;font-size:15px;font-weight:530}
+.lineup-actions .secondary.small{min-height:40px;padding:8px 12px;font-size:14px;gap:6px}
+.lineup-actions svg,.mix-total svg,.return-queue svg,.saved-lineups svg,.save-mix svg,.lineups p svg{width:17px;height:17px}
+.lineups h2{overflow-wrap:anywhere;line-height:1.15;margin:4px 0 12px}
+.mix-time{border-radius:13px;gap:3px;padding:4px;background:#fff1;margin-top:15px}
+.mix-time button{flex:1;border-radius:10px;font-size:15px;color:var(--text);min-height:42px}
+.mix-time button[aria-pressed=true]{background:var(--lime);color:#17191a}
+.mix-choose,.mix-choose>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mix-choose{margin-top:14px;font-size:15px}
+.mix-choose>span{
+  position:relative;padding:0 11px;min-height:41px;font-size:14px;font-weight:560;border-radius:10px;
+  background:var(--raised);color:var(--light);box-shadow:inset 0 0 0 1px var(--line-hi)
+}
+.mix-choose select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.mix-choose>span:focus-within{outline:2px solid var(--lime);outline-offset:2px}
+.mix-choose svg.lucide{width:16px;height:16px}
+.mix-choose+.style-hint{margin-top:6px;font-size:13px;line-height:1.35}
+@media(max-width:375px){
+  .mix-choose,.mix-choose>span{font-size:13px}
+  .mix-choose>span{padding-inline:8px;gap:3px}
+}
+.mix-total,.skip-intro>div{justify-content:space-between;margin:18px 0 12px;font-size:16px;font-weight:610}
+.mix-total .text-button,.skip-intro .text-button{gap:6px;color:var(--lime);font-weight:575;font-size:15px}
+.mix-list>div>div,.open-lineup>div{flex:1;display:grid;gap:4px}
+.mix-list>div>div>span,.open-lineup span{font-size:14px;font-weight:510;color:var(--text)}
+.mix-list>div>div>.mix-warning{color:#ffb677}
+.mix-list .suggestions{color:var(--lime);font-size:14px}
+.lineups .mix-hint{margin:14px auto 0}
+.save-mix label{display:block;margin-bottom:9px}
+.save-mix input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;flex:1;min-width:0}
+.saved-lineups>div{margin:10px 0}
+.open-lineup{padding:10px;flex:1;background:#ffffff09;border-radius:12px;text-align:left;font-size:16px;min-width:0}
+.open-lineup .game-art{width:60px;height:46px;border-radius:8px}
+.open-lineup:hover{background:#ffffff12}
+.open-lineup b{overflow-wrap:anywhere;font-weight:630;letter-spacing:-.02em}
+.lineups .confirm-delete{font-size:14px;color:var(--red)}
+.lineups .night-close button{width:100%}
+.lineups p svg{vertical-align:middle;color:var(--lime);margin-right:7px}
+.lineups .queue-saved{display:flex;align-items:center}
+dialog.night .game-art{height:42px;object-fit:cover;border-radius:9px}
+@media(max-width:760px){
+ dialog.night .game-art{height:37px}
+ .mix-time button{font-size:14px}
+ .mix-list>div>div{padding-left:5px}
+ .mix-list>div>div>span,.open-lineup span{font-size:13px}
+ .mix-list .suggestions{gap:5px}
+ .saved-lineups .game-art{width:44px;height:34px}
+ .saved-lineups .open-lineup{font-size:15px;gap:8px}
+ .queue-title .text-button{gap:4px;font-size:14px}
+}
+@media(min-width:380px) and (max-width:760px){
+ .night .mix-list .game-art{display:block;flex:none;width:47px;height:39px;margin-right:2px}
+ .mix-list>div>div,.mix-list b{min-width:0;overflow-wrap:anywhere}
+}

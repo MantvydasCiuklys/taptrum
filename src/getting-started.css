@@ -1,0 +1,65 @@
+.getting-started{container:quick-start / inline-size}
+.guide-scene{
+  position:relative;isolation:isolate;border-radius:16px;overflow:hidden;pointer-events:none;
+  user-select:none;-webkit-user-select:none;
+  background:radial-gradient(ellipse at 49% 117%,#343449 0,transparent 80%),#111115;
+  box-shadow:inset 0 0 0 1px #ffffff0d
+}
+.guide-scene::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(circle,#cbcbff29 .8px,transparent 1px) center / 13px 13px;
+  mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 74%,transparent)
+}
+.guide-scene>svg{
+  display:block;width:100%;height:auto;max-height:158px;letter-spacing:0;
+  font-family:var(--display)
+}
+.guide-scene svg.lucide{width:24px;height:24px;stroke-width:2.1}
+.guide-steps{display:grid;gap:3px;margin:14px -9px -9px}
+.guide-steps button{
+  display:flex;align-items:flex-start;justify-content:flex-start;gap:12px;
+  width:100%;padding:11px 10px;border-radius:13px;text-align:left;
+  font:450 14.5px/1.41 var(--body);color:#b9b9c2;letter-spacing:-.012em
+}
+.guide-steps button[aria-pressed=true]{background:#d2ff540b}
+.guide-number{
+  display:grid;place-items:center;flex:none;border-radius:50%;width:26px;height:26px;
+  font:740 15px/1 var(--display);color:var(--light);
+  background:#ffffff0d;box-shadow:inset 0 0 0 1px var(--line-hi)
+}
+.guide-steps button[aria-pressed=true] .guide-number{
+  color:#181b0b;background:var(--lime);box-shadow:none
+}
+.guide-copy{min-width:0}
+.guide-copy strong{
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  margin:2px 0 4px;color:#fff;font:740 17px/1.28 var(--display);letter-spacing:-.031em
+}
+.guide-copy strong svg.lucide{color:var(--muted);width:18px;height:18px;stroke-width:2}
+.guide-steps button[aria-pressed=true] svg.lucide{color:var(--lime)}
+.guide-copy b{font-weight:620;color:var(--light);letter-spacing:-.015em}
+@media(hover:hover){
+  .guide-steps button[aria-pressed=false]:hover{background:#ffffff0a}
+  .guide-steps button:hover .guide-number{box-shadow:inset 0 0 0 1px var(--lime)}
+}
+@container quick-start (max-width:340px){
+  .guide-steps{margin-top:11px;gap:2px}
+  .guide-steps button{font-size:14px;gap:10px;padding-block:9px}
+  .guide-copy strong{font-size:16px}
+  .guide-number{width:24px;height:24px;font-size:14px}
+}
+@container quick-start (max-width:285px){
+  .guide-steps button{font-size:13.5px;gap:8px}
+  .guide-copy strong{font-size:15.5px}
+  .guide-copy strong svg.lucide{width:16px;height:16px}
+}
+@media(max-height:665px){
+  .guide-steps{margin-top:8px;gap:1px}
+  .guide-steps button{padding-block:7px}
+  .guide-scene>svg{max-height:112px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .guide-picture{animation:guide-in .23s ease-out}
+  .guide-number{transition:background-color .16s,color .16s,box-shadow .16s}
+}
+@keyframes guide-in{from{opacity:.12;transform:translateY(4px)}}

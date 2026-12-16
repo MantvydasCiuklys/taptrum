@@ -1,0 +1,197 @@
+import { useEffect, useState } from 'react'
+import { Pencil, Coffee, ArrowLeftRight, Check, Ellipsis, MonitorPlay, Info, Play, QrCode, Smartphone, Users, UserPlus, Monitor } from 'lucide-react'
+import {Modal} from './Dialog'
+import { cleanText } from '../shared/input.mjs'
+import { IconPicker } from './Home'
+import { JoinCard } from './JoinCard'
+import {PlayerMenu, RemoteHint} from './Remote'
+import {NightButton} from './Night'
+import GameSettings from './Setup'
+import {replayPack} from './QuizSupply'
+import {previousTriviaIds} from './preferences'
+import { games,scoringFor,resultHeading } from './games'
+import { Library } from './Library'
+import { GameArt } from './GameArt'
+import { Face,type Props } from './players'
+import type { Room,Player } from './protocol'
+import Avatar from './Avatar'
+import './lobby.css'
+
+function EditGuest({room,me,action,busy,close}:Props&{me:Player;close:()=>void}){
+  const [name,rename]=useState(me.name)
+  const [avatar,select]=useState(me.avatar)
+  const displayName=cleanText(name,16)
+  const taken=room.players.some(p=>p.id!==me.id&&p.name.toLowerCase()===displayName.toLowerCase())
+  return <Modal className="edit-guest" close={close}>
+    <form className="join-form" onSubmit={e=>{
+      e.preventDefault()
+      if(!busy&&!taken&&displayName)action({type:'profile',name:displayName,avatar},close)
+    }}>
+      <h2 id="modal-title">Your player</h2>
+      <label>Your name<input value={name} autoComplete="nickname" maxLength={16} placeholder="Enter your name"
+        onChange={e=>rename(e.target.value)}/></label>
+      <IconPicker avatar={avatar} select={select}/>
+      {taken&&<p role="alert" className="form-error">That name is taken. Try another.</p>}
+      <button className="primary" disabled={busy||taken||!displayName}>Save changes</button>
+    </form>
+  </Modal>
+}
+
+function FreshQuestions({room,busy,action}:Props){
+  const [seen]=useState(previousTriviaIds)
+  const opted=!!room.freshQuiz
+  const relevant=room.game==='quiz'||room.game==='vault'
+  if(!opted&&(!relevant||!seen.length||room.custom?.mode==='only'))return null
+  return <label className="fresh-questions">
+    <input type="checkbox" checked={opted} disabled={busy} onChange={()=>action({type:'freshQuiz',seen:opted?null:seen})}/>
+    <span><strong>Avoid my quiz repeats</strong>
+    <small>{opted?'This room will favor questions you haven’t seen when possible. Uncheck to stop sharing.':
+      'Share the IDs of '+seen.length.toLocaleString()+' built-in '+(seen.length===1?'question':'questions')+' seen on this browser with this room. Past answers aren’t shared.'}</small></span>
+  </label>
+}
+
+function StartButton({room,busy,action,remote=false}:Props&{remote?:boolean}){
+  const [check,review]=useState(false)
+  const game=games[room.game]
+  const count=room.players.filter(p=>p.connected&&!p.resting).length
+  const missing=room.players.filter(p=>!p.connected&&!p.resting&&!p.left)
+  const waiting=game.min-count
+  const label=replayPack(room)?'Replay pack':'Start game'
+  const start=()=>action({type:'start',restartPack:replayPack(room)})
+  return <>
+    <button className={'primary'+(remote?'':' start')} disabled={busy||waiting>0}
+      onClick={()=>game.seconds&&missing.length?review(true):start()}>
+      <Play fill="currentColor"/>{remote&&waiting>0?'Waiting for '+waiting+' more':label}
+    </button>
+    {check&&<Modal close={()=>review(false)} className="reconnect-check">
+      <h2 id="modal-title">{!missing.length?'Everyone’s back':missing.length===1?'One phone is offline':missing.length+' phones are offline'}</h2>
+      <p role="status">{missing.length?
+        missing.length===1?
+          'If you start now, '+missing[0].name+' will sit out this game and keep their seat and wins.':
+          'If you start now, the players reconnecting will sit out this game and keep their seats and wins.':
+        'Everyone who was reconnecting is ready to play.'}</p>
+      <div className="dialog-actions">
+        <button className="secondary" onClick={()=>review(false)}>{missing.length?'Wait':'Cancel'}</button>
+        <button className="primary" disabled={busy||waiting>0} onClick={start}>{missing.length?'Start with '+count:label}</button>
+      </div>
+    </Modal>}
+  </>
+}
+
+function WaitingRoom({room,me,action,busy,change}: Props & {me:Player;change:()=>void}){
+  const game=games[room.game]
+  const count=room.players.filter(p=>p.connected&&!p.resting).length
+  const [editing,edit]=useState(false)
+  if(me.resting)return <main className="room waiting sitting-out">
+    <Avatar index={me.avatar} size={72}/>
+    <div className="in-label"><Coffee/>Taking a break</div>
+    <h1>Sitting out one game</h1>
+    <p>You’ll keep your seat and game night wins. You’re back in when the lobby reopens.</p>
+    <button className="primary" disabled={busy} onClick={()=>action({type:'rest',resting:false})}><Play/>Play this game</button>
+    <span>{game.title} · Room {room.code}</span>
+  </main>
+  return <main className="room waiting">
+    <button className="in-label guest-edit" aria-label={'Edit player '+me.name} onClick={()=>edit(true)}>
+      <Avatar size={28} index={me.avatar}/>You’re in as {me.name}<Pencil size={14}/>
+    </button>
+    {editing&&<EditGuest room={room} me={me} busy={busy} action={action} close={()=>edit(false)}/>} 
+    <h1>{game.title}</h1>
+    {room.remote===me.id?<><RemoteHint/>
+      <section className="remote-lobby">
+        <div>
+          <button className="secondary small remote-selection" onClick={change}><ArrowLeftRight/>Change game</button>
+          <GameSettings key={room.game} room={room} busy={busy} action={action}/>
+        </div>
+        <StartButton room={room} busy={busy} action={action} remote/>
+      </section>
+    </>:<p className="standby"><i/>Waiting for the host to start</p>}
+    <div className="waiting-queue">
+      <NightButton room={room} action={action} busy={busy}/>
+      {room.remote!==me.id&&<button className="text-button sit-once" disabled={busy}
+        onClick={()=>action({type:'rest',resting:true})}><Coffee/>Sit out once</button>}
+    </div>
+    <FreshQuestions key={room.game} room={room} busy={busy} action={action}/>
+    <section className="panel instructions">
+      <GameArt id={room.game} priority/>
+      <div>
+        <h3>How to play</h3><p>{game.rules}</p>
+        <h3>{resultHeading(room.game)}</h3><p>{scoringFor(room.game,room.accuracyOnly)}</p>
+      </div>
+    </section>
+    <div className="player-strip">
+      <span>Room {room.code}</span>
+      <span><span className="party-icons">{room.players.filter(p=>p.connected&&!p.resting).slice(0,4).map(p=><Avatar index={p.avatar} key={p.id} size={27}/>)}</span>
+      {count} {count===1?'player':'players'}</span>
+    </div>
+  </main>
+}
+
+export default function Lobby({room,action,busy,help,playHere}: Props & {help:()=>void;playHere:()=>void}){
+  const [changing,setChanging] = useState(false)
+  const [person,manage] = useState('')
+  const [switching,ask]=useState(false)
+  const game=games[room.game]
+  const count=room.players.filter(p=>p.connected&&!p.resting).length
+  const me=room.players.find(p=>p.id===room.me)
+  const selected=room.players.find(p=>p.id===person)
+  const remote=room.players.find(p=>p.id===room.remote)
+  useEffect(()=>{window.scrollTo(0,0)},[changing])
+  if(changing && (!me || me===remote)) return <Library busy={busy} current={room.game} joined={count} cancel={()=>setChanging(false)} choose={id=>action({type:'game',game:id},()=>setChanging(false))}/>
+
+  if(me&&!room.hosting) return <WaitingRoom room={room} me={me} busy={busy} action={action} change={()=>setChanging(true)}/>
+  const need=game.min-count
+  const hostButton=room.players.length<12&&<button className="secondary small here-button" disabled={busy} onClick={playHere}><UserPlus/>Play on this device</button>
+  return <main className={'room lobby'+(room.hosting?' host-phone':'')}>
+    <div className="lobby-title">
+      <GameArt id={room.game} priority/>
+      <h1>{game.title}</h1>
+      <NightButton room={room} action={action} busy={busy}/>
+      <button className="secondary small" onClick={()=>setChanging(true)}><ArrowLeftRight/>Change game</button>
+    </div>
+    <div className="lobby-grid">
+      <JoinCard room={room}/>
+      <section className="panel roster">
+        <div className="roster-head">
+          <h2>Players <span>{count}{room.players.some(p=>p.resting)?' playing':' / 12'}</span></h2>
+          <button className="text-button" onClick={help}><Info/>Game rules</button>
+        </div>
+        {room.players.length===0?
+          <div className="empty-roster">
+            <div className="scan-demo"><Smartphone/><QrCode/></div>
+            <h3>Waiting for players</h3>
+            <p>Scan the QR code with each phone.</p>
+            {hostButton}
+          </div>:
+          <div className="players" aria-live="polite">{room.players.map(p=>
+            <button key={p.id} className={p===me?'own-seat':p.resting?'rest-seat':''} onClick={()=>manage(p.id)} aria-label={'Manage '+p.name+(p.resting?' · Sitting out':'')}>
+              <Face player={p} small={room.players.length>6}/>{p.resting?<span className="rest-status"><Coffee/>Sitting out</span>:p===me?<span>You</span>:p===remote?<MonitorPlay aria-label="TV remote"/>:<Ellipsis/>}
+            </button>)}
+          </div>}
+        {selected===me&&me&&<EditGuest room={room} me={me} busy={busy} action={action} close={()=>manage('')}/>}
+        {selected&&selected!==me&&<PlayerMenu room={room} action={action} busy={busy} player={selected} close={()=>manage('')}/>}
+        {room.players.length>0&&(room.hosting?
+          <button className="text-button screen-switch" onClick={()=>ask(true)}><Monitor/>Switch to display only</button>:
+          <div className="seat-options">{hostButton}<div className="remote-roster">
+            <MonitorPlay/>{remote?<><span>{remote.name}</span> has the TV remote</>:'Select a player to give them the TV remote.'}
+          </div></div>)}
+        {switching&&<Modal close={()=>ask(false)}>
+          <h2 id="modal-title">Use as a shared screen?</h2>
+          <p>Your seat and game night wins will be removed. You’ll still host this room and can join on a separate phone.</p>
+          <div className="dialog-actions">
+            <button className="secondary" onClick={()=>ask(false)}>Cancel</button>
+            <button className="primary" disabled={busy} onClick={()=>action({type:'screenOnly'},()=>ask(false))}>Display only</button>
+          </div>
+        </Modal>}
+        <div className="game-settings">
+          <GameSettings key={room.game} room={room} busy={busy} action={action}/>
+          <div className="start-line">
+            <div className={'min-count'+(need<=0?' ready':'')}>{need>0?<Users/>:<Check/>}
+              <span>{need>0?'Need '+need+(count?' more':'')+(need===1?' player':' players'):room.hosting?'You’re playing':'Ready to play'}</span>
+            </div>
+            <StartButton room={room} busy={busy} action={action}/>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+}

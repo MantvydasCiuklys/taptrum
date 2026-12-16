@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<rect fill="#A79BFF" x="0" y="0" width="240" height="240"/>
+<path fill="#FF90A2" d="M0 50L48 106 89 119 167 87 201 101 240 51V240H0Z"/>
+<path fill="#FFF1CA" d="M0 116 L27 114 56 125 31 128 78 136 40 139 14 131 0 133Z M240 71L209 91 211 95 184 103 240 101Z"/>
+<path fill="#6944AD" d="M0 165L72 147 186 151 240 108V240H0Z"/>
+<path fill="#A79BFF" d="M0 173L72 148 111 152 81 166Z M184 160L240 119V148Z M0 191L61 176 70 199 0 225Z"/>
+<path fill="#FFCB53" d="M0 195L57 178 68 191 0 215Z M240 143 L182 166 220 177 240 169Z M162 231L218 211 240 240 H177Z"/>
+<path fill="#F34C47" d="M187 185L230 222 240 203V182Z M0 225L72 200 77 221 18 240H0Z"/>
+<path fill="#FFF1CA" d="M240 112 Q197 133 191 142 Q171 159 135 159 Q83 159 80 180 Q81 196 134 195 Q176 195 136 206 Q84 217 56 240H98 Q98 228 153 217 C238 201 181 180 132 185 C61 193 88 164 135 163 Q173 161 193 145 Q216 126 240 115Z"/>
+<g transform="translate(128 104) rotate(9)">
+<path fill="none" stroke="#141B35" stroke-width="1.7" d="M-90-2L-6 72 -54 0 M-18-1L-5 72 M18 0L6 72 54 0 M90-2L6 72"/>
+<path fill="#A52F4B" d="M-90-2 C-90-105 90-105 90-2 Q70-27 54 0 Q37-25 18 0 Q0-24-18 0 Q-36-24-54 0 Q-70-27-90-2Z"/>
+<path fill="#F34C47" d="M-90-2 C-90-105 90-105 90-2 Q82-12 74-13 Q37-65-64-24 Q-82-17-90-2Z"/>
+<path fill="#FFCB53" d="M-54 0 C-54-105 54-105 54 0 Q37-25 18 0 Q0-24-18 0 Q-36-24-54 0Z"/>
+<path fill="#FFF1CA" d="M-53-17 C-40-100 36-100 52-24 Q11-48-53-27Z"/>
+<path fill="#A52F4B" d="M-18 0 C-18-105 18-105 18 0 Q0-24-18 0Z"/>
+<path fill="#F34C47" d="M-17-34C-12-94 12-94 17-34Z"/>
+<circle fill="#141B35" cx="0" cy="61" r="6.5"/>
+<path fill="none" stroke="#141B35" stroke-width="5" d="M-16 54L-11 66 0 73 11 66 16 54" stroke-linecap="round" stroke-linejoin="round"/>
+<rect fill="#141B35" x="-8" y="68" width="16" height="21" rx="5"/>
+<rect fill="#F34C47" x="-5" y="70" width="10" height="12" rx="2"/>
+<path fill="none" stroke="#141B35" stroke-width="6" d="M-4 87L-9 101-17 99 M4 87L11 98 9 107" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="#FFF1CA" d="M-4 58Q-1 55 4 59V61H-4Z"/>
+</g>
+</svg>

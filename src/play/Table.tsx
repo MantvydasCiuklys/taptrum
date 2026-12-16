@@ -1,0 +1,210 @@
+import {useState,type CSSProperties} from 'react'
+import {ArrowLeftRight,Check,CheckCircle2,Eye,EyeOff,LockKeyhole,Send,Utensils,WifiOff,X} from 'lucide-react'
+import Avatar from '../Avatar'
+import type {Props} from '../players'
+import type {Player,Room,TableGoal} from '../protocol'
+import './table.css'
+
+function name(room:Room,id:string){
+  return room.players.find(p=>p.id===id)?.name??'Guest'
+}
+
+function objective(room:Room,goal:TableGoal){
+  const [a,b]=goal.pair.map(id=>name(room,id))
+  return a+' and '+b+(goal.together?' must sit together.':' must sit apart.')
+}
+
+function Secret({room,goal}:{room:Room;goal:TableGoal}){
+  const [hidden,hide]=useState(false)
+  const allies=goal.allies.filter(id=>id!==room.me)
+  return <div className="dinner-secret">
+    <button onClick={()=>hide(!hidden)} aria-expanded={!hidden} aria-label={hidden?'Show private goal':'Hide private goal'}>
+      <LockKeyhole/>Private goal
+      <span>{hidden?<><Eye/>Show</>:<><EyeOff/>Hide</>}</span>
+    </button>
+    {!hidden&&<>
+      <h1>{objective(room,goal)}</h1>
+      <div>
+        <span>{allies.length===1?'Ally':'Allies'} · {allies.map(id=>name(room,id)).join(' & ')}</span>
+        <strong className={goal.met?'met':''} role="status">{goal.met&&<Check/>}{goal.met?'Met for now':'Not yet'}</strong>
+      </div>
+    </>}
+  </div>
+}
+
+// Lay out the long edges separately so adjacent guests never bunch up at
+// the ends. Turn the long axis upright for a crowded table on a narrow phone.
+function place(i:number,total:number):CSSProperties{
+  const top=Math.ceil((total-2)/2)
+  function at(index:number){
+    if(index===0)return [10,50]
+    if(index===top+1)return [90,50]
+    const above=index<=top
+    const count=above?top:total-top-2
+    const column=above?index-1:total-index-1
+    const offset=(column-(count-1)/2)*Math.min(30,64/Math.max(1,count-1))
+    const rise=37-12*(offset/32)**2
+    return [50+offset,50+(above?-rise:rise)]
+  }
+  const [x,y]=at((i+Math.ceil(top/2))%total)
+  const [u,v]=at(i)
+  return {'--seat-x':x+'%','--seat-y':y+'%','--tall-x':100-v+'%','--tall-y':u+'%'} as CSSProperties
+}
+
+type SeatProps={
+  room:Room; busy:boolean; selected?:string
+  available:(p:Player)=>boolean
+  choose:(id:string)=>void
+}
+
+function Seats({room,selected,busy,available,choose}:SeatProps){
+  const {seats,goals=[],swaps}=room.table!
+  const reveal=room.phase==='reveal'
+  const guest=room.me!=='host'&&!reveal
+  const requests=guest?room.table!.incoming??[]:[]
+  const asked=guest?room.table!.outgoing?.to:undefined
+  const settled=room.players.filter(p=>seats.includes(p.id)&&p.answered).length
+  const count=reveal?goals.filter(g=>g.met).length:settled
+  const of=reveal?goals.length:seats.length
+  const last=swaps.at(-1)
+  return <>
+    <div className={'dinner-board'+(seats.length>8?' crowded':'')}>
+      <div className="dinner-top">
+        <div aria-live="polite">
+          <Utensils aria-hidden="true"/>
+          <b>{count} / {of}</b>
+          <span>{reveal?'goals met':'locked'}</span>
+        </div>
+      </div>
+      <ol aria-label="Guests in clockwise order">
+        {seats.map((id,i)=>{
+          const p=room.players.find(person=>person.id===id)
+          if(!p)return null
+          const mine=id===room.me
+          const incoming=requests.some(o=>o.from===id)
+          const outgoing=asked===id
+          const picked=selected===id
+          const canPick=available(p)
+          const Badge=reveal?null:p.answered?LockKeyhole:!p.connected?WifiOff:incoming?ArrowLeftRight:outgoing?Send:picked?Check:null
+          const state=reveal?'':p.answered?', locked':!p.connected?', offline':incoming?', offered a swap':outgoing?', waiting for reply':''
+          const before=name(room,seats[(i+seats.length-1)%seats.length])
+          const after=name(room,seats[(i+1)%seats.length])
+          const label=p.name+(mine?', your seat':'')+state+', between '+before+' and '+after
+          return <li key={id} style={place(i,seats.length)}>
+            <button title={label} aria-label={label} aria-pressed={canPick?picked:undefined}
+              className={[mine?'mine':'',incoming||outgoing?'negotiating':'',picked?'picked':'',
+                !reveal&&p.answered?'settled':'',!p.connected?'away':''].join(' ')}
+              disabled={busy||!canPick} onClick={()=>choose(id)}>
+              <span className="dinner-chair">
+                <Avatar index={p.avatar}/>
+                {Badge&&<span className="dinner-badge"><Badge/></span>}
+              </span>
+              <span className="dinner-name">{mine?'You':p.name}</span>
+            </button>
+          </li>
+        })}
+      </ol>
+    </div>
+    {last&&!reveal&&<p className="dinner-update" aria-live="polite">
+      <ArrowLeftRight/> {name(room,last[0])} and {name(room,last[1])} swapped seats.
+    </p>}
+  </>
+}
+
+function Requests({room,busy,action}:Props){
+  const incoming=room.table!.incoming??[]
+  if(!incoming.length)return null
+  return <section className="dinner-requests" aria-label="Incoming offers">
+    <p aria-live="polite">{incoming.length===1?'Swap request':incoming.length+' swap requests'} · Accepting locks both seats.</p>
+    <div>{incoming.map(({from,id})=>{
+      const player=room.players.find(p=>p.id===from)
+      if(!player)return null
+      return <div key={id}>
+        <Avatar index={player.avatar} size={30}/>
+        <strong>{player.name}</strong>
+        <button disabled={busy} aria-label={'Decline swap with '+player.name} className="secondary"
+          onClick={()=>action({type:'table',op:'decline',round:room.round,id})}>Decline</button>
+        <button disabled={busy} aria-label={'Accept swap with '+player.name} className="primary"
+          onClick={()=>action({type:'table',op:'accept',round:room.round,id})}>Accept</button>
+      </div>
+    })}</div>
+  </section>
+}
+
+function Outcome({room}:{room:Room}){
+  const {goals=[],swaps}=room.table!
+  const mine=(g:TableGoal)=>g.allies.includes(room.me)
+  return <div className="dinner-outcome">
+    <div>{[...goals].sort((a,b)=>Number(mine(b))-Number(mine(a))).map(goal=>
+      <article key={goal.allies.join('-')} className={mine(goal)?'personal':''}>
+        <div><strong>{mine(goal)?'Your group · ':''}{goal.allies.map(id=>name(room,id)).join(' & ')}</strong>
+          <span className={goal.met?'met':''}>{goal.met?<CheckCircle2/>:<X/>}{goal.met?'Met':'Missed'}</span>
+        </div>
+        <p>{objective(room,goal)}</p>
+      </article>
+    )}</div>
+    {!!swaps.length&&<details>
+      <summary>{swaps.length===1?'One seat swap':swaps.length+' seat swaps'}</summary>
+      {swaps.map(([a,b])=><p key={a}>{name(room,a)} <ArrowLeftRight aria-label="swapped with"/> {name(room,b)}</p>)}
+    </details>}
+  </div>
+}
+
+export default function Table(props:Props){
+  const {room,busy,action}=props
+  const {round}=room
+  const {goal,incoming=[],outgoing,seats}=room.table!
+  const [selection,select]=useState<string>()
+  const [staying,stay]=useState(false)
+  const host=room.me==='host'
+  const reveal=room.phase==='reveal'
+  const locked=room.players.some(p=>p.id===room.me&&p.answered)
+  const playing=!host&&!reveal&&!locked
+  const available=(p:Player)=>playing&&!outgoing&&!p.answered&&p.connected&&p.id!==room.me&&
+    seats.includes(p.id)&&!incoming.some(o=>o.from===p.id)
+  const choice=room.players.find(p=>p.id===selection&&available(p))
+  const hasChoice=room.players.some(available)
+  const choose=(id:string)=>{
+    stay(false)
+    select(selection===id?undefined:id)
+  }
+  const title=host?'The final seating plan':goal?.met?'You got your wish!':'Goal missed this round'
+  return <section className="dinner">
+    {reveal?<h1>{title}</h1>:host?<header>
+      <h1>Who wants to swap?</h1>
+      <p>Make a deal out loud. Accept one swap or keep your seat to lock it in.</p>
+    </header>:goal&&<Secret room={room} goal={goal}/>}
+    {playing&&<Requests {...props}/>}
+    <Seats room={room} busy={busy} selected={choice?.id} available={available} choose={choose}/>
+    {reveal?<Outcome room={room}/>:host?null:locked?
+      <div className="dinner-done" role="status">
+        <strong><LockKeyhole/>Your seat is locked</strong>
+        <p>Others can still move. Your goal counts at the end.</p>
+      </div>:
+      <div className="dinner-controls">
+        {outgoing?<div className="dinner-pending">
+          <span role="status">Waiting for {name(room,outgoing.to)}</span>
+          <button className="secondary" disabled={busy}
+            onClick={()=>action({type:'table',round,op:'cancel',id:outgoing.id})}>Cancel offer</button>
+        </div>:staying?<>
+          <p role="status">Keep this seat for the rest of the round?</p>
+          <div>
+            <button className="secondary" disabled={busy} onClick={()=>stay(false)}>Go back</button>
+            <button className="primary" disabled={busy}
+              onClick={()=>action({type:'table',round,op:'stay'})}><LockKeyhole/>Keep seat</button>
+          </div>
+        </>:<>
+          <p role="status">{choice?'A swap locks both seats if '+choice.name+' accepts.':
+            hasChoice?'Tap a guest to offer a swap, or keep your seat.':
+            incoming.length?'Reply to a request or keep your seat.':'No one is available to swap.'}</p>
+          <div>
+            <button className="secondary" disabled={busy} onClick={()=>{select(undefined);stay(true)}}>Stay here</button>
+            {(choice||hasChoice)&&<button className="primary" disabled={busy||!choice}
+              onClick={()=>{if(choice)action({type:'table',round,op:'offer',to:choice.id},ack=>{if(ack.ok)select(undefined)})}}>
+              <ArrowLeftRight/>{choice?'Ask '+choice.name:'Offer swap'}
+            </button>}
+          </div>
+        </>}
+      </div>}
+  </section>
+}

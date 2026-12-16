@@ -1,0 +1,267 @@
+import {useEffect,useRef,useState,type ReactNode} from 'react'
+import {ArrowUp,Check,Gamepad2,Send,Undo2,X} from 'lucide-react'
+import {directions,forms,inks,pressMatches,stamps,validPrint} from '../../shared/press.mjs'
+import {Face,type Props} from '../players'
+import type {Room} from '../protocol'
+import {play} from '../sound'
+import {remaining} from './round'
+import {useDraft} from './useDraft'
+import './press.css'
+
+// Each mark has a distinct silhouette and a single upright orientation.
+const marks=[
+  <path d="M4 25 32 3l28 22-9 11-19-15-19 15Zm0 24 28-22 28 22-9 11-19-15-19 15Z"/>,
+  <path d="M32 61C12 58 1 41 4 17c9 1 16 6 19 13C19 16 25 7 32 3c7 4 13 13 9 27 3-7 10-12 19-13 3 24-8 41-28 44Z"/>,
+  <><circle cx="32" cy="15" r="12"/><path d="M3 25h12a17 17 0 0 0 34 0h12a29 29 0 0 1-58 0Z"/><rect x="20" y="57" width="24" height="6" rx="3"/></>,
+  <path d="M5 59V32a27 27 0 1 1 54 0v27H44V32a12 12 0 0 0-24 0v27Zm21 0V36a6 6 0 0 1 12 0v23Z"/>,
+]
+
+function Mark({shape,turn=0}:{shape:number;turn?:number}){
+  return <svg className="stamp-mark" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+    <g transform={`rotate(${turn*90} 32 32)`}>{marks[shape]}</g>
+  </svg>
+}
+
+function Dots({ink}:{ink:number}){
+  return <span className="stamp-dots" aria-hidden="true">{inks.slice(0,ink+1).map(i=><i key={i.name}/>)}</span>
+}
+
+function Arrow({turn}:{turn:number}){
+  return <ArrowUp aria-hidden="true" style={{transform:`rotate(${turn*90}deg)`}}/>
+}
+
+type Side='shape'|'ink'
+type Desk={line:string;shape?:number;turn?:number;ink?:number;ready?:Side}
+type Move={type:'shape'|'turn'|'ink';index:number}|{type:'confirm';side:Side}|{type:'undo'}|{type:'cycle'}
+
+function complete(d:Desk,side:Side){
+  return side==='shape'?d.shape!==undefined:d.turn!==undefined&&d.ink!==undefined
+}
+
+// A choice only withdraws its own side's confirmation. Serializing updates in
+// React keeps two fingers (or a finger and controller) from losing a tap.
+function change(d:Desk,move:Move,length:number):Desk{
+  if(move.type==='undo')return {line:d.line.slice(0,-3)}
+  if(d.line.length>=length)return d
+  if(move.type==='confirm'){
+    if(!complete(d,move.side))return d
+    if(!d.ready||d.ready===move.side)return {...d,ready:d.ready?undefined:move.side}
+    return {line:d.line+String(d.shape)+d.turn+d.ink}
+  }
+  const field=move.type==='cycle'?'ink':move.type
+  const side=field==='shape'?'shape':'ink'
+  const next=move.type==='cycle'?((d.ink??-1)+1)%inks.length:move.index
+  if(d[field]===next)return d
+  return {...d,[field]:next,ready:d.ready===side?undefined:d.ready}
+}
+
+function Strip({pattern,line,preview,check=false,label}:{
+  pattern:string;line:string;preview?:Desk;check?:boolean;label:string
+}){
+  const printed=stamps(line)
+  return <div className="stamp-strip" role="group" aria-label={label}>
+    {stamps(pattern).map((target,i)=>{
+      const code=printed[i]
+      const current=!!preview&&i===printed.length
+      const shape=code?Number(code[0]):current?preview.shape:undefined
+      const turn=code?Number(code[1]):current?preview.turn:undefined
+      const ink=code?Number(code[2]):current?preview.ink:undefined
+      const match=target===code
+      const description=[ink!=null&&inks[ink].name,shape!=null&&forms[shape],turn!=null&&directions[turn]].filter(Boolean).join(' ')
+      return <div key={i} role="img" aria-label={`${i+1}. ${description||'Blank'}${check?match?', correct':', missed':''}`}
+        className={'stamp-tile'+(current?' current':'')+(code?' filled':'')+(check?match?' hit':' miss':'')}
+        style={{color:ink!=null?inks[ink].color:undefined}}>
+        {shape!=null?<Mark shape={shape} turn={turn}/>:<span className="stamp-slot">{i+1}</span>}
+        <span className="stamp-key">
+          {turn!=null&&<Arrow turn={turn}/>}
+          {ink!=null&&<Dots ink={ink}/>}
+        </span>
+        {check&&<span className="stamp-verdict">{match?<Check/>:<X/>}</span>}
+      </div>
+    })}
+  </div>
+}
+
+function Target({room}:{room:Room}){
+  const pattern=room.pattern!
+  const roles=room.round%2?['Shape','Ink & direction']:['Ink & direction','Shape']
+  return <section className="stamp-target">
+    <h1>Match these stamps</h1>
+    <Strip pattern={pattern} line={pattern} label="Target"/>
+    <div className="stamp-roles">{roles.map((role,i)=><span key={role}>
+      <b>{i?'Right':'Left'}</b> {role}
+    </span>)}</div>
+    <p>{room.round>1?'Swap jobs this round. ':'Share one phone or play solo. '}Tap both Ready buttons to print each stamp.</p>
+  </section>
+}
+
+function Results({room}:{room:Room}){
+  const pattern=room.pattern!
+  const host=room.me==='host'
+  const players=room.players.filter(p=>host||p.id===room.me).sort((a,b)=>b.gain-a.gain)
+  const lineFor=(id:string)=>String(room.answers?.[id]??(room.me===id?room.answer:'')??'')
+  const perfect=players.filter(p=>lineFor(p.id)===pattern).length
+  const title=host?(perfect===0?'The target':perfect===1?'One perfect row':perfect+' perfect rows'):
+    perfect?'Perfect row!':'Compare your stamps'
+  return <section className="stamp-results">
+    <h1>{title}</h1>
+    <Strip pattern={pattern} line={pattern} label="Target"/>
+    <div className="stamp-scores">{players.map(p=>{
+      const line=lineFor(p.id)
+      return <div key={p.id}>
+        {host&&<Face player={p} small/>}
+        <Strip pattern={pattern} line={line} check label={host?p.name+'’s row':'Your row'}/>
+        <strong>{pressMatches(pattern,line)} / {pattern.length/3}</strong>
+      </div>
+    })}</div>
+    <p>200 points per match. {room.accuracyOnly?'A perfect row earns 500 more.':'A perfect row earns up to 500 more for speed.'}</p>
+  </section>
+}
+
+// Multi-touch browsers may synthesize a click only for the first finger.
+// Accept each touch release inside its own button and suppress its later click.
+function Key({label,selected,disabled,children,run,className}:{
+  label:string;selected?:boolean;disabled?:boolean;children:ReactNode;run:()=>void;className?:string
+}){
+  const touch=useRef(-Infinity)
+  return <button type="button" className={className} disabled={disabled} aria-label={label}
+    aria-pressed={selected} title={label}
+    onPointerUp={event=>{
+      if(event.pointerType!=='touch'||disabled)return
+      touch.current=performance.now()
+      const box=event.currentTarget.getBoundingClientRect()
+      if(event.clientX>=box.left&&event.clientX<=box.right&&event.clientY>=box.top&&event.clientY<=box.bottom)run()
+    }}
+    onClick={event=>{if(event.detail===0||performance.now()-touch.current>500)run()}}>
+    {children}
+  </button>
+}
+
+function Panel({side,desk,move,locked}:{side:Side;desk:Desk;move:(m:Move)=>void;locked:boolean}){
+  const shape=side==='shape'
+  const ready=desk.ready===side
+  const title=shape?'Shape':'Ink & direction'
+  return <div className={'stamp-panel '+(shape?'stamp-forms':'stamp-inks')} role="group" aria-label={title}>
+    <h2>{title}</h2>
+    {shape?<div className="stamp-choices">
+      {forms.map((name,i)=><Key key={name} label={name} selected={desk.shape===i} disabled={locked}
+        run={()=>move({type:'shape',index:i})}><Mark shape={i}/></Key>)}
+    </div>:<div className="stamp-mix">
+      <div className="stamp-colors">{inks.map(({name,color},i)=><Key key={name} label={name+' ink, '+(i+1)+(i?' dots':' dot')}
+        selected={desk.ink===i} disabled={locked} run={()=>move({type:'ink',index:i})}>
+        <span style={{backgroundColor:color}}><Dots ink={i}/></span>
+      </Key>)}</div>
+      <div className="stamp-turns">{directions.map((name,i)=><Key key={name} label={'Face '+name.toLowerCase()}
+        selected={desk.turn===i} disabled={locked} run={()=>move({type:'turn',index:i})}><Arrow turn={i}/></Key>)}</div>
+    </div>}
+    <Key label={title+' ready'} className="stamp-ready" selected={ready}
+      disabled={locked||!complete(desk,side)} run={()=>move({type:'confirm',side})}>
+      <Check/>Ready
+    </Key>
+  </div>
+}
+
+function usePad(active:boolean,flipped:boolean,move:(m:Move)=>void,send:()=>void){
+  const [present,setPresent]=useState(false)
+  const handlers=useRef({move,send})
+  handlers.current={move,send}
+  useEffect(()=>{
+    if(!active||!navigator.getGamepads)return
+    let frame=0
+    let down:boolean[]|undefined
+    function poll(){
+      frame=0
+      let pad:Gamepad|null|undefined
+      try{pad=Array.from(navigator.getGamepads()).find(p=>p?.connected&&p.mapping==='standard')}catch{return}
+      if(!pad){setPresent(false);down=undefined;return}
+      frame=requestAnimationFrame(poll)
+      const buttons=pad.buttons.map(b=>b.pressed)
+      if(!down)setPresent(true)
+      if(down&&!document.hidden&&!document.querySelector('dialog[open]')){
+        const hit=(i:number)=>buttons[i]&&!down![i]
+        const {move,send}=handlers.current
+        const shapes=[2,3,0,1],turns=[12,15,13,14]
+        shapes.forEach((b,index)=>{if(hit(b))move({type:'shape',index})})
+        turns.forEach((b,index)=>{if(hit(b))move({type:'turn',index})})
+        if(hit(6)||hit(7))move({type:'cycle'})
+        if(hit(4))move({type:'confirm',side:flipped?'ink':'shape'})
+        if(hit(5))move({type:'confirm',side:flipped?'shape':'ink'})
+        if(hit(8))move({type:'undo'})
+        if(hit(9))send()
+      }
+      down=buttons
+    }
+    const connect=()=>{if(!frame)poll()}
+    window.addEventListener('gamepadconnected',connect)
+    connect()
+    return ()=>{
+      cancelAnimationFrame(frame)
+      window.removeEventListener('gamepadconnected',connect)
+    }
+  },[active,flipped])
+  return present
+}
+
+function Console({room,action,busy}:Props){
+  const pattern=room.pattern!
+  const [stored,save]=useDraft(room)
+  const [desk,setDesk]=useState<Desk>(()=>({line:validPrint(pattern,stored)?stored:''}))
+  const submitted=typeof room.answer==='string'
+  const line=submitted?String(room.answer):desk.line
+  const full=line.length===pattern.length
+  const flipped=room.round%2===0
+  const blocked=busy||submitted||!!room.pausedMs
+  const previous=useRef(desk.line)
+  useEffect(()=>{
+    if(desk.line.length>previous.current.length)play('ready')
+    previous.current=desk.line
+    save(desk.line)
+  },[desk.line,save])
+  function move(m:Move){
+    if(!blocked)setDesk(d=>change(d,m,pattern.length))
+  }
+  function send(){
+    if(!blocked&&line)action({type:'answer',round:room.round,value:line})
+  }
+  const pad=usePad(!room.practice&&!submitted&&!room.pausedMs,flipped,move,()=>{if(full)send()})
+  const last=useRef(send)
+  last.current=send
+  useEffect(()=>{
+    if(room.practice||room.pausedMs||submitted)return
+    const timeout=window.setTimeout(()=>last.current(),Math.max(0,remaining(room)-1150))
+    return ()=>window.clearTimeout(timeout)
+  },[room.endAt,room.pausedMs,room.practice,submitted])
+  const sides:Side[]=flipped?['ink','shape']:['shape','ink']
+  const hint=desk.ready==='shape'?(complete(desk,'ink')?'Tap Ready for ink':'Set ink and direction'):
+    desk.ready==='ink'?(complete(desk,'shape')?'Tap Ready for shape':'Set the shape'):
+    !complete(desk,'shape')&&!complete(desk,'ink')?'Copy the next stamp':'Tap both Ready buttons'
+  return <section className={'stamp-console'+(submitted?' submitted':'')}>
+    <div className="stamp-layout">
+      <div className="stamp-board">
+        <div className="stamp-line-title"><span>Target</span>
+          <span aria-live="polite">{line.length/3} / {pattern.length/3} printed</span>
+        </div>
+        <Strip pattern={pattern} line={pattern} label="Target"/>
+        <Strip pattern={pattern} line={line} preview={!submitted&&!full?desk:undefined} label="Your row"/>
+        <div className="stamp-status">
+          {submitted?<strong><Check/>Row locked in</strong>:<>
+            <button className="secondary" disabled={!line||busy} onClick={()=>move({type:'undo'})}>
+              <Undo2/>Undo
+            </button>
+            {full?<button className="primary" disabled={busy} onClick={send}>Lock in<Send/></button>:
+              <span role="status">{hint}</span>}
+          </>}
+        </div>
+      </div>
+      {!submitted&&sides.map(side=><Panel key={side} side={side} desk={desk} move={move} locked={blocked||full}/>)}
+    </div>
+    {pad&&!submitted&&<p className="stamp-pad-help"><Gamepad2/>Face buttons pick the shape. D-pad aims, triggers change ink.
+      Use both bumpers to print, Back to undo and Start to lock in.</p>}
+  </section>
+}
+
+export default function Press(props:Props){
+  if(props.room.phase==='reveal')return <Results room={props.room}/>
+  if(props.room.me==='host')return <Target room={props.room}/>
+  return <Console {...props}/>
+}

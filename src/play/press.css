@@ -1,0 +1,175 @@
+.stamp-target,.stamp-results,.stamp-console{
+  container:stamps / inline-size;
+  --stamp-gap:clamp(6px,1.45cqi,16px);
+  --stamp-size:clamp(94px,21cqi,205px)
+}
+.stamp-strip,.stamp-roles,.stamp-key,.stamp-dots,.stamp-status,.stamp-status strong,
+.stamp-line-title,.stamp-pad-help,.stamp-scores>div{
+  display:flex;align-items:center;justify-content:center
+}
+.stamp-strip{gap:var(--stamp-gap);width:100%}
+.stamp-tile{
+  min-width:0;flex:0 1 var(--stamp-size);aspect-ratio:.88;position:relative;
+  background:var(--panel);border:1px solid var(--line);border-radius:clamp(12px,2.3cqi,26px);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6%;
+  color:var(--text);container-type:inline-size
+}
+.stamp-mark{display:block;aspect-ratio:1;width:66%;height:auto}
+.stamp-key{height:16%;gap:8cqi}
+.stamp-key svg.lucide{width:17cqi;height:17cqi;stroke-width:3.2}
+.stamp-dots{gap:.5em;font-size:5.7cqi}
+.stamp-dots i{display:block;background:currentColor;width:1em;height:1em;border-radius:50%}
+.stamp-slot{display:grid;place-items:center;width:66%;aspect-ratio:1;font-size:31cqi;font-weight:600}
+.stamp-target>.stamp-strip{margin:clamp(22px,4.8cqi,62px) auto clamp(24px,4.2cqi,50px)}
+.stamp-target .stamp-tile{
+  background:linear-gradient(170deg,color-mix(in srgb,currentColor 9%,transparent),transparent 115%),var(--panel);
+  border-color:color-mix(in srgb,currentColor 29%,transparent)
+}
+.stamp-roles{gap:10px;flex-wrap:wrap}
+.stamp-roles span{
+  display:inline-flex;align-items:center;gap:10px;padding:9px 15px;
+  line-height:1.25;border-radius:30px;background:var(--panel);font-size:clamp(14px,2cqi,21px)
+}
+.stamp-roles b{color:var(--text);font-weight:500}
+.stamp-target p,.stamp-results p{font-size:clamp(15px,2cqi,23px);text-wrap:balance;margin:18px auto 0}
+
+/* The top and bottom rows have matching widths, including empty slots. */
+.stamp-console{
+  --stamp-gap:clamp(4px,1.6cqi,8px);
+  --stamp-size:clamp(54px,18cqi,76px);
+  user-select:none;-webkit-user-select:none
+}
+.stamp-layout{
+  display:grid;gap:clamp(7px,2.2cqi,13px);
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:"board board" "left right"
+}
+.stamp-board{grid-area:board;display:grid;align-content:center;gap:8px;min-width:0}
+.stamp-line-title{justify-content:space-between;color:var(--text);font:560 14px/1.3 var(--body)}
+.stamp-line-title>span:first-child{color:var(--light)}
+.stamp-console .stamp-tile,.stamp-results .stamp-tile{border-radius:clamp(8px,2.4cqi,13px)}
+.stamp-console .stamp-tile:not(.filled){background:transparent;border:1px dashed var(--line-hi);color:var(--muted)}
+.stamp-console .stamp-tile.current{
+  background:#d2ff540a;color:var(--light);border:1px solid var(--lime);
+  box-shadow:inset 0 0 0 1px var(--lime)
+}
+.stamp-board>.stamp-strip:nth-of-type(3) .filled{
+  background:#ffffff09;
+  animation:stamp-print .23s cubic-bezier(.22,.75,.35,1.4)
+}
+@keyframes stamp-print{from{transform:scale(1.12);opacity:.6}to{transform:scale(1);opacity:1}}
+.stamp-status{justify-content:space-between;gap:10px;min-height:44px}
+.stamp-status button{font-size:14px;min-height:42px;min-width:84px;padding:0 11px;gap:6px}
+.stamp-status .secondary:disabled{color:var(--muted);background:none;border-color:var(--line)}
+.stamp-status button svg{width:16px;height:16px}
+.stamp-status>span{color:var(--text);font-size:14px;text-align:right;line-height:1.3;text-wrap:balance}
+.stamp-status strong{color:var(--lime);gap:6px;margin:auto}
+.stamp-console.submitted .stamp-layout{display:block;max-width:420px;margin:auto}
+
+/* Wide enough for two hands, with a compact layout for a single thumb. */
+.stamp-panel{
+  --key-gap:clamp(4px,1.55cqi,8px);
+  --key-height:clamp(44px,14cqi,52px);
+  display:grid;grid-template-rows:auto 1fr auto;gap:10px;
+  border-radius:18px;background:var(--panel);border:1px solid var(--line);
+  padding:clamp(6px,2.2cqi,12px);min-width:0
+}
+.stamp-panel:nth-child(2){grid-area:left}
+.stamp-panel:nth-child(3){grid-area:right}
+.stamp-forms{--job:#c2a4ff}
+.stamp-inks{--job:#78e5f6}
+.stamp-panel h2,.sample-side .stamp-panel h2{
+  margin:1px 0 0;padding:0;font:630 clamp(14px,4.2cqi,16px)/1.3 var(--body);
+  color:var(--job);letter-spacing:-.03em
+}
+.stamp-choices,.stamp-mix,.stamp-colors,.stamp-turns{display:grid;gap:var(--key-gap);min-width:0}
+.stamp-choices,.stamp-turns{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr}
+.stamp-colors{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stamp-panel button{
+  min-width:0;min-height:var(--key-height);border-radius:10px;border:1px solid var(--line);
+  color:var(--light);background:#ffffff0a;touch-action:none
+}
+.stamp-panel button:disabled{opacity:.48}
+.stamp-panel button[aria-pressed=true]{
+  box-shadow:inset 0 0 0 1px var(--job);border-color:var(--job);color:var(--job);
+  background:color-mix(in srgb,var(--job) 13%,transparent)
+}
+.stamp-choices .stamp-mark{width:min(68%,46px)}
+.stamp-turns button svg{width:24px;height:24px;stroke-width:2.5}
+.stamp-colors button>span{border-radius:50%;display:grid;place-items:center;width:min(84%,30px);aspect-ratio:1}
+.stamp-colors .stamp-dots{color:#141416;font-size:4px}
+.stamp-panel .stamp-ready{font-size:15px;font-weight:650;gap:6px;background:var(--job);color:#151419}
+.stamp-ready svg{width:17px;height:17px;stroke-width:2.6}
+.stamp-panel .stamp-ready[aria-pressed=true]{background:var(--lime);box-shadow:none;border-color:transparent;color:#121410}
+.stamp-panel .stamp-ready:disabled{background:#ffffff08;color:var(--text);opacity:.64}
+.stamp-pad-help{gap:11px;margin-top:17px;font-size:14px;text-wrap:balance}
+.stamp-pad-help svg{color:var(--accent)}
+@media(hover:hover){
+  .stamp-panel button:enabled[aria-pressed=false]:hover{border-color:var(--job)}
+}
+
+.stamp-results{--stamp-size:clamp(55px,18cqi,95px);--stamp-gap:clamp(4px,1.4cqi,10px)}
+.stamp-results>.stamp-strip{margin:22px auto}
+.stamp-scores{display:grid;gap:7px;max-width:810px;margin:auto}
+.stamp-scores>div{justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.host .stamp-scores .stamp-strip{max-width:58%;--stamp-size:58px;--stamp-gap:6px}
+.stamp-scores .face{flex:1;min-width:0}
+.stamp-scores strong{font-weight:620;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stamp-tile.hit{border-color:#d2ff5499}
+.stamp-tile.miss{border-color:#ff8c8885}
+.stamp-verdict{
+  position:absolute;top:-5px;right:-4px;border-radius:50%;width:clamp(14px,29cqi,19px);
+  aspect-ratio:1;background:var(--lime);color:#19191c;display:grid;place-items:center
+}
+.stamp-verdict svg.lucide{width:70%;height:70%;stroke-width:3.3}
+.miss .stamp-verdict{background:var(--red)}
+.player .stamp-scores>div{flex-direction:column}
+.player .stamp-scores strong{font-size:20px}
+.player .stamp-results p{margin-top:3px}
+
+@container stamps (max-width:480px){
+  .stamp-roles{gap:6px}
+  .stamp-roles span{font-size:13px;padding:8px 10px;gap:6px}
+  .host .stamp-scores>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .host .stamp-scores .stamp-strip{grid-area:2/1/3/3;max-width:100%}
+}
+@container stamps (max-width:305px){
+  .stamp-panel{padding:5px;gap:7px}
+  .stamp-status button{font-size:13px;padding:0 9px}
+  .stamp-status>span{font-size:13px}
+  .stamp-colors .stamp-dots{font-size:3.5px}
+}
+@container stamps (min-width:542px){
+  .stamp-layout{
+    grid-template-areas:"left board right";
+    grid-template-columns:minmax(166px,1fr) minmax(0,1.55fr) minmax(166px,1fr);
+    gap:clamp(8px,1.8cqi,22px)
+  }
+  .stamp-board{--stamp-size:min(8.5cqi,68px);--stamp-gap:5px}
+  .stamp-status>span{font-size:13px}
+  .stamp-panel{padding:10px;--key-gap:6px;--key-height:46px}
+}
+@container stamps (min-width:755px){
+  .stamp-turns{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr}
+  .stamp-panel{--key-height:54px;gap:12px;padding:14px}
+}
+.room.match.player:has(.stamp-console){max-width:990px;padding-block:20px}
+.player .gameplay:has(.stamp-console){margin-block:32px 18px}
+@media (min-width:991px){
+  .sample-side .stamp-board{--stamp-size:40px;gap:4px}
+  .sample-side .stamp-status,.sample-side .stamp-status button{min-height:36px}
+  .sample-side .stamp-panel{padding:5px;--key-height:36px;--key-gap:4px;gap:5px}
+}
+@media (orientation:landscape) and (max-height:580px){
+  .theme-press:has(.stamp-console) .topbar{height:46px}
+  .room.match.player:has(.stamp-console){width:min(96%,calc(100% - 24px));padding-block:6px}
+  .player .gameplay:has(.stamp-console){margin-block:14px 8px}
+  .player:has(.stamp-console) .timer-track{top:calc(100% + 4px);height:3px}
+  .stamp-panel{padding:7px;gap:6px;--key-height:42px;--key-gap:5px}
+  .stamp-panel h2{font-size:14px}
+  .stamp-board{gap:5px;--stamp-size:clamp(46px,17dvh,61px)}
+  .stamp-status,.stamp-status button{min-height:39px}
+}
+@media (prefers-reduced-motion:reduce){
+  .stamp-board>.stamp-strip:nth-of-type(3) .filled{animation:none}
+}

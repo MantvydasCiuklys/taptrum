@@ -1,0 +1,45 @@
+.mix-now,.mix-part,.transport,.mix-timeline,.mix-intro .kicker,.instrument-list button,.mix-wave{display:flex;align-items:center;justify-content:center;gap:8px}
+.mix-deck{margin:24px 0 0;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:20px}
+.mix-now{justify-content:flex-start;font-size:18px;font-weight:620;gap:10px}
+.mix-now svg{color:var(--accent)}
+.mix-now span{margin-left:auto;color:var(--text);font-size:14px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.mix-timeline{gap:16px;margin:18px auto 23px}
+.mix-timeline>div{flex:1;min-width:0}
+.mix-wave{height:clamp(64px,9vh,112px);gap:1px}
+.mix-wave i{display:block;flex:1;border-radius:4px;background:#484852}
+.mix-wave .heard{background:var(--accent)}
+.mix-timeline .on-air .mix-wave .heard{background:var(--lime)}
+.mix-part{font-size:14px;min-height:22px;font-weight:550;margin-top:8px;color:var(--text)}
+.on-air .mix-part{color:var(--lime)}
+.mix-part svg{height:16px}
+.transport button{min-height:44px;font-size:15px;min-width:142px}
+.transport button svg{width:17px}
+.instrument-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.instrument-list button{position:relative;background:var(--panel);border-radius:18px;border:1px solid var(--line);min-height:clamp(138px,18vh,182px);flex-direction:column;gap:13px;font-size:clamp(20px,1.8vw,28px);font-weight:655;letter-spacing:-.035em;padding:19px 9px}
+.instrument-list button>svg:first-child{width:clamp(32px,4.6vh,44px);height:auto;color:var(--accent);stroke-width:1.55}
+.instrument-list button span{display:block;margin-top:6px;color:var(--text);font-size:15px;font-weight:460;letter-spacing:-.015em;line-height:1.35}
+.instrument-list button svg.lucide-check,.instrument-list button b{position:absolute;top:13px;font-size:16px;font-weight:630}
+.instrument-list button b{right:14px}
+.instrument-list button svg.lucide-check{left:13px}
+.instrument-list button:enabled{border-color:var(--line-hi)}
+.instrument-list button:enabled:hover,.instrument-list button.mine{border-color:var(--accent);background:#bb99ff12}
+.instrument-list button.missing{border-color:var(--lime);background:#d2ff5416}
+.instrument-list button.missing>svg:first-child{color:var(--lime)}
+.player .missing-mix h1{margin-bottom:23px}
+@media(min-width:761px){
+  .host .missing-mix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:4%}
+  .host .mix-intro{text-align:left}
+  .host .mix-intro .kicker{justify-content:flex-start}
+  .host .mix-intro h1{font-size:clamp(28px,3vw,48px)}
+}
+@media(max-width:760px){
+  .mix-deck{padding:16px;margin:18px 0}
+  .mix-timeline{gap:12px}
+  .mix-part{font-size:12px}
+  .instrument-list{gap:10px}
+  .instrument-list button{min-height:133px;gap:10px;font-size:20px;padding:20px 10px 15px}
+  .instrument-list button span{font-size:13px;text-wrap:balance}
+  .instrument-list button svg.lucide-check{width:17px;top:9px;left:8px}
+  .instrument-list button b{right:10px;top:10px}
+  .transport button{padding:0 12px;min-width:0}
+}
