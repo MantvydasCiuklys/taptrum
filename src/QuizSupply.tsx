@@ -25,6 +25,7 @@ export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?
   const {deck,topics,custom}=room
   if((room.game!=='quiz'&&room.game!=='vault')||!deck)return null
   const left=custom?.remaining??custom?.count??0
+  const level=room.difficulty&&room.difficulty!=='mixed'?room.difficulty+' ':''
   if(custom?.mode==='only'){
     if(!change)return <span className="supply-count">{left?left+' new':'Pack complete'}</span>
     return <div className="quiz-supply"><p><Layers/>{left?
@@ -33,7 +34,7 @@ export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?
   }
   if(room.randomCategory && !custom){
     if(!change)return <span className="supply-count">{deck.fresh.toLocaleString()} new</span>
-    return <div className="quiz-supply"><p><Layers/>Play again for a new random category.</p></div>
+    return <div className="quiz-supply"><p><Layers/>Play again for {level}questions in a new random category.</p></div>
   }
   const remaining=topics.length?deck.topics.filter(t=>topics.includes(t.name)).reduce((sum,t)=>sum+t.fresh,0):deck.fresh
   const elsewhere=deck.fresh-remaining
@@ -45,8 +46,8 @@ export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?
   const offer=more&&room.widen===false
   return <div className="quiz-supply">
     {custom&&<p><Layers/>{left?count(left)+' left in your pack.':'Custom pack complete. Built-in questions will fill in.'}</p>}
-    <p>{!custom&&<Layers/>}{!deck.fresh?'You’ve seen every question. Recent ones sit out first.':
-      remaining.toLocaleString()+' unseen '+(custom?'built-in ':'')+(remaining===1?'question':'questions')+(topics.length?' in your topics':' left')+(more&&room.widen?' · Other topics fill in':'')}</p>
+    <p>{!custom&&<Layers/>}{!deck.fresh?'You’ve seen every '+level+'question. Recent ones sit out first.':
+      remaining.toLocaleString()+' unseen '+(custom?'built-in ':'')+level+(remaining===1?'question':'questions')+(topics.length?' in your topics':' left')+(more&&room.widen?' · Other topics fill in':'')}</p>
     {offer&&<label><input type="checkbox" checked={!!widen} onChange={e=>change(e.target.checked)}/>
       <span>Use fresh questions from other topics too <small>{elsewhere.toLocaleString()} more available</small></span>
     </label>}

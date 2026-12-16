@@ -2,7 +2,8 @@ import {useEffect,useRef,useState} from 'react'
 import {Check, Dices, Search, Shuffle, X} from 'lucide-react'
 import {Modal} from './Dialog'
 import {games} from './games'
-import type {Room} from './protocol'
+import type {Difficulty,Room} from './protocol'
+import {difficultyLabels,topicsAtLevel} from './quizLevels'
 
 export type Selection={topics:string[];randomCategory:boolean;widen:boolean}
 
@@ -40,13 +41,14 @@ type Props={
   value:Selection
   rounds:number
   mixed:boolean
+  difficulty?:Difficulty
   busy:boolean
   close:()=>void
   apply:(selection:Selection)=>void
   embedded?:boolean
 }
 
-export default function Categories({room,value,rounds,mixed,busy,close,apply,embedded}:Props){
+export default function Categories({room,value,rounds,mixed,busy,close,apply,embedded,difficulty=room.difficulty}:Props){
   const [picked,choose]=useState(value.topics)
   const [random,setRandom]=useState(value.randomCategory)
   const [widen,setWiden]=useState(value.widen)
@@ -57,7 +59,8 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   useEffect(()=>()=>{if(opener instanceof HTMLElement)opener.focus({preventScroll:true})},[opener])
   const {game}=room
   const trivia=game==='quiz'||game==='vault'
-  const all=room.deck!.topics
+  const all=topicsAtLevel(room.deck!.topics,difficulty??'mixed')
+  const totalFresh=all.reduce((total,t)=>total+t.fresh,0)
   const cards=all.filter(t=>!picked.length||picked.includes(t.name))
   const fresh=cards.reduce((sum,t)=>sum+t.fresh,0)
   const size=cards.reduce((sum,t)=>sum+t.size,0)
@@ -84,7 +87,7 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
     choose(next)
     setRandom(false)
   }
-  const offer=trivia&&picked.length>0&&room.deck!.fresh>fresh
+  const offer=trivia&&picked.length>0&&totalFresh>fresh
   const next={topics:picked,randomCategory:random,widen:offer&&widen}
   return <Modal className="category-picker" close={close} titleId="category-title">
     <h2 id="category-title">{mixed?'Built-in categories':'Categories'}</h2>
@@ -97,7 +100,7 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
       </button>
     </div>
     <div className="category-tools">
-      <span>Pick one or more</span>
+      <span>{difficulty&&difficulty!=='mixed'?difficultyLabels[difficulty]+' questions':'Pick one or more'}</span>
       {picked.length>0&&<button aria-label={review?'Show all categories':'Review '+picked.length+' selected'} aria-pressed={review} onClick={()=>{showPicked(!review);search('')}}>
         {review?'Show all':picked.length+' selected'}
       </button>}

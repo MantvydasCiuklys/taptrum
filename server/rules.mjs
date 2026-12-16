@@ -168,6 +168,7 @@ export function turnView(room, seat, reveal) {
     case 'quiz':
       result.prompt = card.question
       result.category = card.category ?? 'General knowledge'
+      if (card.difficulty) result.questionDifficulty = card.difficulty
       result.choices = card.choices
       if (game === 'vault') Object.assign(result, vaultView(room, seat, reveal))
       // Record the current question on guest devices even if someone
