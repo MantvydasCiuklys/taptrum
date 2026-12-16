@@ -30,7 +30,7 @@ export function ShareLink({path,title,message,help,close}:LinkProps){
     <h2 id="share-title">{title}</h2>
     <p>{help}</p>
     {origin?<>
-      <QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" title={title}/>
+      {path.length<=1050&&<QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" title={title}/>}
       <p className="share-scope">{lan?'Use the same Wi-Fi as the host computer.':'Only people with access to this site can open the link.'}</p>
       {status==='manual'&&<input readOnly autoFocus value={url} aria-label={title+' link'} onFocus={e=>e.target.select()}/>}
       <div className="dialog-actions">

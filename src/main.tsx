@@ -12,7 +12,7 @@ import { HowTo, Join } from './Home'
 import { games } from './games'
 import { Library } from './Library'
 import {syncPreview} from './previewLinks'
-import { rememberGame, rememberQuestion, restore, savePlayed, store } from './preferences'
+import { rememberGame, rememberQuestion, historyForRoom, savePlayed, store } from './preferences'
 import { currentSeat, enterLink, forgetPlayer, forgetSeat, rememberPlayer, saveSeat } from './seats'
 import { useWakeLock } from './useWakeLock'
 import { retireDraft } from './play/useDraft'
@@ -261,7 +261,7 @@ function App(){
       </nav>
     </div></header>
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
-    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading">Rejoining the room…</main> : <Library busy={busy} choose={game=>action({type:'create',game,history:restore('decks',{})})}/> :
+    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading">Rejoining the room…</main> : <Library busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy} returnLobby={()=>show('lobby')}/>}

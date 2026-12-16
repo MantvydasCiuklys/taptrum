@@ -22,7 +22,7 @@ export default function Identity(props:Props){
   const next = Math.max(1,Math.ceil((remaining-(4-clues)*cadence)/1000))
   const first=room.players.find(p=>p.id===room.first)
   if(host||reveal) return <>
-    <Prompt title={reveal?host?'Mystery identities revealed':'You were '+room.identities?.[room.me]:'Guess your identity'} caption={reveal?'Round complete':room.accuracyOnly?'Accuracy only':'Race to solve'}/>
+    <Prompt title={reveal?host?'Mystery identities revealed':'You were '+room.identities?.[room.me]:'Guess your identity'} caption={reveal?'Round complete':room.topics?.length===1?room.topics[0]:room.accuracyOnly?'Accuracy only':'Race to solve'}/>
     {!reveal&&<p className="lead">Ask a yes-or-no question or follow your private clues. Type your guess on your phone.</p>}
     {first&&<div className="first-place"><Trophy/>{first.name} guessed first <span>+300</span></div>}
     <div className="identity-list">

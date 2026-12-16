@@ -1,3 +1,5 @@
+import { decodeDraws } from '../shared/quiz-codec.mjs'
+import { extraImposterWords } from './decks/imposter-extra.mjs'
 import { games } from '../shared/games.mjs'
 import { questionKey } from '../shared/custom.mjs'
 import { stalls } from '../shared/market.mjs'
@@ -19,6 +21,14 @@ import { setlist } from './decks/setlist.mjs'
 import {mixes,mixSeconds,pause} from '../shared/music.mjs'
 import { likely, trivia, words } from './content.mjs'
 import { identities } from './decks/identities.mjs'
+import { screenIdentities } from './decks/identity-screen.mjs'
+import { historyIdentities } from './decks/identity-history.mjs'
+import { stageIdentities } from './decks/identity-stage.mjs'
+import { expandedQuiz } from './decks/expanded.mjs'
+import { nbaExtra } from './decks/nba-extra.mjs'
+import { historyTrivia } from './decks/history-extra.mjs'
+import { scienceTrivia } from './decks/science-extra.mjs'
+import { nbaTrivia } from './decks/nba.mjs'
 import { moreIdentities } from './decks/identities-more.mjs'
 import { estimates, milestones } from './decks/numbers.mjs'
 import { confessions, oneLiners } from './decks/party.mjs'
@@ -33,14 +43,33 @@ import { travelQuiz } from './decks/travel.mjs'
 import { musicScienceQuiz } from './decks/music-science.mjs'
 import { scenes, sync } from './decks/words.mjs'
 
+// Reclassify the original identities in place so their saved IDs stay valid.
+function identityCategory({name, category}) {
+  if (category === 'Screen') return 'Movie Celebrities'
+  if (category === 'Sport') {
+    if (['Lionel Messi','Cristiano Ronaldo','Pelé','Neymar','Kylian Mbappé','Diego Maradona','David Beckham','Marta'].includes(name)) return 'Football'
+    if (['Michael Jordan','LeBron James','Stephen Curry','Shaquille O’Neal','Yao Ming','Magic Johnson'].includes(name)) return 'NBA'
+    return 'Sports'
+  }
+  if (category !== 'History') return category
+  if (['Neil Armstrong','Cleopatra','Tutankhamun','Florence Nightingale','Amelia Earhart','Rosa Parks','Yuri Gagarin'].includes(name)) return 'Historical Figures'
+  if (['William Shakespeare','Jane Austen','Agatha Christie','Vincent van Gogh','Leonardo da Vinci','Frida Kahlo','Pablo Picasso','Claude Monet','Charles Dickens','Mark Twain','Mary Shelley','Katsushika Hokusai','Michelangelo','Rembrandt','Georgia O’Keeffe'].includes(name)) return 'Writers & Artists'
+  return 'Scientists & Inventors'
+}
+
 // Keep the order stable when adding cards. A saved history contains indexes
 // into these arrays, never future prompts, answers or player credentials.
+const originals = [...trivia, ...extraTrivia, ...languageQuiz, ...screenQuiz, ...puzzleQuiz,
+  ...worldFoodQuiz, ...travelQuiz, ...musicScienceQuiz, ...nbaTrivia, ...nbaExtra, ...scienceTrivia, ...historyTrivia]
 const decks = {
-  quiz: [...trivia, ...extraTrivia, ...languageQuiz, ...screenQuiz, ...puzzleQuiz, ...worldFoodQuiz, ...travelQuiz, ...musicScienceQuiz],
+  quiz: [...originals, ...expandedQuiz],
   likely: [...likely, ...likelyExtra],
   draw: words,
-  imposter: imposterWords,
-  identity: [...identities, ...moreIdentities],
+  imposter: [...imposterWords, ...extraImposterWords],
+  identity: [
+    ...[...identities, ...moreIdentities].map(card => ({...card, category:identityCategory(card)})),
+    ...screenIdentities, ...historyIdentities, ...stageIdentities,
+  ],
   estimate: estimates,
   dilemma: dilemmas,
   timeline: milestones,
@@ -97,9 +126,12 @@ const topics = new Map()
 const general = 'General knowledge'
 for (const name of topical) {
   const values = decks[name].map(card => card.category ?? card.topic ?? general)
-  topics.set(name, [...new Set(values)].sort().map(topic => ({
-    name: topic, indexes: values.flatMap((label, index) => label === topic ? [index] : []),
-  })))
+  const groups = new Map()
+  values.forEach((topic, index) => {
+    if (!groups.has(topic)) groups.set(topic, [])
+    groups.get(topic).push(index)
+  })
+  topics.set(name, [...groups.keys()].sort().map(topic => ({name: topic, indexes: groups.get(topic)})))
 }
 
 const defaultPools = Object.fromEntries(Object.entries(decks).map(([game, cards]) =>
@@ -110,7 +142,7 @@ const defaultPools = Object.fromEntries(Object.entries(decks).map(([game, cards]
 export const deckKey = game => game === 'vault' ? 'quiz' : game
 
 export function validQuizIds(seen) {
-  if (!Array.isArray(seen) || seen.length > 1000) return false
+  if (!Array.isArray(seen) || seen.length > decks.quiz.length) return false
   let last = -1
   for (const id of seen) {
     if (!Number.isInteger(id) || id <= last || id >= decks.quiz.length) return false
@@ -121,12 +153,16 @@ export function validQuizIds(seen) {
 
 // Only break ties within the host's least-used candidates. These counts
 // exist for one draw and never enter host history or the public deck view.
+function optedIn(room, player) {
+  return player.seenQuiz?.length && !player.resting && player.token !== null &&
+    player.id !== room.host?.playerId && (player.socket || player.connected)
+}
+
 function preferFreshQuiz(room, candidates) {
   if (candidates.length < 2) return candidates
   let counts
   for (const player of room.players ?? []) {
-    if (!player.seenQuiz?.length || player.resting || player.token === null ||
-        player.id === room.host?.playerId || !(player.socket || player.connected)) continue
+    if (!optedIn(room, player)) continue
     counts ??= new Uint8Array(decks.quiz.length)
     for (const id of player.seenQuiz) counts[id]++
   }
@@ -143,13 +179,51 @@ export function validTopics(game, values) {
     [...values].every(value => available.some(t => t.name === value))
 }
 
+// Resolve once, after the roster is final. A rematch draws a new category,
+// while reconnects, later rounds and the remote all see the same choice.
+export function chooseCategory(room, rounds) {
+  room.activeCategory = undefined
+  const {game} = room
+  if (!room.settings?.[game]?.randomCategory || room.customPacks?.[game]?.mode === 'only') return
+  const available = browseDeck(room).topics
+  const needed = game === 'identity' ? rounds * room.players.length : rounds
+  let choices = available.filter(topic => topic.fresh >= needed)
+  if (!choices.length) choices = available.filter(topic => topic.fresh > 0)
+  if (!choices.length) choices = available.filter(topic => topic.size >= needed)
+  if (!choices.length) choices = available
+  const previous = room.lastCategory?.[game]
+  if (choices.length > 1) choices = choices.filter(topic => topic.name !== previous)
+  room.activeCategory = choices[randomInt(choices.length)].name
+  room.lastCategory = {...room.lastCategory, [game]: room.activeCategory}
+}
+
 export function selectedTopics(room) {
+  if (room.activeCategory) return [room.activeCategory]
   return room.settings?.[room.game]?.topics ?? (room.game === 'spotted' ? ['At a party'] : [])
+}
+
+// Cache only aggregate counters, keyed by immutable deal history. No extra
+// room state needs to be persisted or transmitted. A typical mixed draw
+// visits the chosen category instead of filtering all 50,000 cards.
+const supplies = new WeakMap()
+function quizSupply(history) {
+  if (supplies.has(history)) return supplies.get(history)
+  const counts = topics.get('quiz').map(({indexes}) =>
+    indexes.reduce((sum, id) => sum + Number(!history.draws[id]), 0))
+  supplies.set(history, counts)
+  return counts
 }
 
 export function browseDeck(room) {
   const game = deckKey(room.game)
   if (!decks[game]) return
+  if (game === 'quiz') {
+    const history = room.history?.quiz
+    const counts = history && quizSupply(history)
+    const groups = topics.get(game).map(({name, indexes}, i) =>
+      ({name, size:indexes.length, fresh:counts?.[i] ?? indexes.length}))
+    return {size: decks.quiz.length, fresh:groups.reduce((n, t) => n + t.fresh, 0), topics:groups}
+  }
   const hits = room.history?.[game]?.draws ?? []
   const count = indexes => ({
     size: indexes.length,
@@ -180,7 +254,10 @@ function freshDeck(cards) {
 export function cleanHistory(raw) {
   const history = {}
   for (const [game, cards] of Object.entries(decks)) {
-    const prior = raw?.[game]
+    let prior = raw?.[game]
+    if (game === 'quiz' && prior?.packed !== undefined) {
+      prior = {draws: decodeDraws(prior.packed, cards.length), recent: prior.recent}
+    }
     const legacy = Array.isArray(prior)
     if (!legacy && !(Array.isArray(prior?.draws) && Array.isArray(prior?.recent))) continue
     const saved = freshDeck(cards)
@@ -219,6 +296,56 @@ function historyLength(game) {
   return rounds
 }
 
+const quizGroups = topics.get('quiz')
+const quizGroupId = new Uint16Array(decks.quiz.length)
+quizGroups.forEach(({indexes}, group) => {
+  for (const id of indexes) quizGroupId[id] = group
+})
+
+// When mixing, rotate categories so one big collection cannot monopolize
+// a game. Unseen questions always come first, even at the end of a cycle.
+function variedGroup(groups, recent, mixed) {
+  const prior = recent.map(id => quizGroupId[id])
+  let oldest = Infinity
+  for (const group of groups) oldest = Math.min(oldest, prior.lastIndexOf(group))
+  const next = groups.filter(group => prior.lastIndexOf(group) === oldest)
+  if (mixed && randomInt(2) === 0) {
+    const broad = next.filter(i => quizGroups[i].indexes[0] < originals.length)
+    if (broad.length) return broad[randomInt(broad.length)]
+  }
+  return next[randomInt(next.length)]
+}
+
+function quickQuizPool(room, previous) {
+  const names = selectedTopics(room)
+  const counts = quizSupply(previous)
+  const groups = []
+  for (let i = 0; i < quizGroups.length; i++) {
+    if (counts[i] && (!names.length || names.includes(quizGroups[i].name))) groups.push(i)
+  }
+  if (!groups.length) return
+  const group = variedGroup(groups, previous.recent, !names.length)
+  return quizGroups[group].indexes
+}
+
+function quizPick(room, leastUsed, recent, singleGroup) {
+  let options = preferFreshQuiz(room, leastUsed)
+  if (!singleGroup && options.length > 1) {
+    const groups = new Set()
+    for (const id of options) groups.add(quizGroupId[id])
+    const chosen = variedGroup([...groups], recent, !selectedTopics(room).length)
+    options = options.filter(id => quizGroupId[id] === chosen)
+  }
+  // Alternate broader introductory material with deeper cuts. This only
+  // breaks ties after respecting the host's and guests' play histories.
+  if (options.length > 10 && randomInt(3) !== 0) {
+    const first = options.filter(id => id < originals.length)
+    if (first.length) options = first
+    else options = options.slice(0, Math.ceil(options.length / 3))
+  }
+  return options[randomInt(options.length)]
+}
+
 // Prefer unseen cards in the selected topics. If they run out, a quiz can
 // draw unseen questions elsewhere too. Once a full deck has been played,
 // exclude recent cards *before* counting uses. Otherwise a new expansion
@@ -226,13 +353,15 @@ function historyLength(game) {
 export function take(room, count, filter) {
   const game = deckKey(room.game)
   const cards = decks[game]
-  const selected = pool(room)
+  const previous = room.history?.[game] ?? freshDeck(cards)
+  const quick = game === 'quiz' && count === 1 && !filter && !room.customPacks?.quiz &&
+    !room.players?.some(player => optedIn(room, player)) && quickQuizPool(room, previous)
+  const selected = quick || pool(room)
   // A custom question can match a built-in that still looks fresh in the
   // host's history. Exclude it from both pools before checking for repeats.
   const played = game === 'quiz' ? new Set(room.questionsThisGame) : null
   const eligible = i => !played?.has(quizKeys[i]) && (!filter || filter(cards[i]))
   let choices = filter || played?.size ? selected.filter(eligible) : selected
-  const previous = room.history?.[game] ?? freshDeck(cards)
   const draws = previous.draws.slice()
   const recent = previous.recent.slice()
   // Either cue can stay on screen longer than the recent history.
@@ -241,7 +370,7 @@ export function take(room, count, filter) {
     choices = choices.filter(i => !room.card.cues.includes(cards[i].prompt))
   }
   if (game === 'quiz' && selected.length < cards.length &&
-    room.settings?.[room.game]?.widen !== false && choices.every(index => draws[index])) {
+    !room.activeCategory && room.settings?.[room.game]?.widen === true && choices.every(index => draws[index])) {
     const unseen = defaultPools.quiz.filter(index => !draws[index] && eligible(index))
     if (unseen.length) choices = unseen
   }
@@ -260,14 +389,19 @@ export function take(room, count, filter) {
     let fewest = Infinity
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
     const leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
-    const next = game === 'quiz' ? preferFreshQuiz(room, leastUsed) : leastUsed
-    const index = next[randomInt(next.length)]
+    const index = game === 'quiz' ? quizPick(room, leastUsed, recent, quick) : leastUsed[randomInt(leastUsed.length)]
     draws[index] = (draws[index] ?? 0) + 1
     thisDeal.add(index)
     recent.push(index)
     picked.push(cards[index])
   }
-  room.history = { ...room.history, [game]: { draws, recent: recent.slice(-historyLength(game)) } }
+  const updated = { draws, recent: recent.slice(-historyLength(game)) }
+  if (game === 'quiz') {
+    const counts = quizSupply(previous).slice()
+    for (const id of thisDeal) if (!previous.draws[id]) counts[quizGroupId[id]]--
+    supplies.set(updated, counts)
+  }
+  room.history = { ...room.history, [game]: updated }
   return picked
 }
 

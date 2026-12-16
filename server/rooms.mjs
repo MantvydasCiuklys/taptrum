@@ -1,6 +1,7 @@
+import { decodeDraws, packQuiz } from '../shared/quiz-codec.mjs'
 import { games } from '../shared/games.mjs'
 import { paceOptions, secondsFor } from '../shared/timing.mjs'
-import { browseDeck, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validQuizIds, validTopics } from './deal.mjs'
+import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validQuizIds, validTopics } from './deal.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
 import { arcadeDeal } from './arcade.mjs'
 import { marketDeal, shouldRetry } from './market.mjs'
@@ -114,6 +115,10 @@ function setFreshQuiz(room, seat, seen) {
     return
   }
   check(deckKey(room.game) === 'quiz', 'Choose Trivia Rush or Bank It first.')
+  if (typeof seen === 'string') {
+    const counters = decodeDraws(seen)
+    seen = counters?.flatMap((n, id) => n ? [id] : [])
+  }
   check(validQuizIds(seen), 'Check the list of previously played questions.')
   seat.seenQuiz = [...seen]
 }
@@ -133,7 +138,8 @@ export function roomState(room, seat) {
     code, game, phase, round, total: total(room), endAt, extensions: room.extensions ?? 0, serverNow: Date.now(),
     pace: room.settings?.[game]?.pace ?? 1, topics: selectedTopics(room),
     accuracyOnly: !!room.accuracyOnly,
-    widen: room.settings?.[game]?.widen !== false,
+    widen: !room.activeCategory && room.settings?.[game]?.widen === true,
+    randomCategory: !!room.settings?.[game]?.randomCategory,
     remote: room.remote, position: position(room), me: player.id, gameInstance: room.gameInstance ?? code,
     ...(game === 'relay' ? relayView(room, player) : turnView(room, player, reveal)),
     players: room.players.map(p => ({
@@ -170,11 +176,11 @@ export function roomState(room, seat) {
   const hideHistory = phase === 'play' && (game === 'tales' || game === 'shop' || (game === 'shelf' && room.card?.stage === 'vote'))
   if (seat === room.host && !hideHistory) {
     const key = deckKey(game)
-    if (room.history?.[key]) base.history = { [key]: room.history[key] }
+    if (room.history?.[key]) base.history = { [key]: key === 'quiz' ? packQuiz(room.history[key]) : room.history[key] }
     // A remote can advance past a quiz before the TV resumes polling.
     // Catch the host up between games, even if the active title changed.
     if (key !== 'quiz' && (phase === 'lobby' || phase === 'final') && room.history?.quiz) {
-      base.history = { ...base.history, quiz: room.history.quiz }
+      base.history = { ...base.history, quiz: packQuiz(room.history.quiz) }
     }
   }
   return base
@@ -689,7 +695,11 @@ function hostAction(room, action, seat) {
     case 'configure': {
       check(room.phase === 'lobby', 'Return to the lobby to change game settings.')
       const { game } = room
-      const { rounds, pace, topics, accuracyOnly, widen, columns } = action
+      const { rounds, pace, topics, accuracyOnly, widen, columns, randomCategory } = action
+      if (randomCategory !== undefined) {
+        check(['quiz','vault','identity','imposter'].includes(game) && typeof randomCategory === 'boolean' &&
+          (!randomCategory || !topics?.length), 'Choose either random or specific categories.')
+      }
       if (columns !== undefined) {
         const sizes = game === 'mosaic' ? [6, 9, 12] : game === 'lens' ? [3, 4, 5] : []
         check(sizes.includes(columns), 'Choose a puzzle size.')
@@ -717,6 +727,9 @@ function hostAction(room, action, seat) {
       if (columns !== undefined) settings.columns = columns
       if (widen !== undefined) settings.widen = widen
       if (pace !== undefined) settings.pace = pace
+      if (randomCategory !== undefined) settings.randomCategory = randomCategory
+      if (randomCategory) settings.topics = []
+      if (topics?.length) settings.randomCategory = false
       if (topics !== undefined) settings.topics = [...new Set(topics)]
       room.settings = { ...room.settings, [game]: settings }
       break
@@ -762,9 +775,11 @@ function hostAction(room, action, seat) {
       room.shelfKinds = undefined
       room.billTeams = undefined
       room.recap = undefined
+      room.activeCategory = undefined
       if (action.type !== 'start') resetTurn(room)
       else {
         for (const p of room.players) if (p.nomination === room.game) delete p.nomination
+        chooseCategory(room, total(room))
         room.gameInstance = randomHex(12)
         if (rotates(room.game)) room.order = shuffle(room.players.map(p => p.id))
         beginRound(room)

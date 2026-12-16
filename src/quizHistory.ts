@@ -1,3 +1,4 @@
+import {quizCapacity,encodeDraws,decodeDraws} from '../shared/quiz-codec.mjs'
 import {previousTriviaIds,restore,store} from './preferences'
 import type {History} from './protocol'
 
@@ -7,23 +8,52 @@ const bytes=125
 const prefix='#quiz-history=1.'
 type Cards={seen:number[];recent:number[]}
 
+// Send just the set of seen IDs. Use whichever is shorter for a given
+// night, sparse runs or one bit per card. No server upload is needed.
 export function quizLink(){
   const quiz=restore<History>('decks',{}).quiz
-  const seen=previousTriviaIds().filter(id=>id<8*bytes)
+  const seen=previousTriviaIds().filter(id=>id<quizCapacity)
   if(!seen.length)return
-  const recent=(Array.isArray(quiz)?quiz:quiz?.recent??[]).slice(-15).filter(id=>seen.includes(id))
-  const bits=new Uint8Array(bytes+recent.length*2)
-  for(const id of seen)bits[id>>3]|=1<<(id%8)
-  const data=new DataView(bits.buffer)
-  recent.forEach((id,i)=>data.setUint16(bytes+i*2,id))
-  const payload=btoa(String.fromCharCode(...bits)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
-  return {count:seen.length,path:'/'+prefix+seen.length+'.'+payload}
+  const past=new Set(seen)
+  const recent=(Array.isArray(quiz)?quiz:quiz?.recent??[]).slice(-15).filter(id=>past.has(id))
+  const length=seen[seen.length-1]+1
+  const bits=new Uint8Array(Math.ceil(length/8))
+  const draws=Array(length).fill(0)
+  for(const id of seen){
+    bits[id>>3]|=1<<(id%8)
+    draws[id]=1
+  }
+  const dense=btoa(String.fromCharCode(...bits)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+  const runs=encodeDraws(draws)
+  const data=runs.length<dense.length?'r'+runs:'b'+dense
+  const path='/#quiz-history=2.'+seen.length+'.'+data+'.'+recent.map(id=>id.toString(36)).join('-')
+  return {count:seen.length,path}
+}
+
+function readV2(hash:string):Cards|null{
+  const match=hash.match(/^#quiz-history=2\.([1-9]\d{0,4})\.([rb])([a-zA-Z0-9_-]{1,10923})\.([0-9a-z-]{0,74})$/)
+  if(!match)return null
+  const seen:number[]=[]
+  if(match[2]==='r'){
+    const draws=decodeDraws(match[3])
+    if(!draws)return null
+    draws.forEach((v,id)=>{if(v)seen.push(id)})
+  }else{
+    const bits=atob(match[3].replaceAll('-','+').replaceAll('_','/'))
+    for(let i=0;i<bits.length*8;i++)if(bits.charCodeAt(i>>3)&(1<<(i%8)))seen.push(i)
+  }
+  const recent=match[4]?match[4].split('-').map(t=>parseInt(t,36)):[]
+  if(seen.length!==Number(match[1])||recent.length>15||recent.some(id=>!seen.includes(id)))return null
+  return {seen,recent}
 }
 
 // A link can propose an import, but cannot write to storage on its own.
 export function proposedQuiz():Cards|null|undefined{
   const {hash,search}=location
   if(!hash.startsWith('#quiz-history=')||new URLSearchParams(search).has('join'))return
+  if(hash.startsWith('#quiz-history=2.')){
+    try{return readV2(hash)}catch{return null}
+  }
   if(!hash.startsWith(prefix))return null
   const match=hash.slice(prefix.length).match(/^([1-9]\d{0,3})\.([a-zA-Z0-9_-]{167,207})$/)
   if(!match)return null
@@ -49,7 +79,7 @@ export function addQuizCards(cards:Cards){
   const old=history.quiz
   const draws=Array.isArray(old)?[]:[...old?.draws??[]]
   if(Array.isArray(old))for(const id of old)draws[id]=(draws[id]||0)+1
-  while(draws.length<bytes*8)draws.push(0)
+  while(draws.length<=cards.seen[cards.seen.length-1])draws.push(0)
   for(const id of cards.seen)draws[id]=Math.max(draws[id]||0,1)
   const prior=Array.isArray(old)?old:old?.recent??[]
   const recent=[...prior.filter(id=>!cards.recent.includes(id)),...cards.recent].slice(-15)

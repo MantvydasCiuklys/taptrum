@@ -1,3 +1,4 @@
+import {decodeDraws,encodeDraws,packQuiz} from '../shared/quiz-codec.mjs'
 import type { Game, History, Room } from './protocol'
 
 export function restore<T>(key:string, fallback:T):T {
@@ -22,7 +23,12 @@ export function savePlayed(history?:History) {
   const saved=restore<History>('decks',{})
   // Two tabs can host at the same time. Keep the cards dealt by both.
   for(const game of Object.keys(history) as Game[]){
-    const updated=history[game]
+    let updated=history[game]
+    if(updated&&!Array.isArray(updated)&&updated.packed){
+      const draws=decodeDraws(updated.packed)
+      if(!draws)continue
+      updated={draws,recent:updated.recent}
+    }
     const current=saved[game]
     if(!updated)continue
     saved[game]=!Array.isArray(updated)&&current&&!Array.isArray(current)&&Array.isArray(current.draws)?
@@ -63,4 +69,17 @@ export function rememberGame(game:Game){
   if(Array.isArray(previous)&&previous[0]!==game){
     store('recents',[game,...previous.filter(id=>id!==game)])
   }
+}
+
+export function historyForRoom(){
+  const history=restore<History>('decks',{})
+  if(history.quiz)history.quiz=packQuiz(history.quiz)
+  return history
+}
+
+export function guestHistory(ids:number[]){
+  if(ids.length<1001)return ids
+  const draws=Array(ids[ids.length-1]+1).fill(0)
+  for(const id of ids)draws[id]=1
+  return encodeDraws(draws)
 }

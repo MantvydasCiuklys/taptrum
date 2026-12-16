@@ -17,7 +17,7 @@ export function TakeQuizHistory(){
     </button>
     {open&&<ShareLink path={link.path} title="Take your quiz history" close={()=>show(false)}
       message="Use our quiz history to avoid repeats next time we host Taptrum."
-      help={'Scan this code or open the link on another device. It lists the IDs of '+questions(link.count)+' you’ve seen. Names, answers and scores stay private.'}/>}
+      help={(link.path.length>1050?'Copy or share the link. This history is too large for a QR code. ':'Scan this code or open the link on another device. ')+'It lists the IDs of '+questions(link.count)+' you’ve seen. Names, answers and scores stay private.'}/>}
   </>
 }
 

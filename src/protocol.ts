@@ -1,5 +1,5 @@
 export type Game = keyof typeof import('../shared/games.mjs').games
-export type History = Partial<Record<Game,{draws:number[];recent:number[]} | number[]>>
+export type History = Partial<Record<Game,{draws:number[];recent:number[];packed?:string} | number[]>>
 export type Topic = {name:string;size:number;fresh:number}
 export type Deck = {size:number;fresh:number;topics:Topic[]}
 export type Stage = 'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
@@ -189,6 +189,7 @@ export type Room = {
   chainCount?: number
   pace: number
   topics: string[]
+  randomCategory?: boolean
   deck?: Deck
   history?: History // only on host
   finishers?: string[]
@@ -263,8 +264,8 @@ export type Action = {position?:string} & (
  | {type:'relay';round:number;strokes:Stroke[]}
  | {type:'showChain';index:number;step?:number}
  | {type:'cross';round:number;op:'pick'|'pass'|'accept';slot?:number}
- | {type:'freshQuiz';seen:number[]|null}
- | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];custom?:import('./customData').FullPack|{mode:'off'}}
+ | {type:'freshQuiz';seen:number[]|string|null}
+ | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;custom?:import('./customData').FullPack|{mode:'off'}}
  | {type:'start';widen?:boolean;restartPack?:boolean}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[]}

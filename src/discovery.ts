@@ -5,10 +5,10 @@ import type { Game } from './protocol'
 
 // Use the words a group might actually say while picking a game.
 const synonyms:Partial<Record<Game,string>>={
-  quiz: 'quiz quizzes questions general knowledge multiple choice history sports sport music food drink world travel movie cinema television puzzles science language',
+  quiz: 'nba basketball football soccer olympics formula 1 f1 books movies geography capitals technology animals quizzes quiz questions general knowledge multiple choice history sports sport music food drink world travel movie cinema television puzzles science language',
   imposter:'impostor undercover who is the imposter secret traitor spy lie lying hidden roles deception social deduction odd one out',
   draw:'doodle draw drawing pictures art sketching artist guess the drawing',
-  identity:'famous celebrity celebrities historical people person characters guess who name clues',
+  identity:'nba historical figures movie celebrities tv stars scientists famous celebrity celebrities historical people person characters guess who name clues',
   likely:'who most likely to whos nomination friends vote voting icebreaker',
   estimate:'how much many price numbers closest numerical facts',
   dilemma:'would you rather either or preferences choices this or that 50 50 voting poll',
@@ -34,7 +34,7 @@ const synonyms:Partial<Record<Game,string>>={
   press:'double stamp pairs duo shared sharing same phone shape pattern match puzzle partner colors colours timing controller gamepad',
   train:'whodunit detective mystery suspects evidence deduction social investigation puzzle logic cooperative co op coop train station clue solve escape room',
   table:'secret role hidden roles allies seat swap trade negotiate negotiation deal dinner bluff talk strategy',
-  vault:'team quiz trivia trust questions wager bank vote gamble risk reward pot streak cooperative specialist knowledge',
+  vault:'nba basketball history science team quiz trivia trust questions wager bank vote gamble risk reward pot streak cooperative specialist knowledge',
   mosaic:'collaborative puzzle jigsaw landscape tile match group cozy slow relaxed drop in background family kids quiet',
   museum:'obscure odd object invent fake definitions meanings dictionary word uses trick funny facts museum lie bluff believable',
   spotted:'family party bingo three in a row 3 grid line background dinner drop in ambient observation notice listen conversation slow cozy reunion',

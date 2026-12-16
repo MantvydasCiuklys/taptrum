@@ -1,0 +1,136 @@
+import {useEffect,useRef,useState} from 'react'
+import {Check, Dices, Search, Shuffle, X} from 'lucide-react'
+import {Modal} from './Dialog'
+import {games} from './games'
+import type {Room} from './protocol'
+
+export type Selection={topics:string[];randomCategory:boolean;widen:boolean}
+
+export function hasCategories(room:Room){
+  return !!room.deck?.topics.length&&['quiz','vault','identity','imposter'].includes(room.game)
+}
+
+export function currentSelection(room:Room):Selection{
+  const topics=room.randomCategory?[]:room.topics??[]
+  return {topics,randomCategory:!!room.randomCategory,widen:!!topics.length&&!!room.widen}
+}
+
+export function categoryLabel({topics,randomCategory}:Selection){
+  if(randomCategory)return 'Random category'
+  if(!topics.length)return 'All categories'
+  return topics.length===1?topics[0]:topics.length+' categories'
+}
+
+// Let a host search by the words they'd use at the table.
+const keywords:Record<string,string>={
+  'NBA':'basketball sports', Football:'soccer world cup sports', 'Formula 1':'f1 racing sports',
+  'Movie Celebrities':'actors actresses film stars screen', 'TV Stars':'television actors',
+  'Historical Figures':'history', 'Scientists & Inventors':'science', 'Famous people':'celebrities',
+  'Chart hits':'music songs pop', Albums:'music recordings', Bands:'music groups',
+  Directors:'movies film', Movies:'cinema film actors', Oscars:'academy awards movies film',
+  'TV shows':'television series', 'World cities':'geography', Capitals:'geography countries',
+  'World travel':'geography countries', Islands:'geography', Landmarks:'geography architecture',
+  'Human body':'biology anatomy science', 'Born the same year':'history birthdays',
+  'Video games':'gaming', 'Word meanings':'language dictionary', 'Nobel Prizes':'history science',
+  Literature:'books novels', Olympics:'sports', 'US cities':'geography america',
+}
+
+type Props={
+  room:Room
+  value:Selection
+  rounds:number
+  mixed:boolean
+  busy:boolean
+  close:()=>void
+  apply:(selection:Selection)=>void
+  embedded?:boolean
+}
+
+export default function Categories({room,value,rounds,mixed,busy,close,apply,embedded}:Props){
+  const [picked,choose]=useState(value.topics)
+  const [random,setRandom]=useState(value.randomCategory)
+  const [widen,setWiden]=useState(value.widen)
+  const [query,search]=useState('')
+  const [review,showPicked]=useState(false)
+  const input=useRef<HTMLInputElement>(null)
+  const [opener]=useState(()=>document.activeElement)
+  useEffect(()=>()=>{if(opener instanceof HTMLElement)opener.focus({preventScroll:true})},[opener])
+  const {game}=room
+  const trivia=game==='quiz'||game==='vault'
+  const all=room.deck!.topics
+  const cards=all.filter(t=>!picked.length||picked.includes(t.name))
+  const fresh=cards.reduce((sum,t)=>sum+t.fresh,0)
+  const size=cards.reduce((sum,t)=>sum+t.size,0)
+  const noun=trivia?'questions':game==='identity'?'identities':'words'
+  const players=Math.max(games[game].min,room.players.filter(p=>p.connected&&!p.resting).length)
+  const needed=game==='identity'?rounds*players:mixed?Math.floor(rounds/2):rounds
+  const term=query.trim().toLowerCase()
+  const lead=trivia?['General knowledge','NBA','Science','History','Movies','Music']:
+    game==='identity'?['Celebrities','Movie Celebrities','Historical Figures']:[]
+  const priority=(name:string)=>lead.includes(name)?lead.indexOf(name):lead.length
+  const results=review?cards:all.filter(t=>
+    t.name.toLowerCase().includes(term)||(keywords[t.name]??'').includes(term))
+    .sort((a,b)=>priority(a.name)-priority(b.name))
+  function automatic(randomCategory:boolean){
+    choose([])
+    setRandom(randomCategory)
+    setWiden(false)
+    showPicked(false)
+    search('')
+  }
+  function toggle(name:string){
+    const next=picked.includes(name)?picked.filter(t=>t!==name):[...picked,name]
+    if(!next.length||next.length===all.length)return automatic(false)
+    choose(next)
+    setRandom(false)
+  }
+  const offer=trivia&&picked.length>0&&room.deck!.fresh>fresh
+  const next={topics:picked,randomCategory:random,widen:offer&&widen}
+  return <Modal className="category-picker" close={close} titleId="category-title">
+    <h2 id="category-title">{mixed?'Built-in categories':'Categories'}</h2>
+    <div className="category-modes">
+      <button aria-pressed={!random&&!picked.length} onClick={()=>automatic(false)}>
+        <Shuffle/><span>Mix all<small>{all.length} categories</small></span>
+      </button>
+      <button aria-pressed={random} onClick={()=>automatic(true)}>
+        <Dices/><span>Random category<small>One per game</small></span>
+      </button>
+    </div>
+    <div className="category-tools">
+      <span>Pick one or more</span>
+      {picked.length>0&&<button aria-label={review?'Show all categories':'Review '+picked.length+' selected'} aria-pressed={review} onClick={()=>{showPicked(!review);search('')}}>
+        {review?'Show all':picked.length+' selected'}
+      </button>}
+    </div>
+    <div className="search-field">
+      <Search/>
+      <input type="search" ref={input} placeholder="Search categories" aria-label="Search categories"
+        value={query} onChange={e=>{search(e.target.value);showPicked(false)}}/>
+      {query&&<button aria-label="Clear search" onClick={()=>{search('');input.current?.focus()}}><X/></button>}
+    </div>
+    <div className="category-list" role="group" aria-label="Choose categories">
+      {results.map(({name,fresh,size})=>{
+        const active=picked.includes(name)
+        return <button key={name} aria-pressed={active} onClick={()=>toggle(name)}>
+          <span>{name}</span>
+          <small>{fresh?fresh.toLocaleString()+' new':size.toLocaleString()+' seen'}</small>
+          <i>{active&&<Check/>}</i>
+        </button>
+      })}
+      {!results.length&&<p role="status">No matching categories</p>}
+    </div>
+    {offer&&<label className="category-widen">
+      <input type="checkbox" checked={widen} onChange={e=>setWiden(e.target.checked)}/>
+      <span>Use other categories when these run out</span>
+    </label>}
+    <div className="category-footer">
+      <div aria-live="polite">
+        <strong>{categoryLabel(next)}</strong>
+        <small>{random?'Chosen at game start':size<needed?'Pick more to avoid repeats':
+          fresh<needed&&!(offer&&widen)?(fresh?fresh+' new before repeats':'Reshuffles on replay'):
+          fresh.toLocaleString()+' new '+noun}</small>
+      </div>
+      <button className="primary" disabled={busy} onClick={()=>apply(next)}>{embedded?'Done':'Apply'}</button>
+    </div>
+  </Modal>
+}

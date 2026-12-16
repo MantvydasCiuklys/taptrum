@@ -1,9 +1,10 @@
 import {useState} from 'react'
-import {Check, SlidersHorizontal} from 'lucide-react'
+import {Check, ChevronDown, ChevronRight, LayoutGrid, SlidersHorizontal} from 'lucide-react'
 import {secondsFor,paceOptions} from '../shared/timing.mjs'
 import {Modal} from './Dialog'
 import CrossingBuilder from './CrossingBuilder'
 import CustomCards from './CustomCards'
+import Categories,{categoryLabel,currentSelection,hasCategories} from './Categories'
 import {leftInPack,QuizSupply} from './QuizSupply'
 import {TakeQuizHistory} from './QuizTransfer'
 import type {FullPack} from './customData'
@@ -77,8 +78,10 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const [rounds,pick]=useState(room.total)
   const [pace,setPace]=useState(room.pace??1)
   const [accuracyOnly,setAccuracy]=useState(!!room.accuracyOnly)
-  const [topics,choose]=useState(room.topics??[])
-  const [widen,setWiden]=useState(room.widen!==false)
+  const categories=hasCategories(room)
+  const [selection,choose]=useState(()=>currentSelection(room))
+  const {topics,widen,randomCategory}=selection
+  const [picking,setPicking]=useState(false)
   const [selected,selectPack]=useState<FullPack|null>()
   const pack=selected===undefined?room.custom:selected
   const [reshuffle,setReshuffle]=useState(false)
@@ -91,23 +94,30 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const players=Math.max(meta.min,room.players.filter(p=>p.connected&&!p.resting).length)
   const needed=game==='tales'?players*3:game==='identity'?rounds*players:['relay','draw'].includes(game)?players:rounds
   const trivia=game==='quiz'||game==='vault'
-  const noun=game==='rank'?'scenarios':game==='tales'?'story ideas':trivia?'questions':game==='identity'?'identities':game==='atlas'?'cities':game==='setlist'?'song cues':'words'
-  const otherFresh=(deck?.fresh??0)-newCards
-  const showOthers=trivia&&topics.length>0
+  const noun=game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':'words'
   const vote=['punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales'].includes(game)
   const detail=game==='edit'?'dispute':game==='relay'?'caption':vote?'vote':null
   function toggle(topic:string){
     const value=topics.includes(topic)?topics.filter(t=>t!==topic):[...topics,topic]
-    choose(value.length===available.length?[]:value)
+    choose({...selection,topics:value.length===available.length?[]:value})
   }
   function apply(){
     const custom=selected===null?{mode:'off' as const}:selected
     action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,pace,topics,custom,widen:trivia?widen:undefined,
+      randomCategory:categories?randomCategory:undefined,
       accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},close)
   }
-  return <Modal close={close} className="setup">
+  return <>
+  <Modal close={close} className="setup">
     <h2 id="modal-title">Game settings</h2>
     <div className="setup-body">
+      {categories&&pack?.mode!=='only'&&<fieldset>
+        <legend>{pack?'Built-in categories':'Categories'}</legend>
+        <button className="secondary category-settings" aria-haspopup="dialog" onClick={()=>setPicking(true)}>
+          <LayoutGrid/><span>{categoryLabel(selection)}</span>
+          {!randomCategory&&<small>{newCards.toLocaleString()} new</small>}<ChevronRight/>
+        </button>
+      </fieldset>}
       <fieldset>
         <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':'Rounds'}</legend>
         {fixed?<p>One turn for every player.</p>:<div className="segmented">
@@ -148,10 +158,10 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
           <span>Start this pack over, including played questions</span>
         </label>}
       </fieldset>}
-      {available.length>0&&pack?.mode!=='only'&&<fieldset>
+      {!categories&&available.length>0&&pack?.mode!=='only'&&<fieldset>
         <legend>{game==='atlas'?'Regions':'Topics'}</legend>
         <div className="topic-options">
-          <button aria-pressed={!topics.length} onClick={()=>choose([])}>{game==='atlas'?'All regions':'All topics'}</button>
+          <button aria-pressed={!topics.length} onClick={()=>choose({...selection,topics:[]})}>{game==='atlas'?'All regions':'All topics'}</button>
           {available.map(t=><button key={t.name} aria-pressed={topics.includes(t.name)}
             onClick={()=>toggle(t.name)}>{topics.includes(t.name)&&<Check/>}{t.name}</button>)}
         </div>
@@ -159,28 +169,30 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
           {count<needed?(game==='tales'?'Choose more topics to give every speaker three fresh ideas.':'Choose more topics to avoid repeats in this game.'):
             newCards===count?count.toLocaleString()+' '+noun+' ready to play.':
               newCards.toLocaleString()+' of '+count.toLocaleString()+' '+noun+' are new to the host.'}
-          {newCards<needed&&(showOthers&&widen&&otherFresh>0?
-            ' Up to '+otherFresh.toLocaleString()+' new questions are available in other topics.':
-            count>=needed?' Once you’ve seen them all, the deck reshuffles.':'')}
+          {newCards<needed&&count>=needed?' Once you’ve seen them all, the deck reshuffles.':''}
         </p>
-        {showOthers&&<label className="fresh-switch">
-          <input type="checkbox" checked={widen} onChange={e=>setWiden(e.target.checked)}/>
-          <span>Use fresh questions from other topics when these run out</span>
-        </label>}
-        {trivia&&<p className="history-note">Trivia Rush and Bank It share question history in the host’s browser.</p>}
-        {trivia&&(room.me==='host'||room.hosting)&&<TakeQuizHistory/>}
+      </fieldset>}
+      {trivia&&pack?.mode!=='only'&&<fieldset>
+        <p className="history-note">Trivia Rush and Bank It share question history in the host’s browser. <a href="/credits.html" target="_blank" rel="noreferrer">Question sources</a></p>
+        {(room.me==='host'||room.hosting)&&<TakeQuizHistory/>}
       </fieldset>}
     </div>
     <div className="setup-actions">
-      <button className="text-button" onClick={()=>{pick(meta.rounds);choose([]);setPace(1);setAccuracy(false);setWiden(true);selectPack(undefined);setReshuffle(false)}}>Reset</button>
+      <button className="text-button" onClick={()=>{pick(meta.rounds);choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
       <button className="primary" onClick={apply} disabled={busy}>Apply settings</button>
     </div>
   </Modal>
+  {picking&&<Categories room={room} value={selection} rounds={rounds} mixed={!!pack}
+    busy={busy} embedded close={()=>setPicking(false)} apply={choice=>{choose(choice);setPicking(false)}}/>}
+  </>
 }
 
 export default function GameSettings(props:Props){
   const {room}=props
   const [open,setOpen]=useState(false)
+  const [picking,setPicking]=useState(false)
+  const categories=hasCategories(room)&&room.custom?.mode!=='only'
+  const value=currentSelection(room)
   const fixed=!games[room.game].lengths.length
   const puzzle=room.game==='mosaic'
   const total=room.game==='quiz'&&room.custom?.mode==='only'?Math.min(room.total,room.custom.remaining||room.custom.count):room.total
@@ -189,19 +201,25 @@ export default function GameSettings(props:Props){
     <div className="settings-summary"><span>Untimed</span><span>Host asks the questions</span></div>
   </div>
   return <>
-    <div className="lobby-setting">
+    <div className={categories?'lobby-setting with-categories':'lobby-setting'}>
       <div className="settings-summary">
         {room.game==='cross'?<><span>{room.wordGrid?'Custom grid':'Random grid'}</span><span>Up to 14 turns</span></>:
           room.game==='spotted'?<span>Untimed</span>:room.game==='lens'?<><span>{(room.columns??4)**2} close-ups</span><span>Untimed</span></>:puzzle?<><span>{(room.columns??6)**2*2/3} pieces</span><span>Untimed</span></>:<>
           <span>{fixed?'1 per player':total+(total===1?' round':' rounds')}</span>
           <span>{showTime(secondsFor(room.game,room.pace))}</span>
         </>}
-        {topicLabel(room)&&<span>{topicLabel(room)}</span>}
+        {(!categories||room.custom)&&topicLabel(room)&&<span>{topicLabel(room)}</span>}
         <QuizSupply room={room}/>
         {room.accuracyOnly&&hasSpeedBonus(room.game)&&<span>Accuracy only</span>}
       </div>
+      {categories&&<button className="small secondary category-trigger" aria-haspopup="dialog"
+        aria-label={'Categories, '+categoryLabel(value)} onClick={()=>setPicking(true)}>
+        <LayoutGrid/><span>{categoryLabel(value)}</span><ChevronDown/>
+      </button>}
       <button className="small secondary" onClick={()=>setOpen(true)}><SlidersHorizontal/>Settings</button>
     </div>
+    {picking&&categories&&<Categories room={room} value={value} rounds={total} mixed={!!room.custom}
+      busy={props.busy} close={()=>setPicking(false)} apply={selection=>props.action({type:'configure',...selection},()=>setPicking(false))}/>}
     {open&&<Panel {...props} close={()=>setOpen(false)}/>}
   </>
 }

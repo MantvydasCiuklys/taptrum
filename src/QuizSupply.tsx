@@ -31,6 +31,10 @@ export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?
       count(left)+' left in your pack. Play again to continue.':
       'Pack complete. Replay to reshuffle all '+count(custom.count)+'.'}</p></div>
   }
+  if(room.randomCategory && !custom){
+    if(!change)return <span className="supply-count">{deck.fresh.toLocaleString()} new</span>
+    return <div className="quiz-supply"><p><Layers/>Play again for a new random category.</p></div>
+  }
   const remaining=topics.length?deck.topics.filter(t=>topics.includes(t.name)).reduce((sum,t)=>sum+t.fresh,0):deck.fresh
   const elsewhere=deck.fresh-remaining
   const builtIns=room.total-(custom?Math.min(custom.builtinNext?Math.floor(room.total/2):Math.ceil(room.total/2),left):0)

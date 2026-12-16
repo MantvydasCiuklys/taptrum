@@ -8,7 +8,7 @@ import {PlayerMenu, RemoteHint} from './Remote'
 import {NightButton} from './Night'
 import GameSettings from './Setup'
 import {replayPack} from './QuizSupply'
-import {previousTriviaIds} from './preferences'
+import {guestHistory,previousTriviaIds} from './preferences'
 import { games,scoringFor,resultHeading } from './games'
 import { Library } from './Library'
 import { GameArt } from './GameArt'
@@ -43,7 +43,7 @@ function FreshQuestions({room,busy,action}:Props){
   const relevant=room.game==='quiz'||room.game==='vault'
   if(!opted&&(!relevant||!seen.length||room.custom?.mode==='only'))return null
   return <label className="fresh-questions">
-    <input type="checkbox" checked={opted} disabled={busy} onChange={()=>action({type:'freshQuiz',seen:opted?null:seen})}/>
+    <input type="checkbox" checked={opted} disabled={busy} onChange={()=>action({type:'freshQuiz',seen:opted?null:guestHistory(seen)})}/>
     <span><strong>Avoid my quiz repeats</strong>
     <small>{opted?'This room will favor questions you haven’t seen when possible. Uncheck to stop sharing.':
       'Share the IDs of '+seen.length.toLocaleString()+' built-in '+(seen.length===1?'question':'questions')+' seen on this browser with this room. Past answers aren’t shared.'}</small></span>
