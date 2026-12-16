@@ -27,6 +27,11 @@ const loadLobby=()=>import('./Lobby')
 const loadStage=()=>import('./Room')
 const Lobby=lazy(loadLobby)
 const Stage=lazy(loadStage)
+// Keep Clerk out of guest builds. Never run a test instance on the public site.
+const Account = import.meta.env.VITE_ACCOUNTS_ENABLED === 'true'
+  && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.startsWith(import.meta.env.PROD ? 'pk_live_' : 'pk_test_')
+  ? lazy<React.ComponentType>(()=>import('./Account').catch(()=>({default:()=>null})))
+  : null
 
 // A room can outlive the site version its host opened. Refresh once if the
 // old chunks disappeared during a release. The tab retains its seat.
@@ -241,6 +246,7 @@ function App(){
         {host&&room&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
         {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy} back={()=>show('lobby')}/>}
         {!seated&&<MyPosters/>}
+        {Account&&!seated&&!restoring&&<Suspense fallback={null}><Account/></Suspense>}
         <button className="head-help" onClick={()=>show('help')} aria-label="How to play"><CircleHelp/><span>How to play</span></button>
         <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}</button>
         {document.fullscreenEnabled&&<button className="icon expand" onClick={expand} aria-label={full?'Exit fullscreen':'Enter fullscreen'} title={full?'Exit fullscreen':'Enter fullscreen'}>{full?<Minimize/>:<Maximize/>}</button>}

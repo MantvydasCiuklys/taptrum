@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import worker from '../server/cloud.mjs'
-import { trivia } from '../server/content.mjs'
+import { take } from '../server/deal.mjs'
 
 // Keep the D1 call boundary asynchronous: simultaneous requests should read
 // the same initial revision and contend when writing it back.
@@ -55,7 +55,9 @@ test('D1 concurrent joins and answers preserve all players, scores, and privacy'
   const players = await Promise.all(Array.from({ length: 12 }, (_, i) => join(host, 'Phone ' + i)))
   const initial = await act(host, 'start')
   assert.equal(initial.state.players.length, 12)
-  const value = trivia.find(c => c.question === initial.state.prompt).correct
+  const [card] = take({ game: 'quiz' }, 1, q => q.question === initial.state.prompt)
+  const value = initial.state.choices.indexOf(card.choices[card.correct])
+  assert.notEqual(value, -1)
   const action = { type: 'answer', round: 1, value }
   const requestId = crypto.randomUUID()
   const pending = await send({ credentials: players[0], action, requestId })

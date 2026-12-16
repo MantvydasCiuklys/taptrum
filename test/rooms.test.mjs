@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import { test } from 'node:test'
 import { Server } from 'socket.io'
 import { io as connect } from 'socket.io-client'
-import { trivia } from '../server/content.mjs'
+import { take } from '../server/deal.mjs'
 import { attachRooms } from '../server/rooms.mjs'
 
 // Each device has its own connection and sees only its own server projection.
@@ -141,10 +141,18 @@ test('quiz hides answers, scores each round once, finishes, and resets for repla
     await b.wait(isRound)
     assert.equal(view.total, 7)
     assert.ok(view.endAt > view.serverNow)
-    const { correct, fact } = trivia.find(q => q.question === view.prompt)
+    const [card] = take({ game: 'quiz' }, 1, q => q.question === view.prompt)
+    const correct = a.view.choices.indexOf(card.choices[card.correct])
+    assert.notEqual(correct, -1)
+    assert.deepEqual(a.view.choices, view.choices)
     questions.add(view.prompt)
     if (round === 1) {
-      assert.equal((await device().act('join', { code, name: 'Late', avatar: 1 })).ok, false)
+      const late = device()
+      await late.send('join', { code, name: 'Late', avatar: 1 })
+      const waiting = await late.wait(r => r.phase === 'waiting')
+      assert.equal(waiting.prompt, undefined)
+      assert.equal((await late.act('answer', { round, value: correct })).ok, false)
+      await late.send('leave')
       assert.equal((await host.act('next')).ok, false)
       assert.equal((await a.act('answer', { round, value: 4 })).ok, false)
     }
@@ -161,7 +169,7 @@ test('quiz hides answers, scores each round once, finishes, and resets for repla
     await b.answer((correct + 1) % 4)
     const result = await host.wait(r => r.phase === 'reveal')
     assert.equal(result.correct, correct)
-    assert.equal(result.fact, fact)
+    assert.equal(result.fact, card.fact)
     assert.equal(result.answers[a.view.me], correct)
     assert.ok(result.players[0].gain >= 500 && result.players[0].gain <= 1000)
     score += result.players[0].gain
