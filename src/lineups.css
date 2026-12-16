@@ -8,19 +8,17 @@
 .mix-time{border-radius:13px;gap:3px;padding:4px;background:#fff1;margin-top:15px}
 .mix-time button{flex:1;border-radius:10px;font-size:15px;color:var(--text);min-height:42px}
 .mix-time button[aria-pressed=true]{background:var(--lime);color:#17191a}
-.mix-choose,.mix-choose>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mix-choose,.mix-style{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mix-choose{margin-top:14px;font-size:15px}
-.mix-choose>span{
-  position:relative;padding:0 11px;min-height:41px;font-size:14px;font-weight:560;border-radius:10px;
+.mix-style{
+  padding:0 11px;min-height:41px;font-size:14px;font-weight:560;border-radius:10px;
   background:var(--raised);color:var(--light);box-shadow:inset 0 0 0 1px var(--line-hi)
 }
-.mix-choose select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.mix-choose>span:focus-within{outline:2px solid var(--lime);outline-offset:2px}
 .mix-choose svg.lucide{width:16px;height:16px}
 .mix-choose+.style-hint{margin-top:6px;font-size:13px;line-height:1.35}
 @media(max-width:375px){
-  .mix-choose,.mix-choose>span{font-size:13px}
-  .mix-choose>span{padding-inline:8px;gap:3px}
+  .mix-choose,.mix-style{font-size:13px}
+  .mix-style{padding-inline:8px;gap:3px}
 }
 .mix-total,.skip-intro>div{justify-content:space-between;margin:18px 0 12px;font-size:16px;font-weight:610}
 .mix-total .text-button,.skip-intro .text-button{gap:6px;color:var(--lime);font-weight:575;font-size:15px}

@@ -1,4 +1,5 @@
 import {Check, CheckCircle2, Users} from 'lucide-react'
+import {useLayoutEffect,useRef} from 'react'
 import {Face, type Props} from '../players'
 import {Hint, Prompt} from './controls'
 
@@ -7,10 +8,33 @@ export function speakersFor(room:Props['room']){
   return (room.speakers??[]).flatMap(id=>room.players.filter(p=>p.id===id))
 }
 
+// Measure the widest answer once per question. Its width in em lets CSS
+// choose the column count before the votes arrive and after a phone rotates.
+function useQuizWidth(options?:string[]){
+  const ref=useRef<HTMLDivElement>(null)
+  const key=options?.join('\n')
+  useLayoutEffect(()=>{
+    const grid=ref.current
+    if(!grid||!key)return
+    const context=document.createElement('canvas').getContext('2d')
+    if(!context)return
+    const measure=()=>{
+      if(!grid.isConnected)return
+      context.font='590 100px Inter, sans-serif'
+      const units=Math.max(...key.split('\n').map(s=>context.measureText(s).width/100))
+      grid.style.setProperty('--answer-width',String(units))
+    }
+    measure()
+    if(document.fonts.status==='loading')void document.fonts.ready.then(measure)
+  },[key])
+  return ref
+}
+
 export default function Choices({room,busy,action}:Props){
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
   const quiz=room.game==='quiz'||room.game==='vault'
+  const grid=useQuizWidth(quiz?room.choices:undefined)
   const poll=room.game==='likely'||room.game==='imposter'
   const hidden=room.game==='imposter'
   const nominees=hidden?speakersFor(room):room.players
@@ -31,7 +55,7 @@ export default function Choices({room,busy,action}:Props){
       <span>Imposter <b>{room.players.find(p=>p.id===room.imposter)?.name}</b></span>
       <span>Secret word <b>{room.word}</b></span>
     </div>}
-    <div className={poll?'poll-grid':'quiz-grid'}>
+    <div ref={grid} className={poll?'poll-grid':quiz?'quiz-grid trivia-options':'quiz-grid'}>
       {choices.map((option,i)=>{
         const value = typeof option==='string'?i:option.id
         const mine = room.answer===value
@@ -43,7 +67,7 @@ export default function Choices({room,busy,action}:Props){
           disabled={host || locked || busy || masked || (!hidden&&typeof option!=='string'&&!option.connected)}
           onClick={()=>action({type:'answer',round:room.round,stage:room.stage,value})}>
           {reveal&&!quiz&&<i className="vote-meter" style={{width:amount+'%'}}/>}
-          {typeof option==='string'?<><span className="letter">{'ABCD'[i]}</span><span>{option}</span></>:<Face player={option} small/>}
+          {typeof option==='string'?<><span className="letter">{'ABCD'[i]}</span><span className="choice-label"><span>{option}</span></span></>:<Face player={option} small/>}
           {masked&&!reveal&&<span className="tiny-label">You</span>}
           {reveal&&<span className="votes">
             {winner&&!hidden&&<CheckCircle2/>}

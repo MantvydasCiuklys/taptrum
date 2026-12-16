@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react'
 import {Check, Copy, RefreshCw, ScanLine, Wifi, WifiOff} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import {Modal} from './Dialog'
+import {Picker} from './Picker'
 import {useRoomOrigin,lan} from './useRoomOrigin'
 import type {Room} from './protocol'
 
@@ -50,10 +51,9 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
     {origin&&(copy==='manual'?<input aria-label="Room link" value={url} readOnly onFocus={e=>e.target.select()} autoFocus/>:
     <button className="copy-link secondary" onClick={copyLink}>{copy?<Check/>:<Copy/>}{copy?'Link copied':full?'Copy rejoin link':'Copy invite link'}</button>)}
     {lan&&origin&&<div className="network-tip"><Wifi/>Same Wi-Fi
-      {addresses.length>1&&<select aria-label="Network address for phones" value={origin}
-        onChange={event=>{select(event.target.value);setCopy('')}}>
-        {addresses.map(link=><option key={link} value={link}>{new URL(link).hostname}</option>)}
-      </select>}
+      {addresses.length>1&&<Picker label="Network address for phones" className="network-address" value={origin}
+        options={addresses.map(link=>({value:link,label:new URL(link).hostname}))}
+        onChange={link=>{select(link);setCopy('')}}/>}
     </div>}
     {large&&<Modal className="zoom" close={()=>setLarge(false)}>
       <button onClick={()=>setLarge(false)} aria-label="Shrink QR code">{qr}</button>

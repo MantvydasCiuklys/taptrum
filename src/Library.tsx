@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUp, ArrowUpRight, Bookmark, ChevronDown, CirclePlay, LayoutGrid, List, ListFilter, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowUpRight, Bookmark, CirclePlay, LayoutGrid, List, ListFilter, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X } from 'lucide-react'
+import {Picker} from './Picker'
 import { GameArt, GameMeta } from './GameArt'
 import {Modal} from './Dialog'
 import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
@@ -159,21 +160,13 @@ export function Library({busy,choose,current,joined=0,cancel}:LibraryProps){
         {filters.map(name=><button key={name} onClick={e=>{setTag(name);e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})}} aria-pressed={name===tag}>
           {name}
         </button>)}
-        <label className={'size-filter more-genres'+(more?' selected':'')}>
-          <span>{more?tag:'More'}</span><ChevronDown/>
-          <select aria-label="More categories" value={more?tag:''} onChange={event=>setTag(event.target.value)}>
-            <option value="" disabled>More categories</option>
-            {extra.map(name=><option key={name}>{name}</option>)}
-          </select>
-        </label>
+        <Picker className={'size-filter more-genres'+(more?' selected':'')} label="More categories"
+          value={tag} caption={more?tag:'More'} onChange={setTag}
+          options={extra.map(name=>({value:name,label:name}))}/>
         <button aria-pressed={tag==='Saved'} onClick={()=>setTag(tag==='Saved'?'All games':'Saved')}><Bookmark/>Saved</button>
       </div>
-      <label className="genre-filter size-filter">
-        <ListFilter/><span>{tag==='All games'?'All games':tag}</span><ChevronDown/>
-        <select value={tag} aria-label="Game category" onChange={event=>setTag(event.target.value)}>
-          {allFilters.map(name=><option key={name}>{name}</option>)}
-        </select>
-      </label>
+      <Picker className="genre-filter size-filter" label="Game category" icon={<ListFilter/>} align="start"
+        value={tag} onChange={setTag} options={allFilters.map(name=>({value:name,label:name}))}/>
       <div className="filter-extra">
       <button className="saved-filter choose-random" aria-label="Saved games" title="Saved games" aria-pressed={tag==='Saved'}
         onClick={()=>setTag(tag==='Saved'?'All games':'Saved')}><Bookmark fill={tag==='Saved'?'currentColor':'none'}/></button>

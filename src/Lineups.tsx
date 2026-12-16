@@ -1,6 +1,7 @@
 import {useState} from 'react'
-import {ArrowLeft,ArrowRight,Bookmark,Check,ChevronDown,Clock3,Heart,RefreshCw,Shuffle,Trash2,X} from 'lucide-react'
+import {ArrowLeft,ArrowRight,Bookmark,Check,Clock3,Heart,RefreshCw,Shuffle,Trash2,X} from 'lucide-react'
 import {GameArt} from './GameArt'
+import {Picker} from './Picker'
 import {games} from './games'
 import {suggestion} from './discovery'
 import type {Props} from './players'
@@ -83,11 +84,9 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
         <button key={n} aria-pressed={n===budget} onClick={()=>generate(n)}>{n} min</button>)}</div>
       <label className="mix-choose">
         Play style
-        <span>{style.name}<ChevronDown/>
-          <select aria-label="Play style" value={styles.indexOf(style)} onChange={e=>generate(budget,styles[Number(e.target.value)])}>
-            {styles.map((item,i)=><option key={item.name} value={i}>{item.name}</option>)}
-          </select>
-        </span>
+        <Picker label="Play style" className="mix-style" value={styles.indexOf(style)}
+          options={styles.map((item,i)=>({value:i,label:item.name}))}
+          onChange={i=>generate(budget,styles[i])}/>
       </label>
       {style!==styles[0]&&<p className="style-hint">{style.hint}</p>}
     </>}

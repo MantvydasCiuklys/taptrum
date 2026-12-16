@@ -1,18 +1,18 @@
 import {useState} from 'react'
-import {Check,ChevronDown,EyeOff,Users,X} from 'lucide-react'
+import {Check,EyeOff,Users,X} from 'lucide-react'
+import {Picker} from './Picker'
 import {Modal} from './Dialog'
 import {blank,fits,needs,type Options,type Need} from './filters'
 import type {Game} from './protocol'
 import './filter-games.css'
 
+const groupSizes=Array.from({length:13},(_,n)=>({
+  value:n,label:n===0?'Any group size':n+(n===1?' player':' players'),
+}))
+
 export function PlayerCount({size,change}:{size:number;change:(n:number)=>void}){
-  return <label className="size-filter">
-    <Users/><span>{size?size+(size===1?' player':' players'):'Players'}</span><ChevronDown/>
-    <select value={size} onChange={e=>change(Number(e.target.value))} aria-label="Number of players">
-      <option value="0">Any group size</option>
-      {Array.from({length:12},(_,i)=><option value={i+1} key={i}>{i+1} {i?'players':'player'}</option>)}
-    </select>
-  </label>
+  return <Picker label="Number of players" numbers className="size-filter" icon={<Users/>}
+    value={size} caption={size?undefined:'Players'} options={groupSizes} onChange={change}/>
 }
 
 export function ActiveFilters({value,change,count}:{value:Options;change:(v:Options)=>void;count:number}){

@@ -43,10 +43,8 @@ svg.lucide.gallery-symbol{width:49px;height:49px;stroke-width:1.55}
 .story-prints{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin-top:17px}
 .story-prints .posters-row,.story-prints .choose-story{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .story-prints .posters-row:empty,.story-prints:empty{display:none}
-.story-prints .choose-story label{position:relative;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:44px;border:1px solid var(--line-hi);border-radius:12px;padding:0 13px;font-weight:600;font-size:15px}
-.story-prints .choose-story select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
-.story-prints .choose-story label:focus-within{outline:2px solid var(--lime);outline-offset:3px}
-.story-prints .choose-story label svg{width:16px;height:16px}
+.story-prints .story-index{gap:7px;min-height:44px;border:1px solid var(--line-hi);border-radius:12px;padding:0 13px;font-size:15px}
+.story-prints .story-index svg{width:16px;height:16px}
 .poster-permit{display:flex;align-items:center;gap:11px;cursor:pointer;line-height:1.42;min-height:44px;color:var(--text);font-size:14px;text-align:left;letter-spacing:-.01em}
 .poster-permit input{margin:0;accent-color:var(--lime);width:20px;height:20px;cursor:pointer;flex:none}
 .poster-permit small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
@@ -59,7 +57,8 @@ svg.lucide.gallery-symbol{width:49px;height:49px;stroke-width:1.55}
 @media(max-width:600px){
   .story-prints{flex-direction:column}
   .story-prints .choose-story,.story-prints .posters-row,.story-prints .posters-row button{width:100%}
-  .story-prints .choose-story button{width:auto;flex:1}
+  .story-prints .choose-story button{width:auto}
+  .story-prints .choose-story .save-poster{flex:1}
   .story-prints .save-poster{padding-inline:10px}
   .results .story-prints{gap:9px}
 }

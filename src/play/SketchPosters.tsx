@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {ChevronDown} from 'lucide-react'
+import {Picker} from '../Picker'
 import type {Props} from '../players'
 import Poster from './Poster'
 import {makeSketches,makeStrip} from './sketchPrint'
@@ -36,13 +36,9 @@ export function StoryPrint(props:Props){
       {!!mySketches.length&&<Poster name="Taptrum-My-Sketches" describe="My sketches · Sketch Relay"
         label={mySketches.length===1?'My sketch':'My sketches'} create={()=>makeSketches(mySketches)} personal/>}
       {!!ready&&<div className="choose-story">
-        {final&&printable.length>1&&<label>
-          Story {index+1}<ChevronDown/>
-          <select aria-label="Choose a story" value={index} disabled={busy}
-            onChange={e=>action({type:'selectPrint',index:Number(e.target.value)})}>
-            {printable.map(n=><option key={n} value={n}>Story {n+1}</option>)}
-          </select>
-        </label>}
+        {final&&printable.length>1&&<Picker label="Choose a story" className="story-index" value={index} disabled={busy}
+          options={printable.map(n=>({value:n,label:'Story '+(n+1)}))}
+          onChange={n=>action({type:'selectPrint',index:n})}/>}
         <Poster name={'Taptrum-Story-'+(index+1)} describe={'Sketch Relay · Story '+(index+1)}
           label={final&&printable.length===1?'Save story '+(index+1):'Save poster'}
           create={()=>makeStrip(entries!,index+1)} personal/>

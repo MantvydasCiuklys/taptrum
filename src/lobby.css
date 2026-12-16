@@ -126,8 +126,7 @@
 .offline-scan>svg{width:42px;height:42px;color:var(--text)}
 .network-tip{font-size:13px;font-weight:510;color:var(--text);margin-top:11px;display:flex;align-items:center;gap:6px;max-width:100%;flex-wrap:wrap;justify-content:center}
 .network-tip svg{width:14px;height:14px}
-.network-tip select{background:transparent;color:inherit;padding:1px 3px;border:none;cursor:pointer}
-.network-tip option{background:var(--panel);color:white}
+.network-address{padding:1px 3px;gap:4px;font-weight:inherit}
 .hosting-explainer{margin-bottom:20px}
 .players .own-seat{background:#d2ff540a;box-shadow:inset 0 0 0 1px #d2ff544a}
 .own-seat>span:last-child{font-size:12px;color:var(--lime);margin-left:3px}
