@@ -8,7 +8,7 @@ import {searchGames} from './discovery'
 import type {Game,Room} from './protocol'
 import './night.css'
 
-import Lineups from './Lineups'
+import Lineups from './Lineups.tsx'
 import {MAX,connected,lengthOf,minutes,durationText} from './lineups'
 const admin=(room:Room)=>room.me==='host'||room.me===room.remote
 

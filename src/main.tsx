@@ -27,9 +27,13 @@ const loadLobby=()=>import('./Lobby')
 const loadStage=()=>import('./Room')
 const Lobby=lazy(loadLobby)
 const Stage=lazy(loadStage)
-// Keep Clerk out of guest builds. Never run a test instance on the public site.
+// The build validates the key against the selected environment. Never mount
+// Clerk on another host, including a LAN address used to join a local game.
+declare const __CLERK_ORIGIN__: string | null
 const Account = import.meta.env.VITE_ACCOUNTS_ENABLED === 'true'
-  && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.startsWith(import.meta.env.PROD ? 'pk_live_' : 'pk_test_')
+  && (__CLERK_ORIGIN__ === null
+    ? import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.startsWith(import.meta.env.PROD ? 'pk_live_' : 'pk_test_')
+    : location.origin === __CLERK_ORIGIN__)
   ? lazy<React.ComponentType>(()=>import('./Account').catch(()=>({default:()=>null})))
   : null
 

@@ -23,6 +23,14 @@ Rooms live in the Node process. A restart or deployment ends active rooms. Keep 
 
 ## Optional accounts
 
-The public deployment uses `VITE_ACCOUNTS_ENABLED=false`. The game library and QR join flow run without Clerk. To preview account controls locally, copy `.env.example` to `.env.development.local`, set `VITE_ACCOUNTS_ENABLED=true` and set `VITE_CLERK_PUBLISHABLE_KEY` to the Taptrum development publishable key from the Clerk dashboard. Restart the dev server and select **Sign in** in the library.
+The library and QR flow work with `VITE_ACCOUNTS_ENABLED=false`. To enable account controls, set it to `true` and use the following build variables.
 
-Production builds only accept a live publishable key. Before turning on accounts, configure a production instance in Clerk with a domain you control, set the two build variables on Railway and redeploy. Never put a secret key in a `VITE_` variable. Authentication alone grants no premium privileges. Verify sessions and entitlements on the server before adding paid features.
+| `VITE_CLERK_ENVIRONMENT` | `VITE_CLERK_PUBLISHABLE_KEY` | `VITE_CLERK_ALLOWED_ORIGINS` |
+| --- | --- | --- |
+| `development` | Taptrum `pk_test_` | `http://localhost:5173` |
+| `test` | Taptrum `pk_test_` | The test service's exact HTTPS origin |
+| `production` | Taptrum `pk_live_` | A verified custom HTTPS origin with matching Clerk host, e.g. `https://play.example.com` and `clerk.play.example.com` |
+
+Locally copy `.env.example` to `.env.development.local`, enter the development values and run `npm run dev`. The example sets `PORT=5173`. Open the configured origin and select **Sign in** in the library. Joining on LAN addresses stays guest-only.
+
+On Railway leave `PORT` to Railway and rebuild after any change. Specify exactly one origin without a path, trailing slash or wildcard. When `VITE_CLERK_ENVIRONMENT` is omitted, the original behavior remains. Dev servers accept development keys and builds accept live keys. Never put a secret key in a `VITE_` variable. Authentication alone grants no premium privileges. Verify sessions and entitlements on the server before adding paid features.

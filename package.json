@@ -7,7 +7,7 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "node server/index.mjs --dev",
+    "dev": "node --env-file-if-exists=.env.development.local server/index.mjs --dev",
     "build": "tsc --noEmit && vite build",
     "start": "node server/index.mjs",
     "test": "node --test test/*.test.mjs",
