@@ -86,7 +86,12 @@ function App(){
   },[notice])
   function action(data:Action, done?:(ack:Ack)=>void){
     if(active.current) return
-    if(!socket.connected){
+    const entering=data.type==='create'||data.type==='join'||data.type==='resume'
+    // The library can paint before the first handshake. Socket.IO buffers a
+    // single entry request until connected, with the same 8s expiry below.
+    // Never queue gameplay moves or compete with an existing seat's resume.
+    const connecting=!socket.connected
+    if(connecting&&(!entering||!socket.active||currentSeat())){
       setNotice('Connecting to Taptrum. Try again in a moment.')
       return
     }
@@ -94,14 +99,15 @@ function App(){
       data={...data,position:room.position}
     }
     if(data.type==='answer' && room?.stage) data={...data,stage:room.stage}
-    if(data.type==='create'||data.type==='join'||data.type==='resume')void loadLobby().catch(()=>{})
+    if(entering)void loadLobby().catch(()=>{})
     active.current=true
     setBusy(true)
     setError('')
-    setNotice('')
+    setNotice(connecting?'Connecting to Taptrum…':'')
     socket.timeout(8000).emit('action',data,(err:Error|null,result:Ack)=>{
       setBusy(false)
       active.current=false
+      if(connecting)setNotice('')
       if(err){
         setNotice('Couldn’t reach the room. Please try again.')
         if(socket.connected) socket.disconnect().connect()
