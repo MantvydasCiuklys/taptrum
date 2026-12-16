@@ -5,12 +5,12 @@ import './getting-started.css'
 const steps=[
   {
     title:'Pick a game to host',Icon:MonitorPlay,
-    text:<>Tap a game on a shared screen. Hosting on your phone? Choose <b>Play on this device</b> in the lobby.</>,
+    text:<>Tap a game to preview it, then choose <b>Host game</b>. To play on the same phone, choose <b>Play on this device</b> in the lobby.</>,
     illustration:'The same game selected in the Taptrum library on a monitor or a phone.',
   },
   {
     title:'Join from your phones',Icon:Scan,
-    text:<>Players scan the QR code or enter the four-letter code in <b>Join room</b>.</>,
+    text:<>Players scan the QR code or enter the four-letter code in <b>Join room</b>.{import.meta.env.VITE_TRANSPORT!=='cloud'&&<> Hosting on a phone? Tap <b>Play on TV</b> to connect a bigger screen.</>}</>,
     illustration:'A phone scans the room invitation and a player icon appears on the shared screen.',
   },
   {

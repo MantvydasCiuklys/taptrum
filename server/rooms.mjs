@@ -31,6 +31,7 @@ import { beginRelayLeg, contribute, relayView, selectPrint, showChain } from './
 import { check, cleanText, finishScoring, InvalidAction, submit, turnView } from './rules.mjs'
 import { eligible, extensionMs, isOpeningStage, openBallot } from './stages.mjs'
 import { validBrush, validPoints } from './strokes.mjs'
+import { attachScreens, screenSeat } from './screens.mjs'
 export { check, InvalidAction } from './rules.mjs'
 
 const letters = 'BCDFGHJKMNPQRSTVWXYZ'
@@ -135,6 +136,10 @@ export function roomState(room, seat) {
   }
   const reveal = phase === 'reveal' || phase === 'final'
   const player = playingSeat(room, seat)
+  // Relay assigns a private prompt to every non-host during play. Use its
+  // shared view then, and only the revealed steps of the gallery afterward.
+  const viewer = seat === screenSeat && (game === 'lens' || (game === 'relay' && phase === 'play'))
+    ? room.host : player
   const base = {
     code, game, phase, round, total: total(room), endAt, extensions: room.extensions ?? 0, serverNow: Date.now(),
     pace: room.settings?.[game]?.pace ?? 1, topics: selectedTopics(room),
@@ -143,7 +148,7 @@ export function roomState(room, seat) {
     randomCategory: !!room.settings?.[game]?.randomCategory,
     ...(deckKey(game) === 'quiz' ? {difficulty:selectedDifficulty(room)} : {}),
     remote: room.remote, position: position(room), me: player.id, gameInstance: room.gameInstance ?? code,
-    ...(game === 'relay' ? relayView(room, player) : turnView(room, player, reveal)),
+    ...(game === 'relay' ? relayView(room, viewer) : turnView(room, viewer, reveal)),
     players: room.players.map(p => ({
       id: p.id, name: p.name, avatar: p.avatar, connected: online(p), left: p.token === null,
       ...(p.resting ? { resting: true } : {}),
@@ -152,6 +157,8 @@ export function roomState(room, seat) {
     })),
   }
   if (room.host.playerId) base.phoneMode = true
+  if (seat === room.host && room.tv) base.tvConnected = true
+  if (seat === screenSeat) base.waitingCount = room.waiting?.length ?? 0
   if (phase === 'final' && room.finishers) base.finishers = room.finishers
   if (player !== seat) base.hosting = true
   if (quizPreferenceAvailable(room, seat)) base.freshQuiz = seat.seenQuiz !== undefined
@@ -192,6 +199,7 @@ function publish(room) {
   // A waiting phone gets its private view on entry and no game events
   // until its seat is promoted in the lobby.
   for (const seat of participants(room)) seat.socket?.emit('state', roomState(room, seat))
+  room.tv?.socket?.emit('state', roomState(room, screenSeat))
 }
 
 function cancelAnswerGrace(player) {
@@ -406,6 +414,7 @@ export function revealIfComplete(room) {
 
 function broadcastCanvas(room) {
   for (const seat of participants(room)) seat.socket?.emit('canvas', room.strokes)
+  room.tv?.socket?.emit('canvas', room.strokes)
 }
 
 // Keep a bounded replay buffer for reconnecting clients. Echo only validated
@@ -438,6 +447,7 @@ export function ink({ room, seat }, event) {
     room.pointCount += points.length
   }
   for (const other of participants(room)) if (other !== seat) other.socket?.emit('ink', update)
+  room.tv?.socket?.emit('ink', update)
   return true
 }
 
@@ -452,6 +462,7 @@ function unbind(seat, reason) {
 
 function closeRoom(rooms, room, reason) {
   rooms.delete(room.code)
+  room.tv?.close(reason)
   stopClock(room)
   clearTimeout(room.expiry)
   for (const seat of members(room)) unbind(seat, reason)
@@ -492,6 +503,7 @@ export function joinPlayer(room, action) {
 }
 
 function enter(rooms, socket, action) {
+  check(!socket.data.tvOnly, 'The TV is display only.')
   check(!socket.data.session, 'Leave the current room first.')
   let room, seat
   if (action.type === 'create') {
@@ -970,6 +982,7 @@ function act(rooms, socket, action, ack) {
 
 export function attachRooms(io) {
   const rooms = new Map()
+  attachScreens(io, roomState, randomHex)
   io.httpServer?.once('close', () => {
     for (const room of rooms.values()) closeRoom(rooms, room)
   })
@@ -1001,7 +1014,7 @@ export function attachRooms(io) {
     })
     socket.on('sync', () => {
       tick()
-      const { room, seat } = socket.data.session ?? {}
+      const { room, seat } = socket.data.session ?? socket.data.tv ?? {}
       if (room?.game === 'draw' && !isWaiting(room, seat) && ++syncs <= 5) socket.emit('canvas', room.strokes)
     })
     socket.on('disconnect', () => {

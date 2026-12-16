@@ -7,6 +7,7 @@ import {Modal} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
 import {Remote} from './Remote'
+import TvButton from './TvButton'
 import {Invite,Reserved} from './Arrivals'
 import { HowTo, Join } from './Home'
 import { games } from './games'
@@ -21,8 +22,11 @@ import type { Action, Room, Ack, Reservation } from './protocol'
 import './style.css'
 import './room.css'
 import './lobby.css'
+import './library.css'
 
 const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : io({autoConnect:false})
+const TvReceiver=lazy(()=>import('./TvReceiver'))
+const television=import.meta.env.VITE_TRANSPORT!=='cloud' && /^\/tv\/?$/.test(location.pathname)
 const loadLobby=()=>import('./Lobby')
 const loadStage=()=>import('./Room')
 const Lobby=lazy(loadLobby)
@@ -49,11 +53,13 @@ window.addEventListener('vite:preloadError',event=>{
   }catch{}
 })
 let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
-if(joinCode) enterLink(joinCode)
+if(joinCode&&!television) enterLink(joinCode)
 
 type Panel = 'join'|'playHere'|'help'|'exit'|'lobby'|null
 
 function App(){
+  const [searchSlot,setSearchSlot]=useState<HTMLDivElement|null>(null)
+  const [homeVersion,resetHome]=useState(0)
   const [room,setRoom] = useState<Room|null>(null)
   const [reservation,reserve]=useState<Reservation|null>(null)
   const [panel,setPanel] = useState<Panel>(joinCode&&!currentSeat()?'join':null)
@@ -232,7 +238,11 @@ function App(){
       else await document.documentElement.requestFullscreen()
     } catch {setNotice('Full screen isn’t available in this browser.')}
   }
-  const goHome = ()=>{if(seated) show('exit'); else show(null)}
+  const goHome = ()=>{
+    if(seated)return show('exit')
+    show(null)
+    if(!panel){resetHome(v=>v+1);window.scrollTo(0,0)}
+  }
   const exitText = host?'End room':'Leave room'
 
   if(panel==='join'&&joinCode&&!seated)return <div className="app invite-entry">
@@ -250,13 +260,16 @@ function App(){
   return <div style={{'--accent':accent} as React.CSSProperties} className={'app '+(seated?'in-room theme-'+seated.game:'')} onClickCapture={e=>{
     if((e.target as HTMLElement).closest('button:not(.mute)')) {sound.unlock();sound.play('tap')}
   }}>
-    <header className="site-header"><div className="shell topbar">
+    <header className={'site-header'+(!seated&&!restoring?' library-header':'')}><div className="shell topbar">
       <button className="brand" aria-label="Taptrum home" onClick={goHome}><img alt="" src="/taptrum.svg"/>Taptrum</button>
+      {!seated&&!restoring&&<div className="search-slot" ref={setSearchSlot}/>}
       <nav aria-label="Game controls">
         {host&&room&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
         {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy} back={()=>show('lobby')}/>}
         {!seated&&<MyPosters/>}
         {Account&&!seated&&!restoring&&<Suspense fallback={null}><Account/></Suspense>}
+        {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
+          <TvButton socket={socket} room={room} notify={setNotice}/>}
         <button className="head-help" onClick={()=>show('help')} aria-label="How to play"><CircleHelp/><span>How to play</span></button>
         <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}</button>
         {document.fullscreenEnabled&&<button className="icon expand" onClick={expand} aria-label={full?'Exit fullscreen':'Enter fullscreen'} title={full?'Exit fullscreen':'Enter fullscreen'}>{full?<Minimize/>:<Maximize/>}</button>}
@@ -265,7 +278,7 @@ function App(){
       </nav>
     </div></header>
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
-    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading">Rejoining the room…</main> : <Library busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
+    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading">Rejoining the room…</main> : <Library key={homeVersion} searchSlot={searchSlot} busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy} returnLobby={()=>show('lobby')}/>}
@@ -285,4 +298,6 @@ function App(){
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(<AlbumProvider><App/></AlbumProvider>)
+createRoot(document.getElementById('root')!).render(<AlbumProvider>
+  {television?<Suspense fallback={<main className="loading">Opening TV…</main>}><TvReceiver socket={socket}/></Suspense>:<App/>}
+</AlbumProvider>)

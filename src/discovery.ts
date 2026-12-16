@@ -1,4 +1,5 @@
 import {games, gameIds} from './games'
+import {gameLines} from './gameLines'
 import {fits, needs, type Need, type Options} from './filters'
 import {customGames} from '../shared/custom.mjs'
 import type { Game } from './protocol'
@@ -99,7 +100,7 @@ const index=gameIds.map(id=>{
   const title=normalize(game.title)
   const aliases=[synonyms[id],!game.seconds?'untimed':'',game.min===1?'solo':'',
     customGames.includes(id)?'custom packs own prompts':''].join(' ')
-  const fields=[title,game.tags.join(' '),aliases,game.line,game.rules].map(field=>normalize(field).split(' '))
+  const fields=[title,game.tags.join(' '),aliases,game.line+' '+gameLines[id],game.rules].map(field=>normalize(field).split(' '))
   return {id,title,fields}
 })
 

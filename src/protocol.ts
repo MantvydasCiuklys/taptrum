@@ -56,6 +56,7 @@ export type Reservation = {
   guest:Pick<Player,'id'|'name'|'avatar'>
 }
 export type Room = {
+  tvConnected?:boolean
   tale?:{speaker:string;ideas?:string[];lie?:number;passed?:boolean}
   shelf?:{
     items?:string[]

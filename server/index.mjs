@@ -52,7 +52,7 @@ const server = createServer(async (req,res) => {
   if (vite) return vite.middlewares(req,res)
   try {
     const path = new URL(req.url,'http://localhost').pathname
-    const file = resolve(dist, path === '/' ? 'index.html' : '.'+path)
+    const file = resolve(dist, ['/', '/tv', '/tv/'].includes(path) ? 'index.html' : '.'+path)
     if (!file.startsWith(dist) || !(await stat(file)).isFile()) throw Error()
     res.setHeader('Content-Type',types[extname(file)] ?? 'application/octet-stream')
     res.setHeader('Cache-Control',path.startsWith('/assets/')?'public, max-age=31536000, immutable':'no-cache')

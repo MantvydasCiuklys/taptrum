@@ -87,12 +87,7 @@ dialog.filter-games{width:min(520px,94vw)}
 }
 .active-filters button svg.lucide{width:14px;height:14px}
 .active-filters .reset-needs{color:var(--text);background:none}
-@media(max-width:1000px){
-  .library .library-search:has(.secondary) .search-field{width:160px}
-  .intro:has(.secondary) p{max-width:34ch}
-}
 @media(max-width:760px){
-  .library .library-search:has(.secondary) .search-field{width:auto}
   .active-filters{margin:-3px 0 16px;gap:6px}
   .active-filters span{font-size:13px;margin-right:3px}
   .active-filters button{font-size:12px;padding-inline:8px;gap:6px}
@@ -117,10 +112,4 @@ dialog.filter-games{width:min(520px,94vw)}
   .need-list i{width:21px;height:21px}
   .filter-games .apply-filters{padding:14px 0 18px}
   .filter-games .apply-filters button{font-size:15px;min-height:47px}
-  .library .library-search:has(.secondary) .secondary{padding:0 10px;min-height:34px;height:34px;top:99px}
-  .library .library-search:has(.secondary) .secondary svg{display:none}
-}
-@media(max-width:369px){
-  .library .library-search:has(.secondary) .search-field svg{display:none}
-  .library .library-search:has(.secondary) .search-field button svg{display:block}
 }

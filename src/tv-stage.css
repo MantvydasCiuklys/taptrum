@@ -1,0 +1,125 @@
+/* One board, scaled to the TV's safe area. Let the receiver toolbar fade above it. */
+.tv-stage{
+  position:relative;height:100vh;height:100dvh;width:100%;overflow:hidden;
+  background:radial-gradient(ellipse at 86% 0%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 55%)
+}
+.tv-frame{
+  position:absolute;inset:max(54px,7%) 5% 5%;
+  display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center
+}
+.tv-board{width:1180px}
+.tv-lobby{display:grid;grid-template-columns:422px minmax(0,1fr);gap:56px}
+.tv-join{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 36px;background:var(--panel);border-radius:30px;border:1px solid var(--line);text-align:center
+}
+.tv-join h2,.tv-wordmark,.tv-ready,.tv-ready h2,.tv-ready>span,.tv-listen,.tv-guests li{
+  display:flex;align-items:center;gap:12px
+}
+.tv-join h2{font-size:30px}
+.tv-join h2 svg{color:var(--lime);width:29px;height:29px}
+.tv-join>svg{width:100%;height:auto;margin:23px 0;border-radius:20px}
+.tv-join>span,.tv-join>p{font-size:19px;color:#c5c5ce}
+.tv-join h2+p{padding:48px 0}
+.tv-join strong{font:800 66px/1.16 var(--display);letter-spacing:.1em;color:var(--lime);padding-left:.1em;margin-bottom:8px}
+.tv-lineup{min-width:0}
+.tv-wordmark{font:800 32px var(--display);gap:8px;letter-spacing:-.068em;margin-bottom:24px}
+.tv-wordmark img{width:37px}
+.tv-feature{
+  --shade:color-mix(in srgb,var(--accent) 22%,#08070d);
+  border-radius:24px;min-height:208px;position:relative;overflow:hidden;
+  display:flex;align-items:center;background:var(--shade);box-shadow:inset 0 0 0 1px #ffffff12
+}
+.tv-feature .game-art{
+  position:absolute;right:0;top:0;width:52%;height:100%;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 32%);
+  mask-image:linear-gradient(to right,transparent,#000 32%)
+}
+.tv-feature>div{position:relative;width:55%;padding:24px 0 24px 32px}
+.tv-feature h1{font-size:48px}
+.tv-feature p{font-size:22px;line-height:1.35;color:#ffffffe5;margin-top:12px;text-wrap:pretty}
+.tv-ready{margin:31px 0 17px;justify-content:space-between}
+.tv-ready h2{font-size:26px}
+.tv-ready h2 svg,.tv-ready>span svg{width:24px;height:24px}
+.tv-ready h2 span,.tv-ready>span{font:530 19px var(--body);letter-spacing:-.02em;color:#bebec9}
+.tv-ready>span.positive{color:var(--lime);gap:6px}
+.tv-rules{border-top:1px solid var(--line);padding-top:25px}
+.tv-rules h2{font-size:23px}
+.tv-rules p{font-size:22px;margin-top:10px;line-height:1.46;color:#c5c5cf;text-wrap:pretty}
+.tv-guests{margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tv-guests li{
+  list-style:none;background:var(--panel);border-radius:13px;font-size:21px;
+  padding:13px 15px;justify-content:space-between;min-width:0
+}
+.tv-guests .face{font-size:inherit}
+.tv-guests li>svg{color:var(--text)}
+.tv-guests:has(li:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.tv-guests:has(li:nth-child(9)) li{padding-inline:11px;font-size:19px}
+@media(prefers-reduced-motion:no-preference){
+  .tv-guests li{animation:tv-arrive .3s ease-out}
+  @keyframes tv-arrive{from{opacity:0;transform:translateY(8px)}}
+}
+.tv-game{pointer-events:none}
+.tv-game .room.match.host,.tv-game .room.results{width:100%;padding:0}
+.tv-game .round-bar>span:first-child{font-size:25px}
+.tv-game .round-bar>span:nth-child(2),.tv-game .round-bar>strong{font-size:20px}
+.tv-game .countdown>span{font-size:24px}
+.tv-game .host-action{justify-content:center}
+.tv-game .host-action>span{font-size:20px}
+.tv-game .take-break{margin-block:90px}
+.tv-game .gameplay{margin-block:44px 24px}
+.tv-game .gameplay .question h1{font-size:46px}
+.tv-game .kicker,.tv-game .fact,.tv-game .hint{font-size:20px}
+.tv-game .results h1{font-size:52px}
+.tv-game .scores>div,.tv-game .scores .face{font-size:18px}
+.tv-game .scores:not(.final-scores){grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.tv-game .timing-results{max-width:none}
+.tv-game .confetti{inset:-40% -10%;height:120vh}
+.tv-listen{justify-content:center;color:var(--light);margin-top:16px;font-size:20px}
+.tv-listen svg{color:var(--accent)}
+/* Reuse the public host view and answer tiles. Leave controls on phones. */
+.tv-game :is(
+  .host-action>button,.action-buttons,.pause-clock,.take-break button,.result-actions,
+  .night-summary>div,.night-summary .up-next>svg,.story-prints,.save-poster,.drawing-poster,
+  .page-gallery button,.map-tools,.cross-foot button,.buzz-ref,.buzz-order header button,
+  .vault-recap details,.show-curio,.circuit-routes button>svg
+){display:none}
+.tv-game .closest-pins,.tv-game .circuit-routes>div:first-child{max-height:none;overflow:visible}
+.tv-game .closest-pins button,.tv-game .circuit-routes button{padding-block:5px}
+.tv-game .credit-link{color:inherit;text-decoration:none}
+/* Let large reveal boards use the width of the TV before scaling down. */
+@media(orientation:landscape){
+  .tv-game .stamp-results{--stamp-size:64px}
+  .tv-game .stamp-scores{max-width:none;gap:4px 24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tv-game .stamp-scores>div{padding-block:6px}
+  .tv-game .stamp-scores .stamp-strip{--stamp-size:42px}
+  .tv-game .stamp-scores .face{justify-content:flex-start}
+  .tv-game .stamp-results p{display:none}
+  .tv-game .dinner:has(.dinner-outcome){
+    display:grid;grid-template-columns:1.75fr 1fr;gap:16px 26px;align-items:center
+  }
+  .tv-game .dinner:has(.dinner-outcome) h1{grid-column:span 2;font-size:37px}
+  .tv-game .dinner:has(.dinner-outcome) .dinner-board{
+    width:100%;margin:0;--chair:50px;--seat-type:17px
+  }
+  .tv-game .dinner-outcome article{padding:9px 14px}
+  .tv-game .dinner-outcome article p{margin-top:3px;font-size:17px}
+  .tv-game .dinner-outcome summary{list-style:none;color:var(--text)}
+}
+@media(orientation:portrait){
+  .tv-board{width:600px}
+  .tv-lobby{grid-template-columns:1fr;gap:32px}
+  .tv-join>svg{width:284px}
+  .tv-wordmark{display:none}
+  .tv-guests:has(li:nth-child(9)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tv-game .round-bar>span:nth-child(2){position:static;transform:none}
+  .tv-game .gameplay .question h1{font-size:32px}
+}
+@media(orientation:portrait) and (max-width:760px){
+  .tv-board:has(.tv-game){width:420px}
+  .tv-game .round-bar>span:first-child,.tv-game .countdown>span{font-size:20px}
+  .tv-game .round-bar>span:nth-child(2),.tv-game .round-bar>strong{font-size:16px}
+  .tv-game .scores:not(.final-scores){grid-template-columns:repeat(auto-fit,minmax(195px,1fr))}
+  .tv-game .scores>div,.tv-game .scores .face{font-size:15px}
+  .tv-game .scores>div{padding-inline:9px;gap:7px}
+}
