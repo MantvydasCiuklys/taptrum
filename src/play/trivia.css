@@ -1,0 +1,19 @@
+.trivia-announcement{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+}
+.trivia-options .trivia-tally{
+  position:absolute;inset:auto 16px 9px;height:4px;
+  background:#ffffff1a;border-radius:99px;pointer-events:none
+}
+.trivia-tally i{display:block;height:100%;border-radius:inherit;background:#d6d6df}
+.trivia-options .picked .trivia-tally i{background:var(--accent)}
+.trivia-options .winner .trivia-tally i,.trivia-options .winner .your-choice{background:var(--lime)}
+.trivia-options .choice.faded:has(.trivia-tally){opacity:.72}
+@media(prefers-reduced-motion:no-preference){
+  .trivia-tally i{transform-origin:left;animation:trivia-fill .46s cubic-bezier(.2,.8,.36,1) both}
+  @keyframes trivia-fill{from{transform:scaleX(0)}}
+}
+@container answers (max-width:900px){
+  .trivia-options .trivia-tally{inset:auto 12px 6px;height:3px}
+  .trivia-options .choice:has(.trivia-tally){padding-block:9px 14px}
+}

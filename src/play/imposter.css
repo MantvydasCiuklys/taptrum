@@ -1,0 +1,88 @@
+.clue-round .role-card{min-height:170px;padding:15px;gap:10px}
+.clue-round .role-card>svg{width:43px;height:43px}
+.clue-round .role-card b{font-size:clamp(23px,5.5vw,29px);overflow-wrap:anywhere}
+.clue-round .role h2{margin:18px 0 6px}
+.clue-round .role p{font-size:15px;line-height:1.4;text-wrap:balance}
+.clue-round .question{margin-bottom:22px}
+.clue-round .lead{margin-bottom:0}
+.clue-twist{
+  padding:15px;margin:22px auto;max-width:660px;border-radius:16px;
+  background:color-mix(in srgb,var(--accent) 8%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--accent) 19%,transparent)
+}
+.clue-twist>div,.clue-reminder{display:flex;align-items:center;justify-content:center;gap:7px}
+.clue-twist>div{color:var(--accent);font-size:16px;font-weight:600;line-height:1.25;flex-wrap:wrap}
+.clue-twist svg,.clue-reminder svg{width:17px;height:17px}
+.clue-twist strong{font-weight:680;letter-spacing:-.025em;color:#fff;padding-left:9px;border-left:1px solid var(--line-hi)}
+.clue-twist p{font-size:18px;color:var(--light);margin-top:5px;text-wrap:balance}
+.clue-round .speaker-order>div:first-child b,.clue-round .speaker-order>.mine b{color:var(--accent)}
+.clue-round .speaker-order>div:has(button){padding:0;border:0;background:none}
+.clue-round .speaker-order button{
+  width:100%;height:100%;border:1px solid var(--line);border-radius:inherit;background:var(--panel);
+  padding:10px;justify-content:flex-start;gap:7px;min-height:46px;min-width:0
+}
+.clue-round .speaker-order .mine{background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.clue-round .speaker-order button[aria-pressed=true]{border-color:var(--lime);background:#d2ff5410}
+.clue-round .speaker-order button>svg{margin-left:auto;color:var(--lime);width:16px;height:16px}
+.clue-hunch{font-size:14px;margin-top:12px;text-wrap:balance}
+.clue-hunch strong{color:var(--lime)}
+.clue-reminder{margin:0 auto 13px;color:var(--lime);font-size:15px}
+.clue-verdict{max-width:720px;margin:20px auto 0;text-wrap:balance}
+.clue-verdict strong{font-size:18px;font-weight:570}
+.clue-verdict p{margin-top:4px}
+.match.player .clue-twist,.sample-side .clue-twist{padding:12px;margin:16px auto}
+.match.player .clue-twist>div,.sample-side .clue-twist>div{font-size:14px}
+.match.player .clue-twist p,.sample-side .clue-twist p{font-size:15px;line-height:1.36}
+@media(hover:hover){
+  .clue-round .speaker-order button[aria-pressed=false]:hover{border-color:var(--line-hi);background:var(--raised)}
+}
+@media(max-width:760px){
+  .clue-round .speaker-order button{font-size:15px;gap:5px;padding:8px}
+  .clue-round .speaker-order>div{min-height:46px}
+  .clue-verdict strong{font-size:16px}
+  .clue-verdict p{font-size:14px}
+}
+@media(max-width:359px){
+  .clue-round .speaker-order button{gap:4px;padding:6px}
+  .clue-round .speaker-order button[aria-pressed=true] b{color:var(--lime)}
+  .clue-round .speaker-order button[aria-pressed=true]>svg{display:none}
+}
+@media(max-height:760px) and (max-width:760px){
+  .clue-round .role-card{min-height:145px;gap:7px;padding:12px}
+  .clue-round .role h2{margin-top:12px}
+  .clue-round .role-card span,.clue-round .role p{font-size:14px}
+  .match.player .clue-twist{padding:10px;margin:12px auto}
+  .clue-hunch{margin-top:9px}
+}
+/* Keep the verdict beside the totals for a full table. On phones the
+   imposter is already named above, so each tally can stay on one row. */
+@media(max-width:760px){
+  .theme-imposter .poll-grid:has(.vote:nth-child(6) .votes) .vote{
+    min-height:51px;flex-wrap:nowrap;gap:4px;padding:8px
+  }
+  .theme-imposter .poll-grid:has(.vote:nth-child(6) .votes) .face{flex:1;justify-content:flex-start;gap:5px;font-size:14px}
+  .theme-imposter .poll-grid:has(.vote:nth-child(6) .votes) .avatar{width:24px!important;height:24px!important}
+  .theme-imposter .poll-grid:has(.vote:nth-child(6) .votes) .votes{margin:0;gap:3px;color:inherit}
+  .theme-imposter .poll-grid:has(.vote:nth-child(6) .votes) .hidden-badge{display:none}
+}
+@media(min-width:1160px) and (max-height:900px){
+  .theme-imposter .room.match.host:has(.poll-grid .vote:nth-child(9) .votes){padding-block:15px}
+  .theme-imposter .room.host:has(.poll-grid .vote:nth-child(9) .votes) .gameplay{margin-block:18px}
+  .theme-imposter .room.host:has(.poll-grid .vote:nth-child(9) .votes) :is(.question,.secret-reveal){margin-bottom:13px}
+  .theme-imposter .room.host .poll-grid:has(.vote:nth-child(9) .votes){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .theme-imposter .room.host .poll-grid:has(.vote:nth-child(9) .votes) .vote{min-height:54px;padding:8px 11px;gap:7px}
+  .theme-imposter .room.host .poll-grid:has(.vote:nth-child(9) .votes) .face{font-size:16px;gap:7px}
+  .theme-imposter .room.host:has(.poll-grid .vote:nth-child(9) .votes) :is(.scores,.clue-verdict){margin-top:12px}
+  .theme-imposter .room.host:has(.poll-grid .vote:nth-child(9) .votes) .scores>div{padding-block:7px}
+}
+@media(min-width:991px){
+  .sample-side.player .clue-round .role p{display:none}
+  .sample-side.player .clue-round .role h2{margin-block:10px}
+  .sample-side.player .clue-round .clue-twist{margin-block:10px}
+  .sample-side.player .clue-round .speaker-order>div{padding-block:6px}
+}
+@media(max-width:760px){
+  .clue-round:has(.speaker-order>:nth-child(9)) .role-card{min-height:132px;padding:10px;gap:7px}
+  .clue-round:has(.speaker-order>:nth-child(9)) .role h2{margin-top:11px}
+  .clue-round:has(.speaker-order>:nth-child(9)) .clue-twist{margin-block:11px;padding-block:9px}
+}

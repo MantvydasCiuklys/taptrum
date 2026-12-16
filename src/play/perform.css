@@ -1,9 +1,23 @@
 .performer,.act-stats,.act-stats span,.secret-action,.perform-actions,.off-limits div,.out-loud,.act-log>div,.pair-groups section>div{display:flex;align-items:center;justify-content:center;gap:10px}
 .act-stats{gap:26px;margin:25px auto 0;color:var(--text);font-size:17px}
 .act-stats>span:first-child,.act-log .lucide-check{color:var(--lime)}
-.secret-action{color:var(--text);font-size:15px;margin-bottom:16px}
-.secret-action svg{width:18px}
-.act-card{display:grid;align-content:center;gap:12px;padding:24px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);min-height:clamp(170px,26svh,310px);animation:deal-in .2s ease-out}
+.secret-action{justify-content:space-between;color:var(--text);font-size:14px;margin-bottom:10px;gap:6px}
+.secret-action span,.act-streak,.act-twist{display:flex;align-items:center;justify-content:center;gap:7px}
+.secret-action svg,.act-twist svg,.act-streak svg{width:17px}
+.act-toggle{min-height:44px;font-weight:580;gap:6px;color:var(--light);border-radius:8px;padding:0 4px}
+.act-toggle i{display:flex;width:31px;padding:3px;background:#46464d;border-radius:20px}
+.act-toggle i:before{content:'';background:white;width:13px;height:13px;border-radius:50%;transition:transform .16s}
+.act-toggle[aria-checked=true]{color:var(--accent)}
+.act-toggle[aria-checked=true] i{background:var(--accent)}
+.act-toggle[aria-checked=true] i:before{background:var(--bg);transform:translateX(12px)}
+.act-twist,.act-streak{justify-self:center;max-width:100%;color:var(--light);font-weight:550;line-height:1.35;
+  border-radius:12px;padding:9px 13px;background:color-mix(in srgb,var(--accent) 10%,transparent);text-wrap:balance}
+.act-streak{width:fit-content;margin:17px auto 0}
+.act-twist svg,.act-streak svg{color:var(--accent)}
+.act-log>.in-streak{box-shadow:inset 3px 0 var(--accent)}
+.act-hit{animation:act-hit .32s ease-out}
+@keyframes act-hit{40%{transform:scale(1.15)}}
+.act-card{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:12px;padding:24px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);min-height:clamp(170px,26svh,310px);animation:deal-in .2s ease-out}
 .act-card>span{font-size:16px;color:var(--text)}
 .act-card h1{font-size:clamp(28px,8.5vw,47px);color:var(--accent)}
 @keyframes deal-in{from{transform:translateY(6px);opacity:.5}}
@@ -40,4 +54,32 @@
   .act-log>div{padding:11px 15px;font-size:16px}
   .perform-actions button{padding-inline:10px;font-size:19px}
   .pair-groups section{gap:11px;padding:15px}
+}
+@media(max-width:480px){
+  .act-card{padding:18px 10px;gap:10px}
+  .act-card>span,.act-twist,.act-streak{font-size:15px}
+  .off-limits{margin-top:0;padding-top:10px}
+  .off-limits div{margin-top:8px;gap:6px}
+  .off-limits span{font-size:16px;padding:6px 9px}
+}
+@media(max-height:740px), (max-width:359px){
+  .act-card{gap:7px;padding-block:12px;min-height:156px}
+  .secret-action{margin-bottom:5px;font-size:13px}
+  .act-toggle,.secret-action span{gap:5px}
+  .act-twist{font-size:14px;padding:7px 9px}
+  .off-limits{padding-top:6px}
+  .off-limits div{margin-top:6px}
+  .off-limits span{font-size:15px;padding:5px 8px}
+  .perform-actions{margin-top:10px}
+  .perform-actions button{min-height:54px}
+  .perform-actions+.act-stats{margin-top:12px}
+  .perform-actions+.act-stats+.phone-help{font-size:14px;margin-top:8px}
+}
+.practice-modal .sample-side .act-card{margin:0 auto;padding:10px;min-height:130px;gap:8px}
+.sample-side .perform-actions button{min-height:48px}
+.sample-side .perform-actions+.act-stats{margin-top:12px}
+@media(max-height:620px) and (max-width:620px){
+  .sample-side .act-card>span{display:none}
+  .sample-side .secret-action{margin-bottom:0}
+  .sample-side .perform-actions{margin-top:7px}
 }

@@ -35,6 +35,22 @@ const aliases = {
   drum: ['drums'], microphone: ['mic'], dice: ['die'], shirt: ['tshirt'], watch: ['wristwatch'],
   cup: ['mug'], phone: ['telephone', 'smartphone', 'cellphone', 'mobilephone'],
   television: ['tv'], backpack: ['rucksack'],
+  ladybug: ['ladybird', 'ladybeetle'], firefly: ['lightningbug'], hippo: ['hippopotamus'], rhino: ['rhinoceros'],
+  starfish: ['seastar'], stingray: ['ray'], dinosaur: ['dino', 'trex', 'tyrannosaurus'],
+  clover: ['fourleafclover', 'shamrock'], palmtree: ['palm'], beehive: ['hive'],
+  wave: ['oceanwave'], well: ['wishingwell'], kiwi: ['kiwifruit'],
+  corn: ['maize', 'cornonthecob'], pancakes: ['pancake'], noodles: ['noodle', 'spaghetti'],
+  lollipop: ['lolly', 'sucker'], chocolate: ['chocolatebar', 'barofchocolate'], peanut: ['peanuts'],
+  popsicle: ['icelolly', 'icepop'], soda: ['sodacan', 'softdrink', 'pop'],
+  kettle: ['teakettle'], fridge: ['refrigerator'], fryingpan: ['pan', 'skillet'],
+  bathtub: ['bath', 'tub'], sofa: ['couch'], lightbulb: ['bulb'], flashlight: ['torch'],
+  laptop: ['computer', 'laptopcomputer'], headphones: ['headset'], earring: ['earrings'],
+  mitten: ['mitt', 'mittens'], tie: ['necktie'], zipper: ['zip'], cane: ['walkingstick'],
+  tooth: ['teeth'], mustache: ['moustache'], braid: ['plait'], taxi: ['cab', 'taxicab'],
+  skis: ['ski'], trafficlight: ['trafficlights', 'stoplight'], wheel: ['tire', 'tyre'],
+  astronaut: ['spaceman'], chef: ['cook'], ballerina: ['balletdancer'], firefighter: ['fireman'],
+  bowlingpin: ['bowlingpins'], golfclub: ['putter'], swing: ['swings', 'swingset'],
+  seesaw: ['teetertotter'], puzzle: ['jigsaw', 'jigsawpuzzle', 'puzzlepiece'],
 }
 
 function normalized(value) {
