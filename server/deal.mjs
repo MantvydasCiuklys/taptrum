@@ -43,6 +43,10 @@ import { moreIdentities } from './decks/identities-more.mjs'
 import { estimates, milestones } from './decks/numbers.mjs'
 import { confessions, oneLiners } from './decks/party.mjs'
 import { charades, describe } from './decks/perform.mjs'
+import { extraMime } from './decks/mime.mjs'
+import { extraDescribe } from './decks/describe.mjs'
+import { extraSpotted } from './decks/spotted.mjs'
+import { extraTales } from './decks/tales.mjs'
 import { dilemmas, imposterWords, likelyExtra } from './decks/social.mjs'
 import { extraTrivia } from './decks/trivia.mjs'
 import { languageQuiz } from './decks/word-quiz.mjs'
@@ -86,8 +90,8 @@ const decks = {
   timeline: milestones,
   readroom: confessions,
   punchline: oneLiners,
-  mime: charades,
-  describe,
+  mime: [...charades, ...extraMime],
+  describe: [...describe, ...extraDescribe],
   sync,
   relay: scenes,
   market: stalls,
@@ -101,14 +105,14 @@ const decks = {
   train: trainCases,
   mosaic: mosaicScenes,
   museum: exhibits,
-  spotted: moments,
+  spotted: [...moments, ...extraSpotted],
   setlist,
   plot: pictures,
   bill: pictures,
   shelf: belongings,
   lens: belongings,
   shop: belongings,
-  tales,
+  tales: [...tales, ...extraTales],
   rank: rankings,
   poll: polls,
   intro: tracks,
