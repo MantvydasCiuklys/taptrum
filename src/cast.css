@@ -38,7 +38,7 @@
   .in-room .topbar:has(.cast-button):has(.phone-remote,.invite-button) .brand{font-size:0;gap:0}
 }
 @media(max-width:379px){
-  .topbar:has(.cast-button) .brand{font-size:0;gap:0}
+  .in-room .topbar:has(.cast-button) .brand{font-size:0;gap:0}
   .topbar:has(.cast-button) .phone-remote span{display:none}
 }
 .cast-dialog .cast-existing{font-size:13px;margin-top:8px}

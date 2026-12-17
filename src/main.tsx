@@ -8,6 +8,7 @@ import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
 import {Remote} from './Remote'
 import TvButton from './TvButton'
+import HeaderTools from './HeaderTools'
 import {Invite,Reserved} from './Arrivals'
 import { HowTo, Join } from './Home'
 import { games } from './games'
@@ -268,13 +269,15 @@ function App(){
       <nav aria-label="Game controls">
         {host&&room&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
         {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy} back={()=>show('lobby')}/>}
-        {!seated&&<MyPosters/>}
-        {Account&&!seated&&!restoring&&<Suspense fallback={null}><Account/></Suspense>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
           <TvButton socket={socket} room={room} notify={setNotice}/>}
-        <button className="head-help" onClick={()=>show('help')} aria-label="How to play"><CircleHelp/><span>How to play</span></button>
-        <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}</button>
-        {document.fullscreenEnabled&&<button className="icon expand" onClick={expand} aria-label={full?'Exit fullscreen':'Enter fullscreen'} title={full?'Exit fullscreen':'Enter fullscreen'}>{full?<Minimize/>:<Maximize/>}</button>}
+        <HeaderTools compact={!seated&&!restoring}>
+          <button className="head-help" onClick={()=>show('help')} aria-label="How to play" title="How to play"><CircleHelp/><span>How to play</span></button>
+          <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}<span>{sfx?'Mute sound':'Enable sound'}</span></button>
+          {document.fullscreenEnabled&&<button className="icon expand" onClick={expand} aria-label={full?'Exit fullscreen':'Enter fullscreen'} title={full?'Exit fullscreen':'Enter fullscreen'}>{full?<Minimize/>:<Maximize/>}<span>{full?'Exit fullscreen':'Enter fullscreen'}</span></button>}
+          {!seated&&<MyPosters/>}
+          {Account&&!seated&&!restoring&&<Suspense fallback={null}><Account/></Suspense>}
+        </HeaderTools>
         {!seated&&<button className="primary join-button" onClick={()=>show('join')}><ScanLine/>Join room</button>}
         {seated&&<button className="head-exit" onClick={goHome} aria-label={exitText}><LogOut/><span>{exitText}</span></button>}
       </nav>

@@ -3,7 +3,3 @@
   .account-control{padding:0;min-width:36px}
   button.account-control>span{display:none}
 }
-@media(max-width:430px){
-  .topbar:has(.account-control) .brand{font-size:0;gap:0}
-  .topbar:has(.account-control) nav{gap:0}
-}

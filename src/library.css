@@ -255,7 +255,6 @@
   .library-header .brand{font-size:22px}
   .library-header .brand img{width:25px}
   .library-header nav{gap:1px}
-  .library-header .topbar:has(.open-album,.account-control) .brand{font-size:0;gap:0}
   .catalog-nav,.catalog-nav .nav-main{gap:clamp(10px,4vw,20px)}
   .catalog-nav button{font-size:clamp(12px,3.55vw,14px);padding:0}
   .catalog-nav .nav-more{gap:3px}
@@ -325,12 +324,27 @@
   .library-header :is(.open-album,.account-control){padding-inline:0}
   .library-header :is(.open-album,.account-control) span{display:none}
 }
-@media(max-width:565px){
-  .library-header .topbar:has(.open-album):has(.account-control) .brand{font-size:0;gap:0}
+.library-tools,.tool-actions{display:contents}
+.tools-button,.topbar :is(.mute,.expand)>span{display:none}
+@media(max-width:760px){
+  .library-header .topbar{position:relative}
+  .library-header .topbar :is(.tools-button,.cast-button){display:inline-flex;height:44px;min-width:44px}
+  .library-header .join-button{min-height:42px}
+  .library-header .tools-button[aria-expanded=true]{background:var(--raised);color:white}
+  .library-header .tool-actions{
+    display:none;position:absolute;right:0;top:calc(100% - 5px);width:218px;
+    padding:6px;border-radius:16px;border:1px solid var(--line-hi);background:#212124;
+    box-shadow:0 12px 35px #0007;max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain
+  }
+  .library-header .tool-actions.open{display:grid}
+  .library-header .tool-actions :is(.head-help,.icon,.account-control){
+    display:flex;justify-content:flex-start;gap:12px;padding:0 13px;height:46px;color:var(--light);
+    font-size:15px;font-weight:550;letter-spacing:-.02em;outline-offset:-2px
+  }
+  .library-header .tool-actions :is(.head-help,.icon)>span{display:inline}
+  .library-header .tool-actions :is(.head-help,.icon)>svg{color:#bcbcc5}
 }
-@media(max-width:410px){
-  .library-header .topbar:has(.open-album):has(.account-control) .join-button svg{display:none}
-}
-@media(max-width:322px){
-  .library-header .topbar:has(.open-album):has(.account-control) .icon{min-width:27px}
+@media(min-width:456px) and (max-width:760px){
+  .library-header .cast-button span{display:inline}
+  .library-header .cast-button{padding-inline:9px}
 }
