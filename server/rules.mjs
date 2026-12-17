@@ -20,6 +20,11 @@ import {buzzerView} from './buzzer.mjs'
 import {shelfView,shelfSubmit,shelfScore} from './shelf.mjs'
 import { talesScore, talesSubmit, talesView } from './tales.mjs'
 import { billScore, billView } from './bill.mjs'
+import { setEffect } from './dub.mjs'
+import { photoScore, photoSubmit, photoView } from './photo.mjs'
+import { taxiScore, taxiSubmit, taxiView } from './taxi.mjs'
+import { pollScore, pollSubmit, pollView } from './poll.mjs'
+import { introScore, introSubmit, introView } from './intro.mjs'
 import { rankScore, rankSubmit, rankView } from './rank.mjs'
 import { skyScore, skySubmit, skyView } from './sky.mjs'
 import { shopScore, shopSubmit, shopView } from './shop.mjs'
@@ -35,6 +40,22 @@ const aliases = {
   drum: ['drums'], microphone: ['mic'], dice: ['die'], shirt: ['tshirt'], watch: ['wristwatch'],
   cup: ['mug'], phone: ['telephone', 'smartphone', 'cellphone', 'mobilephone'],
   television: ['tv'], backpack: ['rucksack'],
+  ladybug: ['ladybird', 'ladybeetle'], firefly: ['lightningbug'], hippo: ['hippopotamus'], rhino: ['rhinoceros'],
+  starfish: ['seastar'], stingray: ['ray'], dinosaur: ['dino', 'trex', 'tyrannosaurus'],
+  clover: ['fourleafclover', 'shamrock'], palmtree: ['palm'], beehive: ['hive'],
+  wave: ['oceanwave'], well: ['wishingwell'], kiwi: ['kiwifruit'],
+  corn: ['maize', 'cornonthecob'], pancakes: ['pancake'], noodles: ['noodle', 'spaghetti'],
+  lollipop: ['lolly', 'sucker'], chocolate: ['chocolatebar', 'barofchocolate'], peanut: ['peanuts'],
+  popsicle: ['icelolly', 'icepop'], soda: ['sodacan', 'softdrink', 'pop'],
+  kettle: ['teakettle'], fridge: ['refrigerator'], fryingpan: ['pan', 'skillet'],
+  bathtub: ['bath', 'tub'], sofa: ['couch'], lightbulb: ['bulb'], flashlight: ['torch'],
+  laptop: ['computer', 'laptopcomputer'], headphones: ['headset'], earring: ['earrings'],
+  mitten: ['mitt', 'mittens'], tie: ['necktie'], zipper: ['zip'], cane: ['walkingstick'],
+  tooth: ['teeth'], mustache: ['moustache'], braid: ['plait'], taxi: ['cab', 'taxicab'],
+  skis: ['ski'], trafficlight: ['trafficlights', 'stoplight'], wheel: ['tire', 'tyre'],
+  astronaut: ['spaceman'], chef: ['cook'], ballerina: ['balletdancer'], firefighter: ['fireman'],
+  bowlingpin: ['bowlingpins'], golfclub: ['putter'], swing: ['swings', 'swingset'],
+  seesaw: ['teetertotter'], puzzle: ['jigsaw', 'jigsawpuzzle', 'puzzlepiece'],
 }
 
 function normalized(value) {
@@ -69,6 +90,7 @@ export function turnView(room, seat, reveal) {
     result.guesses = guesses
     if (reveal || drawer === seat.id) result.word = card
     if (room.phase === 'reveal') result.posterOK = room.posterOK === true
+    if (room.phase === 'reveal' && drawer === seat.id && room.strokes.length) result.cameoOK = !!room.cameoOK
     return result
   }
   if (room.performance) {
@@ -93,6 +115,10 @@ export function turnView(room, seat, reveal) {
   if (game === 'buzzer') return { prompt: '', buzzer: buzzerView(room, seat) }
   if (game === 'shelf') return shelfView(room, seat, reveal)
   if (game === 'bill') return billView(room, seat, reveal)
+  if (game === 'taxi') return taxiView(room, seat, reveal)
+  if (game === 'poll') return pollView(room, seat, reveal)
+  if (game === 'intro') return introView(room, seat, reveal)
+  if (game === 'photo') return photoView(room, seat, reveal)
   if (game === 'rank') return rankView(room, seat, reveal)
   if (game === 'sky') return skyView(room, seat, reveal)
   if (game === 'shop') return shopView(room, seat, reveal)
@@ -214,7 +240,9 @@ export function turnView(room, seat, reveal) {
       if (reveal) result.correct = card.correct
       break
     case 'museum':
+    case 'dub':
     case 'punchline':
+      if (game === 'dub') result.dub = card.dub
       result.prompt = card.prompt
       if (card.entries) {
         result.choices = card.entries.map(entry => entry.text)
@@ -263,7 +291,7 @@ function guessWord(room, player, text, points) {
   return { correct }
 }
 
-export function submit(room, player, { round, stage, value, replacement, prediction, bank }) {
+export function submit(room, player, { round, stage, value, replacement, prediction, bank, effect }) {
   const remaining = room.endAt - Date.now()
   check(room.phase === 'play' && room.round === round && remaining > 0, 'This round has ended.')
   check(room.game !== 'bill', 'Submit a title or match the posters.')
@@ -274,6 +302,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
     check(stage === room.card.stage, 'The stage changed. Try again.')
   }
   check(player.id !== room.drawer && player.answer === undefined, 'You’ve already played this round.')
+  if (room.game === 'photo') return photoSubmit(room, player, value)
   if (room.card.stage === 'write') {
     if (room.game === 'museum') {
       const text = cleanText(value, 80)
@@ -287,9 +316,10 @@ export function submit(room, player, { round, stage, value, replacement, predict
       player.answer = text
       return
     }
-    const limit = room.game === 'punchline' ? 80 : 100
+    const limit = room.game === 'dub' ? 52 : room.game === 'punchline' ? 80 : 100
     const text = cleanText(value, limit)
     check(/[^\p{Cf}\p{Mn}\s]/u.test(text), `Write a response of up to ${limit} characters.`)
+    if (room.game === 'dub') setEffect(room.card, player, effect)
     player.answer = text
     return
   }
@@ -303,6 +333,15 @@ export function submit(room, player, { round, stage, value, replacement, predict
       break
     case 'sky':
       skySubmit(room, player, value)
+      break
+    case 'taxi':
+      taxiSubmit(room, player, value)
+      break
+    case 'poll':
+      pollSubmit(room, player, value)
+      break
+    case 'intro':
+      introSubmit(room, player, value)
       break
     case 'rank':
       rankSubmit(room, player, value)
@@ -408,6 +447,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
       else check(Number.isInteger(value) && value >= 0 && value <= room.card.respondents, 'Choose a valid count.')
       break
     case 'museum':
+    case 'dub':
     case 'punchline': {
       const entries = room.card.entries
       check(Number.isInteger(value) && value >= 0 && value < entries.length, 'Choose a response.')
@@ -447,6 +487,10 @@ export function finishScoring(room) {
   else if (game === 'shelf') shelfScore(room)
   else if (game === 'tales') talesScore(room)
   else if (game === 'bill') billScore(room)
+  else if (game === 'taxi') taxiScore(room)
+  else if (game === 'poll') pollScore(room)
+  else if (game === 'intro') introScore(room)
+  else if (game === 'photo') photoScore(room)
   else if (game === 'rank') rankScore(room)
   else if (game === 'sky') skyScore(room)
   else if (game === 'shop') shopScore(room)
@@ -484,12 +528,12 @@ export function finishScoring(room) {
       if (p.answer === card.correct) p.gain = 1000
       else if (Math.abs(p.answer - card.correct) === 1) p.gain = 500
     }
-  } else if (game === 'punchline' || game === 'museum') {
+  } else if (game === 'punchline' || game === 'museum' || game === 'dub') {
     for (const p of players) {
       if (p.answer === undefined) continue
       if (game === 'museum' && p.answer === card.correct) p.gain += 500
       const author = card.entries[p.answer].author
-      if (author) players.find(candidate => candidate.id === author).gain += game === 'museum' ? 250 : 500
+      if (author) players.find(candidate => candidate.id === author).gain += game === 'museum' ? 250 : game === 'dub' ? 100 : 500
     }
   } else if (game === 'whosaid') {
     const fact = facts[round - 1]

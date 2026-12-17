@@ -21,6 +21,11 @@ import { buzzerDeal, buzzerMove, removeBuzz } from './buzzer.mjs'
 import { shelfDeal } from './shelf.mjs'
 import { taleLie, talesDeal } from './tales.mjs'
 import { billDeal, billMove, emptyCrew } from './bill.mjs'
+import { clearPhotos, photoAlbum, withdrawPhoto } from './photo.mjs'
+import { taxiDeal } from './taxi.mjs'
+import { pollDeal } from './poll.mjs'
+import { dubDeal, setCameo } from './dub.mjs'
+import { introDeal, setPlaylist } from './intro.mjs'
 import { rankDeal } from './rank.mjs'
 import { retrySky, skyDeal } from './sky.mjs'
 import { nextShopPick, shopDeal } from './shop.mjs'
@@ -31,6 +36,7 @@ import { beginRelayLeg, contribute, relayView, selectPrint, showChain } from './
 import { check, cleanText, finishScoring, InvalidAction, submit, turnView } from './rules.mjs'
 import { eligible, extensionMs, isOpeningStage, openBallot } from './stages.mjs'
 import { validBrush, validPoints } from './strokes.mjs'
+import { attachScreens, screenSeat } from './screens.mjs'
 export { check, InvalidAction } from './rules.mjs'
 
 const letters = 'BCDFGHJKMNPQRSTVWXYZ'
@@ -65,7 +71,7 @@ const online = p => !!p.socket || p.connected === true
 const ready = p => !p.resting && online(p)
 export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz'
 const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause'])
-const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setlist'].includes(game)
+const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setlist', 'intro', 'dub'].includes(game)
 const rotates = game => ['draw','mime','describe','edit','spotlight','jobs','plot','tales'].includes(game)
 
 function position(room) {
@@ -85,7 +91,7 @@ function total(room) {
       room.players.filter(ready).length < games.imposter.min) return room.round
   // Keep the current seating or dealt cards through this reveal. Stop
   // after it if explicit departures leave too few for the next puzzle.
-  if (['table', 'sky', 'shop','imposter'].includes(room.game) && room.phase !== 'lobby' && tooFewPlayers(room)) return room.round
+  if (['table', 'sky', 'shop','imposter','taxi','photo','dub'].includes(room.game) && room.phase !== 'lobby' && tooFewPlayers(room)) return room.round
   if (room.game === 'bill' && emptyCrew(room)) return room.round
   if (room.phase === 'lobby' && (rotates(room.game) || room.game === 'whosaid')) {
     return Math.max(games[room.game].min, room.players.filter(ready).length)
@@ -93,6 +99,7 @@ function total(room) {
   if (rotates(room.game)) return room.order.length
   if (room.game === 'whosaid') return room.facts ? Math.max(1, room.facts.length) : Math.max(games.whosaid.min, room.players.length)
   const length = room.lengths?.[room.game] ?? games[room.game].rounds
+  if (room.game === 'intro' && room.playlist && room.phase !== 'lobby') return Math.min(length, room.playlist.titles.length)
   const pack = room.customPacks?.quiz
   if (room.phase !== 'lobby' && room.game === 'quiz' && pack?.mode === 'only') return room.customRounds ?? Math.min(length, pack.cards.length)
   return length
@@ -135,6 +142,10 @@ export function roomState(room, seat) {
   }
   const reveal = phase === 'reveal' || phase === 'final'
   const player = playingSeat(room, seat)
+  // Relay assigns a private prompt to every non-host during play. Use its
+  // shared view then, and only the revealed steps of the gallery afterward.
+  const viewer = seat === screenSeat && (game === 'lens' || (game === 'relay' && phase === 'play'))
+    ? room.host : player
   const base = {
     code, game, phase, round, total: total(room), endAt, extensions: room.extensions ?? 0, serverNow: Date.now(),
     pace: room.settings?.[game]?.pace ?? 1, topics: selectedTopics(room),
@@ -143,7 +154,7 @@ export function roomState(room, seat) {
     randomCategory: !!room.settings?.[game]?.randomCategory,
     ...(deckKey(game) === 'quiz' ? {difficulty:selectedDifficulty(room)} : {}),
     remote: room.remote, position: position(room), me: player.id, gameInstance: room.gameInstance ?? code,
-    ...(game === 'relay' ? relayView(room, player) : turnView(room, player, reveal)),
+    ...(game === 'relay' ? relayView(room, viewer) : turnView(room, viewer, reveal)),
     players: room.players.map(p => ({
       id: p.id, name: p.name, avatar: p.avatar, connected: online(p), left: p.token === null,
       ...(p.resting ? { resting: true } : {}),
@@ -151,7 +162,15 @@ export function roomState(room, seat) {
       answered: p.answer !== undefined, score: p.score, gain: reveal ? p.gain : 0,
     })),
   }
+  if (game === 'intro' && room.playlist) {
+    base.playlist = { count: room.playlist.titles.length }
+    if (seat === room.host && phase === 'lobby') base.playlist.titles = room.playlist.titles
+    base.topics = []
+    base.randomCategory = false
+  }
   if (room.host.playerId) base.phoneMode = true
+  if (seat === room.host && room.tv) base.tvConnected = true
+  if (seat === screenSeat) base.waitingCount = room.waiting?.length ?? 0
   if (phase === 'final' && room.finishers) base.finishers = room.finishers
   if (player !== seat) base.hosting = true
   if (quizPreferenceAvailable(room, seat)) base.freshQuiz = seat.seenQuiz !== undefined
@@ -192,6 +211,7 @@ function publish(room) {
   // A waiting phone gets its private view on entry and no game events
   // until its seat is promoted in the lobby.
   for (const seat of participants(room)) seat.socket?.emit('state', roomState(room, seat))
+  room.tv?.socket?.emit('state', roomState(room, screenSeat))
 }
 
 function cancelAnswerGrace(player) {
@@ -208,6 +228,7 @@ function stopClock(room) {
 }
 
 function resetTurn(room) {
+  clearPhotos(room)
   stopClock(room)
   room.endAt = 0
   room.pausedAt = undefined
@@ -216,6 +237,7 @@ function resetTurn(room) {
   room.card = undefined
   room.drawer = undefined
   delete room.posterOK
+  delete room.cameoOK
   room.performance = undefined
   room.guesses = []
   room.strokes = []
@@ -264,7 +286,7 @@ function unpause(room) {
 }
 
 function duration(room) {
-  return secondsFor(room.game, room.settings?.[room.game]?.pace, room.card.stage) * 1000
+  return secondsFor(room.game, room.settings?.[room.game]?.pace, room.card.stage, room.card.entries?.length) * 1000
 }
 
 function beginRound(room, startAt = Date.now()) {
@@ -288,6 +310,10 @@ function beginRound(room, startAt = Date.now()) {
   else if (room.game === 'shelf') room.card = shelfDeal(room)
   else if (room.game === 'tales') room.card = talesDeal(room)
   else if (room.game === 'bill') room.card = billDeal(room)
+  else if (room.game === 'dub') room.card = dubDeal(room)
+  else if (room.game === 'taxi') room.card = taxiDeal(room)
+  else if (room.game === 'poll') room.card = pollDeal(room)
+  else if (room.game === 'intro') room.card = introDeal(room)
   else if (room.game === 'rank') room.card = rankDeal(room)
   else if (room.game === 'sky') room.card = skyDeal(room)
   else if (room.game === 'shop') room.card = shopDeal(room)
@@ -406,6 +432,7 @@ export function revealIfComplete(room) {
 
 function broadcastCanvas(room) {
   for (const seat of participants(room)) seat.socket?.emit('canvas', room.strokes)
+  room.tv?.socket?.emit('canvas', room.strokes)
 }
 
 // Keep a bounded replay buffer for reconnecting clients. Echo only validated
@@ -438,6 +465,7 @@ export function ink({ room, seat }, event) {
     room.pointCount += points.length
   }
   for (const other of participants(room)) if (other !== seat) other.socket?.emit('ink', update)
+  room.tv?.socket?.emit('ink', update)
   return true
 }
 
@@ -451,7 +479,9 @@ function unbind(seat, reason) {
 }
 
 function closeRoom(rooms, room, reason) {
+  clearPhotos(room)
   rooms.delete(room.code)
+  room.tv?.close(reason)
   stopClock(room)
   clearTimeout(room.expiry)
   for (const seat of members(room)) unbind(seat, reason)
@@ -492,6 +522,7 @@ export function joinPlayer(room, action) {
 }
 
 function enter(rooms, socket, action) {
+  check(!socket.data.tvOnly, 'The TV is display only.')
   check(!socket.data.session, 'Leave the current room first.')
   let room, seat
   if (action.type === 'create') {
@@ -614,6 +645,8 @@ function checkPerformer(room) {
 }
 
 export function leavePlayer(room, seat) {
+  withdrawPhoto(room, seat)
+  if (room.cameos) room.cameos = room.cameos.filter(entry => entry.artist !== seat.id)
   // Preserve the roster during matches: past votes and artwork refer to it.
   seat.token = null
   delete seat.skipped
@@ -658,6 +691,7 @@ function depart(rooms, { room, seat }, leaving) {
 
 function hostAction(room, action, seat) {
   switch (action.type) {
+    case 'playlist': return setPlaylist(room, seat, action.titles)
     case 'playHere': {
       check(room.phase === 'lobby', 'Return to the lobby to join as a player.')
       check(!room.host.playerId, 'You’re already playing on this device.')
@@ -703,7 +737,7 @@ function hostAction(room, action, seat) {
           'Choose Easy, Medium, Hard or Mixed.')
       }
       if (randomCategory !== undefined) {
-        check(['quiz','vault','identity','imposter'].includes(game) && typeof randomCategory === 'boolean' &&
+        check(['quiz','vault','identity','imposter','intro'].includes(game) && typeof randomCategory === 'boolean' &&
           (!randomCategory || !topics?.length), 'Choose either random or specific categories.')
       }
       if (columns !== undefined) {
@@ -814,6 +848,7 @@ function hostAction(room, action, seat) {
       check(room.phase === 'reveal', 'Reveal the results first.')
       if (room.round === total(room)) {
         recordGame(room)
+        clearPhotos(room)
         room.phase = 'final'
       }
       else beginRound(room)
@@ -866,6 +901,7 @@ export function playAction(room, seat, action) {
   }
   const player = playingSeat(room, seat)
   if (action.type === 'freshQuiz') return setFreshQuiz(room, seat, action.seen)
+  if (action.type === 'cameo') return setCameo(room, player, action.allow)
   if (action.type === 'posterOK') return setPosterConsent(room, player, action.allow)
   if (action.type === 'selectPrint') return selectPrint(room, player, action.index)
   if (action.type === 'profile') {
@@ -970,6 +1006,7 @@ function act(rooms, socket, action, ack) {
 
 export function attachRooms(io) {
   const rooms = new Map()
+  attachScreens(io, roomState, randomHex)
   io.httpServer?.once('close', () => {
     for (const room of rooms.values()) closeRoom(rooms, room)
   })
@@ -999,9 +1036,15 @@ export function attachRooms(io) {
     socket.on('pulse', callback => {
       if (socket.data.session && typeof callback === 'function') callback()
     })
+    socket.on('photo:read', (request, callback) => {
+      if (typeof callback !== 'function') return
+      tick()
+      const { room, seat } = socket.data.session ?? socket.data.tv ?? {}
+      callback(room && !isWaiting(room, seat) && ++syncs <= 5 ? photoAlbum(room, request) : null)
+    })
     socket.on('sync', () => {
       tick()
-      const { room, seat } = socket.data.session ?? {}
+      const { room, seat } = socket.data.session ?? socket.data.tv ?? {}
       if (room?.game === 'draw' && !isWaiting(room, seat) && ++syncs <= 5) socket.emit('canvas', room.strokes)
     })
     socket.on('disconnect', () => {

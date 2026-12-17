@@ -1,0 +1,23 @@
+.tv-receiver{position:relative;min-height:100vh;min-height:100dvh;padding:0;justify-content:center}
+.tv-toolbar{position:fixed;z-index:5;right:2vw;top:1.4vh;transition:opacity .2s}
+.tv-toolbar .icon{background:#27272ee6}
+.tv-toolbar.fade:not(:hover,:focus-within){opacity:0}
+.pair-screen{
+  display:flex;gap:8vw;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;
+  background:radial-gradient(ellipse at 85% 70%,#61529b29,transparent 58%),radial-gradient(ellipse at 0% 2%,#d1ff5410,transparent 50%);
+  padding:7vh 6vw;--unit:min(1vw,1.8vh)
+}
+.pair-screen>div{max-width:calc(44 * var(--unit))}
+.pair-brand{width:calc(13 * var(--unit));margin-bottom:calc(4 * var(--unit))}
+.pair-screen h1{font-size:calc(5.5 * var(--unit));margin-bottom:calc(1.7 * var(--unit))}
+.pair-screen p{font-size:calc(1.86 * var(--unit));line-height:1.43;color:#c4c4cc;text-wrap:pretty;margin-top:.85em}
+.pair-screen strong{color:white;white-space:nowrap}
+.pair-screen strong svg.lucide{display:inline;vertical-align:-.15em;width:1em;height:1em}
+.pair-digits{margin-top:.38em;font:720 calc(5.9 * var(--unit))/1.2 var(--body);font-variant-numeric:tabular-nums;letter-spacing:.06em;color:var(--lime)}
+.pair-screen>svg{width:calc(33 * var(--unit));height:auto;border-radius:6%;box-shadow:0 10px 60px #0002}
+@media(max-aspect-ratio:1/1){
+  .pair-screen{flex-direction:column;--unit:min(1.9vw,.87vh);text-align:center;padding-block:12vh 5vh;gap:5vh}
+  .pair-screen p{font-size:max(15px,calc(2.4 * var(--unit)))}
+  .pair-brand{width:29vw}
+  .pair-screen>svg{width:min(60vw,35vh)}
+}

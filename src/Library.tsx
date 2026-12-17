@@ -1,7 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUp, ArrowUpRight, Bookmark, CirclePlay, LayoutGrid, List, ListFilter, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X } from 'lucide-react'
+import {createPortal} from 'react-dom'
+import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X } from 'lucide-react'
 import {Picker} from './Picker'
-import { GameArt, GameMeta } from './GameArt'
+import {GameTile} from './GameTile'
+import LibraryNav from './LibraryNav'
+import {discover,defaultOrder,ordered,inCollection,personalList} from './catalog'
 import {Modal} from './Dialog'
 import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
 import {hiddenGames,blank,fits,type Options} from './filters'
@@ -13,15 +16,13 @@ import SharePreview from './SharePreview'
 import {TakeQuizHistory,ImportQuizHistory} from './QuizTransfer'
 import { games } from './games'
 import { restore, store } from './preferences'
-import {customGames} from '../shared/custom.mjs'
 import type { Game } from './protocol'
 
 const Rehearsal=lazy(()=>import('./practice/Rehearsal'))
-const recentReleases:Game[]=['shop','cross','sky','rank','bill','lens','tales','shelf','buzzer','plot','setlist','spotted','museum','mosaic','vault','table','train','press','jobs','atlas','spotlight','mix']
-
 type LibraryProps={
   busy:boolean
   choose:(id:Game)=>void
+  searchSlot?:HTMLDivElement|null
   current?:Game
   joined?:number
   cancel?:()=>void
@@ -51,12 +52,20 @@ function BackToTop(){
   }}><ArrowUp/>Back to top</button>
 }
 
-export function Library({busy,choose,current,joined=0,cancel}:LibraryProps){
+export function Library({busy,choose,current,joined=0,cancel,searchSlot}:LibraryProps){
+  const [wide,setWide]=useState(()=>matchMedia('(min-width: 960px)').matches)
+  useEffect(()=>{
+    const media=matchMedia('(min-width: 960px)')
+    const update=()=>setWide(media.matches)
+    media.addEventListener('change',update)
+    return ()=>media.removeEventListener('change',update)
+  },[])
   const [looking,setLooking] = useState<Game|undefined>(()=>current?undefined:linkedGame())
   useEffect(()=>{if(!current)syncPreview(looking)},[current,looking])
   const [trying,rehearse]=useState(false)
   const [query, setQuery] = useState('')
-  const [tag, setTag] = useState('All games')
+  const [tag, setTag] = useState('Discover')
+  const [sort,setSort]=useState('')
   const [preferences,saveFilters] = useState<Options>({...blank,size:joined})
   const [tuning,tune] = useState(false)
   const [hidden,setHidden] = useState<Game[]>(hiddenGames)
@@ -74,13 +83,13 @@ export function Library({busy,choose,current,joined=0,cancel}:LibraryProps){
   }
   const size=options.size
   const extras=options.needs.length+Number(options.maxMinutes>0)
-  const [saved, setSaved] = useState<Game[]>(()=>restore('saved',[]))
+  const [saved, setSaved] = useState(()=>personalList('saved'))
   const [compact,setCompact]=useState(()=>restore('compact',false))
-  const [recents]=useState<Game[]>(()=>restore('recents',[]))
+  const [recents]=useState(()=>personalList('recents'))
   const search = useRef<HTMLInputElement>(null)
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
-      if(e.key==='/' && !document.querySelector('dialog[open]') && e.target!==search.current && !e.ctrlKey && !e.metaKey && !e.altKey){
+      if(e.key==='/' && !document.querySelector('dialog[open]') && !(e.target as HTMLElement)?.closest('input,textarea,[contenteditable]') && !e.ctrlKey && !e.metaKey && !e.altKey){
         e.preventDefault()
         window.scrollTo(0,0)
         search.current?.focus()
@@ -89,25 +98,30 @@ export function Library({busy,choose,current,joined=0,cancel}:LibraryProps){
     window.addEventListener('keydown',shortcut)
     return ()=>window.removeEventListener('keydown',shortcut)
   },[])
-  const choices=matchGames(parsed.text).filter(id=>{
-    const game=games[id]
-    if(tag==='Hidden')return hidden.includes(id)
-    if(hidden.includes(id))return false
-    if(tag==='Saved')return saved.includes(id)
-    if(tag==='New')return recentReleases.includes(id)
-    if(tag==='Recently played')return recents.includes(id)
-    if(tag==='Unplayed')return !recents.includes(id)
-    if(tag==='Custom packs')return customGames.includes(id)
-    return tag==='All games'||game.tags.includes(tag)
-  })
-  const library=tooMany?[]:choices.filter(id=>fits(id,options))
+  const matches=matchGames(parsed.text)
+  const eligible=tooMany?[]:matches.filter(id=>fits(id,options))
+  const belongs=(category:string,id:Game)=>inCollection(category,id,saved,recents,hidden)
+  const count=(category:string)=>eligible.filter(id=>belongs(category,id)).length
+  const choices=matches.filter(id=>belongs(tag,id))
+  const library=eligible.filter(id=>belongs(tag,id))
   const suggestions=library.filter(id=>id!==current)
+  const searching=!!query.trim()
+  const grouped=tag==='Discover'&&!searching&&!extras
+  const standard=defaultOrder(tag,parsed.text)
+  const order=sort||standard
+  const viewTitle=tag==='Discover'?'All games':tag
+  const groups=grouped?discover(library,recents,current):[
+    {title:searching?'Search results':viewTitle,ids:ordered(library,order,size,saved,recents)},
+  ]
+  function navigate(name:string){
+    setTag(name)
+    setSort('')
+    window.scrollTo(0,0)
+  }
   function shuffle(){
     setLooking(suggestNext(suggestions,recents,looking))
     document.querySelector('.game-details')?.scrollTo(0,0)
   }
-  if(tag==='New')library.sort((a,b)=>recentReleases.indexOf(a)-recentReleases.indexOf(b))
-  if(tag==='Recently played')library.sort((a,b)=>recents.indexOf(a)-recents.indexOf(b))
   function toggleSaved(id:Game){
     const value=saved.includes(id)?saved.filter(g=>g!==id):[...saved,id]
     setSaved(value)
@@ -118,100 +132,93 @@ export function Library({busy,choose,current,joined=0,cancel}:LibraryProps){
     setHidden(list)
     store('hidden',list)
     setLooking(undefined)
-    if(!list.length&&tag==='Hidden')setTag('All games')
+    if(!list.length&&tag==='Hidden')navigate('Discover')
   }
-  function clear(next='All games'){
-    setTag(next)
+  function clear(next='Discover'){
+    navigate(next)
     filter(blank)
     setQuery('')
     tune(false)
   }
-  const filters=['All games','New','Social','Trivia','Guessing','Creative','Quick play']
-  const extra=['Words','Skill','Teamwork','Bluffing','Music','Custom packs',...(recents.length?['Recently played','Unplayed']:[]),...(hidden.length?['Hidden']:[])]
-  const allFilters=[...filters,...extra,'Saved']
-  const more=extra.includes(tag)
+  const field=<div className="search-field catalog-search">
+    <Search/>
+    <input ref={search} type="search" autoComplete="off" enterKeyHint="search" placeholder="Search games"
+      aria-label="Search games" value={query} onChange={event=>{
+        setQuery(event.target.value)
+        setSort('')
+        window.scrollTo(0,0)
+      }}
+      onFocus={e=>{e.target.placeholder='Try “quiet for 5”'}}
+      onBlur={e=>{e.target.placeholder='Search games'}}
+      onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing)e.currentTarget.blur()}}/>
+    {query?<button aria-label="Clear search" onClick={()=>{setQuery('');setSort('');search.current?.focus()}}><X/></button>:<kbd>/</kbd>}
+  </div>
+  const random=<button className="surprise" aria-label="Suggest a game"
+    disabled={!suggestions.length||tag==='Hidden'} onClick={shuffle}><Shuffle/><span>Surprise me</span></button>
+  const hasScope=tag!=='Discover'&&tag!=='All games'
+  const unscopedCount=hasScope?count('All games'):0
+  const navigation=<LibraryNav tag={tag} select={navigate} count={count} hasPlayed={!!recents.length} hasHidden={!!hidden.length}/>
   return <main className="library shell">
-    <div className="intro">
-      <div>
-        <h1 tabIndex={-1}>{current?'Change game':'Pick a game'}</h1>
-        <p>{current?'Keep the same room and everyone in it.':'Host on this screen. Friends join with their phones.'}</p>
-      </div>
-      <div className="library-search">
-        <div className="search-field">
-          <Search/>
-          <input ref={search} type="search" autoComplete="off" enterKeyHint="search" placeholder="Search games"
-            aria-label="Search games" value={query} onChange={event=>setQuery(event.target.value)}
-            onFocus={e=>{e.target.placeholder='Try “quiet for 5”'}}
-            onBlur={e=>{e.target.placeholder='Search games'}}
-            onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing)e.currentTarget.blur()}}/>
-          {query?<button aria-label="Clear search" onClick={()=>{setQuery('');search.current?.focus()}}><X/></button>:<kbd>/</kbd>}
+    {wide&&navigation}
+    <div className={'catalog'+(searchSlot&&wide?' header-search':'')+(current?' changing':'')}>
+      <div className="catalog-intro">
+        <div>
+          <h1 tabIndex={-1}>{current?'Change game':'Pick a game'}</h1>
+          <p>{current?'Keep the room and everyone in it.':'Host here. Friends scan a QR code to join.'}</p>
         </div>
-        <button className="view-mode tune-mode" aria-label="Filter games" aria-haspopup="dialog"
-          title="Filter games" onClick={()=>tune(true)}><SlidersHorizontal/>{extras>0&&<b>{extras}</b>}</button>
-        <button className="view-mode"  onClick={()=>{setCompact(!compact);store('compact',!compact)}}
-          aria-label={compact?'Show large covers':'Show compact list'} title={compact?'Show large covers':'Show compact list'}>
-          {compact?<LayoutGrid/>:<List/>}
-        </button>
-        {current&&<button className="secondary" onClick={cancel}><X/>Cancel</button>}
+        {current?<button className="cancel-library secondary" onClick={cancel}><X/>Cancel</button>:random}
       </div>
-    </div>
-    <div className="tools">
-      <div className="filters" aria-label="Filter games" role="group">
-        {filters.map(name=><button key={name} onClick={e=>{setTag(name);e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})}} aria-pressed={name===tag}>
-          {name}
-        </button>)}
-        <Picker className={'size-filter more-genres'+(more?' selected':'')} label="More categories"
-          value={tag} caption={more?tag:'More'} onChange={setTag}
-          options={extra.map(name=>({value:name,label:name}))}/>
-        <button aria-pressed={tag==='Saved'} onClick={()=>setTag(tag==='Saved'?'All games':'Saved')}><Bookmark/>Saved</button>
+      <div className="catalog-controls">
+        {searchSlot&&wide?createPortal(field,searchSlot):field}
+        <PlayerCount size={size} change={n=>filter({...options,size:n})}/>
+        <button className="tune-mode" aria-label="Filter games" aria-haspopup="dialog" title="Filter games"
+          onClick={()=>tune(true)}><SlidersHorizontal/><span>Filters</span>{extras>0&&<b>{extras}</b>}</button>
+        {current&&random}
       </div>
-      <Picker className="genre-filter size-filter" label="Game category" icon={<ListFilter/>} align="start"
-        value={tag} onChange={setTag} options={allFilters.map(name=>({value:name,label:name}))}/>
-      <div className="filter-extra">
-      <button className="saved-filter choose-random" aria-label="Saved games" title="Saved games" aria-pressed={tag==='Saved'}
-        onClick={()=>setTag(tag==='Saved'?'All games':'Saved')}><Bookmark fill={tag==='Saved'?'currentColor':'none'}/></button>
-      <button className="choose-random" aria-label="Suggest a game" title="Suggest a game"
-        disabled={!suggestions.length||tag==='Hidden'} onClick={shuffle}><Shuffle/></button>
-      <PlayerCount size={size} change={n=>filter({...options,size:n})}/>
-      </div>
-    </div>
-    <ActiveFilters value={options} change={filter} count={library.length}/>
-    {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
-      <button onClick={()=>{setHidden([]);store('hidden',[]);clear()}}>Restore all</button>
-    </div>}
-    {library.length===0?
-      <section className="no-results">
-        {tag==='Saved' && !saved.length?<Bookmark/>:<SearchX/>}
-        <h2>{tooMany?'Up to 12 players per room':tag==='Saved'&&!saved.length?'No saved games yet':'No matching games'}</h2>
-        <p>{tooMany?'Try a smaller group, or split into teams and share a phone on each team.':tag==='Saved'&&!saved.length?'Tap the bookmark on a game to keep it here.':'Try a different search, group size or filter.'}</p>
-        <button className="secondary" onClick={()=>clear()}>View all games</button>
-        {hidden.length>0&&tag!=='Hidden'&&<button className="view-excluded" onClick={()=>clear('Hidden')}><EyeOff/>View hidden games ({hidden.length})</button>}
-      </section>:
-      <div className={'deck'+(compact?' compact':'')}>
-        {library.map((id,i)=>{
-          const game=games[id]
-          const liked=saved.includes(id)
-          return <article className="game-card" key={id}>
-            <button type="button" className="cover" onClick={()=>choose(id)} aria-label={(current?'Choose ':'Host ')+game.title} disabled={busy}>
-              <div className="art"><GameArt id={id} priority={i<6}/></div>
-              <div className="card-copy">
-                <div className="card-heading"><h2>{game.title}</h2><ArrowUpRight/></div>
-                <p>{game.line}</p>
-                <GameMeta id={id} players={size}/>
-              </div>
-            </button>
-            <button className="preview-rules" aria-label={'Preview '+game.title} title="Preview game" onClick={()=>setLooking(id)}>
-              <CirclePlay/><span>Preview</span>
-            </button>
-            <button className="bookmark"  title={liked?'Remove from saved':'Save game'} aria-pressed={liked} aria-label={'Save '+game.title} onClick={()=>toggleSaved(id)}>
-              <Bookmark fill={liked?'currentColor':'none'}/>
-            </button>
-          </article>
-        })}
+      {!wide&&navigation}
+      <ActiveFilters value={options} change={filter} count={library.length}/>
+      {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
+        <button onClick={()=>{setHidden([]);store('hidden',[]);clear()}}>Restore all</button>
       </div>}
-    <BackToTop/>
+      {library.length===0?
+        <section className="no-results">
+          {tag==='Saved' && !saved.length?<Bookmark/>:<SearchX/>}
+          <h2>{tooMany?'Up to 12 players per room':tag==='Saved'&&!saved.length?'No saved games yet':'No matching games'}</h2>
+          <p>{tooMany?'Split into teams and share one phone per team.':tag==='Saved'&&!saved.length?'Tap the bookmark on a game to keep it here.':'Try another search, group size or filter.'}</p>
+          {unscopedCount>0&&(searching||extras>0||size>0)?
+            <button className="secondary" onClick={()=>navigate('All games')}>Show {unscopedCount} {unscopedCount===1?'match':'matches'} in all games</button>:
+            <button className="secondary" onClick={()=>clear()}>Browse games</button>}
+          {hidden.length>0&&tag!=='Hidden'&&<button className="view-excluded" onClick={()=>clear('Hidden')}><EyeOff/>View hidden games ({hidden.length})</button>}
+        </section>:
+        groups.map(({title,ids},index)=>{
+          const featured=grouped&&index===0&&ids.length===4
+          const arrivals=ids.length===5&&(grouped?title==='Just added':tag==='New games')
+          const cards=arrivals?(wide?'posters arrivals':'rows'):featured||!grouped?'posters':'rows'
+          return <section className="shelf" key={title} aria-labelledby={'shelf-'+index}>
+            <div className="shelf-heading">
+              <h2 id={'shelf-'+index}>{title}{!featured&&!extras&&<span aria-live="polite">{ids.length}</span>}</h2>
+              {!index&&<div className="catalog-options">
+                {!grouped&&<Picker label="Sort games" icon={<ArrowDownUp/>} className="catalog-sort" value={order}
+                  onChange={name=>{setSort(name===standard?'':name);window.scrollTo(0,0)}}
+                  options={[...new Set([standard,'A–Z','Shortest first','Fewest players'])].map(value=>({value,label:value}))}/>}
+                <div className="catalog-view" role="group" aria-label="View games">
+                  <button aria-pressed={!compact} aria-label="Show large covers" title="Show large covers"
+                    onClick={()=>{setCompact(false);store('compact',false)}}><LayoutGrid/></button>
+                  <button aria-pressed={compact} aria-label="Show compact list" title="Show compact list"
+                    onClick={()=>{setCompact(true);store('compact',true)}}><List/></button>
+                </div>
+              </div>}
+            </div>
+            <div className={'deck '+(compact?'compact':cards)}>
+              {ids.map((id,i)=><GameTile key={id} id={id} players={size} saved={saved.includes(id)} priority={index===0&&i<6}
+                busy={busy} changing={!!current} choose={()=>choose(id)} preview={()=>setLooking(id)} save={()=>toggleSaved(id)}/>)}
+            </div>
+          </section>
+        })}
+      <BackToTop/>
+    </div>
     {!current&&!looking&&<ImportQuizHistory preview={()=>setLooking('quiz')}/>}
-    {tuning&&<FilterGames value={options} choices={choices} hidden={hidden.length} category={tag} search={parsed.text}
+    {tuning&&<FilterGames value={options} choices={choices} hidden={hidden.length} category={viewTitle} search={parsed.text}
       seeHidden={()=>clear('Hidden')} apply={value=>{filter(value);tune(false)}} close={()=>tune(false)}/>}
     {looking&&trying?<Modal key="practice" close={()=>rehearse(false)} className="practice-modal">
       <Suspense fallback={<h2 id="modal-title">Opening practice…</h2>}>

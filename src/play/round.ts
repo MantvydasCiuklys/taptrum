@@ -2,7 +2,7 @@ import {secondsFor} from '../../shared/timing.mjs'
 import type {Room} from '../protocol'
 
 export function duration(room:Room){
-  return secondsFor(room.game,room.pace,room.stage)
+  return secondsFor(room.game,room.pace,room.stage,room.choices?.length)
 }
 
 export function remaining(room:Room) {
@@ -39,7 +39,7 @@ export function nextStep(room:Room){
   const last=room.round===room.total
   if(room.phase==='reveal')return {
     action:'next' as const,
-    label:room.game==='relay'?'Finish':last?'See results':'Next round',
+    label:room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':'Next round',
   }
   if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
   if(room.game==='cross')return {action:'reveal' as const,label:'Skip turn',status:''}
@@ -64,6 +64,8 @@ export function nextStep(room:Room){
     return {action:'vote' as const, label:room.stage==='raise'?'Start predictions':'Start voting',status}
   }
   const label=()=>{
+    if(room.game==='taxi')return 'Check controls'
+    if(room.game==='poll')return 'Show results'
     if(room.game==='setlist')return 'End round'
     if(room.performer||room.game==='interval')return 'End turn'
     if(room.game==='table')return 'Reveal goals'
@@ -82,6 +84,7 @@ export function nextStep(room:Room){
 }
 
 export function roundLabel(room:Room) {
+  if(room.game==='taxi')return 'Junction '+room.round+' / '+room.total
   if(room.game==='shop')return 'Round '+room.round+'/'+room.total+(room.phase==='play'?' · Pick '+room.shop?.pick+'/3':'')
   if(room.game==='cross')return 'Turn '+room.round+' / 14'
   if(room.game==='buzzer')return 'Question '+(room.buzzer?.number??1)

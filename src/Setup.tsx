@@ -21,6 +21,7 @@ function showTime(seconds:number){
 }
 
 function topicLabel(room:Room){
+  if(room.playlist)return 'Host playlist'
   if(room.custom)return room.custom.mode==='mix'?'Mixed pack':'Custom only'
   if(!room.deck?.topics.length)return ''
   if(!room.topics.length)return room.game==='atlas'?'All regions':'All topics'
@@ -76,7 +77,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const {game,deck}=room
   const meta=games[game]
   const [difficulty,setDifficulty]=useState(room.difficulty??'mixed')
-  const available=topicsAtLevel(deck?.topics??[],difficulty)
+  const available=room.playlist?[]:topicsAtLevel(deck?.topics??[],difficulty)
   const fixed=!meta.lengths.length
   const [rounds,pick]=useState(room.total)
   const [pace,setPace]=useState(room.pace??1)
@@ -97,8 +98,8 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const players=Math.max(meta.min,room.players.filter(p=>p.connected&&!p.resting).length)
   const needed=game==='tales'?players*3:game==='identity'?rounds*players:['relay','draw'].includes(game)?players:rounds
   const trivia=game==='quiz'||game==='vault'
-  const noun=game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':'words'
-  const vote=['punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales'].includes(game)
+  const noun=game==='intro'?'tunes':game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':'words'
+  const vote=['photo','punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales'].includes(game)
   const detail=game==='edit'?'dispute':game==='relay'?'caption':vote?'vote':null
   function toggle(topic:string){
     const value=topics.includes(topic)?topics.filter(t=>t!==topic):[...topics,topic]
@@ -106,7 +107,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   }
   function apply(){
     const custom=selected===null?{mode:'off' as const}:selected
-    action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,pace,topics,custom,widen:trivia?widen:undefined,
+    action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,pace,topics:room.playlist?undefined:topics,custom,widen:trivia?widen:undefined,
       difficulty:trivia?difficulty:undefined, randomCategory:categories?randomCategory:undefined,
       accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},close)
   }
@@ -128,6 +129,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         {fixed?<p>One turn for every player.</p>:<div className="segmented">
           {meta.lengths.map(n=><button key={n} aria-pressed={rounds===n} onClick={()=>pick(n)}>{n}</button>)}
         </div>}
+        {room.playlist&&room.playlist.count<rounds&&<p className="fresh-cards">This game will end after {room.playlist.count} songs to avoid repeats.</p>}
         {game==='quiz'&&pack?.mode==='only'&&usable<rounds&&
           <p className="fresh-cards">The game will end after {usable===1?'one round':usable+' rounds'} to avoid repeating questions.</p>}
       </fieldset>
@@ -138,7 +140,9 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
             {showTime(secondsFor(game,value))}<span>{label}</span>
           </button>)}
         </div>
-        {game==='shop'?<p>Choose three items each round. Everyone gets {showTime(secondsFor(game,pace))} for each pick.</p>:
+        {game==='dub'?<p>Voting time adjusts to fit the number of submitted lines.</p>:
+          game==='intro'?<p>The host plays three clips, each longer than the last.</p>:
+          game==='shop'?<p>Choose three items each round. Everyone gets {showTime(secondsFor(game,pace))} for each pick.</p>:
           game==='sky'?<p>Each attempt lasts {showTime(secondsFor(game,pace))}. If you miss, try the same cards again with a clue.</p>:
           game==='rank'?<p>Rank the objects in {showTime(secondsFor(game,pace))}, then take {showTime(secondsFor(game,pace,'revise'))} to talk it over and vote again.</p>:
           game==='bill'?<p>Directors get {showTime(secondsFor(game,pace))} to name a film. Everyone has {showTime(secondsFor(game,pace,'vote'))} to match the posters.</p>:
@@ -177,6 +181,10 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
           {newCards<needed&&count>=needed?' Once you’ve seen them all, the deck reshuffles.':''}
         </p>
       </fieldset>}
+      {(game==='poll'||game==='intro')&&<p className="history-note">
+        {game==='poll'?'The poll answers come from published surveys. ':'Built-in tunes are arranged for Taptrum. '}
+        <a href="/credits.html" target="_blank" rel="noreferrer">Sources</a>
+      </p>}
       {trivia&&pack?.mode!=='only'&&<fieldset>
         <p className="history-note">Trivia Rush and Bank It share question history in the host’s browser. <a href="/credits.html" target="_blank" rel="noreferrer">Question sources</a></p>
         {(room.me==='host'||room.hosting)&&<TakeQuizHistory/>}
@@ -200,7 +208,7 @@ export default function GameSettings(props:Props){
   const value=currentSelection(room)
   const fixed=!games[room.game].lengths.length
   const puzzle=room.game==='mosaic'
-  const total=room.game==='quiz'&&room.custom?.mode==='only'?Math.min(room.total,room.custom.remaining||room.custom.count):room.total
+  const total=room.playlist?Math.min(room.total,room.playlist.count):room.game==='quiz'&&room.custom?.mode==='only'?Math.min(room.total,room.custom.remaining||room.custom.count):room.total
   const Panel=room.game==='cross'?CrossingBuilder:puzzle||room.game==='lens'?PuzzleBuilder:room.game==='spotted'?MomentBuilder:Builder
   if(room.game==='buzzer')return <div className="lobby-setting">
     <div className="settings-summary"><span>Untimed</span><span>Host asks the questions</span></div>

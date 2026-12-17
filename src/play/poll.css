@@ -1,0 +1,104 @@
+.room.match:has(.bp-stage){padding-block:clamp(12px,2.4dvh,28px)}
+.room.match:has(.bp-stage) .gameplay{margin-block:clamp(32px,5dvh,60px) clamp(14px,2.5dvh,30px)}
+.bp-stage{
+  container:beat / inline-size;width:100%;margin-inline:auto;max-width:980px;
+  --bp-gap:clamp(12px,2dvh,26px);font-variant-numeric:tabular-nums
+}
+.player .bp-stage{max-width:520px}
+.bp-stage .kicker{font-size:clamp(14px,3.8cqi,20px);margin-bottom:8px}
+.match .bp-stage h1{font:760 clamp(22px,6.1cqi,42px)/1.16 var(--display);letter-spacing:-.038em;text-wrap:balance;max-width:24em}
+.bp-guide{
+  display:flex;align-items:center;justify-content:center;gap:.45em;margin:var(--bp-gap) 0;
+  color:var(--accent);font-size:clamp(15px,4.4cqi,21px);line-height:1.28;font-weight:600;text-wrap:balance
+}
+.bp-guide svg.lucide,.bp-controls svg.lucide{width:1.1em;height:1.1em;flex:none}
+.bp-options{display:grid;gap:clamp(8px,2.6cqi,16px)}
+.bp-choice{
+  min-height:clamp(54px,8.35dvh,78px);border:1px solid var(--line-hi);border-radius:15px;
+  background:var(--panel);padding:10px clamp(10px,4cqi,22px);gap:.8em;
+  display:flex;align-items:center;justify-content:flex-start;text-align:left;
+  color:var(--light);font:680 clamp(16px,4.9cqi,27px)/1.15 var(--display);letter-spacing:-.018em;
+  -webkit-user-select:none;user-select:none
+}
+.bp-choice b,.bp-chart b{
+  display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;font-weight:740;
+  border-radius:.55em;background:#34343b;flex:none
+}
+.bp-choice[aria-pressed=false] b{background:#ffffff06;border:1.5px dashed #73737f}
+.bp-choice[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.bp-choice[aria-pressed=true] b,.player .bp-choice:not(button) b{background:var(--accent);color:#110f19}
+.bp-choice[aria-pressed=true] b{animation:bp-pop .18s ease-out}
+.bp-controls{display:flex;gap:10px;margin-top:var(--bp-gap)}
+.bp-controls button{min-height:50px;padding-inline:clamp(9px,4cqi,20px);font-size:clamp(15px,4.5cqi,18px)}
+.bp-controls .primary{flex:1}
+.bp-chart{margin-top:var(--bp-gap);border-collapse:separate;border-spacing:0;width:100%;font-size:clamp(15px,4.5cqi,25px)}
+.bp-chart th{text-align:left}
+.bp-chart thead th{font-weight:550;color:var(--text);font-size:.87em;padding-bottom:5px}
+.bp-chart th+th,.bp-chart td{text-align:center;width:3.26em;padding-left:.43em}
+.bp-chart tbody th{padding:clamp(8px,1.42dvh,17px) 0}
+.bp-chart tr+tr>*{border-top:1px solid var(--line)}
+.bp-stat{display:flex;gap:.54em;align-items:center;letter-spacing:-.025em;font:660 1em/1.16 var(--display)}
+.bp-stat b{min-width:1.2em;height:auto;background:none;color:var(--text)}
+.bp-stat strong{font-size:.94em;margin-left:auto}
+.bp-chart td b{font-size:.94em}
+.bp-chart .bp-hit{color:var(--lime);background:color-mix(in srgb,var(--lime) 10%,var(--panel))}
+.bp-track{height:clamp(5px,1.55cqi,10px);margin:.42em 0 0 1.74em;border-radius:20px;background:#ffffff16}
+.bp-track div{background:var(--accent);height:100%;border-radius:inherit;transform-origin:left}
+.bp-chart tbody tr:first-child :is(strong,.bp-stat b){color:var(--lime)}
+.bp-chart tbody tr:first-child .bp-track div{background:var(--lime)}
+.bp-source{color:var(--text);font-size:clamp(13px,3.85cqi,17px);margin:var(--bp-gap) auto 0;max-width:50em;text-wrap:balance;line-height:1.45}
+.bp-source a{display:inline-flex;align-items:center;gap:.12em;white-space:nowrap;color:var(--accent);text-underline-offset:.2em}
+.bp-source svg.lucide{width:1em;height:1em;vertical-align:-.14em}
+/* Both orders occupy the same space, including on narrow screens with
+   multi-line labels. The final table is always available to screen readers. */
+.bp-sequence{display:grid;grid-template-columns:minmax(0,1fr)}
+.bp-preview,.bp-published{grid-area:1/1}
+.bp-preview{display:none;pointer-events:none}
+.bp-preview>div{
+  flex:1;display:flex;align-items:center;text-align:left;gap:.8em;padding:.5em 0;
+  font:660 clamp(16px,4.7cqi,26px)/1.16 var(--display);letter-spacing:-.025em
+}
+.bp-preview>div+div{border-top:1px solid var(--line)}
+.bp-preview b{
+  display:grid;place-items:center;flex:none;width:1.75em;height:1.75em;
+  color:var(--accent);background:var(--raised);border-radius:.5em
+}
+@media (prefers-reduced-motion:no-preference){
+  .bp-preview{display:flex;flex-direction:column;animation:bp-out .16s ease 1.13s both}
+  .bp-preview+.bp-published{--begin:1.3s}
+  .bp-chart thead{animation:bp-in .18s ease var(--begin,0s) both}
+  .bp-chart tbody tr{--show:calc(var(--begin,0s) + var(--pause));animation:bp-in .23s ease var(--show) both}
+  .bp-chart tbody tr:nth-child(4){--pause:0s}
+  .bp-chart tbody tr:nth-child(3){--pause:.6s}
+  .bp-chart tbody tr:nth-child(2){--pause:1.2s}
+  .bp-chart tbody tr:nth-child(1){--pause:1.8s}
+  .bp-track div{animation:bp-grow .5s cubic-bezier(.15,.7,.25,1) var(--show) both}
+  .bp-published .bp-guide{animation:bp-in .25s ease 3.27s both}
+}
+@keyframes bp-out{to{opacity:0}}
+@keyframes bp-in{from{opacity:0}}
+@keyframes bp-pop{from{transform:scale(.6);opacity:.2}}
+@keyframes bp-grow{from{transform:scaleX(0)}}
+@container beat (min-width:700px){
+  .bp-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bp-choice{min-height:clamp(105px,15dvh,166px);border-radius:22px}
+  .bp-choice b{background:var(--accent);color:#110f19}
+}
+@media(prefers-reduced-motion:reduce){
+  .bp-choice[aria-pressed=true] b{animation:none}
+}
+.bp-stat strong{white-space:nowrap;flex:none}
+.sample-side .bp-stage{--bp-gap:10px}
+.sample-side .bp-stage h1{font-size:clamp(20px,5.9cqi,26px)}
+.sample-side .bp-guide{font-size:clamp(15px,4cqi,18px)}
+.sample-side .bp-options{gap:7px}
+.sample-side .bp-choice{min-height:47px;font-size:clamp(16px,4cqi,20px);padding-block:7px}
+.sample-side .bp-controls button{min-height:44px}
+.sample-side .bp-chart{font-size:clamp(15px,4.2cqi,19px)}
+.sample-side .bp-chart tbody th{padding-block:7px}
+.sample-side .bp-source{font-size:13px}
+@container beat (max-width:320px){
+  .bp-stat{display:grid;grid-template-columns:1.2em minmax(0,1fr);gap:3px .5em}
+  .bp-stat b{grid-row:span 2}
+  .bp-stat strong{margin-left:0}
+}

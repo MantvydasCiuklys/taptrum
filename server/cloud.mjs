@@ -171,6 +171,8 @@ export default {
       const input = JSON.parse(text)
       check(input && typeof input === 'object' && !Array.isArray(input), 'Invalid request.')
       check(!input.action || typeof input.action.type === 'string', 'Invalid action.')
+      check(input.action?.game !== 'photo' && !(Array.isArray(input.action?.games) && input.action.games.includes('photo')),
+        'Photo Finish requires a live Socket.IO room.')
       check(!input.ink || (Array.isArray(input.ink) && input.ink.length <= 100), 'Invalid drawing.')
       if (input.requestId !== undefined) {
         check(typeof input.requestId === 'string' && /^[a-zA-Z0-9-]{16,64}$/.test(input.requestId), 'Invalid request ID.')

@@ -11,6 +11,7 @@ export function linkedGame(){
   if(params.has('join'))return
   const request=params.get('game')?.toLowerCase()
   if(!request)return
+  if(request==='someone-say-something')return 'dub'
   return gameIds.find(id=>gameSlug(id)===request)??gameIds.find(id=>id===request)
 }
 

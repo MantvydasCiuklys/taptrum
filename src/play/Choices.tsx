@@ -3,6 +3,7 @@ import {useLayoutEffect,useRef} from 'react'
 import {Face, type Props} from '../players'
 import {difficultyLabels} from '../quizLevels'
 import {Hint, Prompt} from './controls'
+import './trivia.css'
 
 // Keep the same suspects in clue order even if their phones go offline.
 export function speakersFor(room:Props['room']){
@@ -31,6 +32,41 @@ function useQuizWidth(options?:string[]){
   return ref
 }
 
+// Scores already include this round's points at reveal. Comparing them
+// with score minus gain also works when a phone reconnects mid-game.
+function quizMoment(room:Props['room'],counts:number[],total:number){
+  if(room.correct==null)return
+  const {players,me,correct,answers}=room
+  const right=counts[correct]
+  if(!total)return 'No answers this round.'
+  if(players.length===1)return right?'Got it!':undefined
+  if(total>=3&&right===1){
+    const only=players.find(p=>answers?.[p.id]===correct)
+    if(only)return only.id===me?'Only you got it!':'Only '+only.name+' got it!'
+  }
+  if(room.round>1&&!room.practice){
+    const high=Math.max(...players.map(p=>p.score))
+    const leaders=players.filter(p=>p.score===high)
+    const player=players.find(p=>p.id===me)
+    if(player&&player.gain>0){
+      const before=players.filter(p=>p.score-p.gain>player.score-player.gain).length
+      const now=players.filter(p=>p.score>player.score).length
+      if(before>now){
+        if(!now)return leaders.length===1?'You took the lead!':'You’re tied for first!'
+        return 'You climbed '+(before-now)+(before-now===1?' place!':' places!')
+      }
+    }
+    const leader=leaders[0]
+    if(leaders.length===1&&!leader.left&&players.some(p=>p.score-p.gain>leader.score-leader.gain)){
+      return leader.name+' took the lead!'
+    }
+  }
+  if(right===players.length)return 'Everyone got it!'
+  if(!right&&total===players.length&&counts.includes(total))return 'Everyone fell for the same answer!'
+  if(!right&&total>=3)return 'That one stumped the room!'
+  if(total>=2)return right+' of '+total+' answers correct.'
+}
+
 export default function Choices({room,busy,action}:Props){
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
@@ -48,12 +84,7 @@ export default function Choices({room,busy,action}:Props){
   const prompt = hidden?'Who is the imposter?':room.prompt
   const level=room.questionDifficulty
   const label=level?room.category+' · '+difficultyLabels[level]:room.category
-  const right=room.correct==null?0:counts[room.correct]
-  const only=quiz&&reveal&&right===1&&total>=3?
-    room.players.find(p=>room.answers?.[p.id]===room.correct):undefined
-  const headline=only?(only.id===room.me?'Only you got it!':'Only '+only.name+' got it!'):
-    total>=3&&right===room.players.length?'Everyone got it!':
-    total>=3&&total===room.players.length&&right===0&&most===total?'Everyone fell for the same answer!':null
+  const headline=quiz&&reveal?quizMoment(room,counts,total):undefined
   const picked = room.answer!==undefined
   const locked = reveal||picked
   const title = hidden&&reveal?(room.caught?'Imposter caught':'Imposter escaped'):prompt
@@ -73,9 +104,12 @@ export default function Choices({room,busy,action}:Props){
         const rank=winner?' winner':(locked&&!mine?' faded':'')
         const amount=total?counts[i]*100/total:0
         return <button key={value} className={(poll?'vote':'choice')+rank+(mine?' picked':'')}
+          aria-label={quiz&&reveal?['ABCD'[i],option,winner&&'Correct answer',mine&&'Your pick',
+            counts[i]+(counts[i]===1?' player':' players')].filter(Boolean).join(', '):undefined}
           disabled={host || locked || busy || masked || (!hidden&&typeof option!=='string'&&!option.connected)}
           onClick={()=>action({type:'answer',round:room.round,stage:room.stage,value})}>
           {reveal&&!quiz&&<i className="vote-meter" style={{width:amount+'%'}}/>}
+          {reveal&&quiz&&total>1&&<span className="trivia-tally" aria-hidden="true"><i style={{width:amount+'%'}}/></span>}
           {typeof option==='string'?<><span className="letter">{'ABCD'[i]}</span><span className="choice-label"><span>{option}</span></span></>:<Face player={option} small/>}
           {masked&&!reveal&&<span className="tiny-label">You</span>}
           {reveal&&<span className="votes">
@@ -88,6 +122,9 @@ export default function Choices({room,busy,action}:Props){
         </button>
       })}
     </div>
+    {quiz&&<div role="status" className="trivia-announcement">
+      {reveal&&room.correct!=null&&'Correct answer, '+choices[room.correct]+'. '+(headline??'')}
+    </div>}
     {reveal&&quiz&&<p className="fact">{headline&&<strong className="quiz-highlight">{headline} </strong>}{room.fact}</p>}
     {reveal&&!quiz&&!hidden&&<p className="fact">{most===0?'No votes this round.':winners>1?'It’s a tie. Every top pick counts.':poll?'The room picked '+room.players[counts.indexOf(most)].name+'.':Math.round(most*100/total)+'% chose option '+('AB'[counts.indexOf(most)])+'.'}</p>}
     {!reveal&&(room.game==='vault'?

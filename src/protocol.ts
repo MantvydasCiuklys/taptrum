@@ -56,6 +56,13 @@ export type Reservation = {
   guest:Pick<Player,'id'|'name'|'avatar'>
 }
 export type Room = {
+  display?:boolean
+  taxi?:import('./play/taxiTypes').TaxiState
+  poll?:import('./play/pollTypes').PollState
+  dub?:import('./play/dubTypes').DubState
+  intro?:import('./play/introTypes').IntroState
+  photo?:import('./play/photoTypes').PhotoState
+  tvConnected?:boolean
   tale?:{speaker:string;ideas?:string[];lie?:number;passed?:boolean}
   shelf?:{
     items?:string[]
@@ -182,6 +189,8 @@ export type Room = {
   position?: string
   printable?:number[]
   posterOK?:boolean
+  cameoOK?:boolean
+  playlist?:{count:number;titles?:string[]}
   allowPosters?:boolean
   mySketches?:Stroke[][]
   chainLength?: number
@@ -265,6 +274,8 @@ export type Action = {position?:string} & (
  | {type:'perform';round:number;turnIndex:number;solved:boolean}
  | {type:'selectPrint';index:number}
  | {type:'posterOK';allow:boolean}
+ | {type:'cameo';allow:boolean}
+ | {type:'playlist';titles:string[]}
  | {type:'taleLie';round:number;value:number}
  | {type:'relay';round:number;strokes:Stroke[]}
  | {type:'showChain';index:number;step?:number}
@@ -278,7 +289,7 @@ export type Action = {position?:string} & (
  | {type:'nextGame'}
  | {type:'remote';id:string|null}
  | {type:'kick';id:string}
- | {type:'answer';round:number;stage?:Stage; value:number|string;replacement?:string;prediction?:number;bank?:boolean} //index or player id or text guess
+ | {type:'answer';round:number;stage?:Stage; value:number|string;effect?:number;replacement?:string;prediction?:number;bank?:boolean} //index or player id or text guess
 )
 export type Ack = {ok:boolean;error?:string; code?:string;token?:string; correct?:boolean;close?:boolean}
 // client to server "action"(Action, ack: (Ack)=>void), "ink"(Ink) incremental, "sync"() request canvas.

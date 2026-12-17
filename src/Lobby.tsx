@@ -6,6 +6,7 @@ import { IconPicker } from './Home'
 import { JoinCard } from './JoinCard'
 import {PlayerMenu, RemoteHint} from './Remote'
 import {NightButton} from './Night'
+import LocalSongs,{hasSongs} from './music/LocalSongs'
 import GameSettings from './Setup'
 import {replayPack} from './QuizSupply'
 import {guestHistory,previousTriviaIds} from './preferences'
@@ -56,10 +57,11 @@ function StartButton({room,busy,action,remote=false}:Props&{remote?:boolean}){
   const count=room.players.filter(p=>p.connected&&!p.resting).length
   const missing=room.players.filter(p=>!p.connected&&!p.resting&&!p.left)
   const waiting=game.min-count
+  const needsSongs=!!room.playlist&&!remote&&!hasSongs(room)
   const label=replayPack(room)?'Replay pack':'Start game'
   const start=()=>action({type:'start',restartPack:replayPack(room)})
   return <>
-    <button className={'primary'+(remote?'':' start')} disabled={busy||waiting>0}
+    <button className={'primary'+(remote?'':' start')} disabled={busy||waiting>0||needsSongs}
       onClick={()=>game.seconds&&missing.length?review(true):start()}>
       <Play fill="currentColor"/>{remote&&waiting>0?'Waiting for '+waiting+' more':label}
     </button>
@@ -72,7 +74,7 @@ function StartButton({room,busy,action,remote=false}:Props&{remote?:boolean}){
         'Everyone who was reconnecting is ready to play.'}</p>
       <div className="dialog-actions">
         <button className="secondary" onClick={()=>review(false)}>{missing.length?'Wait':'Cancel'}</button>
-        <button className="primary" disabled={busy||waiting>0} onClick={start}>{missing.length?'Start with '+count:label}</button>
+        <button className="primary" disabled={busy||waiting>0||needsSongs} onClick={start}>{missing.length?'Start with '+count:label}</button>
       </div>
     </Modal>}
   </>
@@ -184,6 +186,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
         </Modal>}
         <div className="game-settings">
           <GameSettings key={room.game} room={room} busy={busy} action={action}/>
+          {room.game==='intro'&&<LocalSongs room={room} busy={busy} action={action}/>}
           <div className="start-line">
             <div className={'min-count'+(need<=0?' ready':'')}>{need>0?<Users/>:<Check/>}
               <span>{need>0?'Need '+need+(count?' more':'')+(need===1?' player':' players'):room.hosting?'You’re playing':'Ready to play'}</span>

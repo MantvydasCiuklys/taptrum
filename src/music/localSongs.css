@@ -1,0 +1,42 @@
+.song-open{display:flex;width:100%;margin-bottom:16px;justify-content:start;padding:0 12px;min-height:44px;
+  border-radius:11px;border:1px solid var(--line);font-size:14px;color:var(--light);text-align:left}
+.song-open span{margin-right:auto}
+.song-open svg:first-child{color:var(--accent)}
+.song-open svg:last-child{width:16px;color:var(--text)}
+.song-open.song-lost{border-color:var(--red);color:var(--red)}
+.song-open:hover{background:#ffffff08}
+dialog.song-picker{width:min(560px,calc(100vw - 22px));text-align:left;--song-columns:40px minmax(0,1fr) 68px 36px}
+.song-picker h2{margin-bottom:10px}
+.song-picker [hidden]{display:none}
+.song-picker .song-tools{display:flex;align-items:center;justify-content:space-between;margin:18px 0 15px;gap:12px}
+.song-tools button{padding:0 14px;min-height:45px}
+.song-tools>span,.song-columns{font-size:13px;font-weight:580;color:var(--text)}
+.song-picker .song-permission{display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer;color:var(--light)}
+.song-permission input{width:19px;height:19px;flex-shrink:0;accent-color:var(--lime);padding:0;margin:0}
+.song-list{display:grid;gap:10px}
+.song-columns,.song-row{display:grid;grid-template-columns:var(--song-columns);gap:7px;align-items:center}
+.song-columns{margin-top:21px;margin-bottom:8px}
+.song-columns span:not(:nth-child(2)){text-align:center}
+.song-row input{border-radius:10px;padding:8px 10px;font-size:16px;height:42px}
+.song-row input:nth-of-type(2){text-align:center;padding:8px 4px;font-variant-numeric:tabular-nums}
+.song-row button{height:42px;color:var(--text);border-radius:10px}
+.song-row button:first-child{color:var(--accent);border:1px solid var(--line)}
+.song-row button:enabled:hover{color:white;background:#ffffff0b}
+.song-row button:disabled{color:var(--muted)}
+.song-row svg.lucide{width:17px}
+.song-row small{grid-column:2/-1;color:var(--red)}
+.song-picker .song-warning{font-size:14px;margin-bottom:12px;color:var(--red)}
+.song-picker .song-help{font-size:14px;margin-top:12px}
+.song-picker .dialog-actions{position:sticky;bottom:0;background:var(--panel);margin:8px 0 -12px;padding:14px 0 12px}
+.song-picker .dialog-actions button{margin:0}
+@media(max-width:500px){
+  dialog.song-picker{--song-columns:36px minmax(0,1fr) 53px 32px}
+  .song-picker .dialog-content{padding:22px 14px}
+  .song-picker h2{font-size:22px}
+  .song-picker .song-tools button{font-size:14px;gap:6px;padding:0 10px}
+  .song-tools>span{text-align:right}
+  .song-columns,.song-row{gap:5px}
+  .song-row input{padding:8px}
+  .song-picker .dialog-actions{gap:8px}
+  .song-picker .dialog-actions button{font-size:14px}
+}
