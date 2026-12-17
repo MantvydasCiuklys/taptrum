@@ -260,7 +260,7 @@ function App(){
       <button className="icon" onClick={goHome} aria-label="Close"><X/></button>
     </div></header>
     <main className="invite-sheet">
-      <Join linked error={error} initialCode={joinCode} busy={busy} onSubmit={action}/>
+      <Join linked error={error} clearError={()=>setError('')} initialCode={joinCode} busy={busy} onSubmit={action}/>
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
     </main>
   </div>
@@ -305,8 +305,8 @@ function App(){
         </div>
       </>}
       {panel==='help'&&<HowTo game={room?.game} accuracyOnly={room?.accuracyOnly} closeWords={room?.closeWords}/>}
-      {panel==='join'&&<Join error={error} initialCode={joinCode} busy={busy} onSubmit={action}/>}
-      {panel==='playHere'&&room&&<Join hosting error={error} initialCode={room.code} busy={busy} onSubmit={action}/>}
+      {panel==='join'&&<Join error={error} clearError={()=>setError('')} initialCode={joinCode} busy={busy} onSubmit={action}/>}
+      {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
         <p>{panel==='lobby'?'This ends the current game. Everyone stays in the room and keeps their game night wins.':reservation?'This gives up your spot in the next game.':host?'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>

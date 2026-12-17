@@ -169,6 +169,7 @@ input{display:block;background:var(--bg);border:1px solid var(--line-hi);border-
 input:focus-visible{outline:0;border-color:var(--lime)}
 input::placeholder{color:#909099}
 .join-form input{margin:7px 0 18px}
+.join-form label+.form-error{margin:-6px 0 16px;scroll-margin-block:50px 18px}
 input.code-input{letter-spacing:.21em;font-size:22px;line-height:1;font-weight:690}
 fieldset,legend{border:0;padding:0;min-width:0}
 .avatars{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0 25px}
