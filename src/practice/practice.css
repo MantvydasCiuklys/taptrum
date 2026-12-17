@@ -4,7 +4,7 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
 .sample-intro,.sample-guide,.sample-footer,.sample-switch,.sample-pane>h3,.sample-switch button{display:flex;align-items:center;gap:11px}
 .sample-intro{padding-right:38px;gap:16px}
 .sample-intro img{width:90px;height:58px;object-fit:cover;border-radius:12px}
-.sample-intro span{display:block;font-size:14px;font-weight:540;color:var(--text)}
+.sample-intro div>span{display:block;font-size:14px;font-weight:540;color:var(--text)}
 .sample-intro h2{padding:0;margin:2px 0;font-size:24px}
 .sample-guide{margin:17px 0 14px;padding:10px 14px;gap:10px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .sample-guide>svg,.sample-guide b{color:var(--accent)}
@@ -56,7 +56,10 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
 .sample-side .story-vote .edit-votes button{padding:6px 10px;gap:10px;min-height:45px;font-size:16px;border-radius:12px}
 .sample-side .story-vote :is(.edit-instruction,.edit-final){margin:12px 0 0;font-size:15px;flex-wrap:wrap}
 .sample-side .act-card{padding:18px 12px;margin:20px auto}
-.sample-side .draw-grid{display:block}
+.sample-side .draw-grid{display:block;margin-top:12px}
+.sample-side.player .guess-side{margin-top:10px;padding:0}
+.sample-side.player .guess{margin:8px 0}
+.sample-side.player .guess input{min-width:0}
 .sample-side .guess-side{padding:9px 12px;margin-top:15px}
 .sample-side .guess-side h3{text-align:center;font-size:15px}
 .sample-side .guesses>div{font-size:14px;margin:8px 0}
@@ -122,7 +125,7 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .practice-modal .dialog-content{padding:20px 16px 0}
  .sample-intro img{width:58px;height:47px;border-radius:9px}
  .sample-intro{gap:12px}
- .sample-intro span{font-size:12px}
+ .sample-intro div>span{font-size:12px}
  .sample-intro h2{font-size:21px}
  .sample-guide{gap:8px;padding:10px;margin:16px 0 12px}
  .sample-guide p,.sample-guide b{font-size:13px}
@@ -134,4 +137,105 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .sample-side .speaker-order>div{gap:3px}
  .sample-side .edit-options button{padding:10px 8px}
  .sample-footer button{padding:0 8px;font-size:14px}
+}
+/* Reserve space when focusing a control near a pinned action. Revealing
+   the solution is optional and should never cover the guess form. */
+@media(max-width:990px){
+ .practice-modal:has(.sample-footer){scroll-padding-bottom:76px}
+ .sample-footer:has(.secondary:only-child){position:static}
+ .sample-side.player .draw-grid .sketch-board{max-width:48dvh;margin:auto}
+}
+@media(max-width:990px) and (max-height:740px){
+ .practice-modal .dialog-content{padding:12px 12px 0}
+ .practice-modal .dismiss{top:12px;right:12px;min-width:40px;height:40px}
+ .sample-intro{padding-right:44px;gap:8px}
+ .sample-intro img{width:42px;height:42px}
+ .sample-intro div>span{font-size:12px}
+ .sample-intro h2{margin:1px 0 0;font-size:19px;line-height:1.16}
+ .sample-guide{margin:10px 0;padding:8px 10px;gap:8px}
+ .sample-guide p,.sample-guide b{font-size:13px}
+ .sample-switch{margin-bottom:10px}
+ .sample-panes{padding-bottom:10px}
+ .sample-pane .sample-side{padding-block:0}
+ .sample-footer{padding:9px 0 11px;gap:8px}
+ .sample-side .question{margin-bottom:12px}
+ .sample-side .kicker{margin-bottom:5px}
+ .sample-side .quiz-grid,.sample-side .poll-grid{gap:8px}
+ .sample-side.player :is(.choice,.vote){font-size:16px;min-height:50px;padding:8px 10px;gap:9px}
+ .sample-side.player .guess :is(input,button){min-height:46px;height:46px}
+ .sample-side.player .draw-grid .sketch-board{max-width:44dvh}
+ .sample-side .hint{margin-top:9px}
+ /* Keep the clue and at least one playable row together. */
+ .sample-side .train-case .route-board{margin-top:8px;gap:8px}
+ .sample-side .train-case .evidence{padding:7px 10px}
+ .sample-side .train-case .hint{font-size:14px;line-height:1.35;margin-top:6px}
+ .sample-side .curio-write .curio-example{margin-top:10px;padding:8px 12px}
+ .sample-side .curio-form{margin-top:10px}
+ .sample-side .curio-form textarea{height:72px;margin:6px 0 9px;padding:9px 12px;font-size:16px}
+ .sample-side .pitch-secret{padding:15px 12px}
+ .sample-side .pitch-secret span{margin-bottom:9px}
+ .sample-side .sales>p{margin:12px auto;font-size:16px}
+ .sample-side .plot-now{margin:8px auto}
+ .sample-side .plot-now figure{max-width:clamp(90px,17dvh,118px)}
+ .sample-side .plot-now img{max-width:17dvh;margin:auto}
+ .sample-side .plot-ballot{padding-top:8px}
+ .sample-side.player .plot-ballot-copy{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:7px}
+ .sample-side.player .plot-ballot-copy h2{font-size:17px}
+ .sample-side.player .plot-ballot-copy p{margin:0}
+ .sample-side .plot-options{margin-top:8px;max-width:min(100%,70dvh)}
+ .sample-side .balances{margin-bottom:9px}
+ .sample-side .vault .quiz-grid:not(:has(.votes)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sample-side .signal-out{padding-block:12px}
+ .sample-side .signal-help{margin:10px auto}
+ .sample-side .signals button{min-height:68px}
+ .sample-side .intro-board:has(.intro-bars){gap:8px}
+ .sample-side .intro-stage:has(.intro-bars) .intro-genre{display:none}
+ .sample-side .intro-stage :is(.intro-bars,.intro-controls){margin-top:7px}
+ .sample-side .intro-bars>div{padding:5px 2px}
+ .sample-side .intro-bars strong{display:inline;font-size:16px}
+ .sample-side .intro-bars span{display:inline;margin-left:4px;font-size:12px}
+ .sample-side .intro-bars i{margin-top:4px}
+}
+/* A landscape phone has room beside the game for the guide and controls.
+   The play area scrolls independently and resets on each step. */
+@media(min-width:540px) and (max-width:990px) and (max-height:500px){
+ dialog.practice-modal{--rail:clamp(182px,32vw,270px);width:96vw;max-height:96dvh}
+ .practice-modal .dialog-content{padding-bottom:12px}
+ .practice-modal .dismiss{left:calc(var(--rail) - 28px);right:auto}
+ .rehearsal{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:12px;align-items:start}
+ .sample-intro img,.sample-intro .sample-cast{display:none}
+ .sample-intro{min-height:40px}
+ .sample-guide{flex-wrap:wrap}
+ .sample-guide p{flex:1 0 calc(100% - 28px)}
+ .sample-switch button{font-size:13px}
+ .sample-switch svg,.sample-footer svg{display:none}
+ .sample-panes{grid-area:1 / 2 / 5 / 3;padding:0}
+ .sample-pane .sample-side{position:relative;max-height:calc(96dvh - 26px);overflow:auto;background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:15px}
+ .sample-side.player .draw-grid .sketch-board{max-width:56dvh}
+ .sample-side .question{margin-bottom:8px}
+ .sample-side .question h1,.sample-side .train-case h1,.sample-side .cab-console h1{font-size:18px}
+ .sample-side .quiz-grid:not(:has(.votes)){gap:5px}
+ .sample-side.player .quiz-grid .choice:enabled{min-height:44px;padding-block:6px}
+ .sample-side.player .cab-chart{margin:8px auto}
+ .sample-side.player .cab-chart>div{min-height:34px;padding-block:6px}
+ .sample-side.player .cab-buttons button{min-height:56px}
+ .sample-side.player .curio-write header p{display:none}
+ .sample-side.player .curio-example q{font-size:15px}
+ .sample-side .sky-stage .sky-play{--sky-gap:7px;--sky-orb:40px;--sky-card:84px;--sky-chip:34px}
+ .sample-side .intro-board:has(.intro-bars) .intro-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .sample-side .intro-board .intro-picks p{grid-column:1/-1}
+ .sample-side .intro-board .intro-picks button{padding:6px;gap:6px;min-height:44px}
+ .sample-side .sequence{gap:6px}
+ .sample-side .sequence button{padding:5px 8px;min-height:44px;font-size:15px}
+ .sample-side .lens-overview{max-width:72dvh;margin:auto}
+ .sample-side .lens-intro>p:first-of-type{display:none}
+ .sample-side .lens-intro h1{font-size:20px}
+ /* Leave a swipe target beside maps and drawing tools, which capture gestures. */
+ .sample-side .relay-entry .sketch-board canvas{max-width:67dvh;margin:auto}
+ .sample-side .atlas-title{margin-bottom:8px}
+ .sample-side .earth{max-width:100dvh;margin:auto}
+ .sample-side.player .earth-frame{aspect-ratio:2.4}
+ .sample-side .map-tools button{width:40px}
+ .sample-footer{position:static;border:0;padding:0}
+ .sample-footer button{padding:0 5px;font-size:14px}
 }

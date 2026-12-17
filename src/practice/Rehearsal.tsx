@@ -82,6 +82,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
   const actor=room.players.find(p=>p.id===room.me)!
   const score=result&&actor.answered&&!isTeam(game)&&game!=='relay'&&game!=='bill'&&game!=='cross'
   const next=!result?example.advance?.(room):undefined
+  const skipGuess=next&&!big&&(game==='draw'||game==='identity')
   const accent=games[game].color
   const step=[room.phase,room.round,room.stage].join('-')
   useLayoutEffect(()=>{
@@ -106,7 +107,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
   return <div className={'rehearsal theme-'+game+(big?' show-tv':'')} ref={ref} style={{'--accent':accent} as React.CSSProperties}>
     <header className="sample-intro">
       <img alt="" src={'/games/'+game+'.webp'}/>
-      <div><span>{label} · Sample players</span><ModalTitle>{games[game].title}</ModalTitle></div>
+      <div><span>{label}<span className="sample-cast"> · Sample players</span></span><ModalTitle>{games[game].title}</ModalTitle></div>
     </header>
     <div className="sample-guide" role="status">{result?<CheckCircle2/>:<Lightbulb/>}
       <p>{example.guide(room)}</p>{score&&<b>{actor.gain>0?'+':''}{actor.gain.toLocaleString()} {actor.gain===1?'pt':'pts'}</b>}
@@ -133,7 +134,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
       {result?<><button className="secondary" onClick={retry}><RotateCcw/>Try again</button>
         <button className="primary" disabled={busy} onClick={launch}>{current?'Choose game':'Host game'}<ArrowRight/></button>
       </>:big?<button className="primary" onClick={()=>onTv(false)}><Smartphone/>Back to phone</button>:
-        <button className="primary" onClick={()=>action({type:'continue'})}>{next}<ArrowRight/></button>}
+        <button className={skipGuess?'secondary':'primary'} onClick={()=>action({type:'continue'})}>{next}<ArrowRight/></button>}
     </footer>}
   </div>
 }
