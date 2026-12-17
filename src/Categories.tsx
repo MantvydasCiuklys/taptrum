@@ -8,7 +8,7 @@ import {difficultyLabels,topicsAtLevel} from './quizLevels'
 export type Selection={topics:string[];randomCategory:boolean;widen:boolean}
 
 export function hasCategories(room:Room){
-  return !room.playlist&&!!room.deck?.topics.length&&['quiz','vault','identity','imposter','intro'].includes(room.game)
+  return !room.playlist&&!!room.deck?.topics.length&&['quiz','vault','identity','imposter','intro','mood'].includes(room.game)
 }
 
 export function currentSelection(room:Room):Selection{
@@ -64,7 +64,7 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   const cards=all.filter(t=>!picked.length||picked.includes(t.name))
   const fresh=cards.reduce((sum,t)=>sum+t.fresh,0)
   const size=cards.reduce((sum,t)=>sum+t.size,0)
-  const noun=trivia?'questions':game==='identity'?'identities':game==='intro'?'tunes':room.closeWords?'word pairs':'words'
+  const noun=trivia?'questions':game==='identity'?'identities':game==='intro'?'tunes':game==='mood'?'situations':room.closeWords?'word pairs':'words'
   const players=Math.max(games[game].min,room.players.filter(p=>p.connected&&!p.resting).length)
   const needed=game==='identity'?rounds*players:mixed?Math.floor(rounds/2):rounds
   const term=query.trim().toLowerCase()

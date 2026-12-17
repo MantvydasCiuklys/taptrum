@@ -152,6 +152,7 @@ export type Room = {
   pausedMs?:number
   waitingCount?:number
   featured?:string
+  axes?:[string,string,string,string]
   prediction?:number
   mutual?:[string,string][]
   custom?:import('./customData').CustomPack

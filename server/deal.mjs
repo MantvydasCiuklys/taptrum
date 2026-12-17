@@ -1,6 +1,7 @@
 import { quizIndex, selectedDifficulty } from './quiz.mjs'
 import { gradedQuiz } from './decks/graded-quiz.mjs'
 import { partyTrivia } from './decks/party-trivia.mjs'
+import { moodCards } from './decks/mood.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { extraImposterWords } from './decks/imposter-extra.mjs'
 import { imposterPairs } from './decks/imposter-pairs.mjs'
@@ -93,6 +94,7 @@ const decks = {
   edit: edits,
   mix: mixes,
   spotlight,
+  mood: moodCards,
   atlas: cities,
   jobs,
   train: trainCases,
@@ -134,7 +136,7 @@ export function shuffle(items) {
 }
 
 const quizKeys = decks.quiz.map(card=>questionKey(card.question))
-const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro'])
+const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro', 'mood'])
 const topics = new Map()
 const general = 'General knowledge'
 for (const name of topical) {
@@ -372,7 +374,7 @@ export function deal(room) {
   if (room.game === 'timeline') return shuffle(take(room, 4))
 
   const [card] = take(room, 1)
-  if (room.game === 'spotlight') return { ...card, featured:room.order[room.round - 1] }
+  if (room.game === 'spotlight'||room.game === 'mood') return { ...card, featured:room.order[room.round - 1] }
   if (room.game === 'jobs') return {
     stage:'pitch', featured:room.order[room.round - 1], choices:shuffle(card), correct:randomInt(card.length),
   }

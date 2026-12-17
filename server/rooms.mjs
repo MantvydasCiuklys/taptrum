@@ -72,7 +72,7 @@ const ready = p => !p.resting && online(p)
 export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz'
 const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause'])
 const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setlist', 'intro', 'dub'].includes(game)
-const rotates = game => ['draw','mime','describe','edit','spotlight','jobs','plot','tales'].includes(game)
+const rotates = game => ['draw','mime','describe','edit','spotlight','mood','jobs','plot','tales'].includes(game)
 // A new deal needs a full set of roles. A brief disconnect can be
 // recovered on the result screen without forcing the game to end.
 const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom'])
@@ -653,6 +653,8 @@ function checkPerformer(room) {
   // The lie is locked once voting opens. Let the listeners finish voting
   // even if the storyteller leaves after telling the story.
   if (!tooFew && room.game === 'tales' && room.card.stage === 'vote') return
+  // A locked rating remains a valid target even if its owner leaves.
+  if (!tooFew && room.game === 'mood' && room.players.some(p => p.id === performer && p.answer !== undefined)) return
   // An absent editor gets an automatic edit before the vote or reveal.
   if (room.game === 'edit' && room.card.stage === 'edit') startVote(room, Date.now())
   if (room.game !== 'edit' || tooFew) revealRound(room)
@@ -751,7 +753,7 @@ function hostAction(room, action, seat) {
           'Choose Easy, Medium, Hard or Mixed.')
       }
       if (randomCategory !== undefined) {
-        check(['quiz','vault','identity','imposter','intro'].includes(game) && typeof randomCategory === 'boolean' &&
+        check(['quiz','vault','identity','imposter','intro','mood'].includes(game) && typeof randomCategory === 'boolean' &&
           (!randomCategory || !topics?.length), 'Choose either random or specific categories.')
       }
       if (columns !== undefined) {

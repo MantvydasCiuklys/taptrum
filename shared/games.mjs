@@ -1,5 +1,12 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  mood: {
+    title:'Mood Map',min:2,duration:'4 min',seconds:30,rounds:0,lengths:[],
+    tags:['Social','Guessing','Quick play'],color:'#78d6ff',
+    line:'Guess where a friend will place a pin.',
+    rules:'One player rates a situation on two scales with a single pin. Everyone else secretly predicts where it will land. Compare your pins, then take turns in the spotlight.',
+    scoring:'Only guesses score. Land within 6 steps for 1,000 points, 16 for 750, 28 for 500 or 42 for 250. Each side of the map is 100 steps.',
+  },
   quiz: {
     title: 'Trivia Rush', min: 1, duration: '5 min', seconds: 20, rounds: 7, lengths:[5,7,10,15],
     tags: ['Trivia', 'Quick play'], color:'#b69afa',

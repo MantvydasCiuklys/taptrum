@@ -1,6 +1,7 @@
 import type {Game} from './protocol'
 
 export const gameLines:Record<Game,string>={
+  mood:'Guess where a friend will drop their pin.',
   taxi:'Work together to drive one taxi across town.',
   photo:'Find a photo that fits. Vote for a favorite.',
   poll:'Guess how real people ranked four answers.',

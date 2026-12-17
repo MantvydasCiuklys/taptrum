@@ -6,6 +6,7 @@ import {marketSubmit,marketScore,marketView} from './market.mjs'
 import {scorePaths,validatePath} from './circuit.mjs'
 import {editView,editSubmit,editScore} from './edit.mjs'
 import {spotlightView,spotlightSubmit,spotlightScore} from './spotlight.mjs'
+import {moodPoints,validPin} from '../shared/mood.mjs'
 import {atlasView,atlasSubmit,atlasScore} from './atlas.mjs'
 import {pressSubmit} from './press.mjs'
 import {trainView,trainSubmit,trainScore} from './train.mjs'
@@ -163,6 +164,9 @@ export function turnView(room, seat, reveal) {
       break
     case 'atlas':
       Object.assign(result,atlasView(room,seat,reveal))
+      break
+    case 'mood':
+      Object.assign(result, {prompt:card.prompt, featured:card.featured, axes:card.axes, category:card.category})
       break
     case 'spotlight':
       Object.assign(result,spotlightView(room,seat,reveal))
@@ -380,6 +384,9 @@ export function submit(room, player, { round, stage, value, replacement, predict
     case 'atlas':
       atlasSubmit(room,player,value)
       break
+    case 'mood':
+      check(validPin(value), 'Place a pin inside the map.')
+      break
     case 'spotlight':
       spotlightSubmit(room,player,value,prediction)
       break
@@ -483,6 +490,10 @@ export function finishScoring(room) {
   else if (game === 'circuit') scorePaths(room)
   else if (game === 'edit') editScore(room)
   else if (game === 'spotlight') spotlightScore(room)
+  else if (game === 'mood') {
+    const star = players.find(p => p.id === card.featured)
+    for (const p of players) if (p !== star) p.gain = moodPoints(p.answer, star?.answer)
+  }
   else if (game === 'atlas') atlasScore(room)
   else if (game === 'train') trainScore(room)
   else if (game === 'table') tableScore(room)

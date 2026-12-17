@@ -32,7 +32,7 @@ export function nextStep(room:Room){
     if(room.game==='setlist')return ''
     if(room.game==='table')return 'seated'
     if(room.game==='draw'||room.game==='identity')return 'solved'
-    if(room.game==='atlas')return 'pinned'
+    if(room.game==='atlas'||room.game==='mood')return 'pinned'
     if(room.game==='likely'||room.game==='dilemma')return 'voted'
     return 'answered'
   }
@@ -71,7 +71,7 @@ export function nextStep(room:Room){
     if(room.game==='table')return 'Reveal goals'
     if(room.game==='signal')return 'Show signals'
     if(room.game==='market')return 'Show meeting point'
-    if(room.game==='atlas')return 'Show all pins'
+    if(room.game==='atlas'||room.game==='mood')return 'Show all pins'
     if(room.game==='circuit')return 'Show paths'
     if(room.game==='recall')return 'Show sequence'
     if(room.game==='relay')return last?'Open gallery':'Pass it on'
