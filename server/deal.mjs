@@ -1,6 +1,7 @@
 import { quizIndex, selectedDifficulty } from './quiz.mjs'
 import { gradedQuiz } from './decks/graded-quiz.mjs'
 import { partyTrivia } from './decks/party-trivia.mjs'
+import { partyNight } from './decks/party-night.mjs'
 import { moodCards } from './decks/mood.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { extraImposterWords } from './decks/imposter-extra.mjs'
@@ -71,7 +72,7 @@ function identityCategory({name, category}) {
 const originals = [...trivia, ...extraTrivia, ...languageQuiz, ...screenQuiz, ...puzzleQuiz,
   ...worldFoodQuiz, ...travelQuiz, ...musicScienceQuiz, ...nbaTrivia, ...nbaExtra, ...scienceTrivia, ...historyTrivia]
 const decks = {
-  quiz: gradedQuiz(originals, expandedQuiz, partyTrivia),
+  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight]),
   likely: [...likely, ...likelyExtra],
   draw: words,
   // Append pairs after the classic deck to preserve saved card indexes.
