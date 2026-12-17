@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {Check, Copy, RefreshCw, ScanLine, Wifi, WifiOff} from 'lucide-react'
+import {Check, Copy, RefreshCw, ScanLine, MonitorCheck, Wifi, WifiOff} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import {Modal,ModalTitle} from './Dialog'
 import {Picker} from './Picker'
@@ -40,7 +40,8 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
     </Modal>}
   </aside>:null
   return <section className="scan panel">
-    {!compact&&<h2><ScanLine/>{full?'Room full · Rejoin':'Scan to join'}</h2>}
+    {!compact&&(room.tvConnected&&!full?<h2 className="cast-ready" role="status"><MonitorCheck/>TV connected</h2>:
+      <h2><ScanLine/>{full?'Room full · Rejoin':'Scan to join'}</h2>)}
     {origin?<button className="qr-link" aria-label="Enlarge QR code" onClick={()=>setLarge(true)}>{qr}</button>:
       <div className="offline-scan" role="status">{checking?'Finding your network…':<>
         <WifiOff/><p>Connect this screen and the phones to the same Wi-Fi.</p>

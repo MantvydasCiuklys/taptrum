@@ -23,6 +23,7 @@ type LibraryProps={
   busy:boolean
   choose:(id:Game)=>void
   searchSlot?:HTMLDivElement|null
+  tvPending?:boolean
   current?:Game
   joined?:number
   cancel?:()=>void
@@ -69,7 +70,7 @@ function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=
   </div>
 }
 
-export function Library({busy,choose,current,joined=0,cancel,searchSlot}:LibraryProps){
+export function Library({busy,choose,current,joined=0,cancel,searchSlot,tvPending}:LibraryProps){
   const [wide,setWide]=useState(()=>matchMedia('(min-width: 960px)').matches)
   useEffect(()=>{
     const media=matchMedia('(min-width: 960px)')
@@ -203,7 +204,8 @@ export function Library({busy,choose,current,joined=0,cancel,searchSlot}:Library
       <div className="catalog-intro">
         <div>
           <h1 tabIndex={-1}>{current?'Change game':'Pick a game'}</h1>
-          <p>{current?'Keep the room and everyone in it.':'Host here. Friends scan a QR code to join.'}</p>
+          <p role="status" className={tvPending?'cast-ready':undefined}>{current?'Keep the room and everyone in it.':
+            tvPending?'Host a game to connect your TV.':'Host here. Friends scan a QR code to join.'}</p>
         </div>
         {current?<button className="cancel-library secondary" onClick={cancel}><X/>Cancel</button>:random}
       </div>

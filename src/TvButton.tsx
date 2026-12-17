@@ -7,7 +7,7 @@ import {useRoomOrigin} from './useRoomOrigin'
 import type {Room} from './protocol'
 import './cast.css'
 
-type Props={socket:Socket;room:Room|null;notify:(message:string)=>void}
+type Props={socket:Socket;room:Room|null;notify:(message:string)=>void;onPending:(value:boolean)=>void}
 type Reply={ok:boolean;error?:string}
 
 function scanned(){
@@ -30,7 +30,7 @@ function TvAddress(){
   </div>
 }
 
-export default function TvButton({socket,room,notify}:Props){
+export default function TvButton({socket,room,notify,onPending}:Props){
   const [channel]=useState(tvChannel)
   const [tabCode,fromTab]=useState('')
   const [scan]=useState(scanned)
@@ -42,8 +42,16 @@ export default function TvButton({socket,room,notify}:Props){
   const [request]=useState(()=>location.protocol==='https:'?displayRequest():undefined)
   const [available,offer]=useState(false)
   const [display,setDisplay]=useState<DisplayConnection>()
-  const wasConnected=useRef(false)
   const connected=!!room?.tvConnected
+  const wasConnected=useRef(connected)
+  const alert=useRef<HTMLParagraphElement>(null)
+  useEffect(()=>{
+    onPending(!!pending)
+    return ()=>onPending(false)
+  },[pending,onPending])
+  useEffect(()=>{
+    if(error&&open)alert.current?.scrollIntoView({block:'nearest'})
+  },[error,open])
   useEffect(()=>{
     if(scanned())history.replaceState(history.state,'',location.pathname+location.search)
   },[])
@@ -101,7 +109,7 @@ export default function TvButton({socket,room,notify}:Props){
     if(connected&&!wasConnected.current){
       show(false)
       edit('')
-      notify('TV connected. Control the game here.')
+      if(room?.phase!=='lobby')notify('TV connected. Control the game here.')
     }else if(!connected&&wasConnected.current&&room){
       notify('TV disconnected. Your room is still open.')
     }
@@ -135,6 +143,7 @@ export default function TvButton({socket,room,notify}:Props){
   },[pending,notify])
   const prefilled=!!code&&(code===scan||code===tabCode||!!display)&&!error
   const title=connected?'TV connected':pending?'TV code saved':'Play on TV'
+  const problem=error&&<p ref={alert} id="cast-error" role="alert" className="form-error">{error}</p>
   return <>
     <button className={'icon cast-button'+(connected||pending?' active':'')} aria-haspopup="dialog"
       aria-label={title} title={title} onClick={()=>{warn('');show(true)}}>
@@ -146,6 +155,7 @@ export default function TvButton({socket,room,notify}:Props){
         <MonitorCheck/>
         <strong>Room {room?.code}</strong>
         <p>Everyone can see the game and scores. Your controls and private cards stay here.</p>
+        {problem}
         <button className="secondary" disabled={busy} onClick={()=>submit()}><MonitorOff/>Disconnect TV</button>
       </div>:<>
         {prefilled?<>
@@ -162,12 +172,13 @@ export default function TvButton({socket,room,notify}:Props){
           if(room)return submit(code)
           prepare(code)
           show(false)
-          notify('Host any game to connect your TV.')
         }}>
           <label htmlFor="tv-code">{prefilled?'TV code':'Enter the 6 digits shown on the TV'}</label>
           <input id="tv-code" type="text" inputMode="numeric" placeholder="000000" autoComplete="off"
+            aria-invalid={!!error} aria-describedby={error?'cast-error':undefined}
+            onFocus={event=>event.currentTarget.select()}
             value={code} onChange={event=>{edit(event.target.value.replace(/\D/g,'').slice(0,6));warn('')}}/>
-          <p className="tv-privacy"><ShieldCheck/>Only the shared game appears on TV.</p>
+          {problem||<p className="tv-privacy"><ShieldCheck/>Only the shared game appears on TV.</p>}
           <button className="primary" disabled={busy||code.length!==6}>
             <Cast/>{busy?'Connecting…':room?'Connect TV':'Choose a game to connect'}
           </button>
@@ -188,7 +199,6 @@ export default function TvButton({socket,room,notify}:Props){
           </div>
         </>}
       </>}
-      {error&&<p role="alert" className="form-error">{error}</p>}
     </Modal>}
   </>
 }

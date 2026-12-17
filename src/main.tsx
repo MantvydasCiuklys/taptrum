@@ -59,6 +59,7 @@ type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|null
 
 function App(){
   const [searchSlot,setSearchSlot]=useState<HTMLDivElement|null>(null)
+  const [tvPending,setTvPending]=useState(false)
   const [homeVersion,resetHome]=useState(0)
   const [room,setRoom] = useState<Room|null>(null)
   const [reservation,reserve]=useState<Reservation|null>(null)
@@ -275,7 +276,7 @@ function App(){
         {host&&room&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
         {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy} back={()=>show('lobby')}/>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
-          <TvButton socket={socket} room={room} notify={setNotice}/>}
+          <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending}/>}
         <HeaderTools compact={!seated&&!restoring}>
           <button className="head-help" onClick={()=>show('help')} aria-label="How to play" title="How to play"><CircleHelp/><span>How to play</span></button>
           <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}<span>{sfx?'Mute sound':'Enable sound'}</span></button>
@@ -288,7 +289,7 @@ function App(){
       </nav>
     </div></header>
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
-    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> : <Library key={homeVersion} searchSlot={searchSlot} busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
+    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> : <Library key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy} returnLobby={()=>show('lobby')}/>}

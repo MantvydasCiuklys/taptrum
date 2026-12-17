@@ -92,7 +92,7 @@ export function attachScreens(io, roomState, randomHex) {
       check(budget.count < 6, 'Too many attempts. Try again in a minute.')
       if (!available) budget.count++
     }
-    check(available, 'Check the six digits on the TV and try again.')
+    check(available, 'Code invalid or expired. Enter the six digits now on your TV.')
     clearCode(tv)
     room.tv?.close('The host switched to another TV.')
     room.tv = tv
