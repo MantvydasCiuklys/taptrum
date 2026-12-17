@@ -89,13 +89,24 @@ export function quizIndex(cards, groups, randomInt) {
   // Guest preferences only break ties among the host's least-used cards.
   const optedIn = (room, player) => player.seenQuiz?.length && !player.resting &&
     player.token !== null && player.id !== room.host?.playerId && (player.socket || player.connected)
-  function guestCandidates(room, ids) {
-    let counts
-    for (const player of room.players ?? []) {
-      if (!optedIn(room, player)) continue
-      counts ??= new Uint8Array(cards.length)
-      for (const id of player.seenQuiz) counts[id]++
+  // Each opt-in replaces the seat's list. Recheck which lists are active
+  // on every deal, without retaining departed guests' individual histories.
+  const guestTallies = new WeakMap()
+  function guestCounts(room) {
+    const sources = (room.players ?? []).filter(p => optedIn(room, p)).map(p => p.seenQuiz)
+    if (!sources.length) {
+      guestTallies.delete(room)
+      return
     }
+    const cached = guestTallies.get(room)
+    if (cached?.size === sources.length && sources.every(ids => cached.sources.has(ids))) return cached.counts
+    const counts = new Uint8Array(cards.length)
+    for (const ids of sources) for (const id of ids) counts[id]++
+    guestTallies.set(room, { size: sources.length, sources: new WeakSet(sources), counts })
+    return counts
+  }
+  function guestCandidates(room, ids) {
+    const counts = guestCounts(room)
     if (!counts) return ids
     let min = Infinity
     for (const id of ids) min = Math.min(min, counts[id])
@@ -120,13 +131,20 @@ export function quizIndex(cards, groups, randomInt) {
     return pool[randomInt(pool.length)]
   }
 
-  // Normal single-card draws only scan one small bucket. A custom pack,
-  // guest exclusion or arbitrary filter needs the full eligible set.
+  // Prefer a cell with at least one card nobody has seen. If every
+  // host-fresh card overlaps a guest's history, fall back to comparing
+  // guest counts across the full pool. Custom packs also need that path.
   function freshPool(room, names, previous) {
-    if (room.customPacks?.[room.game] || room.players?.some(player => optedIn(room, player))) return
+    if (room.customPacks?.[room.game]) return
     const counts = supply(previous)
     const choices = matching(forLevel(room), names).filter(cell => counts[cell.slot])
-    if (choices.length) return pickCell(choices, targetLevel(room), previous.recent).ids
+    if (!choices.length) return
+    const guests = guestCounts(room)
+    const available = guests ? choices.filter(cell =>
+      cell.ids.some(id => !previous.draws[id] && !guests[id])) : choices
+    if (!available.length) return
+    const { ids } = pickCell(available, targetLevel(room), previous.recent)
+    return guests ? ids.filter(id => !guests[id]) : ids
   }
 
   function pick(room, candidates, recent, fast, offset) {

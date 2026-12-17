@@ -221,10 +221,27 @@ export function roomState(room, seat) {
   return base
 }
 
+// Replay history is an optional update for the host's browser. Each deal
+// replaces its deck, so an ordered socket needs each version only once.
+// A resume creates a fresh session. Worker polls still use full roomState.
+function socketState(room, seat) {
+  const state = roomState(room, seat)
+  const session = seat.socket?.data?.session
+  if (state.history && session) {
+    const sent = session.sentHistory ??= new WeakSet()
+    for (const [game, deck] of Object.entries(state.history)) {
+      if (sent.has(deck)) delete state.history[game]
+      else sent.add(deck)
+    }
+    if (!Object.keys(state.history).length) delete state.history
+  }
+  return state
+}
+
 function publish(room) {
   // A waiting phone gets its private view on entry and no game events
   // until its seat is promoted in the lobby.
-  for (const seat of participants(room)) seat.socket?.emit('state', roomState(room, seat))
+  for (const seat of participants(room)) seat.socket?.emit('state', socketState(room, seat))
   room.tv?.socket?.emit('state', roomState(room, screenSeat))
 }
 
@@ -1015,7 +1032,7 @@ function act(rooms, socket, action, ack) {
   if (room.host.socket || timeout !== hostTimeout(room)) refreshExpiry(rooms, room)
   if (action.type === 'swap' && !result.correct) return
   if (privateAction(action.type)) {
-    socket.emit('state', roomState(room, seat))
+    socket.emit('state', socketState(room, seat))
     return
   }
   publish(room)
@@ -1029,7 +1046,7 @@ function act(rooms, socket, action, ack) {
 
 export function attachRooms(io) {
   const rooms = new Map()
-  attachScreens(io, roomState, randomHex)
+  attachScreens(io, socketState, randomHex)
   io.httpServer?.once('close', () => {
     for (const room of rooms.values()) closeRoom(rooms, room)
   })
