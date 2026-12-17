@@ -52,6 +52,23 @@ function BackToTop(){
   }}><ArrowUp/>Back to top</button>
 }
 
+type LibraryChange={message:string;key:'hidden'|'saved';previous:Game[]}
+function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=>void}){
+  const [paused,pause]=useState(false)
+  useEffect(()=>{
+    if(paused)return
+    const timer=window.setTimeout(()=>finish(false),8000)
+    return ()=>window.clearTimeout(timer)
+  },[change,paused])
+  return <div className="toast library-notice"
+    onPointerEnter={()=>pause(true)} onPointerLeave={()=>pause(false)}
+    onFocus={()=>pause(true)} onBlur={()=>pause(false)}>
+    <span role="status">{change.message}</span>
+    <button onClick={()=>finish(true)}>Undo</button>
+    <button className="icon" aria-label="Dismiss" onClick={()=>finish(false)}><X/></button>
+  </div>
+}
+
 export function Library({busy,choose,current,joined=0,cancel,searchSlot}:LibraryProps){
   const [wide,setWide]=useState(()=>matchMedia('(min-width: 960px)').matches)
   useEffect(()=>{
@@ -69,6 +86,7 @@ export function Library({busy,choose,current,joined=0,cancel,searchSlot}:Library
   const [preferences,saveFilters] = useState<Options>({...blank,size:joined})
   const [tuning,tune] = useState(false)
   const [hidden,setHidden] = useState<Game[]>(hiddenGames)
+  const [change,setChange]=useState<LibraryChange>()
   const parsed=parseDiscovery(query)
   const tooMany=parsed.size>12
   const options={
@@ -123,16 +141,37 @@ export function Library({busy,choose,current,joined=0,cancel,searchSlot}:Library
     document.querySelector('.game-details')?.scrollTo(0,0)
   }
   function toggleSaved(id:Game){
-    const value=saved.includes(id)?saved.filter(g=>g!==id):[...saved,id]
+    const removing=saved.includes(id)
+    const value=removing?saved.filter(g=>g!==id):[...saved,id]
+    setChange(removing&&tag==='Saved'?{
+      message:games[id].title+' removed from Saved',
+      key:'saved',previous:saved,
+    }:undefined)
     setSaved(value)
     store('saved',value)
   }
   function toggleHidden(id:Game){
-    const list=hidden.includes(id)?hidden.filter(game=>game!==id):[...hidden,id]
+    const restoring=hidden.includes(id)
+    const list=restoring?hidden.filter(game=>game!==id):[...hidden,id]
+    setChange({
+      message:games[id].title+(restoring?' restored':' hidden on this device'),
+      key:'hidden',previous:hidden,
+    })
     setHidden(list)
     store('hidden',list)
     setLooking(undefined)
     if(!list.length&&tag==='Hidden')navigate('Discover')
+  }
+  function finishChange(undo:boolean){
+    if(change&&undo){
+      store(change.key,change.previous)
+      if(change.key==='saved')setSaved(change.previous)
+      else{
+        setHidden(change.previous)
+        if(!change.previous.length&&tag==='Hidden')navigate('Discover')
+      }
+    }
+    setChange(undefined)
   }
   function clear(next='Discover'){
     navigate(next)
@@ -178,7 +217,7 @@ export function Library({busy,choose,current,joined=0,cancel,searchSlot}:Library
       {!wide&&navigation}
       <ActiveFilters value={options} change={filter} count={library.length}/>
       {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
-        <button onClick={()=>{setHidden([]);store('hidden',[]);clear()}}>Restore all</button>
+        <button onClick={()=>{setChange(undefined);setHidden([]);store('hidden',[]);clear()}}>Restore all</button>
       </div>}
       {library.length===0?
         <section className="no-results">
@@ -215,7 +254,7 @@ export function Library({busy,choose,current,joined=0,cancel,searchSlot}:Library
             </div>
           </section>
         })}
-      <BackToTop/>
+      {change&&!looking&&!tuning?<UndoChange change={change} finish={finishChange}/>:<BackToTop/>}
     </div>
     {!current&&!looking&&<ImportQuizHistory preview={()=>setLooking('quiz')}/>}
     {tuning&&<FilterGames value={options} choices={choices} hidden={hidden.length} category={viewTitle} search={parsed.text}

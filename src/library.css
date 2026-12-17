@@ -77,7 +77,7 @@
 .shelf-heading h2 span{color:var(--muted);font:500 15px var(--body);letter-spacing:-.02em}
 .catalog-options{gap:18px}
 .catalog-view{gap:2px;background:#1b1b1f;border-radius:10px;padding:3px;border:1px solid #ffffff0f}
-.catalog-view button{width:36px;height:30px;color:#a5a5af;border-radius:7px}
+.catalog-view button{width:38px;height:34px;color:#a5a5af;border-radius:7px}
 .catalog-view button[aria-pressed=true]{color:white;background:#37373d;box-shadow:0 1px 3px #0003}
 .catalog-sort{height:38px;gap:8px;font-size:14px;color:#cccbd3;font-weight:530;white-space:nowrap}
 .catalog-sort svg:last-child{width:15px;height:15px;color:var(--text)}
@@ -113,6 +113,13 @@
 .game-card .bookmark[aria-pressed=true]{color:var(--lime);background:#19191ff2}
 .game-card .host-now{top:auto;bottom:13px;background:#ffffff20;backdrop-filter:none}
 .game-card .host-now svg{width:15px;height:15px;transform:translateX(1px)}
+/* Extend the hit area without covering more of the illustration. */
+.game-card :is(.bookmark,.host-now)::after{
+  content:"";position:absolute;inset:50% auto auto 50%;translate:-50% -50%;
+  width:44px;height:44px
+}
+.rows .game-card :is(.bookmark,.host-now)::after{height:42px}
+.compact .game-card :is(.bookmark,.host-now)::after{width:40px}
 .posters .cover{
   --ink:color-mix(in srgb,var(--art-color) 21%,#0b0914);
   background:var(--ink);box-shadow:inset 0 0 0 1px #ffffff0f
@@ -143,7 +150,7 @@
   .posters.arrivals .game-meta{gap:5px;font-size:11px}
   .posters.arrivals .game-meta span{gap:3px}
   .posters.arrivals .game-meta svg{width:12px;height:12px}
-  .posters.arrivals .host-now,.posters.arrivals .bookmark{width:28px;height:28px;right:6px}
+  .posters.arrivals .host-now,.posters.arrivals .bookmark{width:34px;height:34px;right:6px}
 }
 .rows,.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 .rows .game-card,.compact .game-card{border-radius:14px}
@@ -247,7 +254,7 @@
   .shelf-heading h2{gap:7px;font-size:21px}
   .shelf-heading h2 span{font-size:14px}
   .catalog-sort{font-size:13px;gap:5px}
-  .catalog-view button{width:34px}
+  .catalog-view button{width:36px;height:36px}
 }
 @media(max-width:520px){
   .library-header .topbar,.library.shell{width:92%}
@@ -298,7 +305,7 @@
   .posters .card-copy h3{font-size:17px}
   .posters .card-copy p{margin-bottom:10px;font-size:12px}
   .posters .game-meta{display:grid;justify-items:start;gap:2px}
-  .posters .bookmark{width:31px;height:31px}
+  .posters .bookmark{width:34px;height:34px}
 }
 @container(max-width:420px){
   .rows .cover{gap:12px;padding:10px 49px 10px 10px}
@@ -325,6 +332,14 @@
   .library-header :is(.open-album,.account-control) span{display:none}
 }
 .library-tools,.tool-actions{display:contents}
+.library .library-notice{
+  bottom:calc(16px + env(safe-area-inset-bottom));padding:5px 5px 5px 16px;
+  background:#27272c;border:1px solid var(--line-hi);font-size:14px;line-height:1.45;gap:4px
+}
+.library-notice span{margin-right:8px}
+.library-notice button{height:42px;min-width:42px}
+.library-notice button:first-of-type{padding-inline:6px;color:var(--lime)}
+.library-notice .icon svg{width:17px}
 .tools-button,.topbar :is(.mute,.expand)>span{display:none}
 @media(max-width:760px){
   .library-header .topbar{position:relative}
