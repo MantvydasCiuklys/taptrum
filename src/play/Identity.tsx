@@ -26,7 +26,7 @@ export default function Identity(props:Props){
     {!reveal&&<p className="lead">Ask a yes-or-no question or follow your private clues. Type your guess on your phone.</p>}
     {first&&<div className="first-place"><Trophy/>{first.name} guessed first <span>+300</span></div>}
     <div className="identity-list">
-      {room.players.map(p=><div key={p.id}>
+      {room.players.filter(p=>!p.left).map(p=><div key={p.id}>
         <Face player={p} small/>
         {reveal?<b>{room.identities?.[p.id]}</b>:p.answered?<CheckCircle2/>:<span>Guessing</span>}
       </div>)}
@@ -42,7 +42,7 @@ export default function Identity(props:Props){
     <p className="phone-help">Ask a yes-or-no question out loud for help.</p>
     <details className="identity-details">
       <summary>See everyone else’s identities</summary>
-      <div className="identity-list">{room.players.filter(p=>p.id!==room.me).map(p=><div key={p.id}>
+      <div className="identity-list">{room.players.filter(p=>!p.left&&p.id!==room.me).map(p=><div key={p.id}>
         <Face player={p} small/><b>{room.identities?.[p.id]}</b>
       </div>)}</div>
     </details>

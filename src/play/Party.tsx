@@ -22,7 +22,7 @@ function ReadRoom({room,busy,action}:Props){
   const send=(value:number)=>action({type:'answer',value,round:room.round})
   return <>
     <Prompt title={room.prompt} caption={reveal?'The result':raise?'Answer privately':'Make a prediction'}/>
-    {reveal?responses?<div className="split-reveal">
+    {reveal?room.correct!==undefined?<div className="split-reveal">
       <div className="tally"><strong>{total}</strong> of {responses} said yes</div>
       <div className="tally-pips">{Array.from({length:responses},(_,i)=><i key={i} className={i<total?'raised':''}/>)}</div>
       <p>Predictions</p>
@@ -31,13 +31,13 @@ function ReadRoom({room,busy,action}:Props){
           <Face player={p} small/>
           <b>{room.answers?.[p.id]??'–'}</b>
         </div>)}</div>
-    </div>:<Hint label="Nobody answered this time."/>:raise?<>
+    </div>:<Hint label="Round skipped. We need at least 3 answers to show a total."/>:raise?<>
       {!host&&!submitted&&<div className="binary">
         <button className="secondary" disabled={busy} onClick={()=>send(1)}>Yes, I have</button>
         <button className="secondary" disabled={busy} onClick={()=>send(0)}>No, I haven’t</button>
       </div>}
       {submitted?<Hint label="Answer saved privately" positive/>:
-        <p className="privacy"><LockKeyhole/>{host?'Answer on your phone. Only the total will be shown.':'Your answer stays private.'}</p>}
+        <p className="privacy"><LockKeyhole/>{host?'Answer on your phone. ':''}Only the total is shown, after 3 or more answers.</p>}
       {host&&<Responses room={room}/>}
       <p className="phone-help">Next, guess how many people said yes.</p>
     </>:<>

@@ -223,7 +223,7 @@ export const skill:Examples={
       'Exact matches earn 200 points. In a live game, a fast perfect row gets a bonus.',
     move:(r,m)=>{
       if(m.type!=='answer'||typeof m.value!=='string')return
-      return reveal(r,{you:m.value,maya:'000110312',finn:'012121312',jo:'001203312'},v=>pressScore(r.pattern!,v))
+      return reveal(r,{you:m.value,maya:'000110312',finn:'012121312',jo:'001202312'},v=>pressScore(r.pattern!,v))
     },
   },
   signal:{

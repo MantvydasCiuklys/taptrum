@@ -39,7 +39,7 @@ export function nextStep(room:Room){
   const last=room.round===room.total
   if(room.phase==='reveal')return {
     action:'next' as const,
-    label:room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':'Next round',
+    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':'Next round',
   }
   if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
   if(room.game==='cross')return {action:'reveal' as const,label:'Skip turn',status:''}

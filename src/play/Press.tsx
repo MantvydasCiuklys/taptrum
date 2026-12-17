@@ -58,7 +58,7 @@ function change(d:Desk,move:Move,length:number):Desk{
 function Strip({pattern,line,preview,check=false,label}:{
   pattern:string;line:string;preview?:Desk;check?:boolean;label:string
 }){
-  const printed=stamps(line)
+  const printed=validPrint(pattern,line)?stamps(line):[]
   return <div className="stamp-strip" role="group" aria-label={label}>
     {stamps(pattern).map((target,i)=>{
       const code=printed[i]

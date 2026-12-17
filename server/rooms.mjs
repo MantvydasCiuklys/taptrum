@@ -73,10 +73,22 @@ export const privateAction = type => type === 'selectPrint' || type === 'freshQu
 const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause'])
 const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setlist', 'intro', 'dub'].includes(game)
 const rotates = game => ['draw','mime','describe','edit','spotlight','jobs','plot','tales'].includes(game)
+// A new deal needs a full set of roles. A brief disconnect can be
+// recovered on the result screen without forcing the game to end.
+const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom'])
+
+function crewShortage(room) {
+  if (!needsCrew.has(room.game) || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
+  if (tooFewPlayers(room)) return 'left'
+  if (room.players.filter(ready).length < games[room.game].min) return 'offline'
+}
 
 function position(room) {
   const parts = [room.game, room.gameInstance, room.phase, room.round, room.card?.stage, room.relay?.index, room.relay?.step]
   if (room.game === 'shop') parts.push(room.card?.pick)
+  // If a player leaves or rejoins as the host taps Next, never turn an
+  // instruction to advance into an instruction to finish, or vice versa.
+  if (crewShortage(room)) parts.push('finish')
   // Both edges of a break invalidate pending actions, even if they happen
   // in the same millisecond or a phone misses the paused view altogether.
   if (room.clockRevision) parts.push(room.clockRevision)
@@ -85,14 +97,12 @@ function position(room) {
 
 function total(room) {
   if (room.phase === 'final') return room.round
-  // A new word needs at least three speakers. Leave time on the reveal
-  // for a sleeping phone to rejoin, or let the host finish with scores.
-  if (room.phase === 'reveal' && room.game === 'imposter' &&
-      room.players.filter(ready).length < games.imposter.min) return room.round
-  // Keep the current seating or dealt cards through this reveal. Stop
-  // after it if explicit departures leave too few for the next puzzle.
-  if (['table', 'sky', 'shop','imposter','taxi','photo','dub'].includes(room.game) && room.phase !== 'lobby' && tooFewPlayers(room)) return room.round
+  if (crewShortage(room) || (room.phase === 'play' && needsCrew.has(room.game) && tooFewPlayers(room))) return room.round
   if (room.game === 'bill' && emptyCrew(room)) return room.round
+  return plannedRounds(room)
+}
+
+function plannedRounds(room) {
   if (room.phase === 'lobby' && (rotates(room.game) || room.game === 'whosaid')) {
     return Math.max(games[room.game].min, room.players.filter(ready).length)
   }
@@ -161,6 +171,9 @@ export function roomState(room, seat) {
       eligible: !p.resting && (phase !== 'play' || eligible(room,p)),
       answered: p.answer !== undefined, score: p.score, gain: reveal ? p.gain : 0,
     })),
+  }
+  if (phase === 'reveal' && (seat === room.host || seat.id === room.remote || seat === screenSeat)) {
+    base.crewShortage = crewShortage(room)
   }
   if (game === 'intro' && room.playlist) {
     base.playlist = { count: room.playlist.titles.length }

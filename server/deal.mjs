@@ -302,14 +302,19 @@ export function take(room, count, filter) {
     const unseen = quiz.pool(room, []).filter(index => !draws[index] && eligible(index))
     if (unseen.length) choices = unseen
   }
-  const within = Math.min(historyLength(game), choices.length - 1)
+  // Blocking all but one card in a small category forces the same
+  // sequence forever. Keep a short cooldown between games, and exclude
+  // the current match separately so a reshuffle cannot repeat a round.
+  const flexible = game === 'quiz' || game === 'intro'
+  const within = Math.min(historyLength(game), flexible ? Math.floor(choices.length / 2) : choices.length - 1)
+  const currentSongs = game === 'intro' && room.round > 1 ? new Set(recent.slice(1 - room.round)) : undefined
   // A close-up board is seen all at once. Hold back the entire previous
   // set until the new board is full, even when the deck wraps mid-deal.
   const previousBoard = game === 'lens' ? new Set(recent) : undefined
   const picked = []
   const thisDeal = new Set()
   for (let i = 0; i < count; i++) {
-    const unique = choices.filter(index => !thisDeal.has(index))
+    const unique = choices.filter(index => !thisDeal.has(index) && !currentSongs?.has(index))
     const candidates = unique.length ? unique : choices
     const blocked = previousBoard ?? new Set(within ? recent.slice(-within) : [])
     const available = candidates.filter(index => !blocked.has(index))
@@ -340,8 +345,9 @@ export function deal(room) {
   // Everyone contributes one fact at the start; each fact becomes one turn.
   if (room.game === 'whosaid') return { stage: room.round === 1 ? 'write' : 'vote' }
   if (room.game === 'identity') {
-    const cards = take(room, room.players.length)
-    return { identities: Object.fromEntries(room.players.map((p, i) => [p.id, cards[i]])) }
+    const active = room.players.filter(p => p.token !== null)
+    const cards = take(room, active.length)
+    return { identities: Object.fromEntries(active.map((p, i) => [p.id, cards[i]])) }
   }
   if (room.game === 'timeline') return shuffle(take(room, 4))
 

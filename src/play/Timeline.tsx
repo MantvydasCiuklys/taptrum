@@ -19,10 +19,10 @@ export default function Timeline({room,busy,action}:Props){
     <Prompt title={reveal?'The correct order':host?'Which happened first?':'Tap in order'} caption="Earliest to latest"/>
     <div className="sequence">
       {items.map(({text,i,year},index)=>
-        <button disabled={host||reveal||locked||busy} className={year?'dated':selection.includes(i)?'ordered':''} onClick={()=>pick(i)} key={i}>
+        <button disabled={host||reveal||locked||busy} className={year!=null?'dated':selection.includes(i)?'ordered':''} onClick={()=>pick(i)} key={i}>
           <b>{year??(selection.includes(i)?selection.indexOf(i)+1:'ABCD'[i])}</b>
           <span>{text}</span>
-          {reveal&&!host&&locked&&(selection[index]===i?<Check/>:<X/>)}
+          {reveal&&!host&&locked&&(selection[index]===i?<Check aria-label="Correct position"/>:<X aria-label="Wrong position"/>)}
         </button>)}
     </div>
     {!host&&!locked&&!reveal&&<div className="sequence-controls">

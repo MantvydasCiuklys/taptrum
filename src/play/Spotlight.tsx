@@ -27,7 +27,7 @@ export default function Spotlight({room,busy,action}:Props){
       <button className="change-pick secondary" disabled={busy} onClick={()=>choose('')}>
         <ArrowLeft/><b>{choices[pick]}</b><span>Change</span>
       </button>
-      <div className="predict-grid">{room.players.map((_,i)=>
+      <div className="predict-grid">{room.players.filter(p=>!p.left||p.answered).map((_,i)=>
         <button key={i} className="secondary" disabled={busy} onClick={()=>send(pick,i)}>{i}</button>)}</div>
       <Hint label="Tap a number to lock in both picks."/>
     </div>:<>

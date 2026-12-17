@@ -60,7 +60,7 @@ export const games = {
     title:'Read the Room',min:3,duration:'5 min',seconds:18,rounds:5,lengths:[3,5,8],
     tags:['Social','Guessing'],color:'#d2ff54',
     line:'Guess how many friends said yes.',
-    rules:'Answer a “Have you ever…?” question in private. Next, predict how many people said yes, including you. Only the total and the predictions are shown.',
+    rules:'Answer a “Have you ever…?” question on your phone. With at least 3 answers, everyone predicts how many said yes, including you. Only the total and the predictions are shown.',
     scoring:'An exact prediction earns 1,000 points. Get within one to earn 500.',
   },
   punchline:{

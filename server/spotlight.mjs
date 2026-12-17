@@ -17,7 +17,8 @@ export function spotlightView(room,seat,reveal){
 export function spotlightSubmit(room,player,value,prediction){
   check(Number.isInteger(value)&&value>=0&&value<4,'Choose one answer.')
   if(player.id===room.card.featured){
-    check(Number.isInteger(prediction)&&prediction>=0&&prediction<room.players.length,'How many friends will match you?')
+    const participants=room.players.filter(p=>p.token!==null||p.answer!==undefined)
+    check(Number.isInteger(prediction)&&prediction>=0&&prediction<participants.length,'How many friends will match you?')
     room.card.prediction=prediction
   }
 }

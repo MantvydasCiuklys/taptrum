@@ -237,7 +237,7 @@ export function turnView(room, seat, reveal) {
     case 'readroom':
       result.prompt = card.prompt
       if (card.stage === 'predict') result.respondents = card.respondents
-      if (reveal) result.correct = card.correct
+      if (reveal && card.correct !== undefined) result.correct = card.correct
       break
     case 'museum':
     case 'dub':
@@ -525,6 +525,7 @@ export function finishScoring(room) {
     for (const p of guesses) if (distance(p) === best) p.gain = 1000
   } else if (game === 'readroom') {
     for (const p of players) {
+      if (p.answer === undefined) continue
       if (p.answer === card.correct) p.gain = 1000
       else if (Math.abs(p.answer - card.correct) === 1) p.gain = 500
     }

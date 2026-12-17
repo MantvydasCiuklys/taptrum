@@ -193,6 +193,11 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       <Round key={room.gameInstance+'-'+room.round+'-'+room.stage} {...props}/>
       {untimed&&room.game!=='buzzer'&&host&&!reveal&&<JoinCard room={room} live/>}
     </div>
+    {room.crewShortage&&<p className="crew-shortage" role="status">
+      {room.crewShortage==='offline'
+        ?'Waiting for players to reconnect. '+games[room.game].min+' players are needed to continue.'
+        :'Too few players remain for another round. You can still see the results.'}
+    </p>}
     {room.pausedMs?null:host?<div className="host-action">
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
       {step.status&&<span><Users/>{answered} / {eligible.length} {step.status}</span>}

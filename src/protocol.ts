@@ -186,6 +186,7 @@ export type Room = {
   calls?: {from:string;to:string;symbol:string;chosen?:string;correct:boolean}[]
   gameInstance?: string
   remote?: string
+  crewShortage?: 'left'|'offline'
   position?: string
   printable?:number[]
   posterOK?:boolean

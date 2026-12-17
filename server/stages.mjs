@@ -30,9 +30,11 @@ export function openBallot(room) {
   }
   else if (card.stage === 'raise') {
     card.respondents = writers.length
-    card.correct = writers.reduce((sum, p) => sum + p.answer, 0)
     card.stage = 'predict'
-    hasOptions = writers.length > 0
+    // A lone response is identifiable. With two, each person can work
+    // out the other's answer. Don't even store a total for small groups.
+    hasOptions = writers.length >= 3
+    if (hasOptions) card.correct = writers.reduce((sum, p) => sum + p.answer, 0)
   } else {
     if (card.stage === 'write') {
       const labels = writers.map(p => ({ author: p.id, text: p.answer }))
