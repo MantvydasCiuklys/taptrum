@@ -63,7 +63,8 @@ export function recordGame(room) {
   // can free a place, but cannot transfer the win to the runner-up.
   room.finishers = current(room).map(player => player.id)
   const number = ++night.played
-  night.games.unshift({ game, number, instance: gameInstance })
+  const entry = { game, number, instance: gameInstance, winnerCount: 0 }
+  night.games.unshift(entry)
   if (night.games.length > 12) night.games.pop()
 
   if (isTeam(game) || game === 'relay') return
@@ -76,6 +77,7 @@ export function recordGame(room) {
   if (high <= 0) return
   for (const player of players) {
     if (player.score !== high) continue
+    entry.winnerCount++
     player.wins = (player.wins ?? 0) + 1
     player.recentWins = [number, ...(player.recentWins ?? []).filter(n => n > number - 12)]
   }
@@ -86,9 +88,11 @@ export function nightView(room, seat) {
   const night = {
     played: room.night?.played ?? 0,
     wins: Object.fromEntries(players.filter(p => p.wins > 0).map(p => [p.id, p.wins])),
-    games: (room.night?.games ?? []).map(({ game, number }) => ({
-      game, number, winners: players.filter(p => p.recentWins?.includes(number)).map(p => p.id),
-    })),
+    games: (room.night?.games ?? []).map(({ game, number, winnerCount }) => {
+      const winners = players.filter(p => p.recentWins?.includes(number)).map(p => p.id)
+      // Remember the size of a tie without retaining former players' names.
+      return {game, number, winners, winnerCount: winnerCount ?? winners.length}
+    }),
   }
   // A guest on a break keeps their wins and private preferences. Only
   // players joining the next game influence the suggestions and Quick Mix.

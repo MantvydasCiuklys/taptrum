@@ -29,7 +29,10 @@ function Standings({room}:{room:Room}){
     <div className="night-history">
       {results.map(result=>{
         const names=result.winners.map(id=>room.players.find(p=>p.id===id)?.name).filter(Boolean)
-        const label=isTeam(result.game)?'Team game':result.game==='relay'?'Gallery':names.join(', ')||'No winner'
+        const departed=(result.winnerCount??names.length)-names.length
+        const label=isTeam(result.game)?'Team game':result.game==='relay'?'Gallery':
+          names.length?names.join(', ')+(departed>0?' + '+departed+' more':''):
+          departed>1?'Winners left':departed===1?'Winner left':'No winner'
         return <div key={result.number}>
           <GameArt id={result.game}/><strong>{games[result.game].title}</strong><span>{label}</span>
         </div>

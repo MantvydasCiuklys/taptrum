@@ -28,8 +28,10 @@ export function ScoreList({room,final=false}:{room:Room;final?:boolean}){
     <div key={p.id} className={p.id===room.me?'mine':''}>
       <span className="rank">{p.score===ranking[0].score&&p.score>0?<Crown/>:ranking.findIndex(s=>s.score===p.score)+1}</span>
       <Face player={p} small/>
-      {!final&&p.gain>0&&<b className="earned">+{p.gain}</b>}
-      <b className="score">{p.score.toLocaleString()}</b>
+      <span className="player-points">
+        {!final&&p.gain>0&&<b className="earned">+{p.gain}</b>}
+        <b className="score">{p.score.toLocaleString()}</b>
+      </span>
     </div>
   )}</div>
 }

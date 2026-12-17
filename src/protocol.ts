@@ -158,7 +158,7 @@ export type Room = {
   custom?:import('./customData').CustomPack
   // Available between games.
   queue: Game[]
-  night: {played:number;wins:Record<string,number>;games:{game:Game;winners:string[];number:number}[]}
+  night: {played:number;wins:Record<string,number>;games:{game:Game;winners:string[];winnerCount?:number;number:number}[]}
   suggestions: {game:Game;votes:number}[]
   skipped?:Game[]
   excluded?:Game[]

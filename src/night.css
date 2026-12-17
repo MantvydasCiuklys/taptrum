@@ -47,6 +47,7 @@
 .night-scores>div{gap:8px;padding:9px 15px}
 .night-scores svg.lucide-crown{color:var(--lime)}
 .night-scores b{font-weight:690}
+.night-scores>div>:not(.face){white-space:nowrap;flex-shrink:0}
 .night-scores>div>span:last-child,.night-history>div>span{font-size:14px;color:var(--text)}
 .night-scores .mine{box-shadow:inset 0 0 0 1px var(--accent)}
 .night-history>div{background:transparent;padding-inline:0}

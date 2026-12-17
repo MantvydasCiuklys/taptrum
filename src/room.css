@@ -144,6 +144,12 @@
 .scores{margin:26px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,244px),1fr));gap:9px}
 .scores>div{border-radius:13px;background:var(--panel);padding:11px 15px;gap:10px;font-size:16px;font-weight:650;min-width:0}
 .scores .face{margin-right:auto;gap:8px}
+.scores>div{container-type:inline-size}
+.player-points{display:flex;flex-shrink:0;gap:10px;white-space:nowrap;line-height:1.16;font-variant-numeric:tabular-nums}
+@container(max-width:252px){
+  .player-points{flex-direction:column-reverse;align-items:flex-end;gap:2px}
+  .player-points .earned{font-size:.84em}
+}
 .rank{width:22px;color:var(--text);flex-shrink:0}
 .rank svg{color:var(--lime)}
 .scores b,.earned{font-weight:650}
