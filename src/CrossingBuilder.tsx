@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {paceOptions,secondsFor} from '../shared/timing.mjs'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import type {Props} from './players'
 
 const demo={letters:['A','B','C'],categories:['Animals','Food','Places']}
@@ -17,8 +17,8 @@ export default function CrossingBuilder({room,action,busy,close}:Props&{close:()
     categories.some(t=>!t)?'Give each row a category.':
     new Set(categories.map(t=>t.toLowerCase())).size<3?'Use three different categories.':''
   const format=(stage?:string)=>secondsFor('cross',pace,stage)+'s'
-  return <Modal close={close} className="setup crossing-editor">
-    <h2 id="modal-title">Word Crossing</h2>
+  return <Modal pinned close={close} className="setup crossing-editor">
+    <ModalTitle>Word Crossing</ModalTitle>
     <fieldset>
       <legend>Choose a grid</legend>
       <div className="segmented">

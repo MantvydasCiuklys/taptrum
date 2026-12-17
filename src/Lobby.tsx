@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Pencil, Coffee, ArrowLeftRight, Check, Ellipsis, MonitorPlay, Info, Play, QrCode, Smartphone, Users, UserPlus, Monitor } from 'lucide-react'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import { cleanText } from '../shared/input.mjs'
 import { IconPicker } from './Home'
 import { JoinCard } from './JoinCard'
@@ -28,7 +28,7 @@ function EditGuest({room,me,action,busy,close}:Props&{me:Player;close:()=>void})
       e.preventDefault()
       if(!busy&&!taken&&displayName)action({type:'profile',name:displayName,avatar},close)
     }}>
-      <h2 id="modal-title">Your player</h2>
+      <ModalTitle>Your player</ModalTitle>
       <label>Your name<input value={name} autoComplete="nickname" maxLength={16} placeholder="Enter your name"
         onChange={e=>rename(e.target.value)}/></label>
       <IconPicker avatar={avatar} select={select}/>
@@ -66,7 +66,7 @@ function StartButton({room,busy,action,remote=false}:Props&{remote?:boolean}){
       <Play fill="currentColor"/>{remote&&waiting>0?'Waiting for '+waiting+' more':label}
     </button>
     {check&&<Modal close={()=>review(false)} className="reconnect-check">
-      <h2 id="modal-title">{!missing.length?'Everyone’s back':missing.length===1?'One phone is offline':missing.length+' phones are offline'}</h2>
+      <ModalTitle>{!missing.length?'Everyone’s back':missing.length===1?'One phone is offline':missing.length+' phones are offline'}</ModalTitle>
       <p role="status">{missing.length?
         missing.length===1?
           'If you start now, '+missing[0].name+' will sit out this game and keep their seat and wins.':
@@ -177,7 +177,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
             <MonitorPlay/>{remote?<><span>{remote.name}</span> has the TV remote</>:'Select a player to give them the TV remote.'}
           </div></div>)}
         {switching&&<Modal close={()=>ask(false)}>
-          <h2 id="modal-title">Use as a shared screen?</h2>
+          <ModalTitle>Use as a shared screen?</ModalTitle>
           <p>Your seat and game night wins will be removed. You’ll still host this room and can join on a separate phone.</p>
           <div className="dialog-actions">
             <button className="secondary" onClick={()=>ask(false)}>Cancel</button>

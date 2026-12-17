@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import type {Props} from '../players'
-import {Modal} from '../Dialog'
+import {Modal,ModalTitle} from '../Dialog'
 import {games} from '../games'
 
 // Open-ended games have no natural time limit. A single stray tap
@@ -11,7 +11,7 @@ export function FinishGame({busy,action,room}:Props){
   return <>
     <button className="secondary" disabled={busy} onClick={()=>ask(true)}>{puzzle?'Finish early':'Finish game'}</button>
     {confirm&&<Modal close={()=>ask(false)} className="person-menu">
-      <h2 id="modal-title">Finish {puzzle?'the puzzle':games[room.game].title}?</h2>
+      <ModalTitle>Finish {puzzle?'the puzzle':games[room.game].title}?</ModalTitle>
       <p>{puzzle?'This ends play for everyone and shows the full picture. You can start another puzzle with the same group.':
         room.game==='lens'?'Everyone will see the full board. You keep the stars you’ve earned so far.':
         room.game==='buzzer'?'Buzzers will close for everyone and the final scores will appear.':

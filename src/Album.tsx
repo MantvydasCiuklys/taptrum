@@ -1,6 +1,6 @@
 import {createContext,useContext,useEffect,useState,type ReactNode} from 'react'
 import {ArrowLeft,Bookmark,BookmarkCheck,Download,Images,Share2,Trash2,ZoomIn,ZoomOut} from 'lucide-react'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import {deletePrint,hasPrint,identify,printCount,readAlbum,savePrint,type Print} from './albumStore'
 import './play/poster.css'
 
@@ -40,7 +40,7 @@ function Collection({select,close}:{select:(item:Print)=>void;close:()=>void}){
   const [failed,error]=useState(false)
   useEffect(()=>{readAlbum().then(list).catch(()=>error(true))},[])
   return <Modal className="album" close={close}>
-    <h2 id="modal-title">My posters</h2>
+    <ModalTitle>My posters</ModalTitle>
     <p>Saved in this browser. Download a copy to keep it if you clear your site data.</p>
     {!items?<p role="status">{failed?'Can’t open your album right now. Try again in a moment.':'Opening your album…'}</p>:
       items.length?<div className="album-grid">
@@ -100,7 +100,7 @@ function Preview({view,close,back,refresh}:{view:View;close:()=>void;back:()=>vo
   const allowShare=item&&navigator.canShare?.({files:[item.file]})
   const personal=!existing&&view.offer.personal
   return <Modal close={close} className="poster-preview">
-    <h2 id="modal-title">{existing?<button onClick={back}><ArrowLeft/>My posters</button>:'Your poster'}</h2>
+    <ModalTitle>{existing?<button onClick={back}><ArrowLeft/>My posters</button>:'Your poster'}</ModalTitle>
     {item&&url?<><div className="print-view">
       <button type="button" className={'print-zoom'+(large?' large':'')} aria-pressed={large}
         aria-label={large?'Fit poster':'Enlarge poster'} onClick={e=>{

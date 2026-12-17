@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {Check, Dices, Search, Shuffle, X} from 'lucide-react'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import {games} from './games'
 import type {Difficulty,Room} from './protocol'
 import {difficultyLabels,topicsAtLevel} from './quizLevels'
@@ -89,8 +89,8 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   }
   const offer=trivia&&picked.length>0&&totalFresh>fresh
   const next={topics:picked,randomCategory:random,widen:offer&&widen}
-  return <Modal className="category-picker" close={close} titleId="category-title">
-    <h2 id="category-title">{mixed?'Built-in categories':'Categories'}</h2>
+  return <Modal className="category-picker" close={close}>
+    <ModalTitle>{mixed?'Built-in categories':'Categories'}</ModalTitle>
     <div className="category-modes">
       <button aria-pressed={!random&&!picked.length} onClick={()=>automatic(false)}>
         <Shuffle/><span>Mix all<small>{all.length} categories</small></span>

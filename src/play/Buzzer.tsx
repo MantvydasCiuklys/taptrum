@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {ArrowRight,Check,CheckCircle2,ChartNoAxesColumn,LockKeyhole,Mic2,Minus,Plus,Radio,SkipForward,Undo2,WifiOff,X,Zap} from 'lucide-react'
 import Avatar from '../Avatar'
-import {Modal} from '../Dialog'
+import {Modal,ModalTitle} from '../Dialog'
 import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import './buzzer.css'
@@ -126,7 +126,7 @@ function Scores(props:Props&{close:()=>void}){
     if(referee&&!busy&&!room.practice)action({type:'buzz',op:'adjust',number,revision,id,delta})
   }
   return <Modal close={close} className="buzz-scores">
-    <h2 id="modal-title">Live scores</h2>
+    <ModalTitle>Live scores</ModalTitle>
     {referee&&<p>Add or remove a point at any time.</p>}
     <ul>{seated.map(player=>
       <li key={player.id}>

@@ -1,3 +1,4 @@
+import {ModalTitle} from '../Dialog'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {ArrowRight, CheckCircle2, Lightbulb, Monitor, RotateCcw, Smartphone} from 'lucide-react'
 import {Round} from '../Room'
@@ -67,7 +68,7 @@ export default function Rehearsal(props:Props){
   const [take,again]=useState(0)
   const example=examples[props.game]
   if(!example)return <>
-    <h2 id="modal-title">{games[props.game].title}</h2>
+    <ModalTitle>{games[props.game].title}</ModalTitle>
     <p>{games[props.game].rules}</p><button className="primary" onClick={props.close}>Back to rules</button>
   </>
   return <Take key={take} {...props} example={example} retry={()=>again(n=>n+1)}/>
@@ -105,7 +106,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
   return <div className={'rehearsal theme-'+game+(big?' show-tv':'')} ref={ref} style={{'--accent':accent} as React.CSSProperties}>
     <header className="sample-intro">
       <img alt="" src={'/games/'+game+'.webp'}/>
-      <div><span>{label} · Sample players</span><h2 id="modal-title">{games[game].title}</h2></div>
+      <div><span>{label} · Sample players</span><ModalTitle>{games[game].title}</ModalTitle></div>
     </header>
     <div className="sample-guide" role="status">{result?<CheckCircle2/>:<Lightbulb/>}
       <p>{example.guide(room)}</p>{score&&<b>{actor.gain>0?'+':''}{actor.gain.toLocaleString()} {actor.gain===1?'pt':'pts'}</b>}

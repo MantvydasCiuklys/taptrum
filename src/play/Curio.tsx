@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Check,CheckCircle2,Landmark,LockKeyhole,Send,List} from 'lucide-react'
-import {Modal} from '../Dialog'
+import {Modal,ModalTitle} from '../Dialog'
 import Avatar from '../Avatar'
 import type {Props} from '../players'
 import {Responses} from './Party'
@@ -114,7 +114,7 @@ export default function Curio(props:Props){
     <Labels {...props} highlights={summary}/>
     {summary&&<button className="text-button show-curio" onClick={()=>show(true)}><List/>All {room.choices?.length} labels</button>}
     {all&&<Modal close={()=>show(false)} className="curio-complete">
-      <h2 id="modal-title">{room.prompt} · All labels</h2>
+      <ModalTitle>{room.prompt} · All labels</ModalTitle>
       <Labels {...props}/>
     </Modal>}
   </section>

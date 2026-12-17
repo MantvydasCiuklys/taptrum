@@ -1,6 +1,6 @@
 import {useRef,useState} from 'react'
 import {Camera,CheckCircle2,ChevronLeft,ChevronRight,Crown,Images,LockKeyhole,Send,Users,X} from 'lucide-react'
-import {Modal} from '../Dialog'
+import {Modal,ModalTitle} from '../Dialog'
 import {Face,type Props} from '../players'
 import {Prompt,Hint} from './controls'
 import {Responses} from './Party'
@@ -142,8 +142,8 @@ function Gallery({room,action,busy}:Props){
       })}
     </div>
     {canVote&&<button className="text-button photo-pass" disabled={busy} onClick={()=>vote('pass')}>Skip vote</button>}
-    {active&&opened!==undefined&&!room.pausedMs&&<Modal close={()=>open(undefined)} className="photo-zoom" titleId="photo-title">
-      <h2 id="photo-title">Photo {opened+1} of {count}</h2>
+    {active&&opened!==undefined&&!room.pausedMs&&<Modal close={()=>open(undefined)} className="photo-zoom">
+      <ModalTitle>Photo {opened+1} of {count}</ModalTitle>
       <p>{room.prompt}</p>
       <img src={active.src} alt={'Photo '+(opened+1)}/>
       <div className="photo-flip">

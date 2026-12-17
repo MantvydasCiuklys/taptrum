@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {AudioLines,ChevronRight,FileAudio,Play,Plus,Square,X} from 'lucide-react'
 import {cleanText} from '../../shared/input.mjs'
-import {Modal} from '../Dialog'
+import {Modal,ModalTitle} from '../Dialog'
 import type {Props} from '../players'
 import * as sound from '../sound'
 import {clearSongs,currentSongs,hasSongs,playClip,readClip,saveSongs,type LocalSong} from './localClips'
@@ -116,7 +116,7 @@ function Editor({room,action,busy,close}:Props&{close:()=>void}){
   }
 
   return <Modal close={close} className="song-picker">
-    <h2 id="modal-title">Play your own songs</h2>
+    <ModalTitle>Play your own songs</ModalTitle>
     <p>{lost?'This page was reloaded. Choose the files again or switch to built-in tunes.':
       'Pick 4–24 audio files. Music stays on this device until you reload or leave the room. Only the titles you confirm are shared.'}</p>
     <input ref={selection} type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" multiple hidden

@@ -145,9 +145,6 @@
 .history-note a{color:inherit;text-underline-offset:3px}
 .category-list button span{overflow-wrap:anywhere}
 .category-list button small{white-space:nowrap}
-.category-picker .category-widen input{appearance:none;display:grid;place-content:center;border-radius:5px;border:1px solid #ffffff59;background:var(--bg)}
-.category-picker .category-widen input:checked{background:var(--lime);border-color:var(--lime)}
-.category-picker .category-widen input:checked:after{content:'';width:9px;height:5px;border:solid var(--bg);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
 
 .quiz-level{
   display:flex;align-items:center;justify-content:space-between;gap:12px;

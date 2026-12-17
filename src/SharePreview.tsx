@@ -6,7 +6,7 @@ import {games} from './games'
 import {lan,useRoomOrigin} from './useRoomOrigin'
 import {gameSlug} from './previewLinks'
 import type {Game} from './protocol'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 
 type LinkProps={path:string;title:string;message:string;help:string;close:()=>void}
 export function ShareLink({path,title,message,help,close}:LinkProps){
@@ -26,8 +26,8 @@ export function ShareLink({path,title,message,help,close}:LinkProps){
       if(!(e instanceof DOMException&&e.name==='AbortError'))change('manual')
     }
   }
-  return createPortal(<Modal close={close} titleId="share-title" className="share-preview">
-    <h2 id="share-title">{title}</h2>
+  return createPortal(<Modal close={close} className="share-preview">
+    <ModalTitle>{title}</ModalTitle>
     <p>{help}</p>
     {origin?<>
       {path.length<=1050&&<QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" title={title}/>}

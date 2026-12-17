@@ -39,6 +39,19 @@ button{border:none;background:none;cursor:pointer;padding:0;touch-action:manipul
 button:disabled{cursor:default}
 button:not(:disabled):active{transform:scale(.977)}
 button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+/* Keep native interaction, form semantics and high contrast rendering. */
+@media(forced-colors:none){
+  input[type=checkbox]{
+    appearance:none;display:grid;place-content:center;flex:none;cursor:pointer;
+    margin:0;padding:0;width:20px;height:20px;border-radius:6px;border:1px solid #ffffff59;background:var(--bg)
+  }
+  input[type=checkbox]:checked{background:var(--lime);border-color:var(--lime)}
+  input[type=checkbox]:checked::after{
+    content:"";width:9px;height:5px;border:solid var(--bg);border-width:0 0 2px 2px;
+    transform:translateY(-1px) rotate(-45deg)
+  }
+  input[type=checkbox]:disabled{opacity:.55;cursor:default}
+}
 a{color:inherit}
 svg{flex-shrink:0;display:block}
 svg.lucide{width:20px;height:20px;stroke-width:1.85}
@@ -108,6 +121,44 @@ html:has(dialog[open]){overflow:hidden}
 .dialog-content p{font-size:15px;line-height:1.5}
 .dialog-actions{justify-content:stretch;margin-top:26px;gap:12px}
 .dialog-actions button{flex:1;padding:0 6px;font-size:15px}
+dialog[data-pinned]{scroll-padding-block:94px 110px;scrollbar-color:#55555c transparent;scrollbar-width:thin}
+dialog[data-pinned]>.dialog-content{padding-top:0}
+.dialog-heading{
+  position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;
+  background:var(--panel);padding:22px 0 9px;margin-bottom:9px
+}
+.dialog-heading h2{flex:1;margin:0;padding:0;text-wrap:pretty;min-width:0}
+.dialog-heading>.icon{
+  position:static;min-width:40px;height:40px;border-radius:50%;
+  background:#ffffff0b;border:1px solid var(--line);color:#e2e2e9
+}
+.dialog-heading .save-preview[aria-pressed=true]{color:var(--lime);background:#d2ff5410;border-color:#d2ff5440}
+.dialog-heading .icon svg{width:18px}
+.dialog-heading::after,dialog[data-pinned] :is(.setup-actions,.launch-from-preview,.apply-filters)::before{
+  content:"";position:absolute;inset:auto 0 -12px;height:12px;
+  pointer-events:none;background:linear-gradient(var(--panel),transparent)
+}
+dialog[data-pinned] :is(.setup-actions,.launch-from-preview,.apply-filters)::before{
+  inset:-12px 0 auto;transform:rotate(180deg)
+}
+@media(hover:hover){
+  .dialog-heading>.icon:hover{background:#ffffff17}
+}
+@media(max-width:760px){
+  .dialog-heading{padding:15px 0 6px;gap:6px;margin-right:-5px}
+  .dialog-content .dialog-heading h2{font-size:23px}
+  .dialog-heading>.icon{min-width:42px;height:42px}
+}
+@media(max-height:440px){
+  .dialog-heading{padding:8px 0 0}
+  .dialog-content .dialog-heading h2{font-size:21px}
+  dialog[data-pinned] :is(.setup-actions,.launch-from-preview,.apply-filters){padding-block:8px}
+  dialog[data-pinned]{scroll-padding-block:66px 74px}
+}
+@media(max-height:350px){
+  .dialog-heading{position:relative}
+  dialog[data-pinned]{scroll-padding-top:12px}
+}
 .join-form label,.join-form legend{font-weight:600;display:block;font-size:14px}
 input{display:block;background:var(--bg);border:1px solid var(--line-hi);border-radius:11px;min-width:0;width:100%;padding:12px 14px;font-size:17px;font-weight:500}
 input:focus-visible{outline:0;border-color:var(--lime)}

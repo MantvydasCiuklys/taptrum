@@ -62,7 +62,7 @@ export function Picker<T extends number|string>({
   const {getReferenceProps,getFloatingProps,getItemProps}=useInteractions([click,dismiss,role,navigation,typeahead])
   return <>
     <button type="button" className={'picker-trigger '+className} disabled={disabled}
-      ref={refs.setReference} aria-label={label} {...getReferenceProps()}>
+      ref={refs.setReference} aria-label={label} aria-description={options[selected]?.label} {...getReferenceProps()}>
       {icon}<span>{caption??options[selected]?.label}</span><ChevronDown/>
     </button>
     {open&&<FloatingPortal root={refs.domReference.current?.closest('dialog')??document.body}>

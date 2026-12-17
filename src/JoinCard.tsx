@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react'
 import {Check, Copy, RefreshCw, ScanLine, Wifi, WifiOff} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import {Picker} from './Picker'
 import {useRoomOrigin,lan} from './useRoomOrigin'
 import type {Room} from './protocol'
@@ -35,7 +35,7 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
     <b>{full?'Rejoin':'Join in'}</b><span>{code}</span>
     {large&&<Modal className="zoom" close={()=>setLarge(false)}>
       <button onClick={()=>setLarge(false)} aria-label="Shrink QR code">{qr}</button>
-      <h2 id="modal-title">{code}</h2>
+      <ModalTitle>{code}</ModalTitle>
       <p>{new URL(origin).host}</p>
     </Modal>}
   </aside>:null
@@ -57,7 +57,7 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
     </div>}
     {large&&<Modal className="zoom" close={()=>setLarge(false)}>
       <button onClick={()=>setLarge(false)} aria-label="Shrink QR code">{qr}</button>
-      <h2 id="modal-title">{code}</h2>
+      <ModalTitle>{code}</ModalTitle>
       <p>{new URL(origin).host}</p>
     </Modal>}
   </section>

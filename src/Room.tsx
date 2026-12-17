@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, Play, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
 import {NightSummary} from './Night'
 import {ArrivalCount} from './Arrivals'
@@ -163,7 +163,7 @@ function PhoneScore({room}:{room:Room}){
       </button>}
     </div>
     {standings&&open&&<Modal className="phone-standings" close={()=>setOpen(false)}>
-      <h2 id="modal-title">Scores</h2>
+      <ModalTitle>Scores</ModalTitle>
       <p>{games[room.game].title} · {roundLabel(room)}</p>
       <ScoreList room={room}/>
       <button className="secondary" onClick={()=>setOpen(false)}>Back to round</button>

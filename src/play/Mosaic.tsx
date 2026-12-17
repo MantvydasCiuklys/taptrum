@@ -2,7 +2,7 @@ import {useLayoutEffect,useRef,useState,type CSSProperties,type KeyboardEvent} f
 import {Check,CheckCircle2,Image as Picture,Puzzle,RotateCw,X,ZoomIn,ZoomOut} from 'lucide-react'
 import {scenes} from '../../shared/mosaic.mjs'
 import {Face,type Props} from '../players'
-import {Modal} from '../Dialog'
+import {Modal,ModalTitle} from '../Dialog'
 import {atCapacity} from '../JoinCard'
 import type {Room} from '../protocol'
 import {play} from '../sound'
@@ -229,7 +229,7 @@ export function MosaicResult({room}:Pick<Props,'room'>){
     <Poster name={'Taptrum-'+room.mosaic!.scene} describe={title}
       create={()=>makePuzzle(image,title,total,fixed,helpers)}/>
     {credits&&<Modal className="mosaic-credits" close={()=>show(false)}>
-      <h2 id="modal-title">Pieces placed</h2>
+      <ModalTitle>Pieces placed</ModalTitle>
       {here.map(p=><div key={p.id}><Face player={p} small/><b>{placed[p.id]}</b></div>)}
       {other>0&&<div>Other guests<b>{other}</b></div>}
       <div>Total<b>{fixed}</b></div>

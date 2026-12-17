@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {CheckCircle2,ArrowRight,Smartphone} from 'lucide-react'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import {ShareLink} from './SharePreview'
 import {previousTriviaIds} from './preferences'
 import {proposedQuiz,quizLink,addQuizCards} from './quizHistory'
@@ -39,10 +39,10 @@ export function ImportQuizHistory({preview}:{preview:()=>void}){
     update(undefined)
   }
   const pending=proposal&&extra>0&&status!=='saved'
-  return <Modal close={close} className="quiz-import" titleId="history-title">
+  return <Modal close={close} className="quiz-import">
     {proposal?<>
       {!pending&&<CheckCircle2 className="history-saved"/>}
-      <h2 id="history-title">{pending?'Bring over quiz history?':status==='saved'?'Quiz history saved':'You’re up to date'}</h2>
+      <ModalTitle>{pending?'Bring over quiz history?':status==='saved'?'Quiz history saved':'You’re up to date'}</ModalTitle>
       <p>{pending?'Mark '+questions(extra)+' as seen in this browser. Your existing history stays intact.':
         'This browser remembers '+questions(known.size)+' across Trivia Rush and Bank It.'}</p>
       {pending&&<p>Trivia Rush and Bank It will use this history the next time you host. No names or answers are included.</p>}
@@ -53,7 +53,7 @@ export function ImportQuizHistory({preview}:{preview:()=>void}){
           <button className="primary" onClick={()=>{close();preview()}}>Preview quiz<ArrowRight/></button>}
       </div>
     </>:<>
-      <h2 id="history-title">Incomplete history link</h2>
+      <ModalTitle>Incomplete history link</ModalTitle>
       <p>Try scanning the original code again. Your quiz history hasn’t changed.</p>
       <div className="dialog-actions"><button className="primary" onClick={close}>Back to games</button></div>
     </>}

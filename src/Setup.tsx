@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {Check, ChevronDown, ChevronRight, LayoutGrid, SlidersHorizontal} from 'lucide-react'
 import {secondsFor,paceOptions} from '../shared/timing.mjs'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import DifficultyControl from './DifficultyControl'
 import {topicsAtLevel} from './quizLevels'
 import CrossingBuilder from './CrossingBuilder'
@@ -32,8 +32,8 @@ function PuzzleBuilder({room,busy,action,close}:Props&{close:()=>void}){
   const zoom=room.game==='lens'
   const defaults=zoom?4:6
   const [columns,choose]=useState(room.columns??defaults)
-  return <Modal close={close} className="setup">
-    <h2 id="modal-title">{zoom?'Under Glass':'Puzzle'} settings</h2>
+  return <Modal pinned close={close} className="setup">
+    <ModalTitle>{zoom?'Under Glass':'Puzzle'} settings</ModalTitle>
     <fieldset>
       <legend>Number of {zoom?'close-ups':'pieces'}</legend>
       <div className="segmented timer-options">
@@ -54,8 +54,8 @@ function MomentBuilder({room,busy,action,close}:Props&{close:()=>void}){
   const [choice,pick]=useState(room.topics[0]||'At a party')
   const available=room.deck?.topics??[]
   const selected=available.find(topic=>topic.name===choice)
-  return <Modal close={close} className="setup">
-    <h2 id="modal-title">Spotted settings</h2>
+  return <Modal pinned close={close} className="setup">
+    <ModalTitle>Spotted settings</ModalTitle>
     <fieldset>
       <legend>Choose an occasion</legend>
       <div className="topic-options occasion">
@@ -112,8 +112,8 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},close)
   }
   return <>
-  <Modal close={close} className="setup">
-    <h2 id="modal-title">Game settings</h2>
+  <Modal pinned close={close} className="setup">
+    <ModalTitle>Game settings</ModalTitle>
     <div className="setup-body">
       {categories&&pack?.mode!=='only'&&<fieldset>
         <legend>{pack?'Built-in categories':'Categories'}</legend>

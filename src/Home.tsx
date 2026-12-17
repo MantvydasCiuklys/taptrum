@@ -1,3 +1,4 @@
+import {ModalTitle} from './Dialog'
 import { useState } from 'react'
 import { Check, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
 import GettingStarted from './GettingStarted'
@@ -10,7 +11,7 @@ import Avatar, {avatarNames} from './Avatar'
 
 export function HowTo({game,accuracyOnly,players}:{game?:Game;accuracyOnly?:boolean;players?:number}){
   if(game)return <>
-    <h2 id="modal-title" aria-live="polite">{games[game].title}</h2>
+    <ModalTitle aria-live="polite">{games[game].title}</ModalTitle>
     <GameArt key={game} id={game} priority animated/>
     <GameMeta id={game} players={players}/>
     <h3>How to play</h3>
@@ -19,7 +20,7 @@ export function HowTo({game,accuracyOnly,players}:{game?:Game;accuracyOnly?:bool
     <p>{scoringFor(game,accuracyOnly)}</p>
   </>
   return <>
-    <h2 id="modal-title">How to play</h2>
+    <ModalTitle>How to play</ModalTitle>
     <GettingStarted/>
   </>
 }
@@ -53,7 +54,7 @@ export function Join({initialCode,onSubmit,busy,error,hosting,linked}:{initialCo
     }
   }}>
     {linked?<h1>Join {edit?'a room':<>room <b>{code}</b><button type="button" className="icon" onClick={()=>editCode(true)} aria-label="Edit room code"><Pencil/></button></>}</h1>:
-      <h2 id="modal-title">{hosting?'Host and play':'Join a room'}</h2>}
+      <ModalTitle>{hosting?'Host and play':'Join a room'}</ModalTitle>}
     {hosting?<p className="hosting-explainer">You’ll control the game and play here. Keep this screen private once you start.</p>:
       edit&&<label>Room code<input autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()} autoCapitalize="characters" autoComplete="off" placeholder="ABCD" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))}/></label>}
     {resume&&!alternate?<div className="returning">

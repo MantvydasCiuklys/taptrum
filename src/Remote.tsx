@@ -4,7 +4,7 @@ import {games} from './games'
 import {nextStep,roundLabel} from './play/round'
 import {FinishGame} from './play/FinishGame'
 import {Face,type Props} from './players'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import {ArrivalCount,Invite} from './Arrivals'
 import type {Player} from './protocol'
 import './remote.css'
@@ -14,14 +14,14 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
   const linked=room.remote===player.id
   const other=room.players.find(p=>p.id===room.remote)
   return <Modal close={close} className="person-menu">
-    {leaving?<><h2 id="modal-title">Remove {player.name}?</h2>
+    {leaving?<><ModalTitle>Remove {player.name}?</ModalTitle>
       <p>They’ll leave this room. They can join again with the same room code.</p>
       <div className="dialog-actions">
         <button className="secondary" onClick={()=>remove(false)}>Cancel</button>
         <button className="primary" disabled={busy} onClick={()=>action({type:'kick',id:player.id},close)}>Remove player</button>
       </div>
     </>:<>
-      <h2 id="modal-title"><Face player={player}/></h2>
+      <ModalTitle><Face player={player}/></ModalTitle>
       {!room.hosting&&!player.resting&&<>
       <h3>TV remote</h3>
       <p>{linked?'This phone can start games, change settings and move through rounds. The big screen keeps its controls.':
@@ -50,7 +50,7 @@ export function Remote({room,busy,action,back}:Props&{back:()=>void}){
   return <>
     <button className="phone-remote" aria-label={title} onClick={()=>setOpen(true)}><MonitorPlay/><span>{room.hosting?'Host':'Remote'}</span></button>
     {open&&<Modal close={()=>setOpen(false)} className="remote-panel">
-      <h2 id="modal-title">{title}</h2>
+      <ModalTitle>{title}</ModalTitle>
       <p>{games[room.game].title} · {roundLabel(room)}</p>
       <ArrivalCount room={room}/>
       <div className="remote-buttons">

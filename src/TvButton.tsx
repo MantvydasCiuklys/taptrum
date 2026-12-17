@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {Cast,Check,Copy,ExternalLink,MonitorCheck,MonitorOff,ScreenShare,ShieldCheck,Tv} from 'lucide-react'
 import type {Socket} from 'socket.io-client'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import {displayRequest,tvChannel,type DisplayConnection} from './presentation'
 import {useRoomOrigin} from './useRoomOrigin'
 import type {Room} from './protocol'
@@ -141,7 +141,7 @@ export default function TvButton({socket,room,notify}:Props){
       {connected?<MonitorCheck/>:<Cast/>}<span>{title}</span>
     </button>
     {open&&<Modal close={()=>show(false)} className="cast-dialog">
-      <h2 id="modal-title">{connected?'TV connected':'Play on TV'}</h2>
+      <ModalTitle>{connected?'TV connected':'Play on TV'}</ModalTitle>
       {connected?<div className="linked-tv">
         <MonitorCheck/>
         <strong>Room {room?.code}</strong>

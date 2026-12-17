@@ -5,7 +5,7 @@ import {Picker} from './Picker'
 import {GameTile} from './GameTile'
 import LibraryNav from './LibraryNav'
 import {discover,defaultOrder,ordered,inCollection,personalList} from './catalog'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
 import {hiddenGames,blank,fits,type Options} from './filters'
 import {HowTo} from './Home'
@@ -221,10 +221,15 @@ export function Library({busy,choose,current,joined=0,cancel,searchSlot}:Library
     {tuning&&<FilterGames value={options} choices={choices} hidden={hidden.length} category={viewTitle} search={parsed.text}
       seeHidden={()=>clear('Hidden')} apply={value=>{filter(value);tune(false)}} close={()=>tune(false)}/>}
     {looking&&trying?<Modal key="practice" close={()=>rehearse(false)} className="practice-modal">
-      <Suspense fallback={<h2 id="modal-title">Opening practice…</h2>}>
+      <Suspense fallback={<ModalTitle>Opening practice…</ModalTitle>}>
         <Rehearsal game={looking} current={!!current} launch={()=>choose(looking)} busy={busy} close={()=>rehearse(false)}/>
       </Suspense>
-    </Modal>:looking&&<Modal key="rules" close={()=>setLooking(undefined)} className="game-details">
+    </Modal>:looking&&<Modal key="rules" pinned close={()=>setLooking(undefined)} className="game-details" tools={
+      <button className="icon save-preview" title={saved.includes(looking)?'Remove from saved':'Save game'}
+        aria-label={'Save '+games[looking].title} aria-pressed={saved.includes(looking)} onClick={()=>toggleSaved(looking)}>
+        <Bookmark fill={saved.includes(looking)?'currentColor':'none'}/>
+      </button>
+    }>
       <HowTo game={looking} players={size}/>
       {(looking==='quiz'||looking==='vault')&&<TakeQuizHistory/>}
       <div className="preview-options">

@@ -19,7 +19,7 @@
 dialog.filter-games{width:min(520px,94vw)}
 .filter-games .dialog-content{padding-bottom:0}
 .filter-games .group-row,.filter-games legend{font-size:17px;font-weight:630;letter-spacing:-.025em}
-.filter-games .group-row{display:flex;align-items:center;justify-content:space-between;margin-top:25px}
+.filter-games .group-row{display:flex;align-items:center;justify-content:space-between}
 .filter-games fieldset{padding:0;border:none;min-width:0;margin:21px 0 0}
 .filter-games legend{padding:0;margin-bottom:10px}
 .game-time,.need-list{display:grid;gap:8px}
@@ -95,7 +95,6 @@ dialog.filter-games{width:min(520px,94vw)}
 }
 @media(max-width:510px){
   .filter-games .dialog-content{padding:22px 17px 0}
-  .filter-games .group-row{margin-top:19px}
   .filter-games fieldset{margin-top:17px}
   .filter-games .group-row,.filter-games legend{font-size:16px}
   .filter-games legend{margin-bottom:8px}
@@ -111,5 +110,5 @@ dialog.filter-games{width:min(520px,94vw)}
   .need-list small{margin-top:2px}
   .need-list i{width:21px;height:21px}
   .filter-games .apply-filters{padding:14px 0 18px}
-  .filter-games .apply-filters button{font-size:15px;min-height:47px}
+  .filter-games .apply-filters button{font-size:15px;min-height:47px;padding-inline:14px}
 }

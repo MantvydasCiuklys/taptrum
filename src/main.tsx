@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
 import { CircleHelp, LogOut, Maximize, Minimize, ScanLine, Volume2, VolumeX, X } from 'lucide-react'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
 import {Remote} from './Remote'
@@ -293,7 +293,7 @@ function App(){
       {panel==='join'&&<Join error={error} initialCode={joinCode} busy={busy} onSubmit={action}/>}
       {panel==='playHere'&&room&&<Join hosting error={error} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
-        <h2 id="modal-title">{panel==='lobby'?'Back to lobby?':exitText+'?'}</h2>
+        <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
         <p>{panel==='lobby'?'This ends the current game. Everyone stays in the room and keeps their game night wins.':reservation?'This gives up your spot in the next game.':host?'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
         <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className="primary" disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
       </>}

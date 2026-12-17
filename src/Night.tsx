@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {ArrowLeft,Bookmark,MinusCircle,ArrowDown, ArrowRight, ArrowUp, Check, ChevronRight, Crown, Heart, ListMusic, ListPlus, Plus, Search, Shuffle, Trophy, X} from 'lucide-react'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import {Face, type Props} from './players'
 import {GameArt} from './GameArt'
 import {games,isTeam} from './games'
@@ -129,11 +129,11 @@ export function NightButton(props:Props){
       <Lineups {...props} kind={panel} back={back}/>
     </Modal>:panel==='skips'?<Modal key={panel} className="night" close={back}>
       <button className="text-button return-queue" onClick={back}><ArrowLeft/>Queue</button>
-      <h2 id="modal-title">Skip tonight</h2>
+      <ModalTitle>Skip tonight</ModalTitle>
       <Queue {...props} view={panel} open={setPanel}/>
       <div className="night-close"><button className="primary" onClick={back}>Done<Check/></button></div>
     </Modal>:panel&&<Modal className="night" close={()=>setPanel(null)}>
-      <h2 id="modal-title">Game night</h2>
+      <ModalTitle>Game night</ModalTitle>
       {room.night.played>0&&<div className="night-tabs">
         <button aria-pressed={panel==='queue'} onClick={()=>setPanel('queue')}><ListMusic/>Queue</button>
         <button aria-pressed={panel==='standings'} onClick={()=>setPanel('standings')}><Trophy/>Standings</button>
@@ -165,7 +165,7 @@ export function NightSummary(props:Props){
       {room.night.played>1&&<button className="text-button" onClick={()=>setShow(true)}><Trophy/>Standings<ChevronRight/></button>}
     </div>
     {show&&<Modal className="night" close={()=>setShow(false)}>
-      <h2 id="modal-title">Tonight’s standings</h2>
+      <ModalTitle>Tonight’s standings</ModalTitle>
       <Standings room={room}/>
     </Modal>}
   </section>

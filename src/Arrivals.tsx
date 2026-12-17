@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {CheckCircle2, LogOut, QrCode, UsersRound} from 'lucide-react'
 import Avatar from './Avatar'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import {JoinCard,atCapacity} from './JoinCard'
 import {games} from './games'
 import type {Reservation,Room} from './protocol'
@@ -24,7 +24,7 @@ export function Invite({room}:{room:Room}){
       {n>0&&<b aria-label={n+' joining next game'}>{n}</b>}
     </button>
     {open&&<Modal close={()=>toggle(false)} className="invite-now">
-      <h2 id="modal-title">{full?'Room full':dropIn?'Join '+games[room.game].title:'Join next game'}</h2>
+      <ModalTitle>{full?'Room full':dropIn?'Join '+games[room.game].title:'Join next game'}</ModalTitle>
       <p>{full?'All 12 seats are taken. Returning players can scan to rejoin on the same phone.':dropIn?'Scan to join in. You can play right away.':'Scan to save a spot. You’ll join when the host returns to the lobby.'}</p>
       <JoinCard room={room} compact/>
       <ArrivalCount room={room}/>

@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {Check,EyeOff,Users,X} from 'lucide-react'
 import {Picker} from './Picker'
-import {Modal} from './Dialog'
+import {Modal,ModalTitle} from './Dialog'
 import {blank,fits,needs,type Options,type Need} from './filters'
 import type {Game} from './protocol'
 import './filter-games.css'
@@ -48,8 +48,8 @@ export default function FilterGames({value,choices,apply,close,hidden,seeHidden,
     const active=draft.needs
     update({...draft,needs:active.includes(key)?active.filter(k=>k!==key):[...active,key]})
   }
-  return <Modal className="filter-games" close={close}>
-    <h2 id="modal-title">Filter games</h2>
+  return <Modal pinned className="filter-games" close={close}>
+    <ModalTitle>Filter games</ModalTitle>
     <div className="group-row">Group size<PlayerCount size={draft.size} change={size=>update({...draft,size})}/></div>
     <fieldset>
       <legend>Game length</legend>

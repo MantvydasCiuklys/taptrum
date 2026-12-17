@@ -1,3 +1,4 @@
+import {ModalTitle} from './Dialog'
 import {useState} from 'react'
 import {ArrowLeft,ArrowRight,Bookmark,Check,Clock3,Heart,RefreshCw,Shuffle,Trash2,X} from 'lucide-react'
 import {GameArt} from './GameArt'
@@ -77,7 +78,7 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
   const actionText=mixing?'Add to queue':room.queue.length?'Replace queue':'Use lineup'
   return <div className="lineups">
     <button className="text-button return-queue" onClick={close}><ArrowLeft/>{list?'Saved lineups':'Queue'}</button>
-    <h2 id="modal-title">{list?list.title:titleFor(kind)}</h2>
+    <ModalTitle>{list?list.title:titleFor(kind)}</ModalTitle>
     {mixing&&<>
       <p>Choose your time and style. We’ll use group size, suggestions and tonight’s skips.</p>
       <div role="group" aria-label="Time to add" className="mix-time">{budgets.map(n=>
