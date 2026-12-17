@@ -145,6 +145,9 @@ function App(){
         store('avatar',data.type!=='profile'&&data.autoAvatar?null:data.avatar)
       }
       if(result.token&&result.code) saveSeat({code:result.code,token:result.token})
+      // The join acknowledgement can arrive one frame before the room.
+      // Don't mount and download the entire library between those events.
+      if(data.type==='join'&&!last.current)setRestoring(true)
       if(data.type==='create')syncPreview()
       if(data.type!=='answer') show(null)
       done?.(result)
@@ -283,7 +286,7 @@ function App(){
       </nav>
     </div></header>
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
-    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading">Rejoining the room…</main> : <Library key={homeVersion} searchSlot={searchSlot} busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
+    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> : <Library key={homeVersion} searchSlot={searchSlot} busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy} returnLobby={()=>show('lobby')}/>}

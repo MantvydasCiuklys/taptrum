@@ -1,8 +1,7 @@
 import { createServer } from 'node:http'
-import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { networkInterfaces } from 'node:os'
-import { extname, resolve } from 'node:path'
+import { serveAsset } from './assets.mjs'
 import { fileURLToPath } from 'node:url'
 import { Server } from 'socket.io'
 import { attachRooms } from './rooms.mjs'
@@ -27,7 +26,6 @@ function nearbyAddresses() {
   }
   return [...new Set(found.sort((a,b) => a.order-b.order).map(({address}) => 'http://'+address+':'+port))]
 }
-const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.webm':'video/webm','.webmanifest':'application/manifest+json'}
 
 if (!viteDev) await stat(dist+'index.html').catch(() => { throw Error('Run npm run build before starting Taptrum.') })
 
@@ -51,12 +49,7 @@ const server = createServer(async (req,res) => {
   }
   if (vite) return vite.middlewares(req,res)
   try {
-    const path = new URL(req.url,'http://localhost').pathname
-    const file = resolve(dist, ['/', '/tv', '/tv/'].includes(path) ? 'index.html' : '.'+path)
-    if (!file.startsWith(dist) || !(await stat(file)).isFile()) throw Error()
-    res.setHeader('Content-Type',types[extname(file)] ?? 'application/octet-stream')
-    res.setHeader('Cache-Control',path.startsWith('/assets/')?'public, max-age=31536000, immutable':'no-cache')
-    createReadStream(file).on('error',()=>res.destroy()).pipe(res)
+    await serveAsset(req, res, dist)
   } catch {
     res.writeHead(404).end('Not found')
   }
