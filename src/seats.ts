@@ -20,13 +20,6 @@ let current=initial()
 
 export function currentSeat(){return current}
 
-export function enterLink(code:string){
-  if(current&&current.code!==code){
-    current=undefined
-    try {sessionStorage.removeItem(key)} catch {}
-  }
-}
-
 export function forgetPlayer(token:string){
   try {
     if(restore<Seat|null>('last-player',null)?.token===token)localStorage.removeItem('taptrum-last-player')

@@ -2,7 +2,7 @@ import { cloudSocket } from './cloud'
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
-import { CircleHelp, LogOut, Maximize, Minimize, ScanLine, Volume2, VolumeX, X } from 'lucide-react'
+import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Volume2, VolumeX, X } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
@@ -15,7 +15,7 @@ import { games } from './games'
 import { Library } from './Library'
 import {syncPreview} from './previewLinks'
 import { rememberGame, rememberQuestion, historyForRoom, savePlayed, store } from './preferences'
-import { currentSeat, enterLink, forgetPlayer, forgetSeat, rememberPlayer, saveSeat } from './seats'
+import { currentSeat, forgetPlayer, forgetSeat, rememberPlayer, saveSeat } from './seats'
 import { useWakeLock } from './useWakeLock'
 import {clearSongs} from './music/localClips'
 import { retireDraft } from './play/useDraft'
@@ -55,9 +55,7 @@ window.addEventListener('vite:preloadError',event=>{
   }catch{}
 })
 let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
-if(joinCode&&!television) enterLink(joinCode)
-
-type Panel = 'join'|'playHere'|'help'|'exit'|'lobby'|null
+type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|null
 
 function App(){
   const [searchSlot,setSearchSlot]=useState<HTMLDivElement|null>(null)
@@ -133,7 +131,7 @@ function App(){
             forgetSeat()
             setRestoring(false)
             setPanel('join')
-            setError('That seat has expired. Enter a name to join again.')
+            setError(data.code===joinCode||!joinCode?'That seat has expired. Enter a name to join again.':'')
           }else clearRoom(reason)
         }
         else if(data.type==='join'||data.type==='playHere') setError(reason)
@@ -144,12 +142,16 @@ function App(){
         store('name',data.name)
         store('avatar',data.type!=='profile'&&data.autoAvatar?null:data.avatar)
       }
+      const resumeTab=data.type==='resume'&&currentSeat()?.token===data.token
       if(result.token&&result.code) saveSeat({code:result.code,token:result.token})
       // The join acknowledgement can arrive one frame before the room.
       // Don't mount and download the entire library between those events.
       if(data.type==='join'&&!last.current)setRestoring(true)
       if(data.type==='create')syncPreview()
-      if(data.type!=='answer') show(null)
+      // Reconnect this tab first. A different invitation must never discard
+      // the only credentials that can control a live room.
+      if(resumeTab&&joinCode&&joinCode!==data.code)show('otherRoom')
+      else if(data.type!=='answer')show(null)
       done?.(result)
     })
   }
@@ -291,7 +293,16 @@ function App(){
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy} returnLobby={()=>show('lobby')}/>}
       </Suspense>}
-    {panel&&<Modal close={()=>show(null)}>
+    {panel&&(panel!=='otherRoom'||seated)&&<Modal close={()=>show(null)}>
+      {panel==='otherRoom'&&seated&&<>
+        <ModalTitle>Join room {joinCode}?</ModalTitle>
+        <p>You’re {host?'hosting':'in'} room {seated.code} in this tab. Open the invite in a new tab to keep both rooms connected.</p>
+        <div className="other-invite">
+          <a className="primary" href={'/?join='+joinCode} target="_blank" rel="noopener noreferrer"
+            onClick={()=>show(null)}>Open invite<ExternalLink/></a>
+          <button className="secondary" onClick={()=>show(null)}>Stay in {seated.code}</button>
+        </div>
+      </>}
       {panel==='help'&&<HowTo game={room?.game} accuracyOnly={room?.accuracyOnly} closeWords={room?.closeWords}/>}
       {panel==='join'&&<Join error={error} initialCode={joinCode} busy={busy} onSubmit={action}/>}
       {panel==='playHere'&&room&&<Join hosting error={error} initialCode={room.code} busy={busy} onSubmit={action}/>}

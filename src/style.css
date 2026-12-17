@@ -123,6 +123,9 @@ html:has(dialog[open]){overflow:hidden}
 .variant-hint b{font-weight:600;color:var(--light)}
 .dialog-actions{justify-content:stretch;margin-top:26px;gap:12px}
 .dialog-actions button{flex:1;padding:0 6px;font-size:15px}
+.other-invite{display:grid;gap:12px;margin-top:24px}
+.other-invite a{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.other-invite a svg{width:18px;height:18px}
 dialog[data-pinned]{scroll-padding-block:94px 110px;scrollbar-color:#55555c transparent;scrollbar-width:thin}
 dialog[data-pinned]>.dialog-content{padding-top:0}
 .dialog-heading{
