@@ -108,7 +108,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
       <div><span>{label} · Sample players</span><h2 id="modal-title">{games[game].title}</h2></div>
     </header>
     <div className="sample-guide" role="status">{result?<CheckCircle2/>:<Lightbulb/>}
-      <p>{example.guide(room)}</p>{score&&<b>{actor.gain>0?'+':''}{actor.gain.toLocaleString()} pts</b>}
+      <p>{example.guide(room)}</p>{score&&<b>{actor.gain>0?'+':''}{actor.gain.toLocaleString()} {actor.gain===1?'pt':'pts'}</b>}
     </div>
     <div className="sample-switch" role="group" aria-label="Preview a screen">
       <button aria-pressed={!big} onClick={()=>onTv(false)}><Smartphone/>Your phone</button>

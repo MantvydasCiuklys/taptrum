@@ -5,7 +5,7 @@ import {
   Ticket, Volume2, X,
 } from 'lucide-react'
 import {flightStatus,flightTarget,taxiControls} from '../../shared/taxi.mjs'
-import type {Props} from '../players'
+import {addressAsYou,type Props} from '../players'
 import type {Room} from '../protocol'
 import type {TaxiState} from './taxiTypes'
 import './taxi.css'
@@ -118,15 +118,19 @@ function Board({room}:{room:Room}){
   const results=taxi.results
   const hits=results?.filter(row=>row.answer===row.correct).length
   const perfect=!!results&&hits===results.length&&hits>0
-  const name=(i:number)=>room.players.find(p=>p.connected&&p.id===taxi.crew[i]?.id)?.name
+  const caller=(i:number)=>room.players.find(p=>p.connected&&p.id===taxi.crew[i]?.id)
+  const call=(i:number)=>{
+    const player=caller(i)
+    return player&&addressAsYou(room,player.id)?'You call':(player?.name||'Dispatch')+' calls'
+  }
   const mine=results?.find(r=>r.id===room.me)
   const controls=mine&&taxiControls[mine.control]
   return <section className="cab-board">
     <div>
       <Junction taxi={taxi}/>
       {!results&&<div className="cab-leads">
-        {name(0)&&<span><MapPin/>{name(1)||'Dispatch'} calls the stop</span>}
-        <span><SteeringWheel/>{name(0)||'Dispatch'} calls the street</span>
+        {caller(0)&&<span><MapPin/>{call(1)} the stop</span>}
+        <span><SteeringWheel/>{call(0)} the street</span>
       </div>}
       <Flight team={room.team}/>
     </div>

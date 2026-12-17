@@ -111,7 +111,7 @@ export default function Choices({room,busy,action}:Props){
           {reveal&&!quiz&&<i className="vote-meter" style={{width:amount+'%'}}/>}
           {reveal&&quiz&&total>1&&<span className="trivia-tally" aria-hidden="true"><i style={{width:amount+'%'}}/></span>}
           {typeof option==='string'?<><span className="letter">{'ABCD'[i]}</span><span className="choice-label"><span>{option}</span></span></>:<Face player={option} small/>}
-          {masked&&!reveal&&<span className="tiny-label">You</span>}
+          {masked&&!reveal&&!room.practice&&<span className="tiny-label">You</span>}
           {reveal&&<span className="votes">
             {winner&&!hidden&&<CheckCircle2/>}
             {hidden&&winner&&<span className="hidden-badge">Imposter</span>}

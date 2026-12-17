@@ -103,7 +103,7 @@ export const core:Examples={
   describe:perform(true),
   mix:{
     start:{audio:{track:3,missing:0},trackTitle:styleFor(3).name,choices:instruments},
-    guide:r=>r.phase==='play'?'The TV normally plays the music. Try it here with the volume up.':'Listen to the missing part on its own, then bring back the full band.',
+    guide:r=>r.phase==='play'?'Turn up the volume. In a live game, music plays on the host’s device.':'Listen to the missing part on its own, then bring back the full band.',
     move:(_,m)=>{
       if(m.type!=='answer')return
       return reveal({answer:m.value,correct:0,answers:{you:m.value,maya:0,finn:2,jo:0}},m.value===0?1000:0)
@@ -123,7 +123,12 @@ export const core:Examples={
   spotlight:{
     start:{featured:'you',prompt:'What do you reach for first at a breakfast buffet?',
       choices:['Fresh fruit','A pastry','Coffee','Scrambled eggs']},
-    guide:r=>r.phase==='play'?'Choose for yourself. Then guess how many of your friends will match you.':'Your friends scored for matching you. Your own prediction was worth 500.',
+    guide:r=>{
+      if(r.phase==='play')return 'Choose for yourself. Then guess how many of your friends will match you.'
+      const count=Object.entries(r.answers??{}).filter(([id,pick])=>id!==r.featured&&pick===r.correct).length
+      const matched=count===0?'Nobody matched you.':count===1?'One friend matched you.':count+' friends matched you.'
+      return matched+(count===r.prediction?' You predicted it exactly!':' You predicted '+r.prediction+'. An exact guess earns 500.')
+    },
     move:(_,m)=>{
       if(m.type!=='answer')return
       const friends={maya:1,finn:2,jo:1}

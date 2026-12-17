@@ -2,7 +2,7 @@ import {useLayoutEffect,useRef,type CSSProperties} from 'react'
 import {ArrowRight,Check,Clapperboard,Film} from 'lucide-react'
 import {pictureName} from '../../shared/plot.mjs'
 import Avatar from '../Avatar'
-import type {Props} from '../players'
+import {addressAsYou,type Props} from '../players'
 import type {Room} from '../protocol'
 import SavePoster,{storyTitle} from './SavePoster'
 import './plot.css'
@@ -37,12 +37,14 @@ function Filmstrip({room}:View){
 function Ballot({room,action,busy}:Props){
   const host=room.me==='host'
   const {next,options,vote,votes}=room.plot!
-  const nextUp=next===room.me?'You’re next':next?author(room,next)+' is next':''
+  const yours=next&&addressAsYou(room,next)
+  const nextUp=next&&(yours?'You’re next.':author(room,next)+' is next.')
+  const chapter=next&&(yours?'your':author(room,next)+'’s')
   const title=next?'Vote for the next twist':'After the credits'
   return <section className="plot-ballot">
     <div className="plot-ballot-copy">
       <h2>{title}</h2>
-      <p>{next?host?'Pick a picture on your phone for '+author(room,next)+'’s chapter.':nextUp+'.':
+      <p>{next?host?'Pick a picture on your phone for '+chapter+' chapter.':nextUp:
         'Pick a picture for one last line together.'}</p>
       {host&&<span>{ballotCount(votes)} so far</span>}
     </div>
@@ -79,7 +81,7 @@ function Live(props:Props){
   const last=!next
   const name=player?.name??'A guest'
   const verb=last?'wraps up the story':first?'starts the story':'continues the story'
-  const heading=mine?'Your turn':room.me==='host'?name+'’s turn':name+' '+verb
+  const heading=addressAsYou(room,current.id)?'Your turn':room.me==='host'?name+'’s turn':name+' '+verb
   const directive=first?'Start the story out loud with both pictures.':
     last?'Tell the ending out loud using this picture.':'Tell the next part out loud using this picture.'
   return <section className={'plot-stage'+(mine?' narrating':'')+(first?' opening':'')}>

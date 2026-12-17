@@ -50,7 +50,11 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
 .sample-side .market-grid{margin-top:14px;gap:7px}
 .sample-side .market-grid button{min-height:58px;font-size:12px;border-radius:10px}
 .sample-side .market-grid button svg{width:21px;height:21px}
-.sample-side .story-line{font-size:21px}
+.sample-side.match h1.story-line{font-size:clamp(20px,2vw,24px);line-height:1.35}
+.sample-side .story-vote .fact{font-size:14px;line-height:1.4;margin-top:8px}
+.sample-side .story-vote .edit-votes{grid-template-columns:1fr;gap:7px;margin:12px auto 0}
+.sample-side .story-vote .edit-votes button{padding:6px 10px;gap:10px;min-height:45px;font-size:16px;border-radius:12px}
+.sample-side .story-vote :is(.edit-instruction,.edit-final){margin:12px 0 0;font-size:15px;flex-wrap:wrap}
 .sample-side .act-card{padding:18px 12px;margin:20px auto}
 .sample-side .draw-grid{display:block}
 .sample-side .guess-side{padding:9px 12px;margin-top:15px}

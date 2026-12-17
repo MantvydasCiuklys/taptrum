@@ -150,7 +150,7 @@ function Receipt({room,shop}:{room:Room;shop:WindowStock}){
     <Awning/>
     <header>
       <Trader room={room} id={id}/>
-      {mine&&<small>You</small>}
+      {mine&&!room.practice&&<small>You</small>}
       <strong>+{points(gain)}</strong>
     </header>
     <div className="shop-display">

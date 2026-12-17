@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useState} from 'react'
 import {Check,CheckCircle2,Headphones,Mic2,Music2,SkipForward} from 'lucide-react'
 import Avatar from '../Avatar'
-import type {Props} from '../players'
+import {addressAsYou,type Props} from '../players'
 import type {Room} from '../protocol'
 import './setlist.css'
 
@@ -56,7 +56,7 @@ function Live({room,busy,action}:Props){
   const mine=mic?.id===room.me
   const lead=room.players.find(player=>player.id===mic?.id)
   const previous=tracks.at(-1)
-  const heading=mic?mine?'You have the mic':(lead?.name??'A guest')+' has the mic':
+  const heading=mic?addressAsYou(room,mic.id)?'You have the mic':(lead?.name??'A guest')+' has the mic':
     host?'The mic is open':'Pick a cue'
   const guide=mic?mine?'Name or hum a new song out loud. Someone else can confirm it.':
     host?'Recognize a song that fits? Tap “I know it” on your phone.':
@@ -100,7 +100,7 @@ function Live({room,busy,action}:Props){
       </div>:<button className="primary setlist-know" disabled={busy} onClick={()=>send('know')}>
         <Check/>I know it
       </button>:<p role="status">
-        {previous&&!mic?<><CheckCircle2/><span>{name(room,previous.listener)} recognized {name(room,previous.lead)}’s song.</span></>:
+        {previous&&!mic?<><CheckCircle2/><span>{name(room,previous.listener)} recognized {addressAsYou(room,previous.lead)?'your':name(room,previous.lead)+'’s'} song.</span></>:
           <><Headphones/><span>{mic?'Use a different song each time.':'You can just listen and confirm songs you know.'}</span></>}
       </p>}
     </div>
@@ -123,7 +123,7 @@ function RoundResult({room}:View){
             <strong>{cue}</strong>
             <p>
               <span><Mic2 aria-label="On mic"/>{name(room,lead)}</span>
-              <span><Headphones aria-hidden="true"/>Recognized by {name(room,listener)}</span>
+              <span><Headphones aria-hidden="true"/>Recognized by {addressAsYou(room,listener)?'you':name(room,listener)}</span>
             </p>
           </div>
         </li>
