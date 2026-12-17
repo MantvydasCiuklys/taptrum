@@ -142,7 +142,7 @@ function App(){
         store('name',data.name)
         store('avatar',data.type!=='profile'&&data.autoAvatar?null:data.avatar)
       }
-      const resumeTab=data.type==='resume'&&currentSeat()?.token===data.token
+      const otherInvite=data.type==='resume'&&currentSeat()?.token===data.token&&joinCode&&joinCode!==data.code
       if(result.token&&result.code) saveSeat({code:result.code,token:result.token})
       // The join acknowledgement can arrive one frame before the room.
       // Don't mount and download the entire library between those events.
@@ -150,7 +150,7 @@ function App(){
       if(data.type==='create')syncPreview()
       // Reconnect this tab first. A different invitation must never discard
       // the only credentials that can control a live room.
-      if(resumeTab&&joinCode&&joinCode!==data.code)show('otherRoom')
+      if(otherInvite)show('otherRoom')
       else if(data.type!=='answer')show(null)
       done?.(result)
     })
