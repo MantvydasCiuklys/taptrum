@@ -119,6 +119,8 @@ html:has(dialog[open]){overflow:hidden}
 .dialog-content .game-art{border-radius:13px;aspect-ratio:2.3;height:auto}
 .dialog-content .game-meta{margin:14px 0}
 .dialog-content p{font-size:15px;line-height:1.5}
+.dialog-content .variant-hint{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+.variant-hint b{font-weight:600;color:var(--light)}
 .dialog-actions{justify-content:stretch;margin-top:26px;gap:12px}
 .dialog-actions button{flex:1;padding:0 6px;font-size:15px}
 dialog[data-pinned]{scroll-padding-block:94px 110px;scrollbar-color:#55555c transparent;scrollbar-width:thin}

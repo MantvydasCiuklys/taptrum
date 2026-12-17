@@ -81,7 +81,7 @@ function phraseKey(value) {
 }
 
 // Show each player only information they are allowed to see. In particular,
-// the big screen and the imposter never see the word until the vote finishes.
+// the big screen never sees private words until the vote finishes.
 export function turnView(room, seat, reveal) {
   const { card, game, drawer, guesses, players } = room
   const result = { prompt: '' }
@@ -214,11 +214,15 @@ export function turnView(room, seat, reveal) {
       result.speakers = card.speakers
       // A phone that missed the deal can follow the clues until the
       // next round. Only the original speakers hold roles.
-      if (card.speakers.includes(seat.id)) {
+      if (card.other && card.speakers.includes(seat.id)) {
+        // Even the odd player cannot tell which side they're on.
+        result.word = card.imposter === seat.id ? card.other : card.word
+      } else if (card.speakers.includes(seat.id)) {
         result.role = card.imposter === seat.id ? 'imposter' : 'insider'
         if (result.role === 'insider') result.word = card.word
       }
       if (reveal) Object.assign(result, { word: card.word, imposter: card.imposter, caught: card.caught })
+      if (reveal && card.other) result.oddWord = card.other
       break
     case 'estimate':
       result.prompt = card.question

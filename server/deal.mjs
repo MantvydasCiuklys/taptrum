@@ -3,6 +3,7 @@ import { gradedQuiz } from './decks/graded-quiz.mjs'
 import { partyTrivia } from './decks/party-trivia.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { extraImposterWords } from './decks/imposter-extra.mjs'
+import { imposterPairs } from './decks/imposter-pairs.mjs'
 import { games } from '../shared/games.mjs'
 import { questionKey } from '../shared/custom.mjs'
 import { stalls } from '../shared/market.mjs'
@@ -72,7 +73,8 @@ const decks = {
   quiz: gradedQuiz(originals, expandedQuiz, partyTrivia),
   likely: [...likely, ...likelyExtra],
   draw: words,
-  imposter: [...imposterWords, ...extraImposterWords],
+  // Append pairs after the classic deck to preserve saved card indexes.
+  imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs],
   identity: [
     ...[...identities, ...moreIdentities].map(card => ({...card, category:identityCategory(card)})),
     ...screenIdentities, ...historyIdentities, ...stageIdentities,
@@ -204,12 +206,21 @@ export function browseDeck(room) {
     size: indexes.length,
     fresh: indexes.reduce((sum, i) => sum + Number(!hits[i]), 0),
   })
-  return {
-    ...count(defaultPools[game]),
+  const describe = select => ({
+    ...count(select(defaultPools[game])),
     topics: (topics.get(game) ?? []).map(topic => ({
-      name: topic.name, ...count(topic.indexes),
+      name: topic.name, ...count(select(topic.indexes)),
     })),
-  }
+  })
+  if (game !== 'imposter') return describe(indexes => indexes)
+  // Settings can preview a different mode without changing the live room.
+  const paired = !!room.settings?.imposter?.closeWords
+  const supply = mode => describe(indexes => imposterPool(indexes, mode))
+  return { ...supply(paired), alternate: supply(!paired) }
+}
+
+function imposterPool(indexes, paired) {
+  return indexes.filter(index => !!decks.imposter[index].other === paired)
 }
 
 function pool(room) {
@@ -219,11 +230,12 @@ function pool(room) {
     if (!selected.length && selectedDifficulty(room) === 'mixed') return defaultPools.quiz
     return quiz.pool(room, selected)
   }
+  let indexes = defaultPools[key]
   if (selected?.length && topics.has(key)) {
     const choices = topics.get(key).filter(topic => selected.includes(topic.name))
-    if (choices.length) return choices.flatMap(topic => topic.indexes)
+    if (choices.length) indexes = choices.flatMap(topic => topic.indexes)
   }
-  return defaultPools[key]
+  return key === 'imposter' ? imposterPool(indexes, !!room.settings?.imposter?.closeWords) : indexes
 }
 
 function freshDeck(cards) {
@@ -322,6 +334,14 @@ export function take(room, count, filter) {
     let fewest = Infinity
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
     let leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
+    if (game === 'imposter') {
+      // Some pair labels also appear in Classic. Avoid repeating either
+      // side after a mode switch without passing over the last unseen card.
+      const labels = index => [cards[index].word, cards[index].other].filter(Boolean).map(s => s.toLowerCase())
+      const seen = new Set(recent.flatMap(labels))
+      const fresh = leastUsed.filter(i => !labels(i).some(word => seen.has(word)))
+      if (fresh.length) leastUsed = fresh
+    }
     if (game === 'intro') {
       // Prefer a new composer, but never let that force a repeated tune.
       const artist = i => cards[i]?.credit.split(' · ')[0]
@@ -371,11 +391,22 @@ export function deal(room) {
     return { ...card, quizCard:room.history.quiz.recent.at(-1),
       choices: order.map(i => card.choices[i]), correct: order.indexOf(card.correct) }
   }
-  if (room.game === 'imposter') {
-    const active = room.players.filter(p => p.socket || p.connected)
-    const speakers = shuffle((active.length ? active : room.players).map(p => p.id))
-    const imposter = speakers[randomInt(speakers.length)]
-    return { ...card, speakers, imposter, stage: 'clues' }
-  }
+  if (room.game === 'imposter') return imposterDeal(room, card)
   return card
+}
+
+export function imposterDeal(room, card) {
+  const active = room.players.filter(p => p.socket || p.connected)
+  const speakers = shuffle((active.length ? active : room.players).map(p => p.id))
+  // Reduce streaks, but never let last round's imposter prove an alibi.
+  let imposter = speakers[randomInt(speakers.length)]
+  if (imposter === room.lastImposter) imposter = speakers[randomInt(speakers.length)]
+  room.lastImposter = imposter
+  const clue = { category: card.category, word: card.word, speakers, imposter, stage: 'clues' }
+  if (room.settings?.imposter?.closeWords) {
+    const swap = randomInt(2)
+    clue.word = swap ? card.other : card.word
+    clue.other = swap ? card.word : card.other
+  }
+  return clue
 }

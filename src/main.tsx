@@ -289,7 +289,7 @@ function App(){
           <Stage room={room} socket={socket} action={action} busy={busy} returnLobby={()=>show('lobby')}/>}
       </Suspense>}
     {panel&&<Modal close={()=>show(null)}>
-      {panel==='help'&&<HowTo game={room?.game} accuracyOnly={room?.accuracyOnly}/>}
+      {panel==='help'&&<HowTo game={room?.game} accuracyOnly={room?.accuracyOnly} closeWords={room?.closeWords}/>}
       {panel==='join'&&<Join error={error} initialCode={joinCode} busy={busy} onSubmit={action}/>}
       {panel==='playHere'&&room&&<Join hosting error={error} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>

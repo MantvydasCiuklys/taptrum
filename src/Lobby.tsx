@@ -10,7 +10,7 @@ import LocalSongs,{hasSongs} from './music/LocalSongs'
 import GameSettings from './Setup'
 import {replayPack} from './QuizSupply'
 import {guestHistory,previousTriviaIds} from './preferences'
-import { games,scoringFor,resultHeading } from './games'
+import { games,rulesFor,scoringFor,resultHeading } from './games'
 import { Library } from './Library'
 import { GameArt } from './GameArt'
 import { Face,type Props } from './players'
@@ -116,7 +116,7 @@ function WaitingRoom({room,me,action,busy,change}: Props & {me:Player;change:()=
     <section className="panel instructions">
       <GameArt id={room.game} priority/>
       <div>
-        <h3>How to play</h3><p>{game.rules}</p>
+        <h3>{room.closeWords?'Close words':'How to play'}</h3><p>{rulesFor(room.game,room.closeWords)}</p>
         <h3>{resultHeading(room.game)}</h3><p>{scoringFor(room.game,room.accuracyOnly)}</p>
       </div>
     </section>

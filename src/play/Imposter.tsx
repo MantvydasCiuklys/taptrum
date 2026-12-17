@@ -6,7 +6,7 @@ import Choices,{speakersFor} from './Choices'
 import {clueOrder,clueTwist,verdict} from './imposterRound'
 import './imposter.css'
 
-function RoleCard({room}:Pick<Props,'room'>){
+function RoleCard({room,reminder=false}:Pick<Props,'room'>&{reminder?:boolean}){
   const [visible,show]=useState(false)
   useEffect(()=>{
     if(!visible)return
@@ -24,10 +24,13 @@ function RoleCard({room}:Pick<Props,'room'>){
     }
   },[visible,room.pausedMs])
   const bluffing=room.role==='imposter'
+  if(reminder)return <button className="word-reminder secondary" onClick={()=>show(!visible)} aria-pressed={visible}>
+    {visible?<><EyeOff/>{bluffing?'Imposter · '+room.category:room.word}</>:<><Eye/>{room.closeWords?'Peek at my word':'Peek at my role'}</>}
+  </button>
   return <button className={'role-card'+(visible?' showing':'')} onClick={()=>show(!visible)} aria-pressed={visible}>
-    {visible?<><span>{bluffing?'You’re the imposter':'Your secret word'}</span><b>{bluffing?room.category:room.word}</b>
-      <span>{bluffing?'Blend in. Invent a clue that fits the category.':'Describe it without saying the word.'}</span>
-      <span><EyeOff/>Tap to hide · Auto-hides in 10s</span></>:<><Fingerprint/><b>Reveal your role</b><span><Eye/>Tap when nobody’s looking</span></>}
+    {visible?<><span>{bluffing?'You’re the imposter':room.closeWords?room.category:'Your secret word'}</span><b>{bluffing?room.category:room.word}</b>
+      <span>{bluffing?'Blend in. Invent a clue that fits the category.':room.closeWords?'Your word might be the odd one out.':'Describe it without saying the word.'}</span>
+      <span><EyeOff/>Tap to hide · Auto-hides in 10s</span></>:<><Fingerprint/><b>{room.closeWords?'Reveal your word':'Reveal your role'}</b><span><Eye/>Tap when nobody’s looking</span></>}
   </button>
 }
 
@@ -76,6 +79,7 @@ export default function Imposter(props:Props){
       <ScanSearch/>Your hunch was {hunch.name}. Vote below.
     </p>}
     <Choices {...props} room={room}/>
+    {canMark&&room.phase==='play'&&room.answer===undefined&&<RoleCard room={room} reminder/>}
     {room.phase==='reveal'&&<div className="clue-verdict">
       <strong>{verdict(room)}</strong>
       {hunch&&room.me!==room.imposter&&room.answer&&<p>{hunchResult(room,suspect,hunch.name)}</p>}
@@ -89,11 +93,11 @@ export default function Imposter(props:Props){
     {watching?<><Prompt title={room.stage==='clues'?'Listen to the clues':'The speakers are voting'} caption="Watching this round"/>
       <p className="lead">Roles were dealt while you were away. {room.round<room.total?'Stay connected to play next round.':'You’ll see the answer after the vote.'}</p>
     </>:host?<><Prompt title={title} caption={'Category · '+room.category}/>
-      <p className="lead">Give one clue each without saying the word. {speakers.some(p=>!p.connected)?'Skip anyone offline.':'Discuss, then vote.'}</p>
+      <p className="lead">{room.closeWords?'One person has a different word. Give one clue each and listen for the odd one out.':'Give one clue each without saying the word.'} {speakers.some(p=>!p.connected)?'Skip anyone offline.':'Discuss, then vote.'}</p>
     </>:<div className="role">
       <RoleCard room={room}/>
       <h2>{previous?'You go after '+previous.name:'You go first'}</h2>
-      <p>Say one short clue out loud. Discuss after everyone speaks.</p>
+      <p>{room.closeWords?'Give a clue without saying your word. One person has a different word.':'Say one short clue out loud. Discuss after everyone speaks.'}</p>
     </div>}
     {room.stage==='clues'&&<div className="clue-twist">
       <div><Sparkles/><span>Optional twist</span><strong>{style}</strong></div>

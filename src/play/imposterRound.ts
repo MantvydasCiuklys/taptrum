@@ -91,7 +91,7 @@ export function verdict(room:Room){
   if(room.caught)return ballot.length===1?'One vote was enough to catch '+spy.name+'.':
     hits+' of '+votes(ballot.length)+' went to '+spy.name+'. Caught by '+votes(hits-runner.count)+'!'
   if(hits===runner.count)return 'Tied at '+votes(hits)+' each. '+spy.name+' slips away.'
-  if(!hits)return 'Perfect bluff! Nobody voted for '+spy.name+'.'
+  if(!hits)return (room.closeWords?'Under the radar! ':'Perfect bluff! ')+'Nobody voted for '+spy.name+'.'
   if(runner.count===others[1]?.count)return 'The top suspects tied at '+votes(runner.count)+' each. '+spy.name+' drew '+votes(hits)+'.'
   return runner.name+' drew '+votes(runner.count)+'. That’s '+(runner.count-hits)+' more than '+spy.name+'.'
 }

@@ -5,7 +5,7 @@ import type {Socket} from 'socket.io-client'
 import {shopValue} from '../shared/shop.mjs'
 import {GameArt} from './GameArt'
 import {gameLines} from './gameLines'
-import {games} from './games'
+import {games,rulesFor} from './games'
 import {Face} from './players'
 import {atCapacity} from './JoinCard'
 import {useRoomOrigin} from './useRoomOrigin'
@@ -35,7 +35,7 @@ function TvLobby({room}:{room:Room}){
       <div className="tv-feature">
         <GameArt id={room.game} priority/>
         <div><h1>{game.title}</h1>
-          <p>{gameLines[room.game]}</p>
+          <p>{room.closeWords?'Close words · Spot the odd word.':gameLines[room.game]}</p>
         </div>
       </div>
       <div className="tv-ready">
@@ -47,7 +47,7 @@ function TvLobby({room}:{room:Room}){
           {p.resting&&<Coffee aria-label="Sitting out"/>}</li>)}
       </ul>:<div className="tv-rules">
         <h2>How to play</h2>
-        <p>{game.rules}</p>
+        <p>{rulesFor(room.game,room.closeWords)}</p>
       </div>}
     </section>
   </main>

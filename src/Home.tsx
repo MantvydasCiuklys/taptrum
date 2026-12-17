@@ -2,20 +2,21 @@ import {ModalTitle} from './Dialog'
 import { useState } from 'react'
 import { Check, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
 import GettingStarted from './GettingStarted'
-import { games,scoringFor,resultHeading } from './games'
+import { games,rulesFor,scoringFor,resultHeading } from './games'
 import { GameArt,GameMeta } from './GameArt'
 import type { Action,Game } from './protocol'
 import { restore } from './preferences'
 import { previousPlayer } from './seats'
 import Avatar, {avatarNames} from './Avatar'
 
-export function HowTo({game,accuracyOnly,players}:{game?:Game;accuracyOnly?:boolean;players?:number}){
+export function HowTo({game,accuracyOnly,players,closeWords}:{game?:Game;accuracyOnly?:boolean;players?:number;closeWords?:boolean}){
   if(game)return <>
     <ModalTitle aria-live="polite">{games[game].title}</ModalTitle>
     <GameArt key={game} id={game} priority animated/>
     <GameMeta id={game} players={players}/>
-    <h3>How to play</h3>
-    <p>{games[game].rules}</p>
+    <h3>{closeWords?'Close words':'How to play'}</h3>
+    <p>{rulesFor(game,closeWords)}</p>
+    {game==='imposter'&&closeWords===undefined&&<p className="variant-hint">Try <b>Close words</b> in game settings. The imposter gets a similar word without knowing they’re the imposter.</p>}
     <h3>{resultHeading(game)}</h3>
     <p>{scoringFor(game,accuracyOnly)}</p>
   </>

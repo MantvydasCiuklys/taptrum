@@ -162,6 +162,7 @@ export function roomState(room, seat) {
     accuracyOnly: !!room.accuracyOnly,
     widen: !room.activeCategory && room.settings?.[game]?.widen === true,
     randomCategory: !!room.settings?.[game]?.randomCategory,
+    ...(game === 'imposter' ? {closeWords: !!room.settings?.imposter?.closeWords} : {}),
     ...(deckKey(game) === 'quiz' ? {difficulty:selectedDifficulty(room)} : {}),
     remote: room.remote, position: position(room), me: player.id, gameInstance: room.gameInstance ?? code,
     ...(game === 'relay' ? relayView(room, viewer) : turnView(room, viewer, reveal)),
@@ -207,7 +208,7 @@ export function roomState(room, seat) {
     if (phase === 'lobby' || (phase === 'final' && deckKey(game) === 'quiz')) base.deck = browseDeck(room)
   }
   // History indexes may reveal private trays, ideas or missing objects.
-  const hideHistory = phase === 'play' && (game === 'tales' || game === 'shop' || (game === 'shelf' && room.card?.stage === 'vote'))
+  const hideHistory = phase === 'play' && (game === 'imposter' || game === 'tales' || game === 'shop' || (game === 'shelf' && room.card?.stage === 'vote'))
   if (seat === room.host && !hideHistory) {
     const key = deckKey(game)
     if (room.history?.[key]) base.history = { [key]: key === 'quiz' ? packQuiz(room.history[key]) : room.history[key] }
@@ -763,13 +764,20 @@ function hostAction(room, action, seat) {
       if (pace !== undefined) check(paceOptions.some(option => option.value === pace), 'Choose a timer.')
       if (topics !== undefined) check(validTopics(game, topics), 'Select available topics.')
       const settings = { ...room.settings?.[game] }
+      if (action.closeWords !== undefined) {
+        check(game === 'imposter' && typeof action.closeWords === 'boolean', 'Choose an Imposter mode.')
+        if (action.closeWords && action.custom === undefined && room.customPacks?.imposter) {
+          check(room.customPacks.imposter.cards.every(card => card.other), 'Add a second word to every card or choose Classic.')
+        }
+        settings.closeWords = action.closeWords
+      }
       if (action.wordGrid !== undefined) {
         check(game === 'cross', 'Choose Word Crossing to set a grid.')
         settings.wordGrid = customGrid(action.wordGrid)
       }
       if (action.custom !== undefined) {
         check(action.custom && typeof action.custom === 'object', 'Choose a set of cards.')
-        configureCustom(room, action.custom, seat)
+        configureCustom(room, action.custom, seat, settings.closeWords)
       }
       if (game === 'quiz' && action.restartPack === true && room.customPacks?.quiz) {
         room.customPacks.quiz.used = []

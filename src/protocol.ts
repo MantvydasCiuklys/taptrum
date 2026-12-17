@@ -4,7 +4,7 @@ export type QuizLevel = 'easy'|'medium'|'hard'
 export type Difficulty = QuizLevel|'mixed'
 type Supply = {size:number;fresh:number}
 export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
-export type Deck = {size:number;fresh:number;topics:Topic[]}
+export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
 export type Stage = 'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
 export type Phase = 'lobby' | 'play' | 'reveal' | 'final'
 export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
@@ -212,6 +212,8 @@ export type Room = {
   unit?: string // estimate
   years?: number[] // timeline reveal: years in order of choices as dealt
   imposter?: string // reveal only
+  closeWords?: boolean
+  oddWord?: string // reveal only
   caught?: boolean // reveal only
   role?: 'imposter'|'insider' // phone only
   stage?: Stage
@@ -282,7 +284,7 @@ export type Action = {position?:string} & (
  | {type:'showChain';index:number;step?:number}
  | {type:'cross';round:number;op:'pick'|'pass'|'accept';slot?:number}
  | {type:'freshQuiz';seen:number[]|string|null}
- | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;custom?:import('./customData').FullPack|{mode:'off'}}
+ | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;closeWords?:boolean;custom?:import('./customData').FullPack|{mode:'off'}}
  | {type:'start';widen?:boolean;restartPack?:boolean}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[]}

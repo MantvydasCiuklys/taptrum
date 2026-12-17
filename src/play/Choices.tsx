@@ -81,7 +81,7 @@ export default function Choices({room,busy,action}:Props){
   const total=counts.reduce((sum,n)=>sum+n,0)
   const most=Math.max(...counts)
   const winners=counts.filter(t=>most>0&&t===most).length
-  const prompt = hidden?'Who is the imposter?':room.prompt
+  const prompt = hidden?room.closeWords?'Who had the odd word?':'Who is the imposter?':room.prompt
   const level=room.questionDifficulty
   const label=level?room.category+' · '+difficultyLabels[level]:room.category
   const headline=quiz&&reveal?quizMoment(room,counts,total):undefined
@@ -91,10 +91,14 @@ export default function Choices({room,busy,action}:Props){
 
   return <>
     <Prompt title={title} caption={quiz?label:room.game==='dilemma'?'Choose one':hidden&&!reveal?'Secret vote':undefined}/>
-    {hidden&&reveal&&<div className="secret-reveal">
+    {hidden&&reveal&&(room.oddWord?<div className={'word-pair-result'+
+      ([room.oddWord,room.word].some(text=>text&&/\S{12}/u.test(text))?' long-pair':'')}>
+      <div><span>Group word</span><strong>{room.word}</strong></div>
+      <div><span>{room.players.find(p=>p.id===room.imposter)?.name} · Imposter</span><strong>{room.oddWord}</strong></div>
+    </div>:<div className="secret-reveal">
       <span>Imposter <b>{room.players.find(p=>p.id===room.imposter)?.name}</b></span>
       <span>Secret word <b>{room.word}</b></span>
-    </div>}
+    </div>)}
     <div ref={grid} className={poll?'poll-grid':quiz?'quiz-grid trivia-options':'quiz-grid'}>
       {choices.map((option,i)=>{
         const value = typeof option==='string'?i:option.id

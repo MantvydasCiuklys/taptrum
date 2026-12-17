@@ -2,9 +2,9 @@ import {customLimits,questionKey} from '../shared/custom.mjs'
 import type {Game} from './protocol'
 
 export type QuizCard = {question:string;choices:string[];correct:number}
-export type SecretCard = {word:string;category:string}
+export type SecretCard = {word:string;category:string;other?:string}
 export type CustomCard = string | QuizCard | SecretCard
-export type CustomPack = {mode:'only'|'mix';count:number;cards?:CustomCard[];remaining?:number;used?:number[];builtinNext?:boolean}
+export type CustomPack = {mode:'only'|'mix';count:number;cards?:CustomCard[];remaining?:number;used?:number[];builtinNext?:boolean;paired?:boolean}
 export type FullPack = CustomPack & {cards:CustomCard[]}
 export type SavedPack = FullPack & {name:string;game:Game}
 
@@ -65,6 +65,11 @@ export function makePack(game:Game, mode:CustomPack['mode'], input:unknown):Full
       const word=field(item?.word,customLimits.imposter,'a secret word')
       unique(word)
       const category=field(item?.category,customLimits.hint,'a hint')
+      if(item.other!==undefined&&item.other!==''){
+        const other=field(item.other,customLimits.imposter,'a second word')
+        if(key(word)===key(other))fail('Choose two different words.')
+        return {word,category,other}
+      }
       return {word,category}
     }
     const prompt=field(item,customLimits[game as keyof typeof examples],'a prompt')
@@ -72,7 +77,8 @@ export function makePack(game:Game, mode:CustomPack['mode'], input:unknown):Full
     unique(prompt)
     return prompt
   })
-  return {mode,cards,count:cards.length}
+  const pack={mode,cards,count:cards.length}
+  return game==='imposter'?{...pack,paired:cards.every(c=>typeof c==='object'&&'other' in c&&!!c.other)}:pack
 }
 
 function storageKey(game:Game){return 'taptrum-custom-'+game}

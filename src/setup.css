@@ -27,6 +27,8 @@
 .setup fieldset .history-note{font-size:13px}
 .setup-actions{margin-top:24px;border-top:1px solid var(--line);padding:18px 0 22px;justify-content:space-between;position:sticky;bottom:0;background:var(--panel)}
 .setup-actions .text-button{padding:0 9px}
+.setup-actions:has(p[role=status]){flex-wrap:wrap}
+.setup-actions p[role=status]{width:100%;font-size:14px;color:#ffd69d}
 @media (hover:hover){
   .topic-options button:hover,.segmented button:hover{background:#ffffff0b}
 }

@@ -1,4 +1,4 @@
-import {useEffect, useId, useRef, useState} from 'react'
+import {useEffect, useId, useLayoutEffect, useRef, useState} from 'react'
 import {createPortal} from 'react-dom'
 import {
   ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Download,
@@ -21,11 +21,12 @@ type Props = {
   onChange: (pack:FullPack | null) => void
   needed?: number
   busy?: boolean
+  closeWords?: boolean
 }
 
 const countText = (n:number) => n + (n===1?' card':' cards')
 
-export default function CustomCards({game,value,onChange,needed,busy}:Props){
+export default function CustomCards({game,value,onChange,needed,busy,closeWords}:Props){
   const [open,setOpen]=useState(false)
   if(!customGames.includes(game))return null
   const label=value ? value.cards?'Edit':'Replace' : 'Create'
@@ -38,7 +39,7 @@ export default function CustomCards({game,value,onChange,needed,busy}:Props){
     </button>
     {value&&<button type="button" className="icon" title="Remove custom pack" aria-label="Remove custom pack"
       disabled={busy} onClick={()=>onChange(null)}><X/></button>}
-    {open&&<PackEditor key={game} game={game} value={value} needed={needed} busy={busy} close={()=>setOpen(false)}
+    {open&&<PackEditor key={game} game={game} value={value} needed={needed} busy={busy} closeWords={closeWords} close={()=>setOpen(false)}
       onChange={pack=>{onChange(pack);setOpen(false)}}/>}
   </section>
 }
@@ -67,24 +68,28 @@ function QuizFields({card,update}:{card:QuizCard;update:(card:QuizCard)=>void}){
   </>
 }
 
-function SecretFields({card,update}:{card:SecretCard;update:(card:SecretCard)=>void}){
+function SecretFields({card,update,closeWords}:{card:SecretCard;update:(card:SecretCard)=>void;closeWords?:boolean}){
   return <>
-    <label className="pack-field">Secret word
+    <label className="pack-field">{closeWords?'First word':'Secret word'}
       <input autoComplete="off" maxLength={max.imposter} value={card.word} placeholder="Ferris wheel"
         onChange={e=>update({...card,word:e.target.value})}/>
     </label>
+    {(closeWords||card.other!==undefined)&&<label className="pack-field">Second word{!closeWords&&' (Close words only)'}
+      <input autoComplete="off" maxLength={max.imposter} value={card.other??''} placeholder="Roller coaster"
+        onChange={e=>update({...card,other:e.target.value})}/>
+    </label>}
     <label className="pack-field">Hint
       <input autoComplete="off" maxLength={max.hint} value={card.category} placeholder="At the fair"
         onChange={e=>update({...card,category:e.target.value})}/>
     </label>
-    <p>Everyone sees the hint. Keep it broad so the imposter has to bluff.</p>
+    <p>{closeWords?'Pick two words that fit the hint. Either can be the odd one out.':'Everyone sees the hint. Keep it broad so the imposter has to bluff.'}</p>
   </>
 }
 
 type View='edit'|'saved'|'save'
 type Confirmation={title:string;detail:string;label:string;run:()=>void}
 
-function PackEditor({game,value,needed,busy,onChange,close}:Props & {close:()=>void}){
+function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {close:()=>void}){
   const dialog=useRef<HTMLDialogElement>(null)
   const title=useRef<HTMLHeadingElement>(null)
   const file=useRef<HTMLInputElement>(null)
@@ -110,7 +115,7 @@ function PackEditor({game,value,needed,busy,onChange,close}:Props & {close:()=>v
     mode==='mix'?'Your cards alternate with built-in cards.':'Only the cards in this pack will appear.'
   const titleText=confirm?.title??(view==='save'?'Save a copy':view==='saved'?'Saved packs':'Custom pack')
 
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const node=dialog.current!
     node.showModal()
     return ()=>node.close()
@@ -137,7 +142,14 @@ function PackEditor({game,value,needed,busy,onChange,close}:Props & {close:()=>v
     setList(list.map((item,i)=>i===index?card:item))
   }
   function checked(done:(pack:FullPack)=>void) {
-    try {done(makePack(game,mode,cards))}
+    try {
+      const pack=makePack(game,mode,cards)
+      if(closeWords&&!pack.paired){
+        const missing=pack.cards.findIndex(c=>typeof c!=='object'||!('other' in c)||!c.other)
+        throw new CardError('Card '+(missing+1)+' · Enter a second word for Close words.',missing)
+      }
+      done(pack)
+    }
     catch(err) {
       if(err instanceof CardError && !single)select(err.index)
       setError((err as Error).message)
@@ -155,7 +167,7 @@ function PackEditor({game,value,needed,busy,onChange,close}:Props & {close:()=>v
       select(Math.min(index,list.length-2))
     }
     if(typeof current==='string')return
-    const empty='question' in current ? !current.question&&!current.choices.some(Boolean) : !current.word&&!current.category
+    const empty='question' in current ? !current.question&&!current.choices.some(Boolean) : !current.word&&!current.category&&!current.other
     if(empty)return discard()
     ask({title:'Delete card '+(index+1)+'?',detail:'This removes it from the pack you’re editing.',
       label:'Delete',run:discard})
@@ -233,7 +245,7 @@ function PackEditor({game,value,needed,busy,onChange,close}:Props & {close:()=>v
           </div>
           {typeof current!=='string' && ('question' in current
             ?<QuizFields card={current} update={update}/>
-            :<SecretFields card={current} update={update}/>)}
+            :<SecretFields card={current} update={update} closeWords={closeWords}/>)}
         </>}
         <div className="pack-mode">
           <div className="segmented" role="group" aria-label="Card selection">

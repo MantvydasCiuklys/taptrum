@@ -1,6 +1,6 @@
 import { games } from '../shared/games.mjs'
 import { customGames, customLimits, questionKey } from '../shared/custom.mjs'
-import { randomInt, shuffle, take } from './deal.mjs'
+import { imposterDeal, randomInt, shuffle, take } from './deal.mjs'
 import { check, cleanText } from './validation.mjs'
 
 function controller(room, seat) {
@@ -30,6 +30,11 @@ function cleanCard(game, input, index) {
   if (game === 'imposter') {
     const word = text(input?.word, limit, field + ' word')
     const category = text(input?.category, customLimits.hint, field + ' hint')
+    if (input.other !== undefined) {
+      const other = text(input.other, limit, field + ' second word')
+      check(other.toLowerCase() !== word.toLowerCase(), field + ' needs two different words.')
+      return { word, category, other }
+    }
     return { word, category }
   }
   const prompt = text(input, limit, field)
@@ -40,7 +45,7 @@ function cleanCard(game, input, index) {
 const key = card => typeof card === 'string' ? card.toLowerCase() :
   card.question !== undefined ? questionKey(card.question) : card.word.toLowerCase()
 
-export function configureCustom(room, action, seat = room.host) {
+export function configureCustom(room, action, seat = room.host, paired = room.settings?.imposter?.closeWords) {
   check(room.phase === 'lobby' && controller(room, seat), 'Only the host or remote can edit cards in the lobby.')
   const { game } = room
   check(customGames.includes(game), 'This game doesn’t support custom cards.')
@@ -52,6 +57,9 @@ export function configureCustom(room, action, seat = room.host) {
   check(Array.isArray(action.cards) && action.cards.length >= 1 && action.cards.length <= customLimits.cards,
     `Add between 1 and ${customLimits.cards} cards.`)
   const cards = Array.from(action.cards, (card, i) => cleanCard(game, card, i))
+  if (game === 'imposter' && paired) {
+    check(cards.every(card => card.other), 'Add a second word to every card or choose Classic.')
+  }
   const keys = cards.map(key)
   check(new Set(keys).size === cards.length, 'Give every card a different prompt.')
 
@@ -71,6 +79,7 @@ export function customView(room, seat) {
   const pack = room.customPacks?.[room.game]
   if (!pack) return {}
   const custom = { mode: pack.mode, count: pack.cards.length }
+  if (room.game === 'imposter') custom.paired = pack.cards.every(card => !!card.other)
   if (room.game === 'quiz' && controller(room, seat)) {
     custom.remaining = pack.cards.length - pack.used.length
     custom.builtinNext = pack.builtinNext
@@ -137,11 +146,7 @@ export function takeCustom(room) {
         choices: order.map(i => card.choices[i]), correct: order.indexOf(card.correct),
       }
     }
-    case 'imposter': {
-      const active = room.players.filter(p => p.socket || p.connected)
-      const speakers = shuffle((active.length ? active : room.players).map(p => p.id))
-      return { ...card, speakers, imposter: speakers[randomInt(speakers.length)], stage: 'clues' }
-    }
+    case 'imposter': return imposterDeal(room, card)
     case 'sync': return { prompt: card, matches: [] }
     case 'punchline': return { prompt: card, stage: 'write' }
     case 'mime': return { word: card }

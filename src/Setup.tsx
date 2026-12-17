@@ -74,7 +74,9 @@ function MomentBuilder({room,busy,action,close}:Props&{close:()=>void}){
 }
 
 function Builder({room,busy,action,close}:Props&{close:()=>void}){
-  const {game,deck}=room
+  const {game}=room
+  const [closeWords,pair]=useState(!!room.closeWords)
+  const deck=closeWords===!!room.closeWords?room.deck:room.deck?.alternate
   const meta=games[game]
   const [difficulty,setDifficulty]=useState(room.difficulty??'mixed')
   const available=room.playlist?[]:topicsAtLevel(deck?.topics??[],difficulty)
@@ -88,6 +90,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const [picking,setPicking]=useState(false)
   const [selected,selectPack]=useState<FullPack|null>()
   const pack=selected===undefined?room.custom:selected
+  const missingPairs=!!(closeWords&&pack&&!pack.paired)
   const [reshuffle,setReshuffle]=useState(false)
   const left=game==='quiz'?leftInPack(room.custom,pack):0
   const usable=reshuffle||!left?pack?.count??0:left
@@ -109,12 +112,21 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
     const custom=selected===null?{mode:'off' as const}:selected
     action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,pace,topics:room.playlist?undefined:topics,custom,widen:trivia?widen:undefined,
       difficulty:trivia?difficulty:undefined, randomCategory:categories?randomCategory:undefined,
+      closeWords:game==='imposter'?closeWords:undefined,
       accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},close)
   }
   return <>
   <Modal pinned close={close} className="setup">
     <ModalTitle>Game settings</ModalTitle>
     <div className="setup-body">
+      {game==='imposter'&&<fieldset>
+        <legend>Imposter mode</legend>
+        <div className="segmented scoring-options">
+          <button aria-pressed={!closeWords} onClick={()=>pair(false)}>Classic</button>
+          <button aria-pressed={closeWords} onClick={()=>pair(true)}>Close words</button>
+        </div>
+        <p aria-live="polite">{closeWords?'One person gets a similar word. Nobody knows who it is, even the imposter.':'The imposter sees only the category and has to bluff.'}</p>
+      </fieldset>}
       {categories&&pack?.mode!=='only'&&<fieldset>
         <legend>{pack?'Built-in categories':'Categories'}</legend>
         <button className="secondary category-settings" aria-haspopup="dialog" onClick={()=>setPicking(true)}>
@@ -157,7 +169,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         </div>
         <p aria-live="polite">{scoringFor(game,accuracyOnly)}</p>
       </fieldset>}
-      <CustomCards game={game} value={pack} needed={needed} busy={busy} onChange={value=>{selectPack(value);setReshuffle(false)}}/>
+      <CustomCards game={game} value={pack} needed={needed} busy={busy} closeWords={closeWords} onChange={value=>{selectPack(value);setReshuffle(false)}}/>
       {game==='quiz'&&pack&&left<pack.count&&<fieldset className="pack-progress">
         <p className="fresh-cards">{left?'You have '+left+' of '+pack.count+' questions left in this room.':
           pack.mode==='only'?'Pack complete. Choose Replay pack in the lobby to start over.':
@@ -191,11 +203,12 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       </fieldset>}
     </div>
     <div className="setup-actions">
-      <button className="text-button" onClick={()=>{pick(meta.rounds);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
-      <button className="primary" onClick={apply} disabled={busy}>Apply settings</button>
+      {missingPairs&&<p role="status">Add a second word to each custom card, remove the pack or choose Classic.</p>}
+      <button className="text-button" onClick={()=>{pick(meta.rounds);pair(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
+      <button className="primary" onClick={apply} disabled={busy||missingPairs}>Apply settings</button>
     </div>
   </Modal>
-  {picking&&<Categories room={room} value={selection} difficulty={difficulty} rounds={rounds} mixed={!!pack}
+  {picking&&<Categories room={{...room,deck,closeWords}} value={selection} difficulty={difficulty} rounds={rounds} mixed={!!pack}
     busy={busy} embedded close={()=>setPicking(false)} apply={choice=>{choose(choice);setPicking(false)}}/>}
   </>
 }
@@ -218,6 +231,7 @@ export default function GameSettings(props:Props){
       <div className="settings-summary">
         {room.game==='cross'?<><span>{room.wordGrid?'Custom grid':'Random grid'}</span><span>Up to 14 turns</span></>:
           room.game==='spotted'?<span>Untimed</span>:room.game==='lens'?<><span>{(room.columns??4)**2} close-ups</span><span>Untimed</span></>:puzzle?<><span>{(room.columns??6)**2*2/3} pieces</span><span>Untimed</span></>:<>
+          {room.closeWords&&<span>Close words</span>}
           <span>{fixed?'1 per player':total+(total===1?' round':' rounds')}</span>
           <span>{showTime(secondsFor(room.game,room.pace))}</span>
         </>}
