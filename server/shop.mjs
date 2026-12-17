@@ -79,6 +79,9 @@ export function nextShopPick(room) {
 }
 
 export function shopScore({ players, card }) {
+  // Keep automatic picks in a played round. A completely unattended
+  // draft shouldn't change the standings.
+  if (Object.values(card.seats).every(seat => seat.auto.length === seat.stock.length)) return
   for (const player of players) {
     const mine = card.seats[player.id]
     if (mine) player.gain = shopValue(mine.stock)

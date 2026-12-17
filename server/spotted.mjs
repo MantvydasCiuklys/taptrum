@@ -47,7 +47,8 @@ export function spottedMove(room, player, { round, slot, prompt, op }) {
   if (marked === (op === 'mark')) return
   if (op === 'clear') {
     board.marked = board.marked.filter(i => i !== slot)
-    delete room.card.last
+    const last = room.card.last
+    if (last?.id === player.id && last.prompt === prompt) delete room.card.last
     return
   }
   const before = completed(board.marked).length

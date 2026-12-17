@@ -194,8 +194,12 @@ function Reveal({room}:View){
 export default function Shop(props:Props){
   const {room}=props
   if(!room.shop)return null
+  const skipped=room.phase==='reveal'&&room.players.every(p=>p.gain===0)
   return <section className="shop-stage">
-    {room.phase==='reveal'?<Reveal room={room}/>:room.me==='host'||!room.shop.tray?
+    {skipped?<header role="status">
+      <h1>No picks this round</h1>
+      <p>Every pick was automatic, so nobody scored.</p>
+    </header>:room.phase==='reveal'?<Reveal room={room}/>:room.me==='host'||!room.shop.tray?
       <Street room={room}/>:<Tray key={room.shop.pick} {...props}/>}
   </section>
 }

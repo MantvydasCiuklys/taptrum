@@ -79,7 +79,7 @@ const votes=(n:number)=>n===1?'1 vote':n+' votes'
 
 export function verdict(room:Room){
   const ballot=Object.values(room.answers??{})
-  if(!ballot.length)return 'Nobody voted. The imposter walks free.'
+  if(!ballot.length)return 'No points awarded.'
   const tally=(id:string)=>ballot.filter(v=>v===id).length
   const spy=room.players.find(p=>p.id===room.imposter)
   if(!spy)return ''

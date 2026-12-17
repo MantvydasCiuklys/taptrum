@@ -516,7 +516,7 @@ export function finishScoring(room) {
     card.caught = popular.size === 1 && popular.has(card.imposter)
     for (const p of speakers) {
       if (card.caught && p.id !== card.imposter) p.gain = 500
-      if (!card.caught && p.id === card.imposter) p.gain = 1000
+      if (popular.size && !card.caught && p.id === card.imposter) p.gain = 1000
     }
   } else if (game === 'estimate') {
     const guesses = players.filter(p => p.answer !== undefined)

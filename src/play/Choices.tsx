@@ -87,7 +87,7 @@ export default function Choices({room,busy,action}:Props){
   const headline=quiz&&reveal?quizMoment(room,counts,total):undefined
   const picked = room.answer!==undefined
   const locked = reveal||picked
-  const title = hidden&&reveal?(room.caught?'Imposter caught':'Imposter escaped'):prompt
+  const title = hidden&&reveal?(!total?'No votes this round':room.caught?'Imposter caught':'Imposter escaped'):prompt
 
   return <>
     <Prompt title={title} caption={quiz?label:room.game==='dilemma'?'Choose one':hidden&&!reveal?'Secret vote':undefined}/>
