@@ -148,6 +148,8 @@ export type Room = {
   widen?:boolean
   quizCard?:number
   freshQuiz?:boolean
+  drawCard?:number
+  freshDraw?:boolean
   place?:{country:string;labels:Record<string,string>;coordinates?:[number,number]}
   canPause?:boolean
   pausedMs?:number
@@ -287,6 +289,7 @@ export type Action = {position?:string} & (
  | {type:'showChain';index:number;step?:number}
  | {type:'cross';round:number;op:'pick'|'pass'|'accept';slot?:number}
  | {type:'freshQuiz';seen:number[]|string|null}
+ | {type:'freshDraw';seen:number[]|null;recent?:number[]}
  | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;closeWords?:boolean;custom?:import('./customData').FullPack|{mode:'off'}}
  | {type:'start';widen?:boolean;restartPack?:boolean}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}

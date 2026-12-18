@@ -1,4 +1,5 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
+import {rememberCard} from '../preferences'
 import Poster from './Poster'
 import {Permit} from './SketchPosters'
 import {makeDrawing} from './sketchPrint'
@@ -15,6 +16,21 @@ export default function Sketch(props:Props & {socket?:Socket}){
   const isArtist=room.drawer===room.me
   const isHost=room.me==='host'
   const reveal=room.phase==='reveal'
+  const id=reveal&&!isHost&&!room.hosting&&!room.practice&&!room.display?room.drawCard:undefined
+  const key=room.gameInstance+'.'+room.round
+  useEffect(()=>{
+    if(id==null)return
+    // A hidden phone might miss the entire reveal. Stop listening when
+    // this round unmounts and deduplicate replays of the same state.
+    const record=()=>{
+      if(document.hidden)return
+      document.removeEventListener('visibilitychange',record)
+      rememberCard('draw',id,key)
+    }
+    if(!document.hidden)return record()
+    document.addEventListener('visibilitychange',record)
+    return ()=>document.removeEventListener('visibilitychange',record)
+  },[id,key])
 
   return <>
     <h1 className="draw-title">{reveal?<>The word was <b>{room.word}</b></>:isArtist?<>Draw <b data-word>{room.word}</b></>:artist.name+' is drawing'}</h1>

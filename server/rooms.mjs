@@ -2,7 +2,7 @@ import { difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws, packQuiz } from '../shared/quiz-codec.mjs'
 import { games } from '../shared/games.mjs'
 import { paceOptions, secondsFor } from '../shared/timing.mjs'
-import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validQuizIds, validTopics } from './deal.mjs'
+import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics } from './deal.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
 import { arcadeDeal } from './arcade.mjs'
 import { marketDeal, shouldRetry } from './market.mjs'
@@ -69,7 +69,7 @@ export const seatExpired = (room, seat, now) => seat !== room.host && seat.id !=
   (openRoster(room) || isWaiting(room, seat)) && seat.seenAt != null && now >= seatDeadline(room, seat)
 const online = p => !!p.socket || p.connected === true
 const ready = p => !p.resting && online(p)
-export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz'
+export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz' || type === 'freshDraw'
 const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause'])
 const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setlist', 'intro', 'dub'].includes(game)
 const rotates = game => ['draw','mime','describe','edit','spotlight','mood','jobs','plot','tales'].includes(game)
@@ -141,6 +141,23 @@ function setFreshQuiz(room, seat, seen) {
   seat.seenQuiz = [...seen]
 }
 
+function drawPreferenceAvailable(room, seat) {
+  return room.phase === 'lobby' && room.players.includes(seat) && seat.id !== room.host.playerId && seat.token !== null &&
+    ((room.game === 'draw' && room.customPacks?.draw?.mode !== 'only') || !!seat.seenDraw)
+}
+
+function setFreshDraw(room, seat, { seen, recent = [] }) {
+  check(drawPreferenceAvailable(room, seat), 'Change this preference as a guest in the lobby.')
+  if (seen === null) {
+    delete seat.seenDraw
+    return
+  }
+  check(room.game === 'draw' && room.customPacks?.draw?.mode !== 'only', 'Choose built-in words in Sketch It first.')
+  check(validDrawIds(seen) && seen.length && validDrawIds(recent) && recent.length <= 12 &&
+    recent.every(id => seen.includes(id)), 'Check the list of previously revealed words.')
+  seat.seenDraw = { seen: [...seen], recent: [...recent] }
+}
+
 // Project a separate view for each device. Never serialize private seats, the
 // deck, or results-in-progress (including gains, which would give answers away).
 export function roomState(room, seat) {
@@ -189,6 +206,10 @@ export function roomState(room, seat) {
   if (phase === 'final' && room.finishers) base.finishers = room.finishers
   if (player !== seat) base.hosting = true
   if (quizPreferenceAvailable(room, seat)) base.freshQuiz = seat.seenQuiz !== undefined
+  if (drawPreferenceAvailable(room, seat)) base.freshDraw = !!seat.seenDraw
+  if (game === 'draw' && phase === 'reveal' && seat !== room.host && seat !== screenSeat && room.drawCard != null) {
+    base.drawCard = room.drawCard
+  }
   if (game === 'mosaic') base.columns = mosaicColumns(room)
   if (game === 'lens') base.columns = lensColumns(room)
   if (game === 'cross' && phase === 'lobby' && room.settings?.cross?.wordGrid) {
@@ -209,7 +230,7 @@ export function roomState(room, seat) {
     if (phase === 'lobby' || (phase === 'final' && deckKey(game) === 'quiz')) base.deck = browseDeck(room)
   }
   // History indexes may reveal private trays, ideas or missing objects.
-  const hideHistory = phase === 'play' && (game === 'imposter' || game === 'tales' || game === 'shop' || (game === 'shelf' && room.card?.stage === 'vote'))
+  const hideHistory = phase === 'play' && (game === 'draw' || game === 'imposter' || game === 'tales' || game === 'shop' || (game === 'shelf' && room.card?.stage === 'vote'))
   if (seat === room.host && !hideHistory) {
     const key = deckKey(game)
     if (room.history?.[key]) base.history = { [key]: key === 'quiz' ? packQuiz(room.history[key]) : room.history[key] }
@@ -268,6 +289,8 @@ function resetTurn(room) {
   room.extensions = 0
   room.card = undefined
   room.drawer = undefined
+  delete room.pendingDraw
+  delete room.drawCard
   delete room.posterOK
   delete room.cameoOK
   room.performance = undefined
@@ -351,6 +374,16 @@ function beginRound(room, startAt = Date.now()) {
   else if (room.game === 'shop') room.card = shopDeal(room)
   else if (room.game === 'cross') room.card = crossDeal(room)
   else if (['signal', 'interval', 'recall'].includes(room.game)) room.card = arcadeDeal(room)
+  else if (room.game === 'draw') {
+    // Keep unrevealed words out of the host's persisted history even
+    // when the game is abandoned. Custom words never have a deck ID.
+    room.card = takeCustom(room)
+    if (room.card === undefined) {
+      const draft = { ...room }
+      room.card = deal(draft)
+      room.pendingDraw = draft.history.draw
+    }
+  }
   else room.card = takeCustom(room) ?? deal(room)
   if (room.game === 'quiz' || room.game === 'vault') {
     (room.questionsThisGame ??= []).push(questionKey(room.card.question))
@@ -394,6 +427,11 @@ export function revealRound(room, now = Date.now()) {
     return
   }
   room.phase = 'reveal'
+  if (room.pendingDraw) {
+    room.history = { ...room.history, draw: room.pendingDraw }
+    room.drawCard = room.pendingDraw.recent.at(-1)
+    delete room.pendingDraw
+  }
   room.endAt = 0
   finishScoring(room)
   // A finished board or story goes straight to the final screen.
@@ -585,6 +623,7 @@ function enter(rooms, socket, action) {
 
 function removePlayer(room, seat) {
   delete seat.seenQuiz
+  delete seat.seenDraw
   if (room.game === 'buzzer' && room.phase === 'play') removeBuzz(room, seat.id)
   if (room.remote === seat.id) room.remote = undefined
   if (isWaiting(room, seat)) room.waiting = room.waiting.filter(p => p !== seat)
@@ -685,6 +724,7 @@ export function leavePlayer(room, seat) {
   seat.token = null
   delete seat.skipped
   delete seat.seenQuiz
+  delete seat.seenDraw
   if (room.remote === seat.id) room.remote = undefined
   if (openRoster(room) || isWaiting(room, seat)) removePlayer(room, seat)
   // A temporarily disconnected artist or performer keeps their place in the
@@ -949,6 +989,7 @@ export function playAction(room, seat, action) {
     return
   }
   if (action.type === 'freshQuiz') return setFreshQuiz(room, seat, action.seen)
+  if (action.type === 'freshDraw') return setFreshDraw(room, seat, action)
   if (action.type === 'cameo') return setCameo(room, player, action.allow)
   if (action.type === 'posterOK') return setPosterConsent(room, player, action.allow)
   if (action.type === 'selectPrint') return selectPrint(room, player, action.index)

@@ -9,7 +9,7 @@ import {NightButton} from './Night'
 import LocalSongs,{hasSongs} from './music/LocalSongs'
 import GameSettings from './Setup'
 import {replayPack} from './QuizSupply'
-import {guestHistory,previousTriviaIds} from './preferences'
+import {guestHistory,previousDrawHints,previousTriviaIds} from './preferences'
 import { games,rulesFor,scoringFor,resultHeading } from './games'
 import { GameArt } from './GameArt'
 import { Face,type Props } from './players'
@@ -50,6 +50,20 @@ function FreshQuestions({room,busy,action}:Props){
     <span><strong>Avoid my quiz repeats</strong>
     <small>{opted?'This room will favor questions you haven’t seen when possible. Uncheck to stop sharing.':
       'Share the IDs of '+seen.length.toLocaleString()+' built-in '+(seen.length===1?'question':'questions')+' seen on this browser with this room. Past answers aren’t shared.'}</small></span>
+  </label>
+}
+
+function FreshDrawings({room,busy,action}:Props){
+  const [history]=useState(previousDrawHints)
+  const opted=!!room.freshDraw
+  if(!opted&&!history.seen.length)return null
+  const n=history.seen.length
+  return <label className="fresh-questions">
+    <input type="checkbox" checked={opted} disabled={busy}
+      onChange={()=>action({type:'freshDraw',...(opted?{seen:null}:history)})}/>
+    <span><strong>Avoid repeat drawing words</strong>
+    <small>{opted?'Sketch It will favor words you haven’t seen. Uncheck to stop sharing.':
+      'Share only the IDs of '+n+' built-in '+(n===1?'word':'words')+' revealed on this browser with this room. Recent words are marked.'}</small></span>
   </label>
 }
 
@@ -123,6 +137,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
         onClick={()=>action({type:'rest',resting:true})}><Coffee/>Sit out once</button>}
     </div>
     <FreshQuestions key={room.game} room={room} busy={busy} action={action}/>
+    {room.freshDraw!==undefined&&<FreshDrawings room={room} busy={busy} action={action}/>}
     <section className="panel instructions">
       <GameArt id={room.game} priority/>
       <div>

@@ -163,14 +163,32 @@ const defaultPools = Object.fromEntries(Object.entries(decks).map(([game, cards]
 // keeps its own category preferences, pace and round count.
 export const deckKey = game => game === 'vault' ? 'quiz' : game
 
-export function validQuizIds(seen) {
-  if (!Array.isArray(seen) || seen.length > decks.quiz.length) return false
+function validIds(seen, size) {
+  if (!Array.isArray(seen) || seen.length > size) return false
   let last = -1
   for (const id of seen) {
-    if (!Number.isInteger(id) || id <= last || id >= decks.quiz.length) return false
+    if (!Number.isInteger(id) || id <= last || id >= size) return false
     last = id
   }
   return true
+}
+
+export const validQuizIds = seen => validIds(seen, decks.quiz.length)
+export const validDrawIds = seen => validIds(seen, decks.draw.length)
+
+// Host cooldown and usage always take priority. Within an equal tier,
+// prefer the fewest repeats around the table, then avoid recent words.
+function drawingChoices(room, ids) {
+  const active = room.players?.filter(p => p.seenDraw && !p.resting && p.token !== null &&
+    p.id !== room.host?.playerId && (p.socket || p.connected))
+  if (!active?.length || ids.length < 2) return ids
+  const rank = new Uint8Array(decks.draw.length)
+  for (const { seenDraw } of active) {
+    for (const id of seenDraw.seen) rank[id] += 2
+    for (const id of seenDraw.recent) rank[id] |= 1
+  }
+  const best = Math.min(...ids.map(id => rank[id]))
+  return ids.filter(id => rank[id] === best)
 }
 
 export function validTopics(game, values) {
@@ -343,6 +361,7 @@ export function take(room, count, filter) {
     let fewest = Infinity
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
     let leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
+    if (game === 'draw') leastUsed = drawingChoices(room, leastUsed)
     if (game === 'imposter') {
       // Some pair labels also appear in Classic. Avoid repeating either
       // side after a mode switch without passing over the last unseen card.

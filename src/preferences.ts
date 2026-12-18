@@ -9,8 +9,12 @@ export function restore<T>(key:string, fallback:T):T {
 }
 
 export function store<T>(key:string, data:T) {
-  try {localStorage.setItem('taptrum-'+key, JSON.stringify(data))} catch {
+  try {
+    localStorage.setItem('taptrum-'+key, JSON.stringify(data))
+    return true
+  } catch {
     // Rooms still work when persistent storage is unavailable.
+    return false
   }
 }
 
@@ -41,18 +45,32 @@ export function savePlayed(history?:History) {
 // this browser, their own history already includes it. No guesses are saved.
 export function rememberQuestion(room:Room){
   const id=room.quizCard
-  if(room.phase==='lobby'||id==null||!Number.isSafeInteger(id)||id<0||id>=100000)return
-  const key=room.gameInstance+'.'+room.round
+  if(room.phase!=='lobby'&&id!=null)rememberCard('quiz',id,room.gameInstance+'.'+room.round)
+}
+
+export function rememberCard(game:'quiz'|'draw',id:number,key:string){
+  if(!Number.isSafeInteger(id)||id<0||id>=100000)return
   const logged=restore<string[]>('recent-questions',[])
   if(logged.includes(key)||restore('last-question','')===key)return
   const saved=restore<History>('decks',{})
-  const old=saved.quiz
+  const old=saved[game]
   const recent=Array.isArray(old)?old:old?.recent??[]
   const draws=Array.isArray(old)?[]:old?.draws??[]
   if(Array.isArray(old))for(const n of old)draws[n]=(draws[n]||0)+1
   draws[id]=(draws[id]||0)+1
-  store('decks',{...saved,quiz:{draws,recent:[...recent,id].slice(-15)}})
-  store('recent-questions',[...logged,key].slice(-40))
+  if(store('decks',{...saved,[game]:{draws,recent:[...recent,id].slice(game==='draw'?-12:-15)}})){
+    store('recent-questions',[...logged,key].slice(-40))
+  }
+}
+
+// Two sorted ID sets. Neither gives the order in which the words appeared.
+export function previousDrawHints(){
+  const deck=restore<History>('decks',{})?.draw
+  const ids=(list:number[])=>[...new Set(list.filter(id=>Number.isSafeInteger(id)&&id>=0))].sort((a,b)=>a-b)
+  const seen=Array.isArray(deck)?ids(deck):Array.isArray(deck?.draws)?
+    deck.draws.flatMap((count,id)=>count>0?[id]:[]):[]
+  const recent=Array.isArray(deck)?deck:deck?.recent
+  return {seen,recent:Array.isArray(recent)?ids(recent.slice(-12)).filter(id=>seen.includes(id)):[]}
 }
 
 // Optional room hints contain stable card IDs only, without answers or counts.
