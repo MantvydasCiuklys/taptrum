@@ -310,6 +310,14 @@ function setDeadline(room, endAt) {
   // Only local Socket.IO rooms have a socket property. An unplugged host
   // can still have an active game on its players' devices.
   if (Object.hasOwn(room.host, 'socket')) {
+    // A reloading phone can cross a stage change or quick pause. Keep
+    // only the time left on its original reconnect window.
+    for (const p of room.players) {
+      const session = p.id === room.host.playerId ? room.host : p
+      if (session.seenAt != null && p.token !== null && !online(p) && !p.answerGrace) {
+        waitForAnswer(room, p, session.seenAt)
+      }
+    }
     room.timer = setTimeout(() => {
       advanceClock(room, endAt)
       publish(room)
@@ -452,8 +460,10 @@ const writingTitles = room => room.game === 'bill' && room.card?.stage === 'writ
 // Socket.IO reports a page reload as a disconnect. Keep the missing
 // answer pending briefly without claiming the player is still online.
 // Cloud rooms already have a heartbeat grace period.
-function waitForAnswer(room, player) {
-  if (!completesOnAnswers(room) || writingTitles(room) || room.endAt <= Date.now() ||
+function waitForAnswer(room, player, droppedAt = Date.now()) {
+  const remaining = droppedAt + 5500 - Date.now()
+  const trading = room.game === 'table' && room.phase === 'play' && room.pausedAt == null
+  if (remaining <= 0 || (!completesOnAnswers(room) && !trading) || writingTitles(room) || room.endAt <= Date.now() ||
     player.answer !== undefined || !eligible(room, player)) return
   const turn = position(room)
   const timer = setTimeout(() => {
@@ -462,7 +472,7 @@ function waitForAnswer(room, player) {
     if (online(player) || position(room) !== turn || room.endAt <= Date.now()) return
     revealIfComplete(room)
     if (position(room) !== turn) publish(room)
-  }, 5500).unref()
+  }, remaining).unref()
   player.answerGrace = timer
 }
 
@@ -708,11 +718,11 @@ function checkPerformer(room) {
   const performer = room.order[room.round - 1]
   const tooFew = tooFewPlayers(room)
   if (!tooFew && room.players.some(p => p.id === performer && p.token !== null)) return
-  // The lie is locked once voting opens. Let the listeners finish voting
-  // even if the storyteller leaves after telling the story.
-  if (!tooFew && room.game === 'tales' && room.card.stage === 'vote') return
-  // A locked rating remains a valid target even if its owner leaves.
-  if (!tooFew && room.game === 'mood' && room.players.some(p => p.id === performer && p.answer !== undefined)) return
+  // Leave guesses open if a story or pitch has been delivered, or the
+  // featured player locked in the target before leaving the room.
+  if (!tooFew && ['tales', 'jobs'].includes(room.game) && room.card.stage === 'vote') return
+  if (!tooFew && ['mood', 'spotlight'].includes(room.game) &&
+    room.players.some(p => p.id === performer && p.answer !== undefined)) return
   // An absent editor gets an automatic edit before the vote or reveal.
   if (room.game === 'edit' && room.card.stage === 'edit') startVote(room, Date.now())
   if (room.game !== 'edit' || tooFew) revealRound(room)
@@ -745,6 +755,7 @@ function depart(rooms, { room, seat }, leaving) {
       refreshExpiry(rooms, room)
       if (seat.playerId) {
         const player = playingSeat(room, seat)
+        seat.seenAt = Date.now()
         player.connected = false
         waitForAnswer(room, player)
         revealIfComplete(room)

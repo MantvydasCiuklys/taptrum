@@ -97,7 +97,9 @@ export function tableMove(room, player, action) {
 export function tableSettled(room) {
   const free = new Set(room.players.filter(available).map(p => p.id))
   room.card.offers = room.card.offers.filter(o => free.has(o.from) && free.has(o.to))
-  return free.size < 2 && room.players.some(present)
+  // A short reload revokes the offer but needn't end the negotiation.
+  const returning = room.players.filter(p => p.answerGrace).length
+  return free.size + returning < 2 && room.players.some(present)
 }
 
 export function tableScore(room) {
