@@ -10,6 +10,7 @@ import {atCapacity,Face} from './players'
 import {useWaves,WaveBadge} from './Wave'
 import {useRoomOrigin} from './useRoomOrigin'
 import Stage from './Room'
+import {roundLabel} from './play/round'
 import type {Room} from './protocol'
 import './tv-stage.css'
 
@@ -58,6 +59,38 @@ function TvLobby({room}:{room:Room}){
 // The TV has a public board only. No action gets forwarded to the socket.
 // Keep the music on the host device, including during the answer reveal.
 function TvGame({room,socket}:{room:Room;socket:Socket}){
+  // Keep controls inert, including links, the score controls and gallery
+  // actions. Mirror the readable text outside that subtree for screen
+  // readers. The public projection is the only source of text here.
+  const screen=useRef<HTMLDivElement>(null)
+  const timer=useRef<HTMLSpanElement>(null)
+  const transcript=useRef<HTMLParagraphElement>(null)
+  useEffect(()=>{
+    const source=screen.current!, target=transcript.current!
+    let frame=0
+    const update=()=>{
+      if(frame)return
+      frame=requestAnimationFrame(()=>{
+        frame=0
+        const header=source.querySelector<HTMLElement>('.round-bar')?.innerText
+        const copy=source.innerText
+        const body=header&&copy.startsWith(header)?copy.slice(header.length).trimStart():copy
+        const images=[...source.querySelectorAll<HTMLElement>('[role="img"][aria-label]')]
+          .filter(el=>el.getClientRects().length&&!el.closest('[aria-hidden="true"]'))
+          .map(el=>el.getAttribute('aria-label'))
+        const text=[body,...images].join('\n')
+        const time=source.querySelector('[role="timer"]')?.textContent??''
+        if(timer.current&&time!==timer.current.textContent)timer.current.textContent=time
+        if(text!==target.textContent)target.textContent=text
+      })
+    }
+    const watcher=new MutationObserver(update)
+    watcher.observe(source,{subtree:true,childList:true,characterData:true})
+    update()
+    return ()=>{watcher.disconnect();cancelAnimationFrame(frame)}
+  },[])
+  const label=room.phase==='final'?'Final results':roundLabel(room)+
+    (room.pausedMs?' · Paused':room.phase==='reveal'?' · Results':'')
   const music=room.game==='mix'
   // Larger groups normally page through six shops at a time. Cycle those
   // same pages on the display while keeping the full score table in view.
@@ -74,12 +107,19 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
     const ranked=shops.slice().sort((a,b)=>shopValue(b.stock)-shopValue(a.stock))
     view={...room,shop:{...room.shop,shops:ranked.slice(offset,offset+6)}}
   }
-  return <div inert className="tv-game">
-    <Stage room={{...view,display:true}} socket={socket}
-      busy action={()=>{}} returnLobby={()=>{}}/>
-    {rotate&&<p className="tv-listen">Shop windows · {offset?2:1} / 2</p>}
-    {music&&room.phase==='play'&&<p className="tv-listen"><Headphones/>Sound plays on the host’s device</p>}
-  </div>
+  return <>
+    <main className="tv-transcript">
+      <h1 aria-live="polite" aria-atomic="true">{games[room.game].title} · {label}</h1>
+      <span ref={timer} role="timer"/>
+      <p ref={transcript}/>
+    </main>
+    <div inert className="tv-game" ref={screen}>
+      <Stage room={{...view,display:true}} socket={socket}
+        busy action={()=>{}} returnLobby={()=>{}}/>
+      {rotate&&<p className="tv-listen">Shop windows · {offset?2:1} / 2</p>}
+      {music&&room.phase==='play'&&<p className="tv-listen"><Headphones/>Sound plays on the host’s device</p>}
+    </div>
+  </>
 }
 
 export default function TvStage({room,socket}:{room:Room;socket:Socket}){

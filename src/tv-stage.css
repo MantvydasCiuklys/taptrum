@@ -123,3 +123,187 @@
   .tv-game .scores>div,.tv-game .scores .face{font-size:15px}
   .tv-game .scores>div{padding-inline:9px;gap:7px}
 }
+/* The display scales the whole board to fit. Reserve height for the
+   game itself by using a compact results header and standings. */
+@media (orientation:landscape){
+  .tv-join strong{margin-top:6px}
+  .tv-guests:has(li:nth-child(9)) li{font-size:18px;gap:6px;padding-inline:8px}
+  .tv-guests:has(li:nth-child(9)) .face{gap:7px}
+
+  .tv-game .room.match.host:has(>.scores){padding-block:0}
+  .tv-game .room.match.host:has(>.scores) .gameplay{margin-block:18px 0}
+  .tv-game .room.match.host:has(>.scores) .question{margin-bottom:18px}
+  .tv-game .room.match.host:has(>.scores>:nth-child(7)) .question h1{font-size:38px;max-width:1110px}
+  .tv-game .room.match.host:has(>.scores) .kicker{margin-bottom:6px}
+  .tv-game .scores:not(.final-scores){margin-top:18px;gap:6px 9px}
+  .tv-game .scores:not(.final-scores)>div{padding:5px 8px;gap:5px;min-height:44px;border-radius:11px}
+  .tv-game .scores:not(.final-scores) .rank{width:19px;justify-content:center;font-size:16px}
+  .tv-game .scores:not(.final-scores) .avatar{width:26px!important;height:26px!important}
+  .tv-game .scores:not(.final-scores) .player-points{flex-direction:column-reverse;align-items:flex-end;gap:1px;line-height:1.03}
+  .tv-game .scores:not(.final-scores) .earned{font-size:15px}
+  .tv-game .scores:not(.final-scores) .face{font-size:17px;gap:5px;letter-spacing:-.027em}
+
+  /* Measurements and word routes use two columns in larger rooms. */
+  .tv-game .landed{max-width:none}
+  .tv-game .landed .atlas-title{margin-bottom:14px}
+  .tv-game .landed .atlas-title h1{font-size:39px}
+  .tv-game .landed .map-caption{font-size:20px}
+  .tv-game .host .landed .pin-board{align-items:center}
+  .tv-game .host .landed .pin-board:has(.closest-pins>:nth-child(8)){grid-template-columns:.8fr 1fr}
+  .tv-game .closest-pins:has(>:nth-child(8)),.tv-game .circuit-routes>div:first-child:has(>:nth-child(8)){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px
+  }
+  .tv-game .closest-pins button{padding:6px 7px;gap:5px}
+  .tv-game .closest-pins button>b{min-width:2ch;white-space:nowrap;text-align:center}
+  .tv-game .closest-pins button .avatar{width:25px!important;height:25px!important}
+  .tv-game .closest-pins button .face{font-size:17px;gap:4px}
+  .tv-game .closest-pins button>span:last-child{text-align:right}
+  .tv-game .circuit-routes .face{font-size:18px;gap:7px}
+  .tv-game .closest-pins button>span:last-child,.tv-game .closest-pins button>b,.tv-game .circuit-routes button>span:nth-child(2){font-size:17px}
+  .tv-game .atlas .city-credit{font-size:15px;margin-top:7px;color:var(--text)}
+  .tv-game .city-pin{font-size:16px}
+  .tv-game .circuit-routes:has(>div:first-child>:nth-child(8)){grid-template-columns:1fr 1fr}
+  .tv-game .circuit-finish>.circuit-path{margin:12px auto 20px}
+  .tv-game .circuit-path,.tv-game .circuit-breakdown p{font-size:20px}
+  .tv-game .circuit-breakdown>strong{font-size:25px}
+
+  /* Wide groups need less vertical spacing between responses. */
+  .tv-game :is(.identity-list,.poll-grid,.reply-grid,.timing-results,.stamp-scores,.backers) .face{gap:5px;letter-spacing:-.027em}
+  .tv-game :is(.identity-list,.poll-grid,.reply-grid,.timing-results,.stamp-scores,.backers) .avatar{width:25px!important;height:25px!important}
+  .tv-game .response-list{max-width:none;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tv-game .response-list .face{font-size:18px;gap:7px}
+  .tv-game .identity-list{gap:7px 11px}
+  .tv-game .identity-list>div{gap:7px;padding:8px 10px}
+  .tv-game .identity-list .face,.tv-game .identity-list b{font-size:18px}
+  .tv-game .identity-list>div>span:last-child{font-size:17px}
+  .tv-game .split-reveal .identity-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tv-game .tally-pips{margin-block:10px 15px}
+  .tv-game .split-reveal>p{font-size:19px}
+  .tv-game .answer-number{margin-bottom:8px}
+  .tv-game .answer-number strong{font-size:48px}
+  .tv-game .answer-number~.identity-list>div{padding-inline:7px}
+  .tv-game .answer-number+.fact{margin-bottom:16px;max-width:960px}
+  .tv-game .host .reply-grid:has(>:nth-child(9)){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .tv-game .host .reply-grid:has(>:nth-child(9)) .reply{padding-block:8px}
+  .tv-game .reply-grid .reply{padding:11px 10px;gap:8px;font-size:20px;line-height:1.23}
+  .tv-game .reply-grid .reply .face,.tv-game .reply-grid .votes{font-size:17px}
+  .tv-game .host .poll-grid:has(>:nth-child(9)){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .tv-game .poll-grid .vote{padding:9px 10px;gap:8px}
+  .tv-game .votes:has(.hidden-badge){display:grid;grid-template-columns:auto auto;gap:2px 4px}
+  .tv-game .votes .hidden-badge{grid-column:1/-1;font-size:15px}
+  .tv-game .recall-results .tile-order{gap:3px}
+  .tv-game .recall-results .tile-order span{width:20px}
+  .tv-game .recall-results .avatar{width:26px!important;height:26px!important}
+  .tv-game .room.match.host .lift-riders:has(>:nth-child(5)){display:flex}
+  .tv-game .room.match.host .lift-riders:has(>:nth-child(5)) .lift-rider{font-size:16px}
+  .tv-game .room.match.host .lift-riders:has(>:nth-child(5)) .avatar{width:22px!important;height:22px!important}
+  .tv-game .room.results:has(.plot-collage.long),.tv-game .plot-finish:has(.plot-collage.long){max-width:none}
+  .tv-game .plot-collage.long{--limit:169px}
+  .tv-game .plot-collage.long figcaption{font-size:17px;letter-spacing:-.027em}
+  .tv-game .dinner:has(.dinner-outcome article:nth-child(5)){grid-template-columns:1fr 1.15fr}
+  .tv-game .dinner-outcome>div:has(article:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tv-game .dinner-outcome article strong{font-size:17px}
+  .tv-game .dinner-outcome article p{line-height:1.23}
+  .tv-game .dinner-board .dinner-name{padding-inline:2px}
+  .tv-game .dinner:has(.dinner-outcome) .dinner-board{--seat-type:16px}
+  .tv-game .dinner-outcome .swap-count{margin-top:14px;color:var(--text);font-size:18px}
+
+  /* Keep the whole image visible. Votes go beside the crown to leave
+     room for the photographer’s name in a six-wide gallery. */
+  .tv-game .photo-grid:has(>:nth-child(9)){grid-template-columns:repeat(6,minmax(0,1fr))}
+  .tv-game .photo-grid:has(>:nth-child(9)) img{aspect-ratio:1.4}
+  .tv-game .photo-grid:has(>:nth-child(5)):not(:has(>:nth-child(9))) img{aspect-ratio:1.85}
+  .tv-game .photo-label{min-height:38px;padding:6px 8px;gap:4px}
+  .tv-game .photo-label .face{gap:5px}
+  .tv-game .photo-win{width:32px;height:32px}
+  .tv-game .photo-win svg.lucide{width:19px;height:19px}
+  .tv-game .photo-gallery .question{margin-bottom:18px}
+  .tv-game .photo-gallery .hint{margin-block:0 16px}
+
+  .tv-game .photo-grid:has(>:nth-child(9)) .photo-label>strong{
+    position:absolute;right:8px;top:8px;color:white;border-radius:999px;
+    padding:5px 8px;line-height:22px;background:#101012de
+  }
+  .tv-game .photo-grid:has(>:nth-child(9)) .photo-label{padding-inline:5px}
+  .tv-game .photo-grid:has(>:nth-child(9)) .photo-label .face{font-size:16px;letter-spacing:-.026em}
+  .tv-game .photo-grid:has(>:nth-child(9)) .photo-label .avatar{width:20px!important;height:20px!important}
+
+  .tv-game .room.match .bank-results .bank-ranks{max-height:none;overflow:visible}
+  .tv-game .bank-shot .bank-info h1{font-size:39px}
+  .tv-game .bank-shot .bank-info>p{font-size:20px}
+  .tv-game .bank-shot .bank-play{max-width:none;grid-template-columns:1fr 1.33fr;gap:26px}
+  .tv-game .bank-ranks.long button,.tv-game .bank-ranks.long strong{font-size:18px}
+  .tv-game .bank-ranks.long{gap:8px}
+  .tv-game .bank-ranks.long button{padding:6px 10px;gap:7px;min-height:45px}
+
+  .tv-game .stamp-results>.stamp-strip{margin:12px auto}
+  .tv-game .stamp-results h1{font-size:36px}
+  .tv-game .stamp-scores>div{padding-block:5px;gap:8px}
+  .tv-game .stamp-scores .stamp-strip{--stamp-size:38px;max-width:54%}
+  .tv-game .stamp-scores .face,.tv-game .stamp-scores strong{font-size:18px}
+
+  .tv-game .host .dub-long{grid-template-columns:minmax(0,1fr) minmax(0,2.12fr);gap:20px}
+  .tv-game .host .dub-long .dub-vote{font-size:18px;line-height:1.2;padding:5px 9px;gap:7px}
+  .tv-game .dub-long .dub-credit{font-size:17px;margin-top:3px}
+  .tv-game .dub-long .dub-credit .face{font-size:17px}
+  .tv-game .dub-long .dub-vote b{width:26px;height:26px;font-size:17px}
+  .tv-game .dub-long .dub-takes{gap:6px}
+  .tv-game .dub-long .dub-ballot h1{margin-bottom:10px}
+  .tv-game .dub-caption>span{font-size:18px}
+
+  .tv-game .room.match.host .mood-map.revealed{--map-size:430px;width:100%;gap:15px 38px}
+  .tv-game .room.match.host .revealed .mood-heading h1{font-size:36px;margin-block:8px}
+  .tv-game .mood-guesses button{font-size:18px;min-height:39px}
+  .tv-game .mood-guesses b,.tv-game .guess-dot{font-size:16px;width:25px}
+  .tv-game .mood-guesses strong{font-size:17px}
+
+  .tv-game .spot-guests strong{font-size:18px}
+  .tv-game .spot-name,.tv-game .spot-recap>div{gap:10px;margin-bottom:10px}
+  .tv-game .spot-name .face,.tv-game .spot-name>span:last-child,.tv-game .spot-recap .face{font-size:18px}
+  .tv-game .spot-guide,.tv-game .spot-recap p{font-size:21px;margin:13px auto}
+  .tv-game .spotlight .choice{min-height:80px;padding-block:12px}
+  .tv-game .mutual-picks{color:var(--accent);font-size:19px}
+  .tv-game .timing-results>div,.tv-game .recall-results>div{gap:8px;padding:10px}
+  .tv-game :is(.recall-results .tile-order,.timing-results>div>span:nth-child(2),.timing-results strong){font-size:17px}
+  .tv-game :is(.recall-results,.timing-results) .face{font-size:18px}
+  .tv-game .timing-results strong{min-width:88px}
+
+  .tv-game .shop-stall .face{font-size:19px;gap:7px}
+  .tv-game .shop-stall .avatar{width:29px!important}
+  .tv-game .shop-stall>div:not(.shop-awning){padding-inline:12px}
+  .tv-game:has(.tv-listen) .shop-reveal>header{display:none}
+  .tv-game .shop-windows .shop-window .shop-price{font-size:16px}
+  .tv-game .shop-windows .shop-window strong,.tv-game .shop-windows .shop-window .shop-category{font-size:17px}
+  .tv-game .shop-windows .shop-window .shop-art{width:64px}
+  .tv-game .shop-windows .shop-receipt footer{font-size:17px}
+  .tv-game .shop-windows .shop-receipt header{padding-block:6px}
+  .tv-game .shop-windows .shop-receipt .face{font-size:19px}
+  .tv-game:has(.shop-reveal) .tv-listen{margin-top:9px}
+
+  .tv-game .bill-members .face{gap:5px;letter-spacing:-.027em}
+  .tv-game .room.host .bag-stage{max-width:1050px}
+  .tv-game .bag-ticket{font-size:20px}
+  .tv-game .lens-result{width:478px}
+  .tv-game .lens-result .lens-tile{--badge:17px}
+  .tv-game .train-ticket.eliminated,.tv-game .choice.faded{opacity:.74}
+  .tv-game .setlist-cue.waiting{opacity:.72}
+  .tv-game .tale-card b:has(+span){margin-bottom:6px}
+
+  /* Show the public tally on the passive screen without a disclosure. */
+  .tv-game .parcel-case:has(.parcel-outcome){max-width:none}
+  .tv-game .parcel-outcome{
+    display:grid;align-content:center;grid-template-columns:1fr 1fr;
+    grid-template-rows:1fr auto auto auto auto 1fr;column-gap:36px
+  }
+  .tv-game .parcel-outcome .kicker{grid-row:2}
+  .tv-game .parcel-outcome h1{grid-row:3;font-size:38px}
+  .tv-game .parcel-outcome p{grid-row:4}
+  .tv-game .parcel-outcome .parcel-trail{grid-row:5}
+  .tv-game .parcel-outcome details{grid-row:1/7;grid-column:2;align-self:center;margin:0}
+  .tv-game .parcel-outcome summary{font-size:20px;min-height:0;padding:0 0 6px}
+  .tv-game .parcel-outcome .parcel-row{padding-block:3px;line-height:1.25;font-size:18px;grid-template-columns:2.4fr repeat(4,1fr)}
+  .tv-game .parcel-row:first-of-type{color:var(--text)}
+  .tv-game .parcel-outcome details small{font-size:17px}
+  .tv-game .parcel-trail{margin:18px 0 0}
+  .tv-game .parcel-trail>div{grid-template-columns:90px 1.2fr 1fr;padding:12px 15px;font-size:19px}
+}

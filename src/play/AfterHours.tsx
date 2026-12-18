@@ -108,7 +108,7 @@ function Outcome({room}:{room:Room}){
           {rogues.length>1&&<strong>{name(room,rogue)}</strong>}</div>
       })}
     </div>
-    <details>
+    <details open={room.display||undefined}>
       <summary><ScanSearch/>Routes & votes</summary>
       <div className="parcel-row"><b>Player</b><span>1</span><span>2</span><span>3</span><b>Votes</b></div>
       {room.players.filter(p=>Object.hasOwn(votes,p.id)).sort((a,b)=>votes[b.id]-votes[a.id]).map(p=>

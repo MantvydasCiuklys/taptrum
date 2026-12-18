@@ -134,6 +134,7 @@ function Requests({room,busy,action}:Props){
 
 function Outcome({room}:{room:Room}){
   const {goals=[],swaps}=room.table!
+  const title=swaps.length===1?'One seat swap':swaps.length+' seat swaps'
   const mine=(g:TableGoal)=>g.allies.includes(room.me)
   return <div className="dinner-outcome">
     <div>{[...goals].sort((a,b)=>Number(mine(b))-Number(mine(a))).map(goal=>
@@ -144,10 +145,12 @@ function Outcome({room}:{room:Room}){
         <p>{objective(room,goal)}</p>
       </article>
     )}</div>
-    {!!swaps.length&&<details>
-      <summary>{swaps.length===1?'One seat swap':swaps.length+' seat swaps'}</summary>
-      {swaps.map(([a,b])=><p key={a}>{name(room,a)} <ArrowLeftRight aria-label="swapped with"/> {name(room,b)}</p>)}
-    </details>}
+    {swaps.length>0&&(room.display?
+      <p className="swap-count">{title} · See swaps on your phone</p>:
+      <details>
+        <summary>{title}</summary>
+        {swaps.map(([a,b])=><p key={a}>{name(room,a)} <ArrowLeftRight aria-label="swapped with"/> {name(room,b)}</p>)}
+      </details>)}
   </div>
 }
 

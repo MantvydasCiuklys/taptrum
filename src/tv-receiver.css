@@ -21,3 +21,8 @@
   .pair-brand{width:29vw}
   .pair-screen>svg{width:min(60vw,35vh)}
 }
+/* Visible only to assistive technology. The timer is outside the live heading. */
+.tv-transcript{
+  position:absolute;inset:0 auto auto 0;width:1px;height:1px;overflow:hidden;
+  clip-path:inset(50%);white-space:pre
+}

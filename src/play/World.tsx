@@ -4,7 +4,7 @@ import {Crosshair, Globe2, MapPin, Minus, Plus} from 'lucide-react'
 export type Geo=[number,number]
 export type Mark={id:string;point:Geo;name:string;rank:number}
 type View={x:number;y:number;zoom:number}
-type Props={pin?:Geo;choose?:(point:Geo)=>void;marks:Mark[];focus?:string;target?:Geo}
+type Props={pin?:Geo;choose?:(point:Geo)=>void;marks:Mark[];focus?:string;target?:Geo;overview?:boolean}
 
 const whole={x:0,y:10,zoom:1}
 const clamp=(n:number,min:number,max:number)=>Math.min(max,Math.max(min,n))
@@ -27,12 +27,28 @@ function fit(target:Geo,other:Geo|undefined,aspect:number){
   const span=other?Math.max(Math.abs(target[0]-other[0]),Math.abs(target[1]-other[1])*aspect):35
   return bound({x,y,zoom:Math.min(16,240/Math.max(1,span))},aspect)
 }
+// The paired display is passive. Keep the destination and every pin in
+// view, including guesses at the date line or the edges of the artwork.
+function fitGroup(target:Geo,marks:Mark[],w:number,h:number):View{
+  const xs=[target[0],...marks.map(m=>m.point[0])]
+  const ys=[target[1],...marks.map(m=>m.point[1])]
+  const west=Math.min(...xs),east=Math.max(...xs)
+  const south=Math.min(...ys),north=Math.max(...ys)
+  const pad=Math.min(20,w/4,h/4)
+  const unit=Math.min(16*w/360,(w-2*pad)/Math.max(1,east-west),(h-2*pad)/Math.max(1,north-south))
+  const zoom=unit*360/w
+  // Prefer showing artwork to blank margins. Let the camera go a few
+  // pixels past an edge when a pin would otherwise be cropped there.
+  const center=bound({x:(west+east)/2,y:(north+south)/2,zoom},w/h)
+  const dx=(w/2-pad)/unit,dy=(h/2-pad)/unit
+  return {x:clamp(center.x,east-dx,west+dx),y:clamp(center.y,north-dy,south+dy),zoom}
+}
 function coord(n:number,positive:string,negative:string){
   return Math.abs(n).toFixed(1)+'°'+(n<0?negative:positive)
 }
 export const labelOf=([x,y]:Geo)=>coord(y,'N','S')+' · '+coord(x,'E','W')
 
-export default function World({pin,choose,marks,focus,target}:Props){
+export default function World({pin,choose,marks,focus,target,overview}:Props){
   const area=useRef<HTMLDivElement>(null)
   const [width,resize]=useState({w:360,h:150})
   const [camera,move]=useState<View>()
@@ -42,7 +58,8 @@ export default function World({pin,choose,marks,focus,target}:Props){
   const {w,h}=width
   const aspect=w/h
   const selected=marks.find(p=>p.id===focus)
-  const view=bound(camera??(target?fit(target,selected?.point,aspect):whole),aspect)
+  const view=overview&&target&&marks.length?fitGroup(target,marks,w,h):
+    bound(camera??(target?fit(target,selected?.point,aspect):whole),aspect)
   const unit=w*view.zoom/360
   const screen=([x,y]:Geo):Geo=>[w/2+(x-view.x)*unit,h/2+(view.y-y)*unit]
   const geo=([x,y]:Geo):Geo=>[view.x+(x-w/2)/unit,view.y-(y-h/2)/unit]

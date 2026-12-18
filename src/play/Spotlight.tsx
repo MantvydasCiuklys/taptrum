@@ -54,8 +54,10 @@ export default function Spotlight({room,busy,action}:Props){
 
 export function MutualPicks({room}:Pick<Props,'room'>){
   const names=(id:string)=>room.players.find(p=>p.id===id)?.name
+  const title=(room.mutual!.length===1?'One pair':room.mutual!.length+' pairs')+' guessed each other’s answers'
+  if(room.display)return <p className="mutual-picks">{title} · See pairs on your phone</p>
   return <details className="mutual-picks">
-    <summary>{room.mutual!.length===1?'One pair':room.mutual!.length+' pairs'} guessed each other’s answers</summary>
+    <summary>{title}</summary>
     <div>{room.mutual!.map(([a,b])=><span key={a+b}>{names(a)} &amp; {names(b)}</span>)}</div>
   </details>
 }
