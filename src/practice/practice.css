@@ -239,3 +239,41 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .sample-footer{position:static;border:0;padding:0}
  .sample-footer button{padding:0 5px;font-size:14px}
 }
+/* Short portrait screens put the two screen switches beside the title,
+   leaving the guide and the most important action in view together. */
+@media(max-width:539px) and (max-height:680px){
+ .practice-modal .rehearsal{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ .practice-modal .sample-intro{padding-right:6px;min-width:0}
+ .practice-modal .sample-intro :is(img,.sample-cast){display:none}
+ .practice-modal .sample-intro h2{font-size:17px;text-wrap:balance}
+ .practice-modal .sample-switch{grid-area:1/2;margin:0 46px 0 0;gap:2px;padding:2px}
+ .practice-modal .sample-switch button{font-size:0;gap:0;min-width:40px;min-height:40px}
+ .practice-modal .sample-switch button svg{width:19px;height:19px}
+ .practice-modal .sample-guide,.practice-modal .sample-panes,.practice-modal .sample-footer{grid-column:1/-1;min-width:0}
+ .practice-modal .sample-guide{margin-block:8px}
+ .practice-modal .sample-side .sequence-controls,.practice-modal .sample-side .circuit-buttons{margin-top:10px}
+ .sample-side.player .tile-matrix{width:min(100%,36dvh);margin-block:8px;gap:7px}
+ .sample-side.player .tile-order{margin:9px auto}
+ .sample-side.player .sequence{gap:6px}
+ .sample-side.player .sequence button{min-height:46px;padding:6px 10px;font-size:15px;line-height:1.28;gap:9px}
+ .sample-side.player .relay-entry canvas{max-width:43dvh;margin:auto}
+ .sample-side.player .relay-entry :is(.primary,.sketch-tools){margin-top:8px}
+ .sample-side.player .relay-entry .question{margin-bottom:8px}
+ .sample-side.player .market-grid{margin-top:6px;gap:5px}
+ .sample-side.player .market-grid button{min-height:47px;gap:3px}
+ .sample-side.player .market-grid button>svg{width:18px}
+ .sample-side.player .market-assist{margin-bottom:0}
+ .sample-side.player .market-commit,.sample-side.player .pin-save{margin-top:10px}
+ .sample-side.player .earth-frame{aspect-ratio:1.85}
+ .sample-side.player .atlas-title{margin-bottom:10px}
+ .sample-side.player .stamp-board{--stamp-size:42px;gap:4px}
+ .sample-side.player .stamp-panel{padding:5px;--key-height:44px;--key-gap:4px;gap:5px}
+ .sample-side.player .mix-deck{margin:8px auto;padding:9px}
+ .sample-side.player .mix-timeline{margin-block:8px}
+ .sample-side.player .mix-wave{height:21px}
+ .sample-side.player .mix-part{margin-top:3px}
+ .sample-side.player .instrument-list{gap:6px}
+ .sample-side.player .instrument-list button{font-size:16px;padding:6px;gap:2px;min-height:76px}
+ .sample-side.player .instrument-list button>svg:first-child{width:23px;height:19px}
+ .sample-side.player .instrument-list button span{font-size:12px;margin-top:3px}
+}

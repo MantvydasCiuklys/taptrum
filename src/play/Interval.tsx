@@ -66,6 +66,11 @@ export default function Interval({room,action,busy}:Props){
         onPointerUp={e=>finish(e.pointerId,e.timeStamp)}
         onPointerCancel={e=>finish(e.pointerId)}
         onLostPointerCapture={e=>finish(e.pointerId)}
+        onBlur={()=>{
+          // Tab can move the release to another element without blurring the window.
+          const source=start.current?.source
+          if(source===' '||source==='Enter')finish(source)
+        }}
         onKeyDown={e=>{
           if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)begin(e.key,e.timeStamp)}
         }}

@@ -81,6 +81,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
   const [room,setRoom]=useState(()=>prepare(initial(game,example)))
   const [big,onTv]=useState(false)
   const ref=useRef<HTMLDivElement>(null)
+  const guide=useRef<HTMLDivElement>(null)
   const result=room.phase==='reveal'
   const actor=room.players.find(p=>p.id===room.me)!
   const score=result&&actor.answered&&!isTeam(game)&&game!=='relay'&&game!=='bill'&&game!=='cross'
@@ -89,7 +90,11 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
   const accent=games[game].color
   const step=[room.phase,room.round,room.stage].join('-')
   useLayoutEffect(()=>{
-    ref.current?.closest('dialog')?.scrollTo(0,0)
+    const dialog=ref.current?.closest('dialog')
+    dialog?.scrollTo(0,0)
+    // A step replaces its controls. Avoid leaving focus on a recycled
+    // footer button such as Show answer when returning from the TV.
+    if(!big&&dialog?.open)guide.current?.focus({preventScroll:true})
     ref.current?.querySelectorAll('.sample-side').forEach(side=>side.scrollTo(0,0))
   },[step,big])
 
@@ -112,7 +117,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
       <img alt="" src={'/games/'+game+'.webp'}/>
       <div><span>{label}<span className="sample-cast"> · Sample players</span></span><ModalTitle>{games[game].title}</ModalTitle></div>
     </header>
-    <div className="sample-guide" role="status">{result?<CheckCircle2/>:<Lightbulb/>}
+    <div ref={guide} tabIndex={-1} className="sample-guide" role="status">{result?<CheckCircle2/>:<Lightbulb/>}
       <p>{example.guide(room)}</p>{score&&<b>{actor.gain>0?'+':''}{actor.gain.toLocaleString()} {actor.gain===1?'pt':'pts'}</b>}
     </div>
     <div className="sample-switch" role="group" aria-label="Preview a screen">

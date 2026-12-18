@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {createPortal} from 'react-dom'
 import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X } from 'lucide-react'
 import {Picker} from './Picker'
@@ -82,6 +82,13 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
   const [looking,setLooking] = useState<Game|undefined>(()=>current?undefined:linkedGame())
   useEffect(()=>{if(!current)syncPreview(looking)},[current,looking])
   const [trying,rehearse]=useState(false)
+  // The details dialog is remounted when practice closes.
+  const tryButton=useRef<HTMLButtonElement>(null)
+  const wasTrying=useRef(false)
+  useLayoutEffect(()=>{
+    if(wasTrying.current&&!trying)tryButton.current?.focus({preventScroll:true})
+    wasTrying.current=trying
+  },[trying])
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState('Discover')
   const [sort,setSort]=useState('')
@@ -285,7 +292,7 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
       <div className="launch-from-preview">
         {suggestions.some(id=>id!==looking)&&tag!=='Hidden'&&<button className="secondary" aria-label="Suggest another game" title="Suggest another game"
           onClick={shuffle}><Shuffle/></button>}
-        <button className="secondary try-round" onClick={()=>rehearse(true)}>Try a round</button>
+        <button ref={tryButton} className="secondary try-round" onClick={()=>rehearse(true)}>Try a round</button>
         <button className="primary" disabled={busy} onClick={()=>choose(looking)}>{current?'Choose game':'Host game'}<ArrowRight/></button>
       </div>
     </Modal>}
