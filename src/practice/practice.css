@@ -325,3 +325,8 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .sample-side.player .dub-effects button{min-height:45px;font-size:12px}
  .sample-side.player .dub-again{width:40px;height:40px}
 }
+/* At keyboard height, the sentence still shows the selected detail.
+   The custom field and Use suggestion remain on the same screen. */
+@media(max-width:539px) and (max-height:500px){
+ .sample-side.player .story-edit:has(.edit-custom) .edit-options{display:none}
+}
