@@ -812,7 +812,7 @@ function hostAction(room, action, seat) {
           'Choose Easy, Medium, Hard or Mixed.')
       }
       if (randomCategory !== undefined) {
-        check(['quiz','vault','identity','imposter','intro','mood'].includes(game) && typeof randomCategory === 'boolean' &&
+        check(['quiz','vault','identity','imposter','intro','mood','draw'].includes(game) && typeof randomCategory === 'boolean' &&
           (!randomCategory || !topics?.length), 'Choose either random or specific categories.')
       }
       if (columns !== undefined) {

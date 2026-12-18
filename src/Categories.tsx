@@ -8,7 +8,7 @@ import {difficultyLabels,topicsAtLevel} from './quizLevels'
 export type Selection={topics:string[];randomCategory:boolean;widen:boolean}
 
 export function hasCategories(room:Room){
-  return !room.playlist&&!!room.deck?.topics.length&&['quiz','vault','identity','imposter','intro','mood'].includes(room.game)
+  return !room.playlist&&!!room.deck?.topics.length&&['quiz','vault','identity','imposter','intro','mood','draw'].includes(room.game)
 }
 
 export function currentSelection(room:Room):Selection{
@@ -24,6 +24,8 @@ export function categoryLabel({topics,randomCategory}:Selection){
 
 // Let a host search by the words they'd use at the table.
 const keywords:Record<string,string>={
+  Family:'junior children kids easy family friendly', Junior:'children kids easy family friendly',
+  'Silly scenes':'funny actions jokes phrases',
   'NBA':'basketball sports', Football:'soccer world cup sports', 'Formula 1':'f1 racing sports',
   'Movie Celebrities':'actors actresses film stars screen', 'TV Stars':'television actors',
   'Historical Figures':'history', 'Scientists & Inventors':'science', 'Famous people':'celebrities',
@@ -66,9 +68,11 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   const size=cards.reduce((sum,t)=>sum+t.size,0)
   const noun=trivia?'questions':game==='identity'?'identities':game==='intro'?'tunes':game==='mood'?'situations':room.closeWords?'word pairs':'words'
   const players=Math.max(games[game].min,room.players.filter(p=>p.connected&&!p.resting).length)
-  const needed=game==='identity'?rounds*players:mixed?Math.floor(rounds/2):rounds
+  const turns=game==='draw'?players:rounds
+  const needed=game==='identity'?rounds*players:mixed?Math.floor(turns/2):turns
   const term=query.trim().toLowerCase()
-  const lead=trivia?['General knowledge','NBA','Science','History','Movies','Music']:
+  const lead=trivia?['General knowledge','Family','NBA','Science','History','Movies','Music']:
+    game==='draw'?['Junior','Silly scenes','Animals','Food & drink']:
     game==='identity'?['Celebrities','Movie Celebrities','Historical Figures']:[]
   const priority=(name:string)=>lead.includes(name)?lead.indexOf(name):lead.length
   const results=review?cards:all.filter(t=>

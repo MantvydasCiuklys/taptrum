@@ -8,6 +8,7 @@ import {editView,editSubmit,editScore} from './edit.mjs'
 import {spotlightView,spotlightSubmit,spotlightScore} from './spotlight.mjs'
 import {moodPoints,validPin} from '../shared/mood.mjs'
 import {liftPayout} from '../shared/lift.mjs'
+import {drawAliases} from './decks/sketch.mjs'
 import {validShot,results as shotResults} from '../shared/bank.mjs'
 import {atlasView,atlasSubmit,atlasScore} from './atlas.mjs'
 import {pressSubmit} from './press.mjs'
@@ -36,6 +37,7 @@ import { check, cleanText, InvalidAction } from './validation.mjs'
 export { check, cleanText, InvalidAction } from './validation.mjs'
 
 const aliases = {
+  ...drawAliases,
   rabbit: ['bunny'], turtle: ['tortoise'], burger: ['hamburger', 'cheeseburger'],
   donut: ['doughnut'], grapes: ['grape'], cherries: ['cherry'], icecream: ['icecreamcone'],
   lightning: ['lightningbolt'], tornado: ['twister'], airplane: ['aeroplane', 'plane'],

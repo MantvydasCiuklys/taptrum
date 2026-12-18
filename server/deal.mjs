@@ -2,6 +2,9 @@ import { quizIndex, selectedDifficulty } from './quiz.mjs'
 import { gradedQuiz } from './decks/graded-quiz.mjs'
 import { partyTrivia } from './decks/party-trivia.mjs'
 import { partyNight } from './decks/party-night.mjs'
+import { family } from './decks/family.mjs'
+import { geographic } from './decks/geographic.mjs'
+import { moreWords, wordTopics as drawingTopics } from './decks/sketch.mjs'
 import { moodCards } from './decks/mood.mjs'
 import { liftTrip, trips } from './decks/lift.mjs'
 import { rinks } from './decks/bank.mjs'
@@ -78,9 +81,9 @@ function identityCategory({name, category}) {
 const originals = [...trivia, ...extraTrivia, ...languageQuiz, ...screenQuiz, ...puzzleQuiz,
   ...worldFoodQuiz, ...travelQuiz, ...musicScienceQuiz, ...nbaTrivia, ...nbaExtra, ...scienceTrivia, ...historyTrivia]
 const decks = {
-  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight]),
+  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic]),
   likely: [...likely, ...likelyExtra],
-  draw: words,
+  draw: [...words, ...moreWords],
   // Append pairs after the classic deck to preserve saved card indexes.
   imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs],
   identity: [
@@ -145,11 +148,11 @@ export function shuffle(items) {
 }
 
 const quizKeys = decks.quiz.map(card=>questionKey(card.question))
-const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro', 'mood'])
+const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro', 'mood', 'draw'])
 const topics = new Map()
 const general = 'General knowledge'
 for (const name of topical) {
-  const values = decks[name].map(card => card.category ?? card.topic ?? general)
+  const values = name === 'draw' ? drawingTopics : decks[name].map(card => card.category ?? card.topic ?? general)
   const groups = new Map()
   values.forEach((topic, index) => {
     if (!groups.has(topic)) groups.set(topic, [])
