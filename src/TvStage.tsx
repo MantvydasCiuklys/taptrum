@@ -7,6 +7,7 @@ import {GameArt} from './GameArt'
 import {gameLines} from './gameLines'
 import {games,rulesFor} from './games'
 import {Face} from './players'
+import {useWaves,WaveBadge} from './Wave'
 import {atCapacity} from './JoinCard'
 import {useRoomOrigin} from './useRoomOrigin'
 import Stage from './Room'
@@ -14,6 +15,7 @@ import type {Room} from './protocol'
 import './tv-stage.css'
 
 function TvLobby({room}:{room:Room}){
+  const waving=useWaves(room)
   const {origin,checking}=useRoomOrigin()
   const game=games[room.game]
   const players=room.players.filter(p=>!p.left)
@@ -44,6 +46,7 @@ function TvLobby({room}:{room:Room}){
       </div>
       {players.length?<ul className="tv-guests">
         {players.map(p=><li key={p.id}><Face player={p} small/>
+          {waving.includes(p)&&<WaveBadge name={p.name}/>}
           {p.resting&&<Coffee aria-label="Sitting out"/>}</li>)}
       </ul>:<div className="tv-rules">
         <h2>How to play</h2>

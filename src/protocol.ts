@@ -7,7 +7,7 @@ export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
 export type Stage = 'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
 export type Phase = 'lobby' | 'play' | 'reveal' | 'final'
-export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
+export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; waveUntil?:number; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
 export type Point = [number, number] // x 0-800, y 0-500
 export type Stroke = { color:string; size:number; points:Point[] } // hex #rrggbb, 1..50
 export type Ink = {position?:string} & ({op:'start'; stroke:Stroke} | {op:'add'; points:Point[]} | {op:'undo'|'clear'})
@@ -257,6 +257,7 @@ export type Room = {
 }
 export type Credentials = {code:string;token:string}
 export type Action = {position?:string} & (
+ | {type:'wave'}
  | {type:'rest';resting:boolean;id?:string}
  | {type:'buzz';number:number;op:'buzz'|'open'|'correct'|'pass'|'close'|'next'|'adjust'|'undo';revision?:number;id?:string;delta?:-1|1}
  | {type:'story';round:number;index?:number}

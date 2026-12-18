@@ -168,6 +168,7 @@ export function roomState(room, seat) {
     ...(game === 'relay' ? relayView(room, viewer) : turnView(room, viewer, reveal)),
     players: room.players.map(p => ({
       id: p.id, name: p.name, avatar: p.avatar, connected: online(p), left: p.token === null,
+      ...(phase === 'lobby' && !p.resting && online(p) && p.waveUntil > Date.now() ? {waveUntil:p.waveUntil} : {}),
       ...(p.resting ? { resting: true } : {}),
       eligible: !p.resting && (phase !== 'play' || eligible(room,p)),
       answered: p.answer !== undefined, score: p.score, gain: reveal ? p.gain : 0,
@@ -940,6 +941,13 @@ export function playAction(room, seat, action) {
     check(action.type === 'unpause' || action.type === 'lobby', 'The game is paused.')
   }
   const player = playingSeat(room, seat)
+  if (action.type === 'wave') {
+    check(room.phase === 'lobby' && room.players.includes(player) && !player.resting, 'Wave from the lobby.')
+    const now = Date.now()
+    check(!(player.waveUntil > now), 'Your wave is still showing.')
+    player.waveUntil = now + 2800
+    return
+  }
   if (action.type === 'freshQuiz') return setFreshQuiz(room, seat, action.seen)
   if (action.type === 'cameo') return setCameo(room, player, action.allow)
   if (action.type === 'posterOK') return setPosterConsent(room, player, action.allow)

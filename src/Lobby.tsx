@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Pencil, Coffee, ArrowLeftRight, Check, Ellipsis, MonitorPlay, Info, Play, QrCode, Smartphone, Users, UserPlus, Monitor } from 'lucide-react'
+import { Pencil, Coffee, ArrowLeftRight, Check, Ellipsis, MonitorPlay, Info, Play, QrCode, Smartphone, Users, UserPlus, Monitor, Hand } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import { cleanText } from '../shared/input.mjs'
 import { IconPicker } from './Home'
@@ -16,6 +16,7 @@ import { GameArt } from './GameArt'
 import { Face,type Props } from './players'
 import type { Room,Player } from './protocol'
 import Avatar from './Avatar'
+import {useWaves,WaveBadge} from './Wave'
 import './lobby.css'
 
 function EditGuest({room,me,action,busy,close}:Props&{me:Player;close:()=>void}){
@@ -80,10 +81,12 @@ function StartButton({room,busy,action,remote=false}:Props&{remote?:boolean}){
   </>
 }
 
-function WaitingRoom({room,me,action,busy,change}: Props & {me:Player;change:()=>void}){
+function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;change:()=>void;waves:Player[]}){
   const game=games[room.game]
   const count=room.players.filter(p=>p.connected&&!p.resting).length
   const [editing,edit]=useState(false)
+  const sent=waves.includes(me)
+  const other=waves.find(p=>p!==me)
   if(me.resting)return <main className="room waiting sitting-out">
     <Avatar index={me.avatar} size={72}/>
     <div className="in-label"><Coffee/>Taking a break</div>
@@ -93,9 +96,15 @@ function WaitingRoom({room,me,action,busy,change}: Props & {me:Player;change:()=
     <span>{game.title} · Room {room.code}</span>
   </main>
   return <main className="room waiting">
-    <button className="in-label guest-edit" aria-label={'Edit player '+me.name} onClick={()=>edit(true)}>
-      <Avatar size={28} index={me.avatar}/>You’re in as {me.name}<Pencil size={14}/>
-    </button>
+    <div className="waiting-profile">
+      <button className="in-label guest-edit" aria-label={'Edit player '+me.name} onClick={()=>edit(true)}>
+        <Avatar size={28} index={me.avatar}/><span>{me.name}</span><Pencil size={14}/>
+      </button>
+      <button className="wave-button" aria-label="Wave to the room" disabled={busy||sent}
+        onClick={()=>action({type:'wave'})}>
+        {sent?<Check/>:<Hand/>}<span aria-live="polite">{sent?'Waved':'Wave'}</span>
+      </button>
+    </div>
     {editing&&<EditGuest room={room} me={me} busy={busy} action={action} close={()=>edit(false)}/>} 
     <h1>{game.title}</h1>
     {room.remote===me.id?<><RemoteHint/>
@@ -106,7 +115,7 @@ function WaitingRoom({room,me,action,busy,change}: Props & {me:Player;change:()=
         </div>
         <StartButton room={room} busy={busy} action={action} remote/>
       </section>
-    </>:<p className="standby"><i/>Waiting for the host to start</p>}
+    </>:<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:<><i/>Waiting for the host to start</>}</p>}
     <div className="waiting-queue">
       <NightButton room={room} action={action} busy={busy}/>
       {room.remote!==me.id&&<button className="text-button sit-once" disabled={busy}
@@ -129,6 +138,7 @@ function WaitingRoom({room,me,action,busy,change}: Props & {me:Player;change:()=
 }
 
 export default function Lobby({room,action,busy,help,playHere}: Props & {help:()=>void;playHere:()=>void}){
+  const waving=useWaves(room)
   const [changing,setChanging] = useState(false)
   const [person,manage] = useState('')
   const [switching,ask]=useState(false)
@@ -140,7 +150,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   useEffect(()=>{window.scrollTo(0,0)},[changing])
   if(changing && (!me || me===remote)) return <Library busy={busy} current={room.game} joined={count} cancel={()=>setChanging(false)} choose={id=>action({type:'game',game:id},()=>setChanging(false))}/>
 
-  if(me&&!room.hosting) return <WaitingRoom room={room} me={me} busy={busy} action={action} change={()=>setChanging(true)}/>
+  if(me&&!room.hosting) return <WaitingRoom room={room} me={me} busy={busy} waves={waving} action={action} change={()=>setChanging(true)}/>
   const need=game.min-count
   const hostButton=room.players.length<12&&<button className="secondary small here-button" disabled={busy} onClick={playHere}><UserPlus/>Play on this device</button>
   return <main className={'room lobby'+(room.hosting?' host-phone':'')}>
@@ -167,6 +177,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
           <div className="players" aria-live="polite">{room.players.map(p=>
             <button key={p.id} className={p===me?'own-seat':p.resting?'rest-seat':''} onClick={()=>manage(p.id)} aria-label={'Manage '+p.name+(p.resting?' · Sitting out':'')}>
               <Face player={p} small={room.players.length>6}/>{p.resting?<span className="rest-status"><Coffee/>Sitting out</span>:p===me?<span>You</span>:p===remote?<MonitorPlay aria-label="TV remote"/>:<Ellipsis/>}
+              {waving.includes(p)&&<WaveBadge name={p.name}/>}
             </button>)}
           </div>}
         {selected===me&&me&&<EditGuest room={room} me={me} busy={busy} action={action} close={()=>manage('')}/>}

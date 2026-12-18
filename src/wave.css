@@ -1,0 +1,27 @@
+.waiting-profile{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
+.waiting-profile .guest-edit{min-width:0;padding:0 12px 0 7px;min-height:44px}
+.waiting-profile .guest-edit>span:not(.avatar){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wave-button{
+  min-width:94px;min-height:44px;gap:6px;border-radius:22px;border:1px solid var(--line-hi);
+  color:#e4e4ee;font-size:14px;font-weight:570;background:var(--panel)
+}
+.wave-button:disabled{color:var(--lime);border-color:#d2ff5444;opacity:1}
+.wave-button:hover:not(:disabled){background:#ffffff15}
+.wave-button svg.lucide,.standby svg.lucide{width:18px;height:18px;color:var(--lime)}
+.tv-guests li:has(.wave-badge),.players button:has(.wave-badge){
+  position:relative;background:#d2ff541c;box-shadow:inset 0 0 0 2px var(--lime)
+}
+.wave-badge{
+  position:absolute;right:6px;top:-8px;display:grid;place-items:center;
+  background:var(--lime);color:#141615;border-radius:50%;box-shadow:0 2px 6px #0005;
+  width:29px;height:29px;pointer-events:none
+}
+.tv-guests .wave-badge{width:39px;height:39px;top:-13px;right:-6px}
+.tv-guests li:has(.wave-badge) .face{padding-right:16px}
+.wave-badge svg.lucide{width:63%;height:63%;rotate:13deg;stroke-width:2}
+@media(prefers-reduced-motion:no-preference){
+  :is(.players button,.tv-guests li):has(.wave-badge) .avatar{animation:wave-pop .52s ease-out}
+  .wave-badge svg.lucide{animation:wave-hello .57s ease-in-out 4;transform-origin:50% 85%}
+  @keyframes wave-hello{50%{rotate:-28deg}}
+  @keyframes wave-pop{40%{translate:0 -6px;rotate:-12deg}68%{translate:0 1px;rotate:4deg}}
+}
