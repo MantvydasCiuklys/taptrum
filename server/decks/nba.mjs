@@ -280,7 +280,7 @@ Don Nelson|1983, 1985, and 1992|Bucks and Warriors|Who won Coach of the Year twi
 Frank Layden|1984|Jazz|Who won Coach of the Year when Utah made its first playoff appearance in 1984?
 Mike Fratello|1986|Hawks|Which future broadcaster won Coach of the Year in 1986 with Dominique Wilkins’ Hawks?
 Mike Shuler|1987|Trail Blazers|Who replaced Jack Ramsay in Portland and won Coach of the Year in his debut season in 1987?
-Doug Moe|1988|Nuggets|Which Denver coach won the award after leading the Nuggets to 54 wins in 1988?
+Doug Moe|1988|Nuggets|Who won NBA Coach of the Year after leading Denver to 54 wins in 1988?
 Pat Riley|1990, 1993, and 1997|Lakers, Knicks, and Heat|Who won Coach of the Year with the Lakers, Knicks and Heat during the 1990s?
 Don Chaney|1991|Rockets|Who earned Coach of the Year in Houston in 1991 before Rudy Tomjanovich took over the following season?
 Lenny Wilkens|1994|Hawks|Which former Seattle championship coach won Coach of the Year with Atlanta in 1994?
@@ -292,7 +292,7 @@ Doc Rivers|2000|Magic|Who won Coach of the Year despite Orlando missing the play
 Larry Brown|2001|76ers|Who coached the 76ers to the 2001 Finals while winning Coach of the Year?
 Rick Carlisle|2002|Pistons|Which future Dallas title-winning coach won Coach of the Year in his first year in Detroit?
 Gregg Popovich|2003, 2012, and 2014|Spurs|Which coach earned all three of his NBA Coach of the Year awards with San Antonio?
-Mike D’Antoni|2005 and 2017|Suns and Rockets|Which coach won the award with Steve Nash’s Suns and later with James Harden’s Rockets?
+Mike D’Antoni|2005 and 2017|Suns and Rockets|Who won NBA Coach of the Year with both Steve Nash’s Suns and James Harden’s Rockets?
 Avery Johnson|2006|Mavericks|Which former Spurs point guard was named Coach of the Year while taking Dallas to the 2006 Finals?
 Sam Mitchell|2007|Raptors|Who became Toronto’s first Coach of the Year when the Raptors won the Atlantic Division in 2007?
 Byron Scott|2008|Hornets|Which former Showtime Laker was Coach of the Year for Chris Paul’s Hornets in 2008?
@@ -304,7 +304,7 @@ Mike Budenholzer|2015 and 2019|Hawks and Bucks|Who led Atlanta and Milwaukee to 
 Steve Kerr|2016|Warriors|Who won Coach of the Year when Golden State broke the regular-season win record in 2016?
 Dwane Casey|2018|Raptors|Which Raptors coach was fired in 2018 before being announced as that season’s Coach of the Year?
 Nick Nurse|2020|Raptors|Who won Coach of the Year in Toronto the season after Kawhi Leonard left for LA?
-Monty Williams|2022|Suns|Which Phoenix coach won the award in 2022 as the Suns posted a 64–18 record?
+Monty Williams|2022|Suns|Who won NBA Coach of the Year after leading the Suns to a 64–18 record in 2022?
 Mark Daigneault|2024|Thunder|Who earned Coach of the Year in 2024 after leading the Thunder to the West’s top seed?
 Kenny Atkinson|2025|Cavaliers|Who won Coach of the Year in his first Cleveland season with a 64–18 record in 2025?
 `)

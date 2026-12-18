@@ -11,7 +11,7 @@ function night(category, easy, medium, hard) {
 export const partyNight = [
   ...night('Movies', [
     ['In Speed, what has to stay above 50 miles per hour for much of the movie?', 'A bus', 'A train', 'A ferry', 'A taxi', 'That’s about 80 km/h. A traffic jam is a very big problem.'],
-    ['In Home Alone, where does the family fly without one of the kids?', 'Paris', 'Sydney', 'Rome', 'Tokyo', 'The mix-up starts in Chicago on the way to a Christmas vacation.'],
+    ['In Home Alone, where does the family fly without one of the kids?', 'Paris', 'Sydney', 'Rome', 'Tokyo', 'Kevin stays home near Chicago while his family flies to France.'],
   ], [
     ['What food does the critic taste right before a childhood flashback in Ratatouille?', 'A vegetable dish', 'An omelet', 'A fruit tart', 'A cheese soufflé', 'The vegetables come in thin overlapping slices, a fancy spin on a rustic dish.'],
     ['In The Devil Wears Prada, what shade of blue gets a whole fashion lecture?', 'Cerulean', 'Cobalt', 'Sapphire', 'Turquoise', 'A blue sweater sets off a tour of the fashion industry, all the way from runways to bargain bins.'],
@@ -391,7 +391,7 @@ export const partyNight = [
   ]),
   ...night('Chemistry', [
     ['You heat plain white sugar until it’s amber and smells like toffee. What’s happening?', 'Caramelization', 'Fermentation', 'Crystallization', 'Carbonation', 'Heating sugar creates a mix of new compounds with different colors and flavors.'],
-    ['A bath bomb hits water and starts fizzing like soda. Which gas fills the bubbles?', 'Carbon dioxide', 'Oxygen', 'Hydrogen', 'Helium', 'Water lets an acid and baking soda react. They release the same gas that gives soda its fizz.'],
+    ['What do a bath bomb’s dry ingredients need to start fizzing?', 'Water', 'Sunlight', 'A flame', 'Oxygen', 'Water dissolves the acid and baking soda so they can react and make bubbles.'],
   ], [
     ['You squeeze lemon into warm milk and it goes lumpy. What has clumped together?', 'Proteins', 'Sugars', 'Water molecules', 'Salt crystals', 'The acid makes milk proteins less able to repel each other. That’s one way to start making paneer.'],
     ['What happens to the pH of stomach acid as an ordinary antacid tablet neutralizes some of it?', 'It goes up', 'It goes down', 'It stays constant', 'It drops to zero', 'A higher pH means a less acidic solution. A move of one unit is a tenfold change in acidity.'],

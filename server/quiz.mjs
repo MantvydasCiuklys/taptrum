@@ -165,7 +165,64 @@ export function quizIndex(cards, groups, randomInt) {
       const different = ids.filter(id => !used.has(answer(id)))
       if (different.length) ids = different
     }
-    return ids[randomInt(ids.length)]
+    const round = (room.round ?? 1) + offset
+    const turns = room.game === 'quiz' && room.customPacks?.quiz?.mode === 'mix' && room.quizTurns
+    return variedPick(cards, ids, recent, randomInt, turns ? turns.indexOf(round) : round - 1)
   }
   return {browse, pool, freshPool, pick, remember}
+}
+
+// Final soft preference only. Host and guest history, category, difficulty,
+// editorial priority and the existing five-answer guard are already settled.
+const phrase = text => text.toLowerCase().replace(/['’]/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+const solution = c => phrase(c.choices[c.correct]).replace(/^(a|an|the) /u, '')
+
+function referenceTask(c) {
+  if (c.priority !== 0) return ''
+  // Group alternate wordings of the same reference question.
+  if (/^(Who won Olympic gold|Which team won Olympic gold|At the \d+ Olympics)/u.test(c.question)) return 'Olympics winner'
+  if (/^(Who is the author|Which author published|Who wrote)/u.test(c.question)) return 'author'
+  if (/^(Who had a US hit|Which act charted|Whose “)/u.test(c.question)) return 'chart artist'
+  return c.question.split(' ', 2).join(' ').replace(/[0-9]+|“.+/gu, '#')
+}
+
+function variedPick(cards, ids, recent, randomInt, turn) {
+  if (ids.length < 2 || !recent.length || turn <= 0) return ids[randomInt(ids.length)]
+  // Use only built-in turns from this match. The existing recent IDs
+  // are sufficient, so rematches and guest histories keep their format.
+  const prior = recent.slice(-Math.min(15, turn)).map(id => cards[id])
+  const answered = prior.map(solution)
+  const mentions = answered.filter(s => s.length >= 5).map(s => ' '+s+' ')
+  const visible = prior.map(c => ' '+phrase(c.question)+' '+phrase(c.fact ?? '')+' ').join('|')
+  const last = prior.at(-1)
+  const previous = referenceTask(last)
+  function score(id) {
+    const card = cards[id]
+    const answer = solution(card)
+    let penalty = 0
+    if (answer && answered.includes(answer)) penalty += 12
+    if (answer.length >= 5 && visible.includes(' '+answer+' ')) penalty += 6
+    if (previous && card.category === last.category && referenceTask(card) === previous) penalty += 4
+    const question = ' '+phrase(card.question)+' '
+    if (mentions.some(word => question.includes(word))) penalty += 3
+    // Repeated titles or names such as Home Alone and Michael Jordan
+    // can connect two clues even when the answers differ.
+    if (card.priority) {
+      const names = card.question.slice(card.question.indexOf(' ')+1).match(/[A-Z][a-z]+(?: [A-Z][a-z]+)+/gu)
+      if (names?.some(name => visible.includes(' '+name.toLowerCase()+' '))) penalty += 2
+    }
+    return penalty
+  }
+  // Inspect every small pool, breaking ties at random. For a large
+  // pool, accept the first clean draw in at most twelve random tries.
+  let best = Infinity, pool = []
+  const small = ids.length <= 12
+  for (let i=0; i<(small ? ids.length : 12); i++) {
+    const id = small ? ids[i] : ids[randomInt(ids.length)]
+    const value = score(id)
+    if (!small && !value) return id
+    if (value < best) { best = value; pool = [id] }
+    else if (value === best) pool.push(id)
+  }
+  return pool[randomInt(pool.length)]
 }
