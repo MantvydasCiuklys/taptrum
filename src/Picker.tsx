@@ -4,7 +4,6 @@ import {
   autoUpdate, flip, FloatingFocusManager, FloatingPortal, hide, offset, shift, size,
   useClick, useDismiss, useFloating, useInteractions, useListNavigation, useRole, useTypeahead,
 } from '@floating-ui/react'
-import './picker.css'
 
 type Props<T extends number|string> = {
   label:string

@@ -24,6 +24,10 @@ import './style.css'
 import './room.css'
 import './lobby.css'
 import './library.css'
+// Keep both small control styles in the shell so the browser doesn't have
+// to wait for a second stylesheet request before showing the game shelf.
+import './picker.css'
+import './filter-games.css'
 
 const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : io({autoConnect:false})
 const TvReceiver=lazy(()=>import('./TvReceiver'))

@@ -4,7 +4,6 @@ import {Picker} from './Picker'
 import {Modal,ModalTitle} from './Dialog'
 import {blank,fits,needs,type Options,type Need} from './filters'
 import type {Game} from './protocol'
-import './filter-games.css'
 
 const groupSizes=Array.from({length:13},(_,n)=>({
   value:n,label:n===0?'Any group size':n+(n===1?' player':' players'),
