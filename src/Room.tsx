@@ -186,7 +186,8 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
   const me=room.players.find(p=>p.id===room.me)
-  const eligible=room.players.filter(p=>p.eligible!==false && (p.connected||p.answered))
+  // A sleeping inspector's cart is temporarily removed from the belt.
+  const eligible=room.players.filter(p=>p.eligible!==false && (p.connected||(p.answered&&room.game!=='bags')))
   const answered=eligible.filter(p=>p.answered).length
   const step=nextStep(room)
   const gallery=room.game==='relay'

@@ -49,8 +49,8 @@ export function BagsResult({room}:{room:Room}){
   const {hits,total,perfect}=room.team!
   return <section className="bags-result">
     <Luggage/>
-    <h1>{hits===total?'Every bag on board!':hits+' of '+total+' stars'}</h1>
-    <p>{perfect} of {room.total} perfect rounds</p>
+    <h1>{hits===total?'A perfect run!':hits+' of '+total+' stars'}</h1>
+    <p>{perfect} of {room.total} perfect {room.total===1?'round':'rounds'}</p>
   </section>
 }
 
@@ -85,19 +85,23 @@ export default function BaggageCheck({room,action,busy}:Props){
       }else if(ack.correct)play('ready')
     })
   }
-  const title=stars===3?'Perfect inspection!':stars===2?'Every cart is full!':stars===1?'Halfway or better':'Try another belt'
+  const title=!target?'Belt closed':stars===3?'Perfect inspection!':stars===2?'Every cart is full!':stars===1?'Halfway or better':'Try another belt'
   return <section className={'bag-stage'+(playing?' inspecting':'')}>
     <header className="belt-head">
       {playing?<><div><span>Your rule</span><h1>{rule}</h1></div>
         <b className={'cart-count'+(full?' full':'')} aria-label={'Your cart, '+mine+' of '+quota}>
           {full?<Check/>:<ShoppingCart/>}{mine} / {quota}</b></>:
       stars!==undefined?<><h1>{title}</h1><Stars n={stars}/></>:
-      <><h1>Fill every cart</h1><b className="cart-count"><Luggage/>{count} / {target}</b></>}
+      target?<><h1>Fill every cart</h1><b className="cart-count"><Luggage/>{count} / {target}</b></>:
+      <h1>Waiting for players</h1>}
     </header>
     <p className={'belt-help'+(miss?' mismatch':'')} role="status">
       {playing?message||guidance:stars!==undefined?
+        !target?'No players were connected when the belt closed.':
         count+' of '+target+' bags tagged · '+misses+(misses===1?' miss':' misses'):
-        rule===undefined&&room.me!=='host'?'You’ll join the next inspection.':'Read your rule. If you need the same bag, ask a friend to release it.'}
+        rule===undefined&&room.me!=='host'?
+          room.round<room.total?'You’ll join the next inspection.':'Watch the last inspection.':
+          !target?'Waiting for inspectors to reconnect.':'Read your rule. If you need the same bag, ask a friend to release it.'}
     </p>
     <div className="belt-grid">
       {belt.map((bag,i)=>{
