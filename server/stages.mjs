@@ -1,6 +1,7 @@
 import { shuffle } from './deal.mjs'
 import { publishEdit } from './edit.mjs'
 import { openTaleVote } from './tales.mjs'
+import { shareLinks } from './links.mjs'
 import { openBillVote } from './bill.mjs'
 import { dubBallot } from './dub.mjs'
 import { openPhotos } from './photo.mjs'
@@ -19,6 +20,7 @@ export function openBallot(room) {
   const writers = players.filter(p => p.answer !== undefined)
   let hasOptions = true
   if (room.game === 'bill') openBillVote(room)
+  else if (room.game === 'link') hasOptions = shareLinks(room)
   else if (room.game === 'photo') hasOptions = openPhotos(room)
   else if (card.stage === 'rank') hasOptions = openRevision(room)
   else if (card.stage === 'edit') publishEdit(room)
@@ -58,6 +60,9 @@ export function openBallot(room) {
 }
 
 export function eligible(room, player) {
+  if (room.game === 'link') {
+    return player.token !== null && (room.card.stage === 'write' || !!room.card.hands[player.id]?.length)
+  }
   if (room.game === 'imposter') return player.token !== null && room.card.speakers.includes(player.id)
   if (room.game === 'parcel') return player.token !== null && room.card.crew.includes(player.id)
   if (room.game === 'cross') {

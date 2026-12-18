@@ -44,6 +44,9 @@ export function nextStep(room:Room){
   if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
   if(room.game==='cross')return {action:'reveal' as const,label:'Skip turn',status:''}
   if(room.game==='sky')return {action:'reveal' as const,label:'Check the sky',status:'ready'}
+  if(room.game==='link')return room.stage==='write'?
+    {action:'vote' as const,label:'Share clues',status:'written'}:
+    {action:'reveal' as const,label:'Reveal pairs',status:'matched'}
   if(room.game==='bid')return {action:'reveal' as const,label:'Close bids',status:'ready'}
   if(room.game==='bags')return {action:'reveal' as const,label:'Close belt',status:'ready'}
   if(room.game==='lift')return {action:'reveal' as const,label:'Open doors',status:'locked in'}

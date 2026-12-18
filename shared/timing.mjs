@@ -10,7 +10,7 @@ export const paceOptions = [
 export function secondsFor(game, pace = 1, stage, entries = 0) {
   let base = games[game].seconds
   if (stage === 'vote' || stage === 'predict') base = game === 'train' ? 60 : 25
-  if (game === 'bill' && stage === 'vote') base = 30
+  if ((game === 'bill' || game === 'link') && stage === 'vote') base = 30
   if ((game === 'museum' || game === 'photo') && stage === 'vote') base = 40
   if (game === 'dub' && stage === 'vote') return Math.max(25, Math.round((entries * 5 + 12) * Math.max(1, pace)))
   if (stage === 'judge') base = 20

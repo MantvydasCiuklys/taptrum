@@ -8,6 +8,7 @@ import { moreWords, wordTopics as drawingTopics } from './decks/sketch.mjs'
 import { moodCards } from './decks/mood.mjs'
 import { liftTrip, trips } from './decks/lift.mjs'
 import { rinks } from './decks/bank.mjs'
+import { links } from './decks/links.mjs'
 import { lots } from './decks/lots.mjs'
 import { bidLimit } from '../shared/bids.mjs'
 import { parcels } from './decks/parcel.mjs'
@@ -112,6 +113,7 @@ const decks = {
   mood: moodCards,
   lift: trips,
   bank: rinks,
+  link: links,
   bid: lots,
   parcel: parcels,
   atlas: cities,
@@ -375,6 +377,24 @@ export function take(room, count, filter) {
     let fewest = Infinity
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
     let leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
+    if (game === 'link' && recent.length) {
+      // Any run of 26 authored boards has no repeated place, even across
+      // the end. Start at random and move one board at a time. After a
+      // complete cycle, start a new run clear of the last ten boards.
+      const last = recent.at(-1)
+      const next = (last + 1) % cards.length
+      if (leastUsed.includes(next) && draws[next] < draws[last]) leastUsed = [next]
+      else {
+        const seen = new Set(recent.slice(-10).flatMap(i => cards[i]))
+        const fresh = leastUsed.filter(i => {
+          for (let j = 0; j < 10; j++) {
+            if (cards[(i+j)%cards.length].some(place => seen.has(place))) return false
+          }
+          return true
+        })
+        if (fresh.length) leastUsed = fresh
+      }
+    }
     if (game === 'bid') {
       // If a collection has as many items as there are sales left, use
       // one now. Otherwise the last sale could have two identical icons.

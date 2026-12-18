@@ -1,5 +1,12 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  link: {
+    title:'Link the Pair',min:2,duration:'6 min',seconds:45,rounds:4,lengths:[2,4,6,8],
+    tags:['Words','Creative','Guessing'],color:'#ff98c6',
+    line:'One clue. Four places. Which two go together?',
+    rules:'Write a short clue for your secret pair of places. Salt might link a kitchen and a beach. Leave out the place names. Then match up to two clues from other players.',
+    scoring:'Score 500 points for each pair you find and another 500 if anyone solves your clue.',
+  },
   bid: {
     title:'Sealed Bids',min:2,duration:'5 min',seconds:40,rounds:5,lengths:[3,5,7,10],
     tags:['Bluffing','Skill','Quick play'],color:'#f5c368',

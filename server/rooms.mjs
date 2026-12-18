@@ -20,6 +20,7 @@ import { finishChapter, plotDeal, storyMove } from './plot.mjs'
 import { buzzerDeal, buzzerMove, removeBuzz } from './buzzer.mjs'
 import { shelfDeal } from './shelf.mjs'
 import { taleLie, talesDeal } from './tales.mjs'
+import { linkDeal } from './links.mjs'
 import { billDeal, billMove, emptyCrew } from './bill.mjs'
 import { clearPhotos, photoAlbum, withdrawPhoto } from './photo.mjs'
 import { taxiDeal } from './taxi.mjs'
@@ -77,7 +78,7 @@ const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setli
 const rotates = game => ['draw','mime','describe','edit','spotlight','mood','jobs','plot','tales'].includes(game)
 // A new deal needs a full set of roles. A brief disconnect can be
 // recovered on the result screen without forcing the game to end.
-const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'parcel', 'bags', 'bid'])
+const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'parcel', 'bags', 'bid', 'link'])
 
 function crewShortage(room) {
   if (!needsCrew.has(room.game) || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
@@ -374,6 +375,7 @@ function beginRound(room, startAt = Date.now()) {
   else if (room.game === 'plot') room.card = plotDeal(room)
   else if (room.game === 'shelf') room.card = shelfDeal(room)
   else if (room.game === 'tales') room.card = talesDeal(room)
+  else if (room.game === 'link') room.card = linkDeal(room)
   else if (room.game === 'bill') room.card = billDeal(room)
   else if (room.game === 'dub') room.card = dubDeal(room)
   else if (room.game === 'taxi') room.card = taxiDeal(room)

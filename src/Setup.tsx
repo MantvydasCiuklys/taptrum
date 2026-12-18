@@ -154,6 +154,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         </div>
         {game==='dub'?<p>Voting time adjusts to fit the number of submitted lines.</p>:
           game==='intro'?<p>The host plays three clips, each longer than the last.</p>:
+          game==='link'?<p>Write your clue in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'vote'))} to find the pairs.</p>:
           game==='parcel'?<p>Each case has three shifts of {showTime(secondsFor(game,pace))}, then {showTime(secondsFor(game,pace,'accuse'))} to discuss and vote.</p>:
           game==='shop'?<p>Choose three items each round. Everyone gets {showTime(secondsFor(game,pace))} for each pick.</p>:
           game==='sky'?<p>Each attempt lasts {showTime(secondsFor(game,pace))}. If you miss, try the same cards again with a clue.</p>:
