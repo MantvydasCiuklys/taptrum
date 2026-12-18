@@ -12,9 +12,9 @@ function tune(topic,title,credit,pulse,lead,bass){
 }
 
 export const tracks=[
-  tune(concert,'Spring','Antonio Vivaldi · The Four Seasons',182,
-    'G4 E5 E5 E5 D5 C5:3 G4 G4 E5 E5 E5 D5 C5:3 G4 G4 E5 E5 E5 D5 C5:3 D5 E5:2 D5:2 C5 B4:3 G4 E5:2 D5:2 C5 B4:3 G4 C5:2',
-    'C3:8 C3:8 C3:8 G2:6 G2:4 G2:6 C3:4'),
+  tune(concert,'Spring','Antonio Vivaldi · The Four Seasons',137,
+    'E4:2 G#4:2 G#4:2 G#4:2 F#4 E4 B4:6 B4 A4 G#4:2 G#4:2 G#4:2 F#4 E4 B4:6 B4 A4 G#4:2 A4 B4 A4:2 G#4:2 F#4:2 D#4:2 B3:2 E4:4',
+    'E3:2 E3:4 B2:4 E3:4 B2:4 E3:4 B2:4 E3:4 B2:4 E3:4 A2:4 B2:4 B3:2 E3:4'),
   tune(concert,'Turkish March','Wolfgang Amadeus Mozart · Rondo alla turca',137,
     'B4 A4 G#4 A4 C5:2 -:2 D5 C5 B4 C5 E5:2 -:2 F5 E5 D#5 E5 B5 A5 G#5 A5 B5 A5 G#5 A5 C6:4 A5:2 C6:2 G5:2 E5:2 G5:2 F5:2 D5:2 F5:2 E5:2 C5:2 E5:2 D5:2 B4:4',
     '-:4 A2:2 C3:2 E3:4 A2:2 C3:2 E3:4 A2:4 E3:4 A2:4 F3:4 C3:6 D3:6 A2:6 G2:6'),
