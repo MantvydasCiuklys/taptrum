@@ -386,9 +386,12 @@ export function take(room, count, filter) {
       const fresh = leastUsed.filter(i => !labels(i).some(word => seen.has(word)))
       if (fresh.length) leastUsed = fresh
     }
-    if (game === 'lift' && room.card) {
+    if (game === 'lift' && recent.length) {
+      // A new turn clears room.card before dealing. History also carries
+      // the previous venue and fare across rematches.
+      const last = cards[recent.at(-1)]
       const varied = leastUsed.filter(i =>
-        cards[i].hotel !== room.card.hotel && cards[i].rate !== room.card.rate)
+        cards[i].hotel !== last.hotel && cards[i].rate !== last.rate)
       if (varied.length) leastUsed = varied
     }
     if (game === 'intro') {
