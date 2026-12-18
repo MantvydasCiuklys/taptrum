@@ -187,8 +187,8 @@ export const tracks=[
     'G2:8 D3:4 F#3:4 G3:4 Eb3:4 D3:4 C3:4 Bb2:4 A2:4 G2:4 D3:4'),
 
   tune(romantic,'Morning Mood','Edvard Grieg · Peer Gynt',155,
-    'B4:2 G#4:2 F#4:2 E4:2 F#4:2 G#4:2 B4:2 G#4:2 F#4:2 E4:2 F#4 G#4 F#4 G#4 A4:2 G#4:2 A4:2 C#5:2 G#4:2 C#5:2 B4:2 G#4:2 F#4:2 E4:4 -:2',
-    'E3:4 B2:2 E3:4 B2:2 E3:3 G#3:3 B3:3 E3:3 A2:4 E3:2 A3:4 E3:2 E3:3 B2:3 E3:6'),
+    'B4:2 G#4:2 F#4:2 E4:2 F#4:2 G#4:2 B4:2 G#4:2 F#4:2 E4:2 F#4 G#4 F#4 G#4 B4:2 G#4:2 B4:2 C#5:2 G#4:2 C#5:2 B4:2 G#4:2 F#4:2 E4:4 -:2',
+    'E3:4 B2:2 E3:4 B2:2 E3:3 G#3:3 B3:3 E3:3 E3:4 B2:2 C#3:4 G#3:2 E3:3 B2:3 E3:6'),
   tune(romantic,'Moonlight Sonata','Ludwig van Beethoven · Op. 27 No. 2',202,
     'G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 G#3 C#4 E4 A3 C#4 E4 A3 C#4 E4 A3 D4 F#4 A3 D4 F#4',
     'C#3:6 G#2:3 C#3:3 B2:6 E3:3 B2:3 A2:6 F#2:3 D3:3'),
