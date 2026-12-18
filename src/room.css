@@ -103,7 +103,7 @@
 @media(hover:hover){
   .choice:not(:disabled):hover,.vote:not(:disabled):hover,.sequence button:not(:disabled):hover{background:#2b2b31;border-color:#ffffff30}
 }
-.votes,.chosen,.tiny-label{margin-left:auto}
+.votes,svg.chosen,.tiny-label{margin-left:auto}
 .tiny-label{font-size:13px;font-weight:520;color:var(--text)}
 .votes{font-size:16px;gap:6px;letter-spacing:-.01em}
 .votes svg:last-child{width:17px;height:17px}
@@ -265,7 +265,7 @@
  .votes{font-size:15px;gap:5px}
  .votes svg{width:16px;height:16px}
  .tiny-label,.hidden-badge{font-size:12px}
- .chosen{width:18px}
+ svg.chosen{width:18px}
  .letter{border-radius:8px}
  .phone-hint,.hint,.fact,.lead,.secret-reveal{font-size:16px}
  .secret-reveal{gap:6px;flex-direction:column}
