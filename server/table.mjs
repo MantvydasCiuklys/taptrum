@@ -16,7 +16,9 @@ function achieved(seats, { pair, together }) {
 }
 
 export function tableDeal(room) {
-  const seats = shuffle(room.players.filter(p => p.token !== null).map(p => p.id))
+  // An empty chair can block a whole alliance's goal. Deal to connected
+  // guests, then preserve that arrangement for the rest of the round.
+  const seats = shuffle(room.players.filter(present).map(p => p.id))
   check(seats.length >= 4, 'You need at least four players.')
 
   // Start with a solution reachable through disjoint swaps. Exchanging
@@ -70,7 +72,7 @@ export function tableMove(room, player, action) {
     return
   }
   if (op === 'offer') {
-    check(player.id !== to && available(players.find(p => p.id === to)), 'Choose another available guest.')
+    check(player.id !== to && card.seats.includes(to) && available(players.find(p => p.id === to)), 'Choose another available guest.')
     check(!card.offers.some(o => o.from === player.id), 'Cancel your current offer first.')
     check(!card.offers.some(o => o.from === to && o.to === player.id), 'That guest already offered you a swap.')
     card.offers.push({ id: ++card.serial, from: player.id, to })
@@ -95,11 +97,12 @@ export function tableMove(room, player, action) {
 // Called after each action and presence change. Losing a connection
 // revokes consent, including during a break. A lone guest can't trade.
 export function tableSettled(room) {
-  const free = new Set(room.players.filter(available).map(p => p.id))
+  const players = room.players.filter(p => room.card.seats.includes(p.id))
+  const free = new Set(players.filter(available).map(p => p.id))
   room.card.offers = room.card.offers.filter(o => free.has(o.from) && free.has(o.to))
   // A short reload revokes the offer but needn't end the negotiation.
-  const returning = room.players.filter(p => p.answerGrace).length
-  return free.size + returning < 2 && room.players.some(present)
+  const returning = players.filter(p => p.answerGrace).length
+  return free.size + returning < 2 && players.some(present)
 }
 
 export function tableScore(room) {

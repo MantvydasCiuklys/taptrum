@@ -20,7 +20,9 @@ function nextTargets(room) {
 }
 
 export function skyDeal(room) {
-  const players = room.players.filter(p => p.token !== null)
+  // An absent player's fixed hand could make a fresh puzzle unsolvable.
+  // Preserve the dealt hands through reconnects until the next round.
+  const players = room.players.filter(p => p.token !== null && (p.socket || p.connected))
   const max = players.length * 3
   const targets = nextTargets(room)
   const numbers = shuffle(Array.from({ length: max }, (_, i) => i + 1))

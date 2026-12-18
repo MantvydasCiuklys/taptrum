@@ -157,9 +157,10 @@ export default function Table(props:Props){
   const [selection,select]=useState<string>()
   const [staying,stay]=useState(false)
   const host=room.me==='host'
+  const watching=!host&&!seats.includes(room.me)
   const reveal=room.phase==='reveal'
   const locked=room.players.some(p=>p.id===room.me&&p.answered)
-  const playing=!host&&!reveal&&!locked
+  const playing=!host&&!watching&&!reveal&&!locked
   const available=(p:Player)=>playing&&!outgoing&&!p.answered&&p.connected&&p.id!==room.me&&
     seats.includes(p.id)&&!incoming.some(o=>o.from===p.id)
   const choice=room.players.find(p=>p.id===selection&&available(p))
@@ -168,15 +169,18 @@ export default function Table(props:Props){
     stay(false)
     select(selection===id?undefined:id)
   }
-  const title=host?'The final seating plan':goal?.met?'You got your wish!':'Goal missed this round'
+  const title=host||watching?'The final seating plan':goal?.met?'You got your wish!':'Goal missed this round'
   return <section className="dinner">
-    {reveal?<h1>{title}</h1>:host?<header>
+    {reveal?<h1>{title}</h1>:watching?<header>
+      <h1>Watching this round</h1>
+      <p>Seats were assigned while you were away. {room.round<room.total?'Stay connected for the next round.':'Watch the final swaps.'}</p>
+    </header>:host?<header>
       <h1>Who wants to swap?</h1>
       <p>Make a deal out loud. Accept one swap or keep your seat to lock it in.</p>
     </header>:goal&&<Secret room={room} goal={goal}/>}
     {playing&&<Requests {...props}/>}
     <Seats room={room} busy={busy} selected={choice?.id} available={available} choose={choose}/>
-    {reveal?<Outcome room={room}/>:host?null:locked?
+    {reveal?<Outcome room={room}/>:host||watching?null:locked?
       <div className="dinner-done" role="status">
         <strong><LockKeyhole/>Your seat is locked</strong>
         <p>Others can still move. Your goal counts at the end.</p>

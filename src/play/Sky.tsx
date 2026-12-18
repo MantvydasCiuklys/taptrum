@@ -108,12 +108,17 @@ function Header({sky,retry}:{sky:SkyPuzzle;retry:boolean}){
   </header>
 }
 
-function Board({sky,retry}:{sky:SkyPuzzle;retry:boolean}){
+function Board({room}:{room:Room}){
+  const sky=room.sky!
+  const retry=room.stage==='retry'
+  const watching=room.me!=='host'
   return <div className={'sky-board'+(retry?' retry':'')}>
     <Header sky={sky} retry={retry}/>
     <Targets targets={sky.targets}/>
     {retry&&sky.first&&<CardRow title="First try · Highest cards" cards={sky.first} targets={sky.targets}/>}
-    <p className="sky-direction"><MicOff/>{retry?'Check your phone for a clue. Keep it to yourself.':
+    <p className="sky-direction"><MicOff/>{watching?
+      <>Cards were dealt while you were away. {room.round<room.total?'Stay connected for the next round.':'Watch the last hand.'}</>:
+      retry?'Check your phone for a clue. Keep it to yourself.':
       'Play in silence. Place one card under each symbol on your phone.'}</p>
   </div>
 }
@@ -241,6 +246,6 @@ export default function Sky(props:Props){
   if(!sky)return null
   const playing=room.me!=='host'&&!!sky.hand
   return <section className="sky-stage">
-    {room.phase==='reveal'?<Reveal room={room}/>:playing?<Arrange {...props}/>:<Board sky={sky} retry={room.stage==='retry'}/>}
+    {room.phase==='reveal'?<Reveal room={room}/>:playing?<Arrange {...props}/>:<Board room={room}/>}
   </section>
 }
