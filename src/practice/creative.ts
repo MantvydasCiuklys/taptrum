@@ -48,6 +48,7 @@ const partyCat=[
   line(gold,12,[553,52],[562,87]),line(gold,12,[541,74],[577,65]),
 ]
 
+const relayPrompt='A snowman with cat ears'
 const truth=['1992','28,800 bath toys','the North Pacific']
 
 export const creative:Examples={
@@ -98,21 +99,29 @@ export const creative:Examples={
     },
   },
   relay:{
-    start:{stage:'sketch',total:2,prompt:'A snowman with cat ears'},
-    guide:r=>r.phase==='reveal'?'Follow the original prompt through Maya’s sketch to your caption.':
+    start:{stage:'sketch',total:2,prompt:relayPrompt},
+    guide:r=>r.phase==='reveal'?
+      r.chainIndex===0?'Story 1 of 2. See your sketch with Finn’s sample caption.':
+        'Story 2 of 2. Compare Maya’s drawing with your caption.':
       r.stage==='sketch'?'Draw the scene for Finn. Keep the words off your canvas.':
       'Finn has your drawing. Give Maya’s sketch a caption in your own words.',
     move:(r,m)=>{
-      if(r.phase==='reveal'){
-        if(m.type==='showChain'&&m.index===0)return {patch:{chainStep:m.step??0}}
-        return
-      }
       if(r.stage==='sketch'&&m.type==='relay'&&m.strokes.length){
-        return {patch:{stage:'caption',round:2,prompt:'',picture:partyCat}}
+        return {patch:{stage:'caption',round:2,prompt:'',picture:partyCat,mySketches:[m.strokes]}}
       }
-      if(r.stage!=='caption'||m.type!=='answer')return
-      const chain=[{text:'A cat at a birthday party'},{id:'maya',strokes:partyCat},{id:'you',text:String(m.value)}]
-      return {patch:{phase:'reveal',chain,chainStep:0,chainIndex:0,chainCount:1,chainLength:chain.length},gain:0}
+      const sketch=r.mySketches?.[0]
+      if(!sketch||r.stage!=='caption')return
+      if(r.phase==='play'?m.type!=='answer':m.type!=='showChain')return
+      const answer=m.type==='answer'?String(m.value):String(r.answer)
+      const index=m.type==='showChain'?m.index:0
+      const step=m.type==='showChain'?m.step??0:0
+      const stories=[
+        [{text:relayPrompt},{id:'you',strokes:sketch},{id:'finn',text:'Two snowballs in a cat costume'}],
+        [{text:'A cat at a birthday party'},{id:'maya',strokes:partyCat},{id:'you',text:answer}],
+      ]
+      const chain=stories[index]
+      if(!chain?.[step])return
+      return {patch:{phase:'reveal',answer,chain,chainStep:step,chainIndex:index,chainCount:stories.length,chainLength:chain.length},gain:0}
     },
   },
   museum:{

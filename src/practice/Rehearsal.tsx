@@ -28,6 +28,10 @@ type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boole
 // same props its live screen would show, even during the private steps.
 function sharedView(room:Room):Room{
   const shared={...room,me:'host',answer:undefined,role:undefined,mine:undefined,isAuthor:false}
+  if(room.game==='relay'){
+    shared.mySketches=undefined
+    if(room.phase==='play')shared.picture=undefined
+  }
   if(shared.taxi)shared.taxi={...shared.taxi,job:undefined}
   if(shared.photo)shared.photo={...shared.photo,mine:undefined}
   if(shared.shop){
