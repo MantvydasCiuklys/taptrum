@@ -11,6 +11,7 @@ import { rinks } from './decks/bank.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { extraImposterWords } from './decks/imposter-extra.mjs'
 import { imposterPairs } from './decks/imposter-pairs.mjs'
+import { newSecrets, newPairs } from './decks/secrets.mjs'
 import { games } from '../shared/games.mjs'
 import { questionKey } from '../shared/custom.mjs'
 import { stalls } from '../shared/market.mjs'
@@ -84,8 +85,8 @@ const decks = {
   quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic]),
   likely: [...likely, ...likelyExtra],
   draw: [...words, ...moreWords],
-  // Append pairs after the classic deck to preserve saved card indexes.
-  imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs],
+  // Append both modes together to preserve saved indexes in either deck.
+  imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs],
   identity: [
     ...[...identities, ...moreIdentities].map(card => ({...card, category:identityCategory(card)})),
     ...screenIdentities, ...historyIdentities, ...stageIdentities,
