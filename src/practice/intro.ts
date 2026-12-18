@@ -5,7 +5,7 @@ import {clipAt,clipPoints} from '../../shared/intro.mjs'
 export const intro:Example={
   start:{
     prompt:'Which tune is this?',category:'Practice melody',
-    choices:['The Farmer in the Dell','Hot Cross Buns','Ring a Ring o’ Roses','Three Blind Mice'],
+    choices:['The Farmer in the Dell','Hot Cross Buns','Ring a Ring o’ Roses','Old MacDonald Had a Farm'],
     intro:{audio:{
       pulse:220,
       lead:'E4:2 D4:2 C4:4 E4:2 D4:2 C4:4 C4 C4 C4 C4 D4 D4 D4 D4 E4:2 D4:2 C4:4',
