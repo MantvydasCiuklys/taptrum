@@ -3,6 +3,7 @@ import {createPortal} from 'react-dom'
 import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X } from 'lucide-react'
 import {Picker} from './Picker'
 import {GameTile} from './GameTile'
+import NewGames from './NewGames'
 import LibraryNav from './LibraryNav'
 import {discover,defaultOrder,ordered,inCollection,personalList} from './catalog'
 import {Modal,ModalTitle} from './Dialog'
@@ -233,8 +234,12 @@ export function Library({busy,choose,current,joined=0,cancel,searchSlot,tvPendin
         </section>:
         groups.map(({title,ids},index)=>{
           const featured=grouped&&index===0&&ids.length===4
-          const arrivals=ids.length===5&&(grouped?title==='Just added':tag==='New games')
-          const cards=arrivals?(wide?'posters arrivals':'rows'):featured||!grouped?'posters':'rows'
+          const tiles=ids.map((id,i)=><GameTile key={id} id={id} players={size} saved={saved.includes(id)} priority={index===0&&i<6}
+            busy={busy} changing={!!current} choose={()=>choose(id)} preview={()=>setLooking(id)} save={()=>toggleSaved(id)}/>)
+          if(!compact&&grouped&&index>0&&title==='Just added'&&ids.length>2)return (
+            <NewGames key={title} count={ids.length} all={()=>navigate('New games')}>{tiles}</NewGames>
+          )
+          const cards=featured||!grouped?'posters':'rows'
           return <section className="shelf" key={title} aria-labelledby={'shelf-'+index}>
             <div className="shelf-heading">
               <h2 id={'shelf-'+index}>{title}{!featured&&!extras&&<span aria-live="polite">{ids.length}</span>}</h2>
@@ -250,10 +255,7 @@ export function Library({busy,choose,current,joined=0,cancel,searchSlot,tvPendin
                 </div>
               </div>}
             </div>
-            <div className={'deck '+(compact?'compact':cards)}>
-              {ids.map((id,i)=><GameTile key={id} id={id} players={size} saved={saved.includes(id)} priority={index===0&&i<6}
-                busy={busy} changing={!!current} choose={()=>choose(id)} preview={()=>setLooking(id)} save={()=>toggleSaved(id)}/>)}
-            </div>
+            <div className={'deck '+(compact?'compact':cards)}>{tiles}</div>
           </section>
         })}
       {change&&!looking&&!tuning?<UndoChange change={change} finish={finishChange}/>:<BackToTop/>}

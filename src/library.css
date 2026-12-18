@@ -85,7 +85,40 @@
 .deck{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;
 }
-.deck.arrivals{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1vw,16px)}
+.deck.arrivals{
+  --space:18px;--shown:4;grid-template-columns:none;grid-auto-flow:column;
+  grid-auto-columns:calc((100% + var(--space))/var(--shown) - var(--space));gap:var(--space);
+  overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;
+  scrollbar-width:none;scroll-padding-inline:5px;margin:-5px;padding:5px
+}
+.arrivals::-webkit-scrollbar{display:none}
+.arrivals .game-card{scroll-snap-align:start}
+.shelf-nav{display:flex;align-items:center;gap:8px}
+.shelf-nav .see-new{height:40px;padding-inline:6px;color:var(--text);font-size:14px;font-weight:580}
+.shelf-nav .icon{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-hi)}
+.shelf-nav .icon svg{width:18px;height:18px}
+.shelf-nav .icon[aria-disabled=true]{opacity:.36;cursor:default}
+@media(hover:hover){
+  .shelf-nav .icon[aria-disabled=false]:hover{background:#ffffff16}
+  .shelf-nav .see-new:hover{color:var(--lime)}
+}
+@media(max-width:1180px){
+  .deck.arrivals{--space:13px}
+}
+@media(max-width:959px){
+  .deck.arrivals{--space:12px;--shown:4}
+}
+@media(max-width:700px){
+  .deck.arrivals{--shown:2}
+}
+@media(max-width:520px){
+  .deck.arrivals{--space:10px}
+  .shelf-nav .icon{height:38px;width:38px}
+}
+@media(max-width:370px){
+  .shelf-nav{gap:5px}
+  .shelf-nav .see-new{font-size:13px}
+}
 .game-card{
   position:relative;isolation:isolate;border-radius:18px;
   container-type:inline-size;min-width:0;
@@ -142,15 +175,6 @@
 @container(max-width:244px){
   .posters .game-meta em{display:none}
   .posters .card-copy h3{font-size:20px}
-}
-@container(max-width:205px){
-  .posters.arrivals .card-copy{padding:0 10px 18px}
-  .posters.arrivals .card-copy h3{font-size:clamp(16px,10.5cqw,20px)}
-  .posters.arrivals .card-copy p{font-size:12px}
-  .posters.arrivals .game-meta{gap:5px;font-size:11px}
-  .posters.arrivals .game-meta span{gap:3px}
-  .posters.arrivals .game-meta svg{width:12px;height:12px}
-  .posters.arrivals .host-now,.posters.arrivals .bookmark{width:34px;height:34px;right:6px}
 }
 .rows,.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 .rows .game-card,.compact .game-card{border-radius:14px}
