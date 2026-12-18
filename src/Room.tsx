@@ -11,6 +11,7 @@ import Signal,{TeamResult} from './play/Signal'
 import Circuit from './play/Circuit'
 import Spotlight,{MutualPicks} from './play/Spotlight'
 import MoodMap from './play/MoodMap'
+import LastLift from './play/LastLift'
 import OneEdit from './play/OneEdit'
 import MissingMix from './play/MissingMix'
 import Market from './play/Market'
@@ -106,6 +107,7 @@ export function Round(props:Props & {socket?:Socket}){
     case 'photo':return <PhotoRound {...props}/>
     case 'dub':return <Dub {...props}/>
     case 'mood':return <MoodMap {...props}/>
+    case 'lift':return <LastLift {...props}/>
     case 'intro':return <Intro {...props}/>
     case 'shop':return <Shop {...props}/>
     case 'cross':return <Cross {...props}/>

@@ -44,6 +44,7 @@ export function nextStep(room:Room){
   if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
   if(room.game==='cross')return {action:'reveal' as const,label:'Skip turn',status:''}
   if(room.game==='sky')return {action:'reveal' as const,label:'Check the sky',status:'ready'}
+  if(room.game==='lift')return {action:'reveal' as const,label:'Open doors',status:'locked in'}
   if(room.stage==='rank')return {action:'vote' as const,label:'Open debate',status:'ranked'}
   if(room.stage==='revise')return {action:'reveal' as const,label:'Show results',status:'decided'}
   if(room.game==='bill')return room.stage==='write'?
@@ -84,6 +85,7 @@ export function nextStep(room:Room){
 }
 
 export function roundLabel(room:Room) {
+  if(room.game==='lift')return 'Ride '+room.round+' / '+room.total
   if(room.game==='taxi')return 'Junction '+room.round+' / '+room.total
   if(room.game==='shop')return 'Round '+room.round+'/'+room.total+(room.phase==='play'?' · Pick '+room.shop?.pick+'/3':'')
   if(room.game==='cross')return 'Turn '+room.round+' / 14'

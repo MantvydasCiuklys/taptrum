@@ -7,6 +7,7 @@ import {scorePaths,validatePath} from './circuit.mjs'
 import {editView,editSubmit,editScore} from './edit.mjs'
 import {spotlightView,spotlightSubmit,spotlightScore} from './spotlight.mjs'
 import {moodPoints,validPin} from '../shared/mood.mjs'
+import {liftPayout} from '../shared/lift.mjs'
 import {atlasView,atlasSubmit,atlasScore} from './atlas.mjs'
 import {pressSubmit} from './press.mjs'
 import {trainView,trainSubmit,trainScore} from './train.mjs'
@@ -167,6 +168,9 @@ export function turnView(room, seat, reveal) {
       break
     case 'mood':
       Object.assign(result, {prompt:card.prompt, featured:card.featured, axes:card.axes, category:card.category})
+      break
+    case 'lift':
+      result.lift = {floors:card.floors, double:card.double}
       break
     case 'spotlight':
       Object.assign(result,spotlightView(room,seat,reveal))
@@ -387,6 +391,9 @@ export function submit(room, player, { round, stage, value, replacement, predict
     case 'mood':
       check(validPin(value), 'Place a pin inside the map.')
       break
+    case 'lift':
+      check(Number.isInteger(value) && value >= 0 && value < room.card.floors.length, 'Choose a floor.')
+      break
     case 'spotlight':
       spotlightSubmit(room,player,value,prediction)
       break
@@ -495,6 +502,10 @@ export function finishScoring(room) {
     for (const p of players) if (p !== star) p.gain = moodPoints(p.answer, star?.answer)
   }
   else if (game === 'atlas') atlasScore(room)
+  else if (game === 'lift') {
+    const answers = players.map(p => p.answer)
+    for (const p of players) p.gain = liftPayout(card.floors, answers, p.answer)
+  }
   else if (game === 'train') trainScore(room)
   else if (game === 'table') tableScore(room)
   else if (game === 'vault') vaultScore(room)

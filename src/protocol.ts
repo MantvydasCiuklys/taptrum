@@ -56,6 +56,7 @@ export type Reservation = {
   guest:Pick<Player,'id'|'name'|'avatar'>
 }
 export type Room = {
+  lift?:{floors:{name:string;limit:number;points:number}[];double:boolean}
   display?:boolean
   taxi?:import('./play/taxiTypes').TaxiState
   poll?:import('./play/pollTypes').PollState

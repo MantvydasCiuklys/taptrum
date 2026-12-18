@@ -1,5 +1,12 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  lift: {
+    title:'Last Lift',min:3,duration:'3 min',seconds:20,rounds:5,lengths:[3,5,7,10],
+    tags:['Quick play','Bluffing','Social'],color:'#c3a1ff',
+    line:'Pick a floor. Dodge the crowd.',
+    rules:'Everyone secretly picks a floor. The higher you go, the more you can earn. Go over a floor’s rider limit and everyone on it gets zero. The lobby is always safe.',
+    scoring:'If your group fits, each rider gets the full amount shown. The last ride pays double, already included in the prices. The most points wins.',
+  },
   mood: {
     title:'Mood Map',min:2,duration:'4 min',seconds:30,rounds:0,lengths:[],
     tags:['Social','Guessing','Quick play'],color:'#78d6ff',

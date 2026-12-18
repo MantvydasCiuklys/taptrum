@@ -6,6 +6,7 @@ import type { Game } from './protocol'
 
 // Use the words a group might actually say while picking a game.
 const synonyms:Partial<Record<Game,string>>={
+  lift:'risk bluff capacity crowd push your luck elevator greed betting secret simultaneous choose strategy jackpot chances',
   mood:'friendship predict rate vibe mood pin map where would friends guess opinion preferences spectrum scale wavelength couples date night',
   taxi:'cab driving car racing co op cooperative team driver steering navigator road city directions',
   poll:'guess rank sort popularity real survey polls opinions answers percent statistics crowd family feud',

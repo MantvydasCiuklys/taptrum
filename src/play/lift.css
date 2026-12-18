@@ -1,0 +1,159 @@
+.room.match:has(.lift-game){padding-block:clamp(12px,2.4dvh,28px)}
+.room.match:has(.lift-game) .gameplay{margin-block:clamp(32px,5dvh,62px) clamp(15px,3dvh,31px)}
+.lift-game{width:min(100%,480px);margin:auto;text-align:center;container-type:inline-size}
+.lift-game header{margin-bottom:20px}
+.lift-game header h1{font-size:clamp(24px,7cqi,36px);line-height:1.16;letter-spacing:-.04em}
+.lift-game header p{color:#c6c6d0;max-width:28em;margin:8px auto 0;font-size:15px;line-height:1.4;text-wrap:balance}
+.lift-bonus{display:inline-block;font-size:14px;color:#ffd782;margin-bottom:8px;font-weight:650}
+.lift-stops{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.lift-stop{
+  --paint:#bf9cff;--edge:color-mix(in srgb,var(--paint) 34%,#18181d);
+  --surface:color-mix(in srgb,var(--paint) 9%,#141419);
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  width:100%;padding:12px 15px;gap:12px;min-width:0;text-align:left;
+  border:1px solid var(--edge);background:var(--surface);border-radius:16px;
+  font-variant-numeric:tabular-nums;isolation:isolate
+}
+.lift-stop.ground{--paint:#63dfbf}
+.lift-stop:nth-child(3){--paint:#94baff}
+.lift-stop.roof{--paint:#ffc560}
+.lift-stop.mine{border-color:var(--paint);box-shadow:inset 0 0 0 1px var(--paint);background:color-mix(in srgb,var(--paint) 16%,#15151a)}
+.lift-stop.crowded{--paint:#ff8f88}
+.lift-stop.vacant{background:#18181c;--paint:#b5b5c3}
+.lift-stop.vacant .lift-fare{text-decoration:line-through;color:#b5b5c3}
+@media(hover:hover){
+  button.lift-stop:hover{border-color:var(--paint)}
+}
+.lift-sign,.lift-fare,.lift-stop-label>span,.lift-confirm,.lift-rider,.lift-riders{
+  display:flex;align-items:center;justify-content:center;gap:6px
+}
+.lift-sign{
+  color:var(--paint);background:#101015;border:1px solid #ffffff0f;border-radius:11px;
+  width:45px;height:53px;flex-direction:column;gap:1px;line-height:1;box-shadow:inset 0 2px 6px #0006
+}
+.lift-sign b{font-size:18px}
+.lift-sign svg.lucide{width:18px;height:18px;stroke-width:2.5}
+.lift-stop-label{display:grid;gap:3px;letter-spacing:-.02em}
+.lift-stop-label strong{font-size:clamp(17px,5.1cqi,21px);line-height:1.15;letter-spacing:-.035em;font-weight:700}
+.lift-stop-label>span{font-size:14px;font-weight:500;justify-content:flex-start;line-height:1.3;color:#ceced8}
+.lift-stop-label svg.lucide{width:15px;height:15px}
+.ground .lift-stop-label>span,.crowded .lift-stop-label>span{color:var(--paint)}
+.lift-fare{color:var(--paint);font-size:clamp(18px,5.6cqi,23px);font-weight:720;letter-spacing:-.035em;white-space:nowrap;gap:5px}
+.lift-fare small{font-size:12px;font-weight:550;letter-spacing:-.01em}
+.lift-fare svg.lucide{width:17px;height:17px}
+.lift-lock,.lift-confirm{width:100%;margin-top:16px;min-height:48px}
+.lift-lock svg.lucide{width:17px;height:17px}
+.lift-confirm{color:var(--lime);font-weight:610}
+.lift-riders{
+  grid-column:1/-1;flex-wrap:wrap;justify-content:flex-start;text-align:left;gap:5px 12px;
+  color:#bfc0cc;font-size:14px;min-width:0
+}
+.lift-rider{font-weight:550;font-size:14px;color:white;min-width:0;max-width:100%}
+.lift-rider>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .lift-open .lift-stop.mine{order:-1}
+.player .lift-open .vacant .lift-sign,.sample-side .lift-open .vacant .lift-sign{height:32px}
+.player .lift-open .vacant .lift-riders,.sample-side .lift-open .vacant .lift-riders{display:none}
+.player .lift-open .vacant .lift-stop-label>span,.sample-side .lift-open .vacant .lift-stop-label>span{display:none}
+.lift-doors{display:none}
+@container(max-width:345px){
+  .lift-stop{padding:10px;gap:8px}
+  .lift-sign{width:38px;height:45px}
+  .lift-stop-label>span{font-size:13px;gap:4px}
+  .lift-fare small{display:none}
+}
+@media(min-width:810px){
+  .room.match.host:has(.lift-game){width:min(91%,1260px)}
+  .room.match.host .lift-game{width:100%}
+  .room.match.host .lift-game header{margin-bottom:clamp(18px,3dvh,44px)}
+  .room.match.host .lift-game header h1{font-size:clamp(34px,3.8cqi,52px)}
+  .room.match.host .lift-game header p{font-size:clamp(17px,1.8cqi,24px);max-width:42em}
+  .room.match.host .lift-bonus{font-size:clamp(16px,1.65cqi,23px)}
+  .room.match.host .lift-stops{grid-template-columns:repeat(var(--stops), minmax(0,1fr));gap:clamp(10px,1.5cqi,21px)}
+  .room.match.host .lift-stop{
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr auto;justify-items:center;
+    text-align:center;gap:clamp(9px,1.5dvh,18px);padding:clamp(13px,1.7cqi,23px) clamp(8px,1.2cqi,18px);
+    border-radius:20px;background:linear-gradient(180deg,var(--surface),#17171b 79%)
+  }
+  .room.match.host .lift-sign{width:70px;height:34px;flex-direction:row;gap:5px;border-radius:9px}
+  .room.match.host .lift-sign b{font-size:20px}
+  .room.match.host .lift-stop-label strong{font-size:clamp(21px,2.41cqi,34px)}
+  .room.match.host .lift-stop-label>span{justify-content:center;font-size:clamp(15px,1.6cqi,22px)}
+  .room.match.host .lift-fare{grid-row:4;font-size:clamp(28px,3.38cqi,48px)}
+  .room.match.host .lift-fare small{font-size:clamp(14px,1.47cqi,21px)}
+  .room.match.host .lift-doors,.room.match.host .lift-riders{
+    grid-area:3/1;align-self:stretch;width:100%;border-radius:9px;
+    min-height:clamp(86px,18dvh,206px);background:#0d0e13
+  }
+  .room.match.host .lift-doors{
+    overflow:hidden;display:flex;gap:2px;box-shadow:0 0 0 2px #ffffff18;
+    padding:3px;position:relative
+  }
+  .room.match.host .lift-doors i{
+    position:relative;flex:1;background:
+      linear-gradient(126deg,transparent 11%,#fff1 28%,transparent 42%,#fff1 64%,transparent 86%),
+      linear-gradient(90deg,#fffeff14,transparent 4%,#fff1 88%,#0002 97%,#fff2),
+      linear-gradient(180deg,var(--edge),var(--surface));border-radius:4px
+  }
+  .room.match.host .lift-doors i:last-child{scale:-1 1}
+  .room.match.host .lift-doors i:after{
+    content:"";position:absolute;inset:36% 12% 36% auto;width:4px;
+    background:var(--paint);border-radius:8px;box-shadow:0 0 15px var(--paint)
+  }
+  .room.match.host .lift-open .lift-doors{background:transparent}
+  .room.match.host .lift-open .lift-doors i{translate:-105% 0}
+  .room.match.host .lift-open .lift-doors i:last-child{translate:105% 0}
+  .room.match.host .lift-riders{justify-content:center;gap:6px;align-content:center;padding:9px;font-size:18px}
+  .room.match.host .lift-rider{font-size:clamp(14px,1.6cqi,20px);background:#ffffff0b;padding:4px 8px 4px 4px;border-radius:30px}
+  .room.match.host .lift-rider .avatar{width:1.5em!important;height:1.5em!important}
+  .room.match.host .lift-riders:has(>:nth-child(5)){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:7px
+  }
+  .room.match.host .lift-riders:has(>:nth-child(5)) .lift-rider{
+    font-size:clamp(12px,1.3cqi,17px);justify-content:flex-start;gap:4px;padding:2px 6px 2px 3px
+  }
+  .room.match.host .lift-open .lift-doors,.room.match.host .lift-riders{min-height:clamp(68px,12dvh,160px)}
+}
+@media(prefers-reduced-motion:no-preference) and (min-width:810px){
+  .room.match.host .lift-open .lift-doors i{animation:lift-arrival .49s var(--delay) cubic-bezier(.27,.05,.22,.98) backwards}
+  .room.match.host .lift-open :is(.lift-fare,.lift-stop-label>span,.lift-riders){animation:lift-result .26s calc(var(--delay) + 60ms) ease-out backwards}
+  .room.match.host:has(.lift-open)>.scores{animation:lift-result .26s 1.14s ease-out backwards}
+  @keyframes lift-arrival{from{translate:0 0}}
+  @keyframes lift-result{from{opacity:0;transform:translateY(5px)}}
+}
+@media(max-height:700px){
+  .room.match:has(.lift-game){padding-block:9px}
+  .room.match:has(.lift-game) .gameplay{margin-block:27px 14px}
+  .lift-game header{margin-bottom:12px}
+  .lift-game header h1{font-size:23px}
+  .lift-game header p{font-size:14px;margin-top:5px}
+  .lift-bonus{font-size:13px;margin-bottom:4px}
+  .lift-stops{gap:7px}
+  .lift-stop{gap:7px;padding:8px 10px;border-radius:13px}
+  .lift-sign{width:38px;height:41px;border-radius:8px}
+  .lift-sign b{font-size:16px}
+  .lift-lock,.lift-confirm{min-height:44px;margin-top:10px}
+}
+.sample-side .lift-game header{display:none}
+.sample-side .lift-stop{gap:7px;padding:8px 10px;border-radius:13px}
+.sample-side .lift-sign{width:38px;height:42px}
+.sample-side .lift-lock{margin-top:10px;min-height:42px}
+.sample-side .lift-stops{gap:7px}
+@media(max-height:600px){
+  .room.match.player .lift-game:not(.lift-open) header{margin-bottom:9px}
+  .room.match.player .lift-game:not(.lift-open) .lift-sign{height:38px}
+}
+@media(max-height:480px) and (min-width:540px){
+  .theme-lift:has(.room.match.player) .topbar{height:48px}
+  .room.match.player:has(.lift-game){padding-top:5px}
+  .room.match.player .lift-game{width:100%;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:10px 18px;align-items:end}
+  .room.match.player .lift-stops{grid-column:2;grid-row:1/3;align-self:center;gap:5px}
+  .room.match.player .lift-game header{grid-column:1;grid-row:1;margin:0}
+  .room.match.player .lift-game .lift-sign{height:31px;width:42px;flex-direction:row}
+  .room.match.player .lift-game .lift-stop{padding:4px 9px}
+  .room.match.player .lift-stop-label{gap:1px}
+  .room.match.player .lift-stop-label>span{font-size:12px;line-height:1.15}
+  .room.match.player .lift-stop-label strong{font-size:16px;line-height:1.1}
+  .room.match.player .lift-fare{font-size:18px}
+  .room.match.player :is(.lift-lock,.lift-confirm){margin-top:0;align-self:start;padding:0 6px;font-size:14px}
+  .room.match.player .lift-open header{align-self:start;grid-row:1/3;margin-top:8px}
+}

@@ -15,10 +15,11 @@ import {photo} from './photo'
 import {dub} from './dub'
 import {intro} from './intro'
 import {mood} from './mood'
+import {lift} from './lift'
 import {play} from '../sound'
 import './practice.css'
 
-const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood}
+const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift}
 
 type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
 

@@ -3,6 +3,7 @@ import { gradedQuiz } from './decks/graded-quiz.mjs'
 import { partyTrivia } from './decks/party-trivia.mjs'
 import { partyNight } from './decks/party-night.mjs'
 import { moodCards } from './decks/mood.mjs'
+import { liftTrip, trips } from './decks/lift.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { extraImposterWords } from './decks/imposter-extra.mjs'
 import { imposterPairs } from './decks/imposter-pairs.mjs'
@@ -100,6 +101,7 @@ const decks = {
   mix: mixes,
   spotlight,
   mood: moodCards,
+  lift: trips,
   atlas: cities,
   jobs,
   train: trainCases,
@@ -349,6 +351,11 @@ export function take(room, count, filter) {
       const fresh = leastUsed.filter(i => !labels(i).some(word => seen.has(word)))
       if (fresh.length) leastUsed = fresh
     }
+    if (game === 'lift' && room.card) {
+      const varied = leastUsed.filter(i =>
+        cards[i].hotel !== room.card.hotel && cards[i].rate !== room.card.rate)
+      if (varied.length) leastUsed = varied
+    }
     if (game === 'intro') {
       // Prefer a new composer, but never let that force a repeated tune.
       const artist = i => cards[i]?.credit.split(' · ')[0]
@@ -377,6 +384,11 @@ export function deal(room) {
     return { identities: Object.fromEntries(active.map((p, i) => [p.id, cards[i]])) }
   }
   if (room.game === 'timeline') return shuffle(take(room, 4))
+  if (room.game === 'lift') {
+    const [trip] = take(room, 1)
+    const players = room.players.filter(p => p.token !== null).length
+    return liftTrip(trip, players, room.round === (room.lengths?.lift ?? games.lift.rounds))
+  }
 
   const [card] = take(room, 1)
   if (room.game === 'spotlight'||room.game === 'mood') return { ...card, featured:room.order[room.round - 1] }
