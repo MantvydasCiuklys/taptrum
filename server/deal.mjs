@@ -41,6 +41,7 @@ import { identities } from './decks/identities.mjs'
 import { screenIdentities } from './decks/identity-screen.mjs'
 import { historyIdentities } from './decks/identity-history.mjs'
 import { stageIdentities } from './decks/identity-stage.mjs'
+import { moreIdentities as recognizableIdentities } from './decks/recognizable.mjs'
 import { expandedQuiz } from './decks/expanded.mjs'
 import { nbaExtra } from './decks/nba-extra.mjs'
 import { historyTrivia } from './decks/history-extra.mjs'
@@ -90,7 +91,7 @@ const decks = {
   imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs],
   identity: [
     ...[...identities, ...moreIdentities].map(card => ({...card, category:identityCategory(card)})),
-    ...screenIdentities, ...historyIdentities, ...stageIdentities,
+    ...screenIdentities, ...historyIdentities, ...stageIdentities, ...recognizableIdentities,
   ],
   estimate: estimates,
   dilemma: dilemmas,

@@ -53,7 +53,7 @@ export const games = {
     title:'Who Am I?', min:2, duration:'6 min', seconds:60, rounds:4, lengths:[2,4,6],
     tags:['Guessing','Trivia'], color:'#72b4ff',
     line:'Race to uncover your secret identity.',
-    rules:'Each phone gets a different mystery name. Ask friends yes-or-no questions out loud, or use the four clues that appear over time. Type your guess before the others do.',
+    rules:'You could be a movie star, a pilot or a penguin. Ask friends yes-or-no questions or follow the four clues on your phone. Type your guess and keep trying until you get it.',
     scoring:'The first to solve earns a 300-point bonus. Every correct guess earns up to 1,000 points for speed.',
   },
   likely: {
@@ -372,7 +372,7 @@ const accuracyScoring = {
   intro:'Every correct answer earns 1,000 points, even after the last clip.',
   quiz:'Every correct answer earns 1,000 points. You have the whole round to decide.',
   draw:'Every correct guess earns 1,000 points. The artist earns 500 per correct guess.',
-  identity:'Every correct name earns 1,000 points, even if someone else solves theirs first.',
+  identity:'Every correct guess earns 1,000 points, even if someone else solves theirs first.',
   press:'Earn 200 points per match and another 500 for a perfect row. You share one score per phone.',
 }
 export function hasSpeedBonus(id){ return Object.hasOwn(accuracyScoring,id) }

@@ -29,6 +29,9 @@ const keywords:Record<string,string>={
   'NBA':'basketball sports', Football:'soccer world cup sports', 'Formula 1':'f1 racing sports',
   'Movie Celebrities':'actors actresses film stars screen', 'TV Stars':'television actors',
   'Historical Figures':'history', 'Scientists & Inventors':'science', 'Famous people':'celebrities',
+  Jobs:'work professions occupations careers', Animals:'wildlife creatures pets',
+  'Film Directors':'movies cinema filmmakers', Olympians:'olympics sports athletes',
+  'Bands & Duos':'music bands groups musicians',
   'Chart hits':'music songs pop', Albums:'music recordings', Bands:'music groups',
   Directors:'movies film', Movies:'cinema film actors', Oscars:'academy awards movies film',
   'TV shows':'television series', 'World cities':'geography', Capitals:'geography countries',
@@ -73,7 +76,7 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   const term=query.trim().toLowerCase()
   const lead=trivia?['General knowledge','Family','NBA','Science','History','Movies','Music']:
     game==='draw'?['Junior','Silly scenes','Animals','Food & drink']:
-    game==='identity'?['Celebrities','Movie Celebrities','Historical Figures']:[]
+    game==='identity'?['Celebrities','Movie Celebrities','Historical Figures','Animals','Jobs']:[]
   const priority=(name:string)=>lead.includes(name)?lead.indexOf(name):lead.length
   const results=review?cards:all.filter(t=>
     t.name.toLowerCase().includes(term)||(keywords[t.name]??'').includes(term))

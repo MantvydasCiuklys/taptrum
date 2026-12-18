@@ -18,7 +18,7 @@ const synonyms:Partial<Record<Game,string>>={
   quiz: 'family kids children junior nba basketball football soccer olympics formula 1 f1 books movies geography capitals technology animals quizzes quiz questions general knowledge multiple choice history sports sport music food drink world travel movie cinema television puzzles science language',
   imposter:'impostor undercover who is the imposter secret traitor spy lie lying hidden roles deception social deduction odd one out',
   draw:'family kids children junior silly scenes animals doodle draw drawing pictures art sketching artist guess the drawing',
-  identity:'nba historical figures movie celebrities tv stars scientists famous celebrity celebrities historical people person characters guess who name clues',
+  identity:'nba historical figures movie celebrities tv stars scientists famous celebrity people person characters guess who name clues film directors olympians bands duos musicians jobs occupations animals',
   likely:'who most likely to whos nomination friends vote voting icebreaker',
   estimate:'how much many price numbers closest numerical facts',
   dilemma:'would you rather either or preferences choices this or that 50 50 voting poll',
