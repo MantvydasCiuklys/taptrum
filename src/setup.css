@@ -73,7 +73,7 @@
 .category-settings span{margin-right:auto;text-align:left}
 .category-settings small{font-size:13px;font-weight:510;color:var(--text);white-space:nowrap}
 .category-picker{width:min(552px,calc(100vw - 28px));text-align:left}
-.category-picker .dialog-content{display:flex;flex-direction:column;max-height:91dvh;padding-bottom:22px}
+.category-picker .dialog-content{display:flex;flex-direction:column;height:min(91dvh,720px);padding-bottom:22px}
 .category-picker .dialog-content h2{margin-bottom:20px}
 .category-modes,.category-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .category-modes button,.category-list button{
@@ -91,10 +91,11 @@
 .category-tools button{font-size:14px;color:var(--lime);min-height:40px}
 .category-tools button[aria-pressed=false]{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#d2ff5466}
 .category-picker .search-field{width:100%;background:var(--bg);height:44px;flex-shrink:0;padding-right:2px}
+.category-picker .search-field input{font-size:16px}
 .category-picker .search-field button{min-width:40px;height:40px}
 .category-list{
   grid-auto-rows:min-content;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#55555d transparent;
-  margin:10px -5px 0;padding:5px;height:clamp(195px,38dvh,350px);min-height:118px;overscroll-behavior:contain
+  margin:10px -5px 0;padding:5px;flex:1;min-height:118px;overscroll-behavior:contain
 }
 .category-list button{
   display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-content:center;
@@ -125,14 +126,13 @@
   .category-settings{padding:10px;gap:8px;font-size:14px}
 }
 @media(max-height:600px){
-  .category-picker .dialog-content{padding-block:17px;max-height:none}
+  .category-picker .dialog-content{padding-block:16px;min-height:450px}
+  .category-picker .dialog-content h2{margin-bottom:13px;font-size:23px}
   .category-modes button{min-height:55px;padding:8px}
   .category-modes svg.lucide{display:none}
-  .category-footer{position:sticky;bottom:0;background:var(--panel);padding-block:10px}
-}
-@media(min-height:601px){
-  .category-picker .dialog-content{height:min(91dvh,720px)}
-  .category-list{flex:1}
+  .category-tools{margin-top:4px;min-height:40px}
+  .category-list{margin-top:5px}
+  .category-footer{margin-top:7px;padding-top:10px}
 }
 @media(max-width:365px){
   .category-modes button{font-size:13px;padding:8px}
@@ -142,6 +142,32 @@
   .category-tools button{font-size:13px}
   .category-trigger svg:first-child{display:none}
   .room .with-categories .category-trigger{padding-inline:8px}
+}
+/* Keep the selection summary and search visible while browsing categories
+   on a rotated phone. Only the list needs to scroll. */
+@media(min-width:540px) and (max-height:500px){
+  .category-picker{width:min(780px,calc(100vw - 24px))}
+  .category-picker .dialog-content{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);
+    grid-template-rows:auto auto 1fr auto;column-gap:18px;padding:12px 15px;min-height:270px
+  }
+  .category-picker .dialog-content h2{grid-area:1/1;align-self:center;margin:0;padding:0;font-size:21px}
+  .category-picker .dismiss{right:12px;top:14px;min-width:40px;height:40px}
+  .category-picker .search-field{grid-area:1/2;width:calc(100% - 44px)}
+  .category-picker .category-tools{grid-area:2/2;align-self:center;font-size:14px;gap:6px;margin:0}
+  .category-tools button{font-size:13px}
+  .category-modes{grid-area:2/1;gap:6px;margin-top:6px}
+  .category-modes button{font-size:14px;min-width:0;padding:7px}
+  .category-modes small{font-size:12px}
+  .category-widen{grid-area:3/1;align-self:center;margin:0;gap:8px}
+  .category-list{grid-area:3/2/5/3;min-height:0;margin-top:-5px;grid-template-columns:1fr;gap:6px}
+  .category-list button{grid-template-columns:minmax(0,1fr) auto auto;padding:7px 10px;min-height:44px}
+  .category-list i{grid-column:3;grid-row:1}
+  .category-list small{font-size:12px}
+  .category-footer{grid-area:4/1;gap:8px;padding-top:8px;margin-top:4px}
+  .category-footer strong{font-size:14px}
+  .category-footer small{font-size:12px}
+  .category-footer button{min-width:80px;padding-inline:12px;min-height:44px}
 }
 
 .history-note a{color:inherit;text-underline-offset:3px}

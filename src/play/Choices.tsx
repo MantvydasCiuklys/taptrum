@@ -23,8 +23,10 @@ function useQuizWidth(options?:string[]){
     const measure=()=>{
       if(!grid.isConnected)return
       context.font='590 100px Inter, sans-serif'
-      const units=Math.max(...key.split('\n').map(s=>context.measureText(s).width/100))
-      grid.style.setProperty('--answer-width',String(units))
+      const widest=(parts:string[])=>Math.max(...parts.map(s=>context.measureText(s).width/100))
+      grid.style.setProperty('--answer-width',String(widest(key.split('\n'))))
+      // On phones, let phrases wrap at spaces before moving the vote count.
+      grid.style.setProperty('--answer-word',String(widest(key.split(/\s+/))))
     }
     measure()
     if(document.fonts.status==='loading')void document.fonts.ready.then(measure)
