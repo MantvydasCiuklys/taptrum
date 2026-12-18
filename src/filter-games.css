@@ -34,6 +34,7 @@ dialog.filter-games{width:min(520px,94vw)}
 }
 .filter-games p{font-size:13px;line-height:1.45;margin:7px 0 0}
 .need-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.need-list button:last-child:nth-child(odd){grid-column:1/-1}
 .need-list button{align-items:flex-start;height:auto;padding:14px;justify-content:space-between;text-align:left;line-height:1.28}
 .need-list button span{text-wrap:balance}
 .need-list small{display:block;margin-top:5px;color:#bcbcc4;font-weight:450;font-size:12px;line-height:1.36}

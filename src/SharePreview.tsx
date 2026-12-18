@@ -3,14 +3,14 @@ import {createPortal} from 'react-dom'
 import {QRCodeSVG} from 'qrcode.react'
 import {Check,Copy,RefreshCw,Share2} from 'lucide-react'
 import {games} from './games'
-import {lan,useRoomOrigin} from './useRoomOrigin'
+import {useRoomOrigin} from './useRoomOrigin'
 import {gameSlug} from './previewLinks'
 import type {Game} from './protocol'
 import {Modal,ModalTitle} from './Dialog'
 
 type LinkProps={path:string;title:string;message:string;help:string;close:()=>void}
 export function ShareLink({path,title,message,help,close}:LinkProps){
-  const {origin,retry,checking}=useRoomOrigin()
+  const {origin,lan,retry,checking}=useRoomOrigin()
   const [status,change]=useState<'ready'|'copied'|'manual'>('ready')
   const url=origin+path
   async function copy(){

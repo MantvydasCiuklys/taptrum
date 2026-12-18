@@ -77,6 +77,7 @@ const preferences:Record<Need,RegExp>={
   offstage:/\b(?:no|without) (?:performing|acting|performances?|public speaking)\b/g,
   visual:/\b(?:(?:mostly )?visual|little reading|less reading)\b/g,
   together:/\b(?:co ?op(?:erative)?|collaborative|work together)\b/g,
+  apart:/\b(?:(?:play(?:ing)? )?(?:apart|online|remotely)|remote|(?:on|over) (?:a )?(?:video|voice) call|long distance|(?:no|without)(?: a)? shared screen)\b/g,
 }
 
 export function parseDiscovery(query:string):Options & {text:string}{
@@ -93,7 +94,8 @@ export function parseDiscovery(query:string):Options & {text:string}{
     // Share the negation in "no talking or typing" but keep positive text such as "no typing and music".
     .replace(/\b(?:no|without) (typing|talking|speaking|acting|performing) (?:or|and) (?=typing|talking|speaking|acting|performing|personal questions|audio)/g,'no $1 no ')
   for(const {key} of needs){
-    const rest=text.replace(preferences[key],' ')
+    const rest=text.replace(preferences[key],(term,offset:number)=>
+      term==='remote'&&text.slice(0,offset).endsWith('tv ')?term:' ')
     if(rest!==text)selected.push(key)
     text=rest
   }

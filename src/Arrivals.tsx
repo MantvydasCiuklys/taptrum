@@ -27,7 +27,7 @@ export function Invite({room}:{room:Room}){
     </button>
     {open&&<Modal close={()=>toggle(false)} className="invite-now">
       <ModalTitle>{full?'Room full':dropIn?'Join '+games[room.game].title:'Join next game'}</ModalTitle>
-      <p>{full?'All 12 seats are taken. Returning players can scan to rejoin on the same phone.':dropIn?'Scan to join in. You can play right away.':'Scan to save a spot. You’ll join when the host returns to the lobby.'}</p>
+      <p>{full?'All 12 seats are taken. Use the invite link or scan on your original phone to rejoin.':dropIn?'Scan or open the link to play right away.':'Scan or open the link to save a spot for the next game.'}</p>
       <Suspense fallback={<p role="status">Getting the room code…</p>}>
         <JoinCard room={room} compact/>
       </Suspense>

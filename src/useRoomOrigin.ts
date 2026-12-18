@@ -2,7 +2,15 @@ import {useEffect,useState} from 'react'
 import {restore,store} from './preferences'
 
 const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname)
-export const lan=local||/^(192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(location.hostname)
+// The origin selected for the QR can differ from the host's address.
+// Use this only for connection guidance, never as an access check.
+export function isLocalLink(origin:string){
+  if(!origin)return false
+  const host=new URL(origin).hostname.toLowerCase().replace(/\.$/,'')
+  return /^(?:127|10|192\.168|169\.254|172\.(?:1[6-9]|2\d|3[01]))\./.test(host)||
+    /^\[(?:::1\]|f[cd][\da-f]{2}:|fe[89ab][\da-f]:)/.test(host)||
+    /\.(?:local|localhost|lan|home\.arpa)$/.test(host)||(!host.includes('.')&&!host.includes(':'))
+}
 
 // A link copied from the host computer must also work on a phone.
 // Reuse the network the host chose for the room QR.
@@ -28,5 +36,5 @@ export function useRoomOrigin(){
     setOrigin(url)
     store('network',url)
   }
-  return {origin,checking,addresses,select,retry:()=>refresh(n=>n+1)}
+  return {origin,lan:isLocalLink(origin),checking,addresses,select,retry:()=>refresh(n=>n+1)}
 }

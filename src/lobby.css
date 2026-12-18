@@ -19,8 +19,12 @@
 .qr-code{width:100%;height:auto;border-radius:16px}
 .scan p,.player-strip{font-size:15px;font-weight:520}
 .code,.zoom h2{font:800 clamp(41px,3.8vw,68px)/1.2 var(--display);letter-spacing:.085em;padding-left:.085em;margin:0 0 17px;user-select:all;color:var(--lime)}
-.scan input{font-size:15px;height:39px;text-align:center}
-.scan .copy-link{min-height:40px;font-size:14px;gap:8px;color:#e8e8ed;padding:0 15px;border-radius:10px}
+.scan input{font-size:16px;height:43px;text-align:center;min-width:0;width:100%;margin-top:10px;grid-column:1/-1}
+.invite-actions{display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%}
+.scan .invite-actions button{min-height:44px;font-size:14px;gap:7px;color:#e8e8ed;padding:0 14px;border-radius:10px;white-space:nowrap}
+.scan .invite-actions .share-invite{padding-inline:13px}
+.scan .invite-actions .share-invite+.copy-link{width:44px;padding:0;flex:none}
+.scan .invite-actions .lucide{width:18px;height:18px}
 .zoom{width:min(90vw,72vh);overflow:visible;text-align:center}
 .zoom .dialog-content{padding:18px}
 .zoom .dialog-content button:not(.dismiss){display:block;width:100%;cursor:zoom-out}
@@ -133,7 +137,9 @@
 .offline-scan>svg{width:42px;height:42px;color:var(--text)}
 .network-tip{font-size:13px;font-weight:510;color:var(--text);margin-top:11px;display:flex;align-items:center;gap:6px;max-width:100%;flex-wrap:wrap;justify-content:center}
 .network-tip svg{width:14px;height:14px}
-.network-address{padding:1px 3px;gap:4px;font-weight:inherit}
+.network-tip:has(.network-address){margin-block:6px -6px}
+.network-tip .network-address{min-height:44px;padding:0 10px;gap:5px;font-weight:inherit;border-radius:9px;background:var(--panel2,#252529);color:#e8e8ed}
+.network-tip .network-address:hover{background:#303035}
 .hosting-explainer{margin-bottom:20px}
 .players .own-seat{background:#d2ff540a;box-shadow:inset 0 0 0 1px #d2ff544a}
 .own-seat>span:last-child{font-size:12px;color:var(--lime);margin-left:3px}
@@ -158,7 +164,8 @@
  .room.lobby .lobby-grid .scan>.qr-link{grid-row:1/4;grid-column:1;width:100%;margin:0}
  .room.lobby .lobby-grid .scan>.qr-link svg{border-radius:11px}
  .room.lobby .lobby-grid .scan>.code{grid-column:2;font-size:clamp(28px,8.25vw,40px);margin:2px auto 5px}
- .room.lobby .lobby-grid .scan>.copy-link{font-size:13px;gap:6px;padding:0 7px;margin:0 auto;min-height:38px}
+ .room.lobby .lobby-grid .scan>.invite-actions{gap:6px;grid-column:2}
+ .room.lobby .scan .invite-actions button:only-child,.room.lobby .scan .share-invite{font-size:13px;gap:6px;padding-inline:8px}
  .room.lobby .lobby-grid .scan>.network-tip{grid-column:1/-1}
  .room.lobby .lobby-grid .seat-options{flex-direction:column;gap:15px}
  .room.lobby .lobby-grid .here-button{min-height:43px;width:100%;font-size:15px}
@@ -168,7 +175,7 @@
 }
 @media(max-width:349px){
  .players .own-seat,.players .rest-seat{grid-column:1/-1}
- .room.lobby .lobby-grid .scan>.copy-link svg{display:none}
+ .room.lobby .lobby-grid .scan .copy-link:only-child svg{display:none}
  .room.lobby .lobby-grid .scan:has(.qr-link){gap:0 6px;padding-inline:10px}
 }
 /* A reserved seat counts toward capacity but never toward the game minimum. */

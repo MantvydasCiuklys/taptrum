@@ -10,7 +10,7 @@ const steps=[
   },
   {
     title:'Join from your phones',Icon:Scan,
-    text:<>Players scan the QR code or enter the four-letter code in <b>Join room</b>.{import.meta.env.VITE_TRANSPORT!=='cloud'&&<> Hosting on a phone? Tap <b>Play on TV</b> to connect a bigger screen.</>}</>,
+    text:<>Open the invite link, scan the QR code or enter the code in <b>Join room</b>.{import.meta.env.VITE_TRANSPORT!=='cloud'&&<> Hosting on a phone? Tap <b>Play on TV</b> for a bigger screen.</>}</>,
     illustration:'A phone scans the room invitation and a player icon appears on the shared screen.',
   },
   {

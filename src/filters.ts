@@ -9,6 +9,7 @@ export const needs=[
   {key:'offstage',name:'No performing',hint:'No acting or solo presentations'},
   {key:'visual',name:'Mostly visual',hint:'Little reading after the rules'},
   {key:'together',name:'Cooperative',hint:'Work toward one shared result'},
+  {key:'apart',name:'Play apart',hint:'No shared screen needed. Use your own call for talking games'},
 ] as const
 export type Need=typeof needs[number]['key']
 export type Options={size:number;maxMinutes:number;needs:Need[]}
@@ -29,7 +30,17 @@ export function meets(id:Game,need:Need) {
     case 'neutral':return !personal.has(id)
     case 'visual':return visual.has(id)
     case 'together':return id!=='rank'&&isTeam(id)
+    case 'apart':return !['mime','spotted','mix','intro'].includes(id)
   }
+}
+
+export function apartAdvice(id:Game){
+  if(!meets(id,'apart'))return
+  if(id==='jobs')return 'Use a voice call. Name the prop out loud before you pitch.'
+  if(id==='press')return 'Play solo on each phone. No call needed.'
+  if(id==='dub')return 'Read the captions on your phone. No call needed.'
+  return talking.has(id)?'Join a voice call with your group. Keep your screen private.':
+    'Everyone plays on their own screen. No call needed.'
 }
 
 export function minutes(id:Game,n:number){

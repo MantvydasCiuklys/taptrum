@@ -1,22 +1,21 @@
 import {useEffect, useState} from 'react'
-import {Check, Copy, RefreshCw, ScanLine, MonitorCheck, Wifi, WifiOff} from 'lucide-react'
+import {Check, Copy, RefreshCw, ScanLine, MonitorCheck, Share2, Wifi, WifiOff} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import {Modal,ModalTitle} from './Dialog'
 import {Picker} from './Picker'
-import {useRoomOrigin,lan} from './useRoomOrigin'
+import {useRoomOrigin} from './useRoomOrigin'
 import type {Room} from './protocol'
 import {atCapacity} from './players'
 
-export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boolean;live?:boolean}){
-  const {code}=room
-  const full=atCapacity(room)
-  const {origin,checking,addresses,select,retry}=useRoomOrigin()
-  const [copy,setCopy] = useState('')
-  const [large, setLarge] = useState(false)
-  const url = origin+'/?join='+code
+function InviteLink({url,full,lan}:{url:string;full:boolean;lan:boolean}){
+  const [copy,setCopy]=useState<'ready'|'copied'|'manual'>('ready')
+  const [sharing,setSharing]=useState(false)
+  const native=typeof navigator.share==='function'
+  const copyLabel=full?'Copy rejoin link':'Copy invite link'
+  const shareLabel=full?'Share rejoin link':'Share invite'
   useEffect(()=>{
-    if(!copy)return
-    const handle = window.setTimeout(()=>setCopy(''),5500)
+    if(copy!=='copied')return
+    const handle = window.setTimeout(()=>setCopy('ready'),3000)
     return ()=>window.clearTimeout(handle)
   },[copy])
   const copyLink = async()=>{
@@ -25,6 +24,35 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
       setCopy('copied')
     } catch {setCopy('manual')}
   }
+  async function share(){
+    setSharing(true)
+    try{
+      const message=full?'Rejoin Taptrum on your original device.':'Join my Taptrum room.'
+      await navigator.share({title:'Taptrum',text:message+(lan?' Use the same Wi-Fi as the host.':''),url})
+    }catch(e){
+      if(!(e instanceof Error&&e.name==='AbortError'))setCopy('manual')
+    }finally{setSharing(false)}
+  }
+  return <>
+    <div className="invite-actions">
+      {native&&<button className="secondary share-invite" onClick={share} aria-label={shareLabel}
+        title={shareLabel} disabled={sharing}><Share2/>{full?'Rejoin':'Invite'}</button>}
+      <button className="copy-link secondary" onClick={copyLink} aria-live="polite"
+        aria-label={copy==='copied'?'Link copied':copyLabel} title={copyLabel}>
+        {copy==='copied'?<Check className="positive"/>:<Copy/>}{!native&&(copy==='copied'?'Link copied':copyLabel)}
+      </button>
+    </div>
+    {copy==='manual'&&<input aria-label="Room link" value={url} readOnly onFocus={e=>e.target.select()}
+      onClick={e=>e.currentTarget.select()} autoFocus/>}
+  </>
+}
+
+export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boolean;live?:boolean}){
+  const {code}=room
+  const full=atCapacity(room)
+  const {origin,lan,checking,addresses,select,retry}=useRoomOrigin()
+  const [large, setLarge] = useState(false)
+  const url = origin?new URL('/?join='+code,origin).href:''
   const qr=<QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" className="qr-code"/>
   if(live&&full&&!room.players.some(p=>!p.left&&!p.connected))return null
   if(live)return origin?<aside className="join-live">
@@ -46,12 +74,11 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
       </>}</div>}
     <p>Room code</p>
     <div className="code">{code}</div>
-    {origin&&(copy==='manual'?<input aria-label="Room link" value={url} readOnly onFocus={e=>e.target.select()} autoFocus/>:
-    <button className="copy-link secondary" onClick={copyLink}>{copy?<Check/>:<Copy/>}{copy?'Link copied':full?'Copy rejoin link':'Copy invite link'}</button>)}
+    {origin&&<InviteLink key={url} url={url} lan={lan} full={full}/>}
     {lan&&origin&&<div className="network-tip"><Wifi/>Same Wi-Fi
       {addresses.length>1&&<Picker label="Network address for phones" className="network-address" value={origin}
         options={addresses.map(link=>({value:link,label:new URL(link).hostname}))}
-        onChange={link=>{select(link);setCopy('')}}/>}
+        onChange={select}/>}
     </div>}
     {large&&<Modal className="zoom" close={()=>setLarge(false)}>
       <button onClick={()=>setLarge(false)} aria-label="Shrink QR code">{qr}</button>

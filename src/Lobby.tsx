@@ -189,7 +189,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
           <div className="empty-roster">
             <div className="scan-demo"><Smartphone/><QrCode/></div>
             <h3>Waiting for players</h3>
-            <p>Scan the QR code with each phone.</p>
+            <p>Scan the QR code or send the invite link.</p>
             {hostButton}
           </div>:
           <div className="players" aria-live="polite">{room.players.map(p=>

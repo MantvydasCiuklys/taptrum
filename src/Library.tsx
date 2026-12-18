@@ -8,7 +8,7 @@ import LibraryNav from './LibraryNav'
 import {discover,defaultOrder,ordered,inCollection,personalList} from './catalog'
 import {Modal,ModalTitle} from './Dialog'
 import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
-import {hiddenGames,blank,fits,type Options} from './filters'
+import {apartAdvice,hiddenGames,blank,fits,type Options} from './filters'
 import {HowTo} from './Home'
 import {matchGames,parseDiscovery} from './discovery'
 import {suggestNext} from './suggest'
@@ -125,12 +125,17 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
     window.addEventListener('keydown',shortcut)
     return ()=>window.removeEventListener('keydown',shortcut)
   },[])
+  const apart=options.needs.includes('apart')
   const matches=matchGames(parsed.text)
   const eligible=tooMany?[]:matches.filter(id=>fits(id,options))
   const belongs=(category:string,id:Game)=>inCollection(category,id,saved,recents,hidden)
   const count=(category:string)=>eligible.filter(id=>belongs(category,id)).length
   const choices=matches.filter(id=>belongs(tag,id))
   const library=eligible.filter(id=>belongs(tag,id))
+  if(apart&&!parsed.text&&tag==='Discover'&&!sort){
+    const first=new Set<Game>(['draw','mood','quiz','imposter'])
+    library.sort((a,b)=>Number(first.has(b))-Number(first.has(a)))
+  }
   const suggestions=library.filter(id=>id!==current)
   const searching=!!query.trim()
   const grouped=tag==='Discover'&&!searching&&!extras
@@ -281,6 +286,7 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
       </button>
     }>
       <HowTo game={looking} players={size}/>
+      {apart&&apartAdvice(looking)&&<p className="variant-hint"><b>Play apart</b> · {apartAdvice(looking)}</p>}
       {(looking==='quiz'||looking==='vault')&&<TakeQuizHistory/>}
       <div className="preview-options">
         <button className="exclude-game" onClick={()=>toggleHidden(looking)}
