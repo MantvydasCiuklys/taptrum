@@ -1,15 +1,12 @@
 import type {IntroScore} from '../play/introTypes'
-import {introClips} from '../../shared/intro.mjs'
+import {introClips,midiKey} from '../../shared/intro.mjs'
 
 // A dry felt-key attack and two lightly detuned strings. Render once per
 // round so all three cuts share the exact same notes, timing and dynamics.
 const rate=32000
-const semitones:Record<string,number>={C:0,D:2,E:4,F:5,G:7,A:9,B:11}
 const tau=2*Math.PI
 function pitch(note:string){
-  const shift=note.includes('#')?1:note.includes('b')?-1:0
-  const key=(Number(note.at(-1))+1)*12+semitones[note[0]]+shift
-  return 440*2**((key-69)/12)
+  return 440*2**((midiKey(note)-69)/12)
 }
 
 function strike(samples:Float32Array,at:number,duration:number,hz:number,volume:number){

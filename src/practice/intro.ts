@@ -1,5 +1,5 @@
 import type {Example} from './model'
-import {clipAt,clipPoints} from '../../shared/intro.mjs'
+import {clipAt,clipPoints,introLeadIn} from '../../shared/intro.mjs'
 
 // A separate practice melody so hosting afterwards never repeats the sample.
 export const intro:Example={
@@ -16,7 +16,9 @@ export const intro:Example={
     'Listen to the keyboard and pick a title. The clips grow from 2 to 4 to 7 seconds.',
   move:(r,m)=>{
     if(m.type!=='answer')return
-    const bid=clipPoints(clipAt(Date.now()-r.serverNow-700))
+    const elapsed=Date.now()-r.serverNow-introLeadIn
+    if(elapsed<0)return
+    const bid=clipPoints(clipAt(elapsed))
     return {gain:m.value===1?bid:0,patch:{
       phase:'reveal',correct:1,answer:m.value,answers:{you:m.value,maya:1,finn:3,jo:1},
       intro:{...r.intro,bid,credit:'Traditional English street cry'},

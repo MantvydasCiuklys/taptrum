@@ -1,7 +1,7 @@
 import { tracks } from './decks/intro.mjs'
 import { take, shuffle } from './deal.mjs'
 import { check, cleanText } from './validation.mjs'
-import { clipAt, clipPoints } from '../shared/intro.mjs'
+import { clipAt, clipPoints, introLeadIn, midiKey } from '../shared/intro.mjs'
 
 // Audio files and playback offsets live exclusively on the host's device.
 // Only the reviewed labels are needed to deal, score and reveal a round.
@@ -35,23 +35,47 @@ function localTrack({playlist, round}) {
   return { title, topic: 'Host playlist', credit: 'From the host’s music', local: true }
 }
 
+// A four-note opening can sound alike in different keys. Group the built-in
+// tunes once, using the same pitch conversion as the keyboard.
+const opening = new Map(tracks.map(({ title, audio }) => {
+  const keys = audio.lead.split(' ').filter(token => token[0] !== '-').slice(0, 4)
+    .map(token => midiKey(token.split(':')[0]))
+  return [title, keys.map(n => n - keys[0]).join(',')]
+}))
+
+function alternatives(track, pool) {
+  const others = shuffle(pool.filter(title => title !== track.title))
+  if (track.local) return others.slice(0, 3)
+  const heard = new Set([opening.get(track.title)])
+  const distinct = []
+  for (const title of others) {
+    const motif = opening.get(title)
+    if (heard.has(motif)) continue
+    heard.add(motif)
+    distinct.push(title)
+    if (distinct.length === 3) return distinct
+  }
+  return others.slice(0, 3)
+}
+
 export function introDeal(room) {
   const track = room.playlist ? localTrack(room) : take(room, 1)[0]
   // Plausible alternatives from the same category, without consuming
   // any of those melodies from the host's listening history.
   const pool = room.playlist?.titles ?? tracks.filter(t => t.topic === track.topic).map(t => t.title)
-  const others = shuffle(pool.filter(title => title !== track.title))
-  const choices = shuffle([track.title, ...others.slice(0, 3)])
+  const choices = shuffle([track.title, ...alternatives(track, pool)])
   return {
     track, choices, correct: choices.indexOf(track.title),
-    start: Date.now() + 700, pace: room.settings?.intro?.pace ?? 1, bids: {},
+    start: Date.now() + introLeadIn, pace: room.settings?.intro?.pace ?? 1, bids: {},
   }
 }
 
 export function introSubmit(room, player, value) {
   check(Number.isInteger(value) && value >= 0 && value < 4, 'Pick one of the four titles.')
   const { card } = room
-  const level = clipAt(Date.now() - card.start, card.pace)
+  const elapsed = Date.now() - card.start
+  check(elapsed >= 0, 'Wait for the first clip to start.')
+  const level = clipAt(elapsed, card.pace)
   card.bids[player.id] = clipPoints(level, room.accuracyOnly)
 }
 

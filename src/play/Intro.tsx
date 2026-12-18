@@ -1,13 +1,13 @@
 import {useEffect,useMemo,useState,useSyncExternalStore} from 'react'
 import {Check,Disc3,Headphones,Pause,Play,RotateCcw,Volume2} from 'lucide-react'
-import {clipAt,clipPoints,clipWindows,introClips} from '../../shared/intro.mjs'
+import {clipAt,clipPoints,clipWindows,introClips,introLeadIn} from '../../shared/intro.mjs'
 import {introKeys} from '../music/introKeys'
 import {localClip,playClip,type Clip} from '../music/localClips'
 import * as sound from '../sound'
 import type {Props} from '../players'
 import './intro.css'
 
-function Playback({clip,seconds,auto}:{clip:Clip;seconds:number;auto:boolean}){
+function Playback({clip,seconds,waiting,auto}:{clip:Clip;seconds:number;waiting:boolean;auto:boolean}){
   const enabled=useSyncExternalStore(sound.onChange,sound.isEnabled)
   const [attempt,play]=useState(0)
   const [playing,setPlaying]=useState(false)
@@ -15,7 +15,7 @@ function Playback({clip,seconds,auto}:{clip:Clip;seconds:number;auto:boolean}){
   const [stopped,stop]=useState(false)
 
   useEffect(()=>{
-    if(!enabled||stopped||(!auto&&!attempt))return
+    if(waiting||!enabled||stopped||(!auto&&!attempt))return
     const ctx=sound.getContext()
     if(!ctx||document.hidden){
       lock(true)
@@ -42,18 +42,20 @@ function Playback({clip,seconds,auto}:{clip:Clip;seconds:number;auto:boolean}){
       source.disconnect()
       setPlaying(false)
     }
-  },[auto,attempt,enabled,clip,seconds,stopped])
+  },[waiting,auto,attempt,enabled,clip,seconds,stopped])
 
   function press(){
     if(playing)return stop(true)
     if(!sound.enabled)sound.toggle()
     sound.unlock()
+    if(waiting)return
     stop(false)
     play(n=>n+1)
   }
 
-  return <button className="intro-play" onClick={press}>
-    {!enabled?<><Volume2/>Enable sound</>:playing?<><Pause/>Stop audio</>:
+  return <button className="intro-play" onClick={press} disabled={waiting&&enabled}>
+    {!enabled?<><Volume2/>Enable sound</>:waiting?<><Headphones/>{seconds}s clip</>:
+      playing?<><Pause/>Stop audio</>:
       blocked||!auto&&!attempt?<><Play/>Play {seconds}s clip</>:<><RotateCcw/>Replay {seconds}s</>}
   </button>
 }
@@ -62,7 +64,7 @@ export default function Intro({room,action,busy}:Props){
   const reveal=room.phase==='reveal'
   const host=room.me==='host'
   const speaker=room.practice?!host:!room.display&&(host||room.hosting)
-  const {audio,local,start=room.serverNow+700,credit,bid}=room.intro!
+  const {audio,local,start=room.serverNow+introLeadIn,credit,bid}=room.intro!
   const {pulse,lead,bass}=audio??{}
   const clip=useMemo(()=>local?localClip(room.code,local):
     pulse&&lead&&bass?introKeys({pulse,lead,bass}):undefined,[room.code,local,pulse,lead,bass])
@@ -70,6 +72,7 @@ export default function Intro({room,action,busy}:Props){
   // Anchor to the first snapshot. Incoming votes must not restart a clip.
   const [epoch]=useState(()=>Date.now()+start-room.serverNow)
   const [elapsed,tick]=useState(()=>Date.now()-epoch)
+  const waiting=!reveal&&elapsed<0
   const level=clipAt(elapsed,room.pace)
   const next=clipWindows(room.pace)[level+1]
   useEffect(()=>{
@@ -98,9 +101,9 @@ export default function Intro({room,action,busy}:Props){
         </div>}
       <div className="intro-controls">
         {missing?<p role="alert">Audio is missing. {room.hosting?'Open Host and choose Back to lobby':'Choose Back to lobby'} to reselect files or use built-in tunes.</p>:
-          speaker&&clip?<Playback key={room.phase+level} clip={clip} seconds={seconds} auto={!reveal&&elapsed>=0}/>:
+          speaker&&clip?<Playback key={room.phase+level} clip={clip} seconds={seconds} waiting={waiting} auto={!reveal}/>:
           !reveal&&<span><Headphones/>Listen to the host</span>}
-        {!missing&&!reveal&&<span>{elapsed<0?'Get ready':level<2?'Next clip in '+Math.ceil((next-elapsed)/1000)+'s':'Last clip'}</span>}
+        {!missing&&!reveal&&<span>{waiting?'Get ready':level<2?'Next clip in '+Math.ceil((next-elapsed)/1000)+'s':'Last clip'}</span>}
       </div>
     </div>
     <div className="intro-picks">
@@ -109,7 +112,7 @@ export default function Intro({room,action,busy}:Props){
         const winner=reveal&&i===room.correct
         const votes=answers.filter(v=>v===i).length
         return <button key={title} className={winner?'correct':mine?'mine':''} aria-pressed={host?undefined:mine}
-          disabled={host||picked||reveal||busy}
+          disabled={host||waiting||picked||reveal||busy}
           onClick={()=>action({type:'answer',value:i,round:room.round})}>
           <b>{winner?<Check aria-label="Correct"/>:'ABCD'[i]}</b><span>{title}</span>
           {mine&&!reveal&&<Check aria-label="Your pick"/>}
