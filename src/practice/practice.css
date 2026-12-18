@@ -398,3 +398,16 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .sample-side .map-tools button{width:40px}
  .sample-side .dub-again{width:40px;height:40px}
 }
+@media(min-width:540px) and (max-width:990px) and (max-height:500px){
+ .sample-side.player .sky-stage .sky-play.retry{display:flex;flex-direction:column;--sky-gap:5px;--sky-orb:35px;--sky-chip:40px;--sky-card:74px}
+ .sample-side.player .sky-play.retry .sky-cards{order:1}
+ .sample-side.player .sky-play.retry .sky-heading h1{font-size:17px}
+ .sample-side.player .sky-play.retry .sky-heading p{display:none}
+ .sample-side.player .sky-play.retry .sky-card{padding-block:3px}
+ .sample-side.player .dub-reel:has(.dub-vote:enabled){gap:9px}
+ .sample-side.player .dub-reel:has(.dub-vote:enabled) .dub-screen{display:grid;grid-template-columns:43fr 57fr;align-items:center}
+ .sample-side.player .dub-screen .dub-caption{padding:5px;font-size:14px;gap:4px}
+ .sample-side.player .dub-projection h2{font-size:16px;margin-top:7px}
+ .sample-side.player .dub-projection .dub-audio{margin-top:5px}
+ .sample-side.player .dub-stage .dub-ballot h1{font-size:17px;margin-bottom:7px}
+}
