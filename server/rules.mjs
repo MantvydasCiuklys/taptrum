@@ -32,6 +32,7 @@ import { introScore, introSubmit, introView } from './intro.mjs'
 import { rankScore, rankSubmit, rankView } from './rank.mjs'
 import { skyScore, skySubmit, skyView } from './sky.mjs'
 import { parcelScore, parcelSubmit, parcelView } from './parcel.mjs'
+import { bagsScore, bagsView } from './bags.mjs'
 import { shopScore, shopSubmit, shopView } from './shop.mjs'
 import {instruments,styleFor} from '../shared/music.mjs'
 import { check, cleanText, InvalidAction } from './validation.mjs'
@@ -128,6 +129,7 @@ export function turnView(room, seat, reveal) {
   if (game === 'rank') return rankView(room, seat, reveal)
   if (game === 'sky') return skyView(room, seat, reveal)
   if (game === 'parcel') return parcelView(room, seat, reveal)
+  if (game === 'bags') return bagsView(room, seat)
   if (game === 'shop') return shopView(room, seat, reveal)
   if (game === 'cross') return { prompt: '', stage: card.stage, cross: card.cross }
   if (game === 'identity') {
@@ -316,6 +318,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
   check(room.phase === 'play' && room.round === round && remaining > 0, 'This round has ended.')
   check(room.game !== 'bill', 'Submit a title or match the posters.')
   check(room.game !== 'cross', 'Choose a square or check the spoken word.')
+  check(room.game !== 'bags', 'Choose a bag to tag or release.')
   // These games also distinguish stages by the answer type or the player's role.
   const optionalStage = room.game === 'imposter' || room.game === 'museum' || room.game === 'tales'
   if (room.card.stage && (!optionalStage || stage !== undefined)) {
@@ -541,6 +544,7 @@ export function finishScoring(room) {
   else if (game === 'rank') rankScore(room)
   else if (game === 'sky') skyScore(room)
   else if (game === 'parcel') parcelScore(room)
+  else if (game === 'bags') bagsScore(room)
   else if (game === 'shop') shopScore(room)
   else if (game === 'jobs' && card.stage === 'vote') {
     const seller = players.find(p => p.id === card.featured)

@@ -1,0 +1,110 @@
+.room.match:has(.bag-stage){padding-block:clamp(8px,1.8dvh,24px)}
+.room.match:has(.bag-stage) .gameplay{margin-block:clamp(22px,4.4dvh,54px) clamp(10px,2.1dvh,25px)}
+.bag-stage{
+  container:bags / inline-size;width:100%;margin:auto;max-width:min(1160px,127dvh);
+  --belt-gap:clamp(6px,1.8cqi,16px);font-variant-numeric:tabular-nums
+}
+.player .bag-stage{max-width:550px}
+.belt-head,.cart-count,.belt-meter,.belt-stars,.bag-ticket{display:flex;align-items:center}
+.belt-head{justify-content:space-between;gap:10px;text-align:left}
+.belt-head>div>span{display:block;color:var(--accent);font-size:clamp(13px,3.6cqi,17px);font-weight:660;margin-bottom:4px}
+.match .belt-head h1{font:760 clamp(21px,6.15cqi,46px)/1.1 var(--display);letter-spacing:-.042em;margin:0}
+.cart-count{font-size:clamp(16px,4.6cqi,30px);font-weight:700;white-space:nowrap;gap:.4em;background:#28282d;padding:.4em .64em;border-radius:.6em}
+.cart-count svg{width:1.1em;height:1.1em;color:var(--accent)}
+.cart-count.full,.cart-count.full svg{color:var(--lime)}
+.belt-help,.belt-score{
+  color:var(--text);font-size:clamp(14px,3.82cqi,23px);font-weight:500;
+  text-align:left;margin-block:clamp(6px,1.3dvh,17px) clamp(12px,2.2dvh,20px);
+  line-height:1.32;text-wrap:pretty
+}
+.inspecting .belt-help{min-height:2.64em}
+.belt-help.mismatch{color:#ffaf96}
+.belt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--belt-gap)}
+.belt-case{
+  border-radius:clamp(10px,3cqi,24px);display:grid;justify-items:center;align-content:center;gap:clamp(2px,.65dvh,9px);
+  background:#1c1c21;border:1px solid #35353c;min-width:0;padding:clamp(4px,1dvh,12px) 3px;
+  touch-action:manipulation;transition:background .18s,border-color .18s;
+}
+button.belt-case:disabled{opacity:1}
+.belt-case .suitcase{display:block;width:100%;height:clamp(44px,min(17cqi,12.6dvh),170px);transition:transform .17s}
+.shell-0{color:#70b5ff;--rim:#b1d9ff;--shadow-shell:#3770ab}
+.shell-1{color:#ff896e;--rim:#ffb499;--shadow-shell:#c45442}
+.shell-2{color:#ffcf50;--rim:#ffe997;--shadow-shell:#ce8821}
+.bag-ticket{
+  width:100%;min-width:0;font-size:clamp(13px,3.9cqi,25px);font-weight:640;
+  justify-content:center;gap:4px;line-height:1.18
+}
+.bag-ticket strong{font-weight:740;flex:none;white-space:nowrap}
+.bag-ticket b{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-weight:560;font-size:.95em}
+.bag-ticket svg{width:1em;height:1em;stroke-width:3}
+.belt-case.mine{border-color:var(--lime);background:#272d1c;color:var(--lime);box-shadow:inset 0 0 0 1px}
+.belt-case.taken{border-color:#777582;background:#2a2a30}
+.belt-case.taken .suitcase{opacity:.67;transform:scale(.88)}
+.belt-case.invalid{border-color:#ff9779;color:#ffaf96;background:#37221d}
+.belt-case:is(.mine,.taken) .bag-ticket{animation:stamp-ticket .22s ease-out}
+@keyframes stamp-ticket{from{transform:translateY(-3px);opacity:.25}}
+@media(hover:hover){
+  button.belt-case:not(.mine,.invalid):hover{background:#2b2b32;border-color:#797987}
+  button.belt-case:hover .suitcase{transform:translateY(-2px)}
+}
+button.belt-case:active .suitcase{transform:scale(.93)}
+.belt-meter{margin-top:clamp(12px,2.7dvh,22px);gap:12px;font-size:clamp(13px,3.7cqi,17px);font-weight:620;color:var(--text)}
+.belt-meter meter{flex:1;min-width:0;height:14px;appearance:none;background:none}
+.belt-meter meter::-webkit-meter-bar{background:#2e2e34;border:0;height:7px}
+.belt-meter meter::-webkit-meter-optimum-value{background:var(--accent);border-radius:7px}
+.belt-meter meter::-moz-meter-bar{background:var(--accent);border-radius:7px}
+.belt-stars{gap:4px;color:#474750}
+.belt-stars svg{width:clamp(20px,5.4cqi,37px);height:auto}
+.belt-stars .earned{color:#ffcf54}
+.belt-score{text-align:center;margin-bottom:0}
+.bags-result{text-align:center}
+.bags-result>svg{width:76px;height:76px;color:var(--accent);margin-bottom:15px}
+.bags-result p{margin-top:13px;font-size:clamp(18px,3vw,28px)}
+.sample-side .belt-case{padding-block:4px;gap:2px}
+.sample-side .belt-case .suitcase{height:min(16cqi,60px)}
+.sample-side .belt-help{font-size:14px;margin-block:5px 9px;min-height:0}
+.sample-side .belt-head h1{font-size:21px}
+.sample-side .belt-head .cart-count{font-size:15px}
+.sample-side .belt-meter{margin-top:10px}
+@container bags (max-width:345px){
+ .belt-case.mine .bag-ticket b{display:none}
+ .bag-ticket b{font-size:12px}
+ .belt-head .cart-count{font-size:15px}
+}
+@media(max-height:690px){
+ .room.match:has(.bag-stage) .gameplay{margin-block:25px 8px}
+ .belt-case .suitcase{height:clamp(44px,min(17cqi,10.8dvh),98px)}
+ .belt-help{margin-block:6px 9px}
+ .belt-meter{margin-top:9px}
+}
+@media(min-width:500px) and (max-height:830px) and (min-height:481px){
+ .room.player .belt-case .suitcase{height:clamp(46px,calc(20dvh - 76px),92px)}
+ .room.player .belt-case{padding-block:5px;gap:3px}
+ .room.player .belt-help{font-size:17px;min-height:0;margin-block:8px 12px}
+ .room.player .belt-meter{margin-top:12px}
+ .room.player .bag-ticket{font-size:17px}
+ .room.player .belt-head h1{font-size:26px}
+}
+@media(min-width:740px) and (max-height:900px){
+ .room.host .bag-stage{max-width:min(110dvh,980px)}
+ .room.host .belt-case .suitcase{height:clamp(55px,calc(21dvh - 83px),105px)}
+ .room.host .belt-case{padding-block:5px;gap:2px}
+ .room.host .belt-help{font-size:clamp(17px,2.55dvh,22px);margin-block:6px 10px}
+ .room.host .belt-head h1{font-size:clamp(28px,4.9dvh,40px)}
+ .room.host .cart-count{font-size:23px}
+ .room.host .bag-ticket{font-size:clamp(17px,2.7dvh,24px)}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .room.match:has(.bag-stage) .gameplay{margin-block:18px 8px}
+ .room .bag-stage{max-width:740px}
+ .bag-stage .belt-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ .belt-head div>span,.bag-stage .belt-meter{display:none}
+ .belt-head .cart-count{font-size:14px}
+ .match .belt-head h1{font-size:20px}
+ .bag-stage .belt-help,.bag-stage .belt-score{font-size:13px;min-height:0;margin:4px 0 6px}
+ .bag-stage .bag-ticket{font-size:13px}
+ .sample-side .bag-ticket{gap:2px;font-size:12px}
+ .sample-side .bag-ticket b{font-size:11px}
+ .bag-stage .belt-case{padding-block:3px;gap:1px}
+ .bag-stage .belt-case .suitcase{height:clamp(38px,12.5dvh,58px)}
+}

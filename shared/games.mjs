@@ -1,5 +1,12 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  bags: {
+    title:'Baggage Check',min:2,duration:'4 min',seconds:40,rounds:4,lengths:[2,4,6,8],
+    tags:['Teamwork','Skill','Quick play'],color:'#61dddc',team:true,
+    line:'Different rules. One belt. Tag the right bags.',
+    rules:'Each phone has a rule. Tap bags that fit yours until your cart is full. Only one person can tag each bag. If a friend needs yours, tap it again to release it and take another.',
+    scoring:'Fill every cart for 3 stars, or 2 if anyone tagged a wrong bag. You get 1 star for filling at least half the spots. Releasing a bag is free.',
+  },
   parcel: {
     title:'After Hours',min:5,duration:'6 min',seconds:30,rounds:2,lengths:[1,2,3,5],
     tags:['Social','Bluffing','Guessing'],color:'#69eac2',

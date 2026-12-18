@@ -4,6 +4,7 @@ import {
 } from './rooms.mjs'
 
 const heartbeat = 10_000
+const offlineAfter = 22_000
 const error = message => ({ ok: false, error: message })
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 const credentials = (room, seat) => ({ ok: true, code: room.code, token: seat.token })
@@ -44,6 +45,15 @@ async function create(db, input) {
 function advance(room, active, now) {
   let changed = false
   let rosterChanged = false
+  // A sleeping inspector frees their cart. Settle an expired belt with
+  // presence at its deadline, before applying this poll or reconnect.
+  if (room.game === 'bags' && room.phase === 'play' && room.pausedAt == null && now >= room.endAt) {
+    for (const session of members(room)) {
+      const p = playingSeat(room, session)
+      if (p !== room.host) p.connected = !!session.token && room.endAt - session.seenAt < offlineAfter
+    }
+    changed = advanceClock(room, now)
+  }
   for (const session of members(room)) {
     // A linked player's presence follows the host's heartbeat and its seat
     // survives for the lifetime of the host session, including in the lobby.
@@ -54,7 +64,7 @@ function advance(room, active, now) {
       changed = true
       continue
     }
-    const connected = !!session.token && (session === active || now - session.seenAt < 22_000)
+    const connected = !!session.token && (session === active || now - session.seenAt < offlineAfter)
     if (p.connected !== connected) {
       p.connected = connected
       changed = true

@@ -13,6 +13,7 @@ import Spotlight,{MutualPicks} from './play/Spotlight'
 import MoodMap from './play/MoodMap'
 import LastLift from './play/LastLift'
 import BankShot from './play/BankShot'
+import BaggageCheck,{BagsResult} from './play/BaggageCheck'
 import AfterHours from './play/AfterHours'
 import OneEdit from './play/OneEdit'
 import MissingMix from './play/MissingMix'
@@ -111,6 +112,7 @@ export function Round(props:Props & {socket?:Socket}){
     case 'mood':return <MoodMap {...props}/>
     case 'lift':return <LastLift {...props}/>
     case 'bank':return <BankShot {...props}/>
+    case 'bags':return <BaggageCheck {...props}/>
     case 'intro':return <Intro {...props}/>
     case 'shop':return <Shop {...props}/>
     case 'cross':return <Cross {...props}/>
@@ -234,6 +236,7 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
     case 'spotted':return <SpottedResult room={room}/>
     case 'cross':return <CrossResult room={room}/>
     case 'sky':return <SkyResult room={room}/>
+    case 'bags':return <BagsResult room={room}/>
     case 'rank':return <RankResult room={room}/>
     case 'bill':return <BillResult room={room}/>
     case 'lens':return <LensResult room={room}/>

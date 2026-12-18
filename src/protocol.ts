@@ -77,6 +77,10 @@ export type ParcelCase={
 }
 export type Room = {
   parcel?:ParcelCase
+  bags?:{
+    belt:[number,number,number][];rule?:string;tags:(string|null)[]
+    quota:number;misses:number;target:number;count:number;stars?:number
+  }
   lift?:{floors:{name:string;limit:number;points:number}[];double:boolean}
   rink?:{
     name:string
@@ -289,6 +293,7 @@ export type Room = {
 }
 export type Credentials = {code:string;token:string}
 export type Action = {position?:string} & (
+ | {type:'tagBag';round:number;slot:number;take:boolean}
  | {type:'wave'}
  | {type:'rest';resting:boolean;id?:string}
  | {type:'buzz';number:number;op:'buzz'|'open'|'correct'|'pass'|'close'|'next'|'adjust'|'undo';revision?:number;id?:string;delta?:-1|1}

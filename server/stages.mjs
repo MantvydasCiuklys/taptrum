@@ -64,7 +64,7 @@ export function eligible(room, player) {
     const { cross, stage } = room.card
     return player.token !== null && player.id === (stage === 'pick' ? cross.speaker : cross.judge)
   }
-  if (room.game === 'sky' || room.game === 'shop') return player.token !== null && Object.hasOwn(room.card.seats, player.id)
+  if (room.game === 'sky' || room.game === 'shop' || room.game === 'bags') return player.token !== null && Object.hasOwn(room.card.seats, player.id)
   if (room.game === 'table') return player.token !== null && room.card.seats.includes(player.id)
   if (room.game === 'rank') return rankEligible(room, player)
   if (room.game === 'bill') {
