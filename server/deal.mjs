@@ -8,6 +8,8 @@ import { moreWords, wordTopics as drawingTopics } from './decks/sketch.mjs'
 import { moodCards } from './decks/mood.mjs'
 import { liftTrip, trips } from './decks/lift.mjs'
 import { rinks } from './decks/bank.mjs'
+import { lots } from './decks/lots.mjs'
+import { bidLimit } from '../shared/bids.mjs'
 import { parcels } from './decks/parcel.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { extraImposterWords } from './decks/imposter-extra.mjs'
@@ -110,6 +112,7 @@ const decks = {
   mood: moodCards,
   lift: trips,
   bank: rinks,
+  bid: lots,
   parcel: parcels,
   atlas: cities,
   jobs,
@@ -310,6 +313,7 @@ function historyLength(game) {
   // A full story shows two opening pictures and three choices per
   // narrator. Keep all of them blocked, including losing choices.
   if (game === 'plot') return 2 + 3 * 12
+  if (game === 'bid') return 3 * Math.max(...games.bid.lengths)
   if (game === 'parcel') return 3 * Math.max(...games.parcel.lengths)
   if (game === 'bill') return 6 * 6
   if (game === 'cross') return 9
@@ -371,6 +375,23 @@ export function take(room, count, filter) {
     let fewest = Infinity
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
     let leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
+    if (game === 'bid') {
+      // If a collection has as many items as there are sales left, use
+      // one now. Otherwise the last sale could have two identical icons.
+      const remaining = new Map()
+      for (const j of leastUsed) {
+        const key = cards[j].icon
+        remaining.set(key, (remaining.get(key) ?? 0) + 1)
+      }
+      const sales = Math.ceil(leastUsed.length / 3)
+      const urgent = leastUsed.filter(j => remaining.get(cards[j].icon) >= sales)
+      const icons = new Set(recent.slice(-9).map(i => cards[i].icon))
+      const newIcons = leastUsed.filter(i => !icons.has(cards[i].icon))
+      const distinct = leastUsed.filter(i => !picked.some(lot => lot.icon === cards[i].icon))
+      if (urgent.length) leastUsed = urgent
+      else if (newIcons.length) leastUsed = newIcons
+      else if (distinct.length) leastUsed = distinct
+    }
     if (game === 'draw') leastUsed = drawingChoices(room, leastUsed)
     if (game === 'bank') {
       // Avoid a mirrored version of a course just played. Prefer open
@@ -425,6 +446,16 @@ export function deal(room) {
     const active = room.players.filter(p => p.token !== null)
     const cards = take(room, active.length)
     return { identities: Object.fromEntries(active.map((p, i) => [p.id, cards[i]])) }
+  }
+  if (room.game === 'bid') {
+    const prices = [[7,11,15],[8,10,15],[6,11,16],[7,10,16],[8,11,14],[6,12,15]]
+    const range = prices[randomInt(prices.length)]
+    const values = shuffle(range)
+    const pairs = shuffle([[0,1],[0,2],[1,2]]).map(([a,b]) => values[a] > values[b] ? [a,b] : [b,a])
+    const crew = shuffle(room.players.filter(p => p.token !== null))
+    const tips = Object.fromEntries(crew.map((p,i) => [p.id,pairs[i % 3]]))
+    const count = crew.filter(p => !!(p.socket || p.connected)).length
+    return { items:take(room,3), copies:bidLimit(count), range, values, tips }
   }
   if (room.game === 'timeline') return shuffle(take(room, 4))
   if (room.game === 'lift') {

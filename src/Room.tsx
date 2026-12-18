@@ -14,6 +14,7 @@ import MoodMap from './play/MoodMap'
 import LastLift from './play/LastLift'
 import BankShot from './play/BankShot'
 import BaggageCheck,{BagsResult} from './play/BaggageCheck'
+import SealedBids from './play/SealedBids'
 import AfterHours from './play/AfterHours'
 import OneEdit from './play/OneEdit'
 import MissingMix from './play/MissingMix'
@@ -113,6 +114,7 @@ export function Round(props:Props & {socket?:Socket}){
     case 'lift':return <LastLift {...props}/>
     case 'bank':return <BankShot {...props}/>
     case 'bags':return <BaggageCheck {...props}/>
+    case 'bid':return <SealedBids {...props}/>
     case 'intro':return <Intro {...props}/>
     case 'shop':return <Shop {...props}/>
     case 'cross':return <Cross {...props}/>

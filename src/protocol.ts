@@ -81,6 +81,10 @@ export type Room = {
     belt:[number,number,number][];rule?:string;tags:(string|null)[]
     quota:number;misses:number;target:number;count:number;stars?:number
   }
+  auction?:{
+    items:{name:string;icon:string}[];range:number[];copies:number;tip?:[number,number]
+    sales?:{value:number;winners:{id:string;bid:number;points:number;split:boolean}[]}[]
+  }
   lift?:{floors:{name:string;limit:number;points:number}[];double:boolean}
   rink?:{
     name:string

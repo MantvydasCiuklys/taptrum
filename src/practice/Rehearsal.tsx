@@ -19,10 +19,11 @@ import {lift} from './lift'
 import {bank} from './bank'
 import {parcel} from './parcel'
 import {bags} from './bags'
+import {bid} from './bid'
 import {play} from '../sound'
 import './practice.css'
 
-const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift,bank,parcel,bags}
+const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift,bank,parcel,bags,bid}
 
 type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
 
@@ -37,6 +38,7 @@ function sharedView(room:Room):Room{
   if(shared.taxi)shared.taxi={...shared.taxi,job:undefined}
   if(shared.parcel)shared.parcel={...shared.parcel,file:undefined}
   if(shared.bags)shared.bags={...shared.bags,rule:undefined}
+  if(shared.auction)shared.auction={...shared.auction,tip:undefined}
   if(shared.photo)shared.photo={...shared.photo,mine:undefined}
   if(shared.shop){
     const {pick,traders,shops}=shared.shop

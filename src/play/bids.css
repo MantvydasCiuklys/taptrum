@@ -1,0 +1,176 @@
+.room.match:has(.auction){padding-block:clamp(8px,2dvh,28px)}
+.room.match:has(.auction) .gameplay{margin-block:clamp(24px,4.5dvh,58px) clamp(10px,2dvh,20px)}
+.auction{width:100%;margin:auto;container:auction / inline-size;font-variant-numeric:tabular-nums}
+.auction-heading,.auction-heading b,.auction-heading h1,.auction-tip,.lot,.lot-key,.lot-art,.lot-counter,
+.lot-counter button,.lot-counter b,.lot-value,.auction-actions,.sale-profit,.sale-winners span{
+  display:flex;align-items:center;justify-content:center
+}
+.auction-heading{flex-direction:column;gap:clamp(8px,1.5dvh,18px);margin-bottom:clamp(14px,2.75dvh,32px)}
+.match .auction-heading h1{font:750 clamp(23px,6.8cqi,44px)/1.08 var(--display);letter-spacing:-.045em;gap:8px;margin:0}
+.auction-heading h1 svg{color:var(--lime);width:1.15em;height:1.15em}
+.bidding .auction-heading{flex-direction:row;justify-content:space-between;gap:12px}
+.auction-heading b{color:var(--accent);gap:6px;font:720 clamp(17px,5.1cqi,24px)/1.3 var(--display);white-space:nowrap}
+.auction-heading b svg,.lot-value svg,.lot-counter b svg{width:1.1em;height:1.1em}
+.auction-heading p,.auction-note{font-size:clamp(14px,3.86cqi,24px);text-wrap:balance;color:var(--text);line-height:1.35}
+.auction-tip{
+  padding:clamp(10px,1.75dvh,15px) clamp(11px,3cqi,20px);border-radius:14px;text-align:left;
+  gap:10px;font-size:clamp(14px,4cqi,18px);line-height:1.37;background:#30291b;color:#fff2d8
+}
+.auction-tip svg{color:var(--accent);width:18px;height:18px;flex:none}
+.auction-tip b{font-weight:730;color:#ffe29b}
+.auction-cards{display:grid;gap:clamp(9px,2.6cqi,22px);margin-top:clamp(14px,2.5dvh,25px)}
+.lot-0{--lot:#88d1ff}.lot-1{--lot:#ff9b7e}.lot-2{--lot:#b9a4ff}
+.lot{
+  border-radius:clamp(14px,4cqi,26px);padding:clamp(10px,3cqi,15px);background:#1c1c20;
+  border:1px solid #333338;justify-content:space-between;gap:10px;min-width:0
+}
+.lot-key{gap:clamp(9px,3cqi,15px);text-align:left;min-width:0}
+.lot-art{
+  flex:none;width:clamp(42px,12.8cqi,64px);aspect-ratio:1;border-radius:25%;background:var(--lot);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--lot) 72%,white),var(--lot) 60%,color-mix(in srgb,var(--lot) 78%,#341349));
+  box-shadow:inset 0 1px 1px #ffffff6b,inset 0 -3px 1px #1608021f;
+}
+.lot-art svg{width:58%;height:58%;color:#171322}
+.lot-name{font:700 clamp(15px,4.5cqi,24px)/1.2 var(--display);letter-spacing:-.023em;text-wrap:balance;overflow-wrap:normal}
+.lot-value{gap:5px;color:var(--lot);font-size:clamp(17px,4.85cqi,26px);font-weight:720;margin-left:auto}
+.lot-counter{flex:none;gap:2px}
+.lot-counter button{height:clamp(44px,13cqi,54px);aspect-ratio:1;background:#333339;border:1px solid #48484e;border-radius:12px;touch-action:manipulation}
+.lot-counter button svg{width:20px;height:20px;stroke-width:2.4}
+.lot-counter button:disabled{opacity:.35}
+.lot-counter b{min-width:clamp(34px,10.5cqi,54px);gap:5px;font:740 clamp(20px,5.6cqi,27px)/1.1 var(--display)}
+.lot-counter b svg{color:var(--accent)}
+.auction-actions{gap:10px;margin-top:clamp(14px,2.7dvh,27px)}
+.auction-actions button{min-height:50px;font-size:clamp(15px,4.4cqi,18px);padding:8px 14px}
+.auction-actions .primary{flex:1}
+.auction-actions .secondary{width:38%}
+.auction-note{margin-top:clamp(12px,2.1dvh,23px)}
+.sale-receipt{min-width:0;width:100%;text-align:left}
+.sale-winners,.sale-winners>div{display:grid;gap:7px;font-size:clamp(14px,3.75cqi,23px)}
+.sale-winners>div{grid-template-columns:minmax(0,1fr) auto minmax(48px,auto);gap:.6em;align-items:center}
+.sale-winners b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:630}
+.sale-winners strong{text-align:right;font-weight:730}
+.sale-winners span{gap:.24em;color:var(--text);font-size:.95em}
+.sale-winners span svg{width:1.05em;height:1.05em}
+.sale-winners>span,.unsold{font-size:clamp(13px,3.6cqi,19px);color:var(--text)}
+.sale-winners .my-sale,.sale-profit.paid,.sale-log .bid-win{color:var(--lime)}
+.sale-profit{gap:6px;font-size:clamp(15px,4.2cqi,19px);font-weight:690}
+.sale-profit small{margin-left:auto;color:var(--text);font-weight:550;font-size:14px}
+.sale-log{margin:14px auto 0;max-width:670px;color:var(--text)}
+.sale-log summary{display:flex;justify-content:center;align-items:center;gap:8px;cursor:pointer;min-height:44px;font-size:15px;font-weight:600}
+.sale-log summary::after{content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg) translateY(-2px)}
+.sale-log[open] summary::after{transform:rotate(225deg) translate(-2px,-1px)}
+.sale-log table{width:100%;table-layout:fixed;font-size:clamp(13px,3.6cqi,16px);border-collapse:collapse}
+.sale-log th,.sale-log td{padding:8px 2px;border-bottom:1px solid var(--line);font-weight:570}
+.sale-log th:first-child{text-align:left;color:white;width:28%}
+.sale-log thead th{font-size:.92em}
+.lot .sale-receipt .sale-winners{padding-top:8px}
+.sold .lot{display:grid;grid-template-columns:minmax(0,1fr)}
+.sold .lot-key{justify-content:flex-start}
+.player .sold .sale-winners{display:none}
+.player .sold .sale-profit{border-top:1px solid var(--line);padding-top:9px}
+.player .sold .unsold{display:none}
+@container auction (min-width:670px){
+ .auction:not(.bidding) .auction-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .auction:not(.bidding) .lot{display:flex;flex-direction:column;justify-content:flex-start;padding:clamp(16px,2cqi,28px);gap:21px}
+ .auction:not(.bidding) .lot-key{flex-direction:column;text-align:center}
+ .auction:not(.bidding) .lot-art{width:clamp(80px,15dvh,172px)}
+ .auction.sold .lot-art{width:clamp(54px,8.5dvh,100px)}
+ .auction:not(.bidding) .lot-name{font-size:clamp(22px,2.72cqi,32px)}
+ .auction:not(.bidding) .lot-value{margin:auto}
+ .sale-receipt{margin-top:auto}
+ .sale-winners>div{grid-template-columns:minmax(0,1fr) auto minmax(3.3em,auto)}
+}
+@container auction (max-width:340px){
+ .lot{gap:6px;padding:8px}
+ .lot-art{width:37px}
+ .lot-key{gap:8px}
+ .lot-counter{gap:0}
+ .lot-counter b{min-width:32px}
+ .auction-actions button{padding-inline:8px}
+}
+@media(hover:hover){
+ .lot-counter button:enabled:hover{background:#42424a}
+ .sale-log summary:hover{color:var(--lime)}
+}
+@media(max-height:720px){
+ .auction-heading{margin-bottom:10px}
+ .auction-heading p,.auction-note{font-size:clamp(13px,3.76cqi,20px)}
+ .auction-cards{margin-top:10px;gap:9px}
+ .auction-tip{padding-block:8px}
+ .auction-actions{margin-top:10px}
+ .auction-actions button{min-height:44px}
+ .auction-note{margin-top:10px}
+ .lot{padding-block:8px}
+ .sale-log{margin-top:4px}
+}
+@media(max-height:600px){
+ .room.player .auction-note{font-size:13px}
+ .room.player .auction-heading h1{font-size:21px}
+}
+.sample-side .auction-heading h1{font-size:21px}
+.sample-side .auction-heading,.sample-side .auction-note{margin-block:5px 8px}
+.sample-side .auction-cards{margin-top:8px;gap:6px}
+.sample-side .auction-cards .lot{padding-block:6px;gap:6px}
+.sample-side .auction .lot-art{width:38px}
+.sample-side .auction-tip{padding:7px 10px;font-size:14px}
+.sample-side .auction-actions{margin-top:8px}
+.sample-side .auction-actions button{min-height:44px}
+.sample-side .auction-note,.sample-side .auction-heading p{font-size:14px}
+@media(prefers-reduced-motion:no-preference){
+ .sold .lot{animation:lot-reveal .35s both cubic-bezier(.18,.73,.32,1)}
+ .sold .lot-1{animation-delay:.16s}
+ .sold .lot-2{animation-delay:.32s}
+}
+@keyframes lot-reveal{from{opacity:0;transform:translateY(9px) scale(.97)}}
+@media(max-height:820px) and (min-width:780px){
+ .room.host .auction.sold .lot{padding:16px;gap:10px}
+ .room.host .auction.sold .lot-key{flex-direction:row;width:100%;gap:10px;text-align:left}
+ .room.host .auction.sold .lot-art{width:40px}
+ .room.host .auction.sold .lot-name{font-size:21px}
+ .room.host .auction.sold .lot-value{margin-right:0;font-size:21px}
+ .room.host .sale-winners>div{font-size:18px}
+ .room.host .auction.sold .auction-heading{gap:5px}
+ .room.host .auction.sold .auction-heading h1{font-size:32px}
+}
+@media(max-height:700px) and (max-width:480px){
+ .room.player:has(.auction) .my-score{padding-block:7px}
+ .room.player:has(.auction) .phone-hint{margin-top:6px;font-size:14px}
+ .room.player:has(.auction) .gameplay{margin-bottom:6px}
+ .room.player .sold .lot{row-gap:5px;padding-block:6px}
+ .room.player .sold .sale-profit{padding-top:5px}
+ .room.player .sold .lot-art{width:32px}
+ .room.player .sold .auction-heading{margin-bottom:0}
+ .room.player .sold .lot-key{gap:10px}
+ .room.player .auction-tip{font-size:14px;text-wrap:pretty}
+ .room.player .auction-actions,.room.player .auction-note{margin-top:8px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .room.match.player:has(.auction){width:min(94%,800px);padding-top:6px}
+ .room.match.player:has(.auction) .gameplay{margin-block:20px 6px}
+ .auction.bidding{
+   display:grid;grid-template-columns:minmax(110px,30%) 1fr;
+   gap:6px 10px;align-items:center
+ }
+ .auction.bidding .auction-heading{gap:0;align-items:flex-start;flex-direction:column;margin:0}
+ .auction.bidding .auction-heading h1{font-size:17px}
+ .auction.bidding .auction-heading b{font-size:15px}
+ .auction.bidding .auction-tip{font-size:13px;gap:6px;padding:5px 9px;border-radius:9px}
+ .auction.bidding .auction-cards{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+ .auction.bidding .lot{flex-direction:column;gap:5px;padding:5px 4px;border-radius:12px}
+ .auction.bidding .lot .lot-art{width:28px;border-radius:8px}
+ .auction.bidding .lot .lot-key{gap:6px}
+ .auction.bidding .lot-name{font-size:14px}
+ .auction.bidding .lot-counter{width:100%;justify-content:space-evenly;gap:0}
+ .auction.bidding .lot-counter button{height:40px;width:42px}
+ .auction.bidding .lot-counter b{min-width:24px;font-size:18px}
+ .auction.bidding .auction-note{grid-column:1;grid-row:3;font-size:12px;margin:0;line-height:1.2}
+ .auction.bidding .auction-actions{margin:0;grid-column:2;grid-row:3;gap:6px}
+ .auction.bidding .auction-actions button{padding:6px;font-size:14px;min-height:42px}
+ .sample-side .auction.bidding{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sample-side .auction.bidding .auction-cards{gap:4px}
+ .sample-side .auction.bidding .lot{padding-inline:1px}
+ .sample-side .auction.bidding .lot .lot-art{display:none}
+ .sample-side .auction.bidding .lot-counter button{width:clamp(34px,10.75cqi,42px);height:40px}
+ .sample-side .auction.bidding .auction-note{grid-column:1/-1;grid-row:4}
+ .sample-side .auction.bidding .auction-actions{grid-column:1/-1}
+}

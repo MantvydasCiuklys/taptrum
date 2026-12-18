@@ -1,5 +1,12 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  bid: {
+    title:'Sealed Bids',min:2,duration:'5 min',seconds:40,rounds:5,lengths:[3,5,7,10],
+    tags:['Bluffing','Skill','Quick play'],color:'#f5c368',
+    line:'Three mystery lots. Ten coins. Outbid your friends.',
+    rules:'Use your private tip to split 10 coins between three items. Bid zero to skip one. The highest bids win when the values are revealed. Each round starts with 10 new coins.',
+    scoring:'Win an item and earn 100 points per coin of profit. Bid 6 on an item worth 11 to score 500. Overpay and you get zero. Larger groups get more copies. Ties for the last copies split the profit.',
+  },
   bags: {
     title:'Baggage Check',min:2,duration:'4 min',seconds:40,rounds:4,lengths:[2,4,6,8],
     tags:['Teamwork','Skill','Quick play'],color:'#61dddc',team:true,

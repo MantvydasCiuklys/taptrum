@@ -7,6 +7,7 @@ import {scorePaths,validatePath} from './circuit.mjs'
 import {editView,editSubmit,editScore} from './edit.mjs'
 import {spotlightView,spotlightSubmit,spotlightScore} from './spotlight.mjs'
 import {moodPoints,validPin} from '../shared/mood.mjs'
+import {sellLots, validBid} from '../shared/bids.mjs'
 import {liftPayout} from '../shared/lift.mjs'
 import {drawAliases} from './decks/sketch.mjs'
 import {validShot,results as shotResults} from '../shared/bank.mjs'
@@ -178,6 +179,11 @@ export function turnView(room, seat, reveal) {
       break
     case 'lift':
       result.lift = {floors:card.floors, double:card.double}
+      break
+    case 'bid':
+      result.auction = {items:card.items, range:card.range, copies:card.copies}
+      if (card.tips[seat.id]) result.auction.tip = card.tips[seat.id]
+      if (reveal) result.auction.sales = card.sales
       break
     case 'bank':
       result.rink = card
@@ -408,6 +414,10 @@ export function submit(room, player, { round, stage, value, replacement, predict
     case 'lift':
       check(Number.isInteger(value) && value >= 0 && value < room.card.floors.length, 'Choose a floor.')
       break
+    case 'bid':
+      check(player.token !== null && Object.hasOwn(room.card.tips, player.id), 'Join the auction to bid.')
+      check(validBid(value), 'Divide all 10 coins across the three items.')
+      break
     case 'bank':
       check(validShot(value), 'Set the angle and power of your shot.')
       break
@@ -529,6 +539,12 @@ export function finishScoring(room) {
   else if (game === 'lift') {
     const answers = players.map(p => p.answer)
     for (const p of players) p.gain = liftPayout(card.floors, answers, p.answer)
+  }
+  else if (game === 'bid') {
+    const bids = Object.fromEntries(players.map(p => [p.id,p.answer]))
+    const { sales, gains } = sellLots(card.values, card.copies, bids)
+    card.sales = sales
+    for (const p of players) p.gain = gains[p.id] ?? 0
   }
   else if (game === 'train') trainScore(room)
   else if (game === 'table') tableScore(room)
