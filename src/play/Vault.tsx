@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useDraft} from './useDraft'
 import {Check, CheckCircle2, Coins, Landmark, LockKeyhole, TrendingUp, Vault as Safe, X} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint} from './controls'
@@ -19,8 +19,10 @@ function Council({room,action,busy}:Props){
   const host=room.me==='host'
   const {pot,eligible,guess,banking}=room.vault!
   const players=room.players.filter(p=>eligible.includes(p.id))
-  const [pick,setPick]=useState<string>()
-  const [safe,setSafe]=useState<boolean>()
+  // The expert and pot votes are one private, recoverable decision.
+  const [draft,setDraft]=useDraft(room)
+  const [pick,stake]=draft.split('|')
+  const safe=stake==='bank'?true:stake==='risk'?false:undefined
   const locked=room.answer!==undefined
   const bank=locked?banking:safe
   const selected=locked?room.answer:pick
@@ -35,17 +37,17 @@ function Council({room,action,busy}:Props){
     <p>{room.category} · {host?'Back one player on your phone.':'Vote for one player. You can back yourself.'}</p>
     <div className="backers">
       {players.map(p=><button key={p.id} disabled={locked||busy||host}
-        aria-pressed={!host?selected===p.id:undefined} onClick={()=>setPick(p.id)}>
+        aria-pressed={!host?selected===p.id:undefined} onClick={()=>setDraft(p.id+'|'+(stake??''))}>
         <Face small player={p}/>{selected===p.id?<Check/>:p.id===room.me&&!room.practice&&<small>You</small>}
       </button>)}
     </div>
     {pot>0?<div className="vault-risk">
       <h2>Bank {pot.toLocaleString()} or risk it?</h2>
       <div>
-        <button aria-pressed={bank===true} disabled={locked||busy||host} onClick={()=>setSafe(true)}>
+        <button aria-pressed={bank===true} disabled={locked||busy||host} onClick={()=>setDraft(pick+'|bank')}>
           <LockKeyhole/><b>Bank it</b><span>Keep the pot.<br/>Play for 500.</span>
         </button>
-        <button aria-pressed={bank===false} disabled={locked||busy||host} onClick={()=>setSafe(false)}>
+        <button aria-pressed={bank===false} disabled={locked||busy||host} onClick={()=>setDraft(pick+'|risk')}>
           <TrendingUp/><b>Risk it</b><span>Win 1,000 more<br/>or lose the pot.</span>
         </button>
       </div>

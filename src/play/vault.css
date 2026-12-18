@@ -10,7 +10,7 @@
 .backers button,.vault-risk button{min-width:0;justify-content:flex-start;background:var(--panel);border:1px solid var(--line-hi);border-radius:14px;min-height:60px;text-align:left;padding:10px 17px}
 .backers button{gap:5px}
 .backers button .face{margin-right:auto;min-width:0}
-.backers button small{font-size:13px;color:var(--text)}
+.backers button small{font-size:13px;color:var(--text);white-space:nowrap;flex:none}
 .backers button>svg{height:18px;width:18px;flex-shrink:0}
 .vault-risk{max-width:510px;margin:0 auto}
 .vault-risk h2{font-size:clamp(19px,2.45cqw,29px);margin-bottom:14px}
@@ -70,4 +70,74 @@
  .host .vault .balances>div{padding-block:8px}
  .host .final-answer{padding:20px;margin:14px auto}
  .host .final-answer h2{font-size:clamp(23px,2.1vw,29px)}
+}
+/* The first stage uses the same phone answers as Trivia Rush. Keep the
+   shared pot visible without pushing the fourth answer off short screens. */
+@media(max-width:760px),(max-height:500px) and (max-width:960px){
+  .room.match.player .vault .balances{margin-bottom:14px;max-width:420px}
+  .room.match.player .balances>div{padding:7px 10px;gap:6px}
+  .room.match.player .vault .hint{font-size:14px;margin-top:12px}
+  .room.match.player .council>p{font-size:14px;line-height:1.35}
+  .room.match.player .backers{gap:6px;margin-block:12px}
+  .room.match.player .backers button{min-height:46px;padding:6px 8px;gap:4px}
+  .room.match.player .backers .face{gap:5px;min-width:0}
+  .room.match.player .backers .avatar{scale:.86;margin-inline:-2px}
+  .room.match.player .council .primary{margin-top:12px}
+  .room.match.player .council .sealed-guess{margin-top:9px}
+  .room.match.player .vault-risk h2{margin:12px 0 8px;font-size:18px}
+  .room.match.player .vault-risk button{min-height:77px;gap:4px;padding:8px 5px}
+  .room.match.player .vault-risk button svg{display:none}
+  .room.match.player .final-answer{margin-block:12px}
+  .room.match.player .final-answer h2{font-size:19px;line-height:1.28}
+  .room.match.player .final-answer :is(p,.expert){margin-top:10px}
+  .room.match.player .vault-recap details{margin-top:8px}
+}
+@media(max-height:700px) and (max-width:760px),(max-height:500px) and (max-width:960px){
+  .room.match.player .vault .balances{margin-bottom:10px}
+  .room.match.player .balances>div{padding:5px 8px;border-radius:10px}
+  .room.match.player .balances,.room.match.player .balances b{font-size:14px}
+  .room.match.player .vault .question h1{font-size:clamp(17px,3.2dvh,21px)}
+  .room.match.player .vault .question{margin-bottom:12px}
+  .room.match.player .vault .choice{min-height:45px}
+  .room.match.player .vault .hint{font-size:13px;margin-top:10px}
+  .room.match.player .council h1{font-size:19px}
+  .room.match.player .backers button{min-height:43px;padding-block:4px}
+  .room.match.player .vault .council>p{font-size:13px;margin-top:6px}
+  .room.match.player .vault .council .primary{min-height:44px}
+  .room.match.player .council .backers{max-height:clamp(166px,calc(100dvh - 342px),325px);overflow:auto;scrollbar-width:thin}
+  .room.match.player .council:has(.vault-risk) .backers{max-height:clamp(135px,calc(100dvh - 421px),308px)}
+  .room.match.player .council .backers button:focus-visible{outline-offset:-2px}
+}
+@media(min-width:540px) and (max-width:960px) and (max-height:500px){
+  .theme-vault .room.match.player{width:94%;max-width:865px;padding-top:6px}
+  .theme-vault .room.match.player .round-bar>span{font-size:15px}
+  .theme-vault .room.match.player .countdown>span{font-size:16px}
+  .theme-vault .room.match.player .vault{display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);column-gap:14px;align-items:center}
+  .room.match.player .vault .balances{width:100%;gap:5px;align-self:start}
+  .room.match.player .balances svg{display:none}
+  .room.match.player .balances>div{gap:4px;font-size:13px;padding:5px 7px}
+  .room.match.player .vault .question{margin-bottom:0}
+  .room.match.player .vault .trivia-options{grid-area:1/2/4/3;gap:6px}
+  .room.match.player .vault .choice{padding-block:5px;font-size:16px}
+  .room.match.player .vault:has(.council){grid-template-rows:auto auto auto auto;align-items:start;min-height:calc(100dvh - 106px)}
+  .room.match.player .vault .council{display:contents}
+  .room.match.player .vault .council h1{font-size:16px;line-height:1.2}
+  .room.match.player .vault .council>p{font-size:12px;margin-top:4px}
+  .room.match.player .vault .council .backers{grid-area:1/2/5/3;margin:0 0 52px;max-height:calc(100dvh - 186px)}
+  .room.match.player .council :is(.primary,.hint){grid-area:1/2/5/3;margin:0 auto;align-self:end}
+  .room.match.player .vault .council .sealed-guess{grid-column:1/-1}
+  .room.match.player .council .vault-risk{width:100%}
+  .room.match.player .council .vault-risk h2{margin:6px 0;font-size:16px}
+  .room.match.player .council .vault-risk>div{gap:5px}
+  .room.match.player .council .vault-risk button{grid-template-columns:1fr;text-align:center;min-height:65px;gap:2px;padding:6px 3px}
+  .room.match.player .council .vault-risk button b{font-size:14px}
+  .room.match.player .council .vault-risk button span{font-size:12px}
+  .room.match.player .vault:has(.vault-recap){display:block}
+}
+@media(min-width:761px) and (min-height:501px) and (max-height:850px){
+  .room.match.player .backers{margin-block:14px;gap:8px}
+  .room.match.player .backers button{padding:6px 12px;min-height:49px}
+  .room.match.player .council .primary{margin-top:14px}
+  .room.match.player .vault-risk button{padding-block:9px}
+  .room.match.player .vault-risk h2{margin-bottom:10px}
 }
