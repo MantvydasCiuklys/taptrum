@@ -506,7 +506,7 @@ export function revealIfComplete(room) {
   const waitForDirectors = writingTitles(room)
   const active = room.players.filter(p => (waitForDirectors || online(p) || p.answerGrace) && eligible(room, p))
   if ((!active.length && !waitForDirectors) || active.some(p => p.answer === undefined)) return
-  if (room.game === 'market' && shouldRetry(room,active)) {
+  if (room.game === 'market' && shouldRetry(room)) {
     setDeadline(room,Date.now()+duration(room))
     return
   }

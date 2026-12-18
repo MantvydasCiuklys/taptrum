@@ -4,6 +4,7 @@ import {itemArt,objectLabel} from '../../shared/shelf.mjs'
 import {section,shopBonus,shopValue} from '../../shared/shop.mjs'
 import {Face,type Props} from '../players'
 import type {Room,Shop as WindowStock,Stock} from '../protocol'
+import {useDraft} from './useDraft'
 import './shop.css'
 
 type View={room:Room}
@@ -95,7 +96,8 @@ function Inventory({stock}:{stock:Stock[]}){
 }
 
 function Tray({room,action,busy}:Props){
-  const [selected,select]=useState<number>()
+  const [draft,save]=useDraft(room)
+  const selected=/^[0-3]$/.test(draft)?Number(draft):undefined
   const {pick,tray=[],stock=[]}=room.shop!
   const locked=typeof room.answer==='number'
   const index=locked?Number(room.answer):selected
@@ -119,7 +121,7 @@ function Tray({room,action,busy}:Props){
         const label=[objectLabel(card.item),categories[section(card.item)].label,'price '+card.price]
         if(extra)label.push(extra+' extra bonus points')
         return <button key={card.item} className={'shop-item'+theme(card)} disabled={busy||locked}
-          aria-label={label.join(', ')} aria-pressed={chosen} onClick={()=>select(i)}>
+          aria-label={label.join(', ')} aria-pressed={chosen} onClick={()=>save(String(i))}>
           <Price card={card}/>
           {chosen&&<span className="shop-selected"><Check/></span>}
           <Image card={card}/>

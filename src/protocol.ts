@@ -205,7 +205,7 @@ export type Room = {
     suspicion?:number
     extra?:string
   }
-  market?: {size:number;hints:{index:number;text:string;orphan:boolean;spots:number[]}[]}
+  market?: {size:number;count?:number;hints:{index:number;text:string;orphan:boolean;spots:number[]}[]}
   example?:string
   rare?:string[]
   editor?:string

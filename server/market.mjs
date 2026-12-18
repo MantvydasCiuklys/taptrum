@@ -101,7 +101,10 @@ export function marketView(room,seat,reveal){
   })
   const market={size:clues.length,hints}
   const view={choices:board,market,stage,team:room.team}
-  if(reveal)view.correct=correct
+  if(reveal){
+    view.correct=correct
+    market.count=room.card.count
+  }
   return view
 }
 
@@ -109,9 +112,10 @@ export function marketSubmit(value){
   check(Number.isInteger(value)&&value>=0&&value<16,'Pick a stall on the map.')
 }
 
-export function shouldRetry(room,active){
+export function shouldRetry(room){
   const {card}=room
-  if(card.stage!=='pin'||active.every(p=>p.answer===card.correct))return false
+  // A locked pin still counts if its owner has disconnected.
+  if(card.stage!=='pin'||!room.players.some(p=>p.answer!==undefined&&p.answer!==card.correct))return false
   card.stage='retry'
   for(const p of room.players)p.answer=undefined
   room.extensions=0
@@ -121,6 +125,7 @@ export function shouldRetry(room,active){
 export function marketScore(room){
   const active=room.players.filter(p=>online(p)||p.answer!==undefined)
   const pins=active.filter(p=>p.answer===room.card.correct).length
+  room.card.count=active.length
   room.team??={hits:0,total:0,perfect:0}
   room.team.hits+=pins
   room.team.total+=active.length

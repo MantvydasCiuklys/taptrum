@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import {Check, Undo2} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint,Prompt} from './controls'
+import {useDraft} from './useDraft'
 import {duration} from './round'
 
 function AnswerStrip({pattern,attempt='',reveal=false}:{pattern:string;attempt?:string;reveal?:boolean}){
@@ -15,7 +16,8 @@ export default function Recall({room,busy,action}:Props){
   const pattern=room.pattern!
   const [start]=useState(()=>performance.now()+room.endAt-room.serverNow-1000*(duration(room)+30*room.extensions))
   const [now,setNow]=useState(()=>performance.now())
-  const [attempt,set]=useState('')
+  const [draft,set]=useDraft(room)
+  const attempt=/^[1-9]*$/.test(draft)&&draft.length<=pattern.length?draft:''
   const reveal=room.phase==='reveal'
   const submitted=typeof room.answer==='string'
   const cadence=Math.max(625,Math.min(1050,760*room.pace))

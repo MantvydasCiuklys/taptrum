@@ -4,7 +4,7 @@ import type {Room} from '../protocol'
 // Keep a single unfinished entry in this tab, never in the shared room or
 // in long-term preferences. Pausing the clock doesn't change the entry.
 const storage='taptrum-entry'
-const entryKey=(room:Room)=>[room.code,room.me,room.gameInstance,room.round,room.stage].join('.')
+const entryKey=(room:Room)=>[room.code,room.me,room.gameInstance,room.round,room.stage??room.shop?.pick].join('.')
 const editing=(room:Room)=>!room.practice&&room.phase==='play'&&room.me!=='host'&&room.players.some(p=>p.id===room.me&&!p.answered)
 
 function read(key:string):string{
@@ -33,5 +33,7 @@ export function useDraft(room:Room){
       else sessionStorage.removeItem(storage)
     }catch{ /* The current entry still works in memory. */ }
   },[key,text,open])
-  return [text,setText] as const
+  // A timer or host can reveal before the player locks in a choice.
+  // Keep an unfinished selection out of the results, even without a remount.
+  return [room.phase==='play'?text:'',setText] as const
 }
