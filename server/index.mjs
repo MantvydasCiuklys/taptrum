@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { stat } from 'node:fs/promises'
 import { networkInterfaces } from 'node:os'
-import { serveAsset } from './assets.mjs'
+import { libraryHints, serveAsset } from './assets.mjs'
 import { fileURLToPath } from 'node:url'
 import { Server } from 'socket.io'
 import { attachRooms } from './rooms.mjs'
@@ -28,6 +28,7 @@ function nearbyAddresses() {
 }
 
 if (!viteDev) await stat(dist+'index.html').catch(() => { throw Error('Run npm run build before starting Taptrum.') })
+const hints = viteDev ? '' : await libraryHints(dist)
 
 const server = createServer(async (req,res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -49,7 +50,7 @@ const server = createServer(async (req,res) => {
   }
   if (vite) return vite.middlewares(req,res)
   try {
-    await serveAsset(req, res, dist)
+    await serveAsset(req, res, dist, hints)
   } catch {
     res.writeHead(404).end('Not found')
   }

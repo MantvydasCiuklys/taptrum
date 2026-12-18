@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { Pencil, Coffee, ArrowLeftRight, Check, Ellipsis, MonitorPlay, Info, Play, QrCode, Smartphone, Users, UserPlus, Monitor, Hand } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import { cleanText } from '../shared/input.mjs'
@@ -11,13 +11,14 @@ import GameSettings from './Setup'
 import {replayPack} from './QuizSupply'
 import {guestHistory,previousTriviaIds} from './preferences'
 import { games,rulesFor,scoringFor,resultHeading } from './games'
-import { Library } from './Library'
 import { GameArt } from './GameArt'
 import { Face,type Props } from './players'
 import type { Room,Player } from './protocol'
 import Avatar from './Avatar'
 import {useWaves,WaveBadge} from './Wave'
 import './lobby.css'
+
+const Library=lazy(()=>import('./Library'))
 
 function EditGuest({room,me,action,busy,close}:Props&{me:Player;close:()=>void}){
   const [name,rename]=useState(me.name)

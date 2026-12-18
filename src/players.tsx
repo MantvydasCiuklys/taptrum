@@ -4,6 +4,10 @@ import type { Room, Ack, Action, Player } from './protocol'
 
 export type Props = {room:Room;busy:boolean;action:(value:Action,done?:(result:Ack)=>void)=>void}
 
+export function atCapacity(room:Room){
+  return room.players.filter(p=>!p.left).length+(room.waitingCount??0)>=12
+}
+
 // For copy only. Both practice panes address the same person, even when
 // the big screen is showing the host's public view.
 export function addressAsYou(room:Room,id:string){

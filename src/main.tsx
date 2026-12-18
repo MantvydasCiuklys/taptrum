@@ -12,7 +12,6 @@ import HeaderTools from './HeaderTools'
 import {Invite,Reserved} from './Arrivals'
 import { HowTo, Join } from './Home'
 import { games } from './games'
-import { Library } from './Library'
 import {syncPreview} from './previewLinks'
 import { rememberGame, rememberQuestion, historyForRoom, savePlayed, store } from './preferences'
 import { currentSeat, forgetPlayer, forgetSeat, rememberPlayer, saveSeat } from './seats'
@@ -28,6 +27,7 @@ import './library.css'
 
 const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : io({autoConnect:false})
 const TvReceiver=lazy(()=>import('./TvReceiver'))
+const loadLibrary=()=>import('./Library')
 const television=import.meta.env.VITE_TRANSPORT!=='cloud' && /^\/tv\/?$/.test(location.pathname)
 const loadLobby=()=>import('./Lobby')
 const loadStage=()=>import('./Room')
@@ -56,6 +56,22 @@ window.addEventListener('vite:preloadError',event=>{
 })
 let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
 type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|null
+
+// Keep the header interactive while the rest of the library loads. Hosts
+// usually have its modules in cache by this point from the HTTP preload.
+function Browse(props:React.ComponentProps<typeof import('./Library').default>){
+  const [Library,ready]=useState<typeof import('./Library').default>()
+  const [failed,fail]=useState(false)
+  useEffect(()=>{
+    loadLibrary().then(mod=>ready(()=>mod.default),()=>fail(true))
+  },[])
+  if(Library)return <Library {...props}/>
+  if(failed)return <main className="loading">
+    <p>Couldn’t load the games.</p>
+    <button className="secondary" onClick={()=>location.reload()}>Reload games</button>
+  </main>
+  return <main className="loading" role="status">Loading games…</main>
+}
 
 function App(){
   const [searchSlot,setSearchSlot]=useState<HTMLDivElement|null>(null)
@@ -289,7 +305,8 @@ function App(){
       </nav>
     </div></header>
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
-    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> : <Library key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
+    {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
+      <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy} returnLobby={()=>show('lobby')}/>}

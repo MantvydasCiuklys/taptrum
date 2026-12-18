@@ -1,11 +1,13 @@
-import {useState} from 'react'
+import {lazy,Suspense,useState} from 'react'
 import {CheckCircle2, LogOut, QrCode, UsersRound} from 'lucide-react'
 import Avatar from './Avatar'
 import {Modal,ModalTitle} from './Dialog'
-import {JoinCard,atCapacity} from './JoinCard'
+import {atCapacity} from './players'
 import {games} from './games'
 import type {Reservation,Room} from './protocol'
 import './arrivals.css'
+
+const JoinCard=lazy(async()=>({default:(await import('./JoinCard')).JoinCard}))
 
 export function ArrivalCount({room}:{room:Room}){
   const n=room.waitingCount??0
@@ -26,7 +28,9 @@ export function Invite({room}:{room:Room}){
     {open&&<Modal close={()=>toggle(false)} className="invite-now">
       <ModalTitle>{full?'Room full':dropIn?'Join '+games[room.game].title:'Join next game'}</ModalTitle>
       <p>{full?'All 12 seats are taken. Returning players can scan to rejoin on the same phone.':dropIn?'Scan to join in. You can play right away.':'Scan to save a spot. You’ll join when the host returns to the lobby.'}</p>
-      <JoinCard room={room} compact/>
+      <Suspense fallback={<p role="status">Getting the room code…</p>}>
+        <JoinCard room={room} compact/>
+      </Suspense>
       <ArrivalCount room={room}/>
     </Modal>}
   </>

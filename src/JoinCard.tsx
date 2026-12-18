@@ -5,10 +5,7 @@ import {Modal,ModalTitle} from './Dialog'
 import {Picker} from './Picker'
 import {useRoomOrigin,lan} from './useRoomOrigin'
 import type {Room} from './protocol'
-
-export function atCapacity(room:Room){
-  return room.players.filter(p=>!p.left).length+(room.waitingCount??0)>=12
-}
+import {atCapacity} from './players'
 
 export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boolean;live?:boolean}){
   const {code}=room

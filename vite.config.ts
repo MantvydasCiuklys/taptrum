@@ -16,6 +16,7 @@ export default defineConfig(({mode,command})=>{
   const clips=readdirSync('public/motion').filter(file=>file.endsWith('.webm')).map(file=>file.slice(0,-5))
   return {
     plugins:[react()],
+    build:{manifest:true},
     define:{
       __MOTION_CLIPS__:JSON.stringify(clips),
       __CLERK_ORIGIN__:JSON.stringify(clerkOrigin(loadEnv(mode,process.cwd(),'VITE_'))),

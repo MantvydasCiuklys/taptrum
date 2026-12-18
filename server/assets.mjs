@@ -16,6 +16,24 @@ const encode = {
 }
 const compressed = new Map()
 
+// Start downloading the shelf alongside React for hosts. A QR invite or TV
+// connection doesn't use it. Follow the build graph only to static imports.
+export async function libraryHints(dist) {
+  const manifest = await readFile(dist+'.vite/manifest.json','utf8').then(JSON.parse).catch(()=>null)
+  const links = new Set()
+  function visit(key) {
+    const chunk = manifest?.[key]
+    if (!chunk || chunk.isEntry) return
+    const hint = '</'+chunk.file+'>; rel=modulepreload'
+    if (links.has(hint)) return
+    links.add(hint)
+    for (const style of chunk.css ?? []) links.add('</'+style+'>; rel=preload; as=style')
+    for (const dependency of chunk.imports ?? []) visit(dependency)
+  }
+  visit('src/Library.tsx')
+  return [...links].join(', ')
+}
+
 // Several people usually scan the same QR together. Share one asynchronous
 // compression job per static file and encoding, even for the first requests.
 function content(file, tag, encoding) {
@@ -39,8 +57,10 @@ function mediaRange(header, size) {
   return {start, end}
 }
 
-export async function serveAsset(req, res, dist) {
-  const path = new URL(req.url,'http://localhost').pathname
+export async function serveAsset(req, res, dist, hints = '') {
+  const {pathname:path,searchParams} = new URL(req.url,'http://localhost')
+  if (path.startsWith('/.vite/')) throw Error()
+  if (hints && path==='/' && !searchParams.has('join')) res.setHeader('Link',hints)
   const file = resolve(dist, ['/', '/tv', '/tv/'].includes(path) ? 'index.html' : '.'+path)
   if (!file.startsWith(dist)) throw Error()
   const info = await stat(file)

@@ -71,7 +71,7 @@ function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=
   </div>
 }
 
-export function Library({busy,choose,current,joined=0,cancel,searchSlot,tvPending}:LibraryProps){
+export default function Library({busy,choose,current,joined=0,cancel,searchSlot,tvPending}:LibraryProps){
   const [wide,setWide]=useState(()=>matchMedia('(min-width: 960px)').matches)
   useEffect(()=>{
     const media=matchMedia('(min-width: 960px)')
