@@ -1,10 +1,21 @@
 .lineup-actions,.mix-time,.mix-total,.mix-total>span,.skip-intro>div,.save-mix>div,.saved-lineups>div,.open-lineup{display:flex;align-items:center;gap:10px}
 .lineup-actions{margin-top:16px;flex-wrap:wrap}
 .queue-skip{display:block;margin-top:3px;color:#ffb677;font-size:13px;font-weight:520}
-.night .return-queue{padding:0 0 10px;color:var(--text);height:auto;min-height:34px;gap:6px;font-size:15px;font-weight:530}
 .lineup-actions .secondary.small{min-height:40px;padding:8px 12px;font-size:14px;gap:6px}
 .lineup-actions svg,.mix-total svg,.return-queue svg,.saved-lineups svg,.save-mix svg,.lineups p svg{width:17px;height:17px}
-.lineups h2{overflow-wrap:anywhere;line-height:1.15;margin:4px 0 12px}
+.night .dialog-content:has(>.lineups){padding:0}
+.lineups{display:flex;flex-direction:column;max-height:91dvh;padding:18px 22px}
+.lineup-heading{display:flex;align-items:center;min-height:40px;padding-right:48px;gap:6px;margin-bottom:14px}
+.lineup-heading h2{overflow-wrap:anywhere;line-height:1.15;margin:0;padding:0;min-width:0}
+.lineup-heading .return-queue{margin-left:-8px;background:var(--raised)}
+.lineup-heading:has(.return-queue) h2{font-size:22px}
+.lineup-body{
+  min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#55555d transparent;
+  scroll-padding-block:6px;margin-inline:-5px;padding:4px 5px;overscroll-behavior:contain
+}
+.lineup-save:empty{display:none}
+.lineup-library h3{margin:16px 0 8px}
+.lineup-save:empty+.lineup-library h3{margin-top:0}
 .mix-time{border-radius:13px;gap:3px;padding:4px;background:#fff1;margin-top:15px}
 .mix-time button{flex:1;border-radius:10px;font-size:15px;color:var(--text);min-height:42px}
 .mix-time button[aria-pressed=true]{background:var(--lime);color:#17191a}
@@ -15,21 +26,22 @@
   background:var(--raised);color:var(--light);box-shadow:inset 0 0 0 1px var(--line-hi)
 }
 .mix-choose svg.lucide{width:16px;height:16px}
-.mix-choose+.style-hint{margin-top:6px;font-size:13px;line-height:1.35}
 @media(max-width:375px){
   .mix-choose,.mix-style{font-size:13px}
   .mix-style{padding-inline:8px;gap:3px}
 }
 .mix-total,.skip-intro>div{justify-content:space-between;margin:18px 0 12px;font-size:16px;font-weight:610}
 .mix-total .text-button,.skip-intro .text-button{gap:6px;color:var(--lime);font-weight:575;font-size:15px}
-.mix-list>div>div,.open-lineup>div{flex:1;display:grid;gap:4px}
+.mix-list>div>div,.open-lineup>div{flex:1;display:grid;gap:4px;min-width:0}
 .mix-list>div>div>span,.open-lineup span{font-size:14px;font-weight:510;color:var(--text)}
 .mix-list>div>div>.mix-warning{color:#ffb677}
 .mix-list .suggestions{color:var(--lime);font-size:14px}
-.lineups .mix-hint{margin:14px auto 0}
+.current-mix:only-child .mix-total{margin:0 0 8px}
+.current-mix .mix-hint{margin-bottom:10px}
+.current-mix .mix-hint:has(+.mix-list .mix-warning){color:#ffb677}
 .save-mix label{display:block;margin-bottom:9px}
 .save-mix input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;flex:1;min-width:0}
-.saved-lineups>div{margin:10px 0}
+.saved-lineups{display:grid;gap:10px}
 .open-lineup{padding:10px;flex:1;background:#ffffff09;border-radius:12px;text-align:left;font-size:16px;min-width:0}
 .open-lineup .game-art{width:60px;height:46px;border-radius:8px}
 .open-lineup:hover{background:#ffffff12}
@@ -40,6 +52,14 @@
 .lineups .queue-saved{display:flex;align-items:center}
 dialog.night .game-art{height:42px;object-fit:cover;border-radius:9px}
 @media(max-width:760px){
+ .lineups{padding:14px 16px}
+ .lineup-heading{margin-bottom:8px}
+ .lineup-heading:has(.return-queue) h2{font-size:19px}
+ .lineups .night-close{margin-top:9px;padding-top:10px}
+ .lineups p{font-size:14px;line-height:1.4}
+ .mix-time,.mix-choose{margin-top:9px}
+ .mix-total{margin:6px 0}
+ .save-mix .primary{padding-inline:13px;font-size:15px}
  dialog.night .game-art{height:37px}
  .mix-time button{font-size:14px}
  .mix-list>div>div{padding-left:5px}
@@ -51,5 +71,38 @@ dialog.night .game-art{height:42px;object-fit:cover;border-radius:9px}
 }
 @media(min-width:380px) and (max-width:760px){
  .night .mix-list .game-art{display:block;flex:none;width:47px;height:39px;margin-right:2px}
- .mix-list>div>div,.mix-list b{min-width:0;overflow-wrap:anywhere}
+ .mix-list b{min-width:0}
+}
+@media(max-width:365px){
+ .saved-lineups .open-lineup{padding:9px}
+ .saved-lineups .game-art{display:none}
+ .save-mix>div,.saved-lineups>div{gap:6px}
+}
+@media(min-width:540px) and (max-height:500px){
+ .night:has(.lineups){width:min(760px,calc(100vw - 24px))}
+ .night:has(.lineups) .dismiss{top:7px;right:12px}
+ .lineups{padding:7px 13px 10px}
+ .lineup-heading{margin-bottom:5px}
+ .lineup-heading h2{font-size:21px}
+ .lineups p{font-size:13px;line-height:1.35}
+ .lineup-body:has(.mix-controls,.save-mix){
+   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);
+   gap:12px;min-height:155px;padding-block:0
+ }
+ .lineup-body:has(.mix-controls,.save-mix)>div{
+   overflow-y:auto;scrollbar-width:thin;scroll-padding-block:6px;padding:4px 5px
+ }
+ .mix-controls,.lineup-save:has(.save-mix){border-right:1px solid var(--line);padding-right:11px}
+ .lineup-library h3,.mix-total{margin:0 0 6px;font-size:16px}
+ .mix-time,.mix-choose{margin-top:7px}
+ .mix-time button{font-size:13px;min-height:39px}
+ .mix-style,.mix-choose{font-size:13px;gap:4px}
+ .mix-style{padding-inline:7px}
+ .lineups .mix-list .game-art,.saved-lineups .game-art{display:none}
+ .lineups .mix-list>div{min-height:50px;padding:4px;gap:2px}
+ .saved-lineups .open-lineup{padding:8px}
+ .save-mix .primary{padding-inline:12px;font-size:14px}
+ .save-mix>div{gap:6px}
+ .lineups .night-close{margin-top:6px;padding-top:7px}
+ .lineups .night-close button{width:auto;min-width:175px;min-height:44px;font-size:15px}
 }

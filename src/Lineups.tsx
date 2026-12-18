@@ -1,5 +1,5 @@
 import {ModalTitle} from './Dialog'
-import {useState} from 'react'
+import {useLayoutEffect,useRef,useState} from 'react'
 import {ArrowLeft,ArrowRight,Bookmark,Check,Clock3,Heart,RefreshCw,Shuffle,Trash2,X} from 'lucide-react'
 import {GameArt} from './GameArt'
 import {Picker} from './Picker'
@@ -51,6 +51,20 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
   const [note,message]=useState('')
   const [remove,deleting]=useState<number>()
   const [selected,open]=useState<number>()
+  const body=useRef<HTMLDivElement>(null)
+  const backButton=useRef<HTMLButtonElement>(null)
+  const previous=useRef<number|undefined>(undefined)
+  useLayoutEffect(()=>{
+    // The preview replaces the list inside the same dialog. Start at its
+    // title and put keyboard focus back on the saved item on return.
+    if(selected!==undefined){
+      body.current?.scrollTo(0,0)
+      backButton.current?.focus({preventScroll:true})
+    }else if(previous.current!==undefined){
+      body.current?.querySelectorAll<HTMLButtonElement>('.open-lineup')[previous.current]?.focus()
+    }
+    previous.current=selected
+  },[selected])
   const [plan,set]=useState<Game[]>(()=>kind==='mix'?mixQueue(room,budget):[])
   const mixing=kind==='mix'
   const list=selected!==undefined?lists[selected]:null
@@ -76,11 +90,19 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
   function close(){if(list){open(undefined);change([])}else back()}
   const suggested=room.queue.length?games[room.queue[0]].title+(room.queue.length>1?' + '+(room.queue.length-1):''):''
   const actionText=mixing?'Add to queue':room.queue.length?'Replace queue':'Use lineup'
+  const hint=warning?'The queue changed. Remove a game to fit the six-game limit.':
+    !plan.length?mixing?'Try more time or another play style.':'Go back to choose another lineup.':
+    conflictPlan?'Swap or remove the highlighted games to fit your group.':
+    mixing&&total>budget?'The group size changed. Shuffle again to fit your time.':
+    list?'Changes here won’t affect your saved lineup.':''
   return <div className="lineups">
-    <button className="text-button return-queue" onClick={close}><ArrowLeft/>{list?'Saved lineups':'Queue'}</button>
-    <ModalTitle>{list?list.title:titleFor(kind)}</ModalTitle>
-    {mixing&&<>
-      <p>Choose your time and style. We’ll use group size, suggestions and tonight’s skips.</p>
+    <div className="lineup-heading">
+      {list&&<button ref={backButton} className="icon return-queue" aria-label="Back to saved lineups" onClick={close}><ArrowLeft/></button>}
+      <ModalTitle>{list?list.title:titleFor(kind)}</ModalTitle>
+    </div>
+    <div className="lineup-body" ref={body}>
+    {mixing&&<div className="mix-controls">
+      <p aria-live="polite">{style===styles[0]?'Quick mix uses your group size, suggestions and skips.':style.hint}</p>
       <div role="group" aria-label="Time to add" className="mix-time">{budgets.map(n=>
         <button key={n} aria-pressed={n===budget} onClick={()=>generate(n)}>{n} min</button>)}</div>
       <label className="mix-choose">
@@ -89,25 +111,16 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
           options={styles.map((item,i)=>({value:i,label:item.name}))}
           onChange={i=>generate(budget,styles[i])}/>
       </label>
-      {style!==styles[0]&&<p className="style-hint">{style.hint}</p>}
-    </>}
+    </div>}
     {mixing||list?<div className="current-mix">
       <div className="mix-total" aria-live="polite">
         <span><Clock3/>{plan.length?durationText(total,'About '):'No games selected'}</span>
         {mixing&&<button className="text-button" onClick={()=>generate(budget)}><Shuffle/>Shuffle</button>}
       </div>
+      {hint&&<p className="mix-hint" role="status">{hint}</p>}
       <Draft ids={plan} change={change} room={room} budget={mixing?budget:undefined} style={style}/>
-      <p className="mix-hint">{warning?'Your queue changed. Remove a game to fit six.':
-        !plan.length?mixing?'Try more time or another style. You can also shuffle again.':'Use the back button to pick another lineup.':
-        conflictPlan?'Swap the highlighted games to respect group size and skips.':
-        mixing&&total>budget?'The player count changed. Shuffle again to fit your time.':
-        list?'Swap any game to try something new. Your saved lineup stays the same.':
-        'Swap individual games or add the mix after your current queue. Times are estimates.'}</p>
-      <div className="night-close">
-        <button className="primary" disabled={busy||!plan.length||conflictPlan||warning}
-          onClick={()=>action({type:'queue',games:[...current,...plan]},back)}>{actionText}<ArrowRight/></button>
-      </div>
     </div>:<>
+      <div className="lineup-save">
       {room.queue.length>0&&!same?<form className="save-mix" onSubmit={e=>{
         e.preventDefault()
         save([{title:title.trim()||suggested,games:room.queue},...lists],'Lineup saved on this device.')
@@ -117,8 +130,10 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
           <button className="primary"><Bookmark/>Save</button></div>
       </form>:same&&!note?<p className="queue-saved"><Check/>This queue is saved on this device.</p>:null}
       {note&&<p className="mix-hint" role="status">{note}</p>}
+      </div>
+      <div className="lineup-library">
       <h3>On this device</h3>
-      {!lists.length&&<p>{room.queue.length?'Save the queue to play it again another night.':'Add games to the queue, then come back to save them.'}</p>}
+      {!lists.length&&<p>{room.queue.length?'Save this queue to play it again.':'Add games to the queue, then come back to save them.'}</p>}
       <div className="saved-lineups">{lists.map((list,i)=>
         <div key={i}>
           <button className="open-lineup" disabled={busy} onClick={()=>{open(i);change(list.games);deleting(undefined)}}>
@@ -130,7 +145,13 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
             <button className="icon" aria-label={'Delete '+list.title} onClick={()=>deleting(i)}><Trash2/></button>}
         </div>
       )}</div>
-      <div className="night-close"><button className="secondary" onClick={back}>Back to queue</button></div>
+      </div>
     </>}
+    </div>
+    <div className="night-close">
+      {mixing||list?<button className="primary" disabled={busy||!plan.length||conflictPlan||warning}
+        onClick={()=>action({type:'queue',games:[...current,...plan]},back)}>{actionText}<ArrowRight/></button>:
+        <button className="secondary" onClick={back}>Back to queue</button>}
+    </div>
   </div>
 }
