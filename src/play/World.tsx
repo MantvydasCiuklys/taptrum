@@ -50,7 +50,12 @@ export default function World({pin,choose,marks,focus,target}:Props){
   const pos=(point:Geo)=>{const [left,top]=screen(point);return {left,top}}
   useLayoutEffect(()=>{
     const el=area.current!
-    const fit=()=>resize({w:el.clientWidth,h:el.clientHeight})
+    const fit=()=>{
+      // A hidden practice pane has no box. Keep a valid projection until
+      // the player switches screens and ResizeObserver can measure it.
+      const w=el.clientWidth,h=el.clientHeight
+      if(w&&h)resize({w,h})
+    }
     fit()
     const observer=new ResizeObserver(fit)
     observer.observe(el)
