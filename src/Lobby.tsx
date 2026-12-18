@@ -158,14 +158,16 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
       <GameArt id={room.game} priority/>
       <h1>{game.title}</h1>
       <NightButton room={room} action={action} busy={busy}/>
-      <button className="secondary small" onClick={()=>setChanging(true)}><ArrowLeftRight/>Change game</button>
+      <button className="secondary small change-game" aria-label="Change game" title="Change game" onClick={()=>setChanging(true)}>
+        <ArrowLeftRight/><span>Change game</span>
+      </button>
     </div>
     <div className="lobby-grid">
       <JoinCard room={room}/>
       <section className="panel roster">
         <div className="roster-head">
-          <h2>Players <span>{count}{room.players.some(p=>p.resting)?' playing':' / 12'}</span></h2>
-          <button className="text-button" onClick={help}><Info/>Game rules</button>
+          <h2>{room.players.some(p=>p.resting)?'Playing':'Players'} <span>{count} / 12</span></h2>
+          <button className="text-button" aria-label="Game rules" onClick={help}><Info/><span>Game rules</span></button>
         </div>
         {room.players.length===0?
           <div className="empty-roster">
@@ -198,12 +200,12 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
         <div className="game-settings">
           <GameSettings key={room.game} room={room} busy={busy} action={action}/>
           {room.game==='intro'&&<LocalSongs room={room} busy={busy} action={action}/>}
-          <div className="start-line">
-            <div className={'min-count'+(need<=0?' ready':'')}>{need>0?<Users/>:<Check/>}
-              <span>{need>0?'Need '+need+(count?' more':'')+(need===1?' player':' players'):room.hosting?'You’re playing':'Ready to play'}</span>
-            </div>
-            <StartButton room={room} busy={busy} action={action}/>
+        </div>
+        <div className="start-line">
+          <div className={'min-count'+(need<=0?' ready':'')}>{need>0?<Users/>:<Check/>}
+            <span>{need>0?'Need '+need+(count?' more':'')+(need===1?' player':' players'):room.hosting?'You’re playing':'Ready to play'}</span>
           </div>
+          <StartButton room={room} busy={busy} action={action}/>
         </div>
       </section>
     </div>

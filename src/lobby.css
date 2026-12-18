@@ -27,9 +27,9 @@
 .zoom .icon{position:absolute;top:-18px;right:-18px;background:var(--raised);border:1px solid var(--line-hi);color:white;border-radius:32px}
 .zoom .dialog-content h2{margin:14px 0 2px;padding:0;letter-spacing:.085em;font-size:clamp(36px,6.8vh,80px)}
 .roster{display:flex;flex-direction:column;padding:clamp(22px,2.5vw,36px)}
-.roster-head{justify-content:space-between;margin-bottom:12px}
+.roster-head{justify-content:space-between;margin-bottom:12px;white-space:nowrap}
 .roster-head h2{font-size:24px}
-.roster-head span{border-radius:8px;padding:4px 10px;background:#ffffff0d;font:600 14px var(--body);letter-spacing:.01em;color:#cecfd8}
+.roster-head h2 span{border-radius:8px;padding:4px 10px;background:#ffffff0d;font:600 14px var(--body);letter-spacing:.01em;color:#cecfd8}
 .roster-head .text-button{color:var(--text)}
 .roster-head .text-button:hover{color:#fff}
 .empty-roster{margin:auto 0;flex-direction:column;text-align:center;padding:25px 0;gap:6px}
@@ -44,7 +44,13 @@
 .game-settings{margin-top:auto}
 .lobby-setting{border-top:1px solid var(--line);padding:19px 0;justify-content:space-between;font-size:15px;color:var(--text)}
 .lobby-setting strong{font-weight:550;color:var(--light)}
-.start-line{justify-content:space-between}
+.start-line{justify-content:space-between;gap:8px}
+.roster .start{flex-shrink:0;white-space:nowrap}
+.roster:has(.players) .start-line{
+  position:sticky;bottom:0;z-index:2;padding:12px 0 max(12px,env(safe-area-inset-bottom));
+  margin-block:-12px;background:var(--panel);box-shadow:0 -10px 11px -6px var(--panel)
+}
+.roster :is(button,input){scroll-margin-bottom:90px}
 .reconnect-check p{overflow-wrap:anywhere}
 .reconnect-check .dialog-actions .primary{margin:0}
 .min-count{font-size:15px;font-weight:550;color:var(--text);gap:8px}
@@ -181,10 +187,22 @@
 .sitting-out .primary{width:100%;margin:26px auto 16px}
 .sitting-out>span:last-child{font-size:14px;color:var(--text)}
 @media(max-width:500px){
+  .lobby-title .change-game span{display:none}
+  .lobby-title :is(.change-game,.open-night){min-width:42px;min-height:42px;padding-inline:0}
+  .lobby-title h1{flex:1;min-width:0;text-wrap:balance}
+  .room.lobby{padding-block:18px 30px}
+  .room.lobby .lobby-title{gap:7px;margin-bottom:15px}
   .players .rest-status{font-size:12px}
   .players .rest-status svg{display:none}
+  .players .rest-seat{grid-column:1/-1}
 }
 @media(max-width:380px){
+  .roster .min-count svg{display:none}
+  .roster .min-count{font-size:13px}
+  .roster .start{gap:6px;padding:0 12px}
+  .roster-head .text-button{gap:5px;font-size:13px}
+  .roster-head h2{font-size:19px;gap:6px}
+  .roster-head h2 span{font-size:13px;padding:4px 7px}
   .waiting .waiting-queue{column-gap:4px}
   .waiting .waiting-queue button.open-night,.waiting .sit-once{font-size:13px;padding:0 4px}
 }
