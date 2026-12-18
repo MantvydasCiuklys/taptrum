@@ -11,12 +11,12 @@ type View=Pick<Props,'room'>
 const linesLabel=(n:number)=>n+(n===1?' line':' lines')
 
 function progress(room:Room){
-  const {stats}=room.spotted!
+  const {stats,archived}=room.spotted!
   return {
-    cards:stats.length,
-    marks:stats.reduce((n,card)=>n+card.hits,0),
-    lines:stats.reduce((n,card)=>n+card.lines,0),
-    withLine:stats.filter(card=>card.lines>0).length,
+    cards:stats.length+(archived?.cards??0),
+    marks:stats.reduce((n,card)=>n+card.hits,archived?.marks??0),
+    lines:stats.reduce((n,card)=>n+card.lines,archived?.lines??0),
+    withLine:stats.filter(card=>card.lines>0).length+(archived?.withLine??0),
   }
 }
 

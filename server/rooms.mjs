@@ -14,7 +14,7 @@ import { tableDeal, tableMove, tableSettled } from './table.mjs'
 import { vaultDeal } from './vault.mjs'
 import { mosaicColumns, mosaicDeal, mosaicMove } from './mosaic.mjs'
 import { lensColumns, lensDeal, uncover } from './lens.mjs'
-import { spottedDeal, spottedJoin, spottedMove } from './spotted.mjs'
+import { archiveSpotted, spottedDeal, spottedJoin, spottedMove } from './spotted.mjs'
 import { setlistDeal, songMove } from './setlist.mjs'
 import { finishChapter, plotDeal, storyMove } from './plot.mjs'
 import { buzzerDeal, buzzerMove, removeBuzz } from './buzzer.mjs'
@@ -636,6 +636,7 @@ function enter(rooms, socket, action) {
 }
 
 function removePlayer(room, seat) {
+  if (liveSpotted(room)) archiveSpotted(room, seat)
   delete seat.seenQuiz
   delete seat.seenDraw
   if (room.game === 'buzzer' && room.phase === 'play') removeBuzz(room, seat.id)

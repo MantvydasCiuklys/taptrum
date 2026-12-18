@@ -129,6 +129,7 @@ export type Room = {
     marked?:number[]
     swapped?:boolean
     stats:{id:string;hits:number;lines:number}[]
+    archived?:{cards:number;marks:number;lines:number;withLine:number}
     last?:{id:string;prompt:string;newLines:number}
   }
   columns?:number

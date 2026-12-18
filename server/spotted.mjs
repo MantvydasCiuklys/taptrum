@@ -15,12 +15,26 @@ export function spottedDeal(room) {
   return { prompt: moments[0].category, pool }
 }
 
+// A marked card counts toward the room's total after the guest leaves.
+// Retain only aggregate counts, even in a long game with many drop-ins.
+export function archiveSpotted(room, seat) {
+  const marked = seat.spotted?.marked
+  if (!marked?.length) return
+  const lines = completed(marked).length
+  const totals = room.card.archived ??= { cards: 0, marks: 0, lines: 0, withLine: 0 }
+  totals.cards++
+  totals.marks += marked.length
+  totals.lines += lines
+  if (lines) totals.withLine++
+}
+
 export function spottedView(room, seat) {
   const { prompt, last } = room.card
-  const stats = room.players.filter(p => p.token !== null).map(({ id, spotted }) => ({
+  const stats = room.players.filter(p => p.token !== null || room.phase === 'final').map(({ id, spotted }) => ({
     id, hits: spotted.marked.length, lines: completed(spotted.marked).length,
   }))
   const spotted = { stats, ...seat.spotted }
+  if (room.card.archived) spotted.archived = room.card.archived
   if (last && stats.some(p => p.id === last.id)) spotted.last = last
   return { prompt, spotted }
 }
