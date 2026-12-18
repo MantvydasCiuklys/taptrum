@@ -150,7 +150,7 @@ export const moments = [
   { category: 'At a party', prompt: 'Ice rattles in a glass' },
   { category: 'At a party', prompt: 'A guest steps outside' },
   { category: 'At a party', prompt: '“Tell me more”' },
-  { category: 'At a party', prompt: 'Two conversations overlap' },
+  { category: 'At a party', prompt: 'Two groups talk at once' },
   { category: 'At a party', prompt: '“Great to see you”' },
   { category: 'At a party', prompt: 'A chair gets moved aside' },
   { category: 'At a party', prompt: 'Someone snaps their fingers' },

@@ -1,8 +1,20 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { CheckCircle2, Send } from 'lucide-react'
 import type { Props } from '../players'
 import {useDraft} from './useDraft'
 import * as sound from '../sound'
+
+// A tap near the top of a long board can enable an unseen button below it.
+// Scroll by the smallest amount needed, keeping focus on the chosen item.
+export function useVisibleAction<T extends HTMLElement>(active:boolean){
+  const control=useRef<T>(null)
+  useLayoutEffect(()=>{
+    if(active&&control.current?.closest('main.match.player')){
+      control.current.scrollIntoView({block:'nearest'})
+    }
+  },[active])
+  return control
+}
 
 export function Prompt({title,caption}:{title:string;caption?:string}){
   return <div className="question">

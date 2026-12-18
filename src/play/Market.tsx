@@ -4,7 +4,7 @@ import {
   Flower2, Map, MapPin, Pizza, Shirt, ShoppingBag, Sprout, Watch,
 } from 'lucide-react'
 import type {Props} from '../players'
-import {Hint} from './controls'
+import {Hint,useVisibleAction} from './controls'
 import {useDraft} from './useDraft'
 import './market.css'
 
@@ -23,6 +23,7 @@ export default function Market({room,action,busy}:Props){
   const [help,toggle]=useState(retry)
   const pin=typeof room.answer==='number'?room.answer:selected
   const locked=room.answer!==undefined
+  const commit=useVisibleAction<HTMLButtonElement>(selected!==undefined&&!locked)
   const count=room.market!.count??room.players.filter(p=>p.connected||p.answered).length
   const answers=Object.values(room.answers??{})
   const found=answers.filter(v=>v===room.correct).length
@@ -61,7 +62,7 @@ export default function Market({room,action,busy}:Props){
         })}
       </div>
       {!host&&!reveal&&(!locked?
-        <button className="primary market-commit" disabled={selected===undefined||busy}
+        <button ref={commit} className="primary market-commit" disabled={selected===undefined||busy}
           onClick={()=>{if(selected!==undefined)action({type:'answer',value:selected,round:room.round})}}>
           {selected!==undefined?<><MapPin/>Pin {board[selected]}</>:'Choose a stall'}
         </button>:<Hint positive label={'Pinned '+board[pin!]+' · Waiting for the team'}/>)}

@@ -3,6 +3,7 @@ import {ArrowLeftRight,Check,CheckCircle2,Eye,EyeOff,LockKeyhole,Send,Utensils,W
 import Avatar from '../Avatar'
 import type {Props} from '../players'
 import type {Player,Room,TableGoal} from '../protocol'
+import {useVisibleAction} from './controls'
 import './table.css'
 
 function name(room:Room,id:string){
@@ -164,6 +165,7 @@ export default function Table(props:Props){
   const available=(p:Player)=>playing&&!outgoing&&!p.answered&&p.connected&&p.id!==room.me&&
     seats.includes(p.id)&&!incoming.some(o=>o.from===p.id)
   const choice=room.players.find(p=>p.id===selection&&available(p))
+  const controls=useVisibleAction<HTMLDivElement>(!!choice)
   const hasChoice=room.players.some(available)
   const choose=(id:string)=>{
     stay(false)
@@ -185,7 +187,7 @@ export default function Table(props:Props){
         <strong><LockKeyhole/>Your seat is locked</strong>
         <p>Others can still move. Your goal counts at the end.</p>
       </div>:
-      <div className="dinner-controls">
+      <div ref={controls} className="dinner-controls">
         {outgoing?<div className="dinner-pending">
           <span role="status">Waiting for {name(room,outgoing.to)}</span>
           <button className="secondary" disabled={busy}
@@ -203,9 +205,9 @@ export default function Table(props:Props){
             incoming.length?'Reply to a request or keep your seat.':'No one is available to swap.'}</p>
           <div>
             <button className="secondary" disabled={busy} onClick={()=>{select(undefined);stay(true)}}>Stay here</button>
-            {(choice||hasChoice)&&<button className="primary" disabled={busy||!choice}
+            {(choice||hasChoice)&&<button className="primary" disabled={busy||!choice} aria-label={choice&&'Offer swap to '+choice.name}
               onClick={()=>{if(choice)action({type:'table',round,op:'offer',to:choice.id},ack=>{if(ack.ok)select(undefined)})}}>
-              <ArrowLeftRight/>{choice?'Ask '+choice.name:'Offer swap'}
+              <ArrowLeftRight/>Offer swap
             </button>}
           </div>
         </>}

@@ -158,3 +158,14 @@
 @media(prefers-reduced-motion:reduce){
   .dinner-board li,.dinner-chair{transition:none}
 }
+
+@container dinner (max-width:395px){
+  .dinner-requests>div{max-height:186px}
+  .dinner-requests>div>div{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-block:6px
+  }
+  .dinner-requests .avatar{display:none}
+  .dinner-requests strong{grid-column:1/-1;font-size:15px}
+  .dinner-requests button{min-height:44px;font-size:14px}
+  .dinner-outcome details p{flex-wrap:wrap}
+}

@@ -1,7 +1,7 @@
 import {useDraft} from './useDraft'
 import {ArrowRight, Check, PenLine, PencilLine} from 'lucide-react'
 import {Face,type Props} from '../players'
-import {Hint} from './controls'
+import {Hint,useVisibleAction} from './controls'
 import './edit.css'
 
 function Story({template,details,focus,original}:{
@@ -22,6 +22,7 @@ export default function OneEdit({room,busy,action}:Props){
   const picked=/^[012]/.test(edit)?Number(edit[0]):undefined
   const invent=edit[1]==='+'
   const value=edit.slice(2)
+  const submit=useVisibleAction<HTMLButtonElement>(picked!==undefined&&!invent)
   const editor=room.players.find(p=>p.id===room.editor)!
   const mine=room.me===room.editor
   const editing=room.stage==='edit'
@@ -52,7 +53,7 @@ export default function OneEdit({room,busy,action}:Props){
         <input autoFocus maxLength={36} placeholder="Your version" value={value} onChange={e=>saveEdit(picked+'+'+e.target.value)}/>
         <button className="text-button" onClick={()=>saveEdit(picked+'-'+value)}>Use suggestion</button>
       </label>:<button className="text-button" onClick={()=>saveEdit(picked+'+'+value)}><PencilLine/>Write your own instead</button>)}
-      <button className="primary share-story" disabled={busy||!ready}
+      <button ref={submit} className="primary share-story" disabled={busy||!ready}
         onClick={()=>{if(picked!==undefined)action({type:'answer',value:picked,replacement,round:room.round})}}>
         Show edited story<ArrowRight/>
       </button>

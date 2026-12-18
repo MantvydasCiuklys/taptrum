@@ -4,6 +4,7 @@ import {pictureName} from '../../shared/plot.mjs'
 import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useVisibleAction} from './controls'
 import './bill.css'
 
 type View={room:Room}
@@ -155,6 +156,7 @@ function Ballot({room,action,busy,director}:Props&{director:number}){
     matches[director]=crews[director].target??-1
   }
   const complete=sides.every(i=>i===director||picks[i]>=0)&&matches[0]!==matches[1]
+  const submit=useVisibleAction<HTMLDivElement>(complete&&!locked)
   const store=(pair:Pair)=>save(pair.map(n=>n<0?'-':String(n)).join(''))
   function pick(n:number){
     const other=1-active
@@ -189,7 +191,7 @@ function Ballot({room,action,busy,director}:Props&{director:number}){
         'Pick a poster for '+names[active]+'’s title.'}
     </p>
     <Posters room={room} matches={matches} active={active} busy={busy} pick={locked?undefined:pick}/>
-    {!locked&&<div className="bill-submit">
+    {!locked&&<div ref={submit} className="bill-submit">
       {complete&&!directing&&<button className="secondary" disabled={busy}
         onClick={()=>store([picks[1],picks[0]])}><ArrowLeftRight/>Swap</button>}
       <button className="primary" disabled={!complete||busy}
