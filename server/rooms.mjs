@@ -590,8 +590,21 @@ export function createRoom(game, history) {
 
 export function joinPlayer(room, action) {
   const reserved = [...room.players, ...(room.waiting ?? [])].filter(p => p.token !== null)
-  check(reserved.length < 12, 'This room is full.')
   const name = cleanText(action.name, 16)
+  const retryId = action.type === 'join' && typeof action.attempt === 'string' && /^[a-f0-9]{48}$/.test(action.attempt) ? action.attempt : null
+  // A phone may retry after its first reply was lost. Match only the same
+  // short-lived private receipt. A name alone can never recover a seat.
+  if (retryId) {
+    const now = Date.now()
+    const retry = reserved.find(p => p.joinReceipt?.id === retryId && p.joinReceipt.until > now &&
+      p.name === name && !seatExpired(room, p, now))
+    if (retry) {
+      cancelAnswerGrace(retry)
+      unbind(retry, 'This seat opened on another device.')
+      return retry
+    }
+  }
+  check(reserved.length < 12, 'This room is full.')
   const { avatar } = action
   check(name, 'Enter a name of up to 16 characters.')
   check(!reserved.some(p => p.name.toLowerCase() === name.toLowerCase()), 'That name is taken. Try another.')
@@ -601,6 +614,7 @@ export function joinPlayer(room, action) {
     Array.from({length:12}, (_, i) => i).filter(i => reserved.every(p => p.avatar !== i)) : []
   const seat = { id: randomHex(8), token: randomHex(24), name,
     avatar: free.length ? free[randomInt(free.length)] : avatar, score: 0, gain: 0 }
+  if (retryId) seat.joinReceipt = { id: retryId, until: Date.now() + lobbyGrace }
   if (liveSpotted(room)) spottedJoin(seat, room.card.pool)
   if (openRoster(room)) room.players.push(seat)
   else (room.waiting ??= []).push(seat)

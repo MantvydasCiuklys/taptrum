@@ -285,6 +285,7 @@ export type Room = {
   total:number // quiz 7, likely 5, draw one each (min 2 rounds)
   endAt:number // server timestamp ms or 0
   serverNow:number
+  receivedAt?:number // local snapshot arrival, before lazy gameplay loads
   prompt:string // quiz question or likely prompt
   choices?:string[] //quiz 
   correct?:number //quiz reveal
@@ -312,7 +313,7 @@ export type Action = {position?:string} & (
  | {type:'table';round:number;op:'cancel'|'accept'|'decline';id:number}
  | {type:'table';round:number;op:'stay'}
  | {type:'create'|'game'; game:Game;history?:History} // 'game' switches a lobby's game without changing its code or seats
- | {type:'join'; code:string; name:string; avatar:number;autoAvatar?:boolean}
+ | {type:'join'; code:string; name:string; avatar:number;autoAvatar?:boolean;attempt?:string}
  | {type:'playHere'; name:string; avatar:number;autoAvatar?:boolean}
  | {type:'profile'; name:string; avatar:number}
  | {type:'screenOnly'}

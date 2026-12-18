@@ -31,7 +31,9 @@ export function DeliveryStatus({socket,busy,offline}:{socket:Socket;busy:boolean
       window.clearTimeout(timer)
       if(!active||document.hidden||!socket.connected||cloud)return
       const started=performance.now(),turn=++generation
-      socket.volatile.timeout(2400).emit('pulse',(error:Error|null)=>{
+      // A seat resume may still be flushing on the first connected frame.
+      // A volatile emit can be discarded locally and falsely time out.
+      socket.timeout(2400).emit('pulse',(error:Error|null)=>{
         if(turn!==generation||!active||document.hidden)return
         const duration=performance.now()-started
         record(error?2400:duration)

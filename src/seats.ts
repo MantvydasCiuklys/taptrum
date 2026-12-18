@@ -1,8 +1,30 @@
 import type {Credentials,Room,Reservation} from './protocol'
 import {restore,store} from './preferences'
 
+// Retain the same private receipt until a join succeeds or expires. A retry
+// after a lost response can then recover only this tab's own pending seat.
+const pendingKey='taptrum-pending-join'
+type JoinAttempt={code:string;name:string;id:string;until:number}
+let pending:JoinAttempt|undefined
+export function joinAttempt(code:string,name:string){
+  if(!pending){
+    try{pending=JSON.parse(sessionStorage.getItem(pendingKey)??'null')}catch{}
+  }
+  name=name.trim()
+  if(!pending||pending.code!==code||pending.name!==name||!(pending.until>Date.now())){
+    const id=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('')
+    pending={code,name,id,until:Date.now()+90_000}
+    try{sessionStorage.setItem(pendingKey,JSON.stringify(pending))}catch{}
+  }
+  return pending.id
+}
+export function finishJoin(){
+  pending=undefined
+  try{sessionStorage.removeItem(pendingKey)}catch{}
+}
+
 const key='taptrum-seat'
-type Seat = Credentials & {player?:string; updated?:number}
+type Seat = Credentials & {player?:string; updated?:number;owner?:string}
 
 // A tab owns its own seat, so opening the join link in a second tab doesn't
 // take control of the TV. Only player credentials can be recovered by QR.
@@ -26,17 +48,27 @@ export function forgetPlayer(token:string){
   } catch {}
 }
 
+// Same-origin tabs can scan the same invite. A newer successful handoff
+// owns the next resume, even if the old tab wakes after a network loss.
+export function seatMoved(){
+  if(!current?.owner)return false
+  const last=restore<Seat|undefined>('last-player',undefined)
+  return !!last?.owner&&last.token===current.token&&last.owner!==current.owner
+}
+
 export function forgetSeat(){
+  const moved=seatMoved()
   const previous=current
   current=undefined
   try {
     sessionStorage.removeItem(key)
-    if(previous)forgetPlayer(previous.token)
+    if(previous&&!moved)forgetPlayer(previous.token)
   } catch { /* Joining works even if the browser blocks storage. */ }
 }
 
 export function saveSeat(seat:Credentials){
-  current=seat
+  const owner=current?.token===seat.token&&current.owner||Array.from(crypto.getRandomValues(new Uint32Array(2))).join('-')
+  current={...seat,owner}
   try {sessionStorage.setItem(key,JSON.stringify(current))} catch { /* Keep it in memory. */ }
 }
 

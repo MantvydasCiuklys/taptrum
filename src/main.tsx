@@ -14,7 +14,7 @@ import { HowTo, Join } from './Home'
 import { games } from './games'
 import {syncPreview} from './previewLinks'
 import { rememberGame, rememberQuestion, historyForRoom, savePlayed, store } from './preferences'
-import { currentSeat, forgetPlayer, forgetSeat, rememberPlayer, saveSeat } from './seats'
+import { currentSeat, seatMoved, forgetPlayer, forgetSeat, rememberPlayer, saveSeat, finishJoin, joinAttempt } from './seats'
 import { useWakeLock } from './useWakeLock'
 import {clearSongs} from './music/localClips'
 import { retireDraft } from './play/useDraft'
@@ -130,6 +130,7 @@ function App(){
       data={...data,position:room.position}
     }
     if(data.type==='answer' && room?.stage) data={...data,stage:room.stage}
+    if(data.type==='join')data={...data,attempt:joinAttempt(data.code,data.name)}
     if(entering)void loadLobby().catch(()=>{})
     active.current=true
     setBusy(true)
@@ -144,6 +145,7 @@ function App(){
         if(socket.connected) socket.disconnect().connect()
         return
       }
+      if(data.type==='join')finishJoin()
       if(!result.ok){
         const reason = result.error??'Couldn’t complete that action.'
         if(data.type==='resume'){
@@ -190,8 +192,17 @@ function App(){
   }
   useEffect(()=>{
     const onFull = ()=>setFull(!!document.fullscreenElement)
+    const moved=()=>{
+      if(!seatMoved())return false
+      clearRoom('This seat is open in another tab.')
+      return true
+    }
+    const onStorage=(event:StorageEvent)=>{
+      if(event.key==='taptrum-last-player'&&moved())socket.disconnect().connect()
+    }
     const onConnect = ()=>{
       setOffline(false)
+      if(moved())return
       const seat = currentSeat()
       if(seat) action({type:'resume',code:seat.code,token:seat.token})
     }
@@ -206,6 +217,7 @@ function App(){
         setRestoring(false)
         return
       }
+      next.receivedAt=Date.now()
       reserve(null)
       const prev = last.current
       if(next.phase==='play'&&next.buzzer&&prev?.buzzer&&prev.gameInstance===next.gameInstance){
@@ -251,13 +263,17 @@ function App(){
     document.addEventListener('fullscreenchange',onFull)
     document.addEventListener('pointerdown',sound.unlock)
     const onVisible = ()=>{
-      if(!document.hidden && !socket.connected) socket.connect()
+      if(document.hidden)return
+      if(moved())socket.disconnect()
+      if(!socket.connected)socket.connect()
     }
+    window.addEventListener('storage',onStorage)
     document.addEventListener('visibilitychange',onVisible)
     return ()=>{
       document.removeEventListener('fullscreenchange',onFull)
       document.removeEventListener('pointerdown',sound.unlock)
       document.removeEventListener('visibilitychange',onVisible)
+      window.removeEventListener('storage',onStorage)
       socket.removeAllListeners().disconnect()
     }
   },[])

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, Play, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
@@ -102,7 +102,13 @@ function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
 
 type GameProps=Props&{socket:Socket}
 export default function Stage(props:GameProps&{returnLobby:()=>void}){
-  return props.room.phase==='final'?<Results {...props}/>:<Match {...props}/>
+  // On a cold phone this module may mount seconds after the state arrived.
+  // Use one corrected snapshot for the timer and all game-specific cues.
+  const room=useMemo(()=>{
+    const r=props.room
+    return r.receivedAt===undefined?r:{...r,serverNow:r.serverNow+Math.max(0,Date.now()-r.receivedAt)}
+  },[props.room])
+  return room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>
 }
 export function Round(props:Props & {socket?:Socket}){
   switch(props.room.game){

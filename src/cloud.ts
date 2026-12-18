@@ -27,6 +27,7 @@ export function cloudSocket(): Socket {
   let canvasVersion: number | undefined
   let pending: { action: Action; done: Callback; deadline: number } | undefined
   let flight: AbortController | undefined
+  let polling = false
   let timer: number | undefined
   let failures = 0
   let sync = false
@@ -82,6 +83,7 @@ export function cloudSocket(): Socket {
     })
     const controller = new AbortController()
     flight = controller
+    polling = !job && !batch && !requestCanvas
     const remaining = job ? job.deadline - Date.now() : 3500
     const timeout = window.setTimeout(() => controller.abort(), Math.max(remaining, 0))
     const started = performance.now()
@@ -172,6 +174,13 @@ export function cloudSocket(): Socket {
       return { emit(_: 'action', action: Action, done: Callback) {
         if (pending || !socket.connected) return done(new Error('Unavailable'))
         pending = { action, done, deadline: Date.now() + ms }
+        // Never let a delayed background check time out an unsent tap.
+        // Ignore its stale response. Moves and canvas work stay serialized.
+        if (polling && flight) {
+          const stale = flight
+          flight = undefined
+          stale.abort()
+        }
         schedule()
       } }
     },
