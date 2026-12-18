@@ -75,7 +75,7 @@ const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setli
 const rotates = game => ['draw','mime','describe','edit','spotlight','mood','jobs','plot','tales'].includes(game)
 // A new deal needs a full set of roles. A brief disconnect can be
 // recovered on the result screen without forcing the game to end.
-const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift'])
+const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank'])
 
 function crewShortage(room) {
   if (!needsCrew.has(room.game) || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
@@ -427,6 +427,7 @@ export function revealRound(room, now = Date.now()) {
     return
   }
   room.phase = 'reveal'
+  if (room.game === 'bank') room.card = {...room.card, launchAt:now + 320}
   if (room.pendingDraw) {
     room.history = { ...room.history, draw: room.pendingDraw }
     room.drawCard = room.pendingDraw.recent.at(-1)

@@ -57,6 +57,14 @@ export type Reservation = {
 }
 export type Room = {
   lift?:{floors:{name:string;limit:number;points:number}[];double:boolean}
+  rink?:{
+    name:string
+    level:number
+    target:{x:number;y:number}
+    bumpers:{x:number;y:number;r:number}[]
+    launchAt?:number
+    ranking?:{id:string;distance:number;closest:boolean;gain:number}[]
+  }
   display?:boolean
   taxi?:import('./play/taxiTypes').TaxiState
   poll?:import('./play/pollTypes').PollState

@@ -8,6 +8,7 @@ import {editView,editSubmit,editScore} from './edit.mjs'
 import {spotlightView,spotlightSubmit,spotlightScore} from './spotlight.mjs'
 import {moodPoints,validPin} from '../shared/mood.mjs'
 import {liftPayout} from '../shared/lift.mjs'
+import {validShot,results as shotResults} from '../shared/bank.mjs'
 import {atlasView,atlasSubmit,atlasScore} from './atlas.mjs'
 import {pressSubmit} from './press.mjs'
 import {trainView,trainSubmit,trainScore} from './train.mjs'
@@ -171,6 +172,9 @@ export function turnView(room, seat, reveal) {
       break
     case 'lift':
       result.lift = {floors:card.floors, double:card.double}
+      break
+    case 'bank':
+      result.rink = card
       break
     case 'spotlight':
       Object.assign(result,spotlightView(room,seat,reveal))
@@ -394,6 +398,9 @@ export function submit(room, player, { round, stage, value, replacement, predict
     case 'lift':
       check(Number.isInteger(value) && value >= 0 && value < room.card.floors.length, 'Choose a floor.')
       break
+    case 'bank':
+      check(validShot(value), 'Set the angle and power of your shot.')
+      break
     case 'spotlight':
       spotlightSubmit(room,player,value,prediction)
       break
@@ -502,6 +509,13 @@ export function finishScoring(room) {
     for (const p of players) if (p !== star) p.gain = moodPoints(p.answer, star?.answer)
   }
   else if (game === 'atlas') atlasScore(room)
+  else if (game === 'bank') {
+    const shots = shotResults(card, Object.fromEntries(players.map(p => [p.id,p.answer])))
+    // Devices can recreate the motion from two integers. The server's
+    // rounded distances and ties are final, even across browser engines.
+    card.ranking = shots.map(({id,distance,closest,gain})=>({id,distance,closest,gain}))
+    for (const p of players) p.gain = shots.find(s => s.id === p.id)?.gain ?? 0
+  }
   else if (game === 'lift') {
     const answers = players.map(p => p.answer)
     for (const p of players) p.gain = liftPayout(card.floors, answers, p.answer)

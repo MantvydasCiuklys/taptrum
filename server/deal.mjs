@@ -4,6 +4,7 @@ import { partyTrivia } from './decks/party-trivia.mjs'
 import { partyNight } from './decks/party-night.mjs'
 import { moodCards } from './decks/mood.mjs'
 import { liftTrip, trips } from './decks/lift.mjs'
+import { rinks } from './decks/bank.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { extraImposterWords } from './decks/imposter-extra.mjs'
 import { imposterPairs } from './decks/imposter-pairs.mjs'
@@ -102,6 +103,7 @@ const decks = {
   spotlight,
   mood: moodCards,
   lift: trips,
+  bank: rinks,
   atlas: cities,
   jobs,
   train: trainCases,
@@ -362,6 +364,17 @@ export function take(room, count, filter) {
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
     let leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
     if (game === 'draw') leastUsed = drawingChoices(room, leastUsed)
+    if (game === 'bank') {
+      // Avoid a mirrored version of a course just played. Prefer open
+      // shots first, saving the trickier banks for the end of the match.
+      const seen = new Set(recent.map(i => cards[i].name))
+      const varied = leastUsed.filter(i => !seen.has(cards[i].name))
+      if (varied.length) leastUsed = varied
+      const total = room.lengths?.bank ?? games.bank.rounds
+      const level = Math.floor(((room.round ?? 1) - 1) * 3 / total)
+      const tier = leastUsed.filter(i => cards[i].level === level)
+      if (tier.length) leastUsed = tier
+    }
     if (game === 'imposter') {
       // Some pair labels also appear in Classic. Avoid repeating either
       // side after a mode switch without passing over the last unseen card.

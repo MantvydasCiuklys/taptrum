@@ -16,10 +16,11 @@ import {dub} from './dub'
 import {intro} from './intro'
 import {mood} from './mood'
 import {lift} from './lift'
+import {bank} from './bank'
 import {play} from '../sound'
 import './practice.css'
 
-const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift}
+const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift,bank}
 
 type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
 
@@ -100,7 +101,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
     if(gain!=null){
       updated.players=updated.players.map(p=>p.id===room.me?{...p,gain,score:gain,answered:true}:p)
     }
-    if(updated.phase==='reveal'&&!result&&!ack)play(gain?'correct':'reveal')
+    if(updated.phase==='reveal'&&!result&&!ack&&game!=='bank')play(gain?'correct':'reveal')
     done?.({ok:true,...ack})
     setRoom(updated)
     if(move.type!=='showChain')onTv(false)

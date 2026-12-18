@@ -219,7 +219,7 @@ function App(){
       if(prev?.pausedMs && next.phase==='play'&&!next.pausedMs)sound.play('ready')
       if(prev?.phase!==next.phase || prev.round!==next.round || prev.gameInstance!==next.gameInstance){
         window.scrollTo(0,0)
-        if(next.phase==='reveal' && next.me!=='host'){
+        if(next.phase==='reveal' && next.me!=='host' && next.game!=='bank'){
           const player=next.players.find(p=>p.id===next.me)
           sound.play(player?.gain?'correct':'reveal')
         }else if(next.phase!=='lobby') sound.play(next.phase)

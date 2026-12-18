@@ -4,6 +4,7 @@ type Hit = [delayMs: number, hz: number, decayMs: number, volume: number, pitchR
 // resting pitch for a rounded, percussive attack on small phone speakers.
 const cues: Record<Sound, Hit[]> = {
   tap: [[0, 320, 65, .08, 1.78]],
+  knock: [[0, 384, 56, .094, .57],[4, 768, 34, .045, .74]],
   buzz: [[0, 740, 205, .085, 1.09], [0, 493, 140, .06], [48, 988, 200, .05]],
   tick: [[0, 880, 78, .04, 1.1]],
   ready: [[0, 440, 100, .075, 1.22], [52, 587, 150, .07]],
@@ -19,7 +20,7 @@ const cues: Record<Sound, Hit[]> = {
   ],
 }
 
-const cooldown = { tap: 68, buzz: 380, tick: 700, ready: 175, join: 280, play: 375, correct: 270, wrong: 250, reveal: 400, final: 1100 }
+const cooldown = { tap: 68, knock: 90, buzz: 380, tick: 700, ready: 175, join: 280, play: 375, correct: 270, wrong: 250, reveal: 400, final: 1100 }
 type Sound = keyof typeof cooldown
 let context: AudioContext | undefined
 export function getContext(){return context}

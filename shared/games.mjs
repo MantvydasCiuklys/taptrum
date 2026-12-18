@@ -1,5 +1,12 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  bank: {
+    title:'Bank Shot',min:2,duration:'4 min',seconds:30,rounds:5,lengths:[3,5,7,10],
+    tags:['Quick play','Skill'],color:'#ffb968',
+    line:'Bounce your puck closest to the target.',
+    rules:'Tap or drag on the rink to aim. Set your power and lock in one shot. Bounce off the rails and red bumpers. When everyone locks in, the pucks slide together and pass through each other.',
+    scoring:'Stop on the centre for 1,000 points. Each centimetre away costs 5 points, down to zero. The closest puck gets 250 extra. Tied players each get the bonus.',
+  },
   lift: {
     title:'Last Lift',min:3,duration:'3 min',seconds:20,rounds:5,lengths:[3,5,7,10],
     tags:['Quick play','Bluffing','Social'],color:'#c3a1ff',
