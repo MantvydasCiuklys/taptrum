@@ -1,5 +1,5 @@
 import { difficulties, selectedDifficulty } from './quiz.mjs'
-import { decodeDraws, packQuiz } from '../shared/quiz-codec.mjs'
+import { decodeDraws, packDeck } from '../shared/quiz-codec.mjs'
 import { games } from '../shared/games.mjs'
 import { paceOptions, secondsFor } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics } from './deal.mjs'
@@ -234,11 +234,11 @@ export function roomState(room, seat) {
   const hideHistory = phase === 'play' && (game === 'draw' || game === 'imposter' || game === 'tales' || game === 'shop' || (game === 'shelf' && room.card?.stage === 'vote'))
   if (seat === room.host && !hideHistory) {
     const key = deckKey(game)
-    if (room.history?.[key]) base.history = { [key]: key === 'quiz' ? packQuiz(room.history[key]) : room.history[key] }
+    if (room.history?.[key]) base.history = { [key]: packDeck(room.history[key]) }
     // A remote can advance past a quiz before the TV resumes polling.
     // Catch the host up between games, even if the active title changed.
     if (key !== 'quiz' && (phase === 'lobby' || phase === 'final') && room.history?.quiz) {
-      base.history = { ...base.history, quiz: packQuiz(room.history.quiz) }
+      base.history = { ...base.history, quiz: packDeck(room.history.quiz) }
     }
   }
   return base

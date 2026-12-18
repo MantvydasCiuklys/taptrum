@@ -281,7 +281,7 @@ export function cleanHistory(raw) {
   const history = {}
   for (const [game, cards] of Object.entries(decks)) {
     let prior = raw?.[game]
-    if (game === 'quiz' && prior?.packed !== undefined) {
+    if (prior?.packed !== undefined) {
       prior = {draws: decodeDraws(prior.packed, cards.length), recent: prior.recent}
     }
     const legacy = Array.isArray(prior)

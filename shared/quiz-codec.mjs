@@ -49,7 +49,7 @@ export function decodeDraws(packed, max = quizCapacity) {
 }
 
 const cache = new WeakMap()
-export function packQuiz(deck) {
+export function packDeck(deck) {
   if (!deck || !Array.isArray(deck.draws) || deck.draws.length < 1001) return deck
   // Each deal replaces the history object. Reuse its wire representation
   // across votes, reconnects and timer updates in the same round.

@@ -1,4 +1,4 @@
-import {decodeDraws,encodeDraws,packQuiz} from '../shared/quiz-codec.mjs'
+import {decodeDraws,encodeDraws,packDeck} from '../shared/quiz-codec.mjs'
 import type { Game, History, Room } from './protocol'
 
 export function restore<T>(key:string, fallback:T):T {
@@ -91,7 +91,10 @@ export function rememberGame(game:Game){
 
 export function historyForRoom(){
   const history=restore<History>('decks',{})
-  if(history.quiz)history.quiz=packQuiz(history.quiz)
+  for(const key of Object.keys(history) as Game[]){
+    const deck=history[key]
+    if(deck)history[key]=packDeck(deck)
+  }
   return history
 }
 
