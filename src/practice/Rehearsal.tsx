@@ -17,10 +17,11 @@ import {intro} from './intro'
 import {mood} from './mood'
 import {lift} from './lift'
 import {bank} from './bank'
+import {parcel} from './parcel'
 import {play} from '../sound'
 import './practice.css'
 
-const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift,bank}
+const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift,bank,parcel}
 
 type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
 
@@ -33,6 +34,7 @@ function sharedView(room:Room):Room{
     if(room.phase==='play')shared.picture=undefined
   }
   if(shared.taxi)shared.taxi={...shared.taxi,job:undefined}
+  if(shared.parcel)shared.parcel={...shared.parcel,file:undefined}
   if(shared.photo)shared.photo={...shared.photo,mine:undefined}
   if(shared.shop){
     const {pick,traders,shops}=shared.shop

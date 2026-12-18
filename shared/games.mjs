@@ -1,5 +1,12 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  parcel: {
+    title:'After Hours',min:5,duration:'6 min',seconds:30,rounds:2,lengths:[1,2,3,5],
+    tags:['Social','Bluffing','Guessing'],color:'#69eac2',
+    line:'Three missing parcels. Who’s behind it?',
+    rules:'Peek at your role and secretly choose a route each shift. One rogue steals from their route. With eight or more players, two rogues take turns. Sorters spot one colleague on their route. The inspector sees everyone there. Compare stories, then vote after three shifts.',
+    scoring:'A single rogue leading the vote earns the crew 500 points each. A tie or a wrong call pays each rogue 1,000. Crew members get 250 extra for picking a rogue. Only voters score.',
+  },
   bank: {
     title:'Bank Shot',min:2,duration:'4 min',seconds:30,rounds:5,lengths:[3,5,7,10],
     tags:['Quick play','Skill'],color:'#ffb968',

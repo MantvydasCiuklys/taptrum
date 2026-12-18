@@ -31,6 +31,7 @@ import { pollScore, pollSubmit, pollView } from './poll.mjs'
 import { introScore, introSubmit, introView } from './intro.mjs'
 import { rankScore, rankSubmit, rankView } from './rank.mjs'
 import { skyScore, skySubmit, skyView } from './sky.mjs'
+import { parcelScore, parcelSubmit, parcelView } from './parcel.mjs'
 import { shopScore, shopSubmit, shopView } from './shop.mjs'
 import {instruments,styleFor} from '../shared/music.mjs'
 import { check, cleanText, InvalidAction } from './validation.mjs'
@@ -126,6 +127,7 @@ export function turnView(room, seat, reveal) {
   if (game === 'photo') return photoView(room, seat, reveal)
   if (game === 'rank') return rankView(room, seat, reveal)
   if (game === 'sky') return skyView(room, seat, reveal)
+  if (game === 'parcel') return parcelView(room, seat, reveal)
   if (game === 'shop') return shopView(room, seat, reveal)
   if (game === 'cross') return { prompt: '', stage: card.stage, cross: card.cross }
   if (game === 'identity') {
@@ -346,6 +348,9 @@ export function submit(room, player, { round, stage, value, replacement, predict
   const points = room.accuracyOnly ? 1000 :
     500 + Math.round(500 * Math.min(1, bonusTime / (secondsFor(room.game, room.settings?.[room.game]?.pace) * 1000)))
   switch (room.game) {
+    case 'parcel':
+      parcelSubmit(room, player, value)
+      break
     case 'shop':
       shopSubmit(room, player, value)
       break
@@ -535,6 +540,7 @@ export function finishScoring(room) {
   else if (game === 'photo') photoScore(room)
   else if (game === 'rank') rankScore(room)
   else if (game === 'sky') skyScore(room)
+  else if (game === 'parcel') parcelScore(room)
   else if (game === 'shop') shopScore(room)
   else if (game === 'jobs' && card.stage === 'vote') {
     const seller = players.find(p => p.id === card.featured)

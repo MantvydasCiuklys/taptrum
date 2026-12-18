@@ -1,0 +1,28 @@
+// Each shift takes one public item. Keep the label short enough to
+// identify a shift by its missing cargo, even on the smallest phones.
+export const parcels = [
+  'Golden bathtub', 'Inflatable castle', 'Box of left shoes', 'Crown jewels',
+  'Moon dust', 'Emergency confetti', 'Wedding cake', 'Lifesize chess set',
+  'Giant rubber duck', 'Suitcase of cash', 'Dinosaur egg', 'Cheese wheel',
+  'Fossil collection', 'Birthday fireworks', 'Glass slippers', 'Hot air balloon',
+  'Museum mummy', 'Magic carpet', 'Last slice of pizza', 'Signed guitar',
+  'Vampire dentures', 'Prize pumpkin', 'Bag of diamonds', 'Snow machine',
+  'Velvet throne', 'Pet rock', 'Movie prop shark', 'Piano keys',
+  'Bag of marbles', 'Rare orchid', 'Royal portrait', 'Disco ball',
+  'Space helmet', 'Gold-plated spoon', 'Dozen tiny hats', 'Champagne tower',
+  'World record medal', 'Lava lamp', 'Jar of lightning', 'Secret recipe',
+  'Diamond tiara', 'Concert tickets', 'Singing fish', 'Antique telescope',
+  'Bottomless teapot', 'Purple tuxedo', 'Talking mirror', 'Treasure map',
+  'Chocolate fountain', 'Clown car', 'Roller skates', 'Crystal skull',
+  'Plant with teeth', 'Olympic torch', 'Robot butler', 'Fireproof cape',
+  'Alien passport', 'Spare castle key', 'Lucky socks', 'Solid gold brick',
+  'Woolly mammoth', 'Detective’s diary', 'Mermaid tail', 'Haunted radio',
+  'Phoenix feather', 'Private island deed', 'Suit of armour', 'Giant violin',
+  'Moustache wax', 'Love letter', 'Bottle of fog', 'Midnight snacks',
+  'Invisible ink', 'Frozen fireworks', 'Trick handcuffs', 'Glitter cannon',
+  'Nose flute', 'Unicorn horn', 'Crystal ball', 'Championship belt',
+  'Magic beans', 'Stuffed crocodile', 'Bank vault key', 'Dragon scales',
+  'Rock star wig', 'Pirate flag', 'Treasure chest', 'Year’s supply of tea',
+  'Tiny grand piano', 'Ice sculpture', 'Perfect snowball', 'Salad trophy',
+  'Mayor’s moustache', 'Vintage motorcycle', 'Marble fountain', 'Time machine',
+]

@@ -5,7 +5,7 @@ export type Difficulty = QuizLevel|'mixed'
 type Supply = {size:number;fresh:number}
 export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
-export type Stage = 'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
+export type Stage = 'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
 export type Phase = 'lobby' | 'play' | 'reveal' | 'final'
 export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; waveUntil?:number; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
 export type Point = [number, number] // x 0-800, y 0-500
@@ -55,7 +55,28 @@ export type Reservation = {
   serverNow:number
   guest:Pick<Player,'id'|'name'|'avatar'>
 }
+export type ParcelCase={
+  crew:string[]
+  count:number
+  items:string[]
+  missing:number[]
+  file?:{
+    role:'sorter'|'inspector'|'rogue'
+    partner?:string
+    stealing:boolean
+    clues:{lane:number;seen:string[];auto:boolean}[]
+  }
+  result?:{
+    rogues:string[]
+    inspector:string
+    votes:Record<string,number>
+    leaders:string[]
+    caught:boolean
+    log:{rogue:string;lanes:Record<string,number>;auto:string[]}[]
+  }
+}
 export type Room = {
+  parcel?:ParcelCase
   lift?:{floors:{name:string;limit:number;points:number}[];double:boolean}
   rink?:{
     name:string

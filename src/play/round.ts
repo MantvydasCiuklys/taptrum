@@ -46,6 +46,9 @@ export function nextStep(room:Room){
   if(room.game==='sky')return {action:'reveal' as const,label:'Check the sky',status:'ready'}
   if(room.game==='lift')return {action:'reveal' as const,label:'Open doors',status:'locked in'}
   if(room.game==='bank')return {action:'reveal' as const,label:'Launch pucks',status:'locked in'}
+  if(room.game==='parcel')return {action:'reveal' as const,
+    label:room.stage==='accuse'?'Reveal roles':room.stage==='deliver'?'Discuss & vote':'Close shift',
+    status:room.stage==='accuse'?'voted':'routed'}
   if(room.stage==='rank')return {action:'vote' as const,label:'Open debate',status:'ranked'}
   if(room.stage==='revise')return {action:'reveal' as const,label:'Show results',status:'decided'}
   if(room.game==='bill')return room.stage==='write'?
@@ -86,6 +89,7 @@ export function nextStep(room:Room){
 }
 
 export function roundLabel(room:Room) {
+  if(room.game==='parcel')return 'Case '+room.round+' / '+room.total
   if(room.game==='lift')return 'Ride '+room.round+' / '+room.total
   if(room.game==='bank')return 'Rink '+room.round+' / '+room.total
   if(room.game==='taxi')return 'Junction '+room.round+' / '+room.total

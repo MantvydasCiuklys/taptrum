@@ -6,6 +6,7 @@ import type { Game } from './protocol'
 
 // Use the words a group might actually say while picking a game.
 const synonyms:Partial<Record<Game,string>>={
+  parcel:'social deduction hidden roles spy detective werewolf mafia sabotage traitor mystery liar rogue inspector parcel thief stolen route alibi night',
   bank:'puck aim mini golf air hockey slide target curling shuffleboard ricochet bank shot bounce pool trick shots physics angle power',
   lift:'risk bluff capacity crowd push your luck elevator greed betting secret simultaneous choose strategy jackpot chances',
   mood:'friendship predict rate vibe mood pin map where would friends guess opinion preferences spectrum scale wavelength couples date night',

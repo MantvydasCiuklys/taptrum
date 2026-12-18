@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import {usePeek} from './usePeek'
 import { Eye, EyeOff, Fingerprint, ScanSearch, Sparkles } from 'lucide-react'
 import { Face,type Props } from '../players'
 import { Prompt } from './controls'
@@ -7,22 +8,7 @@ import {clueOrder,clueTwist,verdict} from './imposterRound'
 import './imposter.css'
 
 function RoleCard({room,reminder=false}:Pick<Props,'room'>&{reminder?:boolean}){
-  const [visible,show]=useState(false)
-  useEffect(()=>{
-    if(!visible)return
-    const hide=()=>show(false)
-    if(room.pausedMs||document.hidden){hide();return}
-    const handle=window.setTimeout(hide,10000)
-    document.addEventListener('visibilitychange',hide)
-    window.addEventListener('pagehide',hide)
-    window.addEventListener('blur',hide)
-    return ()=>{
-      window.clearTimeout(handle)
-      document.removeEventListener('visibilitychange',hide)
-      window.removeEventListener('pagehide',hide)
-      window.removeEventListener('blur',hide)
-    }
-  },[visible,room.pausedMs])
+  const [visible,show]=usePeek(room.pausedMs)
   const bluffing=room.role==='imposter'
   if(reminder)return <button className="word-reminder secondary" onClick={()=>show(!visible)} aria-pressed={visible}>
     {visible?<><EyeOff/>{bluffing?'Imposter · '+room.category:room.word}</>:<><Eye/>{room.closeWords?'Peek at my word':'Peek at my role'}</>}

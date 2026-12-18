@@ -59,6 +59,7 @@ export function openBallot(room) {
 
 export function eligible(room, player) {
   if (room.game === 'imposter') return player.token !== null && room.card.speakers.includes(player.id)
+  if (room.game === 'parcel') return player.token !== null && room.card.crew.includes(player.id)
   if (room.game === 'cross') {
     const { cross, stage } = room.card
     return player.token !== null && player.id === (stage === 'pick' ? cross.speaker : cross.judge)

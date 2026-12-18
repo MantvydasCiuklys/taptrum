@@ -28,6 +28,7 @@ import { dubDeal, setCameo } from './dub.mjs'
 import { introDeal, setPlaylist } from './intro.mjs'
 import { rankDeal } from './rank.mjs'
 import { retrySky, skyDeal } from './sky.mjs'
+import { nextShift, parcelDeal } from './parcel.mjs'
 import { nextShopPick, shopDeal } from './shop.mjs'
 import { crossDeal, crossMove, customGrid, nextCrossTurn, refreshCrossRoles } from './cross.mjs'
 import { beginQuiz, configureCustom, customView, takeCustom } from './custom.mjs'
@@ -75,7 +76,7 @@ const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setli
 const rotates = game => ['draw','mime','describe','edit','spotlight','mood','jobs','plot','tales'].includes(game)
 // A new deal needs a full set of roles. A brief disconnect can be
 // recovered on the result screen without forcing the game to end.
-const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank'])
+const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'parcel'])
 
 function crewShortage(room) {
   if (!needsCrew.has(room.game) || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
@@ -379,6 +380,7 @@ function beginRound(room, startAt = Date.now()) {
   else if (room.game === 'intro') room.card = introDeal(room)
   else if (room.game === 'rank') room.card = rankDeal(room)
   else if (room.game === 'sky') room.card = skyDeal(room)
+  else if (room.game === 'parcel') room.card = parcelDeal(room)
   else if (room.game === 'shop') room.card = shopDeal(room)
   else if (room.game === 'cross') room.card = crossDeal(room)
   else if (['signal', 'interval', 'recall'].includes(room.game)) room.card = arcadeDeal(room)
@@ -429,6 +431,7 @@ export function revealRound(room, now = Date.now()) {
   stopClock(room)
   // A late cloud poll anchors a new turn or retry at the last deadline.
   if ((room.game === 'sky' && retrySky(room)) ||
+      (room.game === 'parcel' && nextShift(room)) ||
       (room.game === 'shop' && nextShopPick(room)) ||
       (room.game === 'cross' && nextCrossTurn(room, total(room)))) {
     setDeadline(room, now + duration(room))

@@ -8,6 +8,7 @@ import { moreWords, wordTopics as drawingTopics } from './decks/sketch.mjs'
 import { moodCards } from './decks/mood.mjs'
 import { liftTrip, trips } from './decks/lift.mjs'
 import { rinks } from './decks/bank.mjs'
+import { parcels } from './decks/parcel.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { extraImposterWords } from './decks/imposter-extra.mjs'
 import { imposterPairs } from './decks/imposter-pairs.mjs'
@@ -108,6 +109,7 @@ const decks = {
   mood: moodCards,
   lift: trips,
   bank: rinks,
+  parcel: parcels,
   atlas: cities,
   jobs,
   train: trainCases,
@@ -307,6 +309,7 @@ function historyLength(game) {
   // A full story shows two opening pictures and three choices per
   // narrator. Keep all of them blocked, including losing choices.
   if (game === 'plot') return 2 + 3 * 12
+  if (game === 'parcel') return 3 * Math.max(...games.parcel.lengths)
   if (game === 'bill') return 6 * 6
   if (game === 'cross') return 9
   if (game === 'shelf') return 9 * 5

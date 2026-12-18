@@ -18,5 +18,6 @@ export function secondsFor(game, pace = 1, stage, entries = 0) {
   if (stage === 'caption') base = 30
   if (stage === 'retry') base = game === 'sky' ? 40 : 25
   if (stage === 'dispute') base = 35
+  if (game === 'parcel' && stage === 'accuse') base = 60
   return Math.round(base * pace)
 }

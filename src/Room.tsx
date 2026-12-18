@@ -13,6 +13,7 @@ import Spotlight,{MutualPicks} from './play/Spotlight'
 import MoodMap from './play/MoodMap'
 import LastLift from './play/LastLift'
 import BankShot from './play/BankShot'
+import AfterHours from './play/AfterHours'
 import OneEdit from './play/OneEdit'
 import MissingMix from './play/MissingMix'
 import Market from './play/Market'
@@ -126,6 +127,7 @@ export function Round(props:Props & {socket?:Socket}){
     case 'setlist':return <Setlist {...props}/>
     case 'museum':return <Curio {...props}/>
     case 'vault':return <Vault {...props}/>
+    case 'parcel':return <AfterHours {...props}/>
     case 'atlas':return <Atlas {...props}/>
     case 'jobs':return <Jobs {...props}/>
     case 'press':return <Press {...props}/>
