@@ -304,3 +304,17 @@ fieldset,legend{border:0;padding:0;min-width:0}
 @media(max-width:1150px){
   .delivery-status{font-size:13px;top:68px;padding:4px 10px}
 }
+
+@media(min-width:320px) and (max-width:760px){
+  /* Keep touch targets large while playing, including a phone with the TV remote. */
+  .in-room:has(.match.player) .topbar nav{gap:2px}
+  .in-room:has(.match.player) .topbar :is(.brand,.head-help,.mute,.head-exit,.phone-remote,.cast-button){
+    min-width:44px;min-height:44px
+  }
+}
+@media(min-width:360px) and (max-width:409px){
+  .in-room:has(.match.player) .topbar:has(.phone-remote) .brand img{width:24px}
+  .in-room:has(.match.player) .topbar .phone-remote{
+    padding-inline:4px;gap:3px;margin:0
+  }
+}
