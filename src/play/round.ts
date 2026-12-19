@@ -39,7 +39,7 @@ export function nextStep(room:Room){
   const last=room.round===room.total
   if(room.phase==='reveal')return {
     action:'next' as const,
-    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':'Next round',
+    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':'Next round',
   }
   if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
   if(room.game==='cross')return {action:'reveal' as const,label:'Skip turn',status:''}
@@ -50,6 +50,7 @@ export function nextStep(room:Room){
   if(room.game==='bid')return {action:'reveal' as const,label:'Close bids',status:'ready'}
   if(room.game==='bags')return {action:'reveal' as const,label:'Close belt',status:'ready'}
   if(room.game==='lift')return {action:'reveal' as const,label:'Open doors',status:'locked in'}
+  if(room.game==='wake')return {action:'reveal' as const,label:'Launch boats',status:'locked in'}
   if(room.game==='bank')return {action:'reveal' as const,label:'Launch pucks',status:'locked in'}
   if(room.game==='parcel')return {action:'reveal' as const,
     label:room.stage==='accuse'?'Reveal roles':room.stage==='deliver'?'Discuss & vote':'Close shift',
@@ -96,6 +97,7 @@ export function nextStep(room:Room){
 export function roundLabel(room:Room) {
   if(room.game==='parcel')return 'Case '+room.round+' / '+room.total
   if(room.game==='lift')return 'Ride '+room.round+' / '+room.total
+  if(room.game==='wake')return 'Leg '+room.round+' / '+room.total
   if(room.game==='bank')return 'Rink '+room.round+' / '+room.total
   if(room.game==='taxi')return 'Junction '+room.round+' / '+room.total
   if(room.game==='shop')return 'Round '+room.round+'/'+room.total+(room.phase==='play'?' · Pick '+room.shop?.pick+'/3':'')

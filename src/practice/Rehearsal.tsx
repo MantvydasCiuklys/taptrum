@@ -16,6 +16,7 @@ import {dub} from './dub'
 import {intro} from './intro'
 import {mood} from './mood'
 import {lift} from './lift'
+import {wake} from './wake'
 import {bank} from './bank'
 import {parcel} from './parcel'
 import {bags} from './bags'
@@ -24,7 +25,7 @@ import {link} from './link'
 import {play} from '../sound'
 import './practice.css'
 
-const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift,bank,parcel,bags,bid,link}
+const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift,wake,bank,parcel,bags,bid,link}
 
 type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
 
@@ -37,6 +38,7 @@ function sharedView(room:Room):Room{
     if(room.phase==='play')shared.picture=undefined
   }
   if(shared.taxi)shared.taxi={...shared.taxi,job:undefined}
+  if(shared.wake)shared.wake={...shared.wake,hand:undefined}
   if(shared.parcel)shared.parcel={...shared.parcel,file:undefined}
   if(shared.bags)shared.bags={...shared.bags,rule:undefined}
   if(shared.auction)shared.auction={...shared.auction,tip:undefined}

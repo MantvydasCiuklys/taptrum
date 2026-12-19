@@ -63,6 +63,7 @@ export function eligible(room, player) {
   if (room.game === 'link') {
     return player.token !== null && (room.card.stage === 'write' || !!room.card.hands[player.id]?.length)
   }
+  if (room.game === 'wake') return player.token !== null && Object.hasOwn(room.regatta, player.id)
   if (room.game === 'imposter') return player.token !== null && room.card.speakers.includes(player.id)
   if (room.game === 'parcel') return player.token !== null && room.card.crew.includes(player.id)
   if (room.game === 'cross') {

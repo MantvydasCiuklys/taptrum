@@ -2,6 +2,7 @@ import type {Game} from './protocol'
 
 export const gameLines:Record<Game,string>={
   link:'Match a clue to two places.',
+  wake:'Catch a wake to double your speed.',
   bid:'Outbid friends without overpaying.',
   bags:'Tag the right bags together.',
   parcel:'Find the thief in the night shift.',

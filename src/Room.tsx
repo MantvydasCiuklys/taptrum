@@ -13,6 +13,7 @@ import Circuit from './play/Circuit'
 import Spotlight,{MutualPicks} from './play/Spotlight'
 import MoodMap from './play/MoodMap'
 import LastLift from './play/LastLift'
+import WakeRace from './play/WakeRace'
 import BankShot from './play/BankShot'
 import BaggageCheck,{BagsResult} from './play/BaggageCheck'
 import SealedBids from './play/SealedBids'
@@ -120,6 +121,7 @@ export function Round(props:Props & {socket?:Socket}){
     case 'dub':return <Dub {...props}/>
     case 'mood':return <MoodMap {...props}/>
     case 'lift':return <LastLift {...props}/>
+    case 'wake':return <WakeRace {...props}/>
     case 'bank':return <BankShot {...props}/>
     case 'bags':return <BaggageCheck {...props}/>
     case 'bid':return <SealedBids {...props}/>

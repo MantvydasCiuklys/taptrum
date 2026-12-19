@@ -1,0 +1,158 @@
+.room.match:has(.wake-race){padding-block:clamp(10px,2.4dvh,26px)}
+.room.match:has(.wake-race) .gameplay{margin-block:clamp(30px,5.1dvh,58px) clamp(14px,2.3dvh,26px)}
+.wake-race{
+  width:100%;margin-inline:auto;text-align:center;container:wake / inline-size;
+  font-variant-numeric:tabular-nums;--sea:#75dcff
+}
+.match .wake-race h1{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font:760 clamp(23px,6.1cqi,43px)/1.13 var(--display);letter-spacing:-.04em;text-wrap:balance
+}
+.wake-race header p,.wake-tip{
+  margin-top:clamp(7px,1.3dvh,14px);color:var(--text);font-size:clamp(15px,4cqi,22px);
+  text-wrap:balance;line-height:1.35;overflow-wrap:anywhere
+}
+.wake-race header p b,.wake-race h1 svg{color:var(--sea)}
+.wake-tip{
+  display:flex;align-items:center;justify-content:center;gap:.45em;
+  color:var(--sea);font-weight:620;font-size:clamp(14px,3.8cqi,20px);margin-top:clamp(12px,2dvh,24px)
+}
+.wake-tip svg{width:1.2em;height:1.2em}
+
+.wake-hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2.5cqi,16px);margin:clamp(11px,2dvh,26px) 0 12px}
+.wake-hand button{
+  display:grid;place-items:center;align-content:center;gap:3px;
+  min-height:clamp(76px,11.3dvh,112px);padding:6px;border-radius:clamp(14px,4cqi,21px);
+  border:1px solid #78ccf24a;background:linear-gradient(155deg,#1d3345,#122132);color:var(--sea)
+}
+.wake-hand b{font:810 clamp(31px,9cqi,46px)/1 var(--display);letter-spacing:-.04em}
+.wake-hand span{font-size:clamp(14px,4cqi,17px);color:#e4eff7;font-weight:580;white-space:nowrap}
+.wake-hand button[aria-pressed=true]{background:var(--sea);color:#0e2230;border-color:var(--sea)}
+.wake-hand button[aria-pressed=true] span{color:#102d40}
+@media(hover:hover){.wake-hand button:enabled:hover{border-color:var(--sea)}}
+.wake-helm .primary{width:100%;min-height:48px}
+.wake-helm .primary svg{height:18px;width:18px}
+
+.wake-course{
+  --columns:minmax(0,26%) minmax(0,1fr) 3em;
+  --lane:clamp(37px,5.6dvh,55px);--span:clamp(31px,9.5cqi,54px);
+  display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(4px,.9vmin,9px) 20px;
+  font-size:clamp(14px,4.2cqi,20px);margin-top:clamp(14px,2.6dvh,32px)
+}
+.wake-course.later{--columns:minmax(0,24%) 4em minmax(0,1fr) 3em}
+.wake-course.sailed{--columns:minmax(0,23%) 3.2em 2.4em minmax(0,1fr) 2em}
+.wake-labels,.wake-lane{
+  display:grid;grid-template-columns:var(--columns);align-items:center;
+  gap:clamp(3px,1.12cqi,13px);padding-inline:clamp(7px,2.4cqi,18px)
+}
+.wake-labels{order:-2;color:var(--text);font-weight:540;line-height:1.25}
+.wake-labels>span{font-size:.92em;white-space:nowrap}
+.wake-labels>span:first-child{text-align:left}
+.wake-labels+.wake-labels{display:none}
+.wake-lane{
+  min-height:var(--lane);border-radius:clamp(9px,2.6cqi,15px);
+  background:linear-gradient(112deg,#19202c,#111e2a 64%,#182c39);font-weight:580;line-height:1.17
+}
+.wake-lane.aboard{order:-1;box-shadow:inset 0 0 0 1px var(--hull)}
+.wake-lane>b{color:var(--hull);font-weight:690;text-align:left;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.wake-lane>strong{font:800 1.15em/1 var(--display)}
+.wake-speed,.wake-history{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wake-history{font-size:.91em;color:#d4dfef}
+.wake-speed strong{color:var(--lime);font-weight:720;margin-left:2px}
+.wake-lane.caught>strong{color:var(--lime)}
+.wake-lagoon{
+  position:relative;display:grid;align-items:center;
+  height:calc(var(--lane) - 8px);border-radius:8px;overflow:hidden;
+  background:linear-gradient(90deg,#22547755,#4abbf023)
+}
+.wake-lagoon>div{
+  position:absolute;inset:0 calc(.1 * var(--span)) 0 var(--span);
+  background:linear-gradient(to right,#b0e0ff19 1px,transparent 1px) left center / var(--mark) 45% repeat-x
+}
+.wake-run,.wake-surge{
+  position:absolute;left:var(--from);top:calc(50% - 1px);width:calc(var(--stop) - var(--from));
+  height:2px;background:var(--hull);opacity:.62
+}
+.wake-surge{left:var(--stop);width:calc(var(--to) - var(--stop));background:var(--lime);opacity:1}
+.wake-surge:before{
+  content:'';position:absolute;left:-3px;top:-2px;border-radius:50%;
+  width:6px;height:6px;background:var(--lime)
+}
+.wake-boat{
+  position:absolute;left:var(--to);top:50%;width:var(--span);height:auto;
+  color:var(--hull);transform:translate(-100%,-50%);filter:drop-shadow(0 2px 2px #00132a77)
+}
+@media(prefers-reduced-motion:no-preference){
+ .wake-hand button{transition:background-color .15s,color .15s,border-color .15s}
+ .wake-course.sailed .wake-boat{animation:wake-launch 1.86s var(--launch) both}
+ .wake-course.sailed .wake-run{animation:wake-trail .73s ease-out var(--launch) both}
+ .wake-course.sailed .wake-surge{animation:wake-trail .61s ease-out calc(var(--launch) + 1.19s) both}
+ .wake-course.sailed .wake-speed strong{animation:wake-flash .5s ease-out calc(var(--launch) + 1.12s) both}
+ @keyframes wake-launch{
+   0%{left:var(--from);animation-timing-function:cubic-bezier(.36,.1,.22,1)}
+   40%,64%{left:var(--stop);animation-timing-function:cubic-bezier(.29,.83,.3,1)}
+   100%{left:var(--to)}
+ }
+ @keyframes wake-trail{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(-5px)}}
+ @keyframes wake-flash{0%{opacity:0}55%{text-shadow:0 0 14px var(--lime)}100%{opacity:1}}
+}
+
+@container wake (min-width:800px){
+ .wake-course.fleet{grid-template-columns:repeat(2,minmax(0,1fr));font-size:clamp(16px,1.7cqi,20px);--span:43px;--lane:clamp(36px,5.55dvh,58px)}
+ .wake-course.fleet .wake-labels+.wake-labels{display:grid}
+ .wake-course.fleet :is(.wake-labels,.wake-lane){gap:8px;padding-inline:12px}
+ .wake-recap .wake-course.fleet{--lane:clamp(34px,4.8dvh,50px)}
+ .wake-recap .wake-course{margin-top:14px;row-gap:5px}
+}
+@container wake (max-width:510px){
+ .wake-course.fleet{--lane:34px;--span:32px;row-gap:4px}
+ .wake-course.sailed{--columns:minmax(0,23%) 3em 2.3em minmax(0,1fr) 2em}
+ .wake-course.sailed :is(.wake-labels,.wake-lane){padding-inline:6px}
+}
+@media(max-height:660px){
+ .player .wake-course{margin-top:11px;--lane:35px;row-gap:4px}
+ .wake-helm .primary{min-height:45px}
+ .wake-hand{margin-block:10px}
+ .wake-hand button{min-height:68px}
+}
+.sample-side .wake-race h1{font-size:20px}
+.sample-side .wake-race header p,.sample-side .wake-tip{font-size:14px;margin-top:6px}
+.sample-side .wake-hand{margin:10px 0}
+.sample-side .wake-hand b{font-size:28px}
+.sample-side .wake-hand button{min-height:64px}
+.sample-side .wake-course{margin-top:11px;--lane:33px;--span:36px;font-size:14px;row-gap:4px}
+.sample-side .wake-helm .primary{min-height:44px}
+@media(orientation:landscape) and (max-height:480px){
+ .room.match.player:has(.wake-race){padding-top:6px;width:min(94%,800px);max-width:800px}
+ .room.match.player:has(.wake-race) .gameplay{margin-top:22px}
+ .player .wake-race:has(.wake-helm){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}
+ .player .wake-race:has(.wake-helm) .wake-course{margin:0;align-content:start;font-size:14px;--span:32px;--lane:32px}
+ .player .wake-race:has(.wake-helm) .wake-course.later{--columns:minmax(0,22%) 3.85em minmax(0,1fr) 3em}
+ .player .wake-race:has(.wake-helm) :is(.wake-labels,.wake-lane){padding-inline:6px;gap:4px}
+ .player .wake-race h1{font-size:20px}
+ .player .wake-race header p{font-size:14px;margin-top:5px}
+ .player .wake-hand{margin-block:8px;gap:6px}
+ .player .wake-hand b{font-size:25px}
+ .player .wake-hand button{min-height:59px}
+ .player .wake-tip{font-size:13px}
+}
+
+@media(max-height:660px){
+ .room.match.player:has(.wake-race) .my-score{padding-block:7px}
+}
+@media(min-height:661px) and (max-width:510px){
+ .room.match.player:has(.wake-course.fleet) .gameplay{margin-block:30px 12px}
+ .room.match.player:has(.wake-course.fleet) .my-score{padding-block:8px}
+ .room.match.player:has(.wake-course.fleet) .wake-course{--lane:30px;row-gap:3px;margin-top:12px}
+ .room.match.player:has(.wake-course.fleet) .wake-hand{margin-block:12px}
+ .room.match.player:has(.wake-course.fleet) .wake-hand button{min-height:77px}
+}
+@media(min-width:1000px) and (max-height:820px){
+ .in-room .room.match.host:has(.wake-recap){padding-block:8px}
+ .in-room .room.match.host:has(.wake-recap) .gameplay{margin-block:18px 12px}
+ .in-room .host .wake-recap h1{font-size:30px}
+ .in-room .host .wake-recap header p{font-size:17px;margin-top:4px}
+ .in-room .host .wake-recap .wake-course{margin-top:10px}
+ .in-room .room.match.host:has(.wake-recap) .scores{margin-top:13px;gap:6px}
+ .in-room .room.match.host:has(.wake-recap) .scores>div{padding-block:5px}
+}

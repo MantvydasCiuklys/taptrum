@@ -137,7 +137,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       {trivia&&pack?.mode!=='only'&&
         <DifficultyControl value={difficulty} onChange={setDifficulty} custom={!!pack} details/>}
       <fieldset>
-        <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':'Rounds'}</legend>
+        <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':game==='wake'?'Race legs':'Rounds'}</legend>
         {fixed?<p>One turn for every player.</p>:<div className="segmented">
           {meta.lengths.map(n=><button key={n} aria-pressed={rounds===n} onClick={()=>pick(n)}>{n}</button>)}
         </div>}
@@ -234,7 +234,7 @@ export default function GameSettings(props:Props){
         {room.game==='cross'?<><span>{room.wordGrid?'Custom grid':'Random grid'}</span><span>Up to 14 turns</span></>:
           room.game==='spotted'?<span>Untimed</span>:room.game==='lens'?<><span>{(room.columns??4)**2} close-ups</span><span>Untimed</span></>:puzzle?<><span>{(room.columns??6)**2*2/3} pieces</span><span>Untimed</span></>:<>
           {room.closeWords&&<span>Close words</span>}
-          <span>{fixed?'1 per player':total+(total===1?' round':' rounds')}</span>
+          <span>{fixed?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>
           <span>{showTime(secondsFor(room.game,room.pace))}</span>
         </>}
         {(!categories||room.custom)&&topicLabel(room)&&<span>{topicLabel(room)}</span>}

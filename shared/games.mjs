@@ -1,5 +1,12 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  wake: {
+    title:'Wake Race',min:3,duration:'3 min',seconds:20,rounds:5,lengths:[3,4,5],
+    tags:['Quick play','Skill','Guessing'],color:'#74d7fa',
+    line:'Slip behind another boat to double your move.',
+    rules:'Pick one of three speeds on your phone. Everyone moves together. Stop one space behind another moving boat and move that far again. Use each speed from 1 to 7 just once. The boat that goes farthest wins.',
+    scoring:'Each space earns 100 points. Play 4 and stop one behind a rival to sail 8 spaces for 800 points. Only the first stops count. You can catch one boost per leg.',
+  },
   link: {
     title:'Link the Pair',min:2,duration:'6 min',seconds:45,rounds:4,lengths:[2,4,6,8],
     tags:['Words','Creative','Guessing'],color:'#ff98c6',

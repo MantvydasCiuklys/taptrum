@@ -84,6 +84,11 @@ export type Room = {
     belt:[number,number,number][];rule?:string;tags:(string|null)[]
     quota:number;misses:number;target:number;count:number;stars?:number
   }
+  wake?:{
+    boats:{id:string;position:number;used:number[]}[]
+    hand?:number[];launchAt?:number
+    moves?:{id:string;speed:number;stop:number;boost:number;to:number}[]
+  }
   links?:{
     places:string[];pair?:string;board?:string[];clues?:string[]
     lines?:{id:string;text:string;pair:string;solves:number;attempts:number}[]

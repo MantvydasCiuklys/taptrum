@@ -18,6 +18,7 @@ import { archiveSpotted, spottedDeal, spottedJoin, spottedMove } from './spotted
 import { setlistDeal, songMove } from './setlist.mjs'
 import { finishChapter, plotDeal, storyMove } from './plot.mjs'
 import { buzzerDeal, buzzerMove, removeBuzz } from './buzzer.mjs'
+import { wakeDeal } from './wake.mjs'
 import { shelfDeal } from './shelf.mjs'
 import { taleLie, talesDeal } from './tales.mjs'
 import { linkDeal } from './links.mjs'
@@ -79,7 +80,7 @@ const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setli
 const rotates = game => ['draw','mime','describe','edit','spotlight','mood','jobs','plot','tales'].includes(game)
 // A new deal needs a full set of roles. A brief disconnect can be
 // recovered on the result screen without forcing the game to end.
-const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'parcel', 'bags', 'bid', 'link'])
+const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'wake', 'parcel', 'bags', 'bid', 'link'])
 
 function crewShortage(room) {
   if (!needsCrew.has(room.game) || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
@@ -375,6 +376,7 @@ function beginRound(room, startAt = Date.now()) {
   else if (room.game === 'vault') room.card = vaultDeal(room)
   else if (room.game === 'setlist') room.card = setlistDeal(room)
   else if (room.game === 'plot') room.card = plotDeal(room)
+  else if (room.game === 'wake') room.card = wakeDeal(room)
   else if (room.game === 'shelf') room.card = shelfDeal(room)
   else if (room.game === 'tales') room.card = talesDeal(room)
   else if (room.game === 'link') room.card = linkDeal(room)
@@ -444,7 +446,7 @@ export function revealRound(room, now = Date.now()) {
     return
   }
   room.phase = 'reveal'
-  if (room.game === 'bank') room.card = {...room.card, launchAt:now + 320}
+  if (room.game === 'bank' || room.game === 'wake') room.card = {...room.card, launchAt:now + 320}
   if (room.pendingDraw) {
     room.history = { ...room.history, draw: room.pendingDraw }
     room.drawCard = room.pendingDraw.recent.at(-1)
@@ -934,6 +936,7 @@ function hostAction(room, action, seat) {
       room.questionsThisGame = undefined
       room.reads = undefined
       room.team = undefined
+      room.regatta = undefined
       room.vault = undefined
       room.setlist = undefined
       room.chapters = undefined

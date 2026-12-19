@@ -30,6 +30,7 @@ import { photoScore, photoSubmit, photoView } from './photo.mjs'
 import { taxiScore, taxiSubmit, taxiView } from './taxi.mjs'
 import { pollScore, pollSubmit, pollView } from './poll.mjs'
 import { introScore, introSubmit, introView } from './intro.mjs'
+import { wakeScore, wakeSubmit, wakeView } from './wake.mjs'
 import { rankScore, rankSubmit, rankView } from './rank.mjs'
 import { skyScore, skySubmit, skyView } from './sky.mjs'
 import { parcelScore, parcelSubmit, parcelView } from './parcel.mjs'
@@ -128,6 +129,7 @@ export function turnView(room, seat, reveal) {
   if (game === 'poll') return pollView(room, seat, reveal)
   if (game === 'intro') return introView(room, seat, reveal)
   if (game === 'photo') return photoView(room, seat, reveal)
+  if (game === 'wake') return wakeView(room, seat, reveal)
   if (game === 'rank') return rankView(room, seat, reveal)
   if (game === 'sky') return skyView(room, seat, reveal)
   if (game === 'parcel') return parcelView(room, seat, reveal)
@@ -333,6 +335,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
     check(stage === room.card.stage, 'The stage changed. Try again.')
   }
   check(player.id !== room.drawer && player.answer === undefined, 'You’ve already played this round.')
+  if (room.game === 'wake') return wakeSubmit(room, player, value)
   if (room.game === 'link') return submitLink(room, player, value)
   if (room.game === 'photo') return photoSubmit(room, player, value)
   if (room.card.stage === 'write') {
@@ -560,6 +563,7 @@ export function finishScoring(room) {
   else if (game === 'poll') pollScore(room)
   else if (game === 'intro') introScore(room)
   else if (game === 'photo') photoScore(room)
+  else if (game === 'wake') wakeScore(room)
   else if (game === 'rank') rankScore(room)
   else if (game === 'sky') skyScore(room)
   else if (game === 'parcel') parcelScore(room)
