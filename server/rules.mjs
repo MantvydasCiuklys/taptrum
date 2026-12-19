@@ -29,6 +29,7 @@ import { setEffect } from './dub.mjs'
 import { photoScore, photoSubmit, photoView } from './photo.mjs'
 import { taxiScore, taxiSubmit, taxiView } from './taxi.mjs'
 import { pollScore, pollSubmit, pollView } from './poll.mjs'
+import { pictureScore, pictureSubmit, pictureView } from './picture.mjs'
 import { introScore, introSubmit, introView } from './intro.mjs'
 import { wakeScore, wakeSubmit, wakeView } from './wake.mjs'
 import { rankScore, rankSubmit, rankView } from './rank.mjs'
@@ -124,6 +125,7 @@ export function turnView(room, seat, reveal) {
   if (game === 'setlist') return { prompt: '', setlist: setlistView(room, seat) }
   if (game === 'plot') return { prompt: '', plot: plotView(room, seat) }
   if (game === 'buzzer') return { prompt: '', buzzer: buzzerView(room, seat) }
+  if (game === 'picture') return pictureView(room, seat, reveal)
   if (game === 'shelf') return shelfView(room, seat, reveal)
   if (game === 'bill') return billView(room, seat, reveal)
   if (game === 'taxi') return taxiView(room, seat, reveal)
@@ -340,6 +342,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
   if (room.game === 'wake') return wakeSubmit(room, player, value)
   if (room.game === 'callback') return callbackSubmit(room, player, value)
   if (room.game === 'link') return submitLink(room, player, value)
+  if (room.game === 'picture') return pictureSubmit(room, player, value)
   if (room.game === 'photo') return photoSubmit(room, player, value)
   if (room.card.stage === 'write') {
     if (room.game === 'museum') {
@@ -559,6 +562,7 @@ export function finishScoring(room) {
   else if (game === 'table') tableScore(room)
   else if (game === 'vault') vaultScore(room)
   else if (game === 'mosaic') mosaicScore(room)
+  else if (game === 'picture') pictureScore(room)
   else if (game === 'shelf') shelfScore(room)
   else if (game === 'tales') talesScore(room)
   else if (game === 'bill') billScore(room)

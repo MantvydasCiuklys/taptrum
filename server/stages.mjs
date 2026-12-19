@@ -79,6 +79,7 @@ export function eligible(room, player) {
     return player.token !== null && (room.card.stage === 'vote' || room.card.crews.some(crew => crew.director === player.id))
   }
   if (room.game === 'tales') return player.token !== null && (player.id === room.card.speaker) === (room.card.stage === 'tell')
+  if (room.game === 'picture') return player.token !== null && player.id !== room.card.guide
   if (room.game === 'shelf') return room.card.stage === 'vote' && Object.hasOwn(room.card.questions, player.id)
   if (room.game === 'jobs') return (player.id === room.card.featured) === (room.card.stage === 'pitch')
   if (room.game === 'edit') return (player.id === room.card.editor) === (room.card.stage === 'edit')

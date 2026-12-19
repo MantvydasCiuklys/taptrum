@@ -81,6 +81,10 @@ export type CallbackScene={animal:string;item:string;action:string}
 export type Room = {
   postcards?:{offers:Trip[];wall:Postcard[]}
   parcel?:ParcelCase
+  collage?:{
+    guide:string;items:string[];columns:number;target?:string
+    rows?:{id:string;board?:string;hits:number}[]
+  }
   bags?:{
     belt:[number,number,number][];rule?:string;tags:(string|null)[]
     quota:number;misses:number;target:number;count:number;stars?:number

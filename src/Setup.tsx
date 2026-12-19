@@ -82,6 +82,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const available=room.playlist?[]:topicsAtLevel(deck?.topics??[],difficulty)
   const fixed=!meta.lengths.length
   const [rounds,pick]=useState(room.total)
+  const [columns,setColumns]=useState(room.columns??3)
   const [pace,setPace]=useState(room.pace??1)
   const [accuracyOnly,setAccuracy]=useState(!!room.accuracyOnly)
   const categories=hasCategories(room)
@@ -112,6 +113,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
     const custom=selected===null?{mode:'off' as const}:selected
     action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,pace,topics:room.playlist?undefined:topics,custom,widen:trivia?widen:undefined,
       difficulty:trivia?difficulty:undefined, randomCategory:categories?randomCategory:undefined,
+      columns:game==='picture'?columns:undefined,
       closeWords:game==='imposter'?closeWords:undefined,
       accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},close)
   }
@@ -119,6 +121,15 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   <Modal pinned close={close} className="setup">
     <ModalTitle>Game settings</ModalTitle>
     <div className="setup-body">
+      {game==='picture'&&<fieldset>
+        <legend>Picture size</legend>
+        <div className="segmented scoring-options">
+          {[3,4].map(n=><button key={n} aria-pressed={columns===n} onClick={()=>setColumns(n)}>
+            {n} × {n} · {n+1} pieces
+          </button>)}
+        </div>
+        <p>Try the larger grid for a tougher round.</p>
+      </fieldset>}
       {game==='imposter'&&<fieldset>
         <legend>Imposter mode</legend>
         <div className="segmented scoring-options">
@@ -207,7 +218,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
     </div>
     <div className="setup-actions">
       {missingPairs&&<p role="status">Add a second word to each custom card, remove the pack or choose Classic.</p>}
-      <button className="text-button" onClick={()=>{pick(meta.rounds);pair(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
+      <button className="text-button" onClick={()=>{pick(meta.rounds);setColumns(3);pair(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
       <button className="primary" onClick={apply} disabled={busy||missingPairs}>Apply settings</button>
     </div>
   </Modal>
@@ -234,6 +245,7 @@ export default function GameSettings(props:Props){
       <div className="settings-summary">
         {room.game==='cross'?<><span>{room.wordGrid?'Custom grid':'Random grid'}</span><span>Up to 14 turns</span></>:
           room.game==='spotted'?<span>Untimed</span>:room.game==='lens'?<><span>{(room.columns??4)**2} close-ups</span><span>Untimed</span></>:puzzle?<><span>{(room.columns??6)**2*2/3} pieces</span><span>Untimed</span></>:<>
+          {room.game==='picture'&&<span>{room.columns} × {room.columns}</span>}
           {room.closeWords&&<span>Close words</span>}
           <span>{fixed?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>
           <span>{showTime(secondsFor(room.game,room.pace))}</span>

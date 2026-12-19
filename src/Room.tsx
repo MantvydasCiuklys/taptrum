@@ -37,6 +37,7 @@ import Bill,{BillResult} from './play/Bill'
 import Lens,{LensResult} from './play/Lens'
 import Mosaic,{MosaicResult} from './play/Mosaic'
 import Spotted,{SpottedResult} from './play/Spotted'
+import SamePicture,{PictureResult} from './play/SamePicture'
 import Shelf from './play/Shelf'
 import Tales from './play/Tales'
 import Buzzer from './play/Buzzer'
@@ -138,6 +139,7 @@ export function Round(props:Props & {socket?:Socket}){
     case 'mosaic':return <Mosaic {...props}/>
     case 'spotted':return <Spotted {...props}/>
     case 'tales':return <Tales {...props}/>
+    case 'picture':return <SamePicture {...props}/>
     case 'shelf':return <Shelf {...props}/>
     case 'buzzer':return <Buzzer {...props}/>
     case 'plot':return <Plot {...props}/>
@@ -221,7 +223,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     </div>
     {room.crewShortage&&<p className="crew-shortage" role="status">
       {room.crewShortage==='offline'
-        ?'Waiting for players to reconnect. '+games[room.game].min+' players are needed to continue.'
+        ?room.game==='picture'?'Waiting for a guide and at least one builder to reconnect.':'Waiting for players to reconnect. '+games[room.game].min+' players are needed to continue.'
         :'Too few players remain for another round. You can still see the results.'}
     </p>}
     {room.pausedMs?null:host?<div className="host-action">
@@ -251,6 +253,7 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
     case 'setlist':return <SetlistResult room={room}/>
     case 'spotted':return <SpottedResult room={room}/>
     case 'cross':return <CrossResult room={room}/>
+    case 'picture':return <PictureResult room={room}/>
     case 'sky':return <SkyResult room={room}/>
     case 'bags':return <BagsResult room={room}/>
     case 'rank':return <RankResult room={room}/>

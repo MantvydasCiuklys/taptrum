@@ -19,6 +19,7 @@ import { setlistDeal, songMove } from './setlist.mjs'
 import { finishChapter, plotDeal, storyMove } from './plot.mjs'
 import { buzzerDeal, buzzerMove, removeBuzz } from './buzzer.mjs'
 import { wakeDeal } from './wake.mjs'
+import { pictureDeal } from './picture.mjs'
 import { shelfDeal } from './shelf.mjs'
 import { taleLie, talesDeal } from './tales.mjs'
 import { callbackDeal } from './callback.mjs'
@@ -78,15 +79,17 @@ const ready = p => !p.resting && online(p)
 export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz' || type === 'freshDraw'
 const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause'])
 const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setlist', 'intro', 'dub'].includes(game)
-const rotates = game => ['draw','mime','describe','edit','spotlight','mood','jobs','plot','tales'].includes(game)
+const rotates = game => ['draw','mime','describe','edit','spotlight','mood','picture','jobs','plot','tales'].includes(game)
 // A new deal needs a full set of roles. A brief disconnect can be
 // recovered on the result screen without forcing the game to end.
-const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'wake', 'parcel', 'bags', 'bid', 'link', 'callback'])
+const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'picture', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'wake', 'parcel', 'bags', 'bid', 'link', 'callback'])
 
 function crewShortage(room) {
   if (!needsCrew.has(room.game) || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
   if (tooFewPlayers(room)) return 'left'
   if (room.players.filter(ready).length < games[room.game].min) return 'offline'
+  if (room.game === 'picture' && !room.order.slice(room.round).some(id =>
+    room.players.some(p => p.id === id && ready(p)))) return 'offline'
 }
 
 function position(room) {
@@ -218,6 +221,7 @@ export function roomState(room, seat) {
     base.drawCard = room.drawCard
   }
   if (game === 'mosaic') base.columns = mosaicColumns(room)
+  if (game === 'picture') base.columns = room.settings?.picture?.columns ?? 3
   if (game === 'lens') base.columns = lensColumns(room)
   if (game === 'cross' && phase === 'lobby' && room.settings?.cross?.wordGrid) {
     base.wordGrid = room.settings.cross.wordGrid
@@ -378,6 +382,7 @@ function beginRound(room, startAt = Date.now()) {
   else if (room.game === 'setlist') room.card = setlistDeal(room)
   else if (room.game === 'plot') room.card = plotDeal(room)
   else if (room.game === 'wake') room.card = wakeDeal(room)
+  else if (room.game === 'picture') room.card = pictureDeal(room)
   else if (room.game === 'shelf') room.card = shelfDeal(room)
   else if (room.game === 'tales') room.card = talesDeal(room)
   else if (room.game === 'callback') room.card = callbackDeal(room)
@@ -861,7 +866,7 @@ function hostAction(room, action, seat) {
           (!randomCategory || !topics?.length), 'Choose either random or specific categories.')
       }
       if (columns !== undefined) {
-        const sizes = game === 'mosaic' ? [6, 9, 12] : game === 'lens' ? [3, 4, 5] : []
+        const sizes = game === 'mosaic' ? [6, 9, 12] : game === 'lens' ? [3, 4, 5] : game === 'picture' ? [3, 4] : []
         check(sizes.includes(columns), 'Choose a puzzle size.')
       }
       if (widen !== undefined) check(typeof widen === 'boolean', 'Choose a question preference.')

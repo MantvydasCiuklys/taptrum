@@ -43,6 +43,7 @@ export function nextStep(room:Room){
   }
   if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
   if(room.game==='cross')return {action:'reveal' as const,label:'Skip turn',status:''}
+  if(room.game==='picture')return {action:'reveal' as const,label:'Compare pictures',status:'locked in'}
   if(room.game==='sky')return {action:'reveal' as const,label:'Check the sky',status:'ready'}
   if(room.game==='callback')return {action:'reveal' as const,label:'Show scene',status:'guessed'}
   if(room.game==='link')return room.stage==='write'?

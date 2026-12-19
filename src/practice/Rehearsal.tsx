@@ -14,6 +14,7 @@ import {poll} from './poll'
 import {photo} from './photo'
 import {dub} from './dub'
 import {intro} from './intro'
+import {picture} from './picture'
 import {mood} from './mood'
 import {lift} from './lift'
 import {wake} from './wake'
@@ -26,7 +27,7 @@ import {link} from './link'
 import {play} from '../sound'
 import './practice.css'
 
-const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift,wake,bank,parcel,bags,bid,link,callback}
+const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,picture,mood,lift,wake,bank,parcel,bags,bid,link,callback}
 
 type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
 
@@ -72,6 +73,7 @@ function sharedView(room:Room):Room{
     if(shared.tale)shared.tale={speaker:shared.tale.speaker}
     if(shared.table)shared.table={seats:shared.table.seats,swaps:shared.table.swaps}
     if(shared.lens)shared.lens={...shared.lens,tiles:shared.lens.tiles.map(tile=>({...tile,choices:[]}))}
+    if(shared.collage)shared.collage={...shared.collage,target:undefined,rows:undefined}
     if(shared.shelf)shared.shelf={items:shared.shelf.items}
     if(shared.plot)shared.plot={...shared.plot,vote:undefined}
     if(shared.spotted)shared.spotted={stats:shared.spotted.stats,last:shared.spotted.last}

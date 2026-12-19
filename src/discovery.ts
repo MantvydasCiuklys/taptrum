@@ -9,6 +9,7 @@ const synonyms:Partial<Record<Game,string>>={
   callback:'charades act acting memory gestures recall animal guessing scene describe improv mime fishbowl celebrity party two passes',
   link:'link the pair secret clue writing ideas connect match association words hints pairs locations places riddle guessing',
   wake:'wake race racing boats regatta speed sailing speedboat catch up boost strategy drafting cards simultaneous prediction',
+  picture:'same picture match layout tiles grid icons shapes describe listen voice build recreate teamwork puzzle co op communication pictures drawing',
   bid:'sealed bids hidden secret auction bidding gavel coins buy items strategy shopping value profit bluff',
   bags:'baggage check suitcases airport luggage travel conveyor belt visual puzzle coordination all together teamwork fast observation co-op spotting',
   parcel:'social deduction hidden roles spy detective werewolf mafia sabotage traitor mystery liar rogue inspector parcel thief stolen route alibi night',

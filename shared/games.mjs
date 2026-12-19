@@ -56,6 +56,13 @@ export const games = {
     rules:'Everyone secretly picks a floor. The higher you go, the more you can earn. Go over a floor’s rider limit and everyone on it gets zero. The lobby is always safe.',
     scoring:'If your group fits, each rider gets the full amount shown. The last ride pays double, already included in the prices. The most points wins.',
   },
+  picture: {
+    title:'Same Picture?',min:2,duration:'5 min',seconds:50,rounds:0,lengths:[],
+    tags:['Teamwork','Creative','Guessing'],color:'#c6b0ff',team:true,
+    line:'Can everyone rebuild a picture from one voice?',
+    rules:'Take turns as guide. Describe your hidden grid aloud using colors, shapes and positions. Keep the object names secret. Everyone else taps pieces into place and locks their picture.',
+    scoring:'Earn one point together for each piece in the right square. Match every piece on every board for a perfect round.',
+  },
   mood: {
     title:'Mood Map',min:2,duration:'4 min',seconds:30,rounds:0,lengths:[],
     tags:['Social','Guessing','Quick play'],color:'#78d6ff',

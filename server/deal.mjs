@@ -128,6 +128,7 @@ const decks = {
   setlist,
   plot: pictures,
   bill: pictures,
+  picture: belongings,
   shelf: belongings,
   lens: belongings,
   shop: belongings,
@@ -322,6 +323,7 @@ function historyLength(game) {
   if (game === 'parcel') return 3 * Math.max(...games.parcel.lengths)
   if (game === 'bill') return 6 * 6
   if (game === 'cross') return 9
+  if (game === 'picture') return 60
   if (game === 'shelf') return 9 * 5
   if (game === 'lens') return 25
   if (game === 'shop') return 4 * 12
@@ -364,7 +366,10 @@ export function take(room, count, filter) {
   // sequence forever. Keep a short cooldown between games, and exclude
   // the current match separately so a reshuffle cannot repeat a round.
   const flexible = game === 'quiz' || game === 'intro'
-  const within = Math.min(historyLength(game), flexible ? Math.floor(choices.length / 2) : choices.length - 1)
+  // Picture uses up to 60 distinct pieces in one game. Preserve every
+  // current piece, but only half the pool between games to vary the order.
+  const cooldown = game === 'picture' ? Math.max(30, room.round * count - 1) : historyLength(game)
+  const within = Math.min(cooldown, flexible ? Math.floor(choices.length / 2) : choices.length - 1)
   const currentSongs = game === 'intro' && room.round > 1 ? new Set(recent.slice(1 - room.round)) : undefined
   // A close-up board is seen all at once. Hold back the entire previous
   // set until the new board is full, even when the deck wraps mid-deal.
