@@ -4,6 +4,7 @@ import { extname, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { brotliCompress, constants, gzip } from 'node:zlib'
 import Negotiator from 'negotiator'
+import { previewVariant, previewHtml } from './preview.mjs'
 
 const types = {
   '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css',
@@ -36,12 +37,15 @@ export async function libraryHints(dist) {
 
 // Several people usually scan the same QR together. Share one asynchronous
 // compression job per static file and encoding, even for the first requests.
-function content(file, tag, encoding) {
-  const key = encoding + ':' + file
+function content(file, tag, encoding, variant) {
+  const key = encoding + ':' + (variant ?? '') + ':' + file
   const saved = compressed.get(key)
   if (saved?.tag === tag) return saved.body
   const options = encoding === 'br' ? {params:{[constants.BROTLI_PARAM_QUALITY]:5}} : {}
-  const body = readFile(file).then(raw => encode[encoding](raw, options))
+  const body = readFile(file).then(raw => {
+    const bytes = variant ? previewHtml(raw, variant) : raw
+    return encoding === 'identity' ? bytes : encode[encoding](bytes, options)
+  })
   compressed.set(key, {tag, body})
   body.catch(() => { if (compressed.get(key)?.body === body) compressed.delete(key) })
   return body
@@ -67,7 +71,8 @@ export async function serveAsset(req, res, dist, hints = '') {
   if (!info.isFile()) throw Error()
   const ext = extname(file)
   const size = info.size
-  const tag = 'W/"'+size.toString(16)+'-'+info.mtimeMs.toString(16)+'"'
+  const variant = file === resolve(dist,'index.html') ? previewVariant(path,searchParams) : undefined
+  const tag = 'W/"'+size.toString(16)+'-'+info.mtimeMs.toString(16)+(variant?'-'+variant:'')+'"'
   const text = size >= 800 && size <= 4_000_000 && ['.html','.js','.css','.svg','.webmanifest'].includes(ext)
   const method = req.method
   const headers = {
@@ -84,9 +89,10 @@ export async function serveAsset(req, res, dist, hints = '') {
       return res.writeHead(304, headers).end()
     }
   }
-  if (encoding !== 'identity') {
-    const body = await content(file, tag, encoding)
-    res.writeHead(200, {...headers,'Content-Encoding':encoding,'Content-Length':body.length})
+  if (encoding !== 'identity' || variant) {
+    const body = await content(file, tag, encoding, variant)
+    if (encoding !== 'identity') headers['Content-Encoding'] = encoding
+    res.writeHead(200, {...headers,'Content-Length':body.length})
     return res.end(method === 'HEAD' ? undefined : body)
   }
   let range

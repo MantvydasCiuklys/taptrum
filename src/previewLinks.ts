@@ -1,24 +1,19 @@
-import {games,gameIds} from './games'
+import {gameIds,games} from './games'
+import {gameSlug,previewGame} from '../shared/preview.mjs'
 import type {Game} from './protocol'
 
-export function gameSlug(id:Game){
-  return games[id].title.toLowerCase().replace(/&/g,' and ').replace(/['’]/g,'')
-    .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
-}
+export {gameSlug}
 
 export function linkedGame(){
-  const params=new URLSearchParams(location.search)
-  if(params.has('join'))return
-  const request=params.get('game')?.toLowerCase()
-  if(!request)return
-  if(request==='someone-say-something')return 'dub'
-  return gameIds.find(id=>gameSlug(id)===request)??gameIds.find(id=>id===request)
+  return previewGame(new URLSearchParams(location.search),gameIds) as Game|undefined
 }
 
 // Retain campaign parameters while dismissing or switching a linked preview.
 export function syncPreview(id?:Game){
   const url=new URL(location.href)
-  if(url.searchParams.has('join')||!url.searchParams.has('game'))return
+  if(url.searchParams.has('join'))return
+  document.title=id?games[id].title+' · Taptrum':'Taptrum — Party games for everyone'
+  if(!url.searchParams.has('game'))return
   if(id)url.searchParams.set('game',gameSlug(id))
   else url.searchParams.delete('game')
   history.replaceState(history.state,'',url)
