@@ -33,6 +33,7 @@ import { introDeal, setPlaylist } from './intro.mjs'
 import { rankDeal } from './rank.mjs'
 import { retrySky, skyDeal } from './sky.mjs'
 import { nextShift, parcelDeal } from './parcel.mjs'
+import { aimBeacon, beaconDeal } from './beacon.mjs'
 import { bagsDeal, tagBag } from './bags.mjs'
 import { nextShopPick, shopDeal } from './shop.mjs'
 import { crossDeal, crossMove, customGrid, nextCrossTurn, refreshCrossRoles } from './cross.mjs'
@@ -82,7 +83,7 @@ const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setli
 const rotates = game => ['draw','mime','describe','edit','spotlight','mood','picture','jobs','plot','tales'].includes(game)
 // A new deal needs a full set of roles. A brief disconnect can be
 // recovered on the result screen without forcing the game to end.
-const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'picture', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'wake', 'parcel', 'bags', 'bid', 'link', 'callback'])
+const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'picture', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'wake', 'parcel', 'beacon', 'bags', 'bid', 'link', 'callback'])
 
 function crewShortage(room) {
   if (!needsCrew.has(room.game) || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
@@ -395,6 +396,7 @@ function beginRound(room, startAt = Date.now()) {
   else if (room.game === 'rank') room.card = rankDeal(room)
   else if (room.game === 'sky') room.card = skyDeal(room)
   else if (room.game === 'parcel') room.card = parcelDeal(room)
+  else if (room.game === 'beacon') room.card = beaconDeal(room)
   else if (room.game === 'bags') room.card = bagsDeal(room)
   else if (room.game === 'shop') room.card = shopDeal(room)
   else if (room.game === 'cross') room.card = crossDeal(room)
@@ -470,7 +472,7 @@ export function revealRound(room, now = Date.now()) {
 
 function completesOnAnswers(room) {
   return room.phase === 'play' && room.pausedAt == null && !room.performance && room.card?.stage !== 'clues' &&
-    !untimed(room.game) && !['setlist', 'plot', 'table', 'cross'].includes(room.game)
+    !untimed(room.game) && !['setlist', 'plot', 'table', 'cross', 'beacon'].includes(room.game)
 }
 
 const writingTitles = room => room.game === 'bill' && room.card?.stage === 'write'
@@ -1026,7 +1028,7 @@ function setPosterConsent(room, player, allow) {
 export function playAction(room, seat, action) {
   check(!isWaiting(room, seat), 'Wait for the host to open the lobby.')
   // Phone and TV can advance at the same moment. Ignore stale button presses.
-  if (action.position != null || action.type === 'cross' || action.type === 'tagBag' ||
+  if (action.position != null || action.type === 'cross' || action.type === 'aim' || action.type === 'tagBag' ||
       (room.game === 'shop' && ['answer', 'reveal', 'next'].includes(action.type)) ||
       (room.clockRevision && ['story', 'taleLie', 'title', 'matchPosters'].includes(action.type))) {
     check(action.position === position(room), 'The game has moved on.')
@@ -1064,6 +1066,10 @@ export function playAction(room, seat, action) {
   if (action.type === 'perform') return perform(room, player, action)
   if (action.type === 'taleLie') return taleLie(room, player, action)
   if (action.type === 'spot') return spottedMove(room, player, action)
+  if (action.type === 'aim') {
+    if (aimBeacon(room, player, action)) revealRound(room)
+    return
+  }
   if (action.type === 'tagBag') {
     const result = tagBag(room, player, action)
     revealIfComplete(room)

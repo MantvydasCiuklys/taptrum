@@ -11,6 +11,7 @@ const synonyms:Partial<Record<Game,string>>={
   wake:'wake race racing boats regatta speed sailing speedboat catch up boost strategy drafting cards simultaneous prediction',
   picture:'same picture match layout tiles grid icons shapes describe listen voice build recreate teamwork puzzle co op communication pictures drawing',
   bid:'sealed bids hidden secret auction bidding gavel coins buy items strategy shopping value profit bluff',
+  beacon:'cooperative visual team puzzle angle light mirrors reflect laser beam star logic escape room quiet strategy together',
   bags:'baggage check suitcases airport luggage travel conveyor belt visual puzzle coordination all together teamwork fast observation co-op spotting',
   parcel:'social deduction hidden roles spy detective werewolf mafia sabotage traitor mystery liar rogue inspector parcel thief stolen route alibi night',
   bank:'puck aim mini golf air hockey slide target curling shuffleboard ricochet bank shot bounce pool trick shots physics angle power',

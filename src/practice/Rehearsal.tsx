@@ -20,6 +20,7 @@ import {lift} from './lift'
 import {wake} from './wake'
 import {bank} from './bank'
 import {parcel} from './parcel'
+import {beacon} from './beacon'
 import {bags} from './bags'
 import {bid} from './bid'
 import {callback} from './callback'
@@ -27,7 +28,7 @@ import {link} from './link'
 import {play} from '../sound'
 import './practice.css'
 
-const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,picture,mood,lift,wake,bank,parcel,bags,bid,link,callback}
+const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,picture,mood,lift,wake,bank,parcel,beacon,bags,bid,link,callback}
 
 type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
 

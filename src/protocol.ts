@@ -85,6 +85,11 @@ export type Room = {
     guide:string;items:string[];columns:number;target?:string
     rows?:{id:string;board?:string;hits:number}[]
   }
+  beacon?:{
+    board:{size:number;entry:Point;exit:Point;mirrors:Point[]}
+    angles:number[];owners:string[];changes:number
+    aligned?:number;stars?:number;solution?:number[]
+  }
   bags?:{
     belt:[number,number,number][];rule?:string;tags:(string|null)[]
     quota:number;misses:number;target:number;count:number;stars?:number
@@ -320,6 +325,7 @@ export type Room = {
 }
 export type Credentials = {code:string;token:string}
 export type Action = {position?:string} & (
+ | {type:'aim';round:number;slot:number;angle:number;previous:number}
  | {type:'tagBag';round:number;slot:number;take:boolean}
  | {type:'wave'}
  | {type:'postcard';kind:'offer';place:string}

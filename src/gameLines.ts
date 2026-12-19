@@ -6,6 +6,7 @@ export const gameLines:Record<Game,string>={
   wake:'Catch a wake to double your speed.',
   picture:'Rebuild a picture by ear.',
   bid:'Outbid friends without overpaying.',
+  beacon:'Guide one beam with your mirrors.',
   bags:'Tag the right bags together.',
   parcel:'Find the thief in the night shift.',
   bank:'Bounce your puck closest to the bullseye.',

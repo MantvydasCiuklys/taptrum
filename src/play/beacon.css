@@ -1,0 +1,156 @@
+.room.match:has(.beacon-stage){padding-block:clamp(10px,2dvh,24px)}
+.room.match:has(.beacon-stage) .gameplay{margin-block:clamp(25px,4.2dvh,45px) clamp(10px,2dvh,26px)}
+.beacon-stage{
+  width:100%;margin:auto;container:beacon / inline-size;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(12px,2.4dvh,22px);
+  --sun:#ffd160;--aqua:#73e5d4
+}
+.beacon-chart{
+  width:min(100%,55dvh,460px);aspect-ratio:1;border-radius:7%;
+  background:radial-gradient(ellipse at center,#203541 0%,#12202c 76%);
+  box-shadow:inset 0 0 0 1px #558ba044
+}
+@media(prefers-reduced-motion:no-preference){
+ .beacon-ray{stroke-dasharray:27 80;animation:light-travel 1.55s linear infinite}
+}
+@keyframes light-travel{to{stroke-dashoffset:-214}}
+.beacon-panel{display:grid;align-content:center;gap:clamp(12px,2dvh,20px);width:100%;min-width:0}
+.beacon-status,.beacon-total,.beacon-tally{line-height:1.32}
+.match .beacon-status h1{font:740 clamp(21px,6.1cqi,44px)/1.13 var(--display);letter-spacing:-.04em;margin:0;text-wrap:balance}
+.beacon-status p,.beacon-total,.beacon-tally{
+  font-size:clamp(14px,4.1cqi,22px);font-weight:540;color:var(--text);text-wrap:balance;margin:0
+}
+.beacon-status p{margin-top:5px}
+.beacon-tally{display:flex;align-items:center;justify-content:center;gap:.55em;font-variant-numeric:tabular-nums}
+.beacon-controls,.beacon-crew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0}
+.beacon-controls>div,.beacon-crew li{
+  display:flex;align-items:center;gap:5px;background:#1d2126;border:1px solid #34393e;border-radius:14px;min-width:0
+}
+.beacon-controls>div{padding:5px}
+.beacon-controls>div:only-child{width:min(100%,260px);grid-column:1/-1;justify-self:center}
+.beacon-controls b{min-width:1.55em;font-size:clamp(17px,5cqi,22px);color:var(--aqua)}
+.beacon-controls button{
+  flex:1;border-radius:10px;min-height:clamp(44px,7.3dvh,60px);min-width:44px;
+  background:#30353d;border:1px solid #535862;color:#f1f3f5
+}
+.beacon-controls button svg{width:26px;height:26px}
+.beacon-controls button[aria-pressed=true]{background:var(--aqua);border-color:#9cffee;color:#0f2628}
+.beacon-controls button:disabled{opacity:1}
+@media(hover:hover){
+  .beacon-controls button[aria-pressed=false]:enabled:hover{border-color:var(--aqua);color:var(--aqua)}
+}
+.beacon-crew li{justify-content:space-between;gap:9px;padding:.47em .65em;font-size:clamp(14px,1.8cqi,22px);font-weight:640}
+.beacon-crew li>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.beacon-crew li>span.long{font-size:.875em}
+.beacon-crew li>div{display:flex;gap:4px;flex-shrink:0}
+.beacon-crew li b{font-size:.94em;line-height:1.7em;min-width:1.65em;color:#d4ddea;background:#35475a;border-radius:6px}
+.beacon-crew li b.aimed{color:#102a29;background:var(--aqua)}
+.beacon-rating{display:flex;justify-content:center;align-items:center;gap:7px;color:#494b51}
+.beacon-rating svg{width:clamp(22px,6.6cqi,44px);height:auto}
+.beacon-rating .won{color:var(--sun)}
+.beacon-review{justify-self:center}
+.beacon-total{font-weight:640;color:var(--aqua)}
+.beacon-final>svg{width:78px;height:78px;margin:0 auto 16px;color:#ffd160}
+.beacon-final p{margin-top:12px;font-size:clamp(17px,3vw,27px)}
+.room.match.player:has(.beacon-stage){max-width:470px}
+@media(min-width:840px){
+  .room.match.player:has(.beacon-stage){max-width:1080px}
+  .room.match .beacon-stage{flex-direction:row;gap:clamp(25px,4vw,70px)}
+  .room.match .beacon-chart{width:min(48cqi,65dvh)}
+  .room.match .beacon-panel{flex:1;max-width:575px;gap:clamp(18px,3.8dvh,42px)}
+  .room.match .beacon-status p{margin-top:12px}
+  .room.match .beacon-status h1.long{font-size:clamp(22px,2.4cqi,34px)}
+  .tv-game .room.match.host .beacon-chart{width:min(50cqi,73dvh)}
+}
+@media(min-width:840px) and (max-height:850px){
+ .room.match .beacon-stage:has(.beacon-crew>:nth-child(9)) .beacon-panel{gap:16px}
+ .beacon-crew:has(>:nth-child(9)){gap:7px}
+ .beacon-crew:has(>:nth-child(9)) li{padding:.32em .6em;font-size:clamp(16px,1.6cqi,19px)}
+ .room.match .beacon-stage:has(.beacon-crew>:nth-child(9)) .beacon-status p{margin-top:6px}
+}
+/* A phone hosting the round still names the current operator above the
+   controls. Reserve the complete assignment board for wider displays. */
+@media(max-width:839px){
+ .room.host .beacon-crew{display:none}
+ .room.host .beacon-chart{width:min(100%,47dvh,470px)}
+ .room.host:has(.beacon-stage) .host-action{justify-content:space-between}
+ .room.host:has(.beacon-stage) .host-action .text-button{order:0;width:auto}
+}
+@media(max-width:399px){
+ .room.host:has(.beacon-stage) .action-buttons .extend{padding-inline:7px;min-width:46px}
+ .room.host:has(.beacon-stage) .action-buttons .extend svg{display:none}
+ .room.host .beacon-report .beacon-chart{width:min(100%,41dvh)}
+ .room.host .beacon-report .beacon-panel{gap:7px}
+}
+@media(max-height:700px){
+ .player .beacon-chart{width:min(100%,45dvh)}
+ .beacon-stage,.beacon-panel{gap:10px}
+ .beacon-status p{margin-top:3px}
+ .player .beacon-controls button{min-height:44px}
+}
+@media(max-width:839px) and (max-height:720px){
+ .player .beacon-report .beacon-panel{grid-template-columns:auto auto;align-items:center;justify-content:center;gap:10px 12px}
+ .player .beacon-report .beacon-status,.player .beacon-review{grid-column:1/-1}
+ .room.match.player:has(.beacon-report) .phone-hint{margin-top:9px}
+ .room.match.player:has(.beacon-report) .remote-next{margin-top:5px}
+ .player .beacon-report .beacon-chart{width:min(100%,42dvh)}
+ .room.match.player:has(.remote-next) .beacon-report .beacon-chart{width:min(100%,38dvh)}
+ .player .beacon-report .beacon-rating{gap:4px}
+ .player .beacon-report .beacon-rating svg{width:20px}
+}
+@media(max-width:355px){
+ .beacon-controls{gap:6px}
+ .beacon-controls>div{gap:4px;padding:4px}
+ .beacon-controls b{min-width:1.4em;font-size:16px}
+}
+.sample-side .beacon-stage,.sample-side .beacon-panel{gap:10px}
+.sample-side .beacon-chart{width:min(100%,clamp(185px,42dvh,285px))}
+.sample-side.match .beacon-status h1{font-size:19px}
+.sample-side .beacon-status p,.sample-side .beacon-tally,.sample-side .beacon-total{font-size:14px}
+.sample-side .beacon-controls button{min-height:44px}
+.sample-side.player .beacon-stage:not(.beacon-report) .beacon-status{display:none}
+.sample-side .beacon-crew{gap:6px}
+.sample-side .beacon-total{display:none}
+.sample-side .beacon-rating svg{width:22px}
+@media(min-width:840px){
+ .sample-side .beacon-chart{width:min(100%,clamp(214px,92dvh - 493px,285px))}
+}
+@media(max-height:600px){
+ .sample-side .beacon-report .beacon-chart{width:min(100%,37dvh)}
+}
+.sample-side .beacon-crew li{padding:.32em .45em}
+@media(max-height:490px) and (orientation:landscape){
+ .room.match.player:has(.beacon-stage){padding-block:4px;max-width:850px;width:94%}
+ .room.match.player:has(.beacon-stage) .gameplay{margin-block:19px 6px}
+ .player .beacon-stage{flex-direction:row;gap:16px}
+ .room.match.player .beacon-chart{width:min(42cqi,100dvh - 148px)}
+ .player .beacon-panel{flex:1;gap:9px}
+ .match.player .beacon-status h1{font-size:21px}
+ .player .beacon-status p,.player .beacon-total,.player .beacon-tally{font-size:14px}
+ .sample-side.player .beacon-chart{width:min(47cqi,58dvh)}
+ .player .beacon-controls{gap:6px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+ .player .beacon-controls>div{padding:4px;gap:4px}
+ .player .beacon-controls b{min-width:1.25em;font-size:16px}
+ .player .beacon-rating svg{width:24px}
+ .player .beacon-report .beacon-panel{grid-template-columns:auto}
+ .sample-side.player .beacon-report .beacon-chart{width:min(47cqi,58dvh)}
+ .room.match:is(.host,.player:has(.beacon-report)):has(.gameplay:not([hidden]) .beacon-stage){
+   display:grid;grid-template-columns:min(38vw,100dvh - 148px) minmax(0,1fr);
+   width:94%;gap:8px 18px;align-items:center;padding-block:4px
+ }
+ .room.match:has(.beacon-stage) .round-bar{grid-column:1/-1;margin-bottom:10px}
+ .room.match.host .gameplay:not([hidden]):has(.beacon-stage),.room.match.host .beacon-stage,
+ .room.match.player .gameplay:not([hidden]):has(.beacon-report),.room.match.player .beacon-report{display:contents}
+ .room.match.host .beacon-chart,.room.match.player:has(.beacon-report) .beacon-report .beacon-chart{grid-area:2/1/4/2;width:100%}
+ .room.match.host .beacon-crew{display:none}
+ .room.match.host .beacon-panel,.room.match.player .beacon-report .beacon-panel{gap:6px;max-width:none}
+ .room.match .beacon-report .beacon-panel{grid-template-columns:auto auto;align-items:center;justify-content:center;gap:6px 12px}
+ .room.match .beacon-report .beacon-status,.room.match .beacon-review{grid-column:1/-1}
+ .room.match .beacon-rating svg{width:20px}
+ .room.match .beacon-status h1,.room.match .beacon-status h1.long{font-size:20px}
+ .room.match .beacon-status p,.room.match .beacon-total,.room.match .beacon-tally{font-size:14px;margin-top:3px}
+ .room.match.player:has(.beacon-report) :is(.phone-hint,.remote-next){margin:0 auto}
+ .room.match.player:has(.beacon-report) .phone-hint{font-size:14px}
+ .room.match:has(.beacon-stage) .host-action{gap:5px}
+ .room.match:has(.beacon-stage) .host-action button{font-size:14px;min-height:44px}
+}

@@ -28,6 +28,13 @@ export const games = {
     rules:'Use your private tip to split 10 coins between three items. Bid zero to skip one. The highest bids win when the values are revealed. Each round starts with 10 new coins.',
     scoring:'Win an item and earn 100 points per coin of profit. Bid 6 on an item worth 11 to score 500. Overpay and you get zero. Larger groups get more copies. Ties for the last copies split the profit.',
   },
+  beacon: {
+    title:'The Beacon',min:2,duration:'4 min',seconds:50,rounds:4,lengths:[2,4,6,8],
+    tags:['Teamwork','Skill','Quick play'],color:'#73e5d4',team:true,
+    line:'Aim your mirrors together to light the star.',
+    rules:'Guide the beam from the sun to the star. Find the letters on your phone and choose a diagonal for each mirror. Follow the glow to see who goes next. A crossing won’t bend the beam.',
+    scoring:'Light the star on your first settings for 3 stars, or earn 2 after any changes. Guide the beam correctly through at least half the mirrors for 1 star.',
+  },
   bags: {
     title:'Baggage Check',min:2,duration:'4 min',seconds:40,rounds:4,lengths:[2,4,6,8],
     tags:['Teamwork','Skill','Quick play'],color:'#61dddc',team:true,

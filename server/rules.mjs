@@ -37,6 +37,7 @@ import { skyScore, skySubmit, skyView } from './sky.mjs'
 import { parcelScore, parcelSubmit, parcelView } from './parcel.mjs'
 import { callbackScore, callbackSubmit, callbackView } from './callback.mjs'
 import { linkView, submitLink, scoreLinks } from './links.mjs'
+import { beaconScore, beaconView } from './beacon.mjs'
 import { bagsScore, bagsView } from './bags.mjs'
 import { shopScore, shopSubmit, shopView } from './shop.mjs'
 import {instruments,styleFor} from '../shared/music.mjs'
@@ -138,6 +139,7 @@ export function turnView(room, seat, reveal) {
   if (game === 'parcel') return parcelView(room, seat, reveal)
   if (game === 'callback') return callbackView(room, seat, reveal)
   if (game === 'link') return linkView(room, seat, reveal)
+  if (game === 'beacon') return beaconView(room)
   if (game === 'bags') return bagsView(room, seat)
   if (game === 'shop') return shopView(room, seat, reveal)
   if (game === 'cross') return { prompt: '', stage: card.stage, cross: card.cross }
@@ -332,6 +334,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
   check(room.phase === 'play' && room.round === round && remaining > 0, 'This round has ended.')
   check(room.game !== 'bill', 'Submit a title or match the posters.')
   check(room.game !== 'cross', 'Choose a square or check the spoken word.')
+  check(room.game !== 'beacon', 'Choose a mirror and an angle.')
   check(room.game !== 'bags', 'Choose a bag to tag or release.')
   // These games also distinguish stages by the answer type or the player's role.
   const optionalStage = room.game === 'imposter' || room.game === 'museum' || room.game === 'tales'
@@ -576,6 +579,7 @@ export function finishScoring(room) {
   else if (game === 'parcel') parcelScore(room)
   else if (game === 'callback') callbackScore(room)
   else if (game === 'link') scoreLinks(room)
+  else if (game === 'beacon') beaconScore(room)
   else if (game === 'bags') bagsScore(room)
   else if (game === 'shop') shopScore(room)
   else if (game === 'jobs' && card.stage === 'vote') {

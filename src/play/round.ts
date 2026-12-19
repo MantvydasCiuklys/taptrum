@@ -50,6 +50,7 @@ export function nextStep(room:Room){
     {action:'vote' as const,label:'Share clues',status:'written'}:
     {action:'reveal' as const,label:'Reveal pairs',status:'matched'}
   if(room.game==='bid')return {action:'reveal' as const,label:'Close bids',status:'ready'}
+  if(room.game==='beacon')return {action:'reveal' as const,label:'Show solution',status:''}
   if(room.game==='bags')return {action:'reveal' as const,label:'Close belt',status:'ready'}
   if(room.game==='lift')return {action:'reveal' as const,label:'Open doors',status:'locked in'}
   if(room.game==='wake')return {action:'reveal' as const,label:'Launch boats',status:'locked in'}

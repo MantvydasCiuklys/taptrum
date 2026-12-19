@@ -15,6 +15,7 @@ import MoodMap from './play/MoodMap'
 import LastLift from './play/LastLift'
 import WakeRace from './play/WakeRace'
 import BankShot from './play/BankShot'
+import Beacon,{BeaconResult} from './play/Beacon'
 import BaggageCheck,{BagsResult} from './play/BaggageCheck'
 import SealedBids from './play/SealedBids'
 import Callback from './play/Callback'
@@ -125,6 +126,7 @@ export function Round(props:Props & {socket?:Socket}){
     case 'lift':return <LastLift {...props}/>
     case 'wake':return <WakeRace {...props}/>
     case 'bank':return <BankShot {...props}/>
+    case 'beacon':return <Beacon {...props}/>
     case 'bags':return <BaggageCheck {...props}/>
     case 'bid':return <SealedBids {...props}/>
     case 'callback':return <Callback {...props}/>
@@ -255,6 +257,7 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
     case 'cross':return <CrossResult room={room}/>
     case 'picture':return <PictureResult room={room}/>
     case 'sky':return <SkyResult room={room}/>
+    case 'beacon':return <BeaconResult room={room}/>
     case 'bags':return <BagsResult room={room}/>
     case 'rank':return <RankResult room={room}/>
     case 'bill':return <BillResult room={room}/>
