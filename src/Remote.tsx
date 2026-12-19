@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Coffee,UserPlus,ArrowLeft, ArrowRight, MonitorPlay, Pause, Radio, TimerReset, UserMinus} from 'lucide-react'
+import {Coffee,UserPlus,ArrowLeft, ArrowRight, MonitorPlay, Pause, Radio, SlidersHorizontal, TimerReset, UserMinus} from 'lucide-react'
 import {games} from './games'
 import {nextStep,roundLabel} from './play/round'
 import {FinishGame} from './play/FinishGame'
@@ -48,7 +48,9 @@ export function Remote({room,busy,action,back}:Props&{back:()=>void}){
   if(room.me!==room.remote||room.pausedMs)return null
   const title=room.hosting?'Host controls':'TV remote'
   return <>
-    <button className="phone-remote" aria-label={title} onClick={()=>setOpen(true)}><MonitorPlay/><span>{room.hosting?'Host':'Remote'}</span></button>
+    <button className="phone-remote" aria-label={title} title={title} onClick={()=>setOpen(true)}>
+      {room.hosting?<SlidersHorizontal/>:<MonitorPlay/>}<span>{room.hosting?'Host':'Remote'}</span>
+    </button>
     {open&&<Modal close={()=>setOpen(false)} className="remote-panel">
       <ModalTitle>{title}</ModalTitle>
       <p>{games[room.game].title} · {roundLabel(room)}</p>
