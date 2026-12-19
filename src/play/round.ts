@@ -44,6 +44,7 @@ export function nextStep(room:Room){
   if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
   if(room.game==='cross')return {action:'reveal' as const,label:'Skip turn',status:''}
   if(room.game==='sky')return {action:'reveal' as const,label:'Check the sky',status:'ready'}
+  if(room.game==='callback')return {action:'reveal' as const,label:'Show scene',status:'guessed'}
   if(room.game==='link')return room.stage==='write'?
     {action:'vote' as const,label:'Share clues',status:'written'}:
     {action:'reveal' as const,label:'Reveal pairs',status:'matched'}
@@ -95,6 +96,7 @@ export function nextStep(room:Room){
 }
 
 export function roundLabel(room:Room) {
+  if(room.game==='callback')return 'Turn '+room.round+' / '+room.total
   if(room.game==='parcel')return 'Case '+room.round+' / '+room.total
   if(room.game==='lift')return 'Ride '+room.round+' / '+room.total
   if(room.game==='wake')return 'Leg '+room.round+' / '+room.total

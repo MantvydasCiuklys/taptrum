@@ -21,6 +21,7 @@ import { buzzerDeal, buzzerMove, removeBuzz } from './buzzer.mjs'
 import { wakeDeal } from './wake.mjs'
 import { shelfDeal } from './shelf.mjs'
 import { taleLie, talesDeal } from './tales.mjs'
+import { callbackDeal } from './callback.mjs'
 import { linkDeal } from './links.mjs'
 import { billDeal, billMove, emptyCrew } from './bill.mjs'
 import { clearPhotos, photoAlbum, withdrawPhoto } from './photo.mjs'
@@ -80,7 +81,7 @@ const canPause = game => !untimed(game) && !['interval', 'recall', 'mix', 'setli
 const rotates = game => ['draw','mime','describe','edit','spotlight','mood','jobs','plot','tales'].includes(game)
 // A new deal needs a full set of roles. A brief disconnect can be
 // recovered on the result screen without forcing the game to end.
-const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'wake', 'parcel', 'bags', 'bid', 'link'])
+const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'sky', 'shop', 'photo', 'dub', 'readroom', 'lift', 'bank', 'wake', 'parcel', 'bags', 'bid', 'link', 'callback'])
 
 function crewShortage(room) {
   if (!needsCrew.has(room.game) || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
@@ -379,6 +380,7 @@ function beginRound(room, startAt = Date.now()) {
   else if (room.game === 'wake') room.card = wakeDeal(room)
   else if (room.game === 'shelf') room.card = shelfDeal(room)
   else if (room.game === 'tales') room.card = talesDeal(room)
+  else if (room.game === 'callback') room.card = callbackDeal(room)
   else if (room.game === 'link') room.card = linkDeal(room)
   else if (room.game === 'bill') room.card = billDeal(room)
   else if (room.game === 'dub') room.card = dubDeal(room)
@@ -940,6 +942,7 @@ function hostAction(room, action, seat) {
       room.vault = undefined
       room.setlist = undefined
       room.chapters = undefined
+      room.callback = undefined
       room.shelfKinds = undefined
       room.billTeams = undefined
       room.recap = undefined

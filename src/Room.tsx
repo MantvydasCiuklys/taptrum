@@ -17,6 +17,7 @@ import WakeRace from './play/WakeRace'
 import BankShot from './play/BankShot'
 import BaggageCheck,{BagsResult} from './play/BaggageCheck'
 import SealedBids from './play/SealedBids'
+import Callback from './play/Callback'
 import LinkPair from './play/LinkPair'
 import AfterHours from './play/AfterHours'
 import OneEdit from './play/OneEdit'
@@ -125,6 +126,7 @@ export function Round(props:Props & {socket?:Socket}){
     case 'bank':return <BankShot {...props}/>
     case 'bags':return <BaggageCheck {...props}/>
     case 'bid':return <SealedBids {...props}/>
+    case 'callback':return <Callback {...props}/>
     case 'link':return <LinkPair {...props}/>
     case 'intro':return <Intro {...props}/>
     case 'shop':return <Shop {...props}/>

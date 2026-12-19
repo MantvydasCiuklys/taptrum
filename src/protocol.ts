@@ -77,6 +77,7 @@ export type ParcelCase={
 }
 export type Trip = {id:number;place:string;from:string}
 export type Postcard = Trip & {item:string;by:string}
+export type CallbackScene={animal:string;item:string;action:string}
 export type Room = {
   postcards?:{offers:Trip[];wall:Postcard[]}
   parcel?:ParcelCase
@@ -88,6 +89,11 @@ export type Room = {
     boats:{id:string;position:number;used:number[]}[]
     hand?:number[];launchAt?:number
     moves?:{id:string;speed:number;stop:number;boost:number;to:number}[]
+  }
+  callback?:{
+    actor:string;mime:boolean;choices:(CallbackScene|{animal:string})[];cover?:boolean
+    cue?:CallbackScene&{hint?:string}
+    result?:{scene:CallbackScene;correct:number;votes:number[];speaker?:string}
   }
   links?:{
     places:string[];pair?:string;board?:string[];clues?:string[]

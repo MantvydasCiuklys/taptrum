@@ -34,6 +34,7 @@ import { wakeScore, wakeSubmit, wakeView } from './wake.mjs'
 import { rankScore, rankSubmit, rankView } from './rank.mjs'
 import { skyScore, skySubmit, skyView } from './sky.mjs'
 import { parcelScore, parcelSubmit, parcelView } from './parcel.mjs'
+import { callbackScore, callbackSubmit, callbackView } from './callback.mjs'
 import { linkView, submitLink, scoreLinks } from './links.mjs'
 import { bagsScore, bagsView } from './bags.mjs'
 import { shopScore, shopSubmit, shopView } from './shop.mjs'
@@ -133,6 +134,7 @@ export function turnView(room, seat, reveal) {
   if (game === 'rank') return rankView(room, seat, reveal)
   if (game === 'sky') return skyView(room, seat, reveal)
   if (game === 'parcel') return parcelView(room, seat, reveal)
+  if (game === 'callback') return callbackView(room, seat, reveal)
   if (game === 'link') return linkView(room, seat, reveal)
   if (game === 'bags') return bagsView(room, seat)
   if (game === 'shop') return shopView(room, seat, reveal)
@@ -336,6 +338,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
   }
   check(player.id !== room.drawer && player.answer === undefined, 'You’ve already played this round.')
   if (room.game === 'wake') return wakeSubmit(room, player, value)
+  if (room.game === 'callback') return callbackSubmit(room, player, value)
   if (room.game === 'link') return submitLink(room, player, value)
   if (room.game === 'photo') return photoSubmit(room, player, value)
   if (room.card.stage === 'write') {
@@ -567,6 +570,7 @@ export function finishScoring(room) {
   else if (game === 'rank') rankScore(room)
   else if (game === 'sky') skyScore(room)
   else if (game === 'parcel') parcelScore(room)
+  else if (game === 'callback') callbackScore(room)
   else if (game === 'link') scoreLinks(room)
   else if (game === 'bags') bagsScore(room)
   else if (game === 'shop') shopScore(room)

@@ -9,6 +9,7 @@ import { moreWords, wordTopics as drawingTopics } from './decks/sketch.mjs'
 import { moodCards } from './decks/mood.mjs'
 import { liftTrip, trips } from './decks/lift.mjs'
 import { rinks } from './decks/bank.mjs'
+import { callbackActions } from './decks/callback.mjs'
 import { links } from './decks/links.mjs'
 import { lots } from './decks/lots.mjs'
 import { bidLimit } from '../shared/bids.mjs'
@@ -114,6 +115,7 @@ const decks = {
   mood: moodCards,
   lift: trips,
   bank: rinks,
+  callback: callbackActions,
   link: links,
   bid: lots,
   parcel: parcels,

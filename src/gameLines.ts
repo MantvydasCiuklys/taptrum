@@ -1,6 +1,7 @@
 import type {Game} from './protocol'
 
 export const gameLines:Record<Game,string>={
+  callback:'Describe it now. Mime it later.',
   link:'Match a clue to two places.',
   wake:'Catch a wake to double your speed.',
   bid:'Outbid friends without overpaying.',

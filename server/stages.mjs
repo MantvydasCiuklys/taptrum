@@ -1,6 +1,7 @@
 import { shuffle } from './deal.mjs'
 import { publishEdit } from './edit.mjs'
 import { openTaleVote } from './tales.mjs'
+import { callbackEligible } from './callback.mjs'
 import { shareLinks } from './links.mjs'
 import { openBillVote } from './bill.mjs'
 import { dubBallot } from './dub.mjs'
@@ -60,6 +61,7 @@ export function openBallot(room) {
 }
 
 export function eligible(room, player) {
+  if (room.game === 'callback') return callbackEligible(room, player)
   if (room.game === 'link') {
     return player.token !== null && (room.card.stage === 'write' || !!room.card.hands[player.id]?.length)
   }

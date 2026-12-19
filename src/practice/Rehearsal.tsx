@@ -21,11 +21,12 @@ import {bank} from './bank'
 import {parcel} from './parcel'
 import {bags} from './bags'
 import {bid} from './bid'
+import {callback} from './callback'
 import {link} from './link'
 import {play} from '../sound'
 import './practice.css'
 
-const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift,wake,bank,parcel,bags,bid,link}
+const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,mood,lift,wake,bank,parcel,bags,bid,link,callback}
 
 type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
 
@@ -42,6 +43,7 @@ function sharedView(room:Room):Room{
   if(shared.parcel)shared.parcel={...shared.parcel,file:undefined}
   if(shared.bags)shared.bags={...shared.bags,rule:undefined}
   if(shared.auction)shared.auction={...shared.auction,tip:undefined}
+  if(shared.callback)shared.callback={...shared.callback,cue:undefined,cover:undefined}
   if(shared.links)shared.links={...shared.links,pair:undefined,clues:undefined}
   if(shared.photo)shared.photo={...shared.photo,mine:undefined}
   if(shared.shop){

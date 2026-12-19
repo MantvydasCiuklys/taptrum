@@ -7,6 +7,13 @@ export const games = {
     rules:'Pick one of three speeds on your phone. Everyone moves together. Stop one space behind another moving boat and move that far again. Use each speed from 1 to 7 just once. The boat that goes farthest wins.',
     scoring:'Each space earns 100 points. Play 4 and stop one behind a rival to sail 8 spaces for 800 points. Only the first stops count. You can catch one boost per leg.',
   },
+  callback: {
+    title:'Callback',min:3,duration:'5 min',seconds:25,rounds:8,lengths:[6,8,10,12],
+    tags:['Creative','Guessing','Social'],color:'#62e4cd',
+    line:'Describe a scene. Later, someone else mimes it.',
+    rules:'Give one sentence without naming the animal or prop. Everyone else taps the scene. Remember who did what! Halfway through, the scenes return in a new order. Mime just the action in silence so friends can pick the animal.',
+    scoring:'Earn 500 points for a correct guess. The clue giver earns 500 if more than half the guesses are right.',
+  },
   link: {
     title:'Link the Pair',min:2,duration:'6 min',seconds:45,rounds:4,lengths:[2,4,6,8],
     tags:['Words','Creative','Guessing'],color:'#ff98c6',
