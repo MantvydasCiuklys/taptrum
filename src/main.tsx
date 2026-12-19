@@ -35,8 +35,14 @@ const loadLibrary=()=>import('./Library')
 const television=import.meta.env.VITE_TRANSPORT!=='cloud' && /^\/tv\/?$/.test(location.pathname)
 const loadLobby=()=>import('./Lobby')
 const loadStage=()=>import('./Room')
-const Lobby=lazy(loadLobby)
-const Stage=lazy(loadStage)
+// If a weak connection outlasts the one automatic reload, keep the room
+// shell mounted and provide a deliberate way back into the saved seat.
+const roomUnavailable={default:()=> <main className="loading">
+  <p role="alert">Couldn’t load this room.</p>
+  <button className="primary" onClick={()=>location.reload()}>Reload room</button>
+</main>}
+const Lobby=lazy(async()=>await loadLobby().catch(()=>undefined)??roomUnavailable)
+const Stage=lazy(async()=>await loadStage().catch(()=>undefined)??roomUnavailable)
 // The build validates the key against the selected environment. Never mount
 // Clerk on another host, including a LAN address used to join a local game.
 declare const __CLERK_ORIGIN__: string | null
@@ -150,6 +156,7 @@ function App(){
         const reason = result.error??'Couldn’t complete that action.'
         if(data.type==='resume'){
           forgetPlayer(data.token)
+          if(offerRejoin(reason,data.code))return
           if(!currentSeat()||(!last.current&&joinCode)){
             forgetSeat()
             setRestoring(false)
@@ -177,6 +184,18 @@ function App(){
       else if(data.type!=='answer')show(null)
       done?.(result)
     })
+  }
+  function offerRejoin(reason:string,code?:string){
+    if(!code||reason!=='Your seat is no longer available.'||(joinCode&&joinCode!==code))return false
+    // Keep a still-open room within reach after a seat times out.
+    // Require a fresh submit, and preserve any different invitation.
+    clearRoom('')
+    joinCode=code
+    history.replaceState(null,'','/?join='+joinCode)
+    setRestoring(false)
+    setPanel('join')
+    setError('Your old spot is no longer available. Join again to get a new one.')
+    return true
   }
   function clearRoom(reason:string){
     clearSongs()
@@ -208,6 +227,8 @@ function App(){
     }
     const onDisconnect = ()=>setOffline(true)
     const onState = (next:Room|Reservation)=>{
+      // A confirmed live update also clears an inaccurate device signal.
+      setOffline(false)
       retireDraft(next.phase==='waiting'?undefined:next)
       if(next.phase==='waiting'){
         last.current=null
@@ -258,7 +279,9 @@ function App(){
       setRestoring(false)
     }
     socket.on('connect',onConnect).on('disconnect',onDisconnect).on('connect_error',onDisconnect)
-      .on('state',onState).on('closed',clearRoom)
+      .on('state',onState).on('closed',(reason:string)=>{
+        if(!offerRejoin(reason,currentSeat()?.code))clearRoom(reason)
+      })
     socket.connect()
     document.addEventListener('fullscreenchange',onFull)
     document.addEventListener('pointerdown',sound.unlock)
@@ -267,6 +290,15 @@ function App(){
       if(moved())socket.disconnect()
       if(!socket.connected)socket.connect()
     }
+    const onOffline=()=>{if(currentSeat())setOffline(true)}
+    const onOnline=()=>{
+      if(socket.connected)setOffline(false)
+      if(document.hidden||!currentSeat()||socket.connected||active.current)return
+      // Reset an exponential retry delay when the phone regains service.
+      socket.disconnect().connect()
+    }
+    window.addEventListener('offline',onOffline)
+    window.addEventListener('online',onOnline)
     window.addEventListener('storage',onStorage)
     document.addEventListener('visibilitychange',onVisible)
     return ()=>{
@@ -274,6 +306,8 @@ function App(){
       document.removeEventListener('pointerdown',sound.unlock)
       document.removeEventListener('visibilitychange',onVisible)
       window.removeEventListener('storage',onStorage)
+      window.removeEventListener('offline',onOffline)
+      window.removeEventListener('online',onOnline)
       socket.removeAllListeners().disconnect()
     }
   },[])
@@ -310,7 +344,7 @@ function App(){
       {!seated&&!restoring&&<div className="search-slot" ref={setSearchSlot}/>}
       <nav aria-label="Game controls">
         {host&&room&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
-        {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy} back={()=>show('lobby')}/>}
+        {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy||offline} back={()=>show('lobby')}/>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
           <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending}/>}
         <HeaderTools compact={!seated&&!restoring}>
@@ -328,8 +362,8 @@ function App(){
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
       <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
-        {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy} help={()=>show('help')} playHere={()=>show('playHere')}/> :
-          <Stage room={room} socket={socket} action={action} busy={busy} returnLobby={()=>show('lobby')}/>}
+        {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy||offline} help={()=>show('help')} playHere={()=>show('playHere')}/> :
+          <Stage room={room} socket={socket} action={action} busy={busy||offline} returnLobby={()=>show('lobby')}/>}
       </Suspense>}
     {panel&&(panel!=='otherRoom'||seated)&&<Modal close={()=>show(null)}>
       {panel==='otherRoom'&&seated&&<>

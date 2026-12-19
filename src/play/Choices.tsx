@@ -136,6 +136,7 @@ export default function Choices({room,busy,action}:Props){
     {!reveal&&(room.game==='vault'?
       <Hint label={picked?'Answer locked. Keep it secret.':'Answer privately. Next, decide whose answer to trust.'} positive={picked}/>:
       host?<Hint label={poll?'Vote on your phone':quiz?'Pick an answer on your phone':'Make your choice on your phone'}/>:
+      busy&&!picked?<Hint label="One moment…"/>:
       offlineSuspect&&!picked?<Hint label="Tap a speaker to vote. Offline speakers still count."/>:
       <Hint label={picked?quiz?'Answer locked in':'Vote locked in':poll?'Tap a player to vote':quiz?'Tap an answer':'Tap an option to vote'} positive={picked}/>)}
   </>

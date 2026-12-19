@@ -182,6 +182,7 @@ fieldset,legend{border:0;padding:0;min-width:0}
 .join-form .primary{width:100%}
 .form-error,p.form-error{color:#ffadb5;font-size:15px;margin:12px 0}
 .loading{margin:auto;font-size:20px}
+.loading:has(button){display:grid;justify-items:center;gap:16px;max-width:90%;text-align:center}
 @media(min-width:1740px){.shell{width:min(83%,1550px)}.game-meta{font-size:15px}}
 @media(max-width:1180px){
   .shell{width:91%}
@@ -302,7 +303,10 @@ fieldset,legend{border:0;padding:0;min-width:0}
 .delivery-status.offline{background:#421f27;color:#ffbcbf;border-color:#ff98a634}
 .delivery-status.sending{background:#212134;color:#cacaef;border-color:#b3b3ff38}
 @media(max-width:1150px){
-  .delivery-status{font-size:13px;top:68px;padding:4px 10px}
+  .delivery-status{
+    position:sticky;top:6px;left:auto;transform:none;align-self:center;
+    margin-top:6px;font-size:13px;padding:4px 10px
+  }
 }
 
 @media(min-width:320px) and (max-width:760px){
