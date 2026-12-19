@@ -44,7 +44,7 @@
 .picture-tray button[aria-pressed=true]{border-color:var(--violet);background:#39314c}
 .picture-tray button:not([aria-pressed=true]):has(svg) img{opacity:.55}
 .picture-tray svg,.picture-grid .picture-hit svg,.picture-grid .picture-miss svg{
-  position:absolute;right:-4%;top:-4%;width:clamp(12px,36%,20px);padding:2px;height:auto;
+  position:absolute;right:-2px;top:-2px;width:clamp(12px,36%,20px);padding:2px;height:auto;
   border-radius:50%;background:var(--green);color:#141b16;stroke-width:3
 }
 .picture-hold>.picture-grid{width:min(100%,47dvh,344px)}
@@ -62,6 +62,13 @@
 .picture-roster>div.is-ready{background:#192821;border-color:#2b5e45}
 .picture-roster>div>i{width:18px;height:18px;border:2px solid #52525d;border-radius:50%;flex:none}
 .picture-roster>div>svg{color:var(--green);width:21px;height:21px}
+/* Give full-length names their own lines without pushing the host controls away. */
+.picture-roster:has(>:nth-child(5)){
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))
+}
+.picture-roster:has(>:nth-child(5))>div{min-width:0;gap:6px;padding:8px 10px}
+.picture-roster:has(>:nth-child(5)) .face{font-size:clamp(15px,1.5cqi,18px);gap:7px}
+.picture-roster .face .name{white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.18}
 .picture-wall{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   gap:clamp(8px,2cqi,16px);max-width:620px;margin:clamp(14px,2.3dvh,24px) auto 0
@@ -164,7 +171,7 @@
   .player .picture-gallery{
     display:grid;grid-template-columns:1fr minmax(0,1.5fr);gap:6px;align-items:center
   }
-  .player .picture-gallery>.picture-wall{margin:0 auto;width:100%;max-width:clamp(224px,calc(200dvh - 338px),348px);grid-column:2;grid-row:1/4}
+  .player .picture-gallery>.picture-wall{margin:0 auto;width:100%;max-width:clamp(224px,calc(200dvh - 404px),348px);grid-column:2;grid-row:1/4}
   .player .picture-gallery h1{font-size:20px}
   .player .picture-gallery p{font-size:14px}
   .picture-pages{gap:4px;flex-wrap:wrap}
@@ -172,4 +179,57 @@
   .sample-side .picture-gallery{display:block}
   .sample-side .picture-gallery>.picture-wall{margin-top:8px;max-width:clamp(194px,calc(192dvh - 430px),300px)}
   .sample-side .picture-pages{margin-top:8px}
+  .room.match.player:has(.picture-gallery){display:flex;flex-wrap:wrap;align-items:center;column-gap:16px}
+  .room.match.player:has(.picture-gallery) .gameplay{order:1;width:100%;margin-top:8px}
+  .room.match.player:has(.picture-gallery) .round-bar{flex:1}
+  .room.match.player:has(.picture-gallery) :is(.phone-hint,.remote-next){
+    margin:0;min-width:0;min-height:44px;display:flex;align-items:center;font-size:14px
+  }
+  .room.match.player .picture-gallery h2{font-size:13px;margin-bottom:5px}
+  .room.match.player .picture-gallery article{padding:5px}
+}
+@media(max-height:810px){
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-lead>svg{display:none}
+  .theme-picture:not(.tv-receiver) .room.match.host:has(.picture-gallery) .gameplay{margin-block:14px 8px}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-gallery h1{font-size:clamp(22px,6cqi,30px)}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-gallery p{font-size:clamp(14px,4cqi,16px)}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-wall{margin-top:11px}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-wall:has(>:nth-child(5)) h2{font-size:14px}
+}
+@media(max-width:359px){
+  .picture-workbench .picture-directions h1{font-size:18px}
+}
+@media(max-height:480px) and (min-width:761px){
+  .room.match.player:has(.picture-round) .gameplay:has(.picture-workbench,.picture-hold){margin-top:25px}
+  .picture-workbench,.picture-hold{grid-template-columns:clamp(188px,calc(100dvh - 166px),278px) minmax(0,1fr)}
+}
+
+/* A phone hosting without playing still needs room for the controls. */
+@media(max-width:760px){
+  .theme-picture:not(.tv-receiver) .room.match.host .pause-clock{width:44px;height:44px}
+  .theme-picture:not(.tv-receiver) .room.match.host:has(.picture-gallery) .host-action{justify-content:space-between}
+  .theme-picture:not(.tv-receiver) .room.match.host:has(.picture-gallery) .host-action .text-button{order:0;width:auto}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-stage{gap:12px}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-lead>svg{display:none}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-lead h1{font-size:clamp(18px,5.6cqi,26px)}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-roster{
+    max-height:clamp(90px,calc(100dvh - 445px),500px);overflow-y:auto;scrollbar-width:thin
+  }
+}
+@media(min-width:540px) and (max-width:866px) and (max-height:480px){
+  .theme-picture:not(.tv-receiver) .room.match.host{width:min(95%,760px);padding-block:5px}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-roster{display:none}
+  .theme-picture:not(.tv-receiver) .room.match.host .host-action{justify-content:space-between;flex-wrap:nowrap}
+  .theme-picture:not(.tv-receiver) .room.match.host .host-action :is(.text-button,span){order:0;width:auto}
+  .theme-picture:not(.tv-receiver) .room.match.host .host-action>span{gap:5px;font-size:14px}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-gallery{
+    display:grid;grid-template-columns:1fr minmax(0,1.3fr);gap:4px;align-items:center
+  }
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-gallery h1{font-size:20px}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-gallery p{font-size:14px}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-gallery .picture-pages{margin-top:5px}
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-gallery>.picture-wall{
+    margin:0 auto;grid-column:2;grid-row:1/4;max-width:clamp(214px,calc(200dvh - 458px),336px);width:100%
+  }
+  .theme-picture:not(.tv-receiver) .room.match.host .picture-gallery .picture-wall article h2{font-size:12px;margin-bottom:4px}
 }
