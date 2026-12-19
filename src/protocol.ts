@@ -75,7 +75,10 @@ export type ParcelCase={
     log:{rogue:string;lanes:Record<string,number>;auto:string[]}[]
   }
 }
+export type Trip = {id:number;place:string;from:string}
+export type Postcard = Trip & {item:string;by:string}
 export type Room = {
+  postcards?:{offers:Trip[];wall:Postcard[]}
   parcel?:ParcelCase
   bags?:{
     belt:[number,number,number][];rule?:string;tags:(string|null)[]
@@ -304,6 +307,9 @@ export type Credentials = {code:string;token:string}
 export type Action = {position?:string} & (
  | {type:'tagBag';round:number;slot:number;take:boolean}
  | {type:'wave'}
+ | {type:'postcard';kind:'offer';place:string}
+ | {type:'postcard';kind:'post';id:number;item:string}
+ | {type:'postcard';kind:'cancel'}
  | {type:'rest';resting:boolean;id?:string}
  | {type:'buzz';number:number;op:'buzz'|'open'|'correct'|'pass'|'close'|'next'|'adjust'|'undo';revision?:number;id?:string;delta?:-1|1}
  | {type:'story';round:number;index?:number}

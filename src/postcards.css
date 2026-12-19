@@ -1,0 +1,50 @@
+.postcard-entry{max-width:455px;margin:17px auto}
+.postcard-link,.travel-stamp,.travel-stamp>div:first-child,.open-trip,.travel-list button,.travel-tools{
+  display:flex;align-items:center;gap:10px;text-align:left;overflow-wrap:anywhere
+}
+.postcard-link,.open-trip,.travel-list button{
+  width:100%;border:1px solid var(--line);border-radius:15px;
+  background:#ffffff06;padding:9px 14px;min-height:48px;justify-content:flex-start;font-size:15px
+}
+.postcard-link>svg:first-child{color:#c2affe}
+.postcard-link svg,.travel-list svg{flex:none}
+.postcard-link small,.postcard-link>svg:last-child,.travel-list svg{margin-left:auto;color:var(--text)}
+.postcard-link small{font-size:13px;font-weight:500}
+.postcard-link small+svg:last-child{margin-left:0}
+.travel-stamp{min-width:0;gap:14px}
+.travel-stamp>div:first-child{gap:4px;flex-shrink:0}
+.travel-stamp img,.open-trip img,.travel-list img{width:42px;height:42px;object-fit:contain}
+.travel-stamp span,.travel-stamp strong,.open-trip span,.travel-list small{display:block;line-height:1.35}
+.travel-stamp span,.open-trip span,.travel-list small{font-size:.91em;font-weight:490;color:var(--text);margin-top:3px}
+.open-trip button{margin-left:auto}
+.postcards{text-align:left;max-width:min(94vw,480px)}
+.postcards h3{line-height:1.25;font-size:19px}
+.postcards p{color:#c6c6d0;text-wrap:pretty}
+.postcards .primary,.postcards .secondary{width:100%;margin-top:15px}
+.postcards p.post-note{font-size:13px;color:var(--text);margin-top:14px}
+.postcards .travel-stamp{padding-block:12px;border-bottom:1px solid var(--line)}
+.travel-list{display:grid;gap:8px;margin-top:14px}
+.souvenirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0 0}
+.souvenirs button{
+  flex-direction:column;justify-content:flex-start;gap:7px;
+  padding:12px 3px;border-radius:14px;border:1px solid var(--line);background:#ffffff08;
+  font-size:clamp(13px,3.8vw,15px);overflow-wrap:anywhere
+}
+.souvenirs img{width:100%;height:clamp(51px,16vw,78px);object-fit:contain}
+.souvenirs button[aria-pressed=true]{border-color:var(--lime);background:#d2ff5414;color:var(--lime)}
+.travel-tools{justify-content:space-between}
+.travel-tools .text-button,.open-trip .text-button{min-width:44px;min-height:44px}
+.tv-lineup>.travel-stamp{
+  background:#ffffff0b;border-radius:18px;padding:13px 20px;gap:18px;margin-top:18px;
+  font-size:20px;line-height:1.26
+}
+.tv-lineup>.travel-stamp img{width:61px;height:61px}
+@media(hover:hover){
+  .travel-list button:hover,.postcard-link:hover,.souvenirs button:hover{border-color:var(--line-hi);background:#ffffff12}
+}
+@media(max-width:370px){
+  .postcard-link{padding-inline:10px;font-size:14px;gap:6px}
+  .postcard-link small{font-size:12px}
+  .travel-stamp{gap:9px}
+  .travel-stamp img{width:32px;height:32px}
+}

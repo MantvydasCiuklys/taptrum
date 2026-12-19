@@ -4,6 +4,7 @@ import {Modal,ModalTitle} from './Dialog'
 import { cleanText } from '../shared/input.mjs'
 import { IconPicker } from './Home'
 import { JoinCard } from './JoinCard'
+import { Postcards } from './Postcards'
 import {PlayerMenu, RemoteHint} from './Remote'
 import {NightButton} from './Night'
 import LocalSongs,{hasSongs} from './music/LocalSongs'
@@ -136,6 +137,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
       {room.remote!==me.id&&<button className="text-button sit-once" disabled={busy}
         onClick={()=>action({type:'rest',resting:true})}><Coffee/>Sit out once</button>}
     </div>
+    <Postcards room={room} action={action} busy={busy}/>
     <FreshQuestions key={room.game} room={room} busy={busy} action={action}/>
     {room.freshDraw!==undefined&&<FreshDrawings room={room} busy={busy} action={action}/>}
     <section className="panel instructions">
@@ -225,5 +227,6 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
         </div>
       </section>
     </div>
+    <Postcards room={room} action={action} busy={busy}/>
   </main>
 }

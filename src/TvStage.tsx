@@ -4,6 +4,7 @@ import {QRCodeSVG} from 'qrcode.react'
 import type {Socket} from 'socket.io-client'
 import {shopValue} from '../shared/shop.mjs'
 import {GameArt} from './GameArt'
+import {Stamp} from './Postcards'
 import {gameLines} from './gameLines'
 import {games,rulesFor} from './games'
 import {atCapacity,Face} from './players'
@@ -52,6 +53,7 @@ function TvLobby({room}:{room:Room}){
         <h2>How to play</h2>
         <p>{rulesFor(room.game,room.closeWords)}</p>
       </div>}
+      {room.postcards?.wall[0]&&<Stamp card={room.postcards.wall[0]} room={room}/>}
     </section>
   </main>
 }

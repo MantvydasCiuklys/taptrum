@@ -310,11 +310,14 @@ fieldset,legend{border:0;padding:0;min-width:0}
 }
 
 @media(min-width:320px) and (max-width:760px){
-  /* Keep touch targets large while playing, including a phone with the TV remote. */
-  .in-room:has(.match.player) .topbar nav{gap:2px}
-  .in-room:has(.match.player) .topbar :is(.brand,.head-help,.mute,.head-exit,.phone-remote,.cast-button){
+  /* Phone controls stay the same size from the lobby through the results. */
+  .in-room:has(.match.player,.waiting,.results) .topbar nav{gap:2px}
+  .in-room:has(.match.player,.waiting,.results) .topbar :is(.brand,.head-help,.mute,.head-exit,.phone-remote,.cast-button){
     min-width:44px;min-height:44px
   }
+}
+@media(max-width:379px){
+  .in-room:has(.results) .topbar:has(.cast-button) .brand{font-size:0;gap:0}
 }
 @media(min-width:360px) and (max-width:409px){
   .in-room:has(.match.player) .topbar:has(.phone-remote) .brand img{width:24px}

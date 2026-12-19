@@ -40,6 +40,7 @@ import { check, cleanText, finishScoring, InvalidAction, submit, turnView } from
 import { eligible, extensionMs, isOpeningStage, openBallot } from './stages.mjs'
 import { validBrush, validPoints } from './strokes.mjs'
 import { attachScreens, screenSeat } from './screens.mjs'
+import { postcards, forgetPostcards, makePostcard } from './postcards.mjs'
 export { check, InvalidAction } from './rules.mjs'
 
 const letters = 'BCDFGHJKMNPQRSTVWXYZ'
@@ -194,6 +195,7 @@ export function roomState(room, seat) {
       answered: p.answer !== undefined, score: p.score, gain: reveal ? p.gain : 0,
     })),
   }
+  if (phase === 'lobby') base.postcards = postcards(room, ready)
   if (phase === 'reveal' && (seat === room.host || seat.id === room.remote || seat === screenSeat)) {
     base.crewShortage = crewShortage(room)
   }
@@ -654,6 +656,7 @@ function enter(rooms, socket, action) {
 }
 
 function removePlayer(room, seat) {
+  forgetPostcards(room, seat)
   if (liveSpotted(room)) archiveSpotted(room, seat)
   delete seat.seenQuiz
   delete seat.seenDraw
@@ -692,7 +695,10 @@ function setResting(room, seat, { id, resting }) {
   check(player && player.token !== null && room.players.includes(player), 'That player isn’t in the lobby.')
   check(player.id !== room.remote, 'Take the remote back first.')
   if (!!player.resting === resting) return
-  if (resting) player.resting = true
+  if (resting) {
+    player.resting = true
+    delete player.postcard
+  }
   else returnFromRest(player, Date.now())
   if (!online(player)) scheduleRemoval(room, player)
 }
@@ -726,6 +732,8 @@ function prepareRoster(room, starting) {
   // Move the original seat objects before dealing roles or making a
   // rotation. Their tokens, sockets and game-night records stay intact.
   if (starting) {
+    delete room.postcards
+    for (const p of room.players) delete p.postcard
     room.waiting = room.players.filter(p => p.resting)
     room.players = room.players.filter(p => !p.resting)
   }
@@ -1016,6 +1024,7 @@ export function playAction(room, seat, action) {
     check(action.type === 'unpause' || action.type === 'lobby', 'The game is paused.')
   }
   const player = playingSeat(room, seat)
+  if (action.type === 'postcard') return makePostcard(room, player, action, ready)
   if (action.type === 'wave') {
     check(room.phase === 'lobby' && room.players.includes(player) && !player.resting, 'Wave from the lobby.')
     const now = Date.now()
