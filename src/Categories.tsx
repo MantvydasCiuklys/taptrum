@@ -25,6 +25,7 @@ export function categoryLabel({topics,randomCategory}:Selection){
 // Let a host search by the words they'd use at the table.
 const keywords:Record<string,string>={
   Family:'junior children kids easy family friendly', Junior:'children kids easy family friendly',
+  'Odd but true':'weird facts fun facts strange unusual surprising curious oddities quirky bizarre party trivia',
   'Silly scenes':'funny actions jokes phrases',
   'NBA':'basketball sports', Football:'soccer world cup sports', 'Formula 1':'f1 racing sports',
   'Movie Celebrities':'actors actresses film stars screen', 'TV Stars':'television actors',
@@ -74,7 +75,7 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   const turns=game==='draw'?players:rounds
   const needed=game==='identity'?rounds*players:mixed?Math.floor(turns/2):turns
   const term=query.trim().toLowerCase()
-  const lead=trivia?['General knowledge','Family','NBA','Science','History','Movies','Music']:
+  const lead=trivia?['General knowledge','Family','Odd but true','NBA','Science','History','Movies','Music']:
     game==='draw'?['Junior','Silly scenes','Animals','Food & drink']:
     game==='identity'?['Celebrities','Movie Celebrities','Historical Figures','Animals','Jobs']:[]
   const priority=(name:string)=>lead.includes(name)?lead.indexOf(name):lead.length

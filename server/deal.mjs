@@ -4,6 +4,7 @@ import { partyTrivia } from './decks/party-trivia.mjs'
 import { partyNight } from './decks/party-night.mjs'
 import { family } from './decks/family.mjs'
 import { geographic } from './decks/geographic.mjs'
+import { oddButTrue } from './decks/odd-but-true.mjs'
 import { moreWords, wordTopics as drawingTopics } from './decks/sketch.mjs'
 import { moodCards } from './decks/mood.mjs'
 import { liftTrip, trips } from './decks/lift.mjs'
@@ -87,7 +88,7 @@ function identityCategory({name, category}) {
 const originals = [...trivia, ...extraTrivia, ...languageQuiz, ...screenQuiz, ...puzzleQuiz,
   ...worldFoodQuiz, ...travelQuiz, ...musicScienceQuiz, ...nbaTrivia, ...nbaExtra, ...scienceTrivia, ...historyTrivia]
 const decks = {
-  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic]),
+  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue]),
   likely: [...likely, ...likelyExtra],
   draw: [...words, ...moreWords],
   // Append both modes together to preserve saved indexes in either deck.
