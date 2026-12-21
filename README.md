@@ -2,6 +2,8 @@
 
 [Play Taptrum](https://taptrum-test.up.railway.app) on a shared screen. Pick a game, then have everyone scan the QR code or enter the four-letter room code on their phones. Hosting and joining work without an account.
 
+[Flip It](https://taptrum-test.up.railway.app/?game=flip-it) also works with one phone. Choose **Host game** and **One phone**, then pass it around. Hold the screen facing your friends at forehead height. Tilt down for a correct guess or up to pass, then return upright. Motion controls need HTTPS and a supported device. Friends can tap instead. Pair a TV for a live scoreboard that keeps the active word off the big screen.
+
 ## Run locally
 
 Use Node.js 24 and npm.

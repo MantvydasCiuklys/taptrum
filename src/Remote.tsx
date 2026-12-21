@@ -58,7 +58,7 @@ export function Remote({room,busy,action,back}:Props&{back:()=>void}){
       <div className="remote-buttons">
         {room.hosting&&<Invite room={room}/>}
         {room.canPause&&<button className="secondary" disabled={busy} onClick={()=>action({type:'pause'},()=>setOpen(false))}><Pause/>Pause game</button>}
-        {room.phase==='play'&&games[room.game].seconds>0&&room.extensions<4&&
+        {room.phase==='play'&&room.endAt>0&&(!room.flip||room.flip.step==='live')&&games[room.game].seconds>0&&room.extensions<4&&
           <button className="secondary" onClick={()=>action({type:'extend'},()=>setOpen(false))} disabled={busy}><TimerReset/>Add 30 seconds</button>}
         {room.game==='cross'&&room.stage==='judge'&&room.phase==='play'&&
           <button className="secondary" disabled={busy} onClick={()=>action({type:'cross',op:'accept',round:room.round},()=>setOpen(false))}>

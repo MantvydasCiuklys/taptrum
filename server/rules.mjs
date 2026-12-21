@@ -1,5 +1,6 @@
 import { secondsFor } from '../shared/timing.mjs'
 import { extensionMs } from './stages.mjs'
+import { flipPlayer } from './flip.mjs'
 
 import { arcadeSubmit, arcadeView, arcadeScore } from './arcade.mjs'
 import {marketSubmit,marketScore,marketView} from './market.mjs'
@@ -112,6 +113,18 @@ export function turnView(room, seat, reveal) {
     result.solved = solved
     result.passed = marks.length - solved
     result.turnIndex = marks.length + 1
+    if (game === 'flip') {
+      result.flip = { step: card.stage ?? 'live', next: room.order[room.round], finished: room.performance.finished }
+      if (reveal) {
+        result.performance = marks
+        if (!room.performance.finished && card.word) result.flip.lastWord = card.word
+      }
+      else if (!card.stage && flipPlayer(room, seat)) {
+        result.word = card.word
+        result.category = card.category
+      }
+      return result
+    }
     if (reveal) result.performance = marks
     else if (seat.id === performer) {
       result.word = card.word
@@ -458,6 +471,8 @@ export function submit(room, player, { round, stage, value, replacement, predict
     case 'signal':
       arcadeSubmit(room, player, value)
       break
+    case 'flip':
+      throw new InvalidAction('Give clues out loud.')
     case 'mime':
     case 'describe':
       throw new InvalidAction('Call out your guesses to the performer.')

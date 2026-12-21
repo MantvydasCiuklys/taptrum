@@ -40,6 +40,20 @@ function perform(talk:boolean):Example{
 }
 
 export const core:Examples={
+  flip:{
+    start:{performer:'you',solved:0,passed:0,turnIndex:1,flip:{step:'ready'}},
+    guide:r=>r.phase==='reveal'?'In a game you get a full minute. Tap a card to fix a mistaken tilt before passing the phone.':
+      r.flip?.step==='ready'?'Try two cards. In a real turn, you get three seconds to put the phone to your forehead.':
+      r.solved||r.passed?'One more. Bring the phone upright between tilts.':'Imagine a friend says “A bird in a tuxedo.” Tilt down or tap Got it.',
+    move:(r,m)=>{
+      if(m.type==='flipReady')return {patch:{flip:{step:'live'},word:'Penguin',category:'Animals'}}
+      if(m.type!=='perform')return
+      const performance=[...r.performance??[],{word:r.word!,solved:m.solved}]
+      const solved=r.solved!+Number(m.solved)
+      const update={performance,solved,passed:performance.length-solved}
+      return performance.length===2?reveal(update,solved):{patch:{...update,turnIndex:2,word:'Roller skates',category:'Objects'}}
+    },
+  },
   atlas:{
     start:{prompt:'Vilnius',category:'Europe',place:{country:'LT',labels:{pl:'Wilno',de:'Vilnius',uk:'Вільнюс',es:'Vilna',it:'Vilnius',ru:'Вильнюс',fr:'Vilnius',zh:'维尔纽斯',ja:'ヴィリニュス'}}},
     guide:r=>r.phase==='play'?'Start in northeastern Europe. Try a second tap to refine your pin.':'The lime target marks Vilnius. Select a friend to compare pins.',

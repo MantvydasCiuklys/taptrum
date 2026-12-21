@@ -343,7 +343,7 @@ function App(){
       <button className="brand" aria-label="Taptrum home" onClick={goHome}><img alt="" src="/taptrum.svg"/>Taptrum</button>
       {!seated&&!restoring&&<div className="search-slot" ref={setSearchSlot}/>}
       <nav aria-label="Game controls">
-        {host&&room&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
+        {host&&room&&!room.sharedPhone&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
         {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy||offline} back={()=>show('lobby')}/>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
           <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending}/>}
@@ -380,7 +380,7 @@ function App(){
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
-        <p>{panel==='lobby'?'This ends the current game. Everyone stays in the room and keeps their game night wins.':reservation?'This gives up your spot in the next game.':host?'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
+        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
         <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className="primary" disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
       </>}
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}

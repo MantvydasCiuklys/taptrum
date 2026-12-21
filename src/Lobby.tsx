@@ -9,6 +9,7 @@ import {PlayerMenu, RemoteHint} from './Remote'
 import {NightButton} from './Night'
 import LocalSongs,{hasSongs} from './music/LocalSongs'
 import GameSettings from './Setup'
+import FlipRoster from './FlipRoster'
 import {replayPack} from './QuizSupply'
 import {guestHistory,previousDrawHints,previousTriviaIds} from './preferences'
 import { games,rulesFor,scoringFor,resultHeading } from './games'
@@ -160,6 +161,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   const [changing,setChanging] = useState(false)
   const [person,manage] = useState('')
   const [switching,ask]=useState(false)
+  const [qr,showQR]=useState(false)
   const game=games[room.game]
   const count=room.players.filter(p=>p.connected&&!p.resting).length
   const me=room.players.find(p=>p.id===room.me)
@@ -170,6 +172,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
 
   if(me&&!room.hosting) return <WaitingRoom room={room} me={me} busy={busy} waves={waving} action={action} change={()=>setChanging(true)}/>
   const need=game.min-count
+  const choosePhone=room.game==='flip'&&!room.players.length
   const hostButton=room.players.length<12&&<button className="secondary small here-button" disabled={busy} onClick={playHere}><UserPlus/>Play on this device</button>
   return <main className={'room lobby'+(room.hosting?' host-phone':'')}>
     <div className="lobby-title">
@@ -180,7 +183,11 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
         <ArrowLeftRight/><span>Change game</span>
       </button>
     </div>
-    <div className="lobby-grid">
+    {choosePhone&&<div className="flip-mode" role="group" aria-label="How will you play?">
+      <button aria-pressed={!qr} onClick={()=>showQR(false)}><Smartphone/>One phone</button>
+      <button aria-pressed={qr} onClick={()=>showQR(true)}><QrCode/>Join by QR</button>
+    </div>}
+    {choosePhone&&!qr?<FlipRoster room={room} busy={busy} action={action}/>:<div className="lobby-grid">
       <JoinCard room={room}/>
       <section className="panel roster">
         <div className="roster-head">
@@ -226,7 +233,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
           <StartButton room={room} busy={busy} action={action}/>
         </div>
       </section>
-    </div>
-    <Postcards room={room} action={action} busy={busy}/>
+    </div>}
+    {(!choosePhone||qr)&&<Postcards room={room} action={action} busy={busy}/>}
   </main>
 }

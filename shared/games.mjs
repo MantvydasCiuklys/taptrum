@@ -1,5 +1,12 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  flip: {
+    title:'Flip It',min:2,duration:'5 min',seconds:60,rounds:0,lengths:[],
+    tags:['Guessing','Words','Social','Quick play'],color:'#ff9d48',
+    line:'Guess the word on your forehead before time runs out.',
+    rules:'Pass one phone around or join with your own. Hold the screen facing out at your forehead. Friends give clues without saying the word. Tilt the screen down for a hit or up to pass, then bring it upright. Friends can tap instead.',
+    scoring:'One point per correct guess. Passing is free. After everyone takes a turn, the highest score wins.',
+  },
   wake: {
     title:'Wake Race',min:3,duration:'3 min',seconds:20,rounds:5,lengths:[3,4,5],
     tags:['Quick play','Skill','Guessing'],color:'#74d7fa',

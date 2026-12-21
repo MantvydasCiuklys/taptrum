@@ -136,7 +136,14 @@ export function takeCustom(room) {
   const pack = room.customPacks?.[room.game]
   if (!pack) return
   if (room.game === 'quiz' && pack.used.length === pack.cards.length) return
-  const card = draw(pack, undefined, room.game==='quiz'?new Set(room.questionsThisGame):undefined)
+  let exclude
+  if (room.game === 'quiz') exclude = new Set(room.questionsThisGame)
+  if (room.game === 'flip') {
+    const marks = room.performance?.marks ?? []
+    if (pack.mode === 'only' && marks.length >= pack.cards.length) return
+    exclude = new Set(marks.map(mark => key(mark.word)))
+  }
+  const card = draw(pack, undefined, exclude)
   if (card === undefined) return
   switch (room.game) {
     case 'quiz': {
@@ -150,6 +157,7 @@ export function takeCustom(room) {
     case 'sync': return { prompt: card, matches: [] }
     case 'punchline': return { prompt: card, stage: 'write' }
     case 'mime': return { word: card }
+    case 'flip': return { word: card, category: 'Custom' }
     default: return card
   }
 }

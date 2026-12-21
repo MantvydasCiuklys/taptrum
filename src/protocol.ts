@@ -288,6 +288,8 @@ export type Room = {
   stage?: Stage
   extensions: number
   performer?: string
+  sharedPhone?: boolean
+  flip?: {step:'ready'|'countdown'|'live';next?:string;finished?:boolean;lastWord?:string}
   solved?: number
   passed?: number
   turnIndex?: number
@@ -351,6 +353,8 @@ export type Action = {position?:string} & (
  | {type:'resume'; code:string; token:string}
  | {type:'vote'|'extend'|'pause'|'unpause'}
  | {type:'perform';round:number;turnIndex:number;solved:boolean}
+ | {type:'flipReady'|'flipHold';round:number}
+ | {type:'flipFix';round:number;index:number;solved:boolean}
  | {type:'selectPrint';index:number}
  | {type:'posterOK';allow:boolean}
  | {type:'cameo';allow:boolean}
@@ -362,7 +366,7 @@ export type Action = {position?:string} & (
  | {type:'freshQuiz';seen:number[]|string|null}
  | {type:'freshDraw';seen:number[]|null;recent?:number[]}
  | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;closeWords?:boolean;custom?:import('./customData').FullPack|{mode:'off'}}
- | {type:'start';widen?:boolean;restartPack?:boolean}
+ | {type:'start';widen?:boolean;restartPack?:boolean;sharedNames?:string[]}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[]}
  | {type:'nominate'|'skipTonight';game:Game|null}

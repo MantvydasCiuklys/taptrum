@@ -6,6 +6,7 @@ import type { Game } from './protocol'
 
 // Use the words a group might actually say while picking a game.
 const synonyms:Partial<Record<Game,string>>={
+  flip:'forehead heads up headups headsup charades reverse guess clues tilt one phone pass and play accents voices impressions movies celebrities animals sports',
   callback:'charades act acting memory gestures recall animal guessing scene describe improv mime fishbowl celebrity party two passes',
   link:'link the pair secret clue writing ideas connect match association words hints pairs locations places riddle guessing',
   wake:'wake race racing boats regatta speed sailing speedboat catch up boost strategy drafting cards simultaneous prediction',

@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {Check, ChevronDown, ChevronRight, LayoutGrid, SlidersHorizontal} from 'lucide-react'
 import {secondsFor,paceOptions} from '../shared/timing.mjs'
+import {flipAdult} from '../shared/custom.mjs'
 import {Modal,ModalTitle} from './Dialog'
 import DifficultyControl from './DifficultyControl'
 import {topicsAtLevel} from './quizLevels'
@@ -96,7 +97,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const left=game==='quiz'?leftInPack(room.custom,pack):0
   const usable=reshuffle||!left?pack?.count??0:left
   const topicSet=available.filter(t=>topics.includes(t.name))
-  const subset=topicSet.length?topicSet:available
+  const subset=topicSet.length?topicSet:available.filter(t=>t.name!==flipAdult)
   const count=subset.reduce((total,t)=>total+t.size,0)
   const newCards=subset.reduce((total,t)=>total+t.fresh,0)
   const players=Math.max(meta.min,room.players.filter(p=>p.connected&&!p.resting).length)
@@ -141,7 +142,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       {categories&&pack?.mode!=='only'&&<fieldset>
         <legend>{pack?'Built-in categories':'Categories'}</legend>
         <button className="secondary category-settings" aria-haspopup="dialog" onClick={()=>setPicking(true)}>
-          <LayoutGrid/><span>{categoryLabel(selection)}</span>
+          <LayoutGrid/><span>{categoryLabel(selection,game)}</span>
           {!randomCategory&&<small>{newCards.toLocaleString()} new</small>}<ChevronRight/>
         </button>
       </fieldset>}
@@ -247,16 +248,16 @@ export default function GameSettings(props:Props){
           room.game==='spotted'?<span>Untimed</span>:room.game==='lens'?<><span>{(room.columns??4)**2} close-ups</span><span>Untimed</span></>:puzzle?<><span>{(room.columns??6)**2*2/3} pieces</span><span>Untimed</span></>:<>
           {room.game==='picture'&&<span>{room.columns} × {room.columns}</span>}
           {room.closeWords&&<span>Close words</span>}
-          <span>{fixed?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>
-          <span>{showTime(secondsFor(room.game,room.pace))}</span>
+          {room.game!=='flip'&&<span>{fixed?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>}
+          <span>{showTime(secondsFor(room.game,room.pace))}{room.game==='flip'?' each':''}</span>
         </>}
         {(!categories||room.custom)&&topicLabel(room)&&<span>{topicLabel(room)}</span>}
         <QuizSupply room={room}/>
         {room.accuracyOnly&&hasSpeedBonus(room.game)&&<span>Accuracy only</span>}
       </div>
       {categories&&<button className="small secondary category-trigger" aria-haspopup="dialog"
-        aria-label={'Categories, '+categoryLabel(value)} onClick={()=>setPicking(true)}>
-        <LayoutGrid/><span>{categoryLabel(value)}</span><ChevronDown/>
+        aria-label={'Categories, '+categoryLabel(value,room.game)} onClick={()=>setPicking(true)}>
+        <LayoutGrid/><span>{categoryLabel(value,room.game)}</span><ChevronDown/>
       </button>}
       <button className="small secondary" onClick={()=>setOpen(true)}><SlidersHorizontal/>Settings</button>
     </div>

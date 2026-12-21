@@ -19,7 +19,7 @@ import { extraImposterWords } from './decks/imposter-extra.mjs'
 import { imposterPairs } from './decks/imposter-pairs.mjs'
 import { newSecrets, newPairs } from './decks/secrets.mjs'
 import { games } from '../shared/games.mjs'
-import { questionKey } from '../shared/custom.mjs'
+import { flipAdult, questionKey } from '../shared/custom.mjs'
 import { stalls } from '../shared/market.mjs'
 import { scenes as mosaicScenes } from '../shared/mosaic.mjs'
 import { pictures } from '../shared/plot.mjs'
@@ -57,6 +57,7 @@ import { estimates, milestones } from './decks/numbers.mjs'
 import { confessions, oneLiners } from './decks/party.mjs'
 import { charades, describe } from './decks/perform.mjs'
 import { extraMime } from './decks/mime.mjs'
+import { flipDecks } from './decks/flip.mjs'
 import { extraDescribe } from './decks/describe.mjs'
 import { extraSpotted } from './decks/spotted.mjs'
 import { extraTales } from './decks/tales.mjs'
@@ -88,6 +89,10 @@ function identityCategory({name, category}) {
 // into these arrays, never future prompts, answers or player credentials.
 const originals = [...trivia, ...extraTrivia, ...languageQuiz, ...screenQuiz, ...puzzleQuiz,
   ...worldFoodQuiz, ...travelQuiz, ...musicScienceQuiz, ...nbaTrivia, ...nbaExtra, ...scienceTrivia, ...historyTrivia]
+const flipTopics = {
+  celebrities: 'Celebrities', movies: 'Movies', animals: 'Animals', sports: 'Sports',
+  voices: 'Voices & accents', actions: 'Actions', things: 'Objects', afterdark: flipAdult,
+}
 const decks = {
   quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue]),
   likely: [...likely, ...likelyExtra],
@@ -104,6 +109,7 @@ const decks = {
   readroom: confessions,
   punchline: oneLiners,
   mime: [...charades, ...extraMime],
+  flip: Object.entries(flipTopics).flatMap(([key, category]) => flipDecks[key].map(word => ({ word, category }))),
   describe: [...describe, ...extraDescribe],
   sync,
   relay: scenes,
@@ -161,7 +167,7 @@ export function shuffle(items) {
 }
 
 const quizKeys = decks.quiz.map(card=>questionKey(card.question))
-const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro', 'mood', 'draw'])
+const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro', 'mood', 'draw', 'flip'])
 const topics = new Map()
 const general = 'General knowledge'
 for (const name of topical) {
@@ -223,7 +229,7 @@ export function chooseCategory(room, rounds) {
   const {game} = room
   if (game === 'intro' && room.playlist) return
   if (!room.settings?.[game]?.randomCategory || room.customPacks?.[game]?.mode === 'only') return
-  const available = browseDeck(room).topics
+  const available = browseDeck(room).topics.filter(topic => game !== 'flip' || topic.name !== flipAdult)
   const needed = game === 'identity' ? rounds * room.players.length : rounds
   let choices = available.filter(topic => topic.fresh >= needed)
   if (!choices.length) choices = available.filter(topic => topic.fresh > 0)
@@ -280,6 +286,11 @@ function pool(room) {
     const choices = topics.get(key).filter(topic => selected.includes(topic.name))
     if (choices.length) indexes = choices.flatMap(topic => topic.indexes)
   }
+  // An empty selection means the default mix. The adult deck is opt-in
+  // even when other categories run out of fresh prompts.
+  if (key === 'flip' && !selected.includes(flipAdult)) {
+    return indexes.filter(index => decks.flip[index].category !== flipAdult)
+  }
   return key === 'imposter' ? imposterPool(indexes, !!room.settings?.imposter?.closeWords) : indexes
 }
 
@@ -331,6 +342,9 @@ function historyLength(game) {
   if (game === 'identity') return 72
   if (game === 'timeline') return 32
   if (game === 'circuit') return 54
+  // Keep ten prompts per seat at a full table across rematches. The
+  // current turn is always protected, even if it runs longer.
+  if (game === 'flip') return 120
   if (game === 'mime' || game === 'describe') return Math.floor(decks[game].length / 2)
   return rounds
 }
@@ -350,6 +364,7 @@ export function take(room, count, filter) {
   const played = game === 'quiz' ? new Set(room.questionsThisGame) : null
   const eligible = i => !played?.has(quizKeys[i]) && (!filter || filter(cards[i]))
   let choices = filter || played?.size ? selected.filter(eligible) : selected
+  if (game === 'flip' && !choices.length) return []
   const draws = previous.draws.slice()
   const recent = previous.recent.slice()
   // Either cue can stay on screen longer than the recent history.
@@ -365,7 +380,7 @@ export function take(room, count, filter) {
   // Blocking all but one card in a small category forces the same
   // sequence forever. Keep a short cooldown between games, and exclude
   // the current match separately so a reshuffle cannot repeat a round.
-  const flexible = game === 'quiz' || game === 'intro'
+  const flexible = game === 'quiz' || game === 'intro' || game === 'flip'
   // Picture uses up to 60 distinct pieces in one game. Preserve every
   // current piece, but only half the pool between games to vary the order.
   const cooldown = game === 'picture' ? Math.max(30, room.round * count - 1) : historyLength(game)
@@ -468,6 +483,13 @@ export function take(room, count, filter) {
 }
 
 export function deal(room) {
+  if (room.game === 'flip') {
+    // A small custom-only pack ends the turn instead of falling through
+    // to built-ins. Mixed packs can share labels with built-in cards.
+    if (room.customPacks?.flip?.mode === 'only') return
+    const seen = new Set(room.performance?.marks.map(mark => mark.word.toLowerCase()))
+    return take(room, 1, card => !seen.has(card.word.toLowerCase()))[0]
+  }
   // Everyone contributes one fact at the start; each fact becomes one turn.
   if (room.game === 'whosaid') return { stage: room.round === 1 ? 'write' : 'vote' }
   if (room.game === 'identity') {

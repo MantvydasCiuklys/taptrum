@@ -7,7 +7,7 @@ import type { Game } from './protocol'
 // Discovery is a tour through the catalog. A game can have multiple tags
 // for filtering, but occupies just one spot on the page.
 type Section = {title:string; ids:Game[]}
-const latest:Game[]=['callback','picture','wake','beacon','link','bid','bags','parcel','bank','lift','mood','taxi','poll','photo','dub','intro']
+const latest:Game[]=['flip','callback','picture','wake','beacon','link','bid','bags','parcel','bank','lift','mood','taxi','poll','photo','dub','intro']
 const sections:Section[]=[
   {title:'Just added',ids:latest},
   {title:'Quick rounds',ids:['dilemma','sync','interval','recall','estimate','mix']},

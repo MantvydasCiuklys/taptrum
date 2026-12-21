@@ -2,13 +2,14 @@ import {useEffect,useRef,useState} from 'react'
 import {Check, Dices, Search, Shuffle, X} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {games} from './games'
+import {flipAdult} from '../shared/custom.mjs'
 import type {Difficulty,Room} from './protocol'
 import {difficultyLabels,topicsAtLevel} from './quizLevels'
 
 export type Selection={topics:string[];randomCategory:boolean;widen:boolean}
 
 export function hasCategories(room:Room){
-  return !room.playlist&&!!room.deck?.topics.length&&['quiz','vault','identity','imposter','intro','mood','draw'].includes(room.game)
+  return !room.playlist&&!!room.deck?.topics.length&&['quiz','vault','identity','imposter','intro','mood','draw','flip'].includes(room.game)
 }
 
 export function currentSelection(room:Room):Selection{
@@ -16,8 +17,10 @@ export function currentSelection(room:Room):Selection{
   return {topics,randomCategory:!!room.randomCategory,widen:!!topics.length&&!!room.widen}
 }
 
-export function categoryLabel({topics,randomCategory}:Selection){
+export function categoryLabel({topics,randomCategory}:Selection,game?:Room['game']){
   if(randomCategory)return 'Random category'
+  if(game==='flip'&&!topics.length)return 'Party mix'
+  if(topics.length>1&&topics.includes(flipAdult))return topics.length+' categories · 18+'
   if(!topics.length)return 'All categories'
   return topics.length===1?topics[0]:topics.length+' categories'
 }
@@ -66,16 +69,18 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   const {game}=room
   const trivia=game==='quiz'||game==='vault'
   const all=topicsAtLevel(room.deck!.topics,difficulty??'mixed')
-  const totalFresh=all.reduce((total,t)=>total+t.fresh,0)
-  const cards=all.filter(t=>!picked.length||picked.includes(t.name))
+  const standard=all.filter(t=>t.name!==flipAdult)
+  const totalFresh=standard.reduce((total,t)=>total+t.fresh,0)
+  const cards=picked.length?all.filter(t=>picked.includes(t.name)):standard
   const fresh=cards.reduce((sum,t)=>sum+t.fresh,0)
   const size=cards.reduce((sum,t)=>sum+t.size,0)
-  const noun=trivia?'questions':game==='identity'?'identities':game==='intro'?'tunes':game==='mood'?'situations':room.closeWords?'word pairs':'words'
+  const noun=trivia?'questions':game==='flip'?'cards':game==='identity'?'identities':game==='intro'?'tunes':game==='mood'?'situations':room.closeWords?'word pairs':'words'
   const players=Math.max(games[game].min,room.players.filter(p=>p.connected&&!p.resting).length)
   const turns=game==='draw'?players:rounds
   const needed=game==='identity'?rounds*players:mixed?Math.floor(turns/2):turns
   const term=query.trim().toLowerCase()
-  const lead=trivia?['General knowledge','Family','Odd but true','NBA','Science','History','Movies','Music']:
+  const lead=game==='flip'?['Celebrities','Movies','Animals','Sports','Voices & accents','Actions','Objects',flipAdult]:
+    trivia?['General knowledge','Family','Odd but true','NBA','Science','History','Movies','Music']:
     game==='draw'?['Junior','Silly scenes','Animals','Food & drink']:
     game==='identity'?['Celebrities','Movie Celebrities','Historical Figures','Animals','Jobs']:[]
   const priority=(name:string)=>lead.includes(name)?lead.indexOf(name):lead.length
@@ -91,34 +96,35 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   }
   function toggle(name:string){
     const next=picked.includes(name)?picked.filter(t=>t!==name):[...picked,name]
-    if(!next.length||next.length===all.length)return automatic(false)
+    if(!next.length||(next.length===standard.length&&!next.includes(flipAdult)))return automatic(false)
     choose(next)
     setRandom(false)
   }
   const offer=trivia&&picked.length>0&&totalFresh>fresh
   const next={topics:picked,randomCategory:random,widen:offer&&widen}
-  return <Modal className="category-picker" close={close}>
+  return <Modal className={'category-picker'+(game==='flip'?' flip-picker':'')} close={close}>
     <ModalTitle>{mixed?'Built-in categories':'Categories'}</ModalTitle>
     <div className="category-modes">
       <button aria-pressed={!random&&!picked.length} onClick={()=>automatic(false)}>
-        <Shuffle/><span>Mix all<small>{all.length} categories</small></span>
+        <Shuffle/><span>{game==='flip'?'Party mix':'Mix all'}<small>{standard.length} categories</small></span>
       </button>
       <button aria-pressed={random} onClick={()=>automatic(true)}>
         <Dices/><span>Random category<small>One per game</small></span>
       </button>
     </div>
+    {game==='flip'&&<p className="flip-adult-note">Party mix and Random both skip the 18+ deck.</p>}
     <div className="category-tools">
       <span>{difficulty&&difficulty!=='mixed'?difficultyLabels[difficulty]+' questions':'Pick one or more'}</span>
       {picked.length>0&&<button aria-label={review?'Show all categories':'Review '+picked.length+' selected'} aria-pressed={review} onClick={()=>{showPicked(!review);search('')}}>
         {review?'Show all':picked.length+' selected'}
       </button>}
     </div>
-    <div className="search-field">
+    {game!=='flip'&&<div className="search-field">
       <Search/>
       <input type="search" ref={input} placeholder="Search categories" aria-label="Search categories"
         value={query} onChange={e=>{search(e.target.value);showPicked(false)}}/>
       {query&&<button aria-label="Clear search" onClick={()=>{search('');input.current?.focus()}}><X/></button>}
-    </div>
+    </div>}
     <div className="category-list" role="group" aria-label="Choose categories">
       {results.map(({name,fresh,size})=>{
         const active=picked.includes(name)
@@ -136,7 +142,7 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
     </label>}
     <div className="category-footer">
       <div aria-live="polite">
-        <strong>{categoryLabel(next)}</strong>
+        <strong>{categoryLabel(next,game)}</strong>
         <small>{random?'Chosen at game start':size<needed?'Pick more to avoid repeats':
           fresh<needed&&!(offer&&widen)?(fresh?fresh+' new before repeats':'Reshuffles on replay'):
           fresh.toLocaleString()+' new '+noun}</small>

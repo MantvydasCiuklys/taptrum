@@ -37,6 +37,8 @@ export function nextStep(room:Room){
     return 'answered'
   }
   const last=room.round===room.total
+  if(room.flip&&!last&&room.phase==='reveal')return {action:'next' as const,label:'Next player'}
+  if(room.flip?.step==='ready'&&room.phase==='play')return {action:'reveal' as const,label:'Skip turn',status:''}
   if(room.phase==='reveal')return {
     action:'next' as const,
     label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':'Next round',

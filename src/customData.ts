@@ -11,6 +11,7 @@ export type SavedPack = FullPack & {name:string;game:Game}
 export const examples = {
   draw: ['Drawing words', 'Pineapple\nRoller skates\nTreehouse'],
   mime: ['Actions', 'Walking a tiny dog\nPitching a tent\nMissing the bus'],
+  flip: ['Words or phrases', 'Rooftop party\nDisco ball\nGroup selfie'],
   relay: ['Scenes', 'A duck orders a pizza\nA cat teaches yoga\nA ghost takes a selfie'],
   likely: ['Questions', 'Who’s most likely to bring a tent to a sleepover?\nWho’s most likely to get a pet llama?'],
   punchline: ['Prompts', 'The worst thing to hear on a first date\nA surprising use for a single sock'],

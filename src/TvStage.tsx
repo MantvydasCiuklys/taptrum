@@ -43,7 +43,8 @@ function TvLobby({room}:{room:Room}){
       </div>
       <div className="tv-ready">
         <h2><Users/>Players <span>{count} / 12</span></h2>
-        {need>0?<span>Waiting for {need} more</span>:<span className="positive"><Check/>Ready to start</span>}
+        {room.game==='flip'&&!players.length?<span>Share the host phone or scan to join</span>:
+          need>0?<span>Waiting for {need} more</span>:<span className="positive"><Check/>Ready to start</span>}
       </div>
       {players.length?<ul className="tv-guests">
         {players.map(p=><li key={p.id}><Face player={p} small/>

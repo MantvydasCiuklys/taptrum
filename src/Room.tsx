@@ -53,6 +53,7 @@ import Relay from './play/Relay'
 import {StoryPrint} from './play/SketchPosters'
 import {duration, nextStep, roundLabel, remaining} from './play/round'
 import Perform from './play/Perform'
+import Flip from './play/Flip'
 import Sync from './play/Sync'
 import Party from './play/Party'
 import Choices from './play/Choices'
@@ -163,6 +164,7 @@ export function Round(props:Props & {socket?:Socket}){
     case 'signal':return <Signal {...props}/>
     case 'recall':return <Recall {...props}/>
     case 'relay':return <Relay {...props}/>
+    case 'flip':return <Flip {...props}/>
     case 'mime':
     case 'describe':return <Perform {...props}/>
     case 'sync':return <Sync {...props}/>
@@ -212,11 +214,12 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const gallery=room.game==='relay'
   const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!isTeam(room.game)
   const untimed=!games[room.game].seconds
+  const gettingReady=room.flip&&room.flip.step!=='live'
   return <main className={'room match '+(host?'host':'player')}>
     <div className="round-bar">
       <span>{games[room.game].title}</span>
       <span>{roundLabel(room)}</span>
-      {reveal?<strong>{gallery?'Gallery':'Results'}</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}
+      {reveal?<strong>{gallery?'Gallery':'Results'}</strong>:gettingReady?<strong>Get ready</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}
     </div>
     {!!room.pausedMs&&<Break {...props}/>}
     <div className="gameplay" hidden={!!room.pausedMs} inert={!!room.pausedMs}>
@@ -232,9 +235,9 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
       {step.status&&<span><Users/>{answered} / {eligible.length} {step.status}</span>}
       <div className="action-buttons">
-        {!reveal&&!untimed&&room.extensions<4&&<button className="extend secondary" disabled={busy}
+        {!reveal&&!untimed&&!gettingReady&&room.extensions<4&&<button className="extend secondary" disabled={busy}
           aria-label="Add 30 seconds" title="Add 30 seconds" onClick={()=>action({type:'extend'})}><TimerReset/>+30s</button>}
-        {untimed&&!reveal?<FinishGame room={room} action={action} busy={busy}/>:<button className={step.action==='reveal'||gallery&&reveal?'secondary':'primary'} disabled={busy} onClick={()=>action({type:step.action})}>
+        {untimed&&!reveal?<FinishGame room={room} action={action} busy={busy}/>:(!gettingReady||reveal||!room.sharedPhone)&&<button className={step.action==='reveal'||gallery&&reveal?'secondary':'primary'} disabled={busy} onClick={()=>action({type:step.action})}>
           {step.label}<ArrowRight/>
         </button>}
       </div>
@@ -244,7 +247,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}
     {reveal&&host&&scored&&<ScoreList room={room}/>}
-    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}<ArrowRight/></button>:<p className="phone-hint">Waiting for the host…</p>)}
+    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">Waiting for the host…</p>)}
   </main>
 }
 
