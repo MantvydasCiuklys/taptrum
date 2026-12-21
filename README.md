@@ -1,6 +1,6 @@
 # Taptrum
 
-[Play Taptrum](https://taptrum.up.railway.app) on a shared screen. Pick a game, then have everyone scan the QR code or enter the four-letter room code on their phones. Hosting and joining work without an account.
+[Play Taptrum](https://taptrum-test.up.railway.app) on a shared screen. Pick a game, then have everyone scan the QR code or enter the four-letter room code on their phones. Hosting and joining work without an account.
 
 ## Run locally
 

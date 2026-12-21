@@ -50,7 +50,7 @@ test('production must use its custom host and a matching live key', () => {
     key('live','synthetic-taptrum.clerk.accounts.dev'),production.VITE_CLERK_PUBLISHABLE_KEY+'!']) {
     assert.throws(()=>clerkOrigin({...production,VITE_CLERK_PUBLISHABLE_KEY:invalid}))
   }
-  for (const host of ['taptrum.up.railway.app','example.clerk.accounts.dev','localhost']) {
+  for (const host of ['taptrum-test.up.railway.app','example.clerk.accounts.dev','localhost']) {
     assert.throws(()=>clerkOrigin({...production,
       VITE_CLERK_ALLOWED_ORIGINS:'https://'+host,VITE_CLERK_PUBLISHABLE_KEY:key('live','clerk.'+host)}))
   }
