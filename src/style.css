@@ -177,6 +177,8 @@ nav .mute{margin-left:5px}
 dialog{background:var(--panel);color:white;overflow:auto;width:min(460px,calc(100vw - 28px));border-radius:23px;border:1px solid var(--line-hi);box-shadow:0 24px 80px #0007;padding:0;max-height:92dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#07070ac2;backdrop-filter:blur(8px)}
 html:has(dialog[open]){overflow:hidden}
+/* Swiping down at the top of a game must not reload the page. */
+html:has(.in-room){overscroll-behavior-y:none}
 .dialog-content{padding:33px 30px 30px}
 .dismiss{position:absolute;top:18px;right:18px;border-radius:100%;background:#ffffff10}
 .dialog-content h2{margin-bottom:24px;font-size:28px;padding-right:25px}
