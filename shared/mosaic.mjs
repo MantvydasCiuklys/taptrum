@@ -13,4 +13,10 @@ export const scenes = [
   {id:'campfire',title:'Fox by the Fire'},
   {id:'polar',title:'Penguin Parade'},
   {id:'carnival',title:'Carnival Lights'},
+  {id:'dinosaurs',title:'Dinosaur Valley'},
+  {id:'pirates',title:'Pirate Cove'},
+  {id:'toys',title:'The Toy Shelf'},
+  {id:'safari',title:'The Watering Hole'},
+  {id:'bakery',title:'The Bear Bakery'},
+  {id:'umbrellas',title:'Rainy Day Parade'},
 ]
