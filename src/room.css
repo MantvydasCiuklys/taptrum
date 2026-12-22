@@ -170,7 +170,8 @@
 .scores b,.earned{font-weight:650}
 .earned,.correct-guess{color:var(--lime)}
 .scores .mine{outline:2px solid var(--accent)}
-.draw-title b{color:var(--accent);font-weight:inherit;text-transform:capitalize}
+.draw-title b{color:var(--accent);font-weight:inherit;display:inline-block}
+.draw-title b::first-letter{text-transform:uppercase}
 .draw-grid{margin-top:24px}
 .host .draw-grid{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:20px}
 .host .sketch-board{max-width:min(100%,76vh);margin:auto}
