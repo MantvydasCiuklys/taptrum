@@ -1,6 +1,6 @@
 import './play/phone.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, Play, FastForward, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
+import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, PenLine, Play, FastForward, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
 import {NightSummary} from './Night'
@@ -169,6 +169,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       {reveal?<strong>{gallery?'Gallery':'Results'}</strong>:gettingReady?<strong>Get ready</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}
     </div>
     {!!room.pausedMs&&<Break {...props}/>}
+    {room.fromFriend&&!room.pausedMs&&<p className="from-friend"><PenLine/>Written by someone in this room</p>}
     <div className="gameplay" hidden={!!room.pausedMs} inert={!!room.pausedMs}>
       <Round key={room.gameInstance+'-'+room.round+'-'+room.stage} {...props}/>
       {untimed&&room.game!=='buzzer'&&host&&!reveal&&<JoinCard room={room} live/>}

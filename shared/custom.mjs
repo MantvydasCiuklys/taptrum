@@ -1,5 +1,9 @@
 export const customGames = ['quiz', 'imposter', 'draw', 'mime', 'flip', 'relay', 'likely', 'punchline', 'sync', 'readroom', 'dilemma', 'photo']
 
+// Games where a card's author has no advantage, so guests can add their own.
+export const friendGames = ['likely', 'punchline', 'readroom', 'dilemma', 'photo', 'sync']
+export const friendCardsEach = 3
+
 // The host or remote must opt into this category explicitly.
 export const flipAdult = 'After dark · 18+'
 

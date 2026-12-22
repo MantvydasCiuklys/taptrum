@@ -25,6 +25,7 @@ import { aimBeacon } from './beacon.mjs'
 import { tagBag } from './bags.mjs'
 import { crossMove, customGrid, refreshCrossRoles } from './cross.mjs'
 import { beginQuiz, configureCustom, customView, takeCustom } from './custom.mjs'
+import { addFriendCard, dealFriendCard, dropAuthor, friendView, removeFriendCards } from './friends.mjs'
 import { questionKey } from '../shared/custom.mjs'
 import { submitSketch } from './frame.mjs'
 import { contribute, relayView, selectPrint, showChain } from './relay.mjs'
@@ -212,6 +213,7 @@ export function roomState(room, seat) {
     base.topics = []
     base.randomCategory = false
   }
+  Object.assign(base, friendView(room, player))
   if (room.host.playerId) base.phoneMode = true
   if (rulesFor(room).rotates) base.turns = turnsEach(room)
   // Give the next performer a moment to prepare. Flip It and Plot Twist
@@ -432,7 +434,7 @@ function beginRound(room, startAt = Date.now()) {
       room.pendingDraw = draft.history.draw
     }
   }
-  else room.card = takeCustom(room) ?? deal(room)
+  else room.card = dealFriendCard(room, plannedRounds(room)) ?? takeCustom(room) ?? deal(room)
   if (room.game === 'quiz' || room.game === 'vault') {
     (room.questionsThisGame ??= []).push(questionKey(room.card.question))
   }
@@ -926,6 +928,7 @@ function hostAction(room, action, seat) {
       check(player.id !== room.host.playerId, 'Switch to screen only to stop playing.')
       unbind(player, 'The host removed you from the room.')
       removePlayer(room, player)
+      dropAuthor(room, player.id)
       break
     }
     case 'nextGame':
@@ -1132,6 +1135,8 @@ export function playAction(room, seat, action) {
     return
   }
   if (action.type === 'rest') return setResting(room, seat, action)
+  if (action.type === 'addCard') return addFriendCard(room, player, action.text)
+  if (action.type === 'dropCards') return removeFriendCards(room, seat, player, action.text)
   if (action.type === 'nominate') return nominate(room, player, action.game)
   if (action.type === 'skipTonight') return skipTonight(room, player, action.game)
   if (action.type === 'perform' || action.type === 'foul') return perform(room, player, action)
