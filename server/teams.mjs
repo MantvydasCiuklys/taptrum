@@ -27,10 +27,10 @@ export function changeTeams(room, seat, player, action) {
   }
   check(controller(room, seat), 'Only the host can choose teams.')
   check(['on', 'off', 'shuffle'].includes(action.op), 'Choose how to play.')
+  check(action.op === 'off' || takesTeams(room.game), 'This game has its own way of scoring.')
   room.teams = action.op !== 'off'
   for (const p of [...room.players, ...(room.waiting ?? [])]) delete p.team
   if (!room.teams) return
-  check(takesTeams(room.game), 'This game has its own way of scoring.')
   shuffle(present(room)).forEach((p, i) => { p.team = i % 2 })
   seatTeams(room)
 }
