@@ -47,5 +47,6 @@ export function secondsFor(game, pace = 1, stage, entries = 0, turns = 0) {
   if (stage === 'retry') base = game === 'sky' ? 40 : 25
   if (stage === 'dispute') base = 35
   if (game === 'parcel' && stage === 'accuse') base = 60
-  return Math.round(base * pace)
+  // Quick and Relaxed land on a whole five seconds, so a timer reads 35s, not 34s.
+  return Number.isInteger(pace) ? base * pace : Math.round(base * pace / 5) * 5
 }
