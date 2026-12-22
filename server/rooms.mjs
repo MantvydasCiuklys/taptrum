@@ -687,7 +687,7 @@ export function joinPlayer(room, action) {
       return retry
     }
   }
-  check(reserved.length < 12, 'This room is full.')
+  check(reserved.length < 12, 'This room is full. Up to 12 people can play, so team up with a friend and share a phone.')
   const { avatar } = action
   check(name, 'Enter a name of up to 16 characters.')
   check(!reserved.some(p => p.name.toLowerCase() === name.toLowerCase()), 'That name is taken. Try another.')
