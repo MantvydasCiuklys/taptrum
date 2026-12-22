@@ -401,3 +401,42 @@ test('Who Said It? keeps one fact each from five players up', () => {
   for (const p of others) send(room, p, { type: 'answer', stage: 'write', value: 'Fact from ' + p.name })
   assert.equal(room.facts.length, 5)
 })
+
+test('somebody who arrives late plays from the next round', () => {
+  const room = lobby('quiz', 2)
+  send(room, room.host, { type: 'start' })
+  const late = addPlayer(room, 7)
+  assert.equal(roomState(room, late).nextRound, true)
+  assert.equal(roomState(room, late).prompt, undefined, 'No question before their first round')
+  assert.throws(() => send(room, late, { type: 'answer', value: 0 }))
+  assert.equal(roomState(room, room.host).lateJoin, true)
+  const asleep = Object.assign(addPlayer(room, 8), { connected: false })
+  send(room, room.host, { type: 'reveal' })
+  send(room, room.host, { type: 'next' })
+  assert.ok(room.players.includes(late))
+  assert.deepEqual(room.waiting, [asleep], 'A phone that went away keeps waiting')
+  send(room, late, { type: 'answer', value: 0 })
+  while (room.round < 7) {
+    if (room.phase === 'play') send(room, room.host, { type: 'reveal' })
+    send(room, room.host, { type: 'next' })
+  }
+  const last = addPlayer(room, 9)
+  assert.equal(roomState(room, last).nextRound, undefined, 'The last round is too late')
+})
+
+test('late arrivals get their own turn, unless the game needs its first crew', () => {
+  const room = lobby('mime', 4)
+  send(room, room.host, { type: 'start' })
+  const late = addPlayer(room, 7)
+  send(room, room.host, { type: 'reveal' })
+  send(room, room.host, { type: 'next' })
+  assert.equal(room.order.at(-1), late.id)
+  assert.equal(roomState(room, room.host).total, 5)
+
+  const story = lobby('relay', 3)
+  send(story, story.host, { type: 'start' })
+  const waiting = addPlayer(story, 7)
+  assert.equal(roomState(story, waiting).nextRound, undefined)
+  advanceClock(story, story.endAt)
+  assert.ok(story.waiting.includes(waiting))
+})

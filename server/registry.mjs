@@ -62,6 +62,7 @@ import { wakeDeal, wakeScore, wakeSubmit, wakeView } from './wake.mjs'
  * @property {(room: any) => boolean} [stranded] Whether the people this round depends on have all left.
  * @property {(room: any, waiting: number) => number} [rounds] Counts the rounds when they depend on the group. In the lobby, waiting is the number of players.
  * @property {boolean} [rotates] Everyone takes one turn in the spotlight.
+ * @property {boolean} [lateJoin] Every round stands on its own, so a new player can take part from the next one.
  * @property {boolean} [crew] Every round needs the minimum number of connected players.
  * @property {boolean} [untimed] Has no clock and accepts new players throughout.
  * @property {boolean} [unpausable] Timing or audio makes a break unfair.
@@ -99,10 +100,10 @@ export const registry = {
     eligible: callbackEligible,
   },
   link: {
-    crew: true, deal: linkDeal, view: linkView, answer: submitLink, ballot: shareLinks, score: scoreLinks,
+    lateJoin: true, crew: true, deal: linkDeal, view: linkView, answer: submitLink, ballot: shareLinks, score: scoreLinks,
     eligible: ({ card }, player) => here(player) && (card.stage === 'write' || !!card.hands[player.id]?.length),
   },
-  bid: { crew: true, detail: classic.bidView, submit: classic.bidSubmit, score: classic.bidScore },
+  bid: { lateJoin: true, crew: true, detail: classic.bidView, submit: classic.bidSubmit, score: classic.bidScore },
   beacon: {
     crew: true, ownPace: true, deal: beaconDeal, view: beaconView, score: beaconScore,
     answer: refuse('Choose a mirror and an angle.'),
@@ -116,94 +117,94 @@ export const registry = {
     eligible: ({ card }, player) => here(player) && card.crew.includes(player.id),
   },
   bank: {
-    crew: true, detail: ({ card }) => ({ rink: card }), submit: classic.bankSubmit, score: classic.bankScore,
+    lateJoin: true, crew: true, detail: ({ card }) => ({ rink: card }), submit: classic.bankSubmit, score: classic.bankScore,
   },
-  lift: { crew: true, detail: classic.liftView, submit: classic.liftSubmit, score: classic.liftScore },
+  lift: { lateJoin: true, crew: true, detail: classic.liftView, submit: classic.liftSubmit, score: classic.liftScore },
   picture: {
     crew: true, rotates: true, columns: [3, 4], deal: pictureDeal, view: pictureView, answer: pictureSubmit,
     score: pictureScore, eligible: ({ card }, player) => here(player) && player.id !== card.guide,
   },
   mood: {
-    rotates: true, surprise: true, detail: classic.moodView, score: classic.moodScore,
+    lateJoin: true, rotates: true, surprise: true, detail: classic.moodView, score: classic.moodScore,
     submit: (room, player, value) => check(validPin(value), 'Place a pin inside the map.'),
   },
-  quiz: { surprise: true, detail: classic.quizView, submit: classic.quizSubmit },
+  quiz: { lateJoin: true, surprise: true, detail: classic.quizView, submit: classic.quizSubmit },
   imposter: {
-    crew: true, surprise: true, secret: always,
+    lateJoin: true, crew: true, surprise: true, secret: always,
     detail: classic.imposterView, submit: classic.imposterSubmit, again: classic.imposterSteal,
     score: classic.imposterScore, eligible: classic.imposterEligible,
     stranded: ({ card, players }) => card.stage === 'steal' && !players.some(p => p.id === card.imposter && here(p)),
   },
-  draw: { rotates: true, surprise: true, secret: always, blank: true, view: classic.drawView, answer: answerWord },
-  identity: { surprise: true, view: classic.identityView, answer: answerWord },
-  likely: { detail: ({ card }) => ({ prompt: card }), submit: classic.likelySubmit, score: classic.majorityScore },
-  estimate: { detail: classic.estimateView, submit: classic.estimateSubmit, score: classic.estimateScore },
+  draw: { lateJoin: true, rotates: true, surprise: true, secret: always, blank: true, view: classic.drawView, answer: answerWord },
+  identity: { lateJoin: true, surprise: true, view: classic.identityView, answer: answerWord },
+  likely: { lateJoin: true, detail: ({ card }) => ({ prompt: card }), submit: classic.likelySubmit, score: classic.majorityScore },
+  estimate: { lateJoin: true, detail: classic.estimateView, submit: classic.estimateSubmit, score: classic.estimateScore },
   dilemma: {
-    detail: ({ card }) => ({ prompt: 'Would you rather…', choices: card }),
+    lateJoin: true, detail: ({ card }) => ({ prompt: 'Would you rather…', choices: card }),
     submit: classic.dilemmaSubmit, score: classic.majorityScore,
   },
-  timeline: { detail: classic.timelineView, submit: classic.timelineSubmit },
+  timeline: { lateJoin: true, detail: classic.timelineView, submit: classic.timelineSubmit },
   readroom: {
-    crew: true, detail: classic.readroomView, submit: classic.readroomSubmit,
+    lateJoin: true, crew: true, detail: classic.readroomView, submit: classic.readroomSubmit,
     ballot: classic.readroomBallot, score: classic.readroomScore,
   },
   punchline: {
-    detail: classic.entriesView, write: classic.written(80), ballot: classic.entriesBallot,
+    lateJoin: true, detail: classic.entriesView, write: classic.written(80), ballot: classic.entriesBallot,
     submit: classic.entriesSubmit, score: classic.entriesScore(500), eligible: voter,
   },
   whosaid: {
     detail: classic.whosaidView, write: classic.whosaidWrite, ballot: classic.whosaidBallot,
     submit: classic.whosaidSubmit, score: classic.whosaidScore,
   },
-  mime: { rotates: true, view: classic.performView, answer: refuse('Call out your guesses to the performer.') },
+  mime: { lateJoin: true, rotates: true, view: classic.performView, answer: refuse('Call out your guesses to the performer.') },
   flip: {
     rotates: true, surprise: true, secret: room => !room.sharedPhone, view: classic.flipView,
     answer: refuse('Call out your clues to the guesser.'),
   },
-  sync: { detail: classic.syncView, answer: classic.syncAnswer, score: classic.syncScore },
-  describe: { rotates: true, view: classic.performView, answer: refuse('Call out your guesses to the performer.') },
+  sync: { lateJoin: true, detail: classic.syncView, answer: classic.syncAnswer, score: classic.syncScore },
+  describe: { lateJoin: true, rotates: true, view: classic.performView, answer: refuse('Call out your guesses to the performer.') },
   relay: { deal: beginRelayLeg },
   signal: {
-    crew: true, deal: arcadeDeal, detail: arcadeView, submit: arcadeSubmit, score: arcadeScore,
+    lateJoin: true, crew: true, deal: arcadeDeal, detail: arcadeView, submit: arcadeSubmit, score: arcadeScore,
     eligible: ({ card }, player) => card.calls.some(call => call.to === player.id),
   },
-  interval: { unpausable: true, deal: arcadeDeal, detail: arcadeView, submit: arcadeSubmit, score: arcadeScore },
-  recall: { unpausable: true, deal: arcadeDeal, detail: arcadeView, submit: arcadeSubmit, score: arcadeScore },
+  interval: { lateJoin: true, unpausable: true, deal: arcadeDeal, detail: arcadeView, submit: arcadeSubmit, score: arcadeScore },
+  recall: { lateJoin: true, unpausable: true, deal: arcadeDeal, detail: arcadeView, submit: arcadeSubmit, score: arcadeScore },
   market: {
-    deal: marketDeal, detail: marketView, score: marketScore,
+    lateJoin: true, deal: marketDeal, detail: marketView, score: marketScore,
     submit: (room, player, value) => marketSubmit(value),
   },
   circuit: {
-    deal: circuitDeal, detail: classic.circuitView, score: scorePaths,
+    lateJoin: true, deal: circuitDeal, detail: classic.circuitView, score: scorePaths,
     submit: ({ card }, player, value) => validatePath(card, value),
   },
   edit: {
-    rotates: true, deal: editDeal, detail: editView, ballot: publishEdit, score: editScore,
+    lateJoin: true, rotates: true, deal: editDeal, detail: editView, ballot: publishEdit, score: editScore,
     submit: (room, player, value, { replacement }) => editSubmit(room, player, value, replacement),
     eligible: ({ card }, player) => (player.id === card.editor) === (card.stage === 'edit'),
   },
-  mix: { unpausable: true, detail: classic.mixView, submit: classic.mixSubmit },
+  mix: { lateJoin: true, unpausable: true, detail: classic.mixView, submit: classic.mixSubmit },
   spotlight: {
-    rotates: true, detail: spotlightView, score: spotlightScore,
+    lateJoin: true, rotates: true, detail: spotlightView, score: spotlightScore,
     submit: (room, player, value, { prediction }) => spotlightSubmit(room, player, value, prediction),
   },
-  atlas: { detail: atlasView, submit: atlasSubmit, score: atlasScore },
+  atlas: { lateJoin: true, detail: atlasView, submit: atlasSubmit, score: atlasScore },
   jobs: {
-    rotates: true, detail: classic.jobsView, submit: classic.jobsSubmit, score: classic.jobsScore,
+    lateJoin: true, rotates: true, detail: classic.jobsView, submit: classic.jobsSubmit, score: classic.jobsScore,
     eligible: ({ card }, player) => (player.id === card.featured) === (card.stage === 'pitch'),
   },
   press: {
-    deal: pressDeal, detail: ({ card }) => ({ pattern: card.pattern }),
+    lateJoin: true, deal: pressDeal, detail: ({ card }) => ({ pattern: card.pattern }),
     submit: (room, player, value, { points }) => pressSubmit(room, player, value, points),
   },
-  train: { deal: trainDeal, detail: trainView, submit: trainSubmit, score: trainScore },
+  train: { lateJoin: true, deal: trainDeal, detail: trainView, submit: trainSubmit, score: trainScore },
   table: {
     crew: true, ownPace: true, deal: tableDeal, detail: tableView, score: tableScore,
     answer: refuse('Use a seat offer or choose Happy here.'),
     eligible: ({ card }, player) => here(player) && card.seats.includes(player.id),
   },
   vault: {
-    surprise: true, deal: vaultDeal, score: vaultScore, ballot: classic.vaultBallot,
+    lateJoin: true, surprise: true, deal: vaultDeal, score: vaultScore, ballot: classic.vaultBallot,
     detail: (room, seat, reveal) => ({ ...classic.quizView(room, seat, reveal), ...vaultView(room, seat, reveal) }),
     submit: (room, player, value, { bank }) => vaultSubmit(room, player, value, bank),
   },
@@ -212,7 +213,7 @@ export const registry = {
     view: ({ card, team }) => ({ prompt: card.prompt, mosaic: card.mosaic, team }),
   },
   museum: {
-    detail: classic.museumView, write: classic.museumWrite, ballot: classic.museumBallot,
+    lateJoin: true, detail: classic.museumView, write: classic.museumWrite, ballot: classic.museumBallot,
     submit: classic.entriesSubmit, score: classic.entriesScore(250, 500),
   },
   spotted: { untimed: true, deal: spottedDeal, view: spottedView },
@@ -231,7 +232,7 @@ export const registry = {
     view: (room, seat) => ({ prompt: '', buzzer: buzzerView(room, seat) }),
   },
   shelf: {
-    deal: shelfDeal, view: shelfView, submit: shelfSubmit, score: shelfScore,
+    lateJoin: true, deal: shelfDeal, view: shelfView, submit: shelfSubmit, score: shelfScore,
     secret: ({ card }) => card?.stage === 'vote',
     eligible: ({ card }, player) => card.stage === 'vote' && Object.hasOwn(card.questions, player.id),
   },
@@ -251,7 +252,7 @@ export const registry = {
       (card.stage === 'vote' || card.crews.some(crew => crew.director === player.id)),
   },
   rank: {
-    deal: rankDeal, view: rankView, submit: rankSubmit, ballot: openRevision, score: rankScore, eligible: rankEligible,
+    lateJoin: true, deal: rankDeal, view: rankView, submit: rankSubmit, ballot: openRevision, score: rankScore, eligible: rankEligible,
   },
   sky: {
     crew: true, deal: skyDeal, view: skyView, submit: skySubmit, again: retrySky, score: skyScore, eligible: seated,
@@ -263,17 +264,17 @@ export const registry = {
     eligible: ({ card: { cross, stage } }, player) => here(player) &&
       player.id === (stage === 'pick' ? cross.speaker : cross.judge),
   },
-  poll: { deal: pollDeal, view: pollView, submit: pollSubmit, score: pollScore },
+  poll: { lateJoin: true, deal: pollDeal, view: pollView, submit: pollSubmit, score: pollScore },
   taxi: { crew: true, deal: taxiDeal, view: taxiView, submit: taxiSubmit, score: taxiScore },
   photo: {
-    crew: true, view: photoView, answer: photoSubmit, ballot: openPhotos, score: photoScore, eligible: voter,
+    lateJoin: true, crew: true, view: photoView, answer: photoSubmit, ballot: openPhotos, score: photoScore, eligible: voter,
   },
   dub: {
-    crew: true, unpausable: true, deal: dubDeal, detail: classic.dubView, write: classic.dubWrite,
+    lateJoin: true, crew: true, unpausable: true, deal: dubDeal, detail: classic.dubView, write: classic.dubWrite,
     ballot: classic.dubVote, submit: classic.entriesSubmit, score: classic.entriesScore(100), eligible: voter,
   },
   intro: {
-    unpausable: true, surprise: true, deal: introDeal, view: introView, submit: introSubmit, score: introScore,
+    lateJoin: true, unpausable: true, surprise: true, deal: introDeal, view: introView, submit: introSubmit, score: introScore,
   },
   shop: {
     crew: true, secret: always, deal: shopDeal, view: shopView, submit: shopSubmit, again: nextShopPick,

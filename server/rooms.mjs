@@ -173,7 +173,7 @@ export function roomState(room, seat) {
   if (isWaiting(room, seat)) {
     const { id, name, avatar } = seat
     return { code, game, me: id, waiting: true, guest: { id, name, avatar }, serverNow: Date.now(),
-      phase: 'waiting', ...(seat.resting ? { resting: true } : {}) }
+      phase: 'waiting', ...(seat.resting ? { resting: true } : joinsNextRound(room) ? { nextRound: true } : {}) }
   }
   const reveal = phase === 'reveal' || phase === 'final'
   const player = playingSeat(room, seat)
@@ -252,6 +252,7 @@ export function roomState(room, seat) {
   }
   if (seat === room.host || seat.id === room.remote) {
     base.waitingCount = room.waiting?.length ?? 0
+    if (joinsNextRound(room)) base.lateJoin = true
     if (phase === 'lobby' || (phase === 'final' && deckKey(game) === 'quiz')) base.deck = browseDeck(room)
   }
   // History indexes may reveal private trays, ideas or missing objects.
@@ -388,7 +389,26 @@ function startClock(room, from = Date.now()) {
   setDeadline(room, from + length)
 }
 
+// Whether somebody arriving now gets to play before this game ends.
+const joinsNextRound = room => !!rulesFor(room).lateJoin && !room.sharedPhone &&
+  (room.phase === 'intro' || ((room.phase === 'play' || room.phase === 'reveal') && room.round < total(room)))
+
+// Give anyone who arrived during the last round a place in this one. In
+// games with turns, theirs comes after everyone else's.
+function seatLatecomers(room) {
+  if (!rulesFor(room).lateJoin || !room.waiting?.length) return
+  const arrivals = room.waiting.filter(p => !p.resting && p.token !== null && online(p))
+  if (!arrivals.length) return
+  room.waiting = room.waiting.filter(p => !arrivals.includes(p))
+  for (const p of arrivals) {
+    clearTimeout(p.grace)
+    room.players.push(p)
+    if (rulesFor(room).rotates) room.order.push(p.id)
+  }
+}
+
 function beginRound(room, startAt = Date.now()) {
+  seatLatecomers(room)
   resetTurn(room)
   room.phase = 'play'
   room.round++
