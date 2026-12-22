@@ -7,6 +7,7 @@ const cues: Record<Sound, Hit[]> = {
   knock: [[0, 384, 56, .094, .57],[4, 768, 34, .045, .74]],
   buzz: [[0, 740, 205, .085, 1.09], [0, 493, 140, .06], [48, 988, 200, .05]],
   tick: [[0, 880, 78, .04, 1.1]],
+  lock: [[0, 587, 105, .05, 1.3]],
   ready: [[0, 440, 100, .075, 1.22], [52, 587, 150, .07]],
   join: [[0, 494, 185, .075], [88, 740, 275, .07], [93, 370, 230, .035]],
   play: [[0, 220, 180, .07, 1.55], [0, 440, 130, .06], [73, 494, 135, .065], [146, 587, 325, .09]],
@@ -20,7 +21,7 @@ const cues: Record<Sound, Hit[]> = {
   ],
 }
 
-const cooldown = { tap: 68, knock: 90, buzz: 380, tick: 700, ready: 175, join: 280, play: 375, correct: 270, wrong: 250, reveal: 400, final: 1100 }
+const cooldown = { tap: 68, knock: 90, buzz: 380, tick: 700, lock: 90, ready: 175, join: 280, play: 375, correct: 270, wrong: 250, reveal: 400, final: 1100 }
 type Sound = keyof typeof cooldown
 let context: AudioContext | undefined
 export function getContext(){return context}
@@ -97,7 +98,8 @@ function strike(ctx: AudioContext, bus: GainNode, start: number, [offset, hz, de
   partial(hz * 2.01, decay / 2100, level * .17)
 }
 
-export function play(sound: Sound) {
+// Pitch is a ratio, so one cue can climb a scale.
+export function play(sound: Sound, pitch = 1) {
   if (!enabled || !context || document.hidden) return
   const now = performance.now()
   if (context.state !== 'running') {
@@ -112,13 +114,13 @@ export function play(sound: Sound) {
   if (sound === 'tick' && Math.min(since('tap'), since('ready')) < 120) return
   last.set(sound, now)
 
-  const lane = sound === 'tap' || sound === 'tick' ? 'hit' : 'chime'
+  const lane = sound === 'tap' || sound === 'tick' || sound === 'lock' ? 'hit' : 'chime'
   const start = context.currentTime
   active.get(lane)?.gain.setTargetAtTime(0, start, .004)
   const bus = context.createGain()
   bus.connect(context.destination)
   active.set(lane, bus)
-  for (const hit of cues[sound]) strike(context, bus, start, hit)
+  for (const [at, hz, ...shape] of cues[sound]) strike(context, bus, start, [at, hz * pitch, ...shape])
 }
 
 export function toggle() {

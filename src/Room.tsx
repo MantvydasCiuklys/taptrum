@@ -1,5 +1,5 @@
 import './play/phone.css'
-import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, Play, FastForward, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
@@ -82,6 +82,20 @@ function useAutoNext(room:Room){
   return counting?left:0
 }
 
+// The big screen plays a soft note for every answer, climbing a scale as the
+// room fills up. Keep it out of games where people are listening or counting.
+const silent=new Set(['intro','mix','setlist','interval'])
+const scale=[1,9/8,5/4,3/2,5/3,2]
+function useAnswerNotes(room:Room,answered:number,total:number){
+  const heard=useRef(answered)
+  useEffect(()=>{
+    const more=answered>heard.current
+    heard.current=answered
+    if(!more||room.me!=='host'||room.phase!=='play'||room.pausedMs||silent.has(room.game)||!nextStep(room).status)return
+    play('lock',scale[Math.min(scale.length-1,Math.floor(answered/total*(scale.length-1)))])
+  },[answered])
+}
+
 type GameProps=Props&{socket:Socket}
 export default function Stage(props:GameProps&{returnLobby:()=>void}){
   // On a cold phone this module may mount seconds after the state arrived.
@@ -134,6 +148,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const eligible=room.players.filter(p=>p.eligible!==false && (p.connected||(p.answered&&room.game!=='bags')))
   const answered=eligible.filter(p=>p.answered).length
   const step=nextStep(room)
+  useAnswerNotes(room,answered,eligible.length)
   // Once most people are done, name the last one or two so friends can give
   // them a push. Nobody owes an answer in a race to solve something.
   const missing=eligible.filter(p=>!p.answered)
