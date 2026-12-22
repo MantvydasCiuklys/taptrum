@@ -619,6 +619,416 @@ export const estimates = [
     answer: 50, unit: "stars",
     fact: "The flag had a horizontal rod to hold it out in the airless lunar environment.",
   },
+  {
+    question: "What is the highest score you can get with three darts?",
+    answer: 180, unit: "points",
+    fact: "That takes three triple 20s, a score players call a maximum.",
+  },
+  {
+    question: "What is a perfect score in ten-pin bowling?",
+    answer: 300, unit: "points",
+    fact: "It takes 12 strikes in a row.",
+  },
+  {
+    question: "How many pieces are on a chessboard at the start of a game?",
+    answer: 32, unit: "pieces",
+    fact: "Each side starts with 16 pieces, including eight pawns.",
+  },
+  {
+    question: "How many tiles are in a standard English Scrabble set, including blanks?",
+    answer: 100, unit: "tiles",
+    fact: "There are 98 letter tiles and two blanks.",
+  },
+  {
+    question: "How many spaces go around a classic Monopoly board?",
+    answer: 40, unit: "spaces",
+    fact: "There are 22 colored streets, four stations and two utilities among them.",
+  },
+  {
+    question: "How many blocks are in a classic Jenga tower?",
+    answer: 54, unit: "blocks",
+    fact: "They start as 18 layers of three.",
+  },
+  {
+    question: "How many tiles are in a full mahjong set, including the flowers and seasons?",
+    answer: 144, unit: "tiles",
+    fact: "Many styles of play leave out the eight flowers and seasons, which makes 136.",
+  },
+  {
+    question: "How many cards are in a traditional tarot deck?",
+    answer: 78, unit: "cards",
+    fact: "There are 22 major arcana and 56 minor arcana.",
+  },
+  {
+    question: "How many points can you place a stone on in a full-size game of Go?",
+    answer: 361, unit: "points",
+    fact: "The board is a grid of 19 by 19 lines, and stones go where they cross.",
+  },
+  {
+    question: "How many territories are on the classic Risk board?",
+    answer: 42, unit: "territories",
+    fact: "They’re divided among six continents. Asia has the most, with 12.",
+  },
+  {
+    question: "How many slots are on a classic Connect Four grid?",
+    answer: 42, unit: "slots",
+    fact: "The grid is seven columns wide and six rows high.",
+  },
+  {
+    question: "How many colored circles are on a classic Twister mat?",
+    answer: 24, unit: "circles",
+    fact: "There are four rows of six in red, blue, yellow and green.",
+  },
+  {
+    question: "How many land hexes are on the base Catan board, including the desert?",
+    answer: 19, unit: "hexes",
+    fact: "Eighteen of them produce resources. The desert produces nothing.",
+  },
+  {
+    question: "What is the fewest starting numbers a sudoku can have and still have only one solution?",
+    answer: 17, unit: "numbers",
+    fact: "A huge computer search announced in 2012 found no valid puzzle with 16.",
+  },
+  {
+    question: "What is the most moves you need to solve any 3-by-3 twisty cube, if you play perfectly?",
+    answer: 20, unit: "moves",
+    fact: "Researchers proved this in 2010, counting a half turn as one move.",
+  },
+  {
+    question: "What do all the numbers on a roulette wheel add up to?",
+    answer: 666, unit: "in total",
+    fact: "The numbers run from 0 to 36.",
+  },
+  {
+    question: "How many pockets are on a single-zero roulette wheel?",
+    answer: 37, unit: "pockets",
+    fact: "American wheels usually add a double zero, which makes 38.",
+  },
+  {
+    question: "What do the numbers around the edge of a dartboard add up to?",
+    answer: 210, unit: "in total",
+    fact: "They run from 1 to 20, with 20 at the top.",
+  },
+  {
+    question: "How many matches were scheduled for the 2026 men’s World Cup, the first with 48 teams?",
+    answer: 104, unit: "matches",
+    fact: "The previous format, with 32 teams, had 64.",
+  },
+  {
+    question: "How many feet wide is a full-size soccer goal between the posts?",
+    answer: 24, unit: "feet",
+    fact: "That’s 7.32 meters. The crossbar is eight feet high.",
+  },
+  {
+    question: "How many millimeters wide is a golf hole?",
+    answer: 108, unit: "millimeters",
+    fact: "That’s four and a quarter inches.",
+  },
+  {
+    question: "How many stones are used in each end of a team curling game?",
+    answer: 16, unit: "stones",
+    fact: "Each team of four delivers eight.",
+  },
+  {
+    question: "What is the highest possible score in an Olympic archery ranking round of 72 arrows?",
+    answer: 720, unit: "points",
+    fact: "Each arrow can score up to ten.",
+  },
+  {
+    question: "To the nearest kilometer, how long is a marathon?",
+    answer: 42, unit: "kilometers",
+    fact: "The exact distance is 42.195 kilometers, or a little over 26 miles.",
+  },
+  {
+    question: "How many countries are members of the United Nations?",
+    answer: 193, unit: "countries",
+    fact: "South Sudan became the 193rd in 2011.",
+  },
+  {
+    question: "How many countries are members of the African Union?",
+    answer: 55, unit: "countries",
+    fact: "Morocco rejoined in 2017.",
+  },
+  {
+    question: "How many official languages does the European Union have?",
+    answer: 24, unit: "languages",
+    fact: "Irish, Maltese and Croatian are among them.",
+  },
+  {
+    question: "How many countries share a land border with China?",
+    answer: 14, unit: "countries",
+    fact: "They range from Russia in the north to Vietnam in the south.",
+  },
+  {
+    question: "How many letters are in the Lithuanian alphabet?",
+    answer: 32, unit: "letters",
+    fact: "It has nine letters with marks, such as ė and ž, but no q, w or x.",
+  },
+  {
+    question: "How many letters are in the modern Russian alphabet?",
+    answer: 33, unit: "letters",
+    fact: "Two of them, the hard and soft signs, have no sound of their own.",
+  },
+  {
+    question: "How many letters are in the traditional Italian alphabet?",
+    answer: 21, unit: "letters",
+    fact: "J, k, w, x and y mostly appear in borrowed words.",
+  },
+  {
+    question: "How many letters are in the word supercalifragilisticexpialidocious?",
+    answer: 34, unit: "letters",
+    fact: "The song is from the 1964 movie Mary Poppins.",
+  },
+  {
+    question: "How many letters are in the full name of the Welsh village that starts with Llanfairpwllgwyngyll?",
+    answer: 58, unit: "letters",
+    fact: "In Welsh, pairs such as ll and ch count as one letter, which brings it down to 51.",
+  },
+  {
+    question: "How many amendments does the US Constitution have?",
+    answer: 27, unit: "amendments",
+    fact: "The latest was approved in 1992, more than 200 years after it was first proposed.",
+  },
+  {
+    question: "How many minutes ahead of UTC is the time in Nepal?",
+    answer: 345, unit: "minutes",
+    fact: "Nepal is one of the few places on a quarter hour, at UTC+5:45.",
+  },
+  {
+    question: "How many meters tall is the Eiffel Tower, including its antennas?",
+    answer: 330, unit: "meters",
+    fact: "A new radio antenna added six meters in 2022.",
+  },
+  {
+    question: "How many meters tall is the Burj Khalifa in Dubai?",
+    answer: 828, unit: "meters",
+    fact: "It became the world’s tallest building when it opened in 2010.",
+  },
+  {
+    question: "How many floors does the Empire State Building have?",
+    answer: 102, unit: "floors",
+    fact: "It opened in 1931, after little more than a year of construction.",
+  },
+  {
+    question: "How many windows are in the Statue of Liberty’s crown?",
+    answer: 25, unit: "windows",
+    fact: "The crown also has seven rays.",
+  },
+  {
+    question: "How many feet tall is each face on Mount Rushmore?",
+    answer: 60, unit: "feet",
+    fact: "The four presidents were carved between 1927 and 1941.",
+  },
+  {
+    question: "How many towers are in the complete design of Barcelona’s Sagrada Família?",
+    answer: 18, unit: "towers",
+    fact: "Twelve stand for the apostles. The tallest is dedicated to Jesus.",
+  },
+  {
+    question: "How many entrance arches did Rome’s Colosseum have at ground level?",
+    answer: 80, unit: "arches",
+    fact: "Numbers above the arches matched the ones on spectators’ tickets.",
+  },
+  {
+    question: "How many steps does the Kukulcán pyramid at Chichén Itzá have in total?",
+    answer: 365, unit: "steps",
+    fact: "Four stairways of 91 steps share one last step at the top.",
+  },
+  {
+    question: "How many meters above sea level is the top of Kilimanjaro?",
+    answer: 5895, unit: "meters",
+    fact: "It’s the highest mountain in Africa.",
+  },
+  {
+    question: "How many meters deep is Lake Baikal at its deepest point?",
+    answer: 1642, unit: "meters",
+    fact: "It’s the deepest lake in the world.",
+  },
+  {
+    question: "How many meters high is Angel Falls in Venezuela?",
+    answer: 979, unit: "meters",
+    fact: "It’s the tallest waterfall in the world.",
+  },
+  {
+    question: "How many lifeboats did the Titanic carry?",
+    answer: 20, unit: "lifeboats",
+    fact: "They had room for only about half of the people on board.",
+  },
+  {
+    question: "How many years did the Hundred Years’ War last?",
+    answer: 116, unit: "years",
+    fact: "It’s usually dated from 1337 to 1453, with long breaks in the fighting.",
+  },
+  {
+    question: "How many seconds did the Wright brothers’ first powered flight last?",
+    answer: 12, unit: "seconds",
+    fact: "Orville covered about 120 feet that day in December 1903.",
+  },
+  {
+    question: "How many years did the Berlin Wall stand before it opened in 1989?",
+    answer: 28, unit: "years",
+    fact: "Construction began in August 1961.",
+  },
+  {
+    question: "How many theses did Martin Luther write against the sale of indulgences in 1517?",
+    answer: 95, unit: "theses",
+    fact: "He was a professor in the German town of Wittenberg at the time.",
+  },
+  {
+    question: "How many years was Elizabeth II queen of the United Kingdom?",
+    answer: 70, unit: "years",
+    fact: "She reigned from February 1952 to September 2022, longer than any other British monarch.",
+  },
+  {
+    question: "How many black keys are on a standard piano?",
+    answer: 36, unit: "keys",
+    fact: "The other 52 of its 88 keys are white.",
+  },
+  {
+    question: "How many seconds long is Queen’s album version of Bohemian Rhapsody?",
+    answer: 355, unit: "seconds",
+    fact: "That’s 5 minutes and 55 seconds.",
+  },
+  {
+    question: "How many episodes of Breaking Bad are there?",
+    answer: 62, unit: "episodes",
+    fact: "It ran for five seasons, from 2008 to 2013.",
+  },
+  {
+    question: "How many episodes of Game of Thrones are there?",
+    answer: 73, unit: "episodes",
+    fact: "It ran for eight seasons, from 2011 to 2019.",
+  },
+  {
+    question: "Which number James Bond movie from Eon Productions was No Time to Die?",
+    answer: 25, unit: "in the series",
+    fact: "It was Daniel Craig’s fifth and last.",
+  },
+  {
+    question: "How many teeth does an adult have with a full set, including wisdom teeth?",
+    answer: 32, unit: "teeth",
+    fact: "Children have 20 baby teeth.",
+  },
+  {
+    question: "How many chromosomes are in a typical dog cell?",
+    answer: 78, unit: "chromosomes",
+    fact: "People have 46 and cats have 38.",
+  },
+  {
+    question: "How many chromosomes are in a typical chimpanzee cell?",
+    answer: 48, unit: "chromosomes",
+    fact: "Humans have two fewer because two ancestral chromosomes joined together.",
+  },
+  {
+    question: "What is the atomic number of gold?",
+    answer: 79, unit: "protons",
+    fact: "Its symbol, Au, comes from the Latin word aurum.",
+  },
+  {
+    question: "How many carbon atoms are in one buckyball?",
+    answer: 60, unit: "atoms",
+    fact: "They’re arranged like the corners of the panels on a classic soccer ball.",
+  },
+  {
+    question: "How many seconds does sunlight take to reach Earth at its average distance?",
+    answer: 499, unit: "seconds",
+    fact: "That’s about 8 minutes and 19 seconds.",
+  },
+  {
+    question: "How many Earth years does Uranus take to orbit the Sun, rounded to the nearest year?",
+    answer: 84, unit: "years",
+    fact: "It was discovered in 1781 and has been around only twice since.",
+  },
+  {
+    question: "How many Earth years does Saturn take to orbit the Sun, rounded to the nearest year?",
+    answer: 29, unit: "years",
+    fact: "Its distance from the Sun is more than nine times Earth’s.",
+  },
+  {
+    question: "How many Earth days does Venus take to spin once, rounded to the nearest day?",
+    answer: 243, unit: "days",
+    fact: "That’s longer than its year, which lasts about 225 Earth days.",
+  },
+  {
+    question: "How many meters does sound travel in one second through dry air at 20°C?",
+    answer: 343, unit: "meters",
+    fact: "That’s why thunder arrives about three seconds late for every kilometer.",
+  },
+  {
+    question: "How many karats is pure gold?",
+    answer: 24, unit: "karats",
+    fact: "Gold at 18 karats is three-quarters pure.",
+  },
+  {
+    question: "How many minutes are in one day?",
+    answer: 1440, unit: "minutes",
+    fact: "That’s 24 hours of 60 minutes.",
+  },
+  {
+    question: "How many hours are in a year of 365 days?",
+    answer: 8760, unit: "hours",
+    fact: "A leap year has 24 more.",
+  },
+  {
+    question: "How many prime numbers are there below 100?",
+    answer: 25, unit: "primes",
+    fact: "The first is 2, the only even one. The last is 97.",
+  },
+  {
+    question: "How many diagonals can you draw inside a flat ten-sided shape?",
+    answer: 35, unit: "diagonals",
+    fact: "Each of the ten corners connects to seven others that aren’t its neighbors.",
+  },
+  {
+    question: "If you put 1 grain of rice on the first square and keep doubling, how many go on the tenth?",
+    answer: 512, unit: "grains",
+    fact: "By square 21 you’d need more than a million.",
+  },
+  {
+    question: "What number is the Roman numeral CDXLIV?",
+    answer: 444, unit: "in digits",
+    fact: "CD is 400, XL is 40 and IV is 4.",
+  },
+  {
+    question: "What does the binary number 101010 equal in everyday numbers?",
+    answer: 42, unit: "in digits",
+    fact: "That’s 32 plus 8 plus 2.",
+  },
+  {
+    question: "How many items are in a gross?",
+    answer: 144, unit: "items",
+    fact: "It’s a dozen dozens.",
+  },
+  {
+    question: "How many regular 750 ml bottles of wine would fill a Nebuchadnezzar?",
+    answer: 20, unit: "bottles",
+    fact: "The giant bottle holds 15 liters and is named after a king of Babylon.",
+  },
+  {
+    question: "How many US gallons are in a barrel of oil?",
+    answer: 42, unit: "gallons",
+    fact: "That’s about 159 liters.",
+  },
+  {
+    question: "How many yards are in a mile?",
+    answer: 1760, unit: "yards",
+    fact: "That’s the same as 5,280 feet.",
+  },
+  {
+    question: "How many acres are in a square mile?",
+    answer: 640, unit: "acres",
+    fact: "An acre is a little smaller than a soccer field.",
+  },
+  {
+    question: "What was the original character limit for a tweet?",
+    answer: 140, unit: "characters",
+    fact: "Twitter doubled it to 280 for most languages in 2017.",
+  },
+  {
+    question: "How many pounds are in a stone, the British unit of weight?",
+    answer: 14, unit: "pounds",
+    fact: "That’s about 6.35 kilograms.",
+  },
 ]
 
 export const milestones = [

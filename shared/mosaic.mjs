@@ -7,4 +7,10 @@ export const scenes = [
   {id:'summit',title:'Alpine Express'},
   {id:'reef',title:'Coral Alley'},
   {id:'plaza',title:'Sunday Market'},
+  {id:'balloons',title:'Balloon Morning'},
+  {id:'rooftops',title:'Cats After Dark'},
+  {id:'castle',title:'The Friendly Dragon'},
+  {id:'campfire',title:'Fox by the Fire'},
+  {id:'polar',title:'Penguin Parade'},
+  {id:'carnival',title:'Carnival Lights'},
 ]
