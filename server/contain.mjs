@@ -10,6 +10,16 @@ export function report(error, label, room) {
   console.error(['Unexpected error: ' + where, error?.name ?? typeof error, ...frames].join('\n'))
 }
 
+// The same for a screen that a browser couldn't draw. Anyone can send this, so
+// keep only what looks like an error type and places in our own files.
+export function reportScreen(data, room) {
+  const where = [room.game, room.phase, room.card?.stage].filter(Boolean).join(' · ')
+  const name = /^\w{1,40}$/.test(data?.name) ? data.name : 'Error'
+  const lines = Array.isArray(data?.lines) ? data.lines : []
+  const frames = lines.slice(0, 5).filter(line => typeof line === 'string' && /^[\w.-]{1,80}:\d{1,7}:\d{1,7}$/.test(line))
+  console.error(['Broken screen: ' + where, name, ...frames.map(line => '    at ' + line)].join('\n'))
+}
+
 /**
  * Every room shares one process, so an error that escapes a socket event or a
  * timer would end all of them. Refused moves go back to the player. Anything

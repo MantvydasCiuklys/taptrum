@@ -136,3 +136,20 @@ test('a room that cannot even return to the lobby closes with an explanation', a
   assert.match((await closed)[0], /open a new room/i)
   assert.equal(rooms.size, 0)
 })
+
+test('a screen that breaks is reported once per connection, without anything a phone could slip in', async t => {
+  const { host, code, join } = await setup(t, 'dilemma')
+  const [ari, bo] = [await join('Ariadne'), await join('Bo'), await join('Cam')]
+  const reports = t.mock.method(console, 'error', () => {})
+  ari.emit('broken', { name: 'TypeError', lines: ['Room-abc123.js:10:2045', 'Ariadne says hi\nTaptrum', code, 7] })
+  ari.emit('broken', { name: 'TypeError', lines: [] })
+  bo.emit('broken', { name: 'private words', lines: 'nope' })
+  bo.emit('broken', null)
+  // Moves on one connection arrive in order, so both reports are in.
+  await Promise.all([ari, bo].map(phone => phone.act('answer', { round: 1, value: 0 })))
+  await host.send('start')
+  assert.deepEqual(reports.mock.calls.map(call => call.arguments[0]).sort(), [
+    'Broken screen: dilemma · lobby\nError',
+    'Broken screen: dilemma · lobby\nTypeError\n    at Room-abc123.js:10:2045',
+  ])
+})
