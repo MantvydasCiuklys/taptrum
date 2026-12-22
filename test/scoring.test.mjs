@@ -364,3 +364,40 @@ test('Callback gives the actor the hint for their own scene and remembers which 
     }
   }
 })
+
+test('Who Said It? lets a small group add a second fact each', () => {
+  const room = lobby('whosaid', 3)
+  assert.equal(roomState(room, room.host).total, 6)
+  send(room, room.host, { type: 'start' })
+  const [a, b, c] = room.players
+  assert.equal(roomState(room, a).secondFact, true)
+  const write = (seat, value, second) => send(room, seat, { type: 'answer', stage: 'write', value, second })
+  assert.throws(() => write(a, 'I juggle', '\u200b'), /Write a response/)
+  assert.throws(() => write(a, 'I juggle', 'x'.repeat(101)), /Write a response/)
+  write(a, 'I juggle', 'I keep bees')
+  write(b, 'I sail', ' i SAIL ')
+  assert.doesNotMatch(JSON.stringify([room.host, b, c].map(seat => roomState(room, seat))), /bees|juggle/)
+  write(c, 'I knit')
+  assert.deepEqual(room.facts.map(f => f.text).sort(), ['I juggle', 'I keep bees', 'I knit', 'I sail'])
+  const view = roomState(room, b)
+  assert.equal(view.total, 4, 'One turn for every fact written')
+  for (let turn = 1; turn <= 4; turn++) {
+    assert.equal(room.round, turn)
+    const { author } = room.facts[turn - 1]
+    for (const p of room.players) send(room, p, { type: 'answer', stage: 'vote', value: author })
+    assert.equal(room.phase, 'reveal')
+    send(room, room.host, { type: 'next' })
+  }
+  assert.equal(room.phase, 'final')
+})
+
+test('Who Said It? keeps one fact each from five players up', () => {
+  const room = lobby('whosaid', 5)
+  assert.equal(roomState(room, room.host).total, 5)
+  send(room, room.host, { type: 'start' })
+  const [a, ...others] = room.players
+  assert.equal(roomState(room, a).secondFact, undefined)
+  send(room, a, { type: 'answer', stage: 'write', value: 'I juggle', second: 'I keep bees' })
+  for (const p of others) send(room, p, { type: 'answer', stage: 'write', value: 'Fact from ' + p.name })
+  assert.equal(room.facts.length, 5)
+})

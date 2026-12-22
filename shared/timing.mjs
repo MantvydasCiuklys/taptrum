@@ -23,6 +23,10 @@ function turnSeconds(game, turns) {
 export const turnOptions = [1, 2, 3]
 export const usualTurns = players => players <= 3 ? 2 : 1
 
+// With three or four people, the last fact would give its writer away.
+// Each person may add a second one, so there's more to guess.
+export const factsEach = players => players <= 4 ? 2 : 1
+
 // Ballots of written or drawn entries need time to read every one.
 const ballotSeconds = { punchline: 25, museum: 40, photo: 40 }
 
@@ -44,6 +48,7 @@ export function secondsFor(game, pace = 1, stage, entries = 0, turns = 0) {
   if ((game === 'bill' || game === 'link') && stage === 'vote') base = 30
   if (stage === 'vote' && Object.hasOwn(ballotSeconds, game)) base = Math.max(ballotSeconds[game], 16 + entries * 4)
   if (game === 'dub' && stage === 'vote') return Math.max(25, Math.round((entries * 5 + 12) * Math.max(1, pace)))
+  if (game === 'whosaid' && stage === 'write' && entries === 2) base = 90
   if (stage === 'judge') base = 20
   if (stage === 'steal') base = 25
   if (stage === 'solve') base = 40

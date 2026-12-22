@@ -71,6 +71,7 @@ import { worldFoodQuiz } from './decks/worldfood.mjs'
 import { travelQuiz } from './decks/travel.mjs'
 import { musicScienceQuiz } from './decks/music-science.mjs'
 import { scenes, sync } from './decks/words.mjs'
+import { factsEach } from '../shared/timing.mjs'
 
 // Reclassify the original identities in place so their saved IDs stay valid.
 function identityCategory({name, category}) {
@@ -496,7 +497,11 @@ export function deal(room) {
     return take(room, 1, card => !seen.has(card.word.toLowerCase()))[0]
   }
   // Everyone contributes one fact at the start; each fact becomes one turn.
-  if (room.game === 'whosaid') return { stage: room.round === 1 ? 'write' : 'vote' }
+  if (room.game === 'whosaid') {
+    if (room.round > 1) return { stage: 'vote' }
+    const writers = room.players.filter(p => p.token !== null).length
+    return { stage: 'write', factsEach: factsEach(writers), seconds: {} }
+  }
   if (room.game === 'identity') {
     const active = room.players.filter(p => p.token !== null)
     const cards = take(room, active.length)

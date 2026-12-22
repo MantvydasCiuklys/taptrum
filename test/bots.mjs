@@ -4,7 +4,7 @@ import { roomState } from '../server/rooms.mjs'
 
 // One sensible player per game. Each bot reads the server's own card and
 // returns the moves it would make now: an answer, or a full action.
-const answer = value => ({ type: 'answer', value })
+const answer = (value, more = {}) => ({ type: 'answer', value, ...more })
 const other = (ids, id) => ids.find(candidate => candidate !== id)
 const vote = (card, player) => answer(card.entries.findIndex(entry => entry.author !== player.id))
 const strokes = [{ color: '#17191e', size: 6, points: [[10, 10], [200, 200]] }]
@@ -92,7 +92,7 @@ export const bots = {
   readroom: stage({ raise: () => answer(1), predict: ({ card }) => answer(card.correct) }),
   punchline: stage({ write: (room, player, seat) => answer('joke ' + seat), vote: ({ card }, player) => vote(card, player) }),
   whosaid: stage({
-    write: (room, player, seat) => answer('fact ' + seat), vote: room => answer(room.facts[room.round - 1].author),
+    write: (room, player, seat) => answer('fact ' + seat, seat % 2 ? { second: 'extra ' + seat } : {}), vote: room => answer(room.facts[room.round - 1].author),
   }),
   mime: perform,
   describe: perform,

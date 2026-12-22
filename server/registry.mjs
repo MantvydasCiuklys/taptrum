@@ -70,7 +70,7 @@ import { wakeDeal, wakeScore, wakeSubmit, wakeView } from './wake.mjs'
  * @property {boolean} [surprise] Can pick a random category.
  * @property {number[]} [columns] Puzzle sizes the host can choose.
  *
- * @typedef {{ points: number, replacement?: any, prediction?: any, bank?: any, effect?: any }} Extra
+ * @typedef {{ points: number, replacement?: any, prediction?: any, bank?: any, effect?: any, second?: any }} Extra
  */
 
 const always = () => true
@@ -152,7 +152,7 @@ export const registry = {
     submit: classic.entriesSubmit, score: classic.entriesScore(500), eligible: voter,
   },
   whosaid: {
-    detail: classic.whosaidView, write: classic.written(100), ballot: classic.whosaidBallot,
+    detail: classic.whosaidView, write: classic.whosaidWrite, ballot: classic.whosaidBallot,
     submit: classic.whosaidSubmit, score: classic.whosaidScore,
   },
   mime: { rotates: true, view: classic.performView, answer: refuse('Call out your guesses to the performer.') },
