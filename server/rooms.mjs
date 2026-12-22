@@ -1176,6 +1176,30 @@ function resumeClock(room) {
   if (room.pausedAt == null && room.endAt > Date.now()) setDeadline(room, room.endAt)
 }
 
+// The server is about to restart. Stop a running clock so nobody loses time
+// while their screen reconnects. The host resumes it like any other break.
+export function holdRoom(room) {
+  if (room.phase === 'play' && room.pausedAt == null && room.endAt > Date.now() && canPause(room)) pause(room)
+}
+
+// Continue a room that was saved before a restart. Every seat starts out
+// disconnected and has the usual time to come back.
+export function reopenRoom(room, savedAt) {
+  const now = Date.now()
+  room.host.socket = null
+  for (const seat of new Set([...members(room), ...room.players])) {
+    if (seat.token === null) continue
+    if (seat !== room.host) seat.connected = false
+    if (seat.token) seat.seenAt = now
+  }
+  // Pictures never leave memory, so this round can't be shown again.
+  if (room.game === 'photo' && ['play', 'reveal'].includes(room.phase)) hostAction(room, { type: 'lobby' }, room.host)
+  else if (room.endAt && room.pausedAt == null) setDeadline(room, Math.max(room.endAt + now - savedAt, now + 8000))
+  for (const seat of members(room)) {
+    if (seat !== room.host && seat.token && (openRoster(room) || isWaiting(room, seat))) scheduleRemoval(room, seat)
+  }
+}
+
 // An unexpected error can leave a round half finished. Carry on if every
 // screen can still show it and its clock is running. Otherwise return the
 // group to the lobby, and close the room only if that fails too.

@@ -1,7 +1,7 @@
 import {
   broadcastCanvas, cancelAnswerGrace, createRoom, hostTimeout, ink, isWaiting, joinPlayer, leavePlayer, members,
   openRoster, playAction, playingSeat, privateAction, publish, randomHex, recoverRoom, revealIfComplete, roomState,
-  scheduleRemoval, seatExpired, socketState, stopClock, unbind, waitForAnswer,
+  holdRoom, reopenRoom, scheduleRemoval, seatExpired, socketState, stopClock, unbind, waitForAnswer,
 } from './rooms.mjs'
 import { watchBacklog } from './backlog.mjs'
 import { atLimit, clientKey, venue, windowLimit } from './clients.mjs'
@@ -11,6 +11,15 @@ import { attachScreens } from './screens.mjs'
 import { check, cleanText, InvalidAction, TryLater } from './validation.mjs'
 
 const maxRooms = 1000
+
+// A room's links to this process. None of them are part of its saved state.
+function link(service, room, client) {
+  const { rooms } = service
+  return Object.assign(room, {
+    client, close: reason => closeRoom(rooms, room, reason), recover: () => recoverRoom(room),
+    recorded: result => service.recorded?.(room, result), savable: !!service.recorded,
+  })
+}
 
 function closeRoom(rooms, room, reason) {
   clearPhotos(room)
@@ -76,11 +85,7 @@ function enter(service, socket, action) {
     do room = createRoom(action.game, action.history)
     while (rooms.has(room.code))
     seat = room.host
-    Object.assign(room, {
-      client, close: reason => closeRoom(rooms, room, reason), recover: () => recoverRoom(room),
-      recorded: result => service.recorded?.(room, result), savable: !!service.recorded,
-    })
-    rooms.set(room.code, room)
+    rooms.set(room.code, link(service, room, client))
   } else if (action.type === 'resume') {
     ({ room, seat } = findSeat(service, socket, action))
     cancelAnswerGrace(playingSeat(room, seat))
@@ -162,6 +167,46 @@ function act(service, socket, action, ack) {
   if (room.game === 'draw' && ['start', 'begin', 'gotIt', 'next', 'lobby'].includes(action.type)) broadcastCanvas(room)
 }
 
+// Keep each room as its own string, so one bad room can't lose the others.
+function saveRooms(rooms) {
+  const saved = []
+  for (const room of rooms.values()) {
+    guard('saving a room', undefined, () => {
+      holdRoom(room)
+      const seat = ({ socket: _socket, grace: _grace, answerGrace: _answerGrace, ...rest }) => rest
+      const { tv, timer: _timer, expiry: _expiry, ...state } = room
+      saved.push(JSON.stringify({
+        ...state, host: seat(room.host), players: room.players.map(seat), waiting: (room.waiting ?? []).map(seat),
+        tv: tv && { token: tv.token, client: tv.client },
+      }))
+    })
+  }
+  return saved
+}
+
+function restoreRooms(service, adoptScreen, saved, savedAt) {
+  const { rooms } = service
+  for (const text of saved) {
+    guard('reopening a room', undefined, () => {
+      const { tv, ...room } = JSON.parse(text)
+      if (rooms.has(room.code)) return
+      link(service, room, room.client)
+      try {
+        reopenRoom(room, savedAt)
+        // The new version of the app must be able to show every screen.
+        for (const seat of [room.host, ...room.players]) roomState(room, seat)
+      } catch (error) {
+        stopClock(room)
+        for (const seat of members(room)) clearTimeout(seat.grace)
+        throw error
+      }
+      rooms.set(room.code, room)
+      if (tv) adoptScreen(room, tv)
+      refreshExpiry(rooms, room)
+    })
+  }
+}
+
 const viewing = socket => socket.data.session ?? socket.data.tv ?? {}
 
 export function attachRooms(io, limits = venue, recorded = undefined) {
@@ -171,7 +216,7 @@ export function attachRooms(io, limits = venue, recorded = undefined) {
   const service = {
     rooms, limits, recorded, wrongCodes: windowLimit(limits.wrongCodes, 60_000), lostSeats: windowLimit(limits.lostSeats, 60_000),
   }
-  attachScreens(io, socketState, randomHex, limits)
+  const adoptScreen = attachScreens(io, socketState, randomHex, limits)
   io.httpServer?.once('close', () => {
     for (const room of rooms.values()) closeRoom(rooms, room)
   })
@@ -239,5 +284,9 @@ export function attachRooms(io, limits = venue, recorded = undefined) {
       if (socket.data.session) depart(rooms, socket.data.session, false)
     }))
   })
-  return rooms
+  return {
+    rooms,
+    save: () => saveRooms(rooms),
+    restore: (saved, savedAt) => restoreRooms(service, adoptScreen, saved, savedAt),
+  }
 }

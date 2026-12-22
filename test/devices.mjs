@@ -7,11 +7,11 @@ import { venue } from '../server/clients.mjs'
 import { attachRooms } from '../server/sockets.mjs'
 
 // Each device has its own connection and sees only its own server projection.
-export async function setup(t, game, limits) {
+export async function serve(t, limits) {
   const server = createServer()
   // Keep the transport alive while the game clock jumps past room expiration.
   const io = new Server(server, { pingInterval: 30 * 60_000 })
-  const rooms = attachRooms(io, { ...venue, ...limits })
+  const live = attachRooms(io, { ...venue, ...limits })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const clients = []
@@ -41,6 +41,11 @@ export async function setup(t, game, limits) {
     socket.answer = value => socket.send('answer', { round: socket.view.round, value })
     return socket
   }
+  return { ...live, io, device }
+}
+
+export async function setup(t, game, limits) {
+  const { device, rooms, ...live } = await serve(t, limits)
   const host = device()
   const { code, token } = await host.send('create', { game })
   await host.wait(r => r.phase === 'lobby')
@@ -50,5 +55,5 @@ export async function setup(t, game, limits) {
     await p.wait(r => r.me !== 'host')
     return p
   }
-  return { host, code, token, device, join, io, rooms, room: rooms.get(code) }
+  return { ...live, host, code, token, device, join, rooms, room: rooms.get(code) }
 }

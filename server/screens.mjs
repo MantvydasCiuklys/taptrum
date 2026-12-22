@@ -48,6 +48,14 @@ export function attachScreens(io, roomState, randomHex, limits) {
     }
   }
 
+  function expectReturn(tv) {
+    tv.grace = setTimeout(() => guard('TV grace', tv.room, () => {
+      const { room } = tv
+      release(tv)
+      if (room) updateHost(room)
+    }), reconnectWindow).unref()
+  }
+
   function updateHost(room) {
     room.host.socket?.emit('state', roomState(room, room.host))
   }
@@ -139,13 +147,18 @@ export function attachScreens(io, roomState, randomHex, limits) {
       const { tv } = socket.data
       if (!tv) return
       tv.socket = null
-      tv.grace = setTimeout(() => guard('TV grace', tv.room, () => {
-        release(tv)
-        if (tv.room) updateHost(tv.room)
-      }), reconnectWindow).unref()
+      expectReturn(tv)
     })
   })
   io.httpServer?.once('close', () => {
     for (const tv of screens.values()) release(tv, 'The TV service closed.')
   })
+
+  // Expect a TV that was showing this room before a restart.
+  return (room, { token, client }) => {
+    const tv = { client, token, room, socket: null, close: reason => release(tv, reason) }
+    screens.set(token, tv)
+    room.tv = tv
+    expectReturn(tv)
+  }
 }
