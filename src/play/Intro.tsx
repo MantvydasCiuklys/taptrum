@@ -29,8 +29,9 @@ function Playback({clip,seconds,waiting,auto}:{clip:Clip;seconds:number;waiting:
       ctx.addEventListener('statechange',resume)
       return ()=>ctx.removeEventListener('statechange',resume)
     }
+    const quieten=sound.playAloud()
     const source=playClip(ctx,clip,seconds)
-    source.onended=()=>{setPlaying(false);source.disconnect()}
+    source.onended=()=>{setPlaying(false);quieten();source.disconnect()}
     setPlaying(true)
     lock(false)
     const hide=()=>{if(document.hidden)stop(true)}
@@ -40,6 +41,7 @@ function Playback({clip,seconds,waiting,auto}:{clip:Clip;seconds:number;waiting:
       source.onended=null
       source.stop()
       source.disconnect()
+      quieten()
       setPlaying(false)
     }
   },[waiting,auto,attempt,enabled,clip,seconds,stopped])
