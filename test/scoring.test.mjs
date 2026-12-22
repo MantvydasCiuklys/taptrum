@@ -78,6 +78,21 @@ test('the round begins once every phone has read the rules', () => {
   assert.equal(room.round, 1, 'A late tap changes nothing')
 })
 
+test('a full-crew game waits for a phone that dropped out while reading the rules', () => {
+  const room = lobby('table', 4)
+  send(room, room.host, { type: 'start', intro: true })
+  const [away, ...others] = room.players
+  away.connected = false
+  for (const p of others) send(room, p, { type: 'gotIt' })
+  assert.equal(room.phase, 'intro')
+  assert.throws(() => send(room, room.host, { type: 'begin' }), /offline/)
+  assert.equal(room.phase, 'intro', 'A refused start leaves the room as it was')
+  away.connected = true
+  send(room, away, { type: 'gotIt' })
+  assert.equal(room.phase, 'play')
+  assert.ok(room.card)
+})
+
 test('whoever holds the controls starts the game', () => {
   const room = lobby('quiz', 2)
   room.remote = room.players[0].id

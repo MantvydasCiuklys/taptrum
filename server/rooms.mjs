@@ -73,7 +73,7 @@ function crewShortage(room) {
   // recovered on the result screen without forcing the game to end.
   if (!rulesFor(room).crew || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
   if (tooFewPlayers(room)) return 'left'
-  if (room.players.filter(ready).length < games[room.game].min) return 'offline'
+  if (tooFewOnline(room)) return 'offline'
   if (room.game === 'picture' && !room.order.slice(room.round).some(id =>
     room.players.some(p => p.id === id && ready(p)))) return 'offline'
 }
@@ -728,6 +728,11 @@ function tooFewPlayers(room) {
   return room.players.filter(p => p.token !== null).length < games[room.game].min
 }
 
+// Some deals need their full crew at the table, not just in the room.
+function tooFewOnline(room) {
+  return !!rulesFor(room).crew && room.players.filter(p => p.token !== null && ready(p)).length < games[room.game].min
+}
+
 function checkPerformer(room) {
   if (!rulesFor(room).rotates || room.phase !== 'play' || room.pausedAt != null) return
   const performer = room.order[room.round - 1]
@@ -1023,6 +1028,7 @@ function setPosterConsent(room, player, allow) {
 
 function beginFirstRound(room) {
   check(!tooFewPlayers(room), 'Too many players have left. Go back to the lobby.')
+  check(!tooFewOnline(room), 'Someone’s phone is offline. Wait for them to reconnect.')
   for (const p of room.players) p.taught = [...new Set([...p.taught ?? [], room.game])]
   beginRound(room)
 }
@@ -1091,7 +1097,7 @@ export function playAction(room, seat, action) {
     if (room.phase !== 'intro') return
     player.readRules = room.gameInstance
     const here = room.players.filter(ready)
-    if (!tooFewPlayers(room) && here.every(p => p.readRules === room.gameInstance)) beginFirstRound(room)
+    if (!tooFewPlayers(room) && !tooFewOnline(room) && here.every(p => p.readRules === room.gameInstance)) beginFirstRound(room)
     return
   }
   if (action.type === 'taleLie') return taleLie(room, player, action)
