@@ -16,7 +16,9 @@ export default defineConfig(({mode,command})=>{
   const clips=readdirSync('public/motion').filter(file=>file.endsWith('.webm')).map(file=>file.slice(0,-5))
   return {
     plugins:[react()],
-    build:{manifest:true},
+    // Smart TVs from 2022 to 2024 have browsers built on Chrome 85 to 108. Name
+    // the oldest one, or the build removes the fallbacks written for it.
+    build:{manifest:true,target:['chrome85','edge111','firefox114','safari16.4','ios16.4']},
     define:{
       __MOTION_CLIPS__:JSON.stringify(clips),
       __CLERK_ORIGIN__:JSON.stringify(clerkOrigin(loadEnv(mode,process.cwd(),'VITE_'))),

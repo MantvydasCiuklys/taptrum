@@ -1,3 +1,4 @@
+import './olderBrowsers'
 import { cloudSocket } from './cloud'
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'

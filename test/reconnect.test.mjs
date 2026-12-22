@@ -27,7 +27,7 @@ test('a device gives up quickly on a server that hangs while it restarts', async
   await new Promise(done => socket.once('connect', done))
   restarting = true
   const lost = new Promise(done => socket.once('disconnect', done))
-  for (const { conn } of server.sockets.sockets.values()) conn.close()
+  for (const { conn } of server.sockets.sockets.values()) conn.close(true)
   await lost
   const started = Date.now()
   setTimeout(() => { restarting = false }, 1000)

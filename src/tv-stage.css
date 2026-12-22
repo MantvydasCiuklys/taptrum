@@ -79,12 +79,24 @@
 .tv-listen{justify-content:center;color:var(--light);margin-top:16px;font-size:20px}
 .tv-listen svg{color:var(--accent)}
 /* Reuse the public host view and answer tiles. Leave controls on phones. */
-.tv-game :is(
-  .host-action>button,.action-buttons,.pause-clock,.take-break button,.result-actions,
-  .night-summary>div,.night-summary .up-next>svg,.story-prints,.save-poster,.drawing-poster,
-  .page-gallery button,.map-tools,.cross-foot button,.buzz-ref,.buzz-order header button,
-  .vault-recap details,.show-curio,.circuit-routes button>svg
-){display:none}
+.tv-game .host-action>button,
+.tv-game .action-buttons,
+.tv-game .pause-clock,
+.tv-game .take-break button,
+.tv-game .result-actions,
+.tv-game .night-summary>div,
+.tv-game .night-summary .up-next>svg,
+.tv-game .story-prints,
+.tv-game .save-poster,
+.tv-game .drawing-poster,
+.tv-game .page-gallery button,
+.tv-game .map-tools,
+.tv-game .cross-foot button,
+.tv-game .buzz-ref,
+.tv-game .buzz-order header button,
+.tv-game .vault-recap details,
+.tv-game .show-curio,
+.tv-game .circuit-routes button>svg{display:none}
 .tv-game .closest-pins,.tv-game .circuit-routes>div:first-child{max-height:none;overflow:visible}
 .tv-game .closest-pins button,.tv-game .circuit-routes button{padding-block:5px}
 .tv-game .credit-link{color:inherit;text-decoration:none}
