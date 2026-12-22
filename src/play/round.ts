@@ -44,7 +44,7 @@ export function nextStep(room:Room){
   if(room.flip?.step==='ready'&&room.phase==='play')return {action:'reveal' as const,label:'Skip turn',status:''}
   if(room.phase==='reveal')return {
     action:'next' as const,
-    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':room.game==='frame'?'Next drawing':'Next round',
+    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':room.game==='frame'?'Next drawing':room.performer||room.game==='callback'?'Next turn':'Next round',
   }
   if(room.game==='frame'&&room.stage!=='vote')return room.stage==='sketch'?
     {action:'reveal' as const,label:'Start bluffing',status:'drawn'}:
@@ -116,7 +116,7 @@ export function roundLabel(room:Room) {
   if(room.game==='wake')return 'Leg '+room.round+' / '+room.total
   if(room.game==='bank')return 'Rink '+room.round+' / '+room.total
   if(room.game==='taxi')return 'Junction '+room.round+' / '+room.total
-  if(room.game==='shop')return 'Round '+room.round+'/'+room.total+(room.phase==='play'?' · Pick '+room.shop?.pick+'/3':'')
+  if(room.game==='shop')return 'Round '+room.round+' / '+room.total+(room.phase==='play'?' · Pick '+room.shop?.pick+' / 3':'')
   if(room.game==='cross')return 'Turn '+room.round+' / 14'
   if(room.game==='buzzer')return 'Question '+(room.buzzer?.number??1)
   if(room.game==='plot')return 'Chapter '+room.round+' / '+room.total

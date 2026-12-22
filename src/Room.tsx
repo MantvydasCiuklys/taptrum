@@ -166,7 +166,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}
     {reveal&&host&&scored&&<ScoreList room={room}/>}
-    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}{left>0&&<span className="next-in">{left}s</span>}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">{left>0?(room.round<room.total?'Next round in ':'Final scores in ')+left+'s':'Waiting for the host…'}</p>)}
+    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}{left>0&&<span className="next-in">{left}s</span>}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">{left>0?(room.round<room.total?step.label+' in ':'Final scores in ')+left+'s':'Waiting for the host…'}</p>)}
   </main></div>
 }
 
