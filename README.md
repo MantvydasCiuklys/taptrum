@@ -46,6 +46,12 @@ Rooms live in the Node process. A restart or deployment ends active rooms. Keep 
 
 An unexpected error affects only the room it happened in. The server logs the game and stage without names, answers or room codes, then returns that room to the lobby if the round can’t continue. The limits per network address are in `server/clients.mjs`, sized for a venue with 20 full rooms. Beyond 40 wrong room codes in a minute, new joins from that address wait. People who already have a seat can always reconnect. A device that stops reading its messages is dropped and can rejoin. The Worker version has no limits per network, so put a rate limit in front of it before making it public.
 
+## Saved groups
+
+A signed-in host can save a room as a group, so wins carry over between nights. Players don't need an account. The server keeps groups in one SQLite file, `taptrum.db`, in `DATA_DIR`. On Railway, attach a volume and leave `DATA_DIR` unset, because Railway supplies the volume's path. Turn on daily backups for the volume. Without a folder or without accounts, everything else works and groups are off.
+
+The file holds group names, the host's Clerk user ID, player names and icons, and who played and won each game. It never holds answers, drawings, photos or custom cards. Phones are recognized by an HTTP-only cookie, stored as a hash. Groups unused for 18 months are deleted. All queries are in `server/store.mjs`, and `server/groups.mjs` has the HTTP routes. The Worker version has no saved groups.
+
 ## Optional accounts
 
 The library and QR flow work with `VITE_ACCOUNTS_ENABLED=false`. To enable account controls, set it to `true` and use the following build variables.
