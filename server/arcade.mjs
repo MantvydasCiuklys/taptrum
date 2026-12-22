@@ -1,4 +1,5 @@
 import { signals } from '../shared/signals.mjs'
+import { timingPoints } from '../shared/estimate.mjs'
 import { randomInt, shuffle } from './deal.mjs'
 import { check } from './validation.mjs'
 
@@ -91,7 +92,7 @@ export function arcadeScore(room) {
     const distance = p => Math.abs(p.answer - room.card.targetMs)
     const guesses = room.players.filter(p => Number.isInteger(p.answer))
     const best = Math.min(...guesses.map(distance))
-    for (const p of guesses) p.gain = distance(p) === best ? 1000 : 0
+    for (const p of guesses) p.gain = timingPoints(distance(p), best)
     return
   }
 

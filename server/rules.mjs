@@ -53,7 +53,10 @@ export function submit(room, player, { round, stage, value, replacement, predict
 
 // Speed and exact-order points are calculated privately at submission. Games
 // whose results depend on everyone else can only be scored at the reveal.
-export function finishScoring(room) {
+export function finishScoring(room, double = false) {
   rulesFor(room).score?.(room)
-  for (const p of room.players) p.score += p.gain
+  for (const p of room.players) {
+    if (double) p.gain *= 2
+    p.score += p.gain
+  }
 }

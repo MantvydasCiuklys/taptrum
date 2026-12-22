@@ -1,5 +1,6 @@
 import {secondsFor} from '../../shared/timing.mjs'
 import type {Room} from '../protocol'
+import {countsDouble} from '../games'
 
 export function duration(room:Room){
   if(room.clock)return room.clock
@@ -126,5 +127,6 @@ export function roundLabel(room:Room) {
   if(room.game==='whosaid'&&room.stage==='write')return 'Write a fact'
   if(room.game==='frame')return room.stage==='vote'?'Drawing '+room.round+' / '+room.total:room.stage==='sketch'?'Draw':'Bluff'
   if(room.game==='relay'&&room.phase==='reveal')return 'Story '+((room.chainIndex??0)+1)+' / '+room.chainCount
+  if(countsDouble(room.game,room.round,room.total))return 'Final round · Double points'
   return (room.performer?'Turn ':'Round ')+room.round+' / '+room.total
 }

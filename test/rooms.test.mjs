@@ -122,7 +122,8 @@ test('quiz hides answers, scores each round once, finishes, and resets for repla
     assert.equal(result.correct, correct)
     assert.equal(result.fact, card.fact)
     assert.equal(result.answers[a.view.me], correct)
-    assert.ok(result.players[0].gain >= 500 && result.players[0].gain <= 1000)
+    const finale = round === 7 ? 2 : 1
+    assert.ok(result.players[0].gain >= 500 * finale && result.players[0].gain <= 1000 * finale)
     score += result.players[0].gain
     assert.equal(result.players[0].score, score)
     assert.equal(result.players[1].score, 0)

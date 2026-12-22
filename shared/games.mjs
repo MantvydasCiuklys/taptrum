@@ -75,7 +75,7 @@ export const games = {
     tags:['Quick play','Skill'],color:'#ffb968',
     line:'Bounce your puck closest to the target.',
     rules:'Tap or drag on the rink to aim. Set your power and lock in one shot. Bounce off the rails and red bumpers. When everyone locks in, the pucks slide together and pass through each other.',
-    scoring:'Stop on the centre for 1,000 points. Each centimetre away costs 5 points, down to zero. The closest puck gets 250 extra. Tied players each get the bonus.',
+    scoring:'Stop on the center for 1,000 points. Each centimeter away costs 5 points, down to zero. The closest puck gets 250 extra. Tied players each get the bonus.',
   },
   lift: {
     title:'Last Lift',min:3,duration:'3 min',seconds:20,rounds:5,lengths:[3,5,7,10],
@@ -103,7 +103,7 @@ export const games = {
     tags: ['Trivia', 'Quick play'], color:'#b69afa',
     line:'Beat the clock on a mix of trivia questions.',
     rules: 'Choose one of four answers on your phone. See the correct choice once everyone answers.',
-    scoring: 'Earn 500–1,000 points for a correct answer. Faster answers earn more.',
+    scoring: 'Earn 500–1,000 points for a correct answer. Faster answers earn more. The final question counts double.',
   },
   imposter: {
     title: 'Imposter', min: 3, duration: '8 min', seconds: 120, rounds: 3, lengths:[1,3,5],
@@ -138,7 +138,7 @@ export const games = {
     tags:['Trivia','Guessing'], color:'#ff94cf',
     line:'The closest number wins.',
     rules:'Estimate the answer to a numerical question. Enter a whole number on your phone before the timer runs out. You can go over or under.',
-    scoring:'The closest guess gets 1,000 points, and ties all score. Other guesses within 10% get 500, or 250 within 25%.',
+    scoring:'The closest guess gets 1,000 points, and ties all score. Other guesses within 10% get 500, or 250 within 25%. The final question counts double.',
   },
   dilemma:{
     title:'Split Decision',min:3,duration:'4 min',seconds:20,rounds:6,lengths:[3,6,9,12],
@@ -152,7 +152,7 @@ export const games = {
     tags:['Trivia','Quick play'],color:'#ffad78',
     line:'Put four moments in chronological order.',
     rules:'Tap the events from earliest to latest. Tap an event again to remove it. Lock in your order before time runs out.',
-    scoring:'Earn 250 points for each event in the right position.',
+    scoring:'Earn 250 points for each event in the right position. The final round counts double.',
   },
   readroom:{
     title:'Read the Room',min:3,duration:'5 min',seconds:18,rounds:5,lengths:[3,5,8],
@@ -215,7 +215,7 @@ export const games = {
     tags:['Quick play','Skill'],color:'#ff9dcc',
     line:'Can you feel exactly five seconds?',
     rules:'Press and hold the button on your phone. Let go when you think the target time has passed. You have one attempt per round.',
-    scoring:'The closest time earns 1,000 points. Ties count too.',
+    scoring:'The closest time earns 1,000 points, and ties all score. Other times within a quarter of a second get 500, or 250 within half a second.',
   },
   recall:{
     title:'Afterglow',min:1,duration:'4 min',seconds:28,rounds:5,lengths:[3,5,8],
@@ -436,11 +436,15 @@ export const games = {
   },
 }
 
+// The last question counts double, so nobody is out of the running early.
+const bigFinish = new Set(['quiz','estimate','timeline'])
+export function countsDouble(id,round,total){ return bigFinish.has(id) && total>2 && round===total }
+
 export function isTeam(id){ return games[id]?.team === true }
 
 const accuracyScoring = {
   intro:'Every correct answer earns 1,000 points, even after the last clip.',
-  quiz:'Every correct answer earns 1,000 points. You have the whole round to decide.',
+  quiz:'Every correct answer earns 1,000 points. You have the whole round to decide. The final question counts double.',
   draw:'Every correct guess earns 1,000 points. The artist earns 500 per correct guess.',
   identity:'Every correct guess earns 1,000 points, even if someone else solves theirs first.',
   press:'Earn 200 points per match and another 500 for a perfect row. You share one score per phone.',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { games } from '../shared/games.mjs'
-import { estimatePoints } from '../shared/estimate.mjs'
+import { countsDouble, games } from '../shared/games.mjs'
+import { estimatePoints, timingPoints } from '../shared/estimate.mjs'
 import { raceLeg, wakeRide } from '../shared/wake.mjs'
 import { advanceClock, createRoom, joinPlayer, leavePlayer, playAction, roomState } from '../server/rooms.mjs'
 
@@ -119,6 +119,20 @@ test('near misses score in Close Enough', () => {
   assert.equal(estimatePoints(10, 5, 100), 500)
   assert.equal(estimatePoints(25, 5, 100), 250)
   assert.equal(estimatePoints(26, 5, 100), 0)
+})
+
+test('near misses score in Hold It', () => {
+  assert.equal(timingPoints(900, 900), 1000, 'The closest time always wins')
+  assert.equal(timingPoints(250, 3), 500)
+  assert.equal(timingPoints(500, 3), 250)
+  assert.equal(timingPoints(501, 3), 0)
+})
+
+test('only the last of three or more questions counts double', () => {
+  assert.equal(countsDouble('quiz', 7, 7), true)
+  assert.equal(countsDouble('quiz', 6, 7), false)
+  assert.equal(countsDouble('quiz', 1, 1), false)
+  assert.equal(countsDouble('imposter', 3, 3), false)
 })
 
 test('majority games need three players', () => {
