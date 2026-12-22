@@ -7,13 +7,32 @@ export const paceOptions = [
   { label: 'Double time', value: 2 },
 ]
 
-export function secondsFor(game, pace = 1, stage, entries = 0) {
-  let base = games[game].seconds
+// These games give every player a turn in front of the group. A big group
+// shares seven minutes of turns, so nobody waits too long for theirs.
+const turnGames = new Set(['flip', 'mime', 'describe', 'tales', 'jobs', 'edit'])
+const sharedSeconds = 7 * 60
+
+function turnSeconds(game, turns) {
+  const { seconds } = games[game]
+  if (!turnGames.has(game) || !turns) return seconds
+  return Math.min(seconds, Math.floor(sharedSeconds / turns / 5) * 5)
+}
+
+// Ballots of written or drawn entries need time to read every one.
+const ballotSeconds = { punchline: 25, museum: 40, photo: 40 }
+
+export function sizesBallot(game) {
+  return game === 'dub' || Object.hasOwn(ballotSeconds, game)
+}
+
+export function secondsFor(game, pace = 1, stage, entries = 0, turns = 0) {
+  let base = turnSeconds(game, turns)
   if (stage === 'vote' || stage === 'predict') base = game === 'train' ? 60 : 25
   if ((game === 'bill' || game === 'link') && stage === 'vote') base = 30
-  if ((game === 'museum' || game === 'photo') && stage === 'vote') base = 40
+  if (stage === 'vote' && Object.hasOwn(ballotSeconds, game)) base = Math.max(ballotSeconds[game], 16 + entries * 4)
   if (game === 'dub' && stage === 'vote') return Math.max(25, Math.round((entries * 5 + 12) * Math.max(1, pace)))
   if (stage === 'judge') base = 20
+  if (stage === 'solve') base = 40
   if (stage === 'revise') base = 60
   if (stage === 'caption') base = 30
   if (stage === 'retry') base = game === 'sky' ? 40 : 25

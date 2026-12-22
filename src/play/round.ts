@@ -2,7 +2,9 @@ import {secondsFor} from '../../shared/timing.mjs'
 import type {Room} from '../protocol'
 
 export function duration(room:Room){
-  return secondsFor(room.game,room.pace,room.stage,room.choices?.length)
+  if(room.clock)return room.clock
+  const entries=room.photo?.entries.length??room.choices?.length
+  return secondsFor(room.game,room.pace,room.stage,entries,room.total)
 }
 
 export function remaining(room:Room) {
@@ -26,6 +28,7 @@ export function nextStep(room:Room){
       case 'write':return 'submitted'
       case 'vote':return 'voted'
       case 'predict':return 'predicted'
+      case 'solve':return 'guessed'
       case 'clues':return ''
     }
     if(room.performer)return ''
@@ -41,8 +44,14 @@ export function nextStep(room:Room){
   if(room.flip?.step==='ready'&&room.phase==='play')return {action:'reveal' as const,label:'Skip turn',status:''}
   if(room.phase==='reveal')return {
     action:'next' as const,
-    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':'Next round',
+    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':room.game==='frame'?'Next drawing':'Next round',
   }
+  if(room.game==='frame'&&room.stage!=='vote')return room.stage==='sketch'?
+    {action:'reveal' as const,label:'Start bluffing',status:'drawn'}:
+    {action:'vote' as const,label:'Open gallery',status:'finished'}
+  if(room.game==='echo')return room.stage==='write'?
+    {action:'vote' as const,label:'Check for echoes',status:'written'}:
+    {action:'reveal' as const,label:'Reveal the word',status:'guessed'}
   if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
   if(room.game==='cross')return {action:'reveal' as const,label:'Skip turn',status:''}
   if(room.game==='picture')return {action:'reveal' as const,label:'Compare pictures',status:'locked in'}
@@ -114,6 +123,7 @@ export function roundLabel(room:Room) {
   if(room.game==='lens')return (room.lens?.tiles.length??16)+' close-ups'
   if(room.game==='mosaic')return (room.mosaic?.tiles.length??24)+' pieces'
   if(room.game==='whosaid'&&room.stage==='write')return 'Write a fact'
+  if(room.game==='frame')return room.stage==='vote'?'Drawing '+room.round+' / '+room.total:room.stage==='sketch'?'Draw':'Bluff'
   if(room.game==='relay'&&room.phase==='reveal')return 'Story '+((room.chainIndex??0)+1)+' / '+room.chainCount
   return (room.performer?'Turn ':'Round ')+room.round+' / '+room.total
 }

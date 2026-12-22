@@ -5,7 +5,7 @@ export type Difficulty = QuizLevel|'mixed'
 type Supply = {size:number;fresh:number}
 export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
-export type Stage = 'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
+export type Stage = 'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'|'solve'
 export type Phase = 'lobby' | 'play' | 'reveal' | 'final'
 export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; waveUntil?:number; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
 export type Point = [number, number] // x 0-800, y 0-500
@@ -78,7 +78,17 @@ export type ParcelCase={
 export type Trip = {id:number;place:string;from:string}
 export type Postcard = Trip & {item:string;by:string}
 export type CallbackScene={animal:string;item:string;action:string}
+export type Clue={text:string;by?:string}
 export type Room = {
+  // Seconds the running turn started with, before any extensions.
+  clock?:number
+  // Frame Job: one drawing at a time, and which of the player's own titles comes next.
+  frame?:{artist?:string;strokes?:Stroke[];step?:number;count?:number}
+  // No Echo: surviving clues, and at the reveal who wrote what and who solved it.
+  echo?:{
+    guessers:string[];clues:Clue[];lost:number;echoed?:boolean
+    echoes?:{text:string;by:string[]}[];solved?:string[]
+  }
   postcards?:{offers:Trip[];wall:Postcard[]}
   parcel?:ParcelCase
   collage?:{
@@ -360,7 +370,7 @@ export type Action = {position?:string} & (
  | {type:'cameo';allow:boolean}
  | {type:'playlist';titles:string[]}
  | {type:'taleLie';round:number;value:number}
- | {type:'relay';round:number;strokes:Stroke[]}
+ | {type:'relay'|'sketch';round:number;strokes:Stroke[]}
  | {type:'showChain';index:number;step?:number}
  | {type:'cross';round:number;op:'pick'|'pass'|'accept';slot?:number}
  | {type:'freshQuiz';seen:number[]|string|null}

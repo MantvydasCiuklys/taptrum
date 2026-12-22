@@ -17,6 +17,16 @@ type Info={
 // so put a new game first in its section. Newest games belong in Just added.
 export const gameInfo:Record<Game,Info>={
   // Just added
+  frame:{
+    line:'Draw it. Bluff a title. Spot the real one.',
+    section:'Just added',traits:['typing','visual'],
+    search:'frame job drawing draw sketch art gallery picture caption fake title lie bluff doodle painting guess the real title funny',
+  },
+  echo:{
+    line:'One-word clues. Matches vanish.',
+    section:'Just added',traits:['typing'],
+    search:'no echo one word clue guess secret word duplicate cancel same hint write unique association',
+  },
   flip:{
     line:'Phone to forehead. Guess from clues.',
     section:'Just added',traits:['talking','spotlight','inPerson'],

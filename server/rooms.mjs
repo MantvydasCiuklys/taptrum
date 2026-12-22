@@ -24,6 +24,7 @@ import { tagBag } from './bags.mjs'
 import { crossMove, customGrid, refreshCrossRoles } from './cross.mjs'
 import { beginQuiz, configureCustom, customView, takeCustom } from './custom.mjs'
 import { questionKey } from '../shared/custom.mjs'
+import { submitSketch } from './frame.mjs'
 import { contribute, relayView, selectPrint, showChain } from './relay.mjs'
 import { check, cleanText, finishScoring, InvalidAction, submit, turnView } from './rules.mjs'
 import { eligible, extensionMs, isOpeningStage, openBallot } from './stages.mjs'
@@ -95,6 +96,8 @@ function total(room) {
 }
 
 function plannedRounds(room) {
+  const { rounds } = rulesFor(room)
+  if (rounds) return rounds(room, Math.max(games[room.game].min, room.players.filter(ready).length))
   if (room.phase === 'lobby' && (rulesFor(room).rotates || room.game === 'whosaid')) {
     return Math.max(games[room.game].min, room.players.filter(ready).length)
   }
@@ -215,6 +218,7 @@ export function roomState(room, seat) {
   }
   if (phase === 'play') {
     base.canPause = canPause(room)
+    if (endAt) base.clock = room.clock
     if (room.pausedAt != null) {
       base.pausedMs = endAt - room.pausedAt
       base.endAt = 0
@@ -228,7 +232,8 @@ export function roomState(room, seat) {
     if (phase === 'lobby' || (phase === 'final' && deckKey(game) === 'quiz')) base.deck = browseDeck(room)
   }
   // History indexes may reveal private trays, ideas or missing objects.
-  const hideHistory = phase === 'play' && rulesFor(room).secret?.(room)
+  const { secret, dealsAhead } = rulesFor(room)
+  const hideHistory = (phase === 'play' || (phase === 'reveal' && dealsAhead)) && secret?.(room)
   if (seat === room.host && !hideHistory) {
     const key = deckKey(game)
     if (room.history?.[key]) base.history = { [key]: packDeck(room.history[key]) }
@@ -347,7 +352,16 @@ function unpause(room) {
 }
 
 function duration(room) {
-  return secondsFor(room.game, room.settings?.[room.game]?.pace, room.card.stage, room.card.entries?.length) * 1000
+  const { game, card, settings } = room
+  return secondsFor(game, settings?.[game]?.pace, card.stage, card.entries?.length, total(room)) * 1000
+}
+
+// Remember the full length for the countdown bar. Someone leaving can
+// change what the next turn gets, but not the one already running.
+function startClock(room, from = Date.now()) {
+  const length = duration(room)
+  room.clock = length / 1000
+  setDeadline(room, from + length)
 }
 
 function beginRound(room, startAt = Date.now()) {
@@ -382,13 +396,13 @@ function beginRound(room, startAt = Date.now()) {
     if (room.game === 'draw') room.drawer = performer
     else room.performance = { performer, solved: 0, marks: [] }
   }
-  if (!untimed) setDeadline(room, startAt + duration(room))
+  if (!untimed) startClock(room, startAt)
 }
 
 function startVote(room, now) {
   check(room.phase === 'play' && isOpeningStage(room), 'Voting isn’t available.')
   stopClock(room)
-  if (openBallot(room)) setDeadline(room, now + duration(room))
+  if (openBallot(room)) startClock(room, now)
   else revealRound(room)
 }
 
@@ -405,7 +419,7 @@ export function advanceClock(room, now) {
   while (room.phase === 'play' && now >= room.endAt) {
     if (room.game === 'flip' && room.card.stage === 'countdown') {
       room.card = takeCustom(room) ?? deal(room)
-      setDeadline(room, room.endAt + duration(room))
+      startClock(room, room.endAt)
     }
     else if (isOpeningStage(room)) startVote(room, room.endAt)
     else revealRound(room, room.endAt)
@@ -420,7 +434,7 @@ export function revealRound(room, now = Date.now()) {
   stopClock(room)
   // A late cloud poll anchors a new turn or retry at the last deadline.
   if (rulesFor(room).again?.(room, total(room))) {
-    setDeadline(room, now + duration(room))
+    startClock(room, now)
     return
   }
   room.phase = 'reveal'
@@ -487,6 +501,7 @@ export function revealIfComplete(room) {
     return
   }
   if (!completesOnAnswers(room)) return
+  if (rulesFor(room).stranded?.(room)) return revealRound(room)
   if (room.game === 'rank' && room.card.stage === 'revise' && !room.players.some(p => eligible(room, p))) {
     return revealRound(room)
   }
@@ -496,7 +511,7 @@ export function revealIfComplete(room) {
   const active = room.players.filter(p => (waitForDirectors || online(p) || p.answerGrace) && eligible(room, p))
   if ((!active.length && !waitForDirectors) || active.some(p => p.answer === undefined)) return
   if (room.game === 'market' && shouldRetry(room)) {
-    setDeadline(room,Date.now()+duration(room))
+    startClock(room)
     return
   }
   if (isOpeningStage(room)) startVote(room, Date.now())
@@ -847,6 +862,8 @@ function hostAction(room, action, seat) {
       room.facts = undefined
       room.order = undefined
       room.relay = undefined
+      room.frame = undefined
+      room.echo = undefined
       room.usedTargets = undefined
       room.lastRules = undefined
       room.questionsThisGame = undefined
@@ -996,6 +1013,7 @@ export function playAction(room, seat, action) {
     check(room.game === 'flip' && room.phase === 'play' && room.round === action.round &&
       room.card.stage === 'ready' && flipPlayer(room, player), 'Wait for your turn.')
     room.card.stage = 'countdown'
+    room.clock = 3
     setDeadline(room, Date.now() + 3000)
     return
   }
@@ -1014,7 +1032,7 @@ export function playAction(room, seat, action) {
   if (action.type === 'buzz') return buzzerMove(room, player, action)
   if (action.type === 'cross') {
     if (crossMove(room, player, action)) revealRound(room)
-    else setDeadline(room, Date.now() + duration(room))
+    else startClock(room)
     return
   }
   if (action.type === 'title' || action.type === 'matchPosters') {
@@ -1044,6 +1062,11 @@ export function playAction(room, seat, action) {
   }
   if (action.type === 'relay' || (room.game === 'relay' && action.type === 'answer')) {
     contribute(room, player, action)
+    revealIfComplete(room)
+    return
+  }
+  if (action.type === 'sketch') {
+    submitSketch(room, player, action)
     revealIfComplete(room)
     return
   }

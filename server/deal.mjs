@@ -57,6 +57,7 @@ import { estimates, milestones } from './decks/numbers.mjs'
 import { confessions, oneLiners } from './decks/party.mjs'
 import { charades, describe } from './decks/perform.mjs'
 import { extraMime } from './decks/mime.mjs'
+import { frameTitles } from './decks/frame.mjs'
 import { flipDecks } from './decks/flip.mjs'
 import { extraDescribe } from './decks/describe.mjs'
 import { extraSpotted } from './decks/spotted.mjs'
@@ -111,6 +112,8 @@ export const decks = {
   mime: [...charades, ...extraMime],
   flip: Object.entries(flipTopics).flatMap(([key, category]) => flipDecks[key].map(word => ({ word, category }))),
   describe: [...describe, ...extraDescribe],
+  echo: [...describe, ...extraDescribe].map(([word]) => word),
+  frame: frameTitles,
   sync,
   relay: scenes,
   market: stalls,

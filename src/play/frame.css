@@ -1,0 +1,53 @@
+.frame-show{
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(20px,3vw,46px);
+  align-items:center;text-align:left
+}
+.frame-show figure{margin:0;min-width:0}
+.gilded{
+  padding:clamp(9px,1.1vw,17px);border-radius:10px;
+  background:linear-gradient(135deg,#ffe29a,#d8952c 38%,#f7c65f 62%,#a96a16);
+  box-shadow:0 18px 38px #0007,inset 0 0 0 1px #fff5
+}
+.gilded .sketch-board{max-width:none}
+.gilded canvas{border-radius:3px;box-shadow:0 0 0 2px #6b4310}
+.frame-show figcaption{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:13px;
+  color:var(--text);font-size:16px;font-weight:570
+}
+.frame-titles header{margin:0}
+.match .frame-titles h1{font-size:clamp(24px,2.7vw,39px);text-wrap:balance}
+.curio.frame-titles header p{margin:8px 0 0;display:flex;align-items:center;gap:7px;font-size:clamp(16px,1.4vw,20px)}
+.curio.frame-titles header p.curio-locked{color:var(--lime);font-weight:600}
+.frame-titles .curio-labels{grid-template-columns:minmax(0,1fr);gap:9px;margin-top:18px}
+.frame-titles .curio-label{padding:12px 15px;min-height:56px;font-size:clamp(16px,1.35vw,20px)}
+.frame-show.revealed header p{color:var(--lime);font-weight:600}
+.frame-entry .question h1{font-size:clamp(22px,6vw,30px)}
+.frame-entry .sketch-board{max-width:min(100%,58vh);margin:auto}
+@media(min-width:761px) and (max-height:800px){
+  .frame-show figure{max-width:min(100%,82vh)}
+  .frame-titles .curio-label{padding:9px 13px;min-height:50px}
+  .frame-titles .curio-labels{gap:7px;margin-top:13px}
+}
+@media(max-width:760px){
+  .frame-show{grid-template-columns:minmax(0,1fr);gap:15px}
+  .frame-show figure{width:min(100%,42dvh * 1.6);margin:auto}
+  /* Keep all four titles in reach under the drawing. */
+  .player .frame-show figure{width:min(100%,24dvh * 1.6)}
+  .player .frame-show:not(.revealed) h1{display:none}
+  .player .frame-show:not(.revealed) header p{margin:0;font-size:16px;color:var(--light)}
+  .frame-show figcaption{margin-top:8px;font-size:14px}
+  .match .frame-titles h1{font-size:21px}
+  .curio.frame-titles header p{margin-top:3px;font-size:15px}
+  .frame-titles .curio-labels{gap:7px;margin-top:11px}
+  .frame-titles .curio-label{padding:9px 11px;min-height:50px;font-size:16px}
+  .frame-entry .sketch-board{max-width:min(100%,38dvh * 1.6)}
+}
+/* The practice phone is narrow even on a wide screen. */
+.phone-side .frame-show{grid-template-columns:minmax(0,1fr);gap:12px}
+.phone-side .frame-titles h1{font-size:21px}
+@media(max-width:760px) and (max-height:650px){
+  .player .frame-show:not(.revealed){gap:9px}
+  .player .frame-show:not(.revealed) figure{width:min(100%,21dvh * 1.6)}
+  .player .frame-show:not(.revealed) figcaption{display:none}
+  .player .frame-titles .curio-label{min-height:46px;padding-block:7px}
+}

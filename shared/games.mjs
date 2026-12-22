@@ -1,5 +1,19 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  frame: {
+    title:'Frame Job',min:3,duration:'6 min',seconds:75,rounds:0,lengths:[],
+    tags:['Bluffing','Creative','Social'],color:'#ffc65c',
+    line:'Draw something odd. Fool everyone about its title.',
+    rules:'Draw the strange title on your phone. Then invent believable titles for up to three drawings by other players. When each drawing goes on show, vote for the title its artist was given.',
+    scoring:'Get 500 points for spotting the real title. The artist gets 250 for everyone who spots it, and you get 250 for every vote your fake title wins.',
+  },
+  echo: {
+    title:'No Echo',min:4,duration:'6 min',seconds:45,rounds:0,lengths:[],
+    tags:['Guessing','Words','Quick play'],color:'#86d4ff',
+    line:'One-word clues. If two match, both vanish.',
+    rules:'Everyone but the guesser sees a secret word and writes one clue. Clues that match cancel out before the guesser sees them, so be helpful but not obvious. Everyone guesses once. Groups of eight or more guess in pairs.',
+    scoring:'A correct guess is worth 300 points. Every clue that survived earns its writer 200. With two guessers, each correct guess earns the writers 100.',
+  },
   flip: {
     title:'Flip It',min:2,duration:'5 min',seconds:60,rounds:0,lengths:[],
     tags:['Guessing','Words','Social','Quick play'],color:'#ff9d48',

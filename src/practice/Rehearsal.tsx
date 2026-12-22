@@ -66,6 +66,7 @@ function sharedView(room:Room):Room{
   }
   if(room.phase==='reveal'&&shared.shelf)shared.shelf={...shared.shelf,question:undefined}
   if(room.phase==='play'){
+    if(shared.echo)shared.echo={...shared.echo,echoed:undefined,echoes:undefined}
     shared.word=undefined
     shared.identities=undefined
     shared.prediction=undefined

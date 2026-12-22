@@ -123,6 +123,15 @@
 .host-action .text-button{font-size:16px;font-weight:500;color:var(--text)}
 .host-action .text-button:hover{color:white}
 .host-action svg{width:18px}
+/* Keep the next step in reach when a round runs past the bottom of the
+   shared screen. The scores and any remaining answers scroll behind it. */
+@media(min-width:700px){
+  .room.match.host .host-action{
+    position:sticky;bottom:0;z-index:3;padding-block:12px;margin-block:-12px;
+    background:linear-gradient(#10101200,var(--bg) 12px)
+  }
+  .room.match.host .host-action+.scores{margin-top:38px}
+}
 .my-score{padding:15px 0;border-top:1px solid var(--line);gap:10px;font-size:16px;white-space:nowrap}
 .my-score .face{margin-right:auto}
 .my-score strong:last-of-type{color:#fff;font-weight:600}

@@ -43,8 +43,29 @@ function almostName(value, name) {
     (value[i] === name[i + 1] && name[i] === value[i + 1] && value.slice(i + 2) === name.slice(i + 2))
 }
 
+// These would pass as a slip, but they are words of their own.
+const lookalikes = ['desert', 'dessert', 'diner', 'dinner']
+const squeezed = text => text.replace(/(.)\1+/gu, '$1')
+
+// Swapped neighbours and a letter doubled by mistake still count in a long
+// word. Any other slip could be a different word, like planet and plane.
+function slipped(value, name) {
+  if (name.length < 6 || value[0] !== name[0] || lookalikes.includes(value) || !almostName(value, name)) return false
+  return value.length === name.length ? [...value].sort().join('') === [...name].sort().join('') :
+    squeezed(value) === squeezed(name)
+}
+
+const isName = (value, key) => value === key || (Object.hasOwn(aliases, key) && aliases[key].includes(value))
+const plural = (one, many) => many === one + 's' || many === one + 'es'
+
+export function sameWord(guess, word) {
+  const value = normalized(guess)
+  const key = normalized(word)
+  return !!value && (isName(value, key) || plural(value, key) || plural(key, value) || slipped(value, key))
+}
+
 export function phraseKey(value) {
-  return value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '')
+  return value.normalize('NFKD').toLowerCase().replace(/[\p{M}\p{Default_Ignorable_Code_Point}]/gu, '')
     .replace(/^[^\p{L}\p{N}]*(?:a|an|the)[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/u, '')
     .replace(/[^\p{L}\p{N}]/gu, '')
 }
@@ -66,7 +87,7 @@ export function guessWord(room, player, text, points) {
     return { correct, close: !correct && names.some(name => almostName(value, name)) }
   }
   const key = normalized(card)
-  const correct = value === key || (Object.hasOwn(aliases, key) && aliases[key].includes(value))
+  const correct = isName(value, key)
   room.guesses.push({ id: player.id, text: correct ? '' : guess, correct })
   if (room.guesses.length > 10) room.guesses.shift()
   if (correct) {

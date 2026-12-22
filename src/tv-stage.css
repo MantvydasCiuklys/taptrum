@@ -65,6 +65,7 @@
 .tv-game .round-bar>span:nth-child(2),.tv-game .round-bar>strong{font-size:20px}
 .tv-game .countdown>span{font-size:24px}
 .tv-game .host-action{justify-content:center}
+.tv-game .room.match.host .host-action{position:static;padding:0;margin:0;background:none}
 .tv-game .host-action>span{font-size:20px}
 .tv-game .take-break{margin-block:90px}
 .tv-game .gameplay{margin-block:44px 24px}

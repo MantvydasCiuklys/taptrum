@@ -46,7 +46,11 @@ function Write({room,busy,action}:Props){
   </section>
 }
 
-function Labels({room,busy,action,highlights=false}:Props&{highlights?:boolean}){
+const heading=(noun:string)=>noun[0].toUpperCase()+noun.slice(1)
+
+type LabelsProps=Props&{highlights?:boolean;noun?:'label'|'title';locked?:boolean}
+// Also used for the titles in Frame Job, where an artist's own ballot is locked.
+export function Labels({room,busy,action,highlights=false,noun='label',locked=false}:LabelsProps){
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
   const chosen=host?undefined:room.answer
@@ -56,7 +60,7 @@ function Labels({room,busy,action,highlights=false}:Props&{highlights?:boolean})
   const shown=highlights?entries.filter(({i,count})=>i!==room.correct&&count>0)
     .sort((a,b)=>b.count-a.count).slice(0,2):entries
   if(!shown.length)return null
-  return <div className={'curio-labels'+(highlights?' curio-highlights':'')} role="group" aria-label="Exhibit labels">
+  return <div className={'curio-labels'+(highlights?' curio-highlights':'')} role="group" aria-label={heading(noun)+'s'}>
     {shown.map(({label,i,count})=>{
       const real=reveal&&room.correct===i
       const authorId=reveal?room.authors?.[i]:undefined
@@ -68,11 +72,11 @@ function Labels({room,busy,action,highlights=false}:Props&{highlights?:boolean})
         <span className="curio-letter">{letter(i)}</span>
         <span className="curio-copy">{label}
           {picked&&<small><Check/>Your pick</small>}
-          {mine&&!reveal&&<small><LockKeyhole/>Your label</small>}
+          {mine&&!reveal&&<small><LockKeyhole/>Your {noun}</small>}
         </span>
         {reveal&&<span className="curio-credit">
-          <span>{real?<><CheckCircle2/>Real label</>:author?
-            <><Avatar index={author.avatar} size={23}/>{mine?'Your label':author.name}</>:
+          <span>{real?<><CheckCircle2/>Real {noun}</>:author?
+            <><Avatar index={author.avatar} size={23}/>{mine?'Your '+noun:author.name}</>:
             authorId?'Former guest':<><Landmark/>House bluff</>}
           </span>
           <b>{count} {count===1?'vote':'votes'}</b>
@@ -80,7 +84,7 @@ function Labels({room,busy,action,highlights=false}:Props&{highlights?:boolean})
       </>
       return host||reveal?<article key={i} className={style}>{contents}</article>:
         <button key={i} className={style} aria-pressed={picked}
-          disabled={busy||chosen!==undefined||mine}
+          disabled={busy||chosen!==undefined||mine||locked}
           onClick={()=>action({type:'answer',round:room.round,value:i})}>{contents}</button>
     })}
   </div>

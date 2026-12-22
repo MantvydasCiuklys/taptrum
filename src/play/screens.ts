@@ -42,6 +42,8 @@ import Curio from './Curio'
 import Interval from './Interval'
 import Recall from './Recall'
 import Relay from './Relay'
+import FrameJob from './FrameJob'
+import NoEcho from './NoEcho'
 import Perform from './Perform'
 import Flip from './Flip'
 import Sync from './Sync'
@@ -66,6 +68,8 @@ type Screens={
 }
 
 export const screens:Record<Game,Screens>={
+  frame:{Round:FrameJob},
+  echo:{Round:NoEcho},
   flip:{Round:Flip},
   wake:{Round:WakeRace},
   callback:{Round:Callback},

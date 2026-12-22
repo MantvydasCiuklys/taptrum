@@ -55,6 +55,12 @@ function chronological({ card }) {
 }
 
 export const bots = {
+  frame: stage({
+    sketch: () => ({ type: 'sketch', strokes }),
+    write: ({ frame }, player, seat) => frame.jobs[player.id].map(artist => answer(`Bluff ${seat} for ${artist}`)),
+    vote: ({ card }) => answer(card.correct),
+  }),
+  echo: stage({ write: (room, player, seat) => answer('zz' + seat), solve: ({ card }) => answer(card.word) }),
   wake: (room, player) => [answer(roomState(room, player).wake.hand[0])],
   callback: ({ card }) => [answer(card.correct)],
   link: stage({

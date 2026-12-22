@@ -18,6 +18,33 @@ function syncKey(value:string) {
 }
 
 export const social:Examples={
+  echo:{
+    start:{stage:'write',word:'Lighthouse',echo:{guessers:['finn'],clues:[],lost:0}},
+    guide:r=>r.phase==='reveal'?r.echo?.echoed?'Maya had the same idea, so both clues vanished. Finn got there on Jo’s clue.':
+      'Your clue survived and Finn got it. That earns you 200 points.':
+      r.stage==='write'?'Finn is guessing. Help with one word that nobody else will think of.':
+      r.echo?.echoed?'Maya wrote that too! Finn only sees Jo’s clue.':'No match! Finn sees all three clues.',
+    advance:r=>r.stage==='solve'?'See Finn’s guess':undefined,
+    move:(r,m)=>{
+      if(r.phase!=='play')return
+      const written=[{text:'Beam',by:'maya'},{text:'Coast',by:'jo'}]
+      const authors:Record<string,string>=Object.fromEntries(written.map(({text,by})=>[text,by]))
+      if(r.stage==='write'){
+        if(m.type!=='answer'||typeof m.value!=='string'||/\s/.test(m.value.trim()))return
+        const text=m.value.trim()
+        const twin=written.find(clue=>syncKey(clue.text)===syncKey(text).replace(/s$/,''))
+        const clues=twin?written.filter(clue=>clue!==twin):[...written,{text,by:'you'}]
+        const echoes=twin?[{text:twin.text,by:[twin.by,'you']}]:[]
+        return {patch:{stage:'solve',echo:{
+          guessers:['finn'],clues:clues.map(clue=>({text:clue.text})),lost:echoes.length*2,echoes,echoed:!!twin,
+        }}}
+      }
+      if(m.type!=='continue'||!r.echo)return
+      return {patch:{phase:'reveal',answers:{finn:'Lighthouse'},echo:{
+        ...r.echo,solved:['finn'],clues:r.echo.clues.map(({text})=>({text,by:authors[text]??'you'})),
+      }},gain:r.echo.echoed?0:200}
+    },
+  },
   cross:{
     start:{stage:'pick',round:9,total:14,cross:{
       sides:[['you','finn'],['maya','jo']],speaker:'you',judge:'maya',team:0,

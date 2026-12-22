@@ -124,6 +124,26 @@ export const creative:Examples={
       return {patch:{phase:'reveal',answer,chain,chainStep:step,chainIndex:index,chainCount:stories.length,chainLength:chain.length},gain:0}
     },
   },
+  frame:{
+    start:{stage:'sketch',total:4,prompt:'A snail winning a marathon'},
+    guide:r=>r.phase==='reveal'?'Finn fell for your title. That earns 250 points, plus 500 if you spotted the real one.':
+      r.stage==='sketch'?'Draw this title. In a game, your friends invent fakes for it next.':
+      r.stage==='write'?'Maya drew this. Make up a title that could be the real one.':
+      'Which title was Maya given? You can’t vote for your own.',
+    move:(r,m)=>{
+      if(r.phase!=='play')return
+      if(r.stage==='sketch')return m.type==='sketch'&&m.strokes.length?
+        {patch:{stage:'write',prompt:'',frame:{strokes:partyCat,step:1,count:1}}}:undefined
+      if(m.type!=='answer')return
+      if(r.stage==='write'&&typeof m.value==='string')return {patch:{
+        stage:'vote',mine:1,frame:{artist:'maya',strokes:partyCat},
+        choices:['A tiger guarding a cake',m.value,'A cat at a birthday party','A king meeting a mouse'],
+      }}
+      if(typeof m.value!=='number'||m.value===1)return
+      return {patch:{phase:'reveal',correct:2,answer:m.value,authors:['finn','you','','jo'],
+        answers:{finn:1,jo:2,you:m.value}},gain:m.value===2?750:250}
+    },
+  },
   museum:{
     start:{stage:'write',prompt:'Aglet'},
     guide:r=>r.phase==='reveal'?'Maya picked your bluff. That earns 250 points, plus 500 if you found the real label.':

@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Check, ChevronDown, ChevronRight, LayoutGrid, SlidersHorizontal} from 'lucide-react'
-import {secondsFor,paceOptions} from '../shared/timing.mjs'
+import {secondsFor,paceOptions,sizesBallot} from '../shared/timing.mjs'
 import {flipAdult} from '../shared/custom.mjs'
 import {Modal,ModalTitle} from './Dialog'
 import DifficultyControl from './DifficultyControl'
@@ -101,11 +101,11 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const count=subset.reduce((total,t)=>total+t.size,0)
   const newCards=subset.reduce((total,t)=>total+t.fresh,0)
   const players=Math.max(meta.min,room.players.filter(p=>p.connected&&!p.resting).length)
-  const needed=game==='tales'?players*3:game==='identity'?rounds*players:['relay','draw'].includes(game)?players:rounds
+  const needed=game==='tales'?players*3:game==='identity'?rounds*players:['relay','draw','frame'].includes(game)?players:rounds
   const trivia=game==='quiz'||game==='vault'
   const noun=game==='intro'?'tunes':game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':'words'
-  const vote=['photo','punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales'].includes(game)
-  const detail=game==='edit'?'dispute':game==='relay'?'caption':vote?'vote':null
+  const vote=['photo','punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales','frame'].includes(game)
+  const detail=game==='edit'?'dispute':game==='echo'?'solve':game==='relay'?'caption':vote?'vote':null
   function toggle(topic:string){
     const value=topics.includes(topic)?topics.filter(t=>t!==topic):[...topics,topic]
     choose({...selection,topics:value.length===available.length?[]:value})
@@ -150,7 +150,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         <DifficultyControl value={difficulty} onChange={setDifficulty} custom={!!pack} details/>}
       <fieldset>
         <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':game==='wake'?'Race legs':'Rounds'}</legend>
-        {fixed?<p>One turn for every player.</p>:<div className="segmented">
+        {fixed?<p>{game==='frame'?'One drawing from every player.':game==='echo'?'Everyone guesses once, in pairs with eight or more players.':'One turn for every player.'}</p>:<div className="segmented">
           {meta.lengths.map(n=><button key={n} aria-pressed={rounds===n} onClick={()=>pick(n)}>{n}</button>)}
         </div>}
         {game==='callback'&&<p>{rounds/2} scenes to describe, then the same {rounds/2} to mime in a different order. {players>rounds?'Choose '+(Math.ceil(players/2)*2)+' rounds to give everyone a turn.':'Everyone gets a turn to give a clue.'}</p>}
@@ -162,10 +162,11 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         <legend>Timer</legend>
         <div className="segmented timer-options">
           {paceOptions.map(({label,value})=><button key={value} aria-pressed={value===pace} onClick={()=>setPace(value)}>
-            {showTime(secondsFor(game,value))}<span>{label}</span>
+            {showTime(secondsFor(game,value,undefined,0,players))}<span>{label}</span>
           </button>)}
         </div>
-        {game==='dub'?<p>Voting time adjusts to fit the number of submitted lines.</p>:
+        {sizesBallot(game)?<p>Voting time grows with the number of entries.</p>:
+          secondsFor(game,1,undefined,0,players)<meta.seconds?<p>Turns get shorter in a big group, so everyone gets a go sooner.</p>:
           game==='intro'?<p>The host plays three clips, each longer than the last.</p>:
           game==='link'?<p>Write your clue in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'vote'))} to find the pairs.</p>:
           game==='parcel'?<p>Each case has three shifts of {showTime(secondsFor(game,pace))}, then {showTime(secondsFor(game,pace,'accuse'))} to discuss and vote.</p>:
@@ -173,7 +174,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
           game==='sky'?<p>Each attempt lasts {showTime(secondsFor(game,pace))}. If you miss, try the same cards again with a clue.</p>:
           game==='rank'?<p>Rank the objects in {showTime(secondsFor(game,pace))}, then take {showTime(secondsFor(game,pace,'revise'))} to talk it over and vote again.</p>:
           game==='bill'?<p>Directors get {showTime(secondsFor(game,pace))} to name a film. Everyone has {showTime(secondsFor(game,pace,'vote'))} to match the posters.</p>:
-          game==='shelf'?<p>Study the shelf for {showTime(secondsFor(game,pace))}, then answer in {showTime(secondsFor(game,pace,'vote'))}.</p>:detail?<p>Each {detail==='caption'?'caption':game==='readroom'?'prediction':'vote'} gets {showTime(secondsFor(game,pace,detail))}.</p>:
+          game==='shelf'?<p>Study the shelf for {showTime(secondsFor(game,pace))}, then answer in {showTime(secondsFor(game,pace,'vote'))}.</p>:detail?<p>Each {detail==='caption'?'caption':detail==='solve'?'guess':game==='readroom'?'prediction':'vote'} gets {showTime(secondsFor(game,pace,detail))}.</p>:
           <p>Need longer? Add 30 seconds during play.</p>}
       </fieldset>
       {hasSpeedBonus(game)&&<fieldset>
@@ -248,8 +249,8 @@ export default function GameSettings(props:Props){
           room.game==='spotted'?<span>Untimed</span>:room.game==='lens'?<><span>{(room.columns??4)**2} close-ups</span><span>Untimed</span></>:puzzle?<><span>{(room.columns??6)**2*2/3} pieces</span><span>Untimed</span></>:<>
           {room.game==='picture'&&<span>{room.columns} × {room.columns}</span>}
           {room.closeWords&&<span>Close words</span>}
-          {room.game!=='flip'&&<span>{fixed?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>}
-          <span>{showTime(secondsFor(room.game,room.pace))}{room.game==='flip'?' each':''}</span>
+          {room.game!=='flip'&&<span>{fixed&&room.game!=='echo'?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>}
+          <span>{showTime(secondsFor(room.game,room.pace,undefined,0,total))}{room.game==='flip'?' each':''}</span>
         </>}
         {(!categories||room.custom)&&topicLabel(room)&&<span>{topicLabel(room)}</span>}
         <QuizSupply room={room}/>

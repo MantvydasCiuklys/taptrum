@@ -12,7 +12,9 @@ import { callbackDeal, callbackEligible, callbackScore, callbackSubmit, callback
 import { circuitDeal, scorePaths, validatePath } from './circuit.mjs'
 import { crossDeal, nextCrossTurn } from './cross.mjs'
 import { dubDeal } from './dub.mjs'
+import { echoAnswer, echoDeal, echoEligible, echoRounds, echoScore, echoStranded, echoView, openClues } from './echo.mjs'
 import { editDeal, editScore, editSubmit, editView, publishEdit } from './edit.mjs'
+import { frameAnswer, frameDeal, frameEligible, frameRounds, frameScore, frameView, openGallery, openTitles } from './frame.mjs'
 import { introDeal, introScore, introSubmit, introView } from './intro.mjs'
 import { lensDeal, lensView } from './lens.mjs'
 import { linkDeal, linkView, scoreLinks, shareLinks, submitLink } from './links.mjs'
@@ -56,6 +58,9 @@ import { wakeDeal, wakeScore, wakeSubmit, wakeView } from './wake.mjs'
  * @property {(room: any, total: number) => any} [again] Continues the same round instead of revealing it.
  * @property {(room: any, player: any) => boolean} [eligible] Whether a player can act in this stage.
  * @property {(room: any) => boolean} [secret] Whether deck history would give away the current round.
+ * @property {boolean} [dealsAhead] The first round deals every card, so deck history stays private until the end.
+ * @property {(room: any) => boolean} [stranded] Whether the people this round depends on have all left.
+ * @property {(room: any, waiting: number) => number} [rounds] Counts the rounds when they depend on the group. In the lobby, waiting is the number of players.
  * @property {boolean} [rotates] Everyone takes one turn in the spotlight.
  * @property {boolean} [crew] Every round needs the minimum number of connected players.
  * @property {boolean} [untimed] Has no clock and accepts new players throughout.
@@ -77,6 +82,14 @@ const voter = ({ card }, player) => card.entries?.length !== 1 || player.id !== 
 
 /** @type {Record<import('../src/protocol.ts').Game, Rules>} */
 export const registry = {
+  frame: {
+    secret: always, dealsAhead: true, rounds: frameRounds, deal: frameDeal, view: frameView, answer: frameAnswer, again: openTitles,
+    ballot: openGallery, score: frameScore, eligible: frameEligible,
+  },
+  echo: {
+    crew: true, secret: always, rounds: echoRounds, deal: echoDeal, view: echoView, answer: echoAnswer,
+    ballot: openClues, score: echoScore, eligible: echoEligible, stranded: echoStranded,
+  },
   wake: {
     crew: true, deal: wakeDeal, view: wakeView, answer: wakeSubmit, score: wakeScore,
     eligible: ({ regatta }, player) => here(player) && Object.hasOwn(regatta, player.id),

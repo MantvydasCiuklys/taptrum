@@ -42,7 +42,7 @@ function perform(talk:boolean):Example{
 export const core:Examples={
   flip:{
     start:{performer:'you',solved:0,passed:0,turnIndex:1,flip:{step:'ready'}},
-    guide:r=>r.phase==='reveal'?'In a game you get a full minute. Tap a card to fix a mistaken tilt before passing the phone.':
+    guide:r=>r.phase==='reveal'?'In a game you get up to a minute. Tap a card to fix a mistaken tilt before passing the phone.':
       r.flip?.step==='ready'?'Try two cards. In a real turn, you get three seconds to put the phone to your forehead.':
       r.solved||r.passed?'One more. Bring the phone upright between tilts.':'Imagine a friend says “A bird in a tuxedo.” Tilt down or tap Got it.',
     move:(r,m)=>{
