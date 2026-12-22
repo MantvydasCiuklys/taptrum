@@ -2,7 +2,7 @@ import { cloudSocket } from './cloud'
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
-import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Users, Volume2, VolumeX, X } from 'lucide-react'
+import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
@@ -47,6 +47,7 @@ const Stage=lazy(async()=>await loadStage().catch(()=>undefined)??roomUnavailabl
 const Account = accountsAvailable
   ? lazy<React.ComponentType>(()=>import('./Account').catch(()=>({default:()=>null})))
   : null
+const Tonight=lazy(()=>import('./Night').then(mod=>({default:mod.Tonight})))
 const SaveGroup=lazy(()=>import('./SaveGroup'))
 
 // A room can outlive the site version its host opened. Refresh once if the
@@ -61,7 +62,7 @@ window.addEventListener('vite:preloadError',event=>{
   }catch{}
 })
 let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
-type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|null
+type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|'recap'|null
 
 // Keep the header interactive while the rest of the library loads. Hosts
 // usually have its modules in cache by this point from the HTTP preload.
@@ -388,7 +389,11 @@ function App(){
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy||offline} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy||offline} returnLobby={()=>show('lobby')}/>}
       </Suspense>}
-    {panel&&(panel!=='otherRoom'||seated)&&<Modal close={()=>show(null)}>
+    {panel==='recap'&&room&&<Modal className="night recap-night" close={()=>show(null)} pinned>
+      <ModalTitle>Tonight’s recap</ModalTitle>
+      <Suspense fallback={<p role="status">Loading…</p>}><Tonight room={room}/></Suspense>
+    </Modal>}
+    {panel&&panel!=='recap'&&(panel!=='otherRoom'||seated)&&<Modal close={()=>show(null)}>
       {panel==='otherRoom'&&seated&&<>
         <ModalTitle>Join room {joinCode}?</ModalTitle>
         <p>You’re {host?'hosting':'in'} room {seated.code} in this tab. Open the invite in a new tab to keep both rooms connected.</p>
@@ -404,6 +409,8 @@ function App(){
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
         <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
+        {panel==='exit'&&room&&(room.phase==='lobby'||room.phase==='final')&&room.night.played>1&&
+          <button className="text-button exit-recap" onClick={()=>show('recap')}><Trophy/>See tonight’s recap first</button>}
         <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className="primary" disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
         {panel==='exit'&&room?.canSaveGroup&&room.night?.played>0&&<button className="text-button save-night" onClick={()=>{show(null);saver.set(true)}}>
           <Users/>Save this group and its wins first</button>}

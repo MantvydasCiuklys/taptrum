@@ -32,6 +32,7 @@ import { eligible, extensionMs, isOpeningStage, openBallot } from './stages.mjs'
 import { validBrush, validPoints } from './strokes.mjs'
 import { screenSeat } from './screens.mjs'
 import { guard, report } from './contain.mjs'
+import { noteRound } from './recap.mjs'
 import { postcards, forgetPostcards, makePostcard } from './postcards.mjs'
 export { check, InvalidAction } from './rules.mjs'
 
@@ -457,6 +458,7 @@ export function revealRound(room, now = Date.now()) {
   }
   room.endAt = 0
   finishScoring(room)
+  noteRound(room)
   // Rotate automatically to the next player's untimed ready screen.
   // The host or guesser can hold the recap for a longer review.
   if (room.game === 'flip' && room.round < total(room)) setDeadline(room, now + 12_000)

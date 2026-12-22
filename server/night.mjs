@@ -1,4 +1,5 @@
 import { games, isTeam } from '../shared/games.mjs'
+import { recapView } from './recap.mjs'
 import { check } from './validation.mjs'
 
 const current = room => room.players.filter(player => player.token !== null)
@@ -96,6 +97,7 @@ export function nightView(room, seat) {
   const players = current(room)
   const night = {
     played: room.night?.played ?? 0,
+    ...recapView(room, players),
     wins: Object.fromEntries(players.filter(p => p.wins > 0).map(p => [p.id, p.wins])),
     games: (room.night?.games ?? []).map(({ game, number, winnerCount }) => {
       const winners = players.filter(p => p.recentWins?.includes(number)).map(p => p.id)
