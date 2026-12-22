@@ -486,3 +486,16 @@
   .room.match.host .host-action .text-button{order:0;width:auto;min-height:44px;font-size:13px}
   .room.match.host .host-action .text-button svg{display:none}
 }
+
+/* A big group or a tall poster can push the last step off a laptop screen. */
+.app:not(:has(.cheer-bar)) .room.results .result-actions{
+  position:sticky;bottom:0;z-index:3;margin-top:0;padding-block:14px max(10px,env(safe-area-inset-bottom));
+  background:linear-gradient(#10101200,var(--bg) 14px)
+}
+
+/* Center the last row when five or seven final scores sit in pairs. */
+@media(min-width:761px){
+  .results .final-scores:is(:has(>:nth-child(5):last-child),:has(>:nth-child(7):last-child))>:last-child{
+    grid-column:1/-1;justify-self:center;width:calc(50% - 4px)
+  }
+}
