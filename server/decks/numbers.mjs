@@ -1029,6 +1029,176 @@ export const estimates = [
     answer: 14, unit: "pounds",
     fact: "That’s about 6.35 kilograms.",
   },
+  {
+    question: "How many countries were members of the EU right after the UK left in 2020?",
+    answer: 27, unit: "countries",
+    fact: "There were 28 before. The UK was the first country to leave.",
+  },
+  {
+    question: "How many federal states does Germany have?",
+    answer: 16, unit: "states",
+    fact: "Three of them are cities: Berlin, Hamburg and Bremen, which includes Bremerhaven.",
+  },
+  {
+    question: "How many cantons does Switzerland have?",
+    answer: 26, unit: "cantons",
+    fact: "The newest is Jura, which split from Bern in 1979.",
+  },
+  {
+    question: "How many provinces does the Netherlands have?",
+    answer: 12, unit: "provinces",
+    fact: "Only two are called Holland: North and South. Flevoland, the newest, was mostly sea.",
+  },
+  {
+    question: "How many counties does Lithuania have?",
+    answer: 10, unit: "counties",
+    fact: "Each is named after its main city, such as Vilnius, Kaunas and Klaipėda.",
+  },
+  {
+    question: "How many countries does the Danube flow through or along?",
+    answer: 10, unit: "countries",
+    fact: "No other river touches as many. It also passes four capitals.",
+  },
+  {
+    question: "How many countries have a coast on the Baltic Sea?",
+    answer: 9, unit: "countries",
+    fact: "Denmark, Germany, Poland, Russia, Lithuania, Latvia, Estonia, Finland and Sweden.",
+  },
+  {
+    question: "How many countries have a coast on the Black Sea?",
+    answer: 6, unit: "countries",
+    fact: "Bulgaria, Georgia, Romania, Russia, Turkey and Ukraine.",
+  },
+  {
+    question: "How many time zones does Russia use?",
+    answer: 11, unit: "time zones",
+    fact: "When Kaliningrad eats breakfast, Kamchatka is getting ready for dinner.",
+  },
+  {
+    question: "How many official languages does the United Nations have?",
+    answer: 6, unit: "languages",
+    fact: "Arabic, Chinese, English, French, Russian and Spanish.",
+  },
+  {
+    question: "How many different euro coins are there, from the smallest to the largest?",
+    answer: 8, unit: "coins",
+    fact: "One side is the same everywhere. Each country designs the other.",
+  },
+  {
+    question: "How many countries started using euro cash on January 1, 2002?",
+    answer: 12, unit: "countries",
+    fact: "The euro had existed for bank transfers since 1999.",
+  },
+  {
+    question: "How many countries took part in the first Eurovision Song Contest in 1956?",
+    answer: 7, unit: "countries",
+    fact: "Each sang two songs, and the host, Switzerland, won.",
+  },
+  {
+    question: "How many times did Lithuania win the men’s EuroBasket title up to 2025?",
+    answer: 3, unit: "titles",
+    fact: "The wins came in 1937, 1939 and 2003.",
+  },
+  {
+    question: "How many kilometers long is the Suez Canal, to the nearest kilometer?",
+    answer: 193, unit: "kilometers",
+    fact: "It has no locks, because the seas at each end are at nearly the same level.",
+  },
+  {
+    question: "How many kilometers long is the Channel Tunnel, to the nearest kilometer?",
+    answer: 50, unit: "kilometers",
+    fact: "About 38 kilometers of it run under the sea.",
+  },
+  {
+    question: "How many players does a handball team have on the court, counting the goalkeeper?",
+    answer: 7, unit: "players",
+    fact: "Teams can swap players as often as they like without stopping the game.",
+  },
+  {
+    question: "How many feathers are in a tournament badminton shuttlecock?",
+    answer: 16, unit: "feathers",
+    fact: "They usually come from a goose or a duck.",
+  },
+  {
+    question: "How many points does a Formula 1 driver get for winning a full Grand Prix?",
+    answer: 25, unit: "points",
+    fact: "Second place gets 18 and third gets 15.",
+  },
+  {
+    question: "How many centimeters high is the net in men’s indoor volleyball?",
+    answer: 243, unit: "centimeters",
+    fact: "The net for women is 224 centimeters high.",
+  },
+  {
+    question: "How many meters long is an international basketball court?",
+    answer: 28, unit: "meters",
+    fact: "It’s 15 meters wide.",
+  },
+  {
+    question: "How many symphonies are in the traditional numbering of Joseph Haydn’s works?",
+    answer: 104, unit: "symphonies",
+    fact: "One is nicknamed “Surprise” for a sudden loud chord in a quiet movement.",
+  },
+  {
+    question: "How old was Mozart when he died?",
+    answer: 35, unit: "years old",
+    fact: "He had been composing for about 30 of those years.",
+  },
+  {
+    question: "What number is Mozart’s last symphony, the “Jupiter”?",
+    answer: 41, unit: "in the series",
+    fact: "He finished it in 1788, along with two others that summer.",
+  },
+  {
+    question: "How many Harry Potter films tell the story of the seven books?",
+    answer: 8, unit: "films",
+    fact: "The last book was split into two films.",
+  },
+  {
+    question: "How many episodes of Friends are there?",
+    answer: 236, unit: "episodes",
+    fact: "The show ran for ten seasons, from 1994 to 2004.",
+  },
+  {
+    question: "How many dwarves set out with Bilbo in The Hobbit, counting Thorin?",
+    answer: 13, unit: "dwarves",
+    fact: "Bilbo was hired as number 14, because 13 seemed unlucky.",
+  },
+  {
+    question: "How many hearts does an octopus have?",
+    answer: 3, unit: "hearts",
+    fact: "Two pump blood through the gills, and one sends it around the body.",
+  },
+  {
+    question: "How many sheets of A4 paper cover one sheet of A0?",
+    answer: 16, unit: "sheets",
+    fact: "Each size in the series is half of the one before. A0 is one square meter.",
+  },
+  {
+    question: "How many square meters are in a hectare?",
+    answer: 10000, unit: "square meters",
+    fact: "It’s a square with sides of 100 meters.",
+  },
+  {
+    question: "How many milligrams does one carat of diamond weigh?",
+    answer: 200, unit: "milligrams",
+    fact: "The word goes back to the carob seeds once used as weights.",
+  },
+  {
+    question: "How many dots are on a standard six-sided die in total?",
+    answer: 21, unit: "dots",
+    fact: "Opposite sides always add up to seven.",
+  },
+  {
+    question: "What is the most Friday the 13ths that one calendar year can have?",
+    answer: 3, unit: "Fridays",
+    fact: "Every year has at least one.",
+  },
+  {
+    question: "How many funnels did the Titanic have?",
+    answer: 4, unit: "funnels",
+    fact: "Only three carried smoke from the boilers. The fourth was mostly for ventilation.",
+  },
 ]
 
 export const milestones = [
