@@ -6,7 +6,7 @@ type Supply = {size:number;fresh:number}
 export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
 export type Stage = 'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'|'solve'
-export type Phase = 'lobby' | 'play' | 'reveal' | 'final'
+export type Phase = 'lobby' | 'intro' | 'play' | 'reveal' | 'final'
 export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; waveUntil?:number; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
 export type Point = [number, number] // x 0-800, y 0-500
 export type Stroke = { color:string; size:number; points:Point[] } // hex #rrggbb, 1..50
@@ -299,12 +299,12 @@ export type Room = {
   extensions: number
   performer?: string
   sharedPhone?: boolean
-  flip?: {step:'ready'|'countdown'|'live';next?:string;finished?:boolean;lastWord?:string}
+  flip?: {step:'ready'|'countdown'|'live';next?:string;finished?:boolean;lastWord?:string;best?:string}
   solved?: number
   passed?: number
   turnIndex?: number
   avoid?: string[]
-  performance?: {word:string;solved:boolean}[]
+  performance?: {word:string;solved:boolean;guesser?:string}[]
   matches?: {text:string;ids:string[]}[]
   respondents?: number // number of private responses in Read the Room
   authors?: string[] // reveal only, aligned with the shuffled replies
@@ -361,9 +361,10 @@ export type Action = {position?:string} & (
  | {type:'profile'; name:string; avatar:number}
  | {type:'screenOnly'}
  | {type:'resume'; code:string; token:string}
- | {type:'vote'|'extend'|'pause'|'unpause'}
- | {type:'perform';round:number;turnIndex:number;solved:boolean}
+ | {type:'vote'|'extend'|'pause'|'unpause'|'begin'}
+ | {type:'perform';round:number;turnIndex:number;solved:boolean;guesser?:string}
  | {type:'flipReady'|'flipHold';round:number}
+ | {type:'flipBest';round:number;id:string}
  | {type:'flipFix';round:number;index:number;solved:boolean}
  | {type:'selectPrint';index:number}
  | {type:'posterOK';allow:boolean}
@@ -376,7 +377,7 @@ export type Action = {position?:string} & (
  | {type:'freshQuiz';seen:number[]|string|null}
  | {type:'freshDraw';seen:number[]|null;recent?:number[]}
  | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;closeWords?:boolean;custom?:import('./customData').FullPack|{mode:'off'}}
- | {type:'start';widen?:boolean;restartPack?:boolean;sharedNames?:string[]}
+ | {type:'start';intro?:boolean;widen?:boolean;restartPack?:boolean;sharedNames?:string[]}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[]}
  | {type:'nominate'|'skipTonight';game:Game|null}

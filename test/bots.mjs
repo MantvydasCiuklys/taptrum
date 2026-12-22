@@ -21,7 +21,7 @@ const photo = 'data:image/jpeg;base64,' + Buffer.from([
 
 function perform(room, player) {
   const { performer, marks } = room.performance
-  return performer === player.id ? [{ type: 'perform', turnIndex: marks.length + 1, solved: true }] : []
+  return performer === player.id ? [{ type: 'perform', turnIndex: marks.length + 1, solved: true, guesser: room.players.find(p => p.id !== performer && p.token !== null).id }] : []
 }
 
 function untangle({ card: { mosaic: { tiles } } }) {

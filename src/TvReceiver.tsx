@@ -61,7 +61,7 @@ export default function TvReceiver({socket}:{socket:Socket}){
     }
     const show=(next:Room)=>{
       if(next.phase==='lobby'&&next.players.length>(previous?.players.length??0))sound.play('join')
-      if(previous&&next.phase!=='lobby'&&(next.phase!==previous.phase||previous.round!==next.round))sound.play(next.phase)
+      if(previous&&next.phase!=='lobby'&&(next.phase!==previous.phase||previous.round!==next.round))sound.play(next.phase==='intro'?'ready':next.phase)
       previous=next
       warn('')
       view(next)

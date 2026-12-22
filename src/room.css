@@ -123,15 +123,21 @@
 .host-action .text-button{font-size:16px;font-weight:500;color:var(--text)}
 .host-action .text-button:hover{color:white}
 .host-action svg{width:18px}
-/* Keep the next step in reach when a round runs past the bottom of the
-   shared screen. The scores and any remaining answers scroll behind it. */
 @media(min-width:700px){
+  /* Keep the next step in reach on a page that scrolls. */
   .room.match.host .host-action{
     position:sticky;bottom:0;z-index:3;padding-block:12px;margin-block:-12px;
     background:linear-gradient(#10101200,var(--bg) 12px)
   }
-  .room.match.host .host-action+.scores{margin-top:38px}
 }
+/* Fit the round and its scores above the next step (see useFit). A round
+   that is still too tall scrolls behind the buttons. */
+.room.match.fitted{display:flex;flex-direction:column}
+.match-frame{width:100%}
+.room.match.fitted>:is(.gameplay,.crew-shortage,.scores){zoom:var(--fit,1);width:100%;max-width:var(--fit-width,none);margin-inline:auto}
+.room.match.fitted>.gameplay[hidden]{display:none}
+.room.match.fitted>.host-action{order:1;margin-block:6px 0}
+.room.match.fitted{padding-block:clamp(4px,2vh,24px) 0;margin-top:12px}
 .my-score{padding:15px 0;border-top:1px solid var(--line);gap:10px;font-size:16px;white-space:nowrap}
 .my-score .face{margin-right:auto}
 .my-score strong:last-of-type{color:#fff;font-weight:600}

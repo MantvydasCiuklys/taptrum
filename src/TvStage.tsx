@@ -92,7 +92,7 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
     update()
     return ()=>{watcher.disconnect();cancelAnimationFrame(frame)}
   },[])
-  const label=room.phase==='final'?'Final results':roundLabel(room)+
+  const label=room.phase==='final'?'Final results':room.phase==='intro'?'How to play':roundLabel(room)+
     (room.pausedMs?' · Paused':room.phase==='reveal'?' · Results':'')
   const music=room.game==='mix'
   // Larger groups normally page through six shops at a time. Cycle those
@@ -116,7 +116,7 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
       <span ref={timer} role="timer"/>
       <p ref={transcript}/>
     </main>
-    <div inert className="tv-game" ref={screen}>
+    <div inert className="tv-game big-board" ref={screen}>
       <Stage room={{...view,display:true}} socket={socket}
         busy action={()=>{}} returnLobby={()=>{}}/>
       {rotate&&<p className="tv-listen">Shop windows · {offset?2:1} / 2</p>}

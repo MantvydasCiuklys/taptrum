@@ -16,8 +16,8 @@ export default function Estimate({room,busy,action}:Props){
       <div className="answer-number"><strong>{room.correct?.toLocaleString()}</strong> {room.unit}</div>
       <p className="fact">{room.fact}</p>
       <div className="identity-list">
-        {scores.map(({p,n})=><div key={p.id} className={p.gain?'winner':''}>
-          <Face player={p} small/><b>{n.toLocaleString()}</b><span>{n===room.correct?'Exact':Math.abs(n-room.correct!).toLocaleString()+' off'}</span>
+        {scores.map(({p,n})=><div key={p.id} className={p.gain===1000?'winner':''}>
+          <Face player={p} small/><b>{n.toLocaleString()}</b><span>{n===room.correct?'Exact':Math.abs(n-room.correct!).toLocaleString()+' off'}{p.gain>0&&p.gain<1000&&' · +'+p.gain}</span>
         </div>)}
       </div>
     </>:host?<div className="estimate-placeholder">

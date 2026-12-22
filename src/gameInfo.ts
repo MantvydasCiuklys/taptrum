@@ -43,7 +43,7 @@ export const gameInfo:Record<Game,Info>={
     search:'same picture match layout tiles grid icons shapes describe listen voice build recreate teamwork puzzle co op communication pictures drawing',
   },
   wake:{
-    line:'Catch a wake to double your speed.',
+    line:'Catch a wake to sail 12 spaces.',
     section:'Just added',traits:['visual'],
     search:'wake race racing boats regatta speed sailing speedboat catch up boost strategy drafting cards simultaneous prediction',
   },
@@ -134,7 +134,7 @@ export const gameInfo:Record<Game,Info>={
     search:'memory remember sequence tiles lights order pattern',
   },
   estimate:{
-    line:'Guess the number. Closest answer wins.',
+    line:'Guess the number. Close answers score too.',
     section:'Quick rounds',traits:['typing'],
     search:'how much many price numbers closest numerical facts',
   },

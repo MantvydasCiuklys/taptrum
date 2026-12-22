@@ -77,7 +77,7 @@ function StartButton({room,busy,action,remote=false}:Props&{remote?:boolean}){
   const waiting=game.min-count
   const needsSongs=!!room.playlist&&!remote&&!hasSongs(room)
   const label=replayPack(room)?'Replay pack':'Start game'
-  const start=()=>action({type:'start',restartPack:replayPack(room)})
+  const start=()=>action({type:'start',intro:true,restartPack:replayPack(room)})
   return <>
     <button className={'primary'+(remote?'':' start')} disabled={busy||waiting>0||needsSongs}
       onClick={()=>game.seconds&&missing.length?review(true):start()}>

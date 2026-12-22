@@ -158,7 +158,7 @@ function act(service, socket, action, ack) {
   if (action.type === 'start') {
     for (const guest of room.waiting) guest.socket?.emit('state', roomState(room, guest))
   }
-  if (room.game === 'draw' && ['start', 'next', 'lobby'].includes(action.type)) broadcastCanvas(room)
+  if (room.game === 'draw' && ['start', 'begin', 'next', 'lobby'].includes(action.type)) broadcastCanvas(room)
 }
 
 const viewing = socket => socket.data.session ?? socket.data.tv ?? {}

@@ -7,6 +7,8 @@ import {NightSummary} from './Night'
 import {ArrivalCount} from './Arrivals'
 import {QuizSupply,replayPack} from './QuizSupply'
 import { games, isTeam } from './games'
+import {Briefing} from './Briefing'
+import {useFit} from './useFit'
 import { Face, finalists, ScoreList, type Props } from './players'
 import {screens} from './play/screens'
 import {TeamResult} from './play/Signal'
@@ -18,6 +20,8 @@ import {duration, nextStep, roundLabel, remaining} from './play/round'
 import {hasSongs} from './music/localClips'
 import type { Room } from './protocol'
 import {play} from './sound'
+// Last, so its compact boards can override each game's own layout.
+import './tv-stage.css'
 
 function Countdown({room,busy,action}:Props){
   const [end] = useState(()=>Date.now()+remaining(room))
@@ -63,6 +67,7 @@ export default function Stage(props:GameProps&{returnLobby:()=>void}){
     const r=props.room
     return r.receivedAt===undefined?r:{...r,serverNow:r.serverNow+Math.max(0,Date.now()-r.receivedAt)}
   },[props.room])
+  if(room.phase==='intro')return <Briefing {...props} room={room}/>
   return room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>
 }
 export function Round(props:Props & {socket?:Socket}){
@@ -105,7 +110,8 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!isTeam(room.game)
   const untimed=!games[room.game].seconds
   const gettingReady=room.flip&&room.flip.step!=='live'
-  return <main className={'room match '+(host?'host':'player')}>
+  const board=useFit(host&&!room.display&&!room.pausedMs)
+  return <div className="match-frame"><main ref={board} className={'room match '+(host?'host':'player')}>
     <div className="round-bar">
       <span>{games[room.game].title}</span>
       <span>{roundLabel(room)}</span>
@@ -138,7 +144,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     </>}
     {reveal&&host&&scored&&<ScoreList room={room}/>}
     {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">Waiting for the host…</p>)}
-  </main>
+  </main></div>
 }
 
 function Outcome({room,winners}:{room:Room;winners:Room['players']}){
@@ -181,7 +187,7 @@ export function Results({room,action,busy}:Props){
     {(host||room.me===room.remote)?<div className="result-actions">
       {review?<button className="primary" disabled={busy} onClick={()=>action({type:'lobby'})}><Users/>{needsSongs?'Review playlist':'Review players'}</button>:<>
         <button className="secondary" disabled={busy} onClick={()=>action({type:'lobby'})}><ArrowLeft/>Back to lobby</button>
-        <button className={room.queue.length?"secondary":"primary"} disabled={!ready||busy} onClick={()=>action({type:'start',widen:widen||undefined,restartPack:replayPack(room)})}><RotateCcw/>{replayPack(room)?'Replay pack':'Play again'}</button>
+        <button className={room.queue.length?"secondary":"primary"} disabled={!ready||busy} onClick={()=>action({type:'start',intro:true,widen:widen||undefined,restartPack:replayPack(room)})}><RotateCcw/>{replayPack(room)?'Replay pack':'Play again'}</button>
       </>}
     </div>:<p>Waiting for the host…</p>}
   </main>
