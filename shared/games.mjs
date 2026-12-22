@@ -180,7 +180,7 @@ export const games = {
     tags:['Creative','Guessing'],color:'#ffbd71',
     line:'A fast round of silent charades.',
     rules:'Take turns acting out the prompts on your phone. No talking or spelling. Everyone else shouts out guesses. Tap the name of whoever guesses it, or pass to get another prompt.',
-    scoring:'The actor and the guesser each get 250 points per correct guess. Everyone acts once. Passing is free.',
+    scoring:'The actor and the guesser each get 250 points per correct guess. Everyone gets the same number of turns. Passing is free.',
   },
   sync:{
     title:'In Sync',min:2,duration:'4 min',seconds:20,rounds:5,lengths:[3,5,8,12],
