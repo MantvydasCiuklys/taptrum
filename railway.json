@@ -5,8 +5,9 @@
     "buildCommand": "npm run check && npm run build"
   },
   "deploy": {
-    "startCommand": "npm start",
+    "startCommand": "node server/start.mjs",
     "numReplicas": 1,
+    "drainingSeconds": "10",
     "healthcheckPath": "/healthz",
     "healthcheckTimeout": 60,
     "restartPolicyType": "ON_FAILURE",

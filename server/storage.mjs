@@ -5,8 +5,10 @@ import { openStore } from './store.mjs'
 
 // Railway sets the mount path when a volume is attached. Without a folder,
 // or with one that can't be opened, everything except saved groups still works.
+export const dataFolder = env => env.DATA_DIR || env.RAILWAY_VOLUME_MOUNT_PATH
+
 export function openGroups(env) {
-  const folder = env.DATA_DIR || env.RAILWAY_VOLUME_MOUNT_PATH
+  const folder = dataFolder(env)
   if (!folder) return null
   try {
     mkdirSync(folder, { recursive: true })

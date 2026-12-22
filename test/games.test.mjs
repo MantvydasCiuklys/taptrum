@@ -4,7 +4,7 @@ import { games } from '../shared/games.mjs'
 import { registry } from '../server/registry.mjs'
 import { eligible } from '../server/stages.mjs'
 import {
-  advanceClock, createRoom, ink, InvalidAction, joinPlayer, playAction, roomState,
+  advanceClock, createRoom, holdRoom, ink, InvalidAction, joinPlayer, playAction, reopenRoom, roomState, stopClock,
 } from '../server/rooms.mjs'
 import { bots, referee } from './bots.mjs'
 
@@ -101,6 +101,43 @@ for (const game of ids) {
     }
   })
 }
+
+// Save the room the way a deployment does, and continue with the copy.
+function restart(t, room) {
+  holdRoom(room)
+  const savedAt = Date.now()
+  const { host: { socket: _socket, ...host }, timer: _timer, players, ...state } = room
+  const copy = JSON.parse(JSON.stringify({
+    ...state, host, players: players.map(({ grace: _grace, answerGrace: _answerGrace, ...seat }) => seat),
+  }))
+  stopClock(room)
+  t.mock.timers.tick(4000)
+  reopenRoom(copy, savedAt)
+  for (const seat of [copy.host, ...copy.players]) {
+    clearTimeout(seat.grace)
+    Object.assign(seat, { connected: true })
+    delete seat.seenAt
+  }
+  return copy
+}
+
+test('every game carries on after a restart in the middle of any round', t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1_800_000_000_000 })
+  for (const game of ids.filter(id => id !== 'photo')) {
+    let room = lobby(game, Math.max(5, games[game].min))
+    send(room, room.host, { type: 'start' })
+    for (let turn = 0; turn < 400 && room.phase !== 'final'; turn++) {
+      const before = room.players.map(p => p.score)
+      room = restart(t, room)
+      assert.deepEqual(room.players.map(p => p.score), before)
+      if (room.pausedAt != null) send(room, room.host, { type: 'unpause' })
+      if (room.phase === 'play') takeTurn(t, room, new Map())
+      if (room.phase === 'reveal') send(room, room.host, { type: 'next' })
+      else if (room.phase === 'play' && !room.endAt && turn > 60) send(room, room.host, { type: 'reveal' })
+    }
+    assert.equal(room.phase, 'final', game + ' got stuck')
+  }
+})
 
 // These games have no points. They keep a shared result, or just a story to look back on.
 const shared = {
