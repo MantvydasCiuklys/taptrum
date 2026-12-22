@@ -105,3 +105,9 @@
  .theme-flip .flip-ready .primary{margin-top:4px;min-height:48px}
  .theme-flip .gameplay:has(.flip-ready){margin:16px 0 10px}
 }
+.flip-thanks{border:0;padding:0;margin:20px auto 0;max-width:860px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.flip-thanks legend{margin:0 auto 10px;font-size:17px;font-weight:600}
+.flip-thanks button{min-height:46px;padding:0 15px;gap:6px;font-size:16px;border-radius:12px;background:var(--panel);border:1px solid var(--line-hi)}
+.flip-thanks button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+.flip-thanks svg{width:17px}
+.flip-best{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--lime)}

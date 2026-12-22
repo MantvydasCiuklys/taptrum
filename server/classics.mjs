@@ -3,6 +3,7 @@ import { liftPayout } from '../shared/lift.mjs'
 import { sellLots, validBid } from '../shared/bids.mjs'
 import { results as shotResults, validShot } from '../shared/bank.mjs'
 import { moodPoints } from '../shared/mood.mjs'
+import { estimatePoints } from '../shared/estimate.mjs'
 import { flipPlayer } from './flip.mjs'
 import { dubBallot, setEffect } from './dub.mjs'
 import { shuffle } from './deal.mjs'
@@ -41,7 +42,7 @@ export function performView(room, seat, reveal) {
 export function flipView(room, seat, reveal) {
   const { card, performance } = room
   const { finished, marks } = performance
-  const flip = { step: card.stage ?? 'live', next: room.order[room.round], finished }
+  const flip = { step: card.stage ?? 'live', next: room.order[room.round], finished, best: performance.best }
   const totals = turnTotals(room)
   if (reveal) {
     const lastWord = !finished && card.word ? { lastWord: card.word } : {}
@@ -272,7 +273,7 @@ export function estimateScore({ card, players }) {
   const guesses = players.filter(p => p.answer !== undefined)
   const distance = p => Math.abs(p.answer - card.answer)
   const best = Math.min(...guesses.map(distance))
-  for (const p of guesses) if (distance(p) === best) p.gain = 1000
+  for (const p of guesses) p.gain = estimatePoints(distance(p), best, card.answer)
 }
 
 export function timelineView({ card }, seat, reveal) {

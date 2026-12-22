@@ -18,6 +18,27 @@ export function flipPlayer(room, seat) {
   if (player && (room.sharedPhone ? seat === room.host : seat === player)) return player
 }
 
+export const clueBonus = 2
+
+// The guesser thanks one friend after each turn. Choosing someone else
+// moves the bonus, and choosing the same friend again takes it back.
+export function thankClueGiver(room, seat, { id }) {
+  const player = flipPlayer(room, seat)
+  check(player, 'Only the guesser can choose the best clue giver.')
+  const friend = room.players.find(p => p.id === id)
+  check(friend && friend !== player && friend.token !== null && room.players.length > 2, 'Choose a friend who gave clues.')
+  const turn = room.performance
+  const previous = room.players.find(p => p.id === turn.best)
+  if (previous) {
+    previous.gain -= clueBonus
+    previous.score -= clueBonus
+  }
+  turn.best = previous === friend ? undefined : friend.id
+  if (!turn.best) return
+  friend.gain += clueBonus
+  friend.score += clueBonus
+}
+
 export function correctFlip(room, seat, { index, solved }) {
   const player = flipPlayer(room, seat)
   check(player, 'Only the guesser can correct the score.')
