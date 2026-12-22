@@ -1,7 +1,13 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { DatabaseSync } from 'node:sqlite'
 import assert from 'node:assert/strict'
-import site from '../dist/server/index.js'
+
+const bundle = new URL('../dist/server/index.js', import.meta.url)
+// Workers reject anything larger than 64 MiB before compression.
+const { size } = await stat(bundle)
+assert.ok(size <= 64 * 1024 ** 2, `The Worker is ${(size / 1024 ** 2).toFixed(1)} MiB. The limit is 64 MiB.`)
+const { default: site } = await import(bundle.href)
+
 const db = new DatabaseSync(':memory:')
 db.exec(await readFile('dist/drizzle/0000_rooms.sql', 'utf8'))
 const env = { DB: { prepare(sql) {
@@ -18,4 +24,4 @@ assert.equal(host.ack.ok,true)
 const player=await act({type:'join',code:host.ack.code,name:'Bop',avatar:2})
 assert.equal(player.state.players[0].name,'Bop')
 db.close()
-console.log('Packaged shell, assets, migration and room creation passed.')
+console.log(`Packaged shell, assets, migration and room creation passed at ${(size / 1024 ** 2).toFixed(1)} MiB.`)

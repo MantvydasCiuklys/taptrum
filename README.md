@@ -17,11 +17,34 @@ Open [localhost:3000](http://localhost:3000) on the host. For local games, phone
 
 For a production build, run `npm run build` followed by `npm start`. The Node server serves the Vite bundle, handles Socket.IO connections on the same port and responds to `GET /healthz`.
 
+## Checks
+
+`npm run check` runs the linter, type-checks the client and server, and runs the tests. The tests play every game from the lobby to the final screen with 12 players, and send malformed moves to each one. The check runs in two places, without GitHub Actions:
+
+- Before each `git push`. `npm ci` copies `scripts/pre-push` into your local Git hooks unless you already have one. Skip it once with `git push --no-verify`.
+- In the Railway build. A failed check stops the deployment and leaves the running version up.
+
+`npm run test:e2e` builds the app and plays three games in Chrome, with a host and two phones. Set `CHROMIUM` to use another browser.
+
+## Add a game
+
+The type check or the tests fail until each of these has an entry for the new game.
+
+1. `shared/games.mjs` has the title, player count, timing and rules.
+2. `server/registry.mjs` says how the server deals, checks and scores it. Put the logic in its own `server/` module.
+3. `src/gameInfo.ts` has the library pitch, section, filters and search words.
+4. `src/play/screens.ts` picks the component for a round and, optionally, the final result.
+5. `test/bots.mjs` has a player that makes valid moves.
+
+Then add a practice round in `src/practice`, a cover in `public/games`, and any custom button labels in `src/play/round.ts`.
+
 ## Railway
 
 Connect the repository's `main` branch to one Railway service. The included `railway.json` specifies the build, start command, replica count and health check. Set `RAILPACK_NO_SPA=1` to run the Node server. Railway supplies `PORT`. Leave `VITE_TRANSPORT` unset for Socket.IO. The separate `build:site` command targets the Worker and D1 version.
 
 Rooms live in the Node process. A restart or deployment ends active rooms. Keep a single replica until room state and Socket.IO events are shared across processes.
+
+An unexpected error affects only the room it happened in. The server logs the game and stage without names, answers or room codes, then returns that room to the lobby if the round can’t continue. The limits per network address are in `server/clients.mjs`, sized for a venue with 20 full rooms. Beyond 40 wrong room codes in a minute, new joins from that address wait. People who already have a seat can always reconnect. A device that stops reading its messages is dropped and can rejoin. The Worker version has no limits per network, so put a rate limit in front of it before making it public.
 
 ## Optional accounts
 

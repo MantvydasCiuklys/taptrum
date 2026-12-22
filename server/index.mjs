@@ -4,7 +4,7 @@ import { networkInterfaces } from 'node:os'
 import { libraryHints, serveAsset } from './assets.mjs'
 import { fileURLToPath } from 'node:url'
 import { Server } from 'socket.io'
-import { attachRooms } from './rooms.mjs'
+import { attachRooms } from './sockets.mjs'
 
 const viteDev = process.argv.includes('--dev')
 const port = Number(process.env.PORT ?? 3000)
@@ -52,7 +52,8 @@ const server = createServer(async (req,res) => {
   try {
     await serveAsset(req, res, dist, hints)
   } catch {
-    res.writeHead(404).end('Not found')
+    if (!res.headersSent) res.writeHead(404)
+    res.end('Not found')
   }
 })
 const vite = viteDev && await (await import('vite')).createServer({

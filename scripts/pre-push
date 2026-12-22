@@ -1,0 +1,3 @@
+#!/bin/sh
+# Railway runs the same checks before it deploys. Catch problems before they leave this computer.
+exec npm run check

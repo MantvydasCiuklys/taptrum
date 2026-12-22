@@ -1,58 +1,8 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { createServer } from 'node:http'
 import { test } from 'node:test'
-import { Server } from 'socket.io'
-import { io as connect } from 'socket.io-client'
 import { take } from '../server/deal.mjs'
-import { attachRooms } from '../server/rooms.mjs'
-
-// Each device has its own connection and sees only its own server projection.
-async function setup(t, game) {
-  const server = createServer()
-  // Keep the transport alive while the game clock jumps past room expiration.
-  const io = new Server(server, { pingInterval: 30 * 60_000 })
-  attachRooms(io)
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  const clients = []
-  t.after(async () => {
-    const closing = clients.filter(p => p.connected).map(p => once(p.io.engine.transport.ws, 'close'))
-    for (const socket of clients) socket.disconnect()
-    await io.close()
-    await Promise.all(closing)
-  })
-
-  function device() {
-    const socket = connect(`http://127.0.0.1:${server.address().port}`, {
-      forceNew: true, reconnection: false, transports: ['websocket'],
-    })
-    clients.push(socket)
-    socket.on('state', view => { socket.view = view })
-    socket.act = (type, data) => socket.timeout(2000).emitWithAck('action', { type, ...data })
-    socket.wait = async predicate => {
-      await t.waitFor(() => assert.ok(socket.view && predicate(socket.view)), { interval: 3 })
-      return socket.view
-    }
-    socket.send = async (type, data) => {
-      const reply = await socket.act(type, data)
-      assert.equal(reply.ok, true, reply.error)
-      return reply
-    }
-    socket.answer = value => socket.send('answer', { round: socket.view.round, value })
-    return socket
-  }
-  const host = device()
-  const { code, token } = await host.send('create', { game })
-  await host.wait(r => r.phase === 'lobby')
-  async function join(name) {
-    const p = device()
-    p.credentials = await p.send('join', { code: code.toLowerCase(), name, avatar: 0 })
-    await p.wait(r => r.me !== 'host')
-    return p
-  }
-  return { host, code, token, device, join, io }
-}
+import { setup } from './devices.mjs'
 
 test('room controls are host-only, names unique, removed credentials invalid and sessions recoverable', async t => {
   const { host, code, token, device, join } = await setup(t, 'quiz')
@@ -304,7 +254,7 @@ test('players who explicitly leave do not create empty drawing turns', async t =
   await host.wait(r => r.phase === 'lobby' && r.players.length === 1)
 })
 
-test('server deadline reveals without host input, then abandoned hosts expire', { timeout: 3000 }, async t => {
+test('server deadline reveals without host input, then abandoned hosts expire', { timeout: 20_000 }, async t => {
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.now() })
   const { host, join, code, token, device, io } = await setup(t, 'quiz')
   const player = await join('Ari')

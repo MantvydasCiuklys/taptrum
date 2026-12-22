@@ -93,7 +93,7 @@ const flipTopics = {
   celebrities: 'Celebrities', movies: 'Movies', animals: 'Animals', sports: 'Sports',
   voices: 'Voices & accents', actions: 'Actions', things: 'Objects', afterdark: flipAdult,
 }
-const decks = {
+export const decks = {
   quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue]),
   likely: [...likely, ...likelyExtra],
   draw: [...words, ...moreWords],
@@ -271,7 +271,9 @@ export function browseDeck(room) {
 }
 
 function imposterPool(indexes, paired) {
-  return indexes.filter(index => !!decks.imposter[index].other === paired)
+  /** @type {{ word: string, other?: string }[]} */
+  const cards = decks.imposter
+  return indexes.filter(index => !!cards[index].other === paired)
 }
 
 function pool(room) {

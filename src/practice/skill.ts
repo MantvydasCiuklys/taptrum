@@ -51,7 +51,7 @@ const clues=[
 // Three food loops meet at S, so the last tile of each loop is a fork.
 const foods=['icing','salsa','eggs','greens','pickle','adobo','salami','olives','syrup']
 function links(path:string){
-  return [...path.slice(1)].map((_,i)=>path.slice(i,i+2))
+  return Array.from(path.slice(1),(_,i)=>path.slice(i,i+2))
 }
 
 const traders=['you','maya','finn','jo']

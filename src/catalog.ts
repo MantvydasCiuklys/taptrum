@@ -1,23 +1,18 @@
 import { gameIds, games } from './games'
 import {restore} from './preferences'
 import { minutes } from './filters'
+import {gameInfo,type SectionTitle} from './gameInfo'
 import { customGames } from '../shared/custom.mjs'
 import type { Game } from './protocol'
 
 // Discovery is a tour through the catalog. A game can have multiple tags
 // for filtering, but occupies just one spot on the page.
 type Section = {title:string; ids:Game[]}
-const latest:Game[]=['flip','callback','picture','wake','beacon','link','bid','bags','parcel','bank','lift','mood','taxi','poll','photo','dub','intro']
-const sections:Section[]=[
-  {title:'Just added',ids:latest},
-  {title:'Quick rounds',ids:['dilemma','sync','interval','recall','estimate','mix']},
-  {title:'Get to know each other',ids:['likely','whosaid','spotlight','tales','readroom','rank']},
-  {title:'Bluff & deduce',ids:['imposter','train','museum','table','edit','market']},
-  {title:'Trivia & guessing',ids:['quiz','identity','atlas','vault','timeline','buzzer','lens']},
-  {title:'Draw, act & improvise',ids:['draw','mime','relay','punchline','plot','jobs','setlist','bill']},
-  {title:'Word games',ids:['describe','circuit','cross']},
-  {title:'Teamwork & strategy',ids:['signal','sky','shop','shelf','mosaic','press','spotted']},
-]
+const titles:SectionTitle[]=['Just added','Quick rounds','Get to know each other','Bluff & deduce','Trivia & guessing',
+  'Draw, act & improvise','Word games','Teamwork & strategy']
+const inOrder=Object.keys(gameInfo) as Game[]
+const sections:Section[]=titles.map(title=>({title,ids:inOrder.filter(id=>gameInfo[id].section===title)}))
+const latest=sections[0].ids
 const starters:Game[]=['imposter','quiz','draw','likely','identity','dilemma','mime','sync','atlas','punchline','recall','mosaic']
 
 export function discover(eligible:Game[],played:Game[],current?:Game){

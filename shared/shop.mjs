@@ -8,7 +8,7 @@ const sections = new Map(belongings.map(({ id, pack }) => [id, pack]))
  * @returns {'travel'|'leisure'|'home'|'curios'|'snacks'}
  */
 export function section(item) {
-  return sections.get(item)
+  return /** @type {any} */ (sections.get(item))
 }
 
 /** @param {Stock[]} stock */

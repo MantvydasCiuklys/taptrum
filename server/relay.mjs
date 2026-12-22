@@ -1,6 +1,6 @@
 import { shuffle } from './deal.mjs'
 import { customScenes } from './custom.mjs'
-import { check, cleanText } from './rules.mjs'
+import { check, cleanText } from './validation.mjs'
 import { packSketch, unpackSketch } from './strokes.mjs'
 
 export function beginRelayLeg(room) {

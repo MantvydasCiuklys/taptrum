@@ -1,12 +1,14 @@
-// Start the app first, then run node test/play.mjs to exercise three separate devices.
+// Run npm run test:e2e to build the app, start it and exercise three separate devices.
+// Set APP_URL to test an app that is already running instead.
 import assert from 'node:assert/strict'
-import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
 import jsQR from 'jsqr'
-import { trivia } from '../server/content.mjs'
+import { decks } from '../server/deal.mjs'
+import { launchBrowser, startApp } from './browser.mjs'
 
-const url = process.env.APP_URL || 'http://localhost:3000'
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' })
+const app = process.env.APP_URL ? undefined : await startApp()
+const url = process.env.APP_URL || app.url
+const browser = await launchBrowser()
 const errors = []
 const button = (view, name) => view.getByRole('button', { name, exact: true })
 async function visit(view, address) {
@@ -24,6 +26,10 @@ async function device(width, height, mobile = true) {
   return view
 }
 
+// Match the whole label, because one answer can contain another.
+const choice = (view, text) => view.locator('.choice')
+  .filter({ has: view.locator('.choice-label').getByText(text, { exact: true }) })
+
 async function join(phone, name, avatar) {
   await phone.getByLabel('Your name').fill(name)
   await button(phone, avatar).tap()
@@ -33,8 +39,7 @@ async function join(phone, name, avatar) {
 
 async function startNextGame(host, title, code) {
   await button(host, 'Change game').click()
-  await host.getByRole('button').filter({ hasText: title }).click()
-  await host.getByRole('heading', { name: title, exact: true }).waitFor()
+  await button(host, 'Choose ' + title).first().click()
   assert.equal((await host.locator('.code').textContent()).trim(), code)
   await button(host, 'Start game').click()
 }
@@ -64,10 +69,11 @@ try {
   assert.equal(new URL(scan.data).searchParams.get('join'), code)
   assert.ok(await button(host, 'Start game').isDisabled())
   await Promise.all([visit(first, scan.data), visit(second, url)])
-  assert.equal(await first.getByLabel('Room code').inputValue(), code)
-  await button(second, 'Join a room').tap()
+  // A scanned link already names its room. Only a manual join asks for the code.
+  await first.getByRole('heading', { name: 'Join room ' + code }).waitFor()
+  await button(second, 'Join room').tap()
   await second.getByLabel('Room code').fill(code.toLowerCase())
-  await Promise.all([join(first, 'Luna', 'Frog'), join(second, 'Milo', 'Ghost')])
+  await Promise.all([join(first, 'Luna', 'Bolt'), join(second, 'Milo', 'Orbit')])
   await host.getByText('Luna', { exact: true }).waitFor()
   await host.getByText('Milo', { exact: true }).waitFor()
   console.log('Both phones joined via QR and manual code')
@@ -75,12 +81,12 @@ try {
   await button(host, 'Start game').click()
   for (let round = 1; round <= 7; round++) {
     await first.locator('.choice:enabled').first().waitFor()
-    const questionText = await first.locator('.prompt').textContent()
-    const card = trivia.find(entry => questionText === entry.question)
+    const questionText = await first.locator('.question h1').textContent()
+    const card = decks.quiz.find(entry => questionText === entry.question)
     assert.ok(card, 'Expected a trivia prompt')
     await Promise.all([
-      first.locator('.choice').nth(card.correct).tap(),
-      second.locator('.choice').nth((card.correct + 1) % 4).tap(),
+      choice(first, card.choices[card.correct]).tap(),
+      choice(second, card.choices[(card.correct + 1) % 4]).tap(),
     ])
     await host.getByText(card.fact).waitFor()
     await button(host, round === 7 ? 'See results' : 'Next round').click()
@@ -90,7 +96,7 @@ try {
   await button(host, 'Back to lobby').click()
   console.log('Completed all seven trivia rounds and returned to the lobby')
 
-  await startNextGame(host, 'Sketch It!', code)
+  await startNextGame(host, 'Sketch It', code)
   await Promise.all([first, second].map(phone => phone.locator('canvas').waitFor()))
   const [artist, guesser] = await first.locator('[data-word]').isVisible() ? [first, second] : [second, first]
   const word = (await artist.locator('[data-word]').textContent()).trim()
@@ -124,13 +130,14 @@ try {
 
   await startNextGame(host, 'Most Likely', code)
   await Promise.all([first, second].map(phone => phone.locator('.vote').filter({ hasText: 'Luna' }).tap()))
-  await host.getByText('The room picked Luna!').waitFor()
+  await host.getByText('The room picked Luna.').waitFor()
   assert.deepEqual(await host.locator('.score').allTextContents(), ['500', '500'])
   await button(host, 'End room').click()
   await button(host.getByRole('dialog'), 'End room').click()
-  await Promise.all([host, first, second].map(view => button(view, 'Join a room').waitFor()))
+  await Promise.all([host, first, second].map(view => button(view, 'Join room').waitFor()))
   assert.deepEqual(errors, [])
   console.log('Verified voting, reveal and room closure on all devices')
 } finally {
   await browser.close()
+  app?.stop()
 }

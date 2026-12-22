@@ -1,0 +1,242 @@
+import {
+  broadcastCanvas, cancelAnswerGrace, createRoom, hostTimeout, ink, isWaiting, joinPlayer, leavePlayer, members,
+  openRoster, playAction, playingSeat, privateAction, publish, randomHex, recoverRoom, revealIfComplete, roomState,
+  scheduleRemoval, seatExpired, socketState, stopClock, unbind, waitForAnswer,
+} from './rooms.mjs'
+import { watchBacklog } from './backlog.mjs'
+import { atLimit, clientKey, venue, windowLimit } from './clients.mjs'
+import { guard } from './contain.mjs'
+import { clearPhotos, photoAlbum } from './photo.mjs'
+import { attachScreens } from './screens.mjs'
+import { check, cleanText, InvalidAction, TryLater } from './validation.mjs'
+
+const maxRooms = 1000
+
+function closeRoom(rooms, room, reason) {
+  clearPhotos(room)
+  rooms.delete(room.code)
+  room.tv?.close(reason)
+  stopClock(room)
+  clearTimeout(room.expiry)
+  for (const seat of members(room)) unbind(seat, reason)
+}
+
+function refreshExpiry(rooms, room) {
+  clearTimeout(room.expiry)
+  const delay = room.host.socket ? 3 * 60 * 60_000 : hostTimeout(room)
+  room.expiry = setTimeout(() => guard('expiry', undefined, () => closeRoom(rooms, room, 'This room expired.')), delay).unref()
+}
+
+const lookUp = (rooms, code) => rooms.get(cleanText(code, 4).toUpperCase())
+function slowDown(limit, client) {
+  if (limit.blocked(client)) throw new TryLater('Too many attempts. Try again in a minute.')
+}
+
+// Codes are short enough to read aloud, so slow down anyone guessing them.
+function findRoom({ rooms, wrongCodes }, socket, code) {
+  const client = clientKey(socket)
+  slowDown(wrongCodes, client)
+  const room = lookUp(rooms, code)
+  if (!room) wrongCodes.record(client)
+  check(room, 'Room not found. Check the code and try again.')
+  return room
+}
+
+// A held seat always reopens, whatever anyone else on the network has tried.
+// Only failures count: they would otherwise reveal which rooms are open.
+function findSeat({ rooms, lostSeats }, socket, { code, token }) {
+  const room = lookUp(rooms, code)
+  const seat = room && members(room).find(p => p.token && p.token === token)
+  if (seat && !seatExpired(room, seat, Date.now())) return { room, seat }
+  const client = clientKey(socket)
+  slowDown(lostSeats, client)
+  lostSeats.record(client)
+  check(room, 'Room not found. Check the code and try again.')
+  throw new InvalidAction('Your seat is no longer available.')
+}
+
+// An empty room without a host makes way when its network needs the place.
+function makeRoom({ rooms, limits }, client) {
+  if (!atLimit(rooms.values(), client, limits.rooms)) return
+  const spare = [...rooms.values()].find(room => room.client === client && !room.host.socket &&
+    !room.players.length && !room.waiting?.length)
+  check(spare, 'Too many rooms are open on this network. End one first.')
+  closeRoom(rooms, spare)
+}
+
+function enter(service, socket, action) {
+  const { rooms } = service
+  check(!socket.data.tvOnly, 'The TV is display only.')
+  check(!socket.data.session, 'Leave the current room first.')
+  let room, seat
+  if (action.type === 'create') {
+    const client = clientKey(socket)
+    check(rooms.size < maxRooms, 'All rooms are busy. Please try again later.')
+    makeRoom(service, client)
+    do room = createRoom(action.game, action.history)
+    while (rooms.has(room.code))
+    seat = room.host
+    Object.assign(room, {
+      client, close: reason => closeRoom(rooms, room, reason), recover: () => recoverRoom(room),
+    })
+    rooms.set(room.code, room)
+  } else if (action.type === 'resume') {
+    ({ room, seat } = findSeat(service, socket, action))
+    cancelAnswerGrace(playingSeat(room, seat))
+    unbind(seat, 'This seat opened on another device.')
+  } else {
+    room = findRoom(service, socket, action.code)
+    seat = joinPlayer(room, action)
+  }
+  seat.socket = socket
+  delete seat.seenAt
+  if (seat === room.host && seat.playerId) playingSeat(room, seat).connected = true
+  socket.data.session = { room, seat }
+  if (room.host.socket) refreshExpiry(rooms, room)
+  return { room, seat }
+}
+
+function depart(rooms, { room, seat }, leaving) {
+  unbind(seat, leaving ? 'You left the room.' : undefined)
+  if (seat === room.host) {
+    if (leaving) closeRoom(rooms, room, 'The host ended the room.')
+    else {
+      refreshExpiry(rooms, room)
+      if (seat.playerId) {
+        const player = playingSeat(room, seat)
+        seat.seenAt = Date.now()
+        player.connected = false
+        waitForAnswer(room, player)
+        revealIfComplete(room)
+        publish(room)
+      }
+    }
+    return
+  }
+  const waiting = isWaiting(room, seat)
+  if (leaving) leavePlayer(room, seat)
+  else {
+    seat.seenAt = Date.now()
+    if (openRoster(room) || waiting) scheduleRemoval(room, seat)
+    else waitForAnswer(room, seat)
+  }
+  if (!waiting) revealIfComplete(room)
+  publish(room)
+}
+
+function act(service, socket, action, ack) {
+  const { rooms } = service
+  check(action && typeof action.type === 'string', 'Invalid action.')
+  if (['create', 'join', 'resume'].includes(action.type)) {
+    const { room, seat } = enter(service, socket, action)
+    ack({ ok: true, code: room.code, token: seat.token })
+    publish(room)
+    if (isWaiting(room, seat)) socket.emit('state', roomState(room, seat))
+    else if (room.game === 'draw') socket.emit('canvas', room.strokes)
+    return
+  }
+  check(socket.data.session, 'Join a room first.')
+  const { room, seat } = socket.data.session
+  if (action.type === 'leave' || action.type === 'end') {
+    check(action.type === 'leave' || seat === room.host, 'Only the host can end the room.')
+    ack({ ok: true })
+    depart(rooms, { room, seat }, true)
+    return
+  }
+  const timeout = hostTimeout(room)
+  const result = playAction(room, seat, action)
+  ack({ ok: true, ...result })
+  if (room.host.socket || timeout !== hostTimeout(room)) refreshExpiry(rooms, room)
+  if (action.type === 'swap' && !result.correct) return
+  if (privateAction(action.type)) {
+    socket.emit('state', socketState(room, seat))
+    return
+  }
+  publish(room)
+  // A start can move existing lobby sockets into the waiting list.
+  // Send their private reservation once, before any drawing broadcasts.
+  if (action.type === 'start') {
+    for (const guest of room.waiting) guest.socket?.emit('state', roomState(room, guest))
+  }
+  if (room.game === 'draw' && ['start', 'next', 'lobby'].includes(action.type)) broadcastCanvas(room)
+}
+
+const viewing = socket => socket.data.session ?? socket.data.tv ?? {}
+
+export function attachRooms(io, limits = venue) {
+  const rooms = new Map()
+  const connections = new Map()
+  const actionsByClient = windowLimit(limits.actionsPerSecond, 1000)
+  const service = {
+    rooms, limits, wrongCodes: windowLimit(limits.wrongCodes, 60_000), lostSeats: windowLimit(limits.lostSeats, 60_000),
+  }
+  attachScreens(io, socketState, randomHex, limits)
+  io.httpServer?.once('close', () => {
+    for (const room of rooms.values()) closeRoom(rooms, room)
+  })
+  io.on('connection', socket => {
+    const client = clientKey(socket)
+    connections.set(client, (connections.get(client) ?? 0) + 1)
+    socket.on('disconnect', () => {
+      const left = connections.get(client) - 1
+      if (left) connections.set(client, left)
+      else connections.delete(client)
+    })
+    if (connections.get(client) > limits.connections) {
+      socket.disconnect(true)
+      return
+    }
+    const sendWhenRead = watchBacklog(socket)
+    let since = Date.now(), actions = 0, strokes = 0, syncs = 0
+    function tick() {
+      if (Date.now() - since >= 1000) {
+        since = Date.now()
+        actions = strokes = syncs = 0
+      }
+    }
+    // Leaving clears the room and joining sets it, so check on both sides of the event.
+    function contain(label, run, refuse = _reply => {}) {
+      const { room } = viewing(socket)
+      return guard(label, () => room ?? viewing(socket).room, run, refuse)
+    }
+    socket.on('action', (action, callback) => {
+      const ack = typeof callback === 'function' ? callback : () => {}
+      contain('action', () => {
+        tick()
+        actionsByClient.record(client)
+        if (++actions > 30 || actionsByClient.blocked(client)) throw new TryLater('Please slow down and try again.')
+        act(service, socket, action, ack)
+      }, ack)
+    })
+    socket.on('ink', data => contain('ink', () => {
+      tick()
+      if (socket.data.session && ++strokes <= 240) ink(socket.data.session, data)
+    }))
+    socket.on('pulse', callback => {
+      if (socket.data.session && typeof callback === 'function') callback()
+    })
+    socket.on('photo:read', (request, callback) => {
+      if (typeof callback !== 'function') return
+      contain('photos', () => {
+        tick()
+        if (++syncs > 5) return callback(null)
+        sendWhenRead('photos', () => contain('photos', () => {
+          const { room, seat } = viewing(socket)
+          callback(room && !isWaiting(room, seat) ? photoAlbum(room, request) : null)
+        }, () => callback(null)))
+      }, () => callback(null))
+    })
+    socket.on('sync', () => contain('sync', () => {
+      tick()
+      if (++syncs > 5) return
+      sendWhenRead('canvas', () => contain('sync', () => {
+        const { room, seat } = viewing(socket)
+        if (room?.game === 'draw' && !isWaiting(room, seat)) socket.emit('canvas', room.strokes)
+      }))
+    }))
+    socket.on('disconnect', () => contain('disconnect', () => {
+      if (socket.data.session) depart(rooms, socket.data.session, false)
+    }))
+  })
+  return rooms
+}

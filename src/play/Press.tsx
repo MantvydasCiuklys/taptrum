@@ -9,12 +9,15 @@ import {useDraft} from './useDraft'
 import './press.css'
 
 // Each mark has a distinct silhouette and a single upright orientation.
+// Marks are drawn one at a time, never as a list.
+/* oxlint-disable react/jsx-key */
 const marks=[
   <path d="M4 25 32 3l28 22-9 11-19-15-19 15Zm0 24 28-22 28 22-9 11-19-15-19 15Z"/>,
   <path d="M32 61C12 58 1 41 4 17c9 1 16 6 19 13C19 16 25 7 32 3c7 4 13 13 9 27 3-7 10-12 19-13 3 24-8 41-28 44Z"/>,
   <><circle cx="32" cy="15" r="12"/><path d="M3 25h12a17 17 0 0 0 34 0h12a29 29 0 0 1-58 0Z"/><rect x="20" y="57" width="24" height="6" rx="3"/></>,
   <path d="M5 59V32a27 27 0 1 1 54 0v27H44V32a12 12 0 0 0-24 0v27Zm21 0V36a6 6 0 0 1 12 0v23Z"/>,
 ]
+/* oxlint-enable react/jsx-key */
 
 function Mark({shape,turn=0}:{shape:number;turn?:number}){
   return <svg className="stamp-mark" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">

@@ -1,7 +1,7 @@
 import {Bookmark, Play} from 'lucide-react'
 import {GameArt,GameMeta} from './GameArt'
 import {games} from './games'
-import {gameLines} from './gameLines'
+import {gameInfo} from './gameInfo'
 import type {Game} from './protocol'
 import type {CSSProperties} from 'react'
 
@@ -26,7 +26,7 @@ export function GameTile({id,saved,players,busy,changing,priority,preview,choose
       <div className="art"><GameArt id={id} priority={priority}/></div>
       <div className="card-copy">
         <h3>{game.title}</h3>
-        <p id={'game-'+id+'-summary'}>{gameLines[id]}</p>
+        <p id={'game-'+id+'-summary'}>{gameInfo[id].line}</p>
         <div id={'game-'+id+'-meta'}><GameMeta id={id} players={players}/></div>
       </div>
     </button>

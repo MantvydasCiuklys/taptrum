@@ -56,6 +56,7 @@ export function configureCustom(room, action, seat = room.host, paired = room.se
   check(action.mode === 'only' || action.mode === 'mix', 'Choose custom cards only or mix them in.')
   check(Array.isArray(action.cards) && action.cards.length >= 1 && action.cards.length <= customLimits.cards,
     `Add between 1 and ${customLimits.cards} cards.`)
+  /** @type {any[]} */
   const cards = Array.from(action.cards, (card, i) => cleanCard(game, card, i))
   if (game === 'imposter' && paired) {
     check(cards.every(card => card.other), 'Add a second word to every card or choose Classic.')

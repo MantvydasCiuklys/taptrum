@@ -375,6 +375,7 @@ export type Action = {position?:string} & (
  | {type:'kick';id:string}
  | {type:'answer';round:number;stage?:Stage; value:number|string;effect?:number;replacement?:string;prediction?:number;bank?:boolean} //index or player id or text guess
 )
-export type Ack = {ok:boolean;error?:string; code?:string;token?:string; correct?:boolean;close?:boolean}
+// retry means a refusal is temporary, so keep any saved seat.
+export type Ack = {ok:boolean;error?:string;retry?:boolean; code?:string;token?:string; correct?:boolean;close?:boolean}
 // client to server "action"(Action, ack: (Ack)=>void), "ink"(Ink) incremental, "sync"() request canvas.
 // server to client "state"(Room), "closed"(string reason), "ink"(Ink) incremental (to everyone except drawer), "canvas"(Stroke[]) on join/resume/round change or sync

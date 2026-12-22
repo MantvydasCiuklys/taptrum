@@ -1,4 +1,5 @@
 import {games,isTeam,gameIds} from './games'
+import {gameInfo} from './gameInfo'
 import {restore} from './preferences'
 import type {Game} from './protocol'
 
@@ -15,22 +16,16 @@ export type Need=typeof needs[number]['key']
 export type Options={size:number;maxMinutes:number;needs:Need[]}
 export const blank:Options={size:0,maxMinutes:0,needs:[]}
 
-// Classify the standard game. A custom deck can change the reading level
-// or subject matter. A game's title and category alone aren't sufficient.
-const typing=new Set<Game>(['link','dub','draw','identity','estimate','punchline','whosaid','sync','relay','museum','bill'])
-const talking=new Set<Game>(['flip','picture','callback','bags','parcel','taxi','cross','rank','imposter','mime','describe','signal','market','edit','jobs','train','table','setlist','plot','buzzer','tales'])
-const personal=new Set<Game>(['photo','likely','dilemma','readroom','whosaid','spotlight','mood','tales'])
-const visual=new Set<Game>(['picture','wake','beacon','bags','bank','lift','photo','signal','recall','interval','press','mosaic','plot','shelf','lens','sky','shop'])
-const spotlight=new Set<Game>(['flip','picture','callback','cross','imposter','mime','describe','edit','jobs','setlist','plot','buzzer','tales'])
 export function meets(id:Game,need:Need) {
+  const {traits}=gameInfo[id]
   switch(need){
-    case 'taps':return !typing.has(id)
-    case 'quiet':return !talking.has(id)&&!['mix','intro','dub'].includes(id)&&id!=='spotted'
-    case 'offstage':return !spotlight.has(id)
-    case 'neutral':return !personal.has(id)
-    case 'visual':return visual.has(id)
+    case 'taps':return !traits.includes('typing')
+    case 'quiet':return !traits.includes('talking')&&!traits.includes('audio')
+    case 'offstage':return !traits.includes('spotlight')
+    case 'neutral':return !traits.includes('personal')
+    case 'visual':return traits.includes('visual')
     case 'together':return id!=='rank'&&isTeam(id)
-    case 'apart':return !['flip','callback','mime','spotted','mix','intro'].includes(id)
+    case 'apart':return !traits.includes('inPerson')
   }
 }
 
@@ -39,7 +34,7 @@ export function apartAdvice(id:Game){
   if(id==='jobs')return 'Use a voice call. Name the prop out loud before you pitch.'
   if(id==='press')return 'Play solo on each phone. No call needed.'
   if(id==='dub')return 'Read the captions on your phone. No call needed.'
-  return talking.has(id)?'Join a voice call with your group. Keep your screen private.':
+  return gameInfo[id].traits.includes('talking')?'Join a voice call with your group. Keep your screen private.':
     'Everyone plays on their own screen. No call needed.'
 }
 

@@ -154,7 +154,14 @@ function App(){
       if(data.type==='join')finishJoin()
       if(!result.ok){
         const reason = result.error??'Couldn’t complete that action.'
-        if(data.type==='resume'){
+        if(data.type==='resume'&&result.retry){
+          // The server couldn't settle this yet. Keep the seat and ask again.
+          if(currentSeat()){
+            setNotice(reason)
+            window.setTimeout(()=>{if(currentSeat()&&socket.connected)socket.disconnect().connect()},5000)
+          }else setError(reason)
+        }
+        else if(data.type==='resume'){
           forgetPlayer(data.token)
           if(offerRejoin(reason,data.code))return
           if(!currentSeat()||(!last.current&&joinCode)){

@@ -1,0 +1,78 @@
+import { drawAliases } from './decks/sketch.mjs'
+import { check, cleanText } from './validation.mjs'
+
+const aliases = {
+  ...drawAliases,
+  rabbit: ['bunny'], turtle: ['tortoise'], burger: ['hamburger', 'cheeseburger'],
+  donut: ['doughnut'], grapes: ['grape'], cherries: ['cherry'], icecream: ['icecreamcone'],
+  lightning: ['lightningbolt'], tornado: ['twister'], airplane: ['aeroplane', 'plane'],
+  rocket: ['rocketship'], bicycle: ['bike'], helicopter: ['chopper'], truck: ['lorry'],
+  drum: ['drums'], microphone: ['mic'], dice: ['die'], shirt: ['tshirt'], watch: ['wristwatch'],
+  cup: ['mug'], phone: ['telephone', 'smartphone', 'cellphone', 'mobilephone'],
+  television: ['tv'], backpack: ['rucksack'],
+  ladybug: ['ladybird', 'ladybeetle'], firefly: ['lightningbug'], hippo: ['hippopotamus'], rhino: ['rhinoceros'],
+  starfish: ['seastar'], stingray: ['ray'], dinosaur: ['dino', 'trex', 'tyrannosaurus'],
+  clover: ['fourleafclover', 'shamrock'], palmtree: ['palm'], beehive: ['hive'],
+  wave: ['oceanwave'], well: ['wishingwell'], kiwi: ['kiwifruit'],
+  corn: ['maize', 'cornonthecob'], pancakes: ['pancake'], noodles: ['noodle', 'spaghetti'],
+  lollipop: ['lolly', 'sucker'], chocolate: ['chocolatebar', 'barofchocolate'], peanut: ['peanuts'],
+  popsicle: ['icelolly', 'icepop'], soda: ['sodacan', 'softdrink', 'pop'],
+  kettle: ['teakettle'], fridge: ['refrigerator'], fryingpan: ['pan', 'skillet'],
+  bathtub: ['bath', 'tub'], sofa: ['couch'], lightbulb: ['bulb'], flashlight: ['torch'],
+  laptop: ['computer', 'laptopcomputer'], headphones: ['headset'], earring: ['earrings'],
+  mitten: ['mitt', 'mittens'], tie: ['necktie'], zipper: ['zip'], cane: ['walkingstick'],
+  tooth: ['teeth'], mustache: ['moustache'], braid: ['plait'], taxi: ['cab', 'taxicab'],
+  skis: ['ski'], trafficlight: ['trafficlights', 'stoplight'], wheel: ['tire', 'tyre'],
+  astronaut: ['spaceman'], chef: ['cook'], ballerina: ['balletdancer'], firefighter: ['fireman'],
+  bowlingpin: ['bowlingpins'], golfclub: ['putter'], swing: ['swings', 'swingset'],
+  seesaw: ['teetertotter'], puzzle: ['jigsaw', 'jigsawpuzzle', 'puzzlepiece'],
+}
+function normalized(value) {
+  return value.normalize('NFKD').toLowerCase().replace(/^(?:a|an|the) /, '').replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+// A misspelling can earn a private hint, never a point or an answer leak.
+// Include transposed neighbours as well as a single extra/missing letter.
+function almostName(value, name) {
+  if (name.length < 5 || value.length < 4 || Math.abs(value.length - name.length) > 1) return false
+  let i = 0
+  while (i < value.length && value[i] === name[i]) i++
+  if (value.length < name.length) return value.slice(i) === name.slice(i + 1)
+  if (name.length < value.length) return value.slice(i + 1) === name.slice(i)
+  return value.slice(i + 1) === name.slice(i + 1) ||
+    (value[i] === name[i + 1] && name[i] === value[i + 1] && value.slice(i + 2) === name.slice(i + 2))
+}
+
+export function phraseKey(value) {
+  return value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '')
+    .replace(/^[^\p{L}\p{N}]*(?:a|an|the)[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/u, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+}
+
+export function guessWord(room, player, text, points) {
+  const guess = cleanText(text, 60)
+  check(guess, 'Enter a guess of up to 60 characters.')
+  const value = normalized(guess)
+  const { card } = room
+  if (room.game === 'identity') {
+    const identity = card.identities[player.id]
+    const names = [identity.name, ...identity.aliases].map(normalized)
+    const correct = names.includes(value)
+    if (correct) {
+      if (!room.accuracyOnly) card.first ??= player.id
+      player.answer = true
+      player.gain = points + (card.first === player.id ? 300 : 0)
+    }
+    return { correct, close: !correct && names.some(name => almostName(value, name)) }
+  }
+  const key = normalized(card)
+  const correct = value === key || (Object.hasOwn(aliases, key) && aliases[key].includes(value))
+  room.guesses.push({ id: player.id, text: correct ? '' : guess, correct })
+  if (room.guesses.length > 10) room.guesses.shift()
+  if (correct) {
+    player.answer = true
+    player.gain = points
+    room.players.find(p => p.id === room.drawer).gain += 500
+  }
+  return { correct }
+}

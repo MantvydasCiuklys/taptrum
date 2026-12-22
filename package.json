@@ -8,10 +8,15 @@
   "type": "module",
   "scripts": {
     "dev": "node --env-file-if-exists=.env.development.local server/index.mjs --dev",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run types && vite build",
     "start": "node server/start.mjs",
+    "lint": "oxlint",
+    "types": "tsc --noEmit && tsc -p tsconfig.server.json",
     "test": "node --test test/*.test.mjs",
-    "build:site": "tsc --noEmit && node scripts/build-site.mjs && node scripts/verify-site.mjs"
+    "test:e2e": "npm run build && node test/play.mjs",
+    "check": "npm run lint && npm run types && npm test",
+    "prepare": "node -e \"import('./scripts/hooks.mjs').catch(() => {})\"",
+    "build:site": "npm run types && node scripts/build-site.mjs && node scripts/verify-site.mjs"
   },
   "dependencies": {
     "@clerk/react": "^6.22.2",
@@ -37,6 +42,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsqr": "^1.4.0",
+    "oxlint": "^1.99.0",
     "playwright": "^1.66.0",
     "pngjs": "^7.0.0",
     "typescript": "^7.0.2",
