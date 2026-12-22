@@ -14,6 +14,7 @@
 .reserved .in-label{margin:19px auto 22px}
 .reserved>p{margin:19px auto 30px;text-wrap:pretty}
 .reserved .text-button{color:var(--text);margin-top:18px}
+.reserved .running-rules{margin:16px 2px 0;font-size:15px;line-height:1.5;text-align:left;color:var(--text)}
 .running-now{gap:16px;padding:12px;background:var(--panel);border-radius:16px;border:1px solid var(--line);text-align:left}
 .running-now img{width:98px;height:66px;object-fit:cover;border-radius:11px}
 .running-now small{font-weight:490;color:var(--text);font-size:14px}

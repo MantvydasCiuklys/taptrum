@@ -48,6 +48,7 @@ export type Track = {cue:string;lead:string;listener:string}
 export type Reservation = {
   phase:'waiting'
   resting?:boolean
+  nextRound?:boolean // joins before this game ends
   waiting:true
   me:string
   game:Game
@@ -234,6 +235,7 @@ export type Room = {
   canPause?:boolean
   pausedMs?:number
   waitingCount?:number
+  lateJoin?:boolean // new players get in from the next round
   featured?:string
   axes?:[string,string,string,string]
   prediction?:number
