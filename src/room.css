@@ -488,7 +488,7 @@
 }
 
 /* A big group or a tall poster can push the last step off a laptop screen. */
-.app:not(:has(.cheer-bar)) .room.results .result-actions{
+.app:not(:has(.cheer-bar:not(.below))) .room.results .result-actions{
   position:sticky;bottom:0;z-index:3;margin-top:0;padding-block:14px max(10px,env(safe-area-inset-bottom));
   background:linear-gradient(#10101200,var(--bg) 14px)
 }
@@ -497,5 +497,12 @@
 @media(min-width:761px){
   .results .final-scores:is(:has(>:nth-child(5):last-child),:has(>:nth-child(7):last-child))>:last-child{
     grid-column:1/-1;justify-self:center;width:calc(50% - 4px)
+  }
+}
+
+/* The same goes for a player who runs the game from their own phone. */
+@media(min-height:481px){
+  .room.match.player .remote-next{
+    position:sticky;bottom:max(14px,env(safe-area-inset-bottom));z-index:3;width:100%;box-shadow:0 8px 14px 14px var(--bg)
   }
 }
