@@ -4,6 +4,7 @@ import {pressScore} from '../../shared/press.mjs'
 import {shopValue,shopBonus} from '../../shared/shop.mjs'
 import {skyTops,skyHits,skyClue,validSkyOrder} from '../../shared/sky.mjs'
 import {completed} from '../../shared/spotted.mjs'
+import {timingPoints} from '../../shared/estimate.mjs'
 
 const practiceHands=[
   [{number:12,symbol:2},{number:8,symbol:0},{number:10,symbol:0}],
@@ -277,7 +278,7 @@ export const skill:Examples={
       const answers={you:move.value,maya:3482,finn:2984,jo:3641}
       const distance=(ms:number)=>Math.abs(ms-room.targetMs!)
       const best=Math.min(...Object.values(answers).map(distance))
-      return reveal(room,answers,ms=>distance(ms)===best?1000:0)
+      return reveal(room,answers,ms=>timingPoints(distance(ms),best))
     },
   },
 

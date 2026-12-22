@@ -448,3 +448,4 @@
   .results .plot-outro{margin-top:14px}
   .results .plot-credits img{width:72px}
 }
+.room .round-bar>span.double-round{color:var(--lime);font-weight:650}

@@ -1,6 +1,6 @@
 import { difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws, packDeck } from '../shared/quiz-codec.mjs'
-import { games } from '../shared/games.mjs'
+import { countsDouble, games } from '../shared/games.mjs'
 import { sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
 import { paceOptions, reviewSeconds, secondsFor } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics } from './deal.mjs'
@@ -457,7 +457,7 @@ export function revealRound(room, now = Date.now()) {
     delete room.pendingDraw
   }
   room.endAt = 0
-  finishScoring(room)
+  finishScoring(room, countsDouble(room.game, room.round, total(room)))
   noteRound(room)
   // Rotate automatically to the next player's untimed ready screen.
   // The host or guesser can hold the recap for a longer review.

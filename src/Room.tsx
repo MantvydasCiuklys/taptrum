@@ -6,7 +6,7 @@ import type { Socket } from 'socket.io-client'
 import {NightSummary} from './Night'
 import {ArrivalCount} from './Arrivals'
 import {QuizSupply,replayPack} from './QuizSupply'
-import { games, isTeam } from './games'
+import { countsDouble, games, isTeam } from './games'
 import {GroupPrompt} from './GroupPrompt'
 import {Briefing} from './Briefing'
 import {useFit} from './useFit'
@@ -131,7 +131,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   return <div className="match-frame"><main ref={board} className={'room match '+(host?'host':'player')}>
     <div className="round-bar">
       <span>{games[room.game].title}</span>
-      <span>{roundLabel(room)}</span>
+      <span className={countsDouble(room.game,room.round,room.total)?'double-round':undefined}>{roundLabel(room)}</span>
       {reveal?<strong>{gallery?'Gallery':'Results'}</strong>:gettingReady?<strong>Get ready</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}
     </div>
     {!!room.pausedMs&&<Break {...props}/>}
