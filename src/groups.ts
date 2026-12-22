@@ -1,5 +1,6 @@
 import {useSyncExternalStore} from 'react'
 import {currentSeat} from './seats'
+import type {Game} from './protocol'
 
 // The build validates the key against the selected environment. Never mount
 // Clerk on another host, including a LAN address used to join a local game.
@@ -12,6 +13,8 @@ export const accountsAvailable = import.meta.env.VITE_ACCOUNTS_ENABLED === 'true
 export type Group={id:string;name:string}
 export type Member={id:string;name:string;avatar:number}
 export type Standing=Member&{wins:number;games:number;nights:number}
+export type PastNight={id:string;startedAt:number;people:{name:string;wins:number}[];games:{game:Game;winners:string[]}[]}
+export type Details={group:Group;standings:Standing[];nights:PastNight[]}
 type Reply<T>=({ok:true}&T)|{ok:false;error:string}
 export type GetToken=()=>Promise<string|null>
 

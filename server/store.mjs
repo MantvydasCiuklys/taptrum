@@ -8,6 +8,7 @@ export const nightGap = 6 * hour
 export const keepUnused = 548 * 24 * hour
 export const groupLimit = 20
 export const memberLimit = 200
+const nightsShown = 30
 
 const migrations = [`
   CREATE TABLE groups (
@@ -78,6 +79,7 @@ export function openStore(path) {
     group: 'SELECT id, name FROM groups WHERE id = ? AND owner = ?',
     addGroup: 'INSERT INTO groups (id, owner, name, created_at, used_at) VALUES (?, ?, ?, ?, ?)',
     touch: 'UPDATE groups SET used_at = ? WHERE id = ?',
+    renameGroup: 'UPDATE groups SET name = ? WHERE id = ? AND owner = ?',
     removeGroup: 'DELETE FROM groups WHERE id = ? AND owner = ?',
     prune: 'DELETE FROM groups WHERE used_at < ?',
     members: 'SELECT id, name, avatar FROM members WHERE group_id = ? ORDER BY name COLLATE NOCASE, created_at',
@@ -96,6 +98,11 @@ export function openStore(path) {
     addPlayer: 'INSERT OR IGNORE INTO players (result_id, member_id, won) VALUES (?, ?, ?)',
     movePlays: `INSERT INTO players (result_id, member_id, won) SELECT result_id, ?, won FROM players WHERE member_id = ?
       ON CONFLICT (result_id, member_id) DO UPDATE SET won = max(won, excluded.won)`,
+    movePlay: `UPDATE OR IGNORE players SET member_id = ? WHERE result_id = ? AND member_id = ?`,
+    nights: 'SELECT id, started_at AS startedAt FROM nights WHERE group_id = ? ORDER BY last_at DESC LIMIT ?',
+    nightPlays: `SELECT r.id, r.game, p.member_id AS member, p.won, m.name FROM results r
+      JOIN players p ON p.result_id = r.id JOIN members m ON m.id = p.member_id
+      WHERE r.night_id = ? ORDER BY r.played_at, r.rowid, m.name COLLATE NOCASE`,
     standings: `SELECT m.id, m.name, m.avatar, count(p.result_id) AS games,
         coalesce(sum(p.won), 0) AS wins, count(DISTINCT r.night_id) AS nights
       FROM members m LEFT JOIN players p ON p.member_id = m.id LEFT JOIN results r ON r.id = p.result_id
@@ -146,5 +153,23 @@ export function openStore(path) {
       sql.touch.run(Date.now(), group)
     }),
     standings: group => sql.standings.all(group),
+    renameGroup: (id, owner, name) => { sql.renameGroup.run(name, id, owner) },
+    reassign: (results, from, into) => transaction(() => {
+      for (const id of results) sql.movePlay.run(into, id, from)
+    }),
+    nights: (group, limit = nightsShown) => sql.nights.all(group, limit).map(({ id, startedAt }) => {
+      const games = new Map(), people = new Map()
+      for (const play of sql.nightPlays.all(id)) {
+        const game = games.get(play.id) ?? { game: play.game, winners: [] }
+        games.set(play.id, game)
+        const person = people.get(play.member) ?? { name: play.name, wins: 0 }
+        people.set(play.member, person)
+        if (!play.won) continue
+        game.winners.push(play.name)
+        person.wins++
+      }
+      const played = [...people.values()].sort((a, b) => b.wins - a.wins)
+      return { id, startedAt, people: played, games: [...games.values()] }
+    }).filter(night => night.games.length),
   }
 }

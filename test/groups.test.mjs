@@ -251,3 +251,51 @@ test('only the host is offered to save, after a finished game, and everyone sees
   assert.deepEqual(roomState(room, ana).group, { name: 'Crew', saved: 'yes' })
   assert.equal((await s.call('standings', night.key(ana))).me, member)
 })
+
+test('the owner can review nights, rename, merge duplicates and remove people', async t => {
+  const s = await site(t)
+  const night = s.room('Ana', 'Ben', 'Benny')
+  const { group } = await s.call('save', { ...night.host, name: 'Crew' }, { as: 'a' })
+  await s.call('save', { ...s.room('X').host, name: 'Work' }, { as: 'a' })
+  night.play(1, 2, 2)
+  night.play(5, 0, 1)
+  const mine = (action, body) => s.call(action, { group: group.id, ...body }, { as: 'a' })
+  const { standings, nights } = await mine('details')
+  assert.equal(nights.length, 1)
+  assert.deepEqual(nights[0].games, [{ game: 'quiz', winners: ['Ben', 'Benny'] }, { game: 'quiz', winners: ['Ana'] }])
+  const id = name => standings.find(m => m.name === name).id
+  assert.equal((await mine('rename', { name: 'work' })).ok, false)
+  assert.equal((await mine('rename', { name: 'Friday' })).group.name, 'Friday')
+  assert.equal(night.room.group.name, 'Friday')
+  assert.match((await mine('merge', { from: id('Benny'), into: id('Ben') })).error, /open room/)
+  assert.match((await mine('remove', { member: id('Ana') })).error, /open room/)
+  night.room.players = []
+  assert.equal((await mine('merge', { from: id('Ben'), into: id('Ben') })).ok, false)
+  // They shared a game that both won. It counts once.
+  const merged = await mine('merge', { from: id('Benny'), into: id('Ben') })
+  assert.deepEqual(merged.standings.map(m => [m.name, m.wins, m.games]), [['Ana', 1, 2], ['Ben', 1, 2]])
+  assert.deepEqual((await mine('remove', { member: id('Ana') })).standings.map(m => m.name), ['Ben'])
+  for (const action of ['details', 'rename', 'merge', 'remove']) {
+    assert.equal((await s.call(action, { group: group.id, name: 'Z', from: id('Ben'), into: id('Ana'), member: id('Ben') }, { as: 'b' })).ok, false)
+  }
+})
+
+test('the host can have a player asked again, and only tonight’s results move', async t => {
+  const s = await site(t)
+  const one = s.room('Ana', 'Ben')
+  const { group } = await s.call('save', { ...one.host, name: 'Crew' }, { as: 'a' })
+  one.play(3, 0)
+  const two = s.room('Cy', 'Ben')
+  await s.call('open', { ...two.host, group: group.id }, { as: 'a' })
+  const [cy, ben] = two.seats
+  const { members } = await s.call('member', two.key(cy))
+  await s.call('member', { ...two.key(cy), choice: members.find(m => m.name === 'Ana').id })
+  two.play(4, 0)
+  assert.deepEqual((await s.table(two)).Ana, [2, 2, 1])
+  assert.equal((await s.call('askAgain', { ...two.key(ben), player: cy.id })).ok, false)
+  assert.equal((await s.call('askAgain', { ...two.host, player: cy.id })).ok, true)
+  assert.equal(roomState(two.room, cy).group.saved, 'ask')
+  await s.call('member', { ...two.key(cy), choice: 'new' })
+  const table = await s.table(two)
+  assert.deepEqual([table.Ana, table.Cy], [[1, 1, 1], [1, 1, 1]])
+})
