@@ -15,7 +15,7 @@ function sabotage(t, game, hook) {
 
 test('a broken answer handler reports the error, answers the phone and keeps the round running', async t => {
   const { host, join } = await setup(t, 'dilemma')
-  const [ari, bo] = [await join('Ari'), await join('Bo')]
+  const [ari, bo, cam] = [await join('Ari'), await join('Bo'), await join('Cam')]
   await host.send('start')
   await ari.wait(r => r.phase === 'play')
   const reports = sabotage(t, 'dilemma', 'submit')
@@ -24,13 +24,13 @@ test('a broken answer handler reports the error, answers the phone and keeps the
   assert.equal(reports.mock.callCount(), 1)
   assert.equal(host.view.phase, 'play')
   registry.dilemma.submit = () => {}
-  await Promise.all([ari.answer(0), bo.answer(1)])
+  await Promise.all([ari.answer(0), bo.answer(1), cam.answer(1)])
   await host.wait(r => r.phase === 'reveal')
 })
 
 test('error reports leave out codes, names, tokens and answers', async t => {
   const { host, code, token, join } = await setup(t, 'dilemma')
-  const [ari] = [await join('Ariadne'), await join('Bo')]
+  const [ari] = [await join('Ariadne'), await join('Bo'), await join('Cam')]
   await host.send('start')
   await ari.wait(r => r.phase === 'play')
   const reports = sabotage(t, 'dilemma', 'submit')
@@ -126,6 +126,7 @@ test('a room that cannot even return to the lobby closes with an explanation', a
   const { host, rooms, room, join } = await setup(t, 'dilemma')
   const ari = await join('Ari')
   await join('Bo')
+  await join('Cam')
   await host.send('start')
   await ari.wait(r => r.phase === 'play')
   sabotage(t, 'dilemma', 'submit')

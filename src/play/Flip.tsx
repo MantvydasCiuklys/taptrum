@@ -96,17 +96,19 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
   const editable=mine&&!room.practice
   const seconds=useSeconds(room)
   const canHold=!room.display&&(mine||room.me==='host'||room.me===room.remote)
-  let best=0,streak=0
+  const best=room.flip?.best
+  const friends=room.players.filter(p=>p!==actor&&!p.left)
+  let longest=0,streak=0
   for(const card of cards){
     streak=card.solved?streak+1:0
-    best=Math.max(best,streak)
+    longest=Math.max(longest,streak)
   }
   return <section className="flip-review">
     <span className="kicker">{room.flip?.finished?'Deck complete':'Turn complete'}</span>
     <h1>{!room.sharedPhone&&(mine||room.practice)?'You':actor.name} got {room.solved} right</h1>
     <div className="flip-summary">
       <span>{room.passed} passed</span>
-      {best>1&&<span><Flame/>{best} in a row</span>}
+      {longest>1&&<span><Flame/>{longest} in a row</span>}
     </div>
     {room.flip?.lastWord&&<p>Last card · <b>{room.flip.lastWord}</b></p>}
     {next&&<div className="flip-handoff">
@@ -114,6 +116,12 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
       {canHold&&!!room.endAt&&<button className="small secondary" disabled={busy}
         onClick={()=>action({type:'flipHold',round:room.round})}><Pause/>Hold recap</button>}
     </div>}
+    {best&&!editable&&<p className="flip-best"><Hand/>{room.players.find(p=>p.id===best)?.name} gave the best clues · +2</p>}
+    {editable&&friends.length>1&&<fieldset className="flip-thanks">
+      <legend>Who gave the best clues? They get 2 points.</legend>
+      {friends.map(p=><button key={p.id} aria-pressed={p.id===best} disabled={busy}
+        onClick={()=>action({type:'flipBest',round:room.round,id:p.id})}>{p.id===best&&<Check/>}{p.name}</button>)}
+    </fieldset>}
     {editable&&cards.length>0&&<p>Tap a card to correct a score.</p>}
     {(!room.display||cards.length<=8)&&cards.length>0&&<div className="flip-log">
       {cards.map(({word,solved},index)=>{

@@ -37,11 +37,17 @@ async function join(phone, name, avatar) {
   await button(phone, 'Leave room').waitFor()
 }
 
+// The first round waits until the group has read the rules.
+async function begin(host) {
+  await button(host, 'Start game').click()
+  await button(host, 'Everyone’s ready').click()
+}
+
 async function startNextGame(host, title, code) {
   await button(host, 'Change game').click()
   await button(host, 'Choose ' + title).first().click()
   assert.equal((await host.locator('.code').textContent()).trim(), code)
-  await button(host, 'Start game').click()
+  await begin(host)
 }
 
 async function waitForInk(view, x = 0.5) {
@@ -78,7 +84,7 @@ try {
   await host.getByText('Milo', { exact: true }).waitFor()
   console.log('Both phones joined via QR and manual code')
 
-  await button(host, 'Start game').click()
+  await begin(host)
   for (let round = 1; round <= 7; round++) {
     await first.locator('.choice:enabled').first().waitFor()
     const questionText = await first.locator('.question h1').textContent()
@@ -128,13 +134,17 @@ try {
   await button(host.getByRole('dialog'), 'Back to lobby').click()
   console.log('Verified touch drawing, synchronized pixels, reconnection and guess checking')
 
+  // Voting needs a third player, who can arrive between games.
+  const third = await device(412, 915)
+  await visit(third, scan.data)
+  await join(third, 'Kai', 'Flame')
   await startNextGame(host, 'Most Likely', code)
-  await Promise.all([first, second].map(phone => phone.locator('.vote').filter({ hasText: 'Luna' }).tap()))
+  await Promise.all([first, second, third].map(phone => phone.locator('.vote').filter({ hasText: 'Luna' }).tap()))
   await host.getByText('The room picked Luna.').waitFor()
-  assert.deepEqual(await host.locator('.score').allTextContents(), ['500', '500'])
+  assert.deepEqual(await host.locator('.score').allTextContents(), ['500', '500', '500'])
   await button(host, 'End room').click()
   await button(host.getByRole('dialog'), 'End room').click()
-  await Promise.all([host, first, second].map(view => button(view, 'Join room').waitFor()))
+  await Promise.all([host, first, second, third].map(view => button(view, 'Join room').waitFor()))
   assert.deepEqual(errors, [])
   console.log('Verified voting, reveal and room closure on all devices')
 } finally {

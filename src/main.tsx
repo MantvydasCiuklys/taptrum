@@ -102,7 +102,7 @@ function App(){
   const host = room?.me==='host'||room?.hosting
   const seated=room??reservation
   const betweenSightings=room?.game==='spotted'&&room.phase==='play'&&room.me!=='host'
-  useWakeLock((!!reservation&&!reservation.resting)||!!room&&!betweenSightings&&(host||room.phase==='play'||room.phase==='reveal'||room.remote===room.me))
+  useWakeLock((!!reservation&&!reservation.resting)||!!room&&!betweenSightings&&(host||room.phase==='intro'||room.phase==='play'||room.phase==='reveal'||room.remote===room.me))
   // Prepare play while guests assemble so the clock never waits on game art.
   useEffect(()=>{
     if(room?.phase==='lobby')void loadStage().catch(()=>{})
@@ -262,7 +262,7 @@ function App(){
         if(next.phase==='reveal' && next.me!=='host' && next.game!=='bank'){
           const player=next.players.find(p=>p.id===next.me)
           sound.play(player?.gain?'correct':'reveal')
-        }else if(next.phase!=='lobby') sound.play(next.phase)
+        }else if(next.phase!=='lobby') sound.play(next.phase==='intro'?'ready':next.phase)
       }
       if(next.phase==='lobby' && next.players.length>(prev?.players.length??0)){
         const ready=next.players.filter(p=>p.connected&&!p.resting).length===games[next.game].min
@@ -274,7 +274,7 @@ function App(){
         window.scrollTo(0,0)
         sound.play('ready')
       }
-      if(next.phase==='play'&&next.gameInstance!==prev?.gameInstance)rememberGame(next.game)
+      if(next.phase==='play'&&(next.gameInstance!==prev?.gameInstance||prev?.phase==='intro'))rememberGame(next.game)
       if(next.me==='host'||next.hosting){
         savePlayed(next.history)
       }else{

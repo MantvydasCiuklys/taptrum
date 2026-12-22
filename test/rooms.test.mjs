@@ -51,6 +51,7 @@ test('only the host can switch lobby games, retaining code, seats and the curren
   const { host, code, join } = await setup(t, 'quiz')
   const a = await join('Ari')
   const b = await join('Bo')
+  const c = await join('Cam')
   assert.equal((await a.act('game', { game: 'likely' })).ok, false)
   assert.equal((await host.act('game', { game: 'invalid' })).ok, false)
   await host.send('start')
@@ -73,8 +74,8 @@ test('only the host can switch lobby games, retaining code, seats and the curren
   await host.send('game', { game: 'draw' })
   await host.send('start')
   await b.wait(r => r.phase === 'play' && r.game === 'draw')
-  assert.equal(b.view.total, 2)
-  assert.deepEqual(b.view.players.map(p => p.id), [first.me, b.view.me])
+  assert.equal(b.view.total, 3)
+  assert.deepEqual(b.view.players.map(p => p.id), [first.me, b.view.me, c.view.me])
 })
 
 test('quiz hides answers, scores each round once, finishes, and resets for replay', async t => {
@@ -139,8 +140,8 @@ test('quiz hides answers, scores each round once, finishes, and resets for repla
 test('voting hides ballots until reveal and rewards all top ties and majority voters', async t => {
   const { host, join } = await setup(t, 'likely')
   const a = await join('Ari')
-  assert.equal((await host.act('start')).ok, false)
   const b = await join('Bo')
+  assert.equal((await host.act('start')).ok, false)
   const c = await join('Cam')
   await host.send('start')
   await a.wait(r => r.round === 1)

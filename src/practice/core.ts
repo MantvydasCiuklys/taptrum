@@ -1,4 +1,5 @@
 import {instruments,mixSeconds,pause,styleFor} from '../../shared/music.mjs'
+import {estimatePoints} from '../../shared/estimate.mjs'
 import {positionOf,distanceKm,pointsForKm} from '../../shared/geography.mjs'
 import type {Example,Examples,Frame} from './model'
 import type {Room} from '../protocol'
@@ -27,10 +28,10 @@ function perform(talk:boolean):Example{
     start:{performer:'you',solved:0,passed:0,turnIndex:1,...cards[0]},
     guide:r=>r.phase==='reveal'?'During a party you can play as many cards as time allows.':
       (r.solved||r.passed)?'One last card. Pass if the room gets stuck.':
-        talk?'Describe the word. Imagine Jo gets it, then mark the card.':'Try a silent performance. Mark the card when a friend guesses it.',
+        talk?'Describe the word. Imagine Jo gets it, then tap that name.':'Try a silent performance. Tap a friend’s name when they guess it.',
     move:(r,m)=>{
       if(m.type!=='perform')return
-      const performance=[...r.performance??[],{word:r.word!,solved:m.solved}]
+      const performance=[...r.performance??[],{word:r.word!,solved:m.solved,guesser:m.guesser}]
       const solved=r.solved!+Number(m.solved)
       const update={performance,solved,passed:performance.length-solved}
       if(performance.length>=cards.length)return reveal(update,solved*250)
@@ -105,12 +106,13 @@ export const core:Examples={
   },
   estimate:{
     start:{prompt:'How many minutes pass in the month of April?',unit:'minutes'},
-    guide:r=>r.phase==='play'?'Give it a shot. The other three players have made their guesses.':'Closest wins, even when nobody gets the exact number.',
+    guide:r=>r.phase==='play'?'Give it a shot. The other three players have made their guesses.':'The closest guess gets 1,000 points. Others within 10% still get 500.',
     move:(_,m)=>{
       if(m.type!=='answer')return
       const correct=43200
+      const miss=Math.abs(Number(m.value)-correct)
       return reveal({answer:m.value,correct,answers:{you:m.value,maya:45000,finn:36000,jo:57600},
-        fact:'April has 30 days. Multiply by 24 hours and then by 60 minutes.'},Math.abs(Number(m.value)-correct)<=1800?1000:0)
+        fact:'April has 30 days. Multiply by 24 hours and then by 60 minutes.'},estimatePoints(miss,Math.min(miss,1800),correct))
     },
   },
   mime:perform(false),
