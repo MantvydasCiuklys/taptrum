@@ -134,6 +134,7 @@ export type Room = {
     ranking?:{id:string;distance:number;closest:boolean;gain:number}[]
   }
   display?:boolean
+  turns?:number // turns for each player, in games where everyone takes one
   nextUp?:string // whose turn follows, in games where everyone takes one
   taxi?:import('./play/taxiTypes').TaxiState
   poll?:import('./play/pollTypes').PollState
@@ -387,7 +388,7 @@ export type Action = {position?:string} & (
  | {type:'cross';round:number;op:'pick'|'pass'|'accept';slot?:number}
  | {type:'freshQuiz';seen:number[]|string|null}
  | {type:'freshDraw';seen:number[]|null;recent?:number[]}
- | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;closeWords?:boolean;custom?:import('./customData').FullPack|{mode:'off'}}
+ | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;turns?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;closeWords?:boolean;custom?:import('./customData').FullPack|{mode:'off'}}
  | {type:'start';intro?:boolean;widen?:boolean;restartPack?:boolean;sharedNames?:string[]}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[]}

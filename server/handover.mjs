@@ -45,7 +45,7 @@ export function bridgeRestarts(live, folder) {
     const saved = takeRooms(folder)
     if (saved) {
       live.restore(saved.rooms, saved.savedAt)
-      console.log('Reopened ' + live.rooms.size + ' of ' + saved.rooms.length + ' rooms')
+      console.log('Reopened ' + live.rooms.size + ' of ' + saved.rooms.length + ' rooms saved at ' + new Date(saved.savedAt).toISOString())
     }
   } catch (error) {
     report(error, 'reopening rooms')
@@ -54,7 +54,7 @@ export function bridgeRestarts(live, folder) {
     try {
       const rooms = live.save()
       if (rooms.length) writeRooms(folder, rooms)
-      console.log('Saved ' + rooms.length + ' rooms')
+      console.log('Saved ' + rooms.length + ' rooms at ' + new Date().toISOString())
     } catch (error) {
       report(error, 'saving rooms')
     }

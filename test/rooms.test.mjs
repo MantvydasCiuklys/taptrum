@@ -74,7 +74,7 @@ test('only the host can switch lobby games, retaining code, seats and the curren
   await host.send('game', { game: 'draw' })
   await host.send('start')
   await b.wait(r => r.phase === 'play' && r.game === 'draw')
-  assert.equal(b.view.total, 3)
+  assert.equal(b.view.total, 6, 'Three players take two turns each')
   assert.deepEqual(b.view.players.map(p => p.id), [first.me, b.view.me, c.view.me])
 })
 
@@ -209,15 +209,16 @@ test('drawing restricts ink to the drawer, restores the canvas, conceals correct
   await host.wait(r => r.phase === 'reveal')
   assert.equal(host.view.word, word)
   assert.equal(host.view.players.find(p => p.id === artist.view.me).gain, 1000)
-  const drawers = new Set([artist.view.me])
-  for (const round of [2, 3]) {
+  const drawers = [artist.view.me]
+  for (const round of [2, 3, 4, 5, 6]) {
     await host.send('next')
     await host.wait(r => r.round === round)
-    drawers.add(host.view.drawer)
+    drawers.push(host.view.drawer)
     assert.deepEqual(host.view.guesses, [])
     await host.send('reveal')
   }
-  assert.equal(drawers.size, 3)
+  assert.equal(new Set(drawers.slice(0, 3)).size, 3)
+  assert.deepEqual(drawers.slice(3), drawers.slice(0, 3), 'The second lap keeps the order')
   await host.send('next')
   await host.wait(r => r.phase === 'final')
 })
@@ -247,7 +248,7 @@ test('players who explicitly leave do not create empty drawing turns', async t =
   const drawer = phones.find(p => p.view.me === host.view.drawer)
   const other = phones.find(p => p !== drawer)
   await other.send('leave')
-  await host.wait(r => r.total === 2)
+  await host.wait(r => r.total === 4)
   await drawer.send('leave')
   await host.wait(r => r.phase === 'reveal' && r.total === 1)
   await host.send('next')
