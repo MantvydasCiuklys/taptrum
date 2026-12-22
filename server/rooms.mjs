@@ -416,8 +416,33 @@ function seatLatecomers(room) {
   }
 }
 
+// Same Picture finds its own guides, and a story picks its next narrator a
+// chapter ahead.
+const takesTurns = room => !!rulesFor(room).rotates && !room.sharedPhone && !['picture', 'plot'].includes(room.game)
+
+// A turn is no fun if the performer's phone is offline. Let the next person
+// who is here go first, and keep the missing player's turn for later.
+function postponeAbsent(room) {
+  if (!takesTurns(room)) return
+  const { order, round } = room
+  const here = id => room.players.some(p => p.id === id && p.token !== null && online(p))
+  const next = order.findIndex((id, i) => i >= round && here(id))
+  if (next > round) order.splice(round, 0, ...order.splice(next, 1))
+}
+
+// Once only people who left without saying so have turns to come, end the
+// game rather than wait through a minute of silence for each of them.
+const longGone = 45_000
+function endWithoutAbsent(room, now) {
+  postponeAbsent(room)
+  if (!takesTurns(room)) return
+  const gone = id => room.players.some(p => p.id === id && p.token !== null && !online(p) && now - p.seenAt > longGone)
+  if (room.order.slice(room.round).every(gone)) room.order.length = room.round
+}
+
 function beginRound(room, startAt = Date.now()) {
   seatLatecomers(room)
+  postponeAbsent(room)
   resetTurn(room)
   room.phase = 'play'
   room.round++
@@ -504,6 +529,7 @@ export function revealRound(room, now = Date.now()) {
     delete room.pendingDraw
   }
   room.endAt = 0
+  endWithoutAbsent(room, now)
   finishScoring(room, countsDouble(room.game, room.round, total(room)))
   noteRound(room)
   // Rotate automatically to the next player's untimed ready screen.

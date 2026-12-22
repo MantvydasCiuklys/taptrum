@@ -37,8 +37,10 @@ export function refereeFor(room) {
   const { game, order, players, performance, round } = room
   if (game !== 'describe') return
   const here = id => players.some(p => p.id === id && p.token !== null)
+  const online = id => players.some(p => p.id === id && p.token !== null && (p.socket || p.connected))
   if (players.filter(p => p.token !== null).length < 4) return
-  return [...order.slice(round), ...order.slice(0, round)].find(id => id !== performance.performer && here(id))
+  const next = [...order.slice(round), ...order.slice(0, round)].filter(id => id !== performance.performer && here(id))
+  return next.find(online) ?? next[0]
 }
 
 export function performView(room, seat, reveal) {
