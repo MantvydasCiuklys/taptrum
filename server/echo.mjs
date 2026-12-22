@@ -1,5 +1,5 @@
 import { shuffle, take } from './deal.mjs'
-import { phraseKey, sameWord } from './guessing.mjs'
+import { clueKey, phraseKey, sameWord } from './guessing.mjs'
 import { check, cleanText } from './validation.mjs'
 
 // No Echo. Everyone but the guesser writes a one-word clue. Clues that
@@ -39,15 +39,6 @@ export function echoEligible(room, player) {
 // Nobody is left to read the clues or guess.
 export function echoStranded({ card, players }) {
   return !players.some(p => here(p) && card.guessers.includes(p.id))
-}
-
-// Boat and boats are the same idea. Accents, case and hyphens don't count.
-// Berry and cookie both end in y here, to match berries and cookies.
-function clueKey(text) {
-  const key = phraseKey(text)
-  const plural = key.length > 3 && /[^s]s$/.test(key)
-  const one = !plural ? key : key.slice(0, /(?:x|z|ch|sh|ss)es$/.test(key) ? -2 : -1)
-  return one.replace(/ie$/, 'y')
 }
 
 // Ice gives away iceberg, but a sea isn't part of a seal. Short words turn

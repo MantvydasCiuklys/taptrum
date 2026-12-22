@@ -187,7 +187,7 @@ export const games = {
     tags:['Social','Quick play','Words'],color:'#76e3d6',
     line:'Think of the same word as your friends.',
     rules:'Read the category and type one short answer in secret. Try to write exactly what your friends will write. Keep it simple.',
-    scoring:'You get 250 points for each person who matches you. Capital letters, punctuation and spaces don’t matter.',
+    scoring:'You get 250 points for each person who matches you. Small slips, plurals and capital letters don’t matter.',
   },
   describe:{
     title:'Off Limits',min:2,duration:'8 min',seconds:60,rounds:0,lengths:[],

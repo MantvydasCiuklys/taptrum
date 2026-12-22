@@ -64,6 +64,27 @@ export function sameWord(guess, word) {
   return !!value && (isName(value, key) || plural(value, key) || plural(key, value) || slipped(value, key))
 }
 
+// Boat and boats are the same idea. Accents, case and hyphens don't count.
+// Berry and cookie both end in y here, to match berries and cookies.
+export function clueKey(text) {
+  const key = phraseKey(text)
+  const plural = key.length > 3 && /[^s]s$/.test(key)
+  const one = !plural ? key : key.slice(0, /(?:x|z|ch|sh|ss)es$/.test(key) ? -2 : -1)
+  return one.replace(/ie$/, 'y')
+}
+
+const spellings = { gray: 'grey', mum: 'mom', pyjamas: 'pajamas', colour: 'color', favourite: 'favorite' }
+const numbers = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty']
+function answerKey(text) {
+  const key = phraseKey(text)
+  if (/^\d{1,2}$/.test(key)) return numbers[key] ?? key
+  return Object.hasOwn(spellings, key) ? spellings[key] : clueKey(text)
+}
+
+/** Whether two players meant the same answer, whoever wrote theirs first. */
+export const sameAnswer = (a, b) => answerKey(a) === answerKey(b) || sameWord(a, b) || sameWord(b, a)
+
 export function phraseKey(value) {
   return value.normalize('NFKD').toLowerCase().replace(/[\p{M}\p{Default_Ignorable_Code_Point}]/gu, '')
     .replace(/^[^\p{L}\p{N}]*(?:a|an|the)[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/u, '')
