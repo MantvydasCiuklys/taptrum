@@ -13,6 +13,7 @@ import {HowTo} from './Home'
 import {matchGames,parseDiscovery} from './discovery'
 import {suggestNext} from './suggest'
 import {linkedGame,syncPreview} from './previewLinks'
+import {GroupStrip} from './GroupStrip'
 import SharePreview from './SharePreview'
 import {TakeQuizHistory,ImportQuizHistory} from './QuizTransfer'
 import { games } from './games'
@@ -222,6 +223,7 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
         </div>
         {current?<button className="cancel-library secondary" onClick={cancel}><X/>Cancel</button>:random}
       </div>
+      {!current&&<GroupStrip/>}
       <div className="catalog-controls">
         {searchSlot&&wide?createPortal(field,searchSlot):field}
         <PlayerCount size={size} change={n=>filter({...options,size:n})}/>

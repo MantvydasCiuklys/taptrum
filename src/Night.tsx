@@ -1,5 +1,5 @@
 import {useLayoutEffect,useRef,useState} from 'react'
-import {Bookmark,MinusCircle,ArrowDown, ArrowRight, ArrowUp, Check, ChevronRight, Crown, Heart, ListMusic, ListPlus, Plus, Search, Shuffle, Trophy, X} from 'lucide-react'
+import {Bookmark,MinusCircle,ArrowDown, ArrowRight, ArrowUp, Check, ChevronRight, Crown, Heart, ListMusic, ListPlus, Plus, Search, Shuffle, Trophy, Users, X} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {Face, type Props} from './players'
 import {GameArt} from './GameArt'
@@ -8,15 +8,30 @@ import {searchGames} from './discovery'
 import type {Game,Room} from './protocol'
 import './night.css'
 
+import {AllTime} from './AllTime'
+import {saver} from './groups'
 import Lineups from './Lineups.tsx'
 import {MAX,connected,lengthOf,minutes,durationText} from './lineups'
 const admin=(room:Room)=>room.me==='host'||room.me===room.remote
 
-function Standings({room}:{room:Room}){
+function Standings({room,close}:{room:Room;close:()=>void}){
+  const [allTime,setAllTime]=useState(!room.night.played)
+  const played=room.night.played>0
+  return <div className="standings">
+    {room.group&&played&&<div className="night-tabs" role="group" aria-label="Which standings">
+      <button aria-pressed={!allTime} onClick={()=>setAllTime(false)}>Tonight</button>
+      <button aria-pressed={allTime} onClick={()=>setAllTime(true)}>All time</button>
+    </div>}
+    {room.group&&(allTime||!played)?<AllTime room={room}/>:<Tonight room={room}/>}
+    {room.canSaveGroup&&<button className="secondary save-night" onClick={()=>{close();saver.set(true)}}><Users/>Save this group</button>}
+  </div>
+}
+
+function Tonight({room}:{room:Room}){
   const {games:results,wins}=room.night
   const leaders=room.players.filter(p=>!p.left).sort((a,b)=>(wins[b.id]||0)-(wins[a.id]||0))
   const most=wins[leaders[0]?.id]||0
-  return <div className="standings">
+  return <>
     <p>Finish first with at least one point to earn a win. Tied leaders each get a win.</p>
     <div className="night-scores">
       {leaders.map(p=><div key={p.id} className={p.id===room.me?'mine':''}>
@@ -38,7 +53,7 @@ function Standings({room}:{room:Room}){
         </div>
       })}
     </div>
-  </div>
+  </>
 }
 
 type Pane='queue'|'standings'|'skips'|'lists'|'mix'
@@ -178,14 +193,14 @@ export function NightButton(props:Props){
       <ModalTitle>Skip tonight</ModalTitle>
       <Queue {...props} view={panel} open={setPanel}/>
     </Modal>:panel&&<Modal className="night planner" close={close} pinned tools={<>
-      {room.night.played>0&&<div className="night-tabs">
+      {(room.night.played>0||room.group)&&<div className="night-tabs">
         <button aria-pressed={panel==='queue'} onClick={back}><ListMusic/>Queue</button>
         <button aria-pressed={panel==='standings'} onClick={()=>setPanel('standings')}><Trophy/>Standings</button>
       </div>}
       {done(close)}
     </>}>
       <ModalTitle>Game night</ModalTitle>
-      {panel==='queue'?<Queue {...props} view={panel} open={setPanel}/>:<Standings room={room}/>}
+      {panel==='queue'?<Queue {...props} view={panel} open={setPanel}/>:<Standings room={room} close={close}/>}
     </Modal>}
   </>
 }
@@ -206,11 +221,12 @@ export function NightSummary(props:Props){
     {!next&&latest&&control&&<span className="guest-pick">{latest.votes} {latest.votes===1?'vote':'votes'} for {games[latest.game].title}</span>}
     <div>
       <NightButton {...props}/>
-      {room.night.played>1&&<button className="text-button" onClick={()=>setShow(true)}><Trophy/>Standings<ChevronRight/></button>}
+      {(room.night.played>1||room.group)&&<button className="text-button" onClick={()=>setShow(true)}><Trophy/>Standings<ChevronRight/></button>}
+      {room.canSaveGroup&&<button className="text-button save-night" onClick={()=>saver.set(true)}><Users/>Save this group</button>}
     </div>
     {show&&<Modal className="night" close={()=>setShow(false)} pinned>
-      <ModalTitle>Tonight’s standings</ModalTitle>
-      <Standings room={room}/>
+      <ModalTitle>{room.group?.name??'Tonight’s standings'}</ModalTitle>
+      <Standings room={room} close={()=>setShow(false)}/>
     </Modal>}
   </section>
 }

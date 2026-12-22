@@ -7,6 +7,7 @@ import {NightSummary} from './Night'
 import {ArrivalCount} from './Arrivals'
 import {QuizSupply,replayPack} from './QuizSupply'
 import { games, isTeam } from './games'
+import {GroupPrompt} from './GroupPrompt'
 import {Briefing} from './Briefing'
 import {useFit} from './useFit'
 import { Face, finalists, ScoreList, type Props } from './players'
@@ -180,6 +181,7 @@ export function Results({room,action,busy}:Props){
     <Outcome room={room} winners={winners}/>
     {gallery&&<StoryPrint room={room} action={action} busy={busy}/>}
     {room.mutual?.length?<MutualPicks room={room}/>:null}
+    <GroupPrompt room={room}/>
     <NightSummary room={room} busy={busy} action={action}/>
     <ArrivalCount room={room}/>
     {away.length>0&&(host||room.me===room.remote)&&<p role="status">{away.length===1?away[0].name+' is reconnecting. Their seat is saved.':away.length+' players are reconnecting. Their seats are saved.'}</p>}
