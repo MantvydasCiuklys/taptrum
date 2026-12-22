@@ -7,6 +7,7 @@ import { JoinCard } from './JoinCard'
 import { Postcards } from './Postcards'
 import {PlayerMenu, RemoteHint} from './Remote'
 import {GroupPrompt} from './GroupPrompt'
+import {FriendCards,FriendCount} from './FriendCards'
 import {NightButton} from './Night'
 import LocalSongs,{hasSongs} from './music/LocalSongs'
 import GameSettings from './Setup'
@@ -137,6 +138,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
     <GroupPrompt room={room}/>
     <div className="waiting-queue">
       <NightButton room={room} action={action} busy={busy}/>
+      <FriendCards key={room.game} room={room} action={action} busy={busy}/>
       {room.remote!==me.id&&<button className="text-button sit-once" disabled={busy}
         onClick={()=>action({type:'rest',resting:true})}><Coffee/>Sit out once</button>}
     </div>
@@ -226,9 +228,11 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
         </Modal>}
         <div className="game-settings">
           <GameSettings key={room.game} room={room} busy={busy} action={action}/>
+          {room.hosting&&<FriendCards key={'mine-'+room.game} room={room} busy={busy} action={action}/>}
           {room.game==='intro'&&<LocalSongs room={room} busy={busy} action={action}/>}
         </div>
         <div className="start-line">
+          <FriendCount room={room} busy={busy} action={action}/>
           <div className={'min-count'+(need<=0?' ready':'')}>{need>0?<Users/>:<Check/>}
             <span>{need>0?'Need '+need+(count?' more':'')+(need===1?' player':' players'):room.hosting?'You’re playing':'Ready to play'}</span>
           </div>

@@ -167,6 +167,34 @@
   padding:12px 0;
 }
 .pack-item button:first-child span {overflow-wrap:anywhere}
+.friend-cards {font-size:14px;color:var(--lime);min-height:42px;padding:0 9px}
+.friend-editor form {display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.friend-editor textarea {
+  font:460 16px/1.4 var(--body);
+  color:inherit;
+  background:var(--bg);
+  border:1px solid var(--line-hi);
+  border-radius:11px;
+  padding:11px 13px;
+  resize:none;
+}
+.friend-editor textarea:focus {outline:0;border-color:var(--lime)}
+.friend-card {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:9px;
+  padding:4px 4px 4px 14px;
+  background:var(--raised);
+  border-radius:12px;
+}
+.friend-card span {flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;font-size:15px}
+.start-line:has(.friend-count) {flex-wrap:wrap;row-gap:6px}
+.friend-count {display:flex;align-items:center;gap:8px;width:100%;font-size:14px}
+.friend-count svg {width:17px;height:17px;color:var(--lime)}
+.friend-count .text-button {margin-left:auto;font-size:14px}
+.from-friend {display:flex;align-items:center;justify-content:center;gap:7px;margin:24px 0 -14px;font-size:clamp(14px,1.2vw,19px);color:var(--accent)}
+.from-friend svg {width:1.1em;height:1.1em}
 @media (hover:hover) {
   .pack-open:hover,.pack-pager .icon:enabled:hover {background:#ffffff08}
   .pack-item button:first-child:hover,.pack-saved:hover {color:var(--lime)}

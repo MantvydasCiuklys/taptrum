@@ -241,6 +241,9 @@ export type Room = {
   prediction?:number
   mutual?:[string,string][]
   custom?:import('./customData').CustomPack
+  // Cards guests added for the next game, and whether this round is one.
+  friendCards?:{count:number;mine:string[]}
+  fromFriend?:boolean
   // Available between games.
   queue: Game[]
   canSaveGroup?: boolean
@@ -352,6 +355,8 @@ export type Action = {position?:string} & (
  | {type:'aim';round:number;slot:number;angle:number;previous:number}
  | {type:'tagBag';round:number;slot:number;take:boolean}
  | {type:'wave'}
+ | {type:'addCard';text:string}
+ | {type:'dropCards';text?:string}
  | {type:'postcard';kind:'offer';place:string}
  | {type:'postcard';kind:'post';id:number;item:string}
  | {type:'postcard';kind:'cancel'}
