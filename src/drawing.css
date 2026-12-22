@@ -131,3 +131,65 @@
 }
 
 .sketch-confirm button { display:flex }
+
+/* People turn their phone to draw. Fit the whole board on screen, because a
+   drag on it draws instead of scrolling, and put everything else beside it. */
+@media (max-height: 480px) and (min-width: 540px) and (orientation: landscape) {
+  .app:has(.match.player .gameplay:not([hidden]) :is(.sketch-tools, .draw-grid)) .site-header {
+    display: none;
+  }
+
+  .match.player .gameplay:has(> .draw-grid),
+  .match.player .relay-entry:has(.sketch-tools) {
+    --board: min(calc((100dvh - 72px) * 1.6), 56vw);
+    display: grid;
+    grid-template-columns: var(--board) minmax(0, 1fr);
+    grid-template-rows: repeat(6, auto) 1fr;
+    column-gap: 18px;
+    align-items: start;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .match.player .gameplay:has(:is(.draw-grid, .sketch-tools)) { margin-block: 22px 6px; }
+
+  /* The last line explains what the timer already does. */
+  .match.player .relay-entry:has(.sketch-tools) > .primary ~ p { display: none; }
+
+  .match.player .gameplay > .draw-grid,
+  .match.player :is(.draw-grid, .relay-entry:has(.sketch-tools)) .sketch-board {
+    display: contents;
+  }
+
+  .match.player .gameplay:has(> .draw-grid) > *,
+  .match.player .draw-grid > .guess-side,
+  .match.player .relay-entry:has(.sketch-tools) > *,
+  .match.player .sketch-board > .sketch-tools {
+    grid-column: 2;
+    width: 100%;
+    margin: 0 0 8px;
+  }
+
+  .match.player .gameplay:has(> .draw-grid) canvas,
+  .match.player .relay-entry .sketch-board:has(.sketch-tools) canvas {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    border-radius: 12px;
+  }
+
+  .match.player .gameplay > .draw-title,
+  .match.player .relay-entry:has(.sketch-tools) h1 {
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  .match.player .sketch-tools { gap: 4px; }
+  .match.player .sketch-colors { grid-template-columns: repeat(4, 1fr); }
+  .match.player .sketch-colors button { min-height: 40px; }
+  .match.player .sketch-colors span { width: 30px; }
+  .match.player .sketch-actions { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .match.player .sketch-widths { grid-column: 1 / -1; }
+  .match.player .sketch-tools :is(.sketch-actions, .sketch-confirm) button { min-height: 38px; }
+  .match.player .relay-entry:has(.sketch-tools) > .primary { min-height: 44px; padding-block: 8px; }
+}
