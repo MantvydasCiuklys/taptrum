@@ -61,7 +61,7 @@
 }
 .spot-phone header>span{font-size:clamp(14px,4.2cqi,18px);color:var(--text);white-space:nowrap}
 .spot-phone header b{font-weight:650;color:var(--accent)}
-.spot-guide{
+.spot-phone .spot-guide{
   margin:9px 0 16px;text-align:left;font-size:clamp(14px,4.15cqi,18px);
   line-height:1.35;letter-spacing:-.022em
 }
@@ -143,7 +143,7 @@
   .spot-guests li{padding:8px 4px;gap:5px;flex-direction:column;text-align:center}
   .spot-guests li>div{max-width:100%}
   .spot-tools .secondary{padding:0 10px;gap:5px}
-  .spot-guide{letter-spacing:-.028em}
+  .spot-phone .spot-guide{letter-spacing:-.028em}
 }
 @media(hover:hover){
   .spot-card button[aria-pressed=false]:enabled:hover{border-color:var(--accent);background:var(--raised)}
@@ -157,7 +157,7 @@
 @media(max-height:759px){
   .room.match.player:has(.spot-phone){padding-block:12px}
   .room.player:has(.spot-phone) .gameplay{margin-block:12px}
-  .spot-guide{margin-block:7px 12px}
+  .spot-phone .spot-guide{margin-block:7px 12px}
   .spot-tools{margin-top:12px}
   .spot-phone .spot-latest,.spot-caution{margin-top:10px;padding-top:8px;min-height:53px}
 }
