@@ -169,6 +169,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     </div>:<>
       {!reveal&&room.phoneMode&&step.status&&eligible.length>1&&<div className="phone-count" role="status"><Users/>{answered} / {eligible.length} {step.status}</div>}
       {me&&scored&&<PhoneScore room={room} key={room.round}/>}
+      {me&&room.nextUp===me.id&&<p className="turn-next">You’re up next</p>}
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}
     {reveal&&host&&scored&&<ScoreList room={room}/>}
