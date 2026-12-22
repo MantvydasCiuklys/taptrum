@@ -274,6 +274,7 @@ function App(){
         window.scrollTo(0,0)
         sound.play('ready')
       }
+      if(prev&&(newStep||prev.phase!==next.phase||prev.round!==next.round))void import('./haptics').then(m=>m.nudgeForTurn(next)).catch(()=>{})
       if(next.phase==='play'&&(next.gameInstance!==prev?.gameInstance||prev?.phase==='intro'))rememberGame(next.game)
       if(next.me==='host'||next.hosting){
         savePlayed(next.history)

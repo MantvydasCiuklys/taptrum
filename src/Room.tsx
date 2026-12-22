@@ -15,6 +15,7 @@ import {screens} from './play/screens'
 import {TeamResult} from './play/Signal'
 import {MutualPicks} from './play/Spotlight'
 import {finale,hidesStandings,standing} from './finale'
+import {isWaitingOnMe,nudge} from './haptics'
 import {FinishGame} from './play/FinishGame'
 import {JoinCard} from './JoinCard'
 import {StoryPrint} from './play/SketchPosters'
@@ -36,6 +37,10 @@ function Countdown({room,busy,action}:Props){
   useEffect(()=>{
     if(room.game!=='interval'&&(room.me==='host'||room.hosting)&&seconds>0&&seconds<4)play('tick')
   },[seconds,room.me,room.hosting,room.game])
+  const mine=room.me!=='host'&&isWaitingOnMe(room)
+  useEffect(()=>{
+    if(mine&&seconds===5)nudge([30,60,30])
+  },[mine,seconds])
   const time=duration(room)+30*room.extensions
   if(room.game==='interval')return <span className="hold-note">{seconds<=4?'Finish now':'One try'}</span>
   const label=seconds<60?seconds+'s':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
