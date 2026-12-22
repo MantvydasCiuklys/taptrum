@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { test } from 'node:test'
+import { Server } from 'socket.io'
+import { io } from 'socket.io-client'
+import { retryQuickly } from '../src/reconnect.ts'
+
+test('a device gives up quickly on a server that hangs while it restarts', async t => {
+  const http = createServer()
+  let restarting = false
+  let hung = 0
+  const server = new Server(http, { serveClient: false })
+  // Take the request like the proxy does, and never answer it.
+  const [answer] = http.listeners('request')
+  http.removeListener('request', answer)
+  http.on('request', (request, response) => {
+    if (restarting) hung++
+    else answer(request, response)
+  })
+  await new Promise(done => http.listen(0, done))
+  const socket = retryQuickly(io('http://localhost:' + http.address().port, { reconnectionDelay: 50, reconnectionDelayMax: 100 }))
+  t.after(async () => {
+    socket.disconnect()
+    http.closeAllConnections()
+    await server.close()
+  })
+  await new Promise(done => socket.once('connect', done))
+  restarting = true
+  const lost = new Promise(done => socket.once('disconnect', done))
+  for (const { conn } of server.sockets.sockets.values()) conn.close()
+  await lost
+  const started = Date.now()
+  setTimeout(() => { restarting = false }, 1000)
+  await new Promise(done => socket.once('connect', done))
+  assert.ok(hung >= 1, 'the first try hangs')
+  assert.ok(Date.now() - started < 6000, 'the next try gets through')
+})
