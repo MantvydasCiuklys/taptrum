@@ -14,7 +14,7 @@ import { Face, ScoreList, type Props } from './players'
 import {screens} from './play/screens'
 import {TeamResult} from './play/Signal'
 import {MutualPicks} from './play/Spotlight'
-import {finale,hidesStandings,standing} from './finale'
+import {finale,hidesStandings,pairResult,standing} from './finale'
 import {isWaitingOnMe,nudge} from './haptics'
 import {FinishGame} from './play/FinishGame'
 import {JoinCard} from './JoinCard'
@@ -185,7 +185,8 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
     <p>{room.chainCount??room.players.length} stories · {room.total} rounds</p>
   </>
   if(isTeam(room.game))return <TeamResult room={room}/>
-  const title=!winners.length?'No points this time':winners.length>1?'It’s a tie!':
+  const pair=pairResult(room)
+  const title=pair?pair:!winners.length?'No points this time':winners.length>1?'It’s a tie!':
     winners[0].id===room.me?'You win!':winners[0].name+' wins!'
   return <>
     <Trophy className="trophy"/><h1>{title}</h1>
