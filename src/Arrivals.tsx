@@ -1,5 +1,5 @@
 import {lazy,Suspense,useState} from 'react'
-import {Check, CheckCircle2, LogOut, QrCode, UsersRound} from 'lucide-react'
+import {Check, CheckCircle2, LogOut, QrCode, UserMinus, UsersRound} from 'lucide-react'
 import Avatar from './Avatar'
 import {Modal,ModalTitle} from './Dialog'
 import {atCapacity,Face,type Props} from './players'
@@ -15,8 +15,13 @@ export function ArrivalCount({room}:{room:Room}){
   return <div className="arrival-count" role="status"><UsersRound/>{n} {n===1?'player':'players'} joining next {room.lateJoin?'round':'game'}</div>
 }
 
-export function Invite({room}:{room:Room}){
+export function Invite({room,action,busy}:Props){
   const [open,toggle]=useState(false)
+  const [managing,manage]=useState(false)
+  const [leaving,remove]=useState('')
+  const others=room.players.filter(p=>!p.left&&p.id!==room.me)
+  const chosen=others.find(p=>p.id===leaving)
+  const close=()=>{toggle(false);manage(false);remove('')}
   const n=room.waitingCount??0
   const soon=room.lateJoin?'round':'game'
   const dropIn=!games[room.game].seconds&&room.phase==='play'
@@ -26,13 +31,23 @@ export function Invite({room}:{room:Room}){
       <QrCode/><span>{room.hosting?full?'Rejoin room ':'Invite to room ':''}{room.code}</span>
       {n>0&&<b role="img" aria-label={n+' joining next '+(room.lateJoin?'round':'game')}>{n}</b>}
     </button>
-    {open&&<Modal close={()=>toggle(false)} className="invite-now">
+    {open&&managing&&<Modal close={close} className="invite-now">
+      <ModalTitle>{chosen?'Remove '+chosen.name+'?':'Remove a player'}</ModalTitle>
+      <p>{chosen?'The game carries on without them. They can join again with the room code, but their score won’t come back.':'Did someone go home, or join by mistake?'}</p>
+      {chosen?<div className="dialog-actions">
+        <button className="secondary" onClick={()=>remove('')}>Cancel</button>
+        <button className="primary" disabled={busy} onClick={()=>action({type:'kick',id:chosen.id},close)}>Remove player</button>
+      </div>:<div className="pass-on"><div>{others.map(p=><button key={p.id} className="secondary"
+        onClick={()=>remove(p.id)}><Face player={p} small/></button>)}</div></div>}
+    </Modal>}
+    {open&&!managing&&<Modal close={close} className="invite-now">
       <ModalTitle>{full?'Room full':dropIn?'Join '+games[room.game].title:'Join next '+soon}</ModalTitle>
       <p>{full?'All 12 seats are taken. Lost your seat? Scan and enter the same name to come back.':dropIn?'Scan or open the link to play right away.':'Scan or open the link to '+(room.lateJoin?'join from the next round.':'save a spot for the next game.')}</p>
       <Suspense fallback={<p role="status">Getting the room code…</p>}>
         <JoinCard room={room} compact/>
       </Suspense>
       <ArrivalCount room={room}/>
+      {others.length>0&&room.phase!=='final'&&<button className="text-button" onClick={()=>manage(true)}><UserMinus/>Remove a player</button>}
     </Modal>}
   </>
 }

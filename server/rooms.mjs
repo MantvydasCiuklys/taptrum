@@ -959,11 +959,15 @@ function hostAction(room, action, seat) {
     }
     case 'kick': {
       const player = room.players.find(p => p.id === action.id)
-      check(room.phase === 'lobby' && player, 'That player isn’t in the lobby.')
+      check(player && player.token !== null && !room.sharedPhone, 'That player isn’t in the room.')
       check(player.id !== room.host.playerId, 'Switch to screen only to stop playing.')
+      cancelAnswerGrace(player)
       unbind(player, 'The host removed you from the room.')
-      removePlayer(room, player)
+      delete player.connected
+      if (room.phase === 'lobby') removePlayer(room, player)
+      else leavePlayer(room, player)
       dropAuthor(room, player.id)
+      revealIfComplete(room)
       break
     }
     case 'nextGame':
