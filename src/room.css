@@ -196,6 +196,13 @@
 .confetti i{position:absolute;top:-20px;width:7px;height:15px;background:var(--lime);animation:rain 3s ease-in both}
 .confetti i:nth-child(2n){background:#ffffff59;animation-duration:4s}
 .confetti i:nth-child(3n){background:var(--accent);animation-duration:3.6s}
+@media(prefers-reduced-motion:no-preference){
+  .finale .final-scores>div{animation:place-in .42s cubic-bezier(.2,.9,.3,1.2) both}
+  .finale .trophy{animation:place-in .5s cubic-bezier(.2,.9,.3,1.4) var(--winner) both}
+  .finale h1{animation:winner-in .5s cubic-bezier(.2,.9,.3,1.3) var(--winner) both}
+  @keyframes place-in{from{opacity:0;transform:translateY(14px)}}
+  @keyframes winner-in{from{opacity:0;transform:scale(.8)}}
+}
 @keyframes rain{to{transform:translate(70px,115vh) rotate(840deg)}}
 .secret-reveal{gap:24px;flex-wrap:wrap;font-size:19px;color:var(--text);margin-bottom:24px}
 .secret-reveal b{color:var(--accent);font-weight:630}

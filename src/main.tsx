@@ -20,6 +20,7 @@ import { useWakeLock } from './useWakeLock'
 import {clearSongs} from './music/localClips'
 import { retireDraft } from './play/useDraft'
 import * as sound from './sound'
+import {playFinal} from './finale'
 import type { Action, Game, Room, Ack, Reservation } from './protocol'
 import './style.css'
 import './room.css'
@@ -260,7 +261,8 @@ function App(){
         if(next.phase==='reveal' && next.me!=='host' && next.game!=='bank'){
           const player=next.players.find(p=>p.id===next.me)
           sound.play(player?.gain?'correct':'reveal')
-        }else if(next.phase!=='lobby') sound.play(next.phase==='intro'?'ready':next.phase)
+        }else if(next.phase==='final')playFinal(next)
+        else if(next.phase!=='lobby') sound.play(next.phase==='intro'?'ready':next.phase)
       }
       if(next.phase==='lobby' && next.players.length>(prev?.players.length??0)){
         const ready=next.players.filter(p=>p.connected&&!p.resting).length===games[next.game].min

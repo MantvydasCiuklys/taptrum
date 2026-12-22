@@ -1,6 +1,6 @@
 import {Brain,Drama,Hand,HeartHandshake,Laugh,Theater,Zap,type LucideIcon} from 'lucide-react'
 import {games} from './games'
-import {finalists} from './players'
+import {standing} from './finale'
 import Avatar from './Avatar'
 import Poster,{png,printFrame} from './play/Poster'
 import type {Award,Room} from './protocol'
@@ -55,7 +55,7 @@ function wrap(ctx:CanvasRenderingContext2D,text:string,width:number){
 // One tall picture with the standings, awards and best lines of the night.
 async function drawRecap(room:Room){
   const {awards:given=[],lines=[],wins,played}=room.night
-  const board=finalists(room).filter(p=>wins[p.id]>0).sort((a,b)=>wins[b.id]-wins[a.id]).slice(0,5)
+  const board=standing(room).filter(p=>wins[p.id]>0).sort((a,b)=>wins[b.id]-wins[a.id]).slice(0,5)
   const quotes=lines.slice(0,3)
   const probe=document.createElement('canvas').getContext('2d')!
   await Promise.all(['800 96px Manrope','700 44px Manrope','600 30px Inter'].map(font=>document.fonts.load(font)))
