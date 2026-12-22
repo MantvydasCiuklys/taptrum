@@ -396,7 +396,7 @@ export type Action = {position?:string} & (
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[]}
  | {type:'nominate'|'skipTonight';game:Game|null}
- | {type:'nextGame'}
+ | {type:'nextGame';game?:Game}
  | {type:'remote';id:string|null}
  | {type:'kick';id:string}
  | {type:'answer';round:number;stage?:Stage; value:number|string;effect?:number;replacement?:string;second?:string;prediction?:number;bank?:boolean} //index or player id or text guess

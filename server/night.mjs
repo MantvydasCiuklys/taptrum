@@ -19,8 +19,14 @@ export function editQueue(room, action) {
   room.queue = [...action.games]
 }
 
-export function nextGame(room) {
+// The host can also pick any game straight from the results, which leaves
+// the queue as it is.
+export function nextGame(room, picked) {
   betweenGames(room)
+  if (picked !== undefined) {
+    check(validGame(picked), 'Choose an available game.')
+    return picked
+  }
   const [game, ...rest] = queueFor(room)
   check(game, 'The queue is empty.')
   room.queue = rest
