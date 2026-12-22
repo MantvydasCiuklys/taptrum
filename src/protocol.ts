@@ -235,6 +235,7 @@ export type Room = {
   canPause?:boolean
   pausedMs?:number
   waitingCount?:number
+  returning?:{id:string;name:string;avatar:number}[]
   lateJoin?:boolean // new players get in from the next round
   featured?:string
   axes?:[string,string,string,string]
@@ -376,7 +377,7 @@ export type Action = {position?:string} & (
  | {type:'table';round:number;op:'cancel'|'accept'|'decline';id:number}
  | {type:'table';round:number;op:'stay'}
  | {type:'create'|'game'; game:Game;history?:History} // 'game' switches a lobby's game without changing its code or seats
- | {type:'join'; code:string; name:string; avatar:number;autoAvatar?:boolean;attempt?:string}
+ | {type:'join'; code:string; name:string; avatar:number;autoAvatar?:boolean;attempt?:string;back?:boolean}
  | {type:'playHere'; name:string; avatar:number;autoAvatar?:boolean}
  | {type:'profile'; name:string; avatar:number}
  | {type:'screenOnly'}
@@ -407,10 +408,13 @@ export type Action = {position?:string} & (
  | {type:'nextGame';game?:Game}
  | {type:'remote';id:string|null}
  | {type:'kick';id:string}
+ | {type:'letBack';id:string;allow:boolean}
  | {type:'answer';round:number;stage?:Stage; value:number|string;effect?:number;replacement?:string;second?:string;prediction?:number;bank?:boolean} //index or player id or text guess
 )
 // retry means a refusal is temporary, so keep any saved seat.
-export type Ack = {ok:boolean;error?:string;retry?:boolean; code?:string;token?:string; correct?:boolean;close?:boolean}
+// away means the name belongs to someone whose phone is gone, and asking that
+// the host has been asked to let them back in.
+export type Ack = {ok:boolean;error?:string;retry?:boolean;away?:boolean;asking?:boolean; code?:string;token?:string; correct?:boolean;close?:boolean}
 // Both ways: "cheer", a quick reaction. Phones send its kind. Screens receive {kind,id}.
 // client to server "action"(Action, ack: (Ack)=>void), "ink"(Ink) incremental, "sync"() request canvas.
 // server to client "state"(Room), "closed"(string reason), "ink"(Ink) incremental (to everyone except drawer), "canvas"(Stroke[]) on join/resume/round change or sync

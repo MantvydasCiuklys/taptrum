@@ -25,3 +25,17 @@
   .invite-button svg{width:17px}
   .invite-now .dialog-content h2{padding:0 12px}
 }
+.coming-back{position:fixed;z-index:5;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 28px);padding:14px 16px;border-radius:18px;background:#333339;box-shadow:0 5px 30px #0008}
+.coming-back .avatar{flex:none}
+.coming-back p{min-width:0;margin:0;font-size:16px;line-height:1.35;color:var(--text)}
+.coming-back strong{display:block;color:#fff;overflow-wrap:anywhere}
+.coming-back>div{display:flex;flex:none;gap:8px;margin-left:8px}
+.come-back{margin:-4px 0 20px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-hi);background:var(--panel)}
+.come-back p{margin:0 0 12px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.asking-back p{margin:16px 0 26px;line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:560px){
+  .coming-back{flex-wrap:wrap;width:calc(100vw - 28px);bottom:14px}
+  .coming-back p{flex:1}
+  .coming-back>div{width:100%;margin:0}
+  .coming-back button{flex:1}
+}

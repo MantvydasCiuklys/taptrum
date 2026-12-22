@@ -35,9 +35,12 @@ export function IconPicker({avatar,select,optional=false}:{avatar:number|null;se
   </fieldset>
 }
 
-type JoinProps={initialCode:string;onSubmit:(a:Action)=>void;busy:boolean;error:string;clearError:()=>void;hosting?:boolean;linked?:boolean}
+// Someone wants a name that belongs to a player whose phone is gone.
+export type Return={name:string;asking:boolean}
+type JoinProps={initialCode:string;onSubmit:(a:Action)=>void;busy:boolean;error:string;clearError:()=>void;hosting?:boolean;linked?:boolean;
+  back?:Return|null;askBack?:()=>void;giveUp?:()=>void}
 
-export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked}:JoinProps) {
+export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,back,askBack,giveUp}:JoinProps) {
   const [name,setName] = useState(()=>restore('name',''))
   const [code,setCode] = useState(initialCode)
   const [avatar,select] = useState<number|null>(()=>{
@@ -52,7 +55,12 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked}
     if(error)alert.current?.scrollIntoView({block:'nearest'})
   },[error])
   const problem=error&&<div ref={alert} role="alert" className="form-error">{error}</div>
-  return <form className="join-form" onInput={()=>{if(error)clearError()}} onSubmit={(event)=>{
+  if(back?.asking)return <div className="join-form asking-back" role="status">
+    {linked?<h1>Waiting for the host</h1>:<ModalTitle>Waiting for the host</ModalTitle>}
+    <p>The host can let you back in as <b>{back.name}</b>. You’ll keep your score and your place in the game.</p>
+    <button type="button" className="secondary" onClick={giveUp}>Join with another name</button>
+  </div>
+  return <form className="join-form" onInput={()=>{if(error||back)clearError()}} onSubmit={(event)=>{
     event.preventDefault()
     if(busy||code.length!==4||!name.trim())return
     if(resume?.player===name.trim())onSubmit({type:'resume',code,token:resume.token})
@@ -76,6 +84,10 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked}
     </div>:<>
     <label>{resume?'Join with another name':'Your name'}<input autoFocus={alternate||!!initialCode&&!name&&!linked} maxLength={16} placeholder="Enter your name" autoComplete="nickname" value={name} onChange={e=>setName(e.target.value)}/></label>
     {problem}
+    {back&&<div className="come-back">
+      <p><b>{back.name}</b> is in this room, but their phone is offline. Is that you?</p>
+      <button type="button" className="secondary" disabled={busy} onClick={askBack}><RotateCcw/>Yes, let me back in</button>
+    </div>}
     <IconPicker avatar={avatar} optional select={i=>select(avatar===i?null:i)}/>
     <button type="submit" className="primary" disabled={busy||code.length!==4||!name.trim()||resume?.player===name.trim()}>{busy?'Joining…':hosting?'Join as host':'Join game'}</button>
     {resume&&<button type="button" className="text-button" onClick={()=>{clearError();switchPlayer(false)}}>Back to {resume.player}’s spot</button>}
