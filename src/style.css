@@ -237,11 +237,11 @@ input::placeholder{color:#909099}
 .join-form label+.form-error{margin:-6px 0 16px;scroll-margin-block:50px 18px}
 input.code-input{letter-spacing:.21em;font-size:22px;line-height:1;font-weight:690}
 fieldset,legend{border:0;padding:0;min-width:0}
-.avatars{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:12px 0 25px}
-.avatars button{padding:3px;position:relative;aspect-ratio:1;border:2px solid transparent;border-radius:50%}
+.avatars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:12px 0 25px}
+.avatars button{padding:3px;min-width:0;position:relative;aspect-ratio:1;border:2px solid transparent;border-radius:50%}
 .avatar{display:inline-grid;flex-shrink:0;place-items:center;border-radius:100%}
 .avatar svg.lucide{width:54%;height:54%;stroke-width:2.2}
-.avatars .avatar{width:100%!important;height:100%!important}
+.avatars .avatar{width:100%!important;height:auto!important;aspect-ratio:1}
 .avatars button[aria-pressed=true]{border-color:#fff}
 .avatars button>.lucide{position:absolute;right:-3px;bottom:-3px;border-radius:100%;color:#0f0f11;stroke-width:3.6;background:#fff;padding:3px}
 .join-form .primary{width:100%}
