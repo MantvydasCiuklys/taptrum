@@ -7,6 +7,7 @@ import {Hint} from './controls'
 import {DubFilm} from './DubFilm'
 import {effects,playEffect} from './DubEffects'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './dub.css'
 
 const takeMs=5000
@@ -105,6 +106,11 @@ function Write({room,action,busy}:Props){
   const scene=room.dub!
   const line=cleanText(text,length)
   const filled=/[^\p{Cf}\p{Mn}\s]/u.test(line)
+  const sent=room.answer!==undefined
+  const send=()=>{
+    if(!busy&&!sent&&filled)action({type:'answer',stage:'write',value:line,effect,round:room.round})
+  }
+  useLastCall(room,sent,send)
   return <section className="dub-stage dub-write">
     <div className="dub-screen">
       <DubFilm key={run} scene={scene} speaking={false}/>
@@ -118,7 +124,7 @@ function Write({room,action,busy}:Props){
         room.answer!==undefined?<Hint positive label="Line submitted. Get ready to vote."/>:
         <form onSubmit={e=>{
           e.preventDefault()
-          if(!busy&&filled)action({type:'answer',stage:'write',value:line,effect,round:room.round})
+          send()
         }}>
           <textarea aria-label="Your line" placeholder="Give them a line…" rows={2}
             autoComplete="off" maxLength={length} value={text}
@@ -127,7 +133,7 @@ function Write({room,action,busy}:Props){
           <div><small>{text.length} / {length}</small>
             <button type="submit" className="primary" disabled={!filled||busy}>Send line<Send/></button>
           </div>
-          <p>Lines may be read aloud. Keep yours anonymous.</p>
+          <p>Lines may be read aloud. Keep yours anonymous. If time runs out, we send what you have.</p>
         </form>}
     </div>
   </section>

@@ -4,6 +4,7 @@ import {moodPin,moodPoints,pinDistance,pinPosition,validPin} from '../../shared/
 import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './mood.css'
 
 type Position={x:number;y:number}
@@ -88,6 +89,8 @@ export default function MoodMap({room,busy,action}:Props){
   const locked=room.answer!==undefined
   const editable=!host&&!reveal&&!locked&&!busy
   const pin=locked?Number(room.answer):draft?Number(draft):undefined
+  const lock=()=>{if(pin!==undefined&&validPin(pin)&&!locked&&!busy)action({type:'answer',value:pin,round:room.round})}
+  useLastCall(room,locked,lock)
   const target=room.answers?.[star.id]
   const placed=typeof target==='number'
   const point=reveal?placed?pinPosition(target):undefined:validPin(pin)?pinPosition(pin):undefined
@@ -139,7 +142,7 @@ export default function MoodMap({room,busy,action}:Props){
     {!reveal&&!host&&<div className="mood-submit">
       {locked?<p role="status"><Check/>Pin locked in</p>:
         <button className="primary" disabled={pin===undefined||busy}
-          onClick={()=>pin!==undefined&&action({type:'answer',value:pin,round:room.round})}>
+          onClick={lock}>
           <MapPin/>{mine?'Lock my pin':'Lock my guess'}
         </button>}
     </div>}

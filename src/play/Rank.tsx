@@ -4,6 +4,7 @@ import {itemArt,objectLabel} from '../../shared/shelf.mjs'
 import type {Props} from '../players'
 import type {Ranking,Review,Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './rank.css'
 
 const places=['1st','2nd','3rd','4th']
@@ -59,6 +60,8 @@ function FirstVote({room,busy,action}:Props){
   const [draft,save]=useDraft(room)
   const order=validOrder(draft)?draft:''
   const full=order.length===4
+  const lock=()=>{if(full&&!busy)action({type:'answer',round:room.round,value:order})}
+  useLastCall(room,false,lock)
   function pick(key:string){
     save(order.includes(key)?order.replace(key,''):order+key)
   }
@@ -68,7 +71,7 @@ function FirstVote({room,busy,action}:Props){
     <div className="rank-actions">
       <button className="secondary" disabled={busy||!order} onClick={()=>save('')}><RotateCcw/>Reset</button>
       <button className="primary" disabled={busy||!full}
-        onClick={()=>action({type:'answer',round:room.round,value:order})}>
+        onClick={lock}>
         {full?<>Lock in order<Check/></>:order.length+' of 4 ranked'}
       </button>
     </div>
@@ -139,9 +142,11 @@ function Order({items,order,busy,edit}:OrderProps){
 function Revise({room,busy,action}:Props){
   const [draft,save]=useDraft(room)
   const {items,previous}=room.review!
-  if(!previous)return null
   const order=draft.length===4&&validOrder(draft)?draft:previous
   const changed=order!==previous
+  const lock=()=>{if(order&&!busy)action({type:'answer',round:room.round,value:order})}
+  useLastCall(room,!changed,lock)
+  if(!previous||!order)return null
   return <>
     <div className="rank-revise">
       <strong>{changed?'Your new order':'Your first order'}</strong>
@@ -150,7 +155,7 @@ function Revise({room,busy,action}:Props){
     <Order items={items} order={order} busy={busy} edit={save}/>
     <div className="rank-actions">
       <button className="primary" disabled={busy}
-        onClick={()=>action({type:'answer',round:room.round,value:order})}>
+        onClick={lock}>
         {changed?'Lock in changes':'Keep my order'}<Check/>
       </button>
     </div>

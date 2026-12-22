@@ -1,4 +1,5 @@
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import { Check, RotateCcw, X } from 'lucide-react'
 import type { Props } from '../players'
 import { Prompt, Hint, useVisibleAction } from './controls'
@@ -11,6 +12,8 @@ export default function Timeline({room,busy,action}:Props){
   const locked=room.answer!==undefined
   const selection=locked?String(room.answer).split('').map(Number):order
   const controls=useVisibleAction<HTMLDivElement>(!locked&&selection.length===4)
+  const lock=()=>{if(order.length===4&&!locked&&!busy)action({type:'answer',round:room.round,value:order.join('')})}
+  useLastCall(room,locked,lock)
   const items=room.choices!.map((text,i)=>({text,i,year:room.years?.[i]}))
   if(reveal)items.sort((a,b)=>a.year!-b.year!)
   function pick(i:number){
@@ -28,7 +31,7 @@ export default function Timeline({room,busy,action}:Props){
     </div>
     {!host&&!locked&&!reveal&&<div ref={controls} className="sequence-controls">
       <button className="secondary" disabled={!selection.length} onClick={()=>setDraft('')}><RotateCcw/>Reset</button>
-      <button className="primary" disabled={selection.length!==4||busy} onClick={()=>action({type:'answer',round:room.round,value:selection.join('')})}>{selection.length===4?'Lock in order':selection.length+' of 4 selected'}</button>
+      <button className="primary" disabled={selection.length!==4||busy} onClick={lock}>{selection.length===4?'Lock in order':selection.length+' of 4 selected'}</button>
     </div>}
     {!reveal&&<Hint label={host?'Select all four events on your phone':locked?'Order locked in':'Tap a selected event to undo it'} positive={locked}/>}
   </>

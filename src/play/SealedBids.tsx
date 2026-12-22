@@ -9,6 +9,7 @@ import {budget, parseBid} from '../../shared/bids.mjs'
 import type {Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './bids.css'
 
 const icons:Record<string,LucideIcon>={
@@ -58,6 +59,8 @@ export default function SealedBids({room,busy,action}:Props){
   const [draft,edit]=useDraft(room)
   const bids=parseBid(locked?room.answer:draft)??[0,0,0]
   const left=budget-bids.reduce((a:number,b:number)=>a+b,0)
+  const lock=()=>{if(left===0&&!locked&&!busy)action({type:'answer',round:room.round,value:bids.join(',')})}
+  useLastCall(room,locked,lock)
   function adjust(i:number,delta:number){
     const next=[...bids]
     next[i]+=delta
@@ -101,8 +104,7 @@ export default function SealedBids({room,busy,action}:Props){
     {placing&&<div className="auction-actions">
       <button className="secondary" onClick={()=>edit(left===10?'4,3,3':'')} disabled={busy}>
         {left===10?'Auto split':'Reset'}</button>
-      <button className="primary" disabled={busy||left>0} onClick={()=>
-        action({type:'answer',round:room.round,value:bids.join(',')})}><Lock/>Lock bids</button>
+      <button className="primary" disabled={busy||left>0} onClick={lock}><Lock/>Lock bids</button>
     </div>}
     {!reveal&&<p className="auction-note">{host?'Split your coins on your phone. Your profit is the value minus your bid.':
       'Values · '+cash+' coins. '+copiesText+' per item.'}</p>}

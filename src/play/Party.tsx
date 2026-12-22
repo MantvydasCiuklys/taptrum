@@ -1,4 +1,5 @@
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import {Check, CheckCircle2, LockKeyhole, Send, Users} from 'lucide-react'
 import {Face, type Props} from '../players'
 import {Prompt, Hint} from './controls'
@@ -58,6 +59,12 @@ function Write({room,action,busy}:Props){
   const fact=room.game==='whosaid'
   const max=fact?100:80
   const caption=fact?'Share a fact':'Write a one-liner'
+  const answered=room.answer!==undefined
+  const send=()=>{
+    if(!busy&&!answered&&text.trim())action({type:'answer',round:room.round,value:text.trim()})
+  }
+  // A half-written fact is personal, so it stays on the phone.
+  useLastCall(room,fact||answered,send)
   const help=fact?'Choose something you’re happy to share. Leave out your name.':'Make it funny. The group will vote for their favorite reply.'
   return <>
     <Prompt title={room.prompt} caption={caption}/>
@@ -65,9 +72,9 @@ function Write({room,action,busy}:Props){
     room.answer!==undefined?<><Hint label={fact?'Fact submitted':'Reply submitted'} positive/><p className="phone-help">Waiting for the others. Get ready to vote.</p></>:
     <form className="write-entry" onSubmit={e=>{
       e.preventDefault()
-      if(!busy&&text.trim())action({type:'answer',round:room.round,value:text.trim()})
+      send()
     }}>
-      <p>{help}</p>
+      <p>{help}{!fact&&' If time runs out, we send what you have.'}</p>
       <textarea value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
         aria-label={fact?'Your fact':'Your reply'} maxLength={max} autoComplete="off"
         placeholder={fact?'I once…':'Your reply'}/>

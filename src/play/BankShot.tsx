@@ -6,6 +6,7 @@ import {play} from '../sound'
 import type {Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './bank.css'
 
 type Rink=NonNullable<Room['rink']>
@@ -93,6 +94,9 @@ function Setup({room,busy,action}:Props){
   const locked=typeof room.answer==='number'
   const editing=!host&&!locked
   const shot=locked?Number(room.answer):validShot(Number(draft))?Number(draft):packShot(0,50)
+  const lock=()=>{if(!locked&&!busy)action({type:'answer',value:shot,round:room.round})}
+  // Only an aimed shot counts, never the starting position.
+  useLastCall(room,locked||!draft,lock)
   const {angle,power}=readShot(shot)
   const guide=shoot(rink,shot)!
   // Only preview the start of a shot. Aiming helps with the first rail
@@ -115,7 +119,7 @@ function Setup({room,busy,action}:Props){
             onChange={e=>setDraft(String(packShot(angle,Number(e.target.value))))}/>
         </label>
         <button className="primary bank-lock" disabled={busy}
-          onClick={()=>action({type:'answer',value:shot,round:room.round})}><Check/>Lock shot</button>
+          onClick={lock}><Check/>Lock shot</button>
       </>}
     </div>
   </div>

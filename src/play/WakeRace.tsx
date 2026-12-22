@@ -5,6 +5,7 @@ import type {Props} from '../players'
 import type {Room} from '../protocol'
 import {wakeRide} from '../../shared/wake.mjs'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './wake.css'
 
 type Race=NonNullable<Room['wake']>
@@ -97,6 +98,8 @@ function Helm({room,busy,action}:Props){
   const locked=typeof room.answer==='number'
   const speed=locked?Number(room.answer):Number(draft)
   const selected=race.hand?.includes(speed)
+  const lock=()=>{if(selected&&!locked&&!busy)action({type:'answer',round:room.round,value:speed})}
+  useLastCall(room,locked,lock)
   const stop=at+speed
   // Forecast from public plays only. A rival may still have the speed
   // needed to make a wake, but its place in their deck stays private.
@@ -122,7 +125,7 @@ function Helm({room,busy,action}:Props){
         <b>{n}</b><span>Stop {at+n}</span>
       </button>)}
     </div>
-    <button className="primary" disabled={!selected||busy} onClick={()=>action({type:'answer',round:room.round,value:speed})}>
+    <button className="primary" disabled={!selected||busy} onClick={lock}>
       <Lock/>Lock speed{selected&&' '+speed}
     </button>
   </div>

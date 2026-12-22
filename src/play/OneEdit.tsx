@@ -1,4 +1,5 @@
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import {ArrowRight, Check, PenLine, PencilLine} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint,useVisibleAction} from './controls'
@@ -30,6 +31,10 @@ export default function OneEdit({room,busy,action}:Props){
   const host=room.me==='host'
   const answered=room.answer!==undefined
   const choices=room.choices!
+  const replacement=invent?value.trim():undefined
+  const ready=picked!==undefined&&(!invent||!!replacement&&replacement.toLowerCase()!==choices[picked].toLowerCase())
+  const share=()=>{if(ready&&!busy)action({type:'answer',value:picked,replacement,round:room.round})}
+  useLastCall(room,!editing||!mine||answered,share)
   if(editing&&!mine)return <div className="story-wait">
     <PenLine className="story-symbol"/>
     <span className="kicker">The storyteller</span>
@@ -38,8 +43,6 @@ export default function OneEdit({room,busy,action}:Props){
   </div>
   if(editing) {
     const decoys=room.decoys!
-    const replacement=invent?value.trim():undefined
-    const ready=picked!==undefined&&(!invent||!!replacement&&replacement.toLowerCase()!==choices[picked].toLowerCase())
     return <section className="story-edit">
       <span className="kicker">Your true story · Choose one change</span>
       <Story template={room.prompt} details={choices} focus={picked}/>
@@ -54,7 +57,7 @@ export default function OneEdit({room,busy,action}:Props){
         <button className="text-button" onClick={()=>saveEdit(picked+'-'+value)}>Use suggestion</button>
       </label>:<button className="text-button" onClick={()=>saveEdit(picked+'+'+value)}><PencilLine/>Write your own instead</button>)}
       <button ref={submit} className="primary share-story" disabled={busy||!ready}
-        onClick={()=>{if(picked!==undefined)action({type:'answer',value:picked,replacement,round:room.round})}}>
+        onClick={share}>
         Show edited story<ArrowRight/>
       </button>
     </section>

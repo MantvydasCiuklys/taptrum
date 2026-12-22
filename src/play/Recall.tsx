@@ -3,6 +3,7 @@ import {Check, Undo2} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint,Prompt} from './controls'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import {duration} from './round'
 
 function AnswerStrip({pattern,attempt='',reveal=false}:{pattern:string;attempt?:string;reveal?:boolean}){
@@ -30,6 +31,10 @@ export default function Recall({room,busy,action}:Props){
     const clock=window.setInterval(()=>setNow(performance.now()),50)
     return ()=>window.clearInterval(clock)
   },[watching,reveal])
+  const entry=submitted?String(room.answer):attempt
+  const full=entry.length===pattern.length
+  const lock=()=>{if(full&&!submitted&&!busy)action({type:'answer',round:room.round,value:entry})}
+  useLastCall(room,submitted,lock)
   if(reveal)return <>
     <Prompt title="The sequence" caption={pattern.length+' tiles'}/>
     <AnswerStrip pattern={pattern} attempt={pattern}/>
@@ -39,8 +44,6 @@ export default function Recall({room,busy,action}:Props){
     </div>)}</div>
   </>
   const caption=watching?'Memorize the order':host?'Play it back on your phone':'Repeat the sequence'
-  const entry=submitted?String(room.answer):attempt
-  const full=entry.length===pattern.length
   return <>
     <h1 className="recall-title">{caption}</h1>
     <div className="tile-matrix">
@@ -53,7 +56,7 @@ export default function Recall({room,busy,action}:Props){
       <AnswerStrip pattern={pattern} attempt={entry}/>
       {submitted?<Hint label="Sequence locked in" positive/>:<div className="sequence-controls">
         <button className="secondary" disabled={busy||!entry} onClick={()=>set(value=>value.slice(0,-1))}><Undo2/>Undo</button>
-        <button className="primary" disabled={busy||!full} onClick={()=>action({type:'answer',round:room.round,value:entry})}>Lock in<Check/></button>
+        <button className="primary" disabled={busy||!full} onClick={lock}>Lock in<Check/></button>
       </div>}
     </>}
   </>

@@ -4,6 +4,7 @@ import {skyHits,validSkyOrder} from '../../shared/sky.mjs'
 import type {Props} from '../players'
 import type {Room,SkyCard,SkyPuzzle} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './sky.css'
 
 const names=['Sun','Moon','Star']
@@ -145,6 +146,8 @@ function Arrange({room,action,busy}:Props){
   const same=retry&&slots===empty&&previous
   const value=same||slots
   const ready=validSkyOrder(value)
+  const lock=()=>{if(ready&&!locked&&!busy)action({type:'answer',round:room.round,value})}
+  useLastCall(room,locked,lock)
   const hinted=clue&&slots[clue.slot]===String(clue.index)
   const before=previous?handInOrder(hand,previous):undefined
 
@@ -204,7 +207,7 @@ function Arrange({room,action,busy}:Props){
     {!locked&&<div className="sky-actions">
       <button className="secondary" disabled={busy||slots===empty} onClick={()=>save('')}><RotateCcw/>Reset</button>
       <button className="primary" disabled={busy||!ready}
-        onClick={()=>action({type:'answer',round:room.round,value})}>
+        onClick={lock}>
         {same?'Keep first order':'Lock in cards'}<Check/>
       </button>
     </div>}

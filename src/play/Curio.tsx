@@ -5,6 +5,7 @@ import Avatar from '../Avatar'
 import type {Props} from '../players'
 import {Responses} from './Party'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './curio.css'
 
 const letter=(index:number)=>String.fromCharCode(65+index)
@@ -15,11 +16,13 @@ function Write({room,busy,action}:Props){
   const host=room.me==='host'
   const submitted=room.answer!==undefined
   const text=draft.trim()
+  const send=()=>{if(!busy&&!submitted&&text)action({type:'answer',round:room.round,value:text})}
+  useLastCall(room,submitted,send)
   return <section className="curio curio-write">
     <header>
       <span className="curio-kicker"><Landmark/>Exhibit {String(room.round).padStart(2,'0')}</span>
       <h1>{room.prompt}</h1>
-      {(host||!submitted)&&<p>Invent a believable fake use for this object.{host?' Write your label on your phone.':''}</p>}
+      {(host||!submitted)&&<p>Invent a believable fake use for this object.{host?' Write your label on your phone.':' If time runs out, we send what you have.'}</p>}
     </header>
     {!host&&submitted?<div className="curio-sent" role="status">
       <strong><CheckCircle2/>Label submitted</strong>
@@ -31,7 +34,7 @@ function Write({room,busy,action}:Props){
       </div>
       {host?<Responses room={room}/>:<form className="curio-form" onSubmit={e=>{
         e.preventDefault()
-        if(!busy&&text)action({type:'answer',round:room.round,value:text})
+        send()
       }}>
         <label>Your fake label
           <textarea rows={3} maxLength={limit} autoComplete="off" value={draft}

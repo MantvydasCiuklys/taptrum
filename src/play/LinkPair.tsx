@@ -3,6 +3,7 @@ import {clueLimit,linkClue,linkGuess} from '../../shared/links.mjs'
 import type {Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import {Hint} from './controls'
 import './links.css'
 
@@ -22,13 +23,15 @@ function WriteLink({room,busy,action}:Props){
   const [draft,edit]=useDraft(room)
   const {text,error}=linkClue(draft,places)
   const locked=room.answer!==undefined
+  const send=()=>{if(text&&!busy&&!locked)action({type:'answer',value:text,round:room.round})}
+  useLastCall(room,locked,send)
   return <div className="link-write">
     <h1>Your secret pair</h1>
     <Pair pair={pair!} places={places}/>
     {locked?<><h2>{room.answer}</h2><Hint label="Clue sent" positive/></>:
       <form onSubmit={e=>{
         e.preventDefault()
-        if(text&&!busy)action({type:'answer',value:text,round:room.round})
+        send()
       }}>
         <label htmlFor="connect-clue">What connects both places?</label>
         <div><input id="connect-clue" placeholder="Write a short clue" value={draft} maxLength={clueLimit}
@@ -50,6 +53,8 @@ function Decode({room,busy,action}:Props){
   const picks=String(locked?room.answer:draft).split(',')
   const value=picks.map(pair=>[...pair].sort().join('')).join(',')
   const valid=linkGuess(value,clues.length)
+  const lock=()=>{if(valid&&!busy&&!locked)action({type:'answer',round:room.round,value})}
+  useLastCall(room,locked,lock)
   function toggle(j:number,i:number){
     const digit=String(i)
     const next=clues.map((_,index)=>picks[index]??'')
@@ -71,7 +76,7 @@ function Decode({room,busy,action}:Props){
       </div>}
     </div>)}
     {!locked?<button className="primary" disabled={!valid||busy}
-      onClick={()=>action({type:'answer',round:room.round,value})}><Link2/>{clues.length===1?'Lock pair':'Lock pairs'}</button>:
+      onClick={lock}><Link2/>{clues.length===1?'Lock pair':'Lock pairs'}</button>:
       <p>Waiting for the other guesses.</p>}
   </div>
 }

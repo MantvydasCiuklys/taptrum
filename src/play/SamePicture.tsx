@@ -5,6 +5,7 @@ import {pictureCells,pictureValid} from '../../shared/picture.mjs'
 import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './picture.css'
 
 type Collage=NonNullable<Room['collage']>
@@ -55,6 +56,8 @@ function Builder({room,busy,action}:Props){
   const board=pictureValid(draft,columns,true)?draft:'.'.repeat(items.length)
   const selected=selection??board.indexOf('.')
   const complete=!board.includes('.')
+  const lock=()=>{if(complete&&!busy)action({type:'answer',value:board,round:room.round})}
+  useLastCall(room,false,lock)
   // An empty square accepts the selected piece. On an occupied square,
   // swap two pieces or put the displaced one back in the player's hand.
   function place(cell:string){
@@ -87,7 +90,7 @@ function Builder({room,busy,action}:Props){
       </button>)}
     </div>
     <button className="primary" disabled={!complete||busy}
-      onClick={()=>action({type:'answer',value:board,round:room.round})}>
+      onClick={lock}>
       <Lock/>Lock picture
     </button>
   </div>
