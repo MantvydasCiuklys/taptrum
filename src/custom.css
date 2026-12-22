@@ -84,6 +84,8 @@
 .pack-pager .icon:last-child {background:none;margin-right:-5px}
 .pack-pager .text-button {color:var(--lime);margin-left:auto}
 .pack-pager .icon svg,.pack-item .icon svg {width:18px;height:18px}
+.pack-paste {align-self:flex-start;margin:-8px 0 -6px;color:var(--lime)}
+.pack-paste svg {width:17px;height:17px}
 .pack-field,.pack-answers legend {font-size:15px;font-weight:610}
 .pack-field {display:flex;flex-direction:column;gap:7px}
 .pack-field>span {display:flex;align-items:center;justify-content:space-between}
