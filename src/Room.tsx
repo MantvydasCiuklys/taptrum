@@ -163,7 +163,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const untimed=!games[room.game].seconds
   const gettingReady=room.flip&&room.flip.step!=='live'
   const left=useAutoNext(room)
-  const board=useFit(host&&!room.display&&!room.pausedMs)
+  const board=useFit(host&&!room.display&&!room.pausedMs,[room.gameInstance,room.phase,room.round,room.stage].join())
   return <div className="match-frame"><main ref={board} className={'room match '+(host?'host':'player')}>
     <div className="round-bar">
       <span>{games[room.game].title}</span>
@@ -247,7 +247,8 @@ export function Results({room,action,busy}:Props){
   const needsSongs=!!room.playlist&&(host||room.hosting)&&!room.display&&!hasSongs(room)
   const review=!!room.waitingCount||away.length>0||needsSongs
   const ready=room.players.filter(p=>p.connected).length>=games[room.game].min
-  return <main className={'room results'+(wait?' finale':'')} style={wait?{'--winner':wait+'s'} as CSSProperties:undefined}>
+  const board=useFit(host&&!room.display,'final')
+  return <div className="match-frame"><main ref={board} className={'room results'+(wait?' finale':'')} style={wait?{'--winner':wait+'s'} as CSSProperties:undefined}>
     {(winners.length>0||gallery||isTeam(room.game))&&<div className="confetti" aria-hidden="true">{Array.from({length:42},(_,i)=><i key={i} style={{left:(i*17.53%100)+'%',animationDelay:wait+(i%11)*.13+'s'}}/>)}</div>}
     <Outcome room={room} winners={winners}/>
     {gallery&&<StoryPrint room={room} action={action} busy={busy}/>}
@@ -263,5 +264,5 @@ export function Results({room,action,busy}:Props){
         <button className={room.queue.length?"secondary":"primary"} disabled={!ready||busy} onClick={()=>action({type:'start',intro:true,widen:widen||undefined,restartPack:replayPack(room)})}><RotateCcw/>{replayPack(room)?'Replay pack':'Play again'}</button>
       </>}
     </div>:<p>Waiting for the host…</p>}
-  </main>
+  </main></div>
 }

@@ -84,8 +84,10 @@ export default function World({pin,choose,marks,focus,target,overview}:Props){
     move(bound({x,y,zoom:view.zoom*factor},aspect))
   }
   function point(e:PointerEvent<HTMLDivElement>):Geo{
+    // The shared screen zooms the whole round. Count in the map's own pixels.
     const rect=e.currentTarget.getBoundingClientRect()
-    return [e.clientX-rect.left,e.clientY-rect.top]
+    const scale=e.currentTarget.offsetWidth/rect.width
+    return [(e.clientX-rect.left)*scale,(e.clientY-rect.top)*scale]
   }
   function begin(e:PointerEvent<HTMLDivElement>){
     if(e.button!==0||touches.current.size>=2)return

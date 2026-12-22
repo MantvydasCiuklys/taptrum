@@ -3,6 +3,7 @@ import {GameArt} from './GameArt'
 import {games,resultHeading,rulesFor,scoringFor} from './games'
 import Avatar from './Avatar'
 import type {Props} from './players'
+import {useFit} from './useFit'
 import './briefing.css'
 
 // Everyone reads the rules on their own screen before the first clock
@@ -16,7 +17,8 @@ export function Briefing({room,busy,action,returnLobby}:Props&{returnLobby:()=>v
   const waiting=crew.filter(p=>!p.answered)
   const ready=crew.length-waiting.length
   const me=room.players.find(p=>p.id===room.me)
-  return <main className={'room match briefing '+(host?'host':'player')}>
+  const board=useFit(host&&!room.display,'intro')
+  return <div className="match-frame"><main ref={board} className={'room match briefing '+(host?'host':'player')}>
     <GameArt id={room.game} priority/>
     <span className="kicker">How to play</span>
     <h1>{games[room.game].title}</h1>
@@ -34,5 +36,5 @@ export function Briefing({room,busy,action,returnLobby}:Props&{returnLobby:()=>v
       {me.answered?<p role="status"><Check/>You’re ready. Waiting for {waiting.length===0?'the host':waiting.length===1?waiting[0].name:waiting.length+' others'}.</p>:
         <button className="primary" disabled={busy} onClick={()=>action({type:'gotIt'})}>Got it</button>}
     </div>:<p className="phone-hint">The game starts when everyone is ready.</p>}
-  </main>
+  </main></div>
 }
