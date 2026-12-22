@@ -93,6 +93,9 @@ for (const game of ids) {
       const idle = [...stages].filter(([stage, moves]) => !moves && !quiet.has(stage)).map(([stage]) => stage)
       assert.deepEqual(idle, [], 'No player could make a move')
       checkViews(room)
+      const { awards = [], lines = [] } = roomState(room, room.host).night
+      assert.ok(awards.every(award => award.ids.length && Number.isInteger(award.count)), 'Awards count whole feats')
+      assert.ok(lines.every(line => line.text && line.votes > 1))
       send(room, room.host, { type: 'lobby' })
       assert.equal(room.players.length, size)
     }

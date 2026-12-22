@@ -79,6 +79,8 @@ export type Trip = {id:number;place:string;from:string}
 export type Postcard = Trip & {item:string;by:string}
 export type CallbackScene={animal:string;item:string;action:string}
 export type Clue={text:string;by?:string}
+export type Award={kind:'comedian'|'bluffer'|'performer'|'guesser'|'brains'|'reader'|'hands';ids:string[];count:number}
+export type BestLine={game:Game;prompt:string;text:string;by:string;votes:number}
 export type Room = {
   // Seconds the running turn started with, before any extensions.
   clock?:number
@@ -239,7 +241,7 @@ export type Room = {
   queue: Game[]
   canSaveGroup?: boolean
   group?: {name:string;saved?:'yes'|'no'|'ask'}
-  night: {played:number;wins:Record<string,number>;games:{game:Game;winners:string[];winnerCount?:number;number:number}[]}
+  night: {awards?:Award[];lines?:BestLine[];played:number;wins:Record<string,number>;games:{game:Game;winners:string[];winnerCount?:number;number:number}[]}
   suggestions: {game:Game;votes:number}[]
   skipped?:Game[]
   excluded?:Game[]

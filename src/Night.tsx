@@ -9,6 +9,7 @@ import type {Game,Room} from './protocol'
 import './night.css'
 
 import {AllTime} from './AllTime'
+import {Recap} from './Recap'
 import {saver} from './groups'
 import Lineups from './Lineups.tsx'
 import {MAX,connected,lengthOf,minutes,durationText} from './lineups'
@@ -27,7 +28,7 @@ function Standings({room,close}:{room:Room;close:()=>void}){
   </div>
 }
 
-function Tonight({room}:{room:Room}){
+export function Tonight({room}:{room:Room}){
   const {games:results,wins}=room.night
   const leaders=room.players.filter(p=>!p.left).sort((a,b)=>(wins[b.id]||0)-(wins[a.id]||0))
   const most=wins[leaders[0]?.id]||0
@@ -40,6 +41,7 @@ function Tonight({room}:{room:Room}){
         <b>{wins[p.id]||0}</b><span>{wins[p.id]===1?'win':'wins'}</span>
       </div>)}
     </div>
+    <Recap room={room}/>
     <h3>Recently played</h3>
     <div className="night-history">
       {results.map(result=>{
