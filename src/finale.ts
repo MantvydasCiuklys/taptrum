@@ -1,5 +1,6 @@
 import {games,isTeam} from './games'
 import type {Room} from './protocol'
+import {restore,store} from './preferences'
 import * as sound from './sound'
 
 // These boards show live positions or running totals all the way through,
@@ -54,4 +55,20 @@ export function placeOf(room:Room,id:string){
 
 export function standing(room:Room){
   return room.players.filter(p=>room.finishers?room.finishers.includes(p.id):!p.left)
+}
+
+type Best={score:number;instance:string;before?:number}
+// Nobody to beat but yourself. A phone keeps its owner's best for each game
+// and length. Reloading the final screen compares with the same old best.
+export function soloResult(room:Room){
+  if(room.players.length!==1)return
+  const {id,score}=room.players[0]
+  if(room.me!==id||!score)return {score}
+  const key=room.game+'-'+room.total
+  const bests=restore<Record<string,Best>>('solo-bests',{})
+  const saved=bests[key]
+  const instance=room.gameInstance??''
+  const before=saved?.instance===instance?saved.before:saved?.score
+  if(saved?.instance!==instance&&score>(before??0))store('solo-bests',{...bests,[key]:{score,instance,before}})
+  return {score,before,record:score>(before??0)}
 }

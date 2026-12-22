@@ -23,7 +23,8 @@ const open=(room:Room)=>supported&&(room.phase==='reveal'||room.phase==='final')
 export function CheerBar({room,socket}:{room:Room;socket:Socket}){
   const last=useRef(0)
   const [sent,mark]=useState<{kind:Kind;count:number}>()
-  if(!open(room)||room.me==='host')return null
+  // Playing alone, there is nobody to react to.
+  if(!open(room)||room.me==='host'||room.players.length<2)return null
   const send=(kind:Kind)=>{
     if(Date.now()-last.current<cheerGap)return
     last.current=Date.now()
