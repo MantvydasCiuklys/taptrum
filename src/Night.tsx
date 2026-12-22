@@ -12,7 +12,7 @@ import {AllTime} from './AllTime'
 import {Recap} from './Recap'
 import {saver} from './groups'
 import Lineups from './Lineups.tsx'
-import {MAX,connected,lengthOf,minutes,durationText} from './lineups'
+import {MAX,connected,lengthOf,minutes,mixQueue,durationText} from './lineups'
 const admin=(room:Room)=>room.me==='host'||room.me===room.remote
 
 function Standings({room,close}:{room:Room;close:()=>void}){
@@ -207,12 +207,32 @@ export function NightButton(props:Props){
   </>
 }
 
+// Three varied picks for the next game. Requests from players come first, even
+// when they arrive while the results are up.
+function NextPicks({room,action,busy}:Props){
+  const [mix]=useState(()=>mixQueue(room,90))
+  const count=connected(room)
+  const asked=room.suggestions.map(s=>s.game).filter(id=>id!==room.game&&!room.excluded?.includes(id)&&games[id].min<=count)
+  const picks=[...new Set([...asked,...mix])].slice(0,3)
+  if(!picks.length)return null
+  return <div className="next-picks" role="group" aria-label="Play next">
+    <h2>Play next</h2>
+    <div>{picks.map(id=>{
+      const votes=room.suggestions.find(s=>s.game===id)?.votes??0
+      return <button key={id} disabled={busy} onClick={()=>action({type:'nextGame',game:id})}>
+        <GameArt id={id}/><span><b>{games[id].title}</b>
+          {votes>0?<small className="wanted"><Heart/>{votes} {votes===1?'vote':'votes'}</small>:<small>{durationText(minutes(id,count))}</small>}
+        </span>
+      </button>
+    })}</div>
+  </div>
+}
+
 export function NightSummary(props:Props){
   const {room,action,busy}=props
   const control=admin(room)
   const next=room.queue[0]
   const [show,setShow]=useState(false)
-  const latest=room.suggestions.find(s=>!room.excluded?.includes(s.game))
   return <section className="night-summary">
     {next&&<button className="up-next" disabled={busy||!control} onClick={()=>action({type:'nextGame'})}>
       <GameArt id={next}/><span>Up next<b>{games[next].title}</b>
@@ -220,7 +240,7 @@ export function NightSummary(props:Props){
       </span>
       {control&&<ArrowRight/>}
     </button>}
-    {!next&&latest&&control&&<span className="guest-pick">{latest.votes} {latest.votes===1?'vote':'votes'} for {games[latest.game].title}</span>}
+    {!next&&control&&!room.sharedPhone&&<NextPicks {...props}/>}
     <div>
       <NightButton {...props}/>
       {(room.night.played>1||room.group)&&<button className="text-button" onClick={()=>setShow(true)}><Trophy/>Standings<ChevronRight/></button>}

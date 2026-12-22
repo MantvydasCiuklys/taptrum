@@ -911,7 +911,7 @@ function hostAction(room, action, seat) {
     case 'lobby':
     case 'start': {
       if (action.type === 'nextGame') {
-        room.game = nextGame(room)
+        room.game = nextGame(room, action.game)
         clearNominations(room)
       }
       if (action.type === 'start') {
