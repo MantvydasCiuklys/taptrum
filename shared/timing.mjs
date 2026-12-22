@@ -18,6 +18,11 @@ function turnSeconds(game, turns) {
   return Math.min(seconds, Math.floor(sharedSeconds / turns / 5) * 5)
 }
 
+// Two or three people get through one turn each in a few minutes, so they
+// take two unless the host says otherwise.
+export const turnOptions = [1, 2, 3]
+export const usualTurns = players => players <= 3 ? 2 : 1
+
 // Ballots of written or drawn entries need time to read every one.
 const ballotSeconds = { punchline: 25, museum: 40, photo: 40 }
 

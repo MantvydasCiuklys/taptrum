@@ -194,7 +194,7 @@ export const games = {
     tags:['Words','Guessing','Creative'],color:'#ff968f',
     line:'Give clues without the obvious words.',
     rules:'Describe the secret word without saying it or the three banned words. Everyone else guesses out loud. Tap the name of whoever gets it. With four or more players, a referee sees the banned words and buzzes any slip.',
-    scoring:'The speaker and the guesser each earn 250 points per correct guess. Everyone takes one turn. Passing is free.',
+    scoring:'The speaker and the guesser each earn 250 points per correct guess. Everyone gets the same number of turns. Passing is free.',
   },
   relay:{
     title:'Sketch Relay',min:3,duration:'7 min',seconds:60,rounds:4,lengths:[2,4,6],

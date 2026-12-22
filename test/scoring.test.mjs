@@ -270,6 +270,28 @@ test('Off Limits gives one player the banned words and a buzzer', () => {
   assert.equal(judges.size, 4, 'Everyone referees once')
 })
 
+test('a small group takes two turns each, and the host can choose', () => {
+  const total = (size, turns) => {
+    const room = lobby('mime', size)
+    if (turns) send(room, room.host, { type: 'configure', turns })
+    const planned = roomState(room, room.host).total
+    send(room, room.host, { type: 'start' })
+    const view = roomState(room, room.host)
+    assert.equal(view.total, planned)
+    assert.equal(room.order.length, planned)
+    assert.equal(view.endAt - view.serverNow > 59_000, true, 'A second lap never shortens the turns')
+    return planned
+  }
+  assert.deepEqual([total(2), total(3), total(4), total(3, 1), total(7, 3)], [4, 6, 4, 3, 21])
+  const story = lobby('plot', 7)
+  send(story, story.host, { type: 'configure', turns: 3 })
+  assert.equal(roomState(story, story.host).total, 7, 'A story keeps to twelve pictures')
+  const room = lobby('mime', 2)
+  assert.throws(() => send(room, room.host, { type: 'configure', turns: 9 }), /how many turns/)
+  send(room, room.host, { type: 'game', game: 'quiz' })
+  assert.throws(() => send(room, room.host, { type: 'configure', turns: 2 }), /how many turns/)
+})
+
 test('turn games name who goes next, and skip anyone who left', () => {
   const room = lobby('mime', 4)
   send(room, room.host, { type: 'start' })

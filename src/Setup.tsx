@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Check, ChevronDown, ChevronRight, LayoutGrid, SlidersHorizontal} from 'lucide-react'
-import {secondsFor,paceOptions,sizesBallot} from '../shared/timing.mjs'
+import {secondsFor,paceOptions,sizesBallot,turnOptions,usualTurns} from '../shared/timing.mjs'
 import {flipAdult} from '../shared/custom.mjs'
 import {Modal,ModalTitle} from './Dialog'
 import DifficultyControl from './DifficultyControl'
@@ -83,6 +83,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const available=room.playlist?[]:topicsAtLevel(deck?.topics??[],difficulty)
   const fixed=!meta.lengths.length
   const [rounds,pick]=useState(room.total)
+  const [turns,setTurns]=useState(room.turns)
   const [columns,setColumns]=useState(room.columns??3)
   const [pace,setPace]=useState(room.pace??1)
   const [accuracyOnly,setAccuracy]=useState(!!room.accuracyOnly)
@@ -101,7 +102,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const count=subset.reduce((total,t)=>total+t.size,0)
   const newCards=subset.reduce((total,t)=>total+t.fresh,0)
   const players=Math.max(meta.min,room.players.filter(p=>p.connected&&!p.resting).length)
-  const needed=game==='tales'?players*3:game==='identity'?rounds*players:['relay','draw','frame'].includes(game)?players:rounds
+  const needed=game==='tales'?players*3*(turns??1):game==='identity'?rounds*players:turns?players*turns:game==='relay'||game==='frame'?players:rounds
   const trivia=game==='quiz'||game==='vault'
   const noun=game==='intro'?'tunes':game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':'words'
   const vote=['photo','punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales','frame'].includes(game)
@@ -112,7 +113,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   }
   function apply(){
     const custom=selected===null?{mode:'off' as const}:selected
-    action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,pace,topics:room.playlist?undefined:topics,custom,widen:trivia?widen:undefined,
+    action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,turns:turns===room.turns?undefined:turns,pace,topics:room.playlist?undefined:topics,custom,widen:trivia?widen:undefined,
       difficulty:trivia?difficulty:undefined, randomCategory:categories?randomCategory:undefined,
       columns:game==='picture'?columns:undefined,
       closeWords:game==='imposter'?closeWords:undefined,
@@ -149,8 +150,10 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       {trivia&&pack?.mode!=='only'&&
         <DifficultyControl value={difficulty} onChange={setDifficulty} custom={!!pack} details/>}
       <fieldset>
-        <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':game==='wake'?'Race legs':'Rounds'}</legend>
-        {fixed?<p>{game==='frame'?'One drawing from every player.':game==='echo'?'Everyone guesses once, in pairs with eight or more players.':'One turn for every player.'}</p>:<div className="segmented">
+        <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':game==='wake'?'Race legs':turns?'Turns each':'Rounds'}</legend>
+        {turns?<div className="segmented">
+          {turnOptions.filter(n=>n===1||game!=='plot'||n*players<=12).map(n=><button key={n} aria-pressed={turns===n} onClick={()=>setTurns(n)}>{n}</button>)}
+        </div>:fixed?<p>{game==='frame'?'One drawing from every player.':game==='echo'?'Everyone guesses once, in pairs with eight or more players.':'One fact from every player.'}</p>:<div className="segmented">
           {meta.lengths.map(n=><button key={n} aria-pressed={rounds===n} onClick={()=>pick(n)}>{n}</button>)}
         </div>}
         {game==='callback'&&<p>{rounds/2} scenes to describe, then the same {rounds/2} to mime in a different order. {players>rounds?'Choose '+(Math.ceil(players/2)*2)+' rounds to give everyone a turn.':'Everyone gets a turn to give a clue.'}</p>}
@@ -220,7 +223,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
     </div>
     <div className="setup-actions">
       {missingPairs&&<p role="status">Add a second word to each custom card, remove the pack or choose Classic.</p>}
-      <button className="text-button" onClick={()=>{pick(meta.rounds);setColumns(3);pair(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
+      <button className="text-button" onClick={()=>{pick(meta.rounds);setTurns(turns&&usualTurns(players));setColumns(3);pair(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
       <button className="primary" onClick={apply} disabled={busy||missingPairs}>Apply settings</button>
     </div>
   </Modal>
@@ -249,8 +252,8 @@ export default function GameSettings(props:Props){
           room.game==='spotted'?<span>Untimed</span>:room.game==='lens'?<><span>{(room.columns??4)**2} close-ups</span><span>Untimed</span></>:puzzle?<><span>{(room.columns??6)**2*2/3} pieces</span><span>Untimed</span></>:<>
           {room.game==='picture'&&<span>{room.columns} × {room.columns}</span>}
           {room.closeWords&&<span>Close words</span>}
-          {room.game!=='flip'&&<span>{fixed&&room.game!=='echo'?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>}
-          <span>{showTime(secondsFor(room.game,room.pace,undefined,0,total))}{room.game==='flip'?' each':''}</span>
+          <span>{room.turns?room.turns===1?'1 turn each':room.turns+' turns each':fixed&&room.game!=='echo'?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>
+          <span>{showTime(secondsFor(room.game,room.pace,undefined,0,Math.ceil(total/(room.turns??1))))}{room.game==='flip'?' each':''}</span>
         </>}
         {(!categories||room.custom)&&topicLabel(room)&&<span>{topicLabel(room)}</span>}
         <QuizSupply room={room}/>

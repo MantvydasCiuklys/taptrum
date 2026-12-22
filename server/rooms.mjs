@@ -2,7 +2,7 @@ import { difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws, packDeck } from '../shared/quiz-codec.mjs'
 import { countsDouble, games } from '../shared/games.mjs'
 import { sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
-import { paceOptions, reviewSeconds, secondsFor } from '../shared/timing.mjs'
+import { paceOptions, reviewSeconds, secondsFor, turnOptions, usualTurns } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics } from './deal.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
 import { refereeFor } from './classics.mjs'
@@ -97,11 +97,21 @@ function total(room) {
   return plannedRounds(room)
 }
 
+// How many turns each player takes. It is settled when the game starts.
+function turnsEach(room) {
+  if (room.phase !== 'lobby' && room.order) return room.turns ?? 1
+  const count = Math.max(games[room.game].min, room.players.filter(ready).length)
+  const turns = room.settings?.[room.game]?.turns ?? usualTurns(count)
+  // A story longer than twelve pictures no longer fits on its poster.
+  return room.game === 'plot' ? Math.max(1, Math.min(turns, Math.floor(12 / count))) : turns
+}
+
 function plannedRounds(room) {
   const { rounds } = rulesFor(room)
   if (rounds) return rounds(room, Math.max(games[room.game].min, room.players.filter(ready).length))
   if (room.phase === 'lobby' && (rulesFor(room).rotates || room.game === 'whosaid')) {
-    return Math.max(games[room.game].min, room.players.filter(ready).length)
+    const count = Math.max(games[room.game].min, room.players.filter(ready).length)
+    return rulesFor(room).rotates ? count * turnsEach(room) : count
   }
   if (rulesFor(room).rotates) return room.order.length
   if (room.game === 'whosaid') return room.facts ? Math.max(1, room.facts.length) : Math.max(games.whosaid.min, room.players.length)
@@ -202,6 +212,7 @@ export function roomState(room, seat) {
     base.randomCategory = false
   }
   if (room.host.playerId) base.phoneMode = true
+  if (rulesFor(room).rotates) base.turns = turnsEach(room)
   // Give the next performer a moment to prepare. Flip It and Plot Twist
   // announce their own turns, and a shared phone passes from hand to hand.
   if (rulesFor(room).rotates && !['flip', 'plot'].includes(game) && (phase === 'play' || phase === 'reveal')) {
@@ -365,7 +376,8 @@ function unpause(room) {
 
 function duration(room) {
   const { game, card, settings } = room
-  return secondsFor(game, settings?.[game]?.pace, card.stage, card.entries?.length, total(room)) * 1000
+  const turns = rulesFor(room).rotates ? Math.ceil(total(room) / turnsEach(room)) : total(room)
+  return secondsFor(game, settings?.[game]?.pace, card.stage, card.entries?.length, turns) * 1000
 }
 
 // Remember the full length for the countdown bar. Someone leaving can
@@ -768,7 +780,7 @@ export function leavePlayer(room, seat) {
   // rotation. Only an explicit departure removes a future turn.
   else if (rulesFor(room).rotates) {
     if (tooFewPlayers(room)) room.order.length = room.round
-    else if (room.order.indexOf(seat.id) >= room.round) room.order = room.order.filter(id => id !== seat.id)
+    else room.order = room.order.filter((id, i) => i < room.round || id !== seat.id)
     checkPerformer(room)
   }
 }
@@ -815,7 +827,7 @@ function hostAction(room, action, seat) {
     case 'configure': {
       check(room.phase === 'lobby', 'Return to the lobby to change game settings.')
       const { game } = room
-      const { rounds, pace, topics, accuracyOnly, widen, columns, randomCategory, difficulty } = action
+      const { rounds, turns, pace, topics, accuracyOnly, widen, columns, randomCategory, difficulty } = action
       if (difficulty !== undefined) {
         check(deckKey(game) === 'quiz' && (difficulty === 'mixed' || difficulties.includes(difficulty)),
           'Choose Easy, Medium, Hard or Mixed.')
@@ -830,6 +842,7 @@ function hostAction(room, action, seat) {
       if (widen !== undefined) check(typeof widen === 'boolean', 'Choose a question preference.')
       if (accuracyOnly !== undefined) check(typeof accuracyOnly === 'boolean', 'Choose a scoring mode.')
       if (rounds !== undefined) check(games[game].lengths.includes(rounds), 'Choose one of the available lengths.')
+      if (turns !== undefined) check(rulesFor(room).rotates && turnOptions.includes(turns), 'Choose how many turns each player gets.')
       if (pace !== undefined) check(paceOptions.some(option => option.value === pace), 'Choose a timer.')
       if (topics !== undefined) check(validTopics(game, topics), 'Select available topics.')
       const settings = { ...room.settings?.[game] }
@@ -858,6 +871,7 @@ function hostAction(room, action, seat) {
       if (widen !== undefined) settings.widen = widen
       if (difficulty !== undefined) settings.difficulty = difficulty
       if (pace !== undefined) settings.pace = pace
+      if (turns !== undefined) settings.turns = turns
       if (randomCategory !== undefined) settings.randomCategory = randomCategory
       if (randomCategory) settings.topics = []
       if (topics?.length) settings.randomCategory = false
@@ -927,7 +941,9 @@ function hostAction(room, action, seat) {
         room.gameInstance = randomHex(12)
         if (rulesFor(room).rotates) {
           const ids = room.players.map(p => p.id)
-          room.order = room.sharedPhone ? ids : shuffle(ids)
+          const lap = room.sharedPhone ? ids : shuffle(ids)
+          room.turns = turnsEach(room)
+          room.order = Array.from({ length: room.turns }, () => lap).flat()
         }
         // Explain a game before its first clock starts, unless everyone has
         // already played it in this room. Untimed games and Flip It wait

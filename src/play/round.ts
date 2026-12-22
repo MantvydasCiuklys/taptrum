@@ -6,7 +6,7 @@ import {hidesStandings} from '../finale'
 export function duration(room:Room){
   if(room.clock)return room.clock
   const entries=room.photo?.entries.length??room.choices?.length
-  return secondsFor(room.game,room.pace,room.stage,entries,room.total)
+  return secondsFor(room.game,room.pace,room.stage,entries,Math.ceil(room.total/(room.turns??1)))
 }
 
 export function remaining(room:Room) {
