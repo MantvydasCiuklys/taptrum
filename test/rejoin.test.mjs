@@ -140,3 +140,21 @@ test('a player can take over once the big screen has been gone for a while', asy
   await b.send('reveal')
   assert.equal((await device().act('resume', { code, token })).ok, false)
 })
+
+test('the host can remove a player in the middle of a game', async t => {
+  const { host, join, room } = await setup(t, 'quiz')
+  const a = await join('Ari')
+  const b = await join('Bo')
+  await host.send('start')
+  await b.wait(r => r.phase === 'play')
+  const { id } = room.players.find(p => p.name === 'Bo')
+  assert.equal((await a.act('kick', { id })).ok, false)
+  await a.send('answer', { round: 1, value: 0 })
+  const closed = once(b, 'closed')
+  await host.send('kick', { id })
+  assert.match((await closed)[0], /removed you/)
+  // Nobody else is left to answer, so the round ends.
+  const view = await host.wait(r => r.phase === 'reveal')
+  assert.equal(view.players.find(p => p.id === id).left, true)
+  assert.equal((await host.act('kick', { id })).ok, false)
+})
