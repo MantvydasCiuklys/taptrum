@@ -15,7 +15,8 @@ const origin=publicOrigin()
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 
 export function previewVariant(path,params){
-  if(path==='/tv'||path==='/tv/'||params.has('join'))return 'join'
+  if(path==='/tv'||path==='/tv/')return 'tv'
+  if(params.has('join'))return 'join'
   return previewGame(params)??'home'
 }
 
@@ -24,6 +25,10 @@ export function previewHtml(bytes,variant){
   const tags={'og:image':origin+'/share.png'}
   let html=bytes.toString('utf8')
   if(variant==='join'){
+    const description='Tap to join on your phone. No download or account needed.'
+    Object.assign(tags,{'og:title':'You’re invited to a Taptrum game',description,'og:description':description})
+  }
+  if(variant==='join'||variant==='tv'){
     html=html.replace('</head>','<meta name="robots" content="noindex, nofollow"></head>')
   }else if(game){
     const title=game.title+' · Taptrum'
