@@ -9,6 +9,7 @@ import * as sound from './sound'
 import {games} from './games'
 import {playFinal} from './finale'
 import TvStage from './TvStage'
+import {Safety} from './Safety'
 import type {Room} from './protocol'
 import './tv-receiver.css'
 
@@ -125,7 +126,7 @@ export default function TvReceiver({socket}:{socket:Socket}){
           if(err||!reply?.ok)warn('Couldn’t disconnect. Try again.')
         })}><MonitorOff/></button>}
     </nav>
-    {room?<TvStage room={room} socket={socket}/>:code?<PairScreen code={code}/>:!error&&<main className="loading">Opening TV…</main>}
+    {room?<Safety step={[room.phase,room.gameInstance,room.round,room.stage].join()}><TvStage room={room} socket={socket}/></Safety>:code?<PairScreen code={code}/>:!error&&<main className="loading">Opening TV…</main>}
     {error&&<div className="toast" role="status">{error}</div>}
   </div>
 }

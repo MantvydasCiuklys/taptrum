@@ -6,6 +6,9 @@ import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Trophy,
 import {Modal,ModalTitle} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
+import {Safety} from './Safety'
+import {reloadOnce} from './reloadOnce'
+import {surviveTranslation} from './translated'
 import {Remote} from './Remote'
 import TvButton from './TvButton'
 import HeaderTools from './HeaderTools'
@@ -54,13 +57,7 @@ const SaveGroup=lazy(()=>import('./SaveGroup'))
 // A room can outlive the site version its host opened. Refresh once if the
 // old chunks disappeared during a release. The tab retains its seat.
 window.addEventListener('vite:preloadError',event=>{
-  try{
-    const key='taptrum-reloaded'
-    if(Date.now()-Number(sessionStorage.getItem(key)??0)<60000)return
-    sessionStorage.setItem(key,String(Date.now()))
-    event.preventDefault()
-    location.reload()
-  }catch{}
+  if(reloadOnce())event.preventDefault()
 })
 let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
 type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|'recap'|null
@@ -388,10 +385,11 @@ function App(){
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
       <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={hostGame}/> :
+      <Safety step={[room.phase,room.gameInstance,room.round,room.stage].join()} returnLobby={host&&room.phase!=='lobby'?()=>show('lobby'):undefined}>
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy||offline} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy||offline} returnLobby={()=>show('lobby')}/>}
-      </Suspense>}
+      </Suspense></Safety>}
     {panel==='recap'&&room&&<Modal className="night recap-night" close={()=>show(null)} pinned>
       <ModalTitle>Tonight’s recap</ModalTitle>
       <Suspense fallback={<p role="status">Loading…</p>}><Tonight room={room}/></Suspense>
@@ -425,6 +423,7 @@ function App(){
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(<AlbumProvider>
+surviveTranslation()
+createRoot(document.getElementById('root')!).render(<Safety><AlbumProvider>
   {television?<Suspense fallback={<main className="loading">Opening TV…</main>}><TvReceiver socket={socket}/></Suspense>:<App/>}
-</AlbumProvider>)
+</AlbumProvider></Safety>)
