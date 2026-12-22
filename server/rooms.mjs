@@ -26,6 +26,7 @@ import { tagBag } from './bags.mjs'
 import { crossMove, customGrid, refreshCrossRoles } from './cross.mjs'
 import { beginQuiz, configureCustom, customView, takeCustom } from './custom.mjs'
 import { addFriendCard, dealFriendCard, dropAuthor, friendView, removeFriendCards } from './friends.mjs'
+import { changeTeams, seatTeams, teamsPlaying, teamsView } from './teams.mjs'
 import { questionKey } from '../shared/custom.mjs'
 import { submitSketch } from './frame.mjs'
 import { contribute, relayView, selectPrint, showChain } from './relay.mjs'
@@ -181,6 +182,7 @@ export function roomState(room, seat) {
   const player = playingSeat(room, seat)
   // Relay assigns a private prompt to every non-host during play. Use its
   // shared view then, and only the revealed steps of the gallery afterward.
+  const teams = teamsPlaying(room)
   const viewer = seat === screenSeat && (game === 'lens' || (game === 'relay' && phase === 'play'))
     ? room.host : player
   /** @type {Record<string, any>} */
@@ -199,6 +201,7 @@ export function roomState(room, seat) {
       id: p.id, name: p.name, avatar: p.avatar, connected: online(p), left: p.token === null,
       ...(phase === 'lobby' && !p.resting && online(p) && p.waveUntil > Date.now() ? {waveUntil:p.waveUntil} : {}),
       ...(p.resting ? { resting: true } : {}),
+      ...(teams && p.team !== undefined ? { team: p.team } : {}),
       eligible: !p.resting && (phase !== 'play' || eligible(room,p)),
       answered: phase === 'intro' ? p.readRules === room.gameInstance : p.answer !== undefined, score: p.score, gain: reveal ? p.gain : 0,
     })),
@@ -213,7 +216,7 @@ export function roomState(room, seat) {
     base.topics = []
     base.randomCategory = false
   }
-  Object.assign(base, friendView(room, player))
+  Object.assign(base, friendView(room, player), teamsView(room))
   if (room.host.playerId) base.phoneMode = true
   if (rulesFor(room).rotates) base.turns = turnsEach(room)
   // Give the next performer a moment to prepare. Flip It and Plot Twist
@@ -698,6 +701,7 @@ export function joinPlayer(room, action) {
   if (liveSpotted(room)) spottedJoin(seat, room.card.pool)
   if (openRoster(room)) room.players.push(seat)
   else (room.waiting ??= []).push(seat)
+  seatTeams(room)
   return seat
 }
 
@@ -1135,6 +1139,7 @@ export function playAction(room, seat, action) {
     return
   }
   if (action.type === 'rest') return setResting(room, seat, action)
+  if (action.type === 'teams') return changeTeams(room, seat, player, action)
   if (action.type === 'addCard') return addFriendCard(room, player, action.text)
   if (action.type === 'dropCards') return removeFriendCards(room, seat, player, action.text)
   if (action.type === 'nominate') return nominate(room, player, action.game)

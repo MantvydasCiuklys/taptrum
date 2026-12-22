@@ -21,7 +21,7 @@ const people=(room:Room,ids:string[])=>ids.flatMap(id=>room.players.find(p=>p.id
 
 export function Recap({room}:{room:Room}){
   const {awards:given=[],lines=[],played}=room.night
-  if(!given.length&&!lines.length)return null
+  if(!given.length&&!lines.length&&played<2)return null
   return <>
     {given.length>0&&<><h3>Awards</h3>
       <ul className="night-awards">{given.map(({kind,ids,count})=>{

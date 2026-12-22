@@ -10,6 +10,7 @@ import { countsDouble, games, isTeam } from './games'
 import {GroupPrompt} from './GroupPrompt'
 import {Briefing} from './Briefing'
 import {useFit} from './useFit'
+import {TeamBoard,teamResult} from './Teams'
 import {CheerBar,CheerStage} from './Cheers'
 import { Face, ScoreList, type Props } from './players'
 import {screens} from './play/screens'
@@ -135,6 +136,7 @@ function PhoneScore({room}:{room:Room}){
     {standings&&open&&<Modal className="phone-standings" close={()=>setOpen(false)}>
       <ModalTitle>Scores</ModalTitle>
       <p>{games[room.game].title} · {roundLabel(room)}</p>
+      <TeamBoard room={room}/>
       <ScoreList room={room}/>
       <button className="secondary" onClick={()=>setOpen(false)}>Back to round</button>
     </Modal>}
@@ -202,6 +204,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       {me&&room.nextUp===me.id&&<p className="turn-next">You’re up next</p>}
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}
+    {reveal&&host&&scored&&!hidesStandings(room)&&<TeamBoard room={room}/>}
     {reveal&&host&&scored&&<ScoreList room={room}/>}
     {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}{left>0&&<span className="next-in">{left}s</span>}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">{left>0?(room.round<room.total?step.label+' in ':'Final scores in ')+left+'s':'Waiting for the host…'}</p>)}
   </main></div>
@@ -221,11 +224,12 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
     <p>{games[room.game].title} · {solo.before===undefined?room.total+' rounds':solo.record?'New personal best! It was '+solo.before.toLocaleString()+'.':'Your best is '+solo.before.toLocaleString()+'.'}</p>
   </>
   const pair=pairResult(room)
-  const title=pair?pair:!winners.length?'No points this time':winners.length>1?'It’s a tie!':
+  const title=room.teams?teamResult(room):pair?pair:!winners.length?'No points this time':winners.length>1?'It’s a tie!':
     winners[0].id===room.me?'You win!':winners[0].name+' wins!'
   return <>
     <Trophy className="trophy"/><h1>{title}</h1>
-    <p>{games[room.game].title} · Final scores</p>
+    <p>{games[room.game].title} · {room.teams?'Average points per player':'Final scores'}</p>
+    <TeamBoard room={room} final/>
     <ScoreList room={room} final/>
   </>
 }

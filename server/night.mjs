@@ -1,5 +1,7 @@
 import { games, isTeam } from '../shared/games.mjs'
+import { leadingTeams } from '../shared/teams.mjs'
 import { recapView } from './recap.mjs'
+import { teamsPlaying } from './teams.mjs'
 import { check } from './validation.mjs'
 
 const current = room => room.players.filter(player => player.token !== null)
@@ -86,13 +88,14 @@ function awardWins(room, entry) {
   if (room.players.length < 2) return winners
   if (game === 'cross' && room.card.cross.winner === -1) return winners
   const players = current(room)
+  const best = teamsPlaying(room) ? leadingTeams(players) : undefined
   // If an entire crew leaves, its opponent still has to match or beat
   // its score. Only guests still in the room can receive a win.
   const scores = game === 'bill' || game === 'cross' ? room.players : players
   const high = Math.max(0, ...scores.map(p => p.score))
   if (high <= 0) return winners
   for (const player of players) {
-    if (player.score !== high) continue
+    if (best ? !best.includes(player.team) : player.score !== high) continue
     winners.push(player)
     entry.winnerCount++
     player.wins = (player.wins ?? 0) + 1
