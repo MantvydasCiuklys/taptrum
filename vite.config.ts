@@ -17,8 +17,9 @@ export default defineConfig(({mode,command})=>{
   return {
     plugins:[react()],
     // Smart TVs from 2022 to 2024 have browsers built on Chrome 85 to 108. Name
-    // the oldest one, or the build removes the fallbacks written for it.
-    build:{manifest:true,target:['chrome85','edge111','firefox114','safari16.4','ios16.4']},
+    // the oldest one, or the build removes the fallbacks written for it. iPhones that
+    // stopped at iOS 15 need the same.
+    build:{manifest:true,target:['chrome85','edge111','firefox114','safari15.4','ios15.4']},
     define:{
       __MOTION_CLIPS__:JSON.stringify(clips),
       __CLERK_ORIGIN__:JSON.stringify(clerkOrigin(loadEnv(mode,process.cwd(),'VITE_'))),
