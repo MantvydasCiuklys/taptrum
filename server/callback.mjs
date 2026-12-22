@@ -32,12 +32,17 @@ function plan(room) {
   const animals = shuffle(cast)
   // Use a throwaway history for planning. Commit each action only on its
   // first reveal so the host cannot read future answers from saved draws.
-  const cards = take({...room}, size)
+  // Two scenes share each object, so deal one at a time and never let the
+  // same object into a game twice.
+  const rehearsal = {...room}
+  const cards = []
+  for (let i = 0; i < size; i++) cards.push(...take(rehearsal, 1, a => !cards.some(card => card.item === a.item)))
   const recent = new Set(room.history?.callback?.recent)
-  // Two scenes share each object. A wrong answer with the right object
-  // would make a perfectly good clue ambiguous.
+  // A wrong answer with the right object would make a perfectly good clue
+  // ambiguous, and so would two wrong answers that look alike.
   const used = new Set(cards.map(card => card.item))
-  const decoys = shuffle(callbackActions.filter((a, i) => !used.has(a.item) && !recent.has(i)))
+  const decoys = shuffle(callbackActions.filter((_, i) => !recent.has(i)))
+    .filter(a => !used.has(a.item) && used.add(a.item))
   const scenes = cards.map(card => scene(animals.pop(), card))
   const distractors = scenes.map(() => [scene(animals.pop(), decoys.pop()), scene(animals.pop(), decoys.pop())])
   return {actors, scenes, distractors, returns:recallOrder(actors)}
@@ -89,7 +94,7 @@ export function callbackSubmit(room, player, value) {
 export function callbackScore(room) {
   const {card, players} = room
   const target = card.choices[card.correct]
-  if (!card.mime) take(room, 1, action => action.item === target.item)
+  if (!card.mime) take(room, 1, a => a.action === target.action)
   card.votes = card.choices.map((_, i) => players.filter(p => p.answer === i).length)
   const majority = card.votes[card.correct] * 2 > card.votes.reduce((sum, n) => sum + n)
   for (const p of players) {
@@ -105,7 +110,7 @@ export function callbackView(room, seat, reveal) {
   } else if (seat.id === actor) {
     const target = choices[correct]
     callback.cue = {...target}
-    if (mime) callback.cue.hint = callbackActions.find(a => a.item === target.item).hint
+    if (mime) callback.cue.hint = callbackActions.find(a => a.action === target.action).hint
   } else if (room.players.includes(seat) && callbackEligible(room, seat) && canCover(room, seat)) {
     callback.cover = true
   }
