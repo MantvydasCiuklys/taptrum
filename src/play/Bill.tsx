@@ -21,7 +21,7 @@ function Team({room,side}:View&{side:number}){
   return <span className={'bill-team '+theme(side)}>
     <Mark aria-hidden="true"/>{names[side]}
     {crew.members.includes(room.me)&&<small>You</small>}
-    <b aria-label={crew.score+(crew.score===1?' point':' points')}>
+    <b role="img" aria-label={crew.score+(crew.score===1?' point':' points')}>
       {crew.score}<span>{crew.score===1?' pt':' pts'}</span>
     </b>
   </span>
@@ -204,7 +204,7 @@ function Ballot({room,action,busy,director}:Props&{director:number}){
 
 function Votes({votes:[correct,total]}:{votes:Pair}){
   const passed=total>0&&correct*2>=total
-  return <td><span className={passed?'hit':''} aria-label={correct+' of '+total+' matched'}>
+  return <td><span className={passed?'hit':''} role="img" aria-label={correct+' of '+total+' matched'}>
     {correct}/{total}{passed?<Check/>:<X/>}
   </span></td>
 }

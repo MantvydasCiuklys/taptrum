@@ -57,7 +57,7 @@ export default function Market({room,action,busy}:Props){
             className={[winner?'destination':'',picked?'pinned':'',dim?'unlikely':''].join(' ')}
             onClick={()=>save(String(i))}>
             <Icon aria-hidden="true"/>{name}
-            {reveal&&pins>0?<span aria-label={pins+' pins'}>{pins}</span>:picked||winner?<span><MapPin/></span>:null}
+            {reveal&&pins>0?<span role="img" aria-label={pins+' pins'}>{pins}</span>:picked||winner?<span><MapPin/></span>:null}
           </button>
         })}
       </div>

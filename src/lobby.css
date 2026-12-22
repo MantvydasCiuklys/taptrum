@@ -126,6 +126,8 @@
 @media(min-width:761px) and (max-height:810px){
  .room{padding:23px 0 34px}
  .lobby{max-width:1000px}
+ .room.lobby{padding:17px 0 20px}
+ .room.lobby .lobby-title{margin-bottom:17px}
  .lobby-title{margin-bottom:21px}
  .lobby-title .game-art{width:77px;height:52px}
  .scan,.roster{padding:20px 24px}

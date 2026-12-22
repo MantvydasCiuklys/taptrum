@@ -28,7 +28,7 @@ function Image({card}:{card:Stock}){
 }
 
 function Price({card}:{card:Stock}){
-  return <b className="shop-price" aria-label={'Price '+card.price}>{card.price}</b>
+  return <b className="shop-price" role="img" aria-label={'Price '+card.price}>{card.price}</b>
 }
 
 function Awning(){
@@ -127,7 +127,7 @@ function Tray({room,action,busy}:Props){
           <Image card={card}/>
           <strong>{objectLabel(card.item)}</strong>
           <span className="shop-section"><Category card={card}/>
-            {extra>0&&<b aria-label={extra+' extra bonus points'}>+{extra}</b>}
+            {extra>0&&<b role="img" aria-label={extra+' extra bonus points'}>+{extra}</b>}
           </span>
         </button>
       })}

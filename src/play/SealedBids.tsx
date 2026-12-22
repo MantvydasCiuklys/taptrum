@@ -91,7 +91,7 @@ export default function SealedBids({room,busy,action}:Props){
             <div className="lot-counter">
               {placing&&<button aria-label={'Subtract a coin from '+name} disabled={busy||!bids[i]}
                 onClick={()=>adjust(i,-1)}><Minus/></button>}
-              <b aria-label={name+', '+bids[i]+' coins'}>{locked&&<Coins/>}{bids[i]}</b>
+              <b role="img" aria-label={name+', '+bids[i]+' coins'}>{locked&&<Coins/>}{bids[i]}</b>
               {placing&&<button aria-label={'Add a coin to '+name} disabled={busy||left===0}
                 onClick={()=>adjust(i,1)}><Plus/></button>}
             </div>}

@@ -53,7 +53,7 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
   const {origin,lan,checking,addresses,select,retry}=useRoomOrigin()
   const [large, setLarge] = useState(false)
   const url = origin?new URL('/?join='+code,origin).href:''
-  const qr=<QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" className="qr-code"/>
+  const qr=<QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" className="qr-code" title="Scan to join"/>
   if(live&&full&&!room.players.some(p=>!p.left&&!p.connected))return null
   if(live)return origin?<aside className="join-live">
     <button className="qr-link" aria-label="Enlarge QR code" onClick={()=>setLarge(true)}>{qr}</button>

@@ -23,7 +23,7 @@ export function Invite({room}:{room:Room}){
   return <>
     <button className="invite-button" onClick={()=>toggle(true)} aria-label={(full?'Rejoin room ':'Invite to room ')+room.code} title={full?'Room full · Scan to rejoin':dropIn?'Join '+games[room.game].title:'Invite for the next game'}>
       <QrCode/><span>{room.hosting?full?'Rejoin room ':'Invite to room ':''}{room.code}</span>
-      {n>0&&<b aria-label={n+' joining next game'}>{n}</b>}
+      {n>0&&<b role="img" aria-label={n+' joining next game'}>{n}</b>}
     </button>
     {open&&<Modal close={()=>toggle(false)} className="invite-now">
       <ModalTitle>{full?'Room full':dropIn?'Join '+games[room.game].title:'Join next game'}</ModalTitle>

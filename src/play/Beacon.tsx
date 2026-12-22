@@ -131,7 +131,7 @@ export default function Beacon(props:Props){
         <p>{help}</p>
       </div>
       {solution?<>
-        <div className="beacon-rating" aria-label={stars+' of 3 stars'}>
+        <div className="beacon-rating" role="img" aria-label={stars+' of 3 stars'}>
           {[1,2,3].map(i=><Star key={i} fill="currentColor" className={i<=stars!?'won':''}/>)}
         </div>
         <p className="beacon-total">Team · {room.team!.hits} of {room.team!.total} stars</p>

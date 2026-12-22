@@ -71,7 +71,7 @@ function Overview({room,open}:View&{open?:(slot:number)=>void}){
       <p>{open?'Tap a picture and find the matching object.':
         'Pick a picture on your phone, then tap the matching object.'}</p>
       <div className="lens-score" aria-live="polite">
-        <strong aria-label={'Team score, '+score+' of '+total+' stars'}><Star/>{score} <span>/ {total}</span></strong>
+        <strong role="img" aria-label={'Team score, '+score+' of '+total+' stars'}><Star/>{score} <span>/ {total}</span></strong>
         <div className="lens-track" aria-hidden="true"><div style={{width:100*count/tiles.length+'%'}}/></div>
         <span>{count} of {tiles.length} revealed</span>
       </div>
