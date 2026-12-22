@@ -1,4 +1,4 @@
-import {Brain,Drama,Hand,HeartHandshake,Laugh,Theater,Zap,type LucideIcon} from 'lucide-react'
+import {Brain,Drama,Hand,HeartHandshake,Laugh,PartyPopper,Theater,Zap,type LucideIcon} from 'lucide-react'
 import {games} from './games'
 import {standing} from './finale'
 import Avatar from './Avatar'
@@ -15,6 +15,7 @@ const awards:Record<Award['kind'],[string,LucideIcon,(n:number)=>string]>={
   brains:['The brains',Brain,n=>times(n,'strong round','strong rounds')],
   reader:['Mind reader',HeartHandshake,n=>'In tune with friends '+times(n,'time','times')],
   hands:['Steady hands',Hand,n=>times(n,'smooth round','smooth rounds')],
+  fan:['Biggest fan',PartyPopper,n=>n+' reactions'],
 }
 const people=(room:Room,ids:string[])=>ids.flatMap(id=>room.players.find(p=>p.id===id)??[])
 

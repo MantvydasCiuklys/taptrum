@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createRoom, joinPlayer, leavePlayer, playAction, roomState } from '../server/rooms.mjs'
+import { cheer, createRoom, joinPlayer, leavePlayer, playAction, roomState } from '../server/rooms.mjs'
 
 function lobby(game, size) {
   const room = createRoom(game)
@@ -51,6 +51,26 @@ test('one good round is not an award', () => {
   send(room, room.host, { type: 'reveal' })
   send(room, room.host, { type: 'lobby' })
   assert.equal(night(room).awards, undefined)
+})
+
+test('the biggest fan reacts all night, not once or twice', () => {
+  const room = lobby('quiz', 3)
+  const [fan] = room.players
+  // Each game adds these reactions, then goes back to the lobby.
+  const game = times => {
+    send(room, room.host, { type: 'start' })
+    assert.ok(!cheer(room, fan, 'fire'), 'Not during a question')
+    send(room, room.host, { type: 'reveal' })
+    for (let i = 0; i < times; i++) {
+      fan.cheeredAt = 0
+      assert.ok(cheer(room, fan, 'fire'))
+    }
+    send(room, room.host, { type: 'lobby' })
+  }
+  game(9)
+  assert.equal(night(room).awards, undefined)
+  game(3)
+  assert.deepEqual(night(room).awards, [{ kind: 'fan', ids: [fan.id], count: 12 }])
 })
 
 test('the host picks the next game from the results without using the queue', () => {

@@ -80,7 +80,7 @@ export type Trip = {id:number;place:string;from:string}
 export type Postcard = Trip & {item:string;by:string}
 export type CallbackScene={animal:string;item:string;action:string}
 export type Clue={text:string;by?:string}
-export type Award={kind:'comedian'|'bluffer'|'performer'|'guesser'|'brains'|'reader'|'hands';ids:string[];count:number}
+export type Award={kind:'comedian'|'bluffer'|'performer'|'guesser'|'brains'|'reader'|'hands'|'fan';ids:string[];count:number}
 export type BestLine={game:Game;prompt:string;text:string;by:string;votes:number}
 export type Room = {
   // Seconds the running turn started with, before any extensions.

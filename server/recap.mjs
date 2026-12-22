@@ -8,9 +8,11 @@ const goodRounds = {
   hands: ['interval', 'bank', 'press'],
 }
 const kindOf = new Map(Object.entries(goodRounds).flatMap(([kind, games]) => games.map(game => [game, kind])))
-export const awardKinds = ['comedian', 'bluffer', 'performer', 'guesser', 'brains', 'reader', 'hands']
+export const awardKinds = ['comedian', 'bluffer', 'performer', 'guesser', 'brains', 'reader', 'hands', 'fan']
 
 const enough = 2
+// Reactions are one tap each, so this award takes a whole evening of them.
+const enoughFor = { fan: 10 }
 const maxLines = 12
 
 // Every feat is [player id, award, how many].
@@ -46,10 +48,14 @@ function favorite({ game, card, players }) {
   return { game, prompt: cleanText(card.prompt, 200), text, by: author, votes }
 }
 
+export function noteFeat(player, kind, count = 1) {
+  player.feats = { ...player.feats, [kind]: (player.feats?.[kind] ?? 0) + count }
+}
+
 export function noteRound(room) {
   for (const [id, kind, count] of feats(room)) {
     const player = count > 0 && room.players.find(p => p.id === id)
-    if (player) player.feats = { ...player.feats, [kind]: (player.feats?.[kind] ?? 0) + count }
+    if (player) noteFeat(player, kind, count)
   }
   const line = favorite(room)
   if (line) room.lines = [...(room.lines ?? []), line].sort((a, b) => b.votes - a.votes).slice(0, maxLines)
@@ -60,7 +66,7 @@ export function recapView(room, players) {
   const awards = awardKinds.flatMap(kind => {
     const count = Math.max(0, ...players.map(p => p.feats?.[kind] ?? 0))
     const ids = players.filter(p => p.feats?.[kind] === count).map(p => p.id)
-    return count >= enough && ids.length <= 2 ? [{ kind, ids, count }] : []
+    return count >= (enoughFor[kind] ?? enough) && ids.length <= 2 ? [{ kind, ids, count }] : []
   })
   const lines = (room.lines ?? []).filter(line => players.some(p => p.id === line.by)).slice(0, 5)
   return { ...(awards.length ? { awards } : {}), ...(lines.length ? { lines } : {}) }
