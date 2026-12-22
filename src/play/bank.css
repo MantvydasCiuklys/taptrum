@@ -135,7 +135,7 @@
   .sample-side.player .bank-power{margin-top:1px}
   .sample-side .bank-results .bank-info h1{font-size:19px}
   .sample-side .bank-results .bank-info p{font-size:13px}
-  .room.match .bank-results .bank-ranks{max-height:120px}
+  .room.match.player .bank-results .bank-ranks{max-height:120px}
 }
 @media(max-width:540px) and (max-height:600px){
   .room.match.player .bank-results .bank-ice{max-width:33dvh}

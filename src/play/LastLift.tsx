@@ -52,7 +52,7 @@ export default function LastLift({room,action,busy}:Props){
           <span className="lift-fare">
             {select&&mine&&<Check/>}
             {reveal&&riders.length?(full?'0':'+'+points.toLocaleString()):points.toLocaleString()}
-            <small>{reveal&&riders.length?'each':'pts'}</small>
+            <small>{reveal&&riders.length>1?'each':'pts'}</small>
           </span>
           {reveal&&<span className="lift-riders">
             {riders.length?riders.map(p=><span className="lift-rider" key={p.id}>

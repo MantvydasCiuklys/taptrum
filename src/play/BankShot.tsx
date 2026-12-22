@@ -200,7 +200,7 @@ function Race({room,repeat,again}:{room:Room;repeat:boolean;again:()=>void}){
       <h1 aria-live="polite">{heading}</h1>
       {!top?<p>Lock your shot before time runs out.</p>:moving?
         <p>{rink.name} · {lanes.length} {lanes.length===1?'puck':'pucks'}</p>:<>
-          <p>{!host&&!own?'You missed this shot. ':''}{top.distance} cm from centre · +250 bonus</p>
+          <p>{!host&&!own?'You missed this shot. ':''}{top.distance} cm from center · +250 bonus</p>
           <div className={'bank-ranks'+(lanes.length>6?' long':'')} role="group" aria-label="Show a puck’s path">
             {rows.map(s=><button key={s.id} aria-pressed={s===selected} onClick={()=>choose(s.id)}
               aria-label={'Show '+s.player.name+'’s path, '+s.distance+' cm, '+s.gain+' points'}>

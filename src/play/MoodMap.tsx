@@ -146,7 +146,7 @@ export default function MoodMap({room,busy,action}:Props){
     {guesses.length>0&&<div className="mood-guesses" role="group" aria-label="Compare guesses">
       {guesses.map(g=><button key={g.player.id} aria-pressed={g===chosen} onClick={()=>focus(g.player.id)}>
         <b>{g.index}</b><span>{g.player.id===room.me?'You':g.player.name}</span>
-        <strong>{g.gain?'+'+g.gain:'0'}</strong>
+        <strong>{g.gain?'+'+g.gain.toLocaleString():'0'}</strong>
       </button>)}
     </div>}
   </section>

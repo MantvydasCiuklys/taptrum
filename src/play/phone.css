@@ -139,3 +139,7 @@
   .match.player .story-line sup{font-size:max(12px,.43em)}
   .match.player .route-path b{font-size:max(12px,.75em)}
 }
+
+/* Keep the icon beside the first word when a centered note wraps. */
+.hint.positive,p.privacy{display:block;text-align:center;text-wrap:balance}
+:is(.hint.positive,p.privacy)>svg{display:inline-block;vertical-align:-.2em;margin-right:8px}
