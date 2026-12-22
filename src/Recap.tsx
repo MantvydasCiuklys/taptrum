@@ -59,7 +59,9 @@ async function drawRecap(room:Room){
   const board=standing(room).filter(p=>wins[p.id]>0).sort((a,b)=>wins[b.id]-wins[a.id]).slice(0,5)
   const quotes=lines.slice(0,3)
   const probe=document.createElement('canvas').getContext('2d')!
-  await Promise.all(['800 96px Manrope','700 44px Manrope','600 30px Inter'].map(font=>document.fonts.load(font)))
+  // Naming the text also loads letters such as ė, which come in a separate file.
+  const letters=JSON.stringify([given,quotes,room.players.map(p=>p.name)])
+  await Promise.all(['800 96px Manrope','700 44px Manrope','600 30px Inter'].map(font=>document.fonts.load(font,letters)))
   probe.font='700 44px Manrope, sans-serif'
   const wrapped=quotes.map(line=>wrap(probe,'“'+line.text+'”',1240))
   probe.font='500 30px Inter, sans-serif'
