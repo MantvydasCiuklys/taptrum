@@ -456,3 +456,5 @@
   .results .plot-credits img{width:72px}
 }
 .room .round-bar>span.double-round{color:var(--lime);font-weight:650}
+
+.turn-next{margin-top:14px;text-align:center;color:var(--lime);font-weight:620}

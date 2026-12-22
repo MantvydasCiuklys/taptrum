@@ -202,6 +202,12 @@ export function roomState(room, seat) {
     base.randomCategory = false
   }
   if (room.host.playerId) base.phoneMode = true
+  // Give the next performer a moment to prepare. Flip It and Plot Twist
+  // announce their own turns, and a shared phone passes from hand to hand.
+  if (rulesFor(room).rotates && !['flip', 'plot'].includes(game) && (phase === 'play' || phase === 'reveal')) {
+    const next = room.players.find(p => p.id === room.order[round] && p.token !== null)
+    if (next) base.nextUp = next.id
+  }
   if (room.sharedPhone) base.sharedPhone = true
   if (game === 'flip' && room.customPacks?.flip?.mode === 'only') base.topics = []
   if (seat === room.host && room.tv) base.tvConnected = true

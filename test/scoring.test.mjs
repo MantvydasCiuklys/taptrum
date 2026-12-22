@@ -270,6 +270,20 @@ test('Off Limits gives one player the banned words and a buzzer', () => {
   assert.equal(judges.size, 4, 'Everyone referees once')
 })
 
+test('turn games name who goes next, and skip anyone who left', () => {
+  const room = lobby('mime', 4)
+  send(room, room.host, { type: 'start' })
+  const [, second] = room.order
+  assert.equal(roomState(room, room.host).nextUp, second)
+  send(room, room.host, { type: 'reveal' })
+  assert.equal(roomState(room, room.players[0]).nextUp, second)
+  leavePlayer(room, room.players.find(p => p.id === second))
+  assert.notEqual(roomState(room, room.host).nextUp, second)
+  const quiz = lobby('quiz', 2)
+  send(quiz, quiz.host, { type: 'start' })
+  assert.equal(roomState(quiz, quiz.host).nextUp, undefined)
+})
+
 test('results can move on by themselves', () => {
   const room = lobby('quiz', 2)
   send(room, room.host, { type: 'configure', rounds: 5 })

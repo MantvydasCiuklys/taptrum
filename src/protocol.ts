@@ -134,6 +134,7 @@ export type Room = {
     ranking?:{id:string;distance:number;closest:boolean;gain:number}[]
   }
   display?:boolean
+  nextUp?:string // whose turn follows, in games where everyone takes one
   taxi?:import('./play/taxiTypes').TaxiState
   poll?:import('./play/pollTypes').PollState
   dub?:import('./play/dubTypes').DubState
