@@ -114,6 +114,7 @@ function Punchline({room,action,busy}:Props){
           disabled={host||reveal||submitted||busy||mine}
           onClick={()=>action({type:'answer',round:room.round,value:i})}>
           <span>{line}</span>
+          {picked&&reveal&&<span className="your-choice">Your pick</span>}
           {!reveal&&picked&&<Check className="chosen"/>}
           {mine&&!reveal&&<span className="tiny-label">Your reply</span>}
           {reveal&&author&&<div><Face player={author} small/>
@@ -144,6 +145,7 @@ function WhoSaid({room,action,busy}:Props){
         disabled={host||reveal||submitted||busy}
         onClick={()=>action({type:'answer',round:room.round,value:p.id})}>
         <Face player={p} small/>
+        {picked&&reveal&&<span className="your-choice">Your pick</span>}
         {reveal?<span className="votes">{winner&&<CheckCircle2/>}{votes}<Users/></span>:picked&&<Check className="chosen"/>}
       </button>
     })}</div>

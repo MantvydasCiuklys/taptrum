@@ -14,7 +14,7 @@ import { Face, ScoreList, type Props } from './players'
 import {screens} from './play/screens'
 import {TeamResult} from './play/Signal'
 import {MutualPicks} from './play/Spotlight'
-import {finale,hidesStandings,pairResult,standing} from './finale'
+import {finale,hidesStandings,placeOf,pairResult,standing} from './finale'
 import {isWaitingOnMe,nudge} from './haptics'
 import {FinishGame} from './play/FinishGame'
 import {JoinCard} from './JoinCard'
@@ -101,13 +101,14 @@ function PhoneScore({room}:{room:Room}){
   const [open,setOpen]=useState(false)
   const me=room.players.find(p=>p.id===room.me)!
   const standings=room.phase==='reveal'&&room.players.length>1&&!hidesStandings(room)
+  const place=placeOf(room,room.me)
   return <>
     <div className="my-score">
       <Face player={me} small/>
       {room.phase==='reveal'&&me.gain>0&&<strong className="earned">+{me.gain.toLocaleString()}</strong>}
       <strong>{me.score.toLocaleString()} pts</strong>
-      {standings&&<button className="view-scores" onClick={()=>setOpen(true)} aria-label="View scores">
-        <ChartNoAxesColumn/><span>Scores</span><ChevronRight/>
+      {standings&&<button className="view-scores" onClick={()=>setOpen(true)} aria-label={(place?place+'. ':'')+'View scores'}>
+        <ChartNoAxesColumn/><span>{place??'Scores'}</span><ChevronRight/>
       </button>}
     </div>
     {standings&&open&&<Modal className="phone-standings" close={()=>setOpen(false)}>
