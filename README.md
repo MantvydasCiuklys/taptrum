@@ -50,7 +50,7 @@ An unexpected error affects only the room it happened in. The server logs the ga
 
 A signed-in host can save a room as a group, so wins carry over between nights. Players don't need an account. The server keeps groups in one SQLite file, `taptrum.db`, in `DATA_DIR`. On Railway, attach a volume and leave `DATA_DIR` unset, because Railway supplies the volume's path. Turn on daily backups for the volume. Without a folder or without accounts, everything else works and groups are off.
 
-The file holds group names, the host's Clerk user ID, player names and icons, and who played and won each game. It never holds answers, drawings, photos or custom cards. Phones are recognized by an HTTP-only cookie, stored as a hash. Groups unused for 18 months are deleted. All queries are in `server/store.mjs`, and `server/groups.mjs` has the HTTP routes. The Worker version has no saved groups.
+The file holds group names, the host's Clerk user ID, player names and icons, and who played and won each game. It never holds answers, drawings, photos or custom cards. Phones are recognized by an HTTP-only cookie, stored as a hash. Groups unused for 18 months are deleted. All queries are in `server/store.mjs`, and `server/groups.mjs` has the HTTP routes. The host can rename or delete a group, merge duplicate people and remove someone from the library. The Worker version has no saved groups.
 
 ## Optional accounts
 

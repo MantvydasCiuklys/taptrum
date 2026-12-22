@@ -228,6 +228,9 @@ export function roomState(room, seat) {
   // Personal nominations follow the player. A private pack belongs to
   // the same controller across switches between hosting and playing.
   if (phase === 'lobby' || phase === 'final') Object.assign(base, nightView(room, player), customView(room, seat))
+  if (seat === room.host && room.savable && !room.group && !room.sharedPhone && (phase === 'final' || room.night)) {
+    base.canSaveGroup = true
+  }
   if (seat === room.host || seat.id === room.remote) {
     base.waitingCount = room.waiting?.length ?? 0
     if (phase === 'lobby' || (phase === 'final' && deckKey(game) === 'quiz')) base.deck = browseDeck(room)

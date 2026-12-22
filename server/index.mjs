@@ -65,9 +65,10 @@ const vite = viteDev && await (await import('vite')).createServer({
   server:{middlewareMode:true, hmr:{server}, allowedHosts:['.preview.chatgpt.site']}
 })
 const io = new Server(server,{serveClient:false,maxHttpBufferSize:100_000})
-const store = openGroups(process.env)
-const rooms = attachRooms(io, venue, (room, result) => noteResult(store, room, result))
-const groups = groupRoutes({store, rooms, account:accountCheck(process.env), secure:railway})
+const account = accountCheck(process.env)
+const store = account && openGroups(process.env)
+const rooms = attachRooms(io, venue, store && account ? (room, result) => noteResult(store, room, result) : undefined)
+const groups = groupRoutes({store, rooms, account, secure:railway})
 server.listen(port,'0.0.0.0',()=>{
   if (railway) {
     console.log('Taptrum is listening on port '+port)

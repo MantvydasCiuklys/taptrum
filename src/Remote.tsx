@@ -1,16 +1,20 @@
 import {useState} from 'react'
-import {Coffee,UserPlus,ArrowLeft, ArrowRight, MonitorPlay, Pause, Radio, SlidersHorizontal, TimerReset, UserMinus} from 'lucide-react'
+import {Coffee,UserPlus,ArrowLeft, ArrowRight, MonitorPlay, Pause, Radio, SlidersHorizontal, TimerReset, UserMinus, UserPen} from 'lucide-react'
 import {games} from './games'
 import {nextStep,roundLabel} from './play/round'
 import {FinishGame} from './play/FinishGame'
 import {Face,type Props} from './players'
 import {Modal,ModalTitle} from './Dialog'
 import {ArrivalCount,Invite} from './Arrivals'
+import {seatCall} from './groups'
 import type {Player} from './protocol'
 import './remote.css'
 
 export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;close:()=>void}){
   const [leaving,remove]=useState(false)
+  const [asking,ask]=useState(false)
+  const [problem,setProblem]=useState('')
+  const canAsk=!!room.group&&(room.me==='host'||room.hosting)
   const linked=room.remote===player.id
   const other=room.players.find(p=>p.id===room.remote)
   return <Modal close={close} className="person-menu">
@@ -37,6 +41,14 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
           {player.resting?<><UserPlus/>Bring back in</>:<><Coffee/>Sit out once</>}
         </button>
       </>}
+      {canAsk&&<button className="text-button" disabled={asking} onClick={async()=>{
+        ask(true)
+        const reply=await seatCall('askAgain',{player:player.id})
+        ask(false)
+        if(reply.ok)close()
+        else setProblem(reply.error)
+      }}><UserPen/>Wrong person in {room.group?.name}? Ask again</button>}
+      {problem&&<p role="alert" className="form-error">{problem}</p>}
       <button className="text-button remove" onClick={()=>remove(true)}><UserMinus/>Remove player</button>
     </>}
   </Modal>

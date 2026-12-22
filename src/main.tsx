@@ -2,7 +2,7 @@ import { cloudSocket } from './cloud'
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
-import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Volume2, VolumeX, X } from 'lucide-react'
+import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Users, Volume2, VolumeX, X } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
@@ -12,6 +12,7 @@ import HeaderTools from './HeaderTools'
 import {Invite,Reserved} from './Arrivals'
 import { HowTo, Join } from './Home'
 import { games } from './games'
+import {accountsAvailable,chosenGroup,returnToSaving,saver,seatCall,session,wasSaving} from './groups'
 import {syncPreview} from './previewLinks'
 import { rememberGame, rememberQuestion, historyForRoom, savePlayed, store } from './preferences'
 import { currentSeat, seatMoved, forgetPlayer, forgetSeat, rememberPlayer, saveSeat, finishJoin, joinAttempt } from './seats'
@@ -19,7 +20,7 @@ import { useWakeLock } from './useWakeLock'
 import {clearSongs} from './music/localClips'
 import { retireDraft } from './play/useDraft'
 import * as sound from './sound'
-import type { Action, Room, Ack, Reservation } from './protocol'
+import type { Action, Game, Room, Ack, Reservation } from './protocol'
 import './style.css'
 import './room.css'
 import './lobby.css'
@@ -43,15 +44,10 @@ const roomUnavailable={default:()=> <main className="loading">
 </main>}
 const Lobby=lazy(async()=>await loadLobby().catch(()=>undefined)??roomUnavailable)
 const Stage=lazy(async()=>await loadStage().catch(()=>undefined)??roomUnavailable)
-// The build validates the key against the selected environment. Never mount
-// Clerk on another host, including a LAN address used to join a local game.
-declare const __CLERK_ORIGIN__: string | null
-const Account = import.meta.env.VITE_ACCOUNTS_ENABLED === 'true'
-  && (__CLERK_ORIGIN__ === null
-    ? import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.startsWith(import.meta.env.PROD ? 'pk_live_' : 'pk_test_')
-    : location.origin === __CLERK_ORIGIN__)
+const Account = accountsAvailable
   ? lazy<React.ComponentType>(()=>import('./Account').catch(()=>({default:()=>null})))
   : null
+const SaveGroup=lazy(()=>import('./SaveGroup'))
 
 // A room can outlive the site version its host opened. Refresh once if the
 // old chunks disappeared during a release. The tab retains its seat.
@@ -96,6 +92,7 @@ function App(){
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [notice,setNotice] = useState('')
+  const saving=saver.use()
   const [restoring,setRestoring] = useState(!!currentSeat())
   const last = useRef<Room|null>(null)
   const active = useRef(false)
@@ -318,6 +315,25 @@ function App(){
       socket.removeAllListeners().disconnect()
     }
   },[])
+  // Pick up where a sign-in that left the page began.
+  useEffect(()=>{
+    if(room?.canSaveGroup&&wasSaving(room.code)){
+      returnToSaving(null)
+      saver.set(true)
+    }else if(!room)saver.set(false)
+  },[room?.code,room?.canSaveGroup])
+  async function hostGame(game:Game){
+    const group=chosenGroup.get()
+    // The account button leaves with the library, so ask for proof first.
+    const token=group&&await session.get()?.().catch(()=>null)
+    action({type:'create',game,history:historyForRoom()},()=>{
+      if(!group)return
+      chosenGroup.set(null)
+      void seatCall('open',{group:group.id},token).then(reply=>{
+        if(!reply.ok)setNotice('Couldn’t open '+group.name+'. You can add tonight to it from Standings.')
+      })
+    })
+  }
   const expand = async()=>{
     try {
       if(document.fullscreenElement) await document.exitFullscreen()
@@ -367,7 +383,7 @@ function App(){
     </div></header>
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
-      <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
+      <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={hostGame}/> :
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy||offline} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy||offline} returnLobby={()=>show('lobby')}/>}
@@ -387,11 +403,14 @@ function App(){
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
-        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
+        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
         <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className="primary" disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
+        {panel==='exit'&&room?.canSaveGroup&&room.night?.played>0&&<button className="text-button save-night" onClick={()=>{show(null);saver.set(true)}}>
+          <Users/>Save this group and its wins first</button>}
       </>}
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
     </Modal>}
+    {saving&&room?.canSaveGroup&&!panel&&<Suspense fallback={null}><SaveGroup room={room}/></Suspense>}
     {!panel && (offline?!seated:notice)&& <div className="toast" role="status">{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</div>}
   </div>
 }

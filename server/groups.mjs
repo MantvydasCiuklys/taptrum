@@ -45,6 +45,10 @@ function saveResults(store, room) {
     })
     // Made from a typed name. Choosing a saved name later replaces it.
     for (const [seat, member] of added) Object.assign(seat, { member, provisional: true })
+    for (const { seat: id } of result.players) {
+      const seat = seats.get(id)
+      if (seat?.member) (seat.savedResults ??= []).push(result.id)
+    }
     room.results.shift()
   }
 }
@@ -55,6 +59,8 @@ function detach(room) {
     delete seat.member
     delete seat.provisional
     delete seat.unsaved
+    delete seat.savedResults
+    delete seat.recheck
   }
 }
 
@@ -77,7 +83,7 @@ function chooseMember(store, room, seat, device, choice) {
   const last = device && store.deviceMember(device, group)
 
   if (choice === undefined) {
-    const match = free.find(m => m.id === last && m.name.toLowerCase() === seat.name.toLowerCase())
+    const match = !seat.recheck && free.find(m => m.id === last && m.name.toLowerCase() === seat.name.toLowerCase())
     if ((seat.member && !seat.provisional) || seat.unsaved || !match) {
       return { bind: false, members: seat.member && !seat.provisional ? [] : free, suggested: free.find(m => m.id === last)?.id }
     }
@@ -87,6 +93,7 @@ function chooseMember(store, room, seat, device, choice) {
     const { member, provisional } = seat
     delete seat.member
     delete seat.provisional
+    delete seat.recheck
     seat.unsaved = true
     if (provisional) store.removeMember(member)
     if (device) store.forgetDevice(device, group)
@@ -106,7 +113,26 @@ function chooseMember(store, room, seat, device, choice) {
   }
   delete seat.provisional
   delete seat.unsaved
+  delete seat.recheck
   return { bind: true, members: [] }
+}
+
+// Undo a wrong name. Tonight's results leave with the player, and what the
+// saved person did on other nights stays with them.
+function askAgain(store, room, seat) {
+  const group = room.group.id
+  store.transaction(() => {
+    const old = seat.member
+    if (old && !seat.provisional) {
+      check(!store.isFull(group), 'This group is full.')
+      const fresh = store.addMember(group, seat)
+      store.reassign(seat.savedResults ?? [], old, fresh)
+      seat.member = fresh
+      seat.provisional = true
+    }
+  })
+  delete seat.unsaved
+  seat.recheck = true
 }
 
 async function readBody(req) {
@@ -156,7 +182,66 @@ export function groupRoutes({ store, account, rooms, secure = false, limit = 600
     return room
   }
 
+  // Everything here belongs to one account, so check that before touching it.
+  async function owned(req, body) {
+    const id = await owner(req)
+    const group = typeof body.group === 'string' && store.group(body.group, id)
+    check(group, 'That group is no longer available.')
+    return { id, group }
+  }
+  function savedMember(group, id) {
+    const member = store.members(group.id).find(m => m.id === id)
+    check(member, 'That person is no longer in the group.')
+    return member
+  }
+  const openRooms = group => [...rooms.values()].filter(room => room.group?.id === group.id)
+  function notPlaying(group, member) {
+    check(!openRooms(group).some(room => people(room).some(p => p.member === member.id)),
+      member.name + ' is in an open room. Try again when it ends.')
+  }
+  const details = group => ({ group, standings: store.standings(group.id), nights: store.nights(group.id) })
+
   const actions = {
+    async details(req, body) {
+      return details((await owned(req, body)).group)
+    },
+    async rename(req, body) {
+      const { id, group } = await owned(req, body)
+      const name = cleanText(body.name, 30)
+      check(name, 'Name the group.')
+      check(!store.groups(id).some(g => g.id !== group.id && g.name.toLowerCase() === name.toLowerCase()),
+        'You already have a group with that name.')
+      store.renameGroup(group.id, id, name)
+      for (const room of openRooms(group)) {
+        room.group.name = name
+        publish(room)
+      }
+      return details({ ...group, name })
+    },
+    async merge(req, body) {
+      const { group } = await owned(req, body)
+      const from = savedMember(group, body.from), into = savedMember(group, body.into)
+      check(from.id !== into.id, 'Choose two different people.')
+      notPlaying(group, from)
+      store.merge(from.id, into.id)
+      return details(group)
+    },
+    async remove(req, body) {
+      const { group } = await owned(req, body)
+      const member = savedMember(group, body.member)
+      notPlaying(group, member)
+      store.removeMember(member.id)
+      return details(group)
+    },
+    async askAgain(_req, body) {
+      const room = hostRoom(body)
+      check(room.group, 'This room has no saved group.')
+      const seat = people(room).find(p => p.id === body.player)
+      check(seat, 'That player isn’t in the room.')
+      askAgain(store, room, seat)
+      publish(room)
+      return {}
+    },
     async list(req) {
       return { groups: store.groups(await owner(req)) }
     },
@@ -199,9 +284,9 @@ export function groupRoutes({ store, account, rooms, secure = false, limit = 600
       return {}
     },
     async standings(_req, body) {
-      const { room } = findSeat(body)
+      const { room, seat } = findSeat(body)
       check(room.group, 'This room has no saved group.')
-      return { standings: store.standings(room.group.id) }
+      return { standings: store.standings(room.group.id), nights: store.nights(room.group.id), me: seat.member }
     },
     async member(req, body, res) {
       const { room, seat } = findSeat(body)

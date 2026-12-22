@@ -1,0 +1,44 @@
+.save-group .group-mark{width:34px;height:34px;color:var(--lime)}
+.save-group .join-form{margin-top:16px}
+.existing-groups{display:grid;gap:8px;margin-top:22px;padding-top:4px;border-top:1px solid var(--line)}
+.existing-groups h3{margin:14px 0 4px}
+.existing-groups button{justify-content:flex-start;overflow-wrap:anywhere}
+.existing-groups svg{color:var(--lime)}
+.group-strip{display:flex;align-items:center;gap:12px;margin:0 0 18px;min-width:0}
+.group-strip>span{display:flex;align-items:center;gap:8px;color:var(--text);font-size:15px;white-space:nowrap}
+.group-strip>span svg,.group-strip>div>button svg,.group-strip>.manage svg{width:17px;height:17px;flex:none;color:var(--lime)}
+.group-strip>div{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px}
+.group-strip>div>button{
+  display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border:1px solid var(--line-hi);
+  border-radius:12px;font-size:15px;font-weight:620;white-space:nowrap;flex:none
+}
+.group-strip>div>button[aria-pressed=true]{border-color:var(--lime);background:#d2ff5415;color:var(--lime)}
+.group-prompt{max-width:455px;margin:17px auto;padding:18px;text-align:left}
+.group-prompt h3{margin:0 0 5px;overflow-wrap:anywhere}
+.group-prompt p{margin:0;font-size:14px}
+.group-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.group-names button{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:48px;padding:8px 11px;border-radius:12px;background:#ffffff0b;text-align:left}
+.group-names span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:600}
+.group-choices{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:14px}
+.save-night{color:var(--lime)}
+.night-scores .all-time-name{display:grid;gap:2px;min-width:0}
+.all-time-name small{font-size:13px;color:var(--text);font-weight:500}
+.catalog-intro+.group-strip{margin-top:14px}
+.standings>.night-tabs{margin-bottom:14px}
+
+.group-strip>.manage{min-height:44px;width:44px;padding:0;justify-content:center;border-color:transparent}
+.group-strip>.manage svg{color:var(--text)}
+.past-nights{display:grid;gap:6px}
+.past-nights details{border-radius:12px;background:#ffffff06;padding:0 14px}
+.past-nights summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:9px 0;cursor:pointer;list-style:none}
+.past-nights summary::-webkit-details-marker{display:none}
+.past-nights summary>span{display:grid;gap:3px;min-width:0}
+.past-nights summary b{font-size:16px;font-weight:620}
+.past-nights small{font-size:13px;color:var(--text);overflow-wrap:anywhere}
+.past-nights summary svg{width:17px;flex:none;transition:transform .15s}
+.past-nights details[open] summary svg{transform:rotate(180deg)}
+.past-nights details>p{margin:0 0 8px}
+.past-nights .night-history{padding-bottom:12px}
+.person-options{display:grid;gap:10px;margin:18px 0}
+.manage-group .text-button.remove{color:#ff9b8c}
+.manage-group .group-names{margin-bottom:12px}
