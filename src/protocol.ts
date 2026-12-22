@@ -403,5 +403,6 @@ export type Action = {position?:string} & (
 )
 // retry means a refusal is temporary, so keep any saved seat.
 export type Ack = {ok:boolean;error?:string;retry?:boolean; code?:string;token?:string; correct?:boolean;close?:boolean}
+// Both ways: "cheer", a quick reaction. Phones send its kind. Screens receive {kind,id}.
 // client to server "action"(Action, ack: (Ack)=>void), "ink"(Ink) incremental, "sync"() request canvas.
 // server to client "state"(Room), "closed"(string reason), "ink"(Ink) incremental (to everyone except drawer), "canvas"(Stroke[]) on join/resume/round change or sync

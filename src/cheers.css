@@ -1,0 +1,35 @@
+.cheer-bar{
+  position:sticky;bottom:0;z-index:3;display:flex;justify-content:center;gap:8px;width:100%;
+  margin-top:-12px;padding:20px 12px max(12px,env(safe-area-inset-bottom));
+  background:linear-gradient(#10101200,var(--bg) 18px)
+}
+.cheer-bar button{
+  width:54px;height:48px;padding:0;border-radius:24px;border:1px solid var(--line-hi);
+  background:var(--panel);color:var(--cheer);touch-action:manipulation
+}
+.cheer-bar button:active{background:#ffffff1c}
+.cheer-bar svg.lucide{width:25px;height:25px}
+/* Leave a sideways phone's little height to the result. */
+@media(max-height:480px){.cheer-bar{position:static}}
+.cheer-stage{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
+.cheer-stage>span{
+  position:absolute;bottom:9%;display:grid;place-items:center;width:clamp(44px,4vw,84px);aspect-ratio:1;
+  color:var(--cheer);background:color-mix(in srgb,var(--cheer) 17%,#17171b);
+  border:2px solid color-mix(in srgb,var(--cheer) 55%,transparent);border-radius:50%;
+  box-shadow:0 5px 18px #0007;animation:cheer-fade 2.5s both
+}
+.cheer-stage svg.lucide{width:54%;height:54%}
+.cheer-stage .avatar{position:absolute;right:-7px;bottom:-5px;box-shadow:0 0 0 3px var(--bg);border-radius:50%}
+@keyframes cheer-fade{0%,100%{opacity:0}12%,75%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  .cheer-stage>span{animation:cheer-rise 2.5s cubic-bezier(.2,.7,.4,1) both}
+  .cheer-bar .sent{animation:cheer-pop .34s ease-out}
+  @keyframes cheer-rise{
+    0%{opacity:0;translate:0 60px;scale:.4;rotate:-14deg}
+    14%{opacity:1;scale:1.12;rotate:7deg}
+    26%{scale:1}
+    72%{opacity:1}
+    100%{opacity:0;translate:0 -46vh;rotate:-5deg}
+  }
+  @keyframes cheer-pop{45%{scale:1.45;rotate:-12deg}}
+}

@@ -1,6 +1,7 @@
 import { difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws, packDeck } from '../shared/quiz-codec.mjs'
 import { countsDouble, games } from '../shared/games.mjs'
+import { cheerGap, cheers } from '../shared/cheers.mjs'
 import { sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
 import { factsEach, paceOptions, reviewSeconds, secondsFor, turnOptions, usualTurns } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics } from './deal.mjs'
@@ -623,6 +624,25 @@ export function ink({ room, seat }, event) {
   }
   for (const other of participants(room)) if (other !== seat) other.socket?.emit('ink', update)
   room.tv?.socket?.emit('ink', update)
+  return true
+}
+
+/**
+ * Pass a quick reaction to the shared screen while people look at a result.
+ * It never changes the room, so a lost one doesn't matter.
+ */
+export function cheer(room, seat, kind) {
+  const player = playingSeat(room, seat)
+  if (!['reveal', 'final'].includes(room.phase) || room.pausedAt != null || !cheers.includes(kind)) return
+  if (!room.players.includes(player) || Date.now() - (player.cheeredAt ?? 0) < cheerGap) return
+  player.cheeredAt = Date.now()
+  const event = { kind, id: player.id }
+  // Without a shared screen, everyone watches on their own phone. Skip a
+  // device that is behind, so reactions can't fill up its connection.
+  for (const other of room.host.playerId ? participants(room) : [room.host]) {
+    if (other !== seat) other.socket?.volatile.emit('cheer', event)
+  }
+  room.tv?.socket?.volatile.emit('cheer', event)
   return true
 }
 

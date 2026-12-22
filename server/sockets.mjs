@@ -1,5 +1,5 @@
 import {
-  broadcastCanvas, cancelAnswerGrace, createRoom, hostTimeout, ink, isWaiting, joinPlayer, leavePlayer, members,
+  broadcastCanvas, cancelAnswerGrace, cheer, createRoom, hostTimeout, ink, isWaiting, joinPlayer, leavePlayer, members,
   openRoster, playAction, playingSeat, privateAction, publish, randomHex, recoverRoom, revealIfComplete, roomState,
   holdRoom, reopenRoom, scheduleRemoval, seatExpired, socketState, stopClock, unbind, waitForAnswer,
 } from './rooms.mjs'
@@ -233,11 +233,11 @@ export function attachRooms(io, limits = venue, recorded = undefined) {
       return
     }
     const sendWhenRead = watchBacklog(socket)
-    let since = Date.now(), actions = 0, strokes = 0, syncs = 0
+    let since = Date.now(), actions = 0, strokes = 0, syncs = 0, taps = 0
     function tick() {
       if (Date.now() - since >= 1000) {
         since = Date.now()
-        actions = strokes = syncs = 0
+        actions = strokes = syncs = taps = 0
       }
     }
     // Leaving clears the room and joining sets it, so check on both sides of the event.
@@ -257,6 +257,11 @@ export function attachRooms(io, limits = venue, recorded = undefined) {
     socket.on('ink', data => contain('ink', () => {
       tick()
       if (socket.data.session && ++strokes <= 240) ink(socket.data.session, data)
+    }))
+    socket.on('cheer', kind => contain('cheer', () => {
+      tick()
+      const { session } = socket.data
+      if (session && ++taps <= 8) cheer(session.room, session.seat, kind)
     }))
     socket.on('pulse', callback => {
       if (socket.data.session && typeof callback === 'function') callback()
