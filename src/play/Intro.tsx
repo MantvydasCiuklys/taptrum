@@ -120,7 +120,7 @@ export default function Intro({room,action,busy}:Props){
           {mine&&reveal&&<em>Your pick</em>}
         </button>
       })}
-      <p role="status">{reveal?host?found+' of '+answers.length+' guesses correct':
+      <p role="status">{reveal?host?answers.length?found+' of '+answers.length+' guesses correct':'No guesses this time':
         !picked?'Time’s up':right?'You got it!':'Better luck on the next tune.':
         picked?'Guess locked in · '+bid?.toLocaleString()+' pts if correct':
         missing?'':host?'One guess per player':'Pick a title or wait for a longer clip.'}</p>
