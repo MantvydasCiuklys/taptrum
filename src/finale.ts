@@ -41,6 +41,17 @@ export function pairResult(room:Room){
   if(room.game==='mime'||room.game==='describe')return 'You solved '+count+(count===1?' card':' cards')+' together'
 }
 
+// "2nd place" on a player's own phone, once somebody has pulled ahead.
+export function placeOf(room:Room,id:string){
+  const scores=room.players.map(p=>p.score)
+  const mine=room.players.find(p=>p.id===id)?.score
+  if(mine===undefined||new Set(scores).size<2)return
+  const place=1+scores.filter(n=>n>mine).length
+  const suffix=place>3?'th':['st','nd','rd'][place-1]
+  const tied=scores.filter(n=>n===mine).length>1
+  return tied?'Tied '+place+suffix:place+suffix+' place'
+}
+
 export function standing(room:Room){
   return room.players.filter(p=>room.finishers?room.finishers.includes(p.id):!p.left)
 }
