@@ -475,3 +475,14 @@
   .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores):has(>:nth-child(5):last-child)>*{grid-column:span 2}
   .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores):has(>:nth-child(5):last-child)>:nth-child(4){grid-column:2/span 2}
 }
+
+/* Hosting from a phone: the next step stays in reach over a long result. */
+@media(max-width:699px){
+  .room.match.host .host-action{
+    position:sticky;bottom:0;z-index:3;justify-content:space-between;gap:10px 8px;
+    margin-block:4px -10px;padding-block:18px max(10px,env(safe-area-inset-bottom));
+    background:linear-gradient(#10101200,var(--bg) 16px)
+  }
+  .room.match.host .host-action .text-button{order:0;width:auto;min-height:44px;font-size:13px}
+  .room.match.host .host-action .text-button svg{display:none}
+}
