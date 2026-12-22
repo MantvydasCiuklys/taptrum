@@ -9,6 +9,8 @@
 }
 .cheer-bar button:active{background:#ffffff1c}
 .cheer-bar svg.lucide{width:25px;height:25px}
+/* Whoever runs the game needs the next step in reach more. */
+.cheer-bar.below{position:static}
 /* Leave a sideways phone's little height to the result. */
 @media(max-height:480px){.cheer-bar{position:static}}
 .cheer-stage{position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none}
