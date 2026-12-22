@@ -31,9 +31,12 @@
 .who-got-it>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .who-got-it>div:has(>:nth-child(7)){grid-template-columns:repeat(3,minmax(0,1fr))}
 .who-got-it button{min-height:56px;min-width:0;padding:4px 8px;font-size:17px;justify-content:flex-start}
-.who-got-it>div:has(>:nth-child(7)) button{min-height:48px;padding-inline:6px;font-size:15px}
-.who-got-it>div:has(>:nth-child(7)) .avatar{width:24px!important;height:24px!important}
 .who-got-it .face{min-width:0;gap:6px;opacity:1}
+/* Seven or more names sit under their pictures, so none of them is cut. */
+.who-got-it>div:has(>:nth-child(7)) button{min-height:54px;padding:4px 3px;font-size:14px;justify-content:center}
+.who-got-it>div:has(>:nth-child(7)) .avatar{width:22px!important;height:22px!important}
+.who-got-it>div:has(>:nth-child(7)) .face{flex-direction:column;gap:3px;width:100%}
+.who-got-it .name{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}
 .pass-card{width:100%;margin-top:10px;min-height:52px}
 .guessed-by{margin-left:auto;flex-shrink:0;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:.88em}
 .out-loud{font-size:clamp(18px,2vw,26px);color:var(--text);font-weight:500;line-height:1.35;text-wrap:balance;margin:0 auto 28px}
