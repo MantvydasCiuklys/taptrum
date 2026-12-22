@@ -4,7 +4,17 @@
 .briefing>p{font-size:19px;line-height:1.5;color:var(--light);margin-top:10px;text-wrap:pretty}
 .briefing>.phone-hint{color:var(--text);margin-top:26px}
 .briefing .host-action{margin-top:32px}
+.briefing-ready{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 16px;margin-top:24px;color:var(--light);font-weight:600;font-variant-numeric:tabular-nums}
+.briefing-ready>div{display:flex;flex-wrap:wrap;gap:8px}
+.briefing-ready>div>span{position:relative;display:flex;opacity:.4;transition:opacity .2s}
+.briefing-ready>div>.ready{opacity:1}
+.briefing-ready svg:last-child:not(:first-child){position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;padding:3px;border-radius:50%;background:var(--lime);color:var(--bg);stroke-width:4}
+.briefing-tap{margin-top:28px;min-height:52px}
+.briefing-tap .primary{width:100%}
+.briefing-tap p{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;color:var(--light)}
+.briefing-tap svg{width:20px;flex-shrink:0;color:var(--lime)}
 @media(min-width:761px){
+  .briefing.host .briefing-ready{grid-column:2;justify-content:flex-start}
   .briefing.host{max-width:1000px;display:grid;grid-template-columns:minmax(220px,.62fr) 1fr;column-gap:44px;text-align:left}
   .briefing.host .game-art{grid-row:1/7;width:100%;align-self:center;margin:0}
   .briefing.host>:is(h1,p){margin-inline:0}

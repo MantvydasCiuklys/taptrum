@@ -40,7 +40,7 @@ async function join(phone, name, avatar) {
 // The first round waits until the group has read the rules.
 async function begin(host) {
   await button(host, 'Start game').click()
-  await button(host, 'Everyone’s ready').click()
+  await button(host, 'Start now').click()
 }
 
 async function startNextGame(host, title, code) {
