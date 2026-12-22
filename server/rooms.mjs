@@ -188,7 +188,7 @@ export function roomState(room, seat) {
       ...(phase === 'lobby' && !p.resting && online(p) && p.waveUntil > Date.now() ? {waveUntil:p.waveUntil} : {}),
       ...(p.resting ? { resting: true } : {}),
       eligible: !p.resting && (phase !== 'play' || eligible(room,p)),
-      answered: p.answer !== undefined, score: p.score, gain: reveal ? p.gain : 0,
+      answered: phase === 'intro' ? p.readRules === room.gameInstance : p.answer !== undefined, score: p.score, gain: reveal ? p.gain : 0,
     })),
   }
   if (phase === 'lobby') base.postcards = postcards(room, ready)
@@ -932,9 +932,7 @@ function hostAction(room, action, seat) {
     }
     case 'begin':
       check(room.phase === 'intro', 'This game has already started.')
-      check(!tooFewPlayers(room), 'Too many players have left. Go back to the lobby.')
-      for (const p of room.players) p.taught = [...new Set([...p.taught ?? [], room.game])]
-      beginRound(room)
+      beginFirstRound(room)
       break
     case 'extend':
       check(room.phase === 'play' && room.endAt > Date.now(), 'There’s no active timer.')
@@ -1023,6 +1021,12 @@ function setPosterConsent(room, player, allow) {
   else delete permissions[player.id]
 }
 
+function beginFirstRound(room) {
+  check(!tooFewPlayers(room), 'Too many players have left. Go back to the lobby.')
+  for (const p of room.players) p.taught = [...new Set([...p.taught ?? [], room.game])]
+  beginRound(room)
+}
+
 export function playAction(room, seat, action) {
   check(!isWaiting(room, seat), 'Wait for the host to open the lobby.')
   // Phone and TV can advance at the same moment. Ignore stale button presses.
@@ -1080,6 +1084,14 @@ export function playAction(room, seat, action) {
     room.card.stage = 'countdown'
     room.clock = 3
     setDeadline(room, Date.now() + 3000)
+    return
+  }
+  if (action.type === 'gotIt') {
+    // The last tap can land just after the host has started the round.
+    if (room.phase !== 'intro') return
+    player.readRules = room.gameInstance
+    const here = room.players.filter(ready)
+    if (!tooFewPlayers(room) && here.every(p => p.readRules === room.gameInstance)) beginFirstRound(room)
     return
   }
   if (action.type === 'taleLie') return taleLie(room, player, action)

@@ -61,6 +61,32 @@ test('every game shows its rules without revealing a deal', () => {
   }
 })
 
+test('the round begins once every phone has read the rules', () => {
+  const room = lobby('quiz', 3)
+  send(room, room.host, { type: 'start', intro: true })
+  const [first, second, third] = room.players
+  send(room, first, { type: 'gotIt' })
+  send(room, first, { type: 'gotIt' })
+  assert.deepEqual(roomState(room, room.host).players.map(p => p.answered), [true, false, false])
+  assert.equal(room.phase, 'intro')
+  third.connected = false
+  send(room, second, { type: 'gotIt' })
+  assert.equal(room.phase, 'play', 'A phone that dropped out does not hold up the group')
+  assert.equal(room.round, 1)
+  send(room, first, { type: 'gotIt' })
+  assert.equal(room.round, 1, 'A late tap changes nothing')
+})
+
+test('whoever holds the controls starts the game', () => {
+  const room = lobby('quiz', 2)
+  room.remote = room.players[0].id
+  send(room, room.host, { type: 'start', intro: true })
+  send(room, room.players[1], { type: 'gotIt' })
+  assert.equal(room.phase, 'intro')
+  send(room, room.players[0], { type: 'begin' })
+  assert.equal(room.phase, 'play')
+})
+
 test('a game cannot begin if too many players leave while reading the rules', () => {
   const room = lobby('mime', 2)
   send(room, room.host, { type: 'start', intro: true })

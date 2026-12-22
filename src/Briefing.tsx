@@ -1,14 +1,21 @@
-import {ArrowLeft,ArrowRight} from 'lucide-react'
+import {ArrowLeft,ArrowRight,Check} from 'lucide-react'
 import {GameArt} from './GameArt'
 import {games,resultHeading,rulesFor,scoringFor} from './games'
+import Avatar from './Avatar'
 import type {Props} from './players'
 import './briefing.css'
 
 // Everyone reads the rules on their own screen before the first clock
-// starts. The host decides when the group is ready.
+// starts. The round begins once every phone has tapped "Got it", or earlier
+// if the host says so.
 export function Briefing({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
   const host=room.me==='host'
   const control=host||room.me===room.remote
+  // Whoever holds the controls starts the game instead of tapping.
+  const crew=room.players.filter(p=>p.connected&&!p.resting&&!p.left&&p.id!==room.remote)
+  const waiting=crew.filter(p=>!p.answered)
+  const ready=crew.length-waiting.length
+  const me=room.players.find(p=>p.id===room.me)
   return <main className={'room match briefing '+(host?'host':'player')}>
     <GameArt id={room.game} priority/>
     <span className="kicker">How to play</span>
@@ -16,9 +23,16 @@ export function Briefing({room,busy,action,returnLobby}:Props&{returnLobby:()=>v
     <p>{rulesFor(room.game,room.closeWords)}</p>
     <h2>{resultHeading(room.game)}</h2>
     <p>{scoringFor(room.game,room.accuracyOnly)}</p>
+    {(control||room.display)&&!room.sharedPhone&&crew.length>0&&<div className="briefing-ready" role="status">
+      <div aria-hidden="true">{crew.map(p=><span key={p.id} className={p.answered?'ready':''}><Avatar index={p.avatar} size={36}/>{p.answered&&<Check/>}</span>)}</div>
+      <span>{ready} / {crew.length} ready</span>
+    </div>}
     {control?<div className="host-action">
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
-      <button className="primary" disabled={busy} onClick={()=>action({type:'begin'})}>Everyone’s ready<ArrowRight/></button>
-    </div>:<p className="phone-hint">The clock starts when the host is ready.</p>}
+      <button className="primary" disabled={busy} onClick={()=>action({type:'begin'})}>Start now<ArrowRight/></button>
+    </div>:me&&!me.resting&&!room.display?<div className="briefing-tap">
+      {me.answered?<p role="status"><Check/>You’re ready. Waiting for {waiting.length===0?'the host':waiting.length===1?waiting[0].name:waiting.length+' others'}.</p>:
+        <button className="primary" disabled={busy} onClick={()=>action({type:'gotIt'})}>Got it</button>}
+    </div>:<p className="phone-hint">The game starts when everyone is ready.</p>}
   </main>
 }

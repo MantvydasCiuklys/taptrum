@@ -370,7 +370,7 @@ export type Action = {position?:string} & (
  | {type:'resume'; code:string; token:string}
  | {type:'autoNext';on:boolean}
  | {type:'hold'}
- | {type:'vote'|'extend'|'pause'|'unpause'|'begin'}
+ | {type:'vote'|'extend'|'pause'|'unpause'|'begin'|'gotIt'}
  | {type:'perform';round:number;turnIndex:number;solved:boolean;guesser?:string}
  | {type:'foul';round:number;turnIndex:number}
  | {type:'flipReady'|'flipHold';round:number}
