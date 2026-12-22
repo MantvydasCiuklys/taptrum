@@ -33,7 +33,7 @@ import { eligible, extensionMs, isOpeningStage, openBallot } from './stages.mjs'
 import { validBrush, validPoints } from './strokes.mjs'
 import { screenSeat } from './screens.mjs'
 import { guard, report } from './contain.mjs'
-import { noteRound } from './recap.mjs'
+import { noteFeat, noteRound } from './recap.mjs'
 import { postcards, forgetPostcards, makePostcard } from './postcards.mjs'
 export { check, InvalidAction } from './rules.mjs'
 
@@ -636,6 +636,7 @@ export function cheer(room, seat, kind) {
   if (!['reveal', 'final'].includes(room.phase) || room.pausedAt != null || !cheers.includes(kind)) return
   if (!room.players.includes(player) || Date.now() - (player.cheeredAt ?? 0) < cheerGap) return
   player.cheeredAt = Date.now()
+  noteFeat(player, 'fan')
   const event = { kind, id: player.id }
   // Without a shared screen, everyone watches on their own phone. Skip a
   // device that is behind, so reactions can't fill up its connection.
