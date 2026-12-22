@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { guessWord, sameWord } from '../server/guessing.mjs'
+import { guessWord, sameAnswer, sameWord } from '../server/guessing.mjs'
 import { createRoom, InvalidAction, joinPlayer, leavePlayer, playAction, revealIfComplete, roomState } from '../server/rooms.mjs'
 
 function start(size) {
@@ -117,6 +117,17 @@ test('small slips in a guess still count, but different words don’t', () => {
     ['plane', 'planet'], ['plant', 'planet'], ['money', 'monkey'], ['bride', 'bridge'], ['batter', 'battery'],
     ['baker', 'bakery'], ['bleach', 'beach'], ['desert', 'dessert'], ['diner', 'dinner']]) {
     assert.ok(!sameWord(guess, word), guess)
+  }
+})
+
+test('In Sync matches people who meant the same thing', () => {
+  for (const [a, b] of [['Dogs', 'dog'], ['berry', 'Berries'], ['7', 'seven'], ['TV', 'television'], ['gray', 'Grey'],
+    ['mum', 'Mom'], ['ice cream', 'Ice-Cream'], ['the beach', 'beach'], ['chocolat', 'chocolate'], ['šuo', 'suo']]) {
+    assert.equal(sameAnswer(a, b), sameAnswer(b, a), a)
+    if (a !== 'chocolat') assert.ok(sameAnswer(a, b), a)
+  }
+  for (const [a, b] of [['cat', 'car'], ['7', '17'], ['one', 'ten'], ['bus', 'bun'], ['red', 'read'], ['Кот', 'Кит']]) {
+    assert.ok(!sameAnswer(a, b), a)
   }
 })
 
