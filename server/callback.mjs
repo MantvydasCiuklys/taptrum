@@ -34,7 +34,10 @@ function plan(room) {
   // first reveal so the host cannot read future answers from saved draws.
   const cards = take({...room}, size)
   const recent = new Set(room.history?.callback?.recent)
-  const decoys = shuffle(callbackActions.filter((a, i) => !cards.includes(a) && !recent.has(i)))
+  // Two scenes share each object. A wrong answer with the right object
+  // would make a perfectly good clue ambiguous.
+  const used = new Set(cards.map(card => card.item))
+  const decoys = shuffle(callbackActions.filter((a, i) => !used.has(a.item) && !recent.has(i)))
   const scenes = cards.map(card => scene(animals.pop(), card))
   const distractors = scenes.map(() => [scene(animals.pop(), decoys.pop()), scene(animals.pop(), decoys.pop())])
   return {actors, scenes, distractors, returns:recallOrder(actors)}
