@@ -1,4 +1,4 @@
-import {customLimits,questionKey} from '../shared/custom.mjs'
+import {customLimits,questionKey,twoOptions} from '../shared/custom.mjs'
 import type {Game} from './protocol'
 
 export type QuizCard = {question:string;choices:string[];correct:number}
@@ -16,6 +16,9 @@ export const examples = {
   likely: ['Questions', 'Who’s most likely to bring a tent to a sleepover?\nWho’s most likely to get a pet llama?'],
   punchline: ['Prompts', 'The worst thing to hear on a first date\nA surprising use for a single sock'],
   sync: ['Categories', 'A midnight snack\nSomething in your glove box\nA rainy day activity'],
+  readroom: ['Yes-or-no questions', 'Have you ever missed a flight?\nHave you ever sung in public?'],
+  dilemma: ['Choices', 'Fly | Be invisible\nBeach holiday | City break'],
+  photo: ['Photo prompts', 'The best meal of the year\nProof that you were really there'],
 } satisfies Partial<Record<Game,string[]>>
 
 export function blankCard(game:Game):QuizCard | SecretCard {
@@ -75,6 +78,7 @@ export function makePack(game:Game, mode:CustomPack['mode'], input:unknown):Full
     }
     const prompt=field(item,customLimits[game as keyof typeof examples],'a prompt')
     if(game==='draw' && !/[\p{L}\p{N}]/u.test(prompt)) fail('Include a letter or number in the word.')
+    if(game==='dilemma' && !twoOptions(prompt)) fail('Write two different options with | between them.')
     unique(prompt)
     return prompt
   })

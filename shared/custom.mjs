@@ -1,4 +1,4 @@
-export const customGames = ['quiz', 'imposter', 'draw', 'mime', 'flip', 'relay', 'likely', 'punchline', 'sync']
+export const customGames = ['quiz', 'imposter', 'draw', 'mime', 'flip', 'relay', 'likely', 'punchline', 'sync', 'readroom', 'dilemma', 'photo']
 
 // The host or remote must opt into this category explicitly.
 export const flipAdult = 'After dark · 18+'
@@ -15,4 +15,18 @@ export const customLimits = {
   quiz: 120, choice: 60,
   imposter: 48, hint: 50,
   draw: 60, mime: 80, flip: 36, relay: 80, likely: 120, punchline: 140, sync: 80,
+  readroom: 120, dilemma: 140, photo: 80,
+}
+
+/**
+ * Two options on one line, written as “Beach | Mountains” or the way people
+ * say it: “Would you rather fly or be invisible?”
+ * @param {string} text
+ * @returns {[string, string] | undefined}
+ */
+export function twoOptions(text) {
+  const said = text.replace(/^would you rather\s+/iu, '').replace(/[?.…]+$/u, '')
+  const parts = said.split(said.includes('|') ? '|' : /,?\s+or\s+/iu).map(part => part.trim())
+  const [one, two] = parts.map(part => part.charAt(0).toUpperCase() + part.slice(1))
+  if (parts.length === 2 && one && two && one.toLowerCase() !== two.toLowerCase()) return [one, two]
 }

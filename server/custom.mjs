@@ -1,5 +1,5 @@
 import { games } from '../shared/games.mjs'
-import { customGames, customLimits, questionKey } from '../shared/custom.mjs'
+import { customGames, customLimits, questionKey, twoOptions } from '../shared/custom.mjs'
 import { imposterDeal, randomInt, shuffle, take } from './deal.mjs'
 import { check, cleanText } from './validation.mjs'
 
@@ -39,6 +39,7 @@ function cleanCard(game, input, index) {
   }
   const prompt = text(input, limit, field)
   if (game === 'draw') check(/[\p{L}\p{N}]/u.test(prompt), field + ' needs a letter or number to guess.')
+  if (game === 'dilemma') check(twoOptions(prompt), field + ' needs two different options.')
   return prompt
 }
 
@@ -156,6 +157,9 @@ export function takeCustom(room) {
     }
     case 'imposter': return imposterDeal(room, card)
     case 'sync': return { prompt: card, matches: [] }
+    case 'readroom': return { stage: 'raise', prompt: card }
+    case 'dilemma': return twoOptions(card)
+    case 'photo':
     case 'punchline': return { prompt: card, stage: 'write' }
     case 'mime': return { word: card }
     case 'flip': return { word: card, category: 'Custom' }
