@@ -31,6 +31,16 @@ export function playFinal(room:Room){
   else sound.play('final')
 }
 
+// With two players these games pay both people for the same moments, at 250
+// points each, so a shared count says more than a certain tie.
+export function pairResult(room:Room){
+  if(room.players.length!==2)return
+  const count=room.players[0].score/250
+  if(!count||room.players[1].score!==room.players[0].score)return
+  if(room.game==='sync')return 'You matched '+(count===1?'once':count===2?'twice':count+' times')
+  if(room.game==='mime'||room.game==='describe')return 'You solved '+count+(count===1?' card':' cards')+' together'
+}
+
 export function standing(room:Room){
   return room.players.filter(p=>room.finishers?room.finishers.includes(p.id):!p.left)
 }
