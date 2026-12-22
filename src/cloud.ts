@@ -51,7 +51,7 @@ export function cloudSocket(): Socket {
     if(document.hidden)return 4800
     if(!room||room.pausedMs)return 1500
     if(room.phase==='lobby'||room.phase==='final')return 1250
-    if(room.phase==='reveal')return 850
+    if(room.phase==='reveal'||room.phase==='intro')return 850
     if(room.game==='draw')return 380
     // An untimed game has no end-of-round countdown. Submissions still
     // go immediately, while everyone else receives the shared board.

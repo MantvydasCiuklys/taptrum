@@ -1,7 +1,7 @@
 import { difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws, packDeck } from '../shared/quiz-codec.mjs'
 import { games } from '../shared/games.mjs'
-import { sharedPlayers, flipPlayer, correctFlip } from './flip.mjs'
+import { sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
 import { paceOptions, secondsFor } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics } from './deal.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
@@ -63,7 +63,7 @@ export const seatExpired = (room, seat, now) => seat !== room.host && seat.id !=
 const online = p => !!p.socket || p.connected === true
 const ready = p => !p.resting && online(p)
 export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz' || type === 'freshDraw'
-const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause'])
+const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause','begin'])
 const canPause = room => !rulesFor(room).untimed && !rulesFor(room).unpausable && (room.game !== 'flip' || !room.card.stage)
 
 function crewShortage(room) {
@@ -890,10 +890,24 @@ function hostAction(room, action, seat) {
           const ids = room.players.map(p => p.id)
           room.order = room.sharedPhone ? ids : shuffle(ids)
         }
-        beginRound(room)
+        // Explain a game before its first clock starts, unless everyone has
+        // already played it in this room. Untimed games and Flip It wait
+        // for the players anyway.
+        if (action.intro === true && !rulesFor(room).untimed && room.game !== 'flip' &&
+            room.players.some(p => !p.taught?.includes(room.game))) {
+          resetTurn(room)
+          room.phase = 'intro'
+        }
+        else beginRound(room)
       }
       break
     }
+    case 'begin':
+      check(room.phase === 'intro', 'This game has already started.')
+      check(!tooFewPlayers(room), 'Too many players have left. Go back to the lobby.')
+      for (const p of room.players) p.taught = [...new Set([...p.taught ?? [], room.game])]
+      beginRound(room)
+      break
     case 'extend':
       check(room.phase === 'play' && room.endAt > Date.now(), 'There’s no active timer.')
       check(room.game !== 'flip' || !room.card.stage, 'Wait for the first word.')
@@ -928,7 +942,7 @@ function hostAction(room, action, seat) {
   }
 }
 
-function perform(room, seat, { round, turnIndex, solved }) {
+function perform(room, seat, { round, turnIndex, solved, guesser }) {
   const turn = room.performance
   check(room.phase === 'play' && room.round === round && room.endAt > Date.now(), 'This turn has ended.')
   const player = room.game === 'flip' ? flipPlayer(room, seat) : seat
@@ -936,10 +950,16 @@ function perform(room, seat, { round, turnIndex, solved }) {
   check(room.game !== 'flip' || !room.card.stage, 'Wait for the first word.')
   check(turnIndex === turn.marks.length + 1, 'That card has already been marked.')
   check(typeof solved === 'boolean', 'Choose solved or pass.')
-  turn.marks.push({ word: room.card.word, solved })
+  // The performer names whoever called out the answer, and both of them
+  // score. In Flip It the performer is the one guessing.
+  const friend = room.game === 'flip' || !solved ? undefined :
+    room.players.find(p => p.id === guesser && p !== player && p.token !== null)
+  check(room.game === 'flip' || !solved || friend, 'Choose who guessed it.')
+  turn.marks.push({ word: room.card.word, solved, ...(friend ? { guesser: friend.id } : {}) })
   if (solved) {
     turn.solved++
     player.gain += room.game === 'flip' ? 1 : 250
+    if (friend) friend.gain += 250
   }
   // Deal the next prompt without restarting the shared, extendable timer.
   const next = takeCustom(room) ?? deal(room)
@@ -1011,6 +1031,10 @@ export function playAction(room, seat, action) {
     stopClock(room)
     room.endAt = 0
     return
+  }
+  if (action.type === 'flipBest') {
+    check(room.game === 'flip' && room.phase === 'reveal' && action.round === room.round, 'This turn is closed.')
+    return thankClueGiver(room, player, action)
   }
   if (action.type === 'flipReady') {
     check(room.game === 'flip' && room.phase === 'play' && room.round === action.round &&

@@ -1,12 +1,13 @@
 import {useState} from 'react'
 import {Check, EyeOff, Flame, MessagesSquare, SkipForward, Sparkles, X} from 'lucide-react'
 import {Face, type Props} from '../players'
+import type {Room} from '../protocol'
 import {Prompt} from './controls'
 import {play} from '../sound'
 import {dealTwists} from './performTwists'
 import './perform.css'
 
-function Recap({cards}:{cards:{word:string;solved:boolean}[]}){
+function Recap({cards,players}:{cards:NonNullable<Room['performance']>;players:Room['players']}){
   let run=0,best=0,end=0
   for(const [index,card] of cards.entries()){
     run=card.solved?run+1:0
@@ -20,6 +21,7 @@ function Recap({cards}:{cards:{word:string;solved:boolean}[]}){
     <div className="act-log">
       {cards.map((card,i)=><div key={i} className={best>1&&i>=end-best&&i<end?'in-streak':''}>
         {card.solved?<Check aria-label="Solved"/>:<X aria-label="Passed"/>}{card.word}
+        {card.guesser&&<span className="guessed-by">{players.find(p=>p.id===card.guesser)?.name}</span>}
       </div>)}
     </div>
   </>
@@ -62,15 +64,16 @@ export default function Perform({room,busy,action}:Props){
     <span key={'solved'+room.solved} className={!reveal&&room.solved?'act-hit':''}><Check/>{room.solved} solved</span>
     <span><SkipForward/>{room.passed} passed</span>
   </div>
-  const submit=(solved:boolean)=>{
-    if(!busy && room.turnIndex!==undefined)action({type:'perform',round:room.round,turnIndex:room.turnIndex,solved},
+  const guessers=room.players.filter(p=>p!==actor&&!p.left)
+  const submit=(solved:boolean,guesser?:string)=>{
+    if(!busy && room.turnIndex!==undefined)action({type:'perform',round:room.round,turnIndex:room.turnIndex,solved,guesser},
       ()=>play(solved?'correct':'tap'))
   }
 
   if(reveal)return <>
     <Prompt title={name+' got '+room.solved+' right'} caption="Time’s up"/>
     {score}
-    {room.performance?.length?<Recap cards={room.performance}/>:<p className="phone-help">No prompts completed.</p>}
+    {room.performance?.length?<Recap cards={room.performance} players={room.players}/>:<p className="phone-help">No prompts completed.</p>}
   </>
 
   if(!mine)return <>
@@ -81,11 +84,12 @@ export default function Perform({room,busy,action}:Props){
   </>
   return <>
     <PrivateCard talk={talk} index={room.turnIndex??1} word={room.word} avoid={room.avoid}/>
-    <div className="perform-actions">
-      <button className="secondary" disabled={busy} onClick={()=>submit(false)}><SkipForward/>Pass</button>
-      <button className="primary" disabled={busy} onClick={()=>submit(true)}><Check/>Got it</button>
+    <div className="who-got-it" role="group" aria-label="Who got it?">
+      <strong><Check/>Who got it?</strong>
+      <div>{guessers.map(p=><button className="secondary" key={p.id} disabled={busy}
+        aria-label={p.name+' got it'} onClick={()=>submit(true,p.id)}><Face player={p} small/></button>)}</div>
     </div>
+    <button className="secondary pass-card" disabled={busy} onClick={()=>submit(false)}><SkipForward/>Pass</button>
     {score}
-    {!room.practice&&<p className="phone-help">Tap Got it as soon as someone guesses correctly.</p>}
   </>
 }

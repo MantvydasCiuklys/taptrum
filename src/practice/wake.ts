@@ -7,8 +7,8 @@ const hand=[3,4,6]
 export const wake:Example={
   start:{wake:{boats,hand}},
   guide:room=>room.phase==='play'?
-    'Jo will play 5. Try 4 to catch her wake and move twice.':
-    room.answer===6?'Playing 4 would have put you one behind Jo for a boost to 8.':
+    'Jo will play 5. Try 4 to catch her wake and sail 12 spaces.':
+    room.answer===6?'Playing 4 would have put you one behind Jo for a ride to 12.':
     'Only the first stops count. Even two boats ahead give you just one boost.',
   move:(room,move)=>{
     if(move.type!=='answer'||typeof move.value!=='number'||!hand.includes(move.value))return

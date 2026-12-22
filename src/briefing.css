@@ -1,0 +1,19 @@
+.briefing{max-width:820px}
+.briefing .game-art{display:block;width:min(100%,280px);aspect-ratio:16/10;object-fit:cover;border-radius:20px;margin:0 auto 24px}
+.briefing h2{font-size:20px;margin-top:24px}
+.briefing>p{font-size:19px;line-height:1.5;color:var(--light);margin-top:10px;text-wrap:pretty}
+.briefing>.phone-hint{color:var(--text);margin-top:26px}
+.briefing .host-action{margin-top:32px}
+@media(min-width:761px){
+  .briefing.host{max-width:1000px;display:grid;grid-template-columns:minmax(220px,.62fr) 1fr;column-gap:44px;text-align:left}
+  .briefing.host .game-art{grid-row:1/7;width:100%;align-self:center;margin:0}
+  .briefing.host>:is(h1,p){margin-inline:0}
+  .room.briefing.host .host-action{grid-column:1/-1;margin-block:28px 0}
+}
+@media(max-width:760px){
+  .briefing .game-art{width:min(56%,200px);margin-bottom:16px}
+  .briefing>p{font-size:17px}
+}
+.tv-game .briefing.room{max-width:1000px;margin:auto}
+.tv-game .briefing>p{font-size:26px}
+.tv-game .briefing h2{font-size:26px}
