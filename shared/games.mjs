@@ -12,7 +12,7 @@ export const games = {
     tags:['Guessing','Words','Quick play'],color:'#86d4ff',
     line:'One-word clues. If two match, both vanish.',
     rules:'Everyone but the guesser sees a secret word and writes one clue. Clues that match cancel out before the guesser sees them, so be helpful but not obvious. Everyone guesses once. Groups of eight or more guess in pairs.',
-    scoring:'A correct guess is worth 300 points. Every clue that survived earns its writer 200. With two guessers, each correct guess earns the writers 100.',
+    scoring:'A correct guess is worth 300 points and earns 200 for the writer of each clue that survived. With two guessers, each correct guess earns the writers 100.',
   },
   flip: {
     title:'Flip It',min:2,duration:'5 min',seconds:60,rounds:0,lengths:[],
