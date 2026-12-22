@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { countsDouble, games } from '../shared/games.mjs'
 import { estimatePoints, timingPoints } from '../shared/estimate.mjs'
 import { raceLeg, wakeRide } from '../shared/wake.mjs'
+import { callbackActions } from '../server/decks/callback.mjs'
 import { advanceClock, createRoom, joinPlayer, leavePlayer, playAction, roomState } from '../server/rooms.mjs'
 
 function lobby(game, size) {
@@ -289,4 +290,26 @@ test('automatic rounds wait for a missing crew', () => {
   room.players[0].connected = true
   send(room, room.host, { type: 'next' })
   assert.equal(room.round, 2)
+})
+
+test('Callback gives the actor the hint for their own scene and remembers which scene was played', () => {
+  for (let game = 0; game < 20; game++) {
+    const room = lobby('callback', 4)
+    send(room, room.host, { type: 'start' })
+    const { scenes, distractors } = room.callback
+    const items = [...scenes, ...distractors.flat()].map(scene => scene.item)
+    assert.equal(new Set(items).size, items.length, 'Every object appears once, even though it has two scenes')
+    while (room.phase !== 'final') {
+      const target = room.card.choices[room.card.correct]
+      const actor = room.players.find(p => p.id === room.card.actor)
+      const card = callbackActions.find(a => a.action === target.action)
+      if (room.card.mime) assert.equal(roomState(room, actor).callback.cue.hint, card.hint)
+      else {
+        send(room, room.host, { type: 'reveal' })
+        assert.equal(room.history.callback.recent.at(-1), callbackActions.indexOf(card))
+      }
+      if (room.phase === 'play') send(room, room.host, { type: 'reveal' })
+      send(room, room.host, { type: 'next' })
+    }
+  }
 })
