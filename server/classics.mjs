@@ -467,10 +467,22 @@ export function vaultBallot({ card, players }) {
 export function whosaidView(room, seat, reveal) {
   const fact = room.facts?.[room.round - 1]
   return {
-    prompt: room.card.stage === 'write' ? 'Write one true fact about yourself.' : fact?.text ?? '',
+    prompt: room.card.stage === 'write' ? room.card.factsEach === 2 ? 'Write one or two true facts about yourself.' : 'Write one true fact about yourself.' : fact?.text ?? '',
+    ...(room.card.factsEach === 2 ? { secondFact: true } : {}),
     ...(fact?.author === seat.id ? { isAuthor: true } : {}),
     ...(reveal && fact ? { author: fact.author } : {}),
   }
+}
+
+export function whosaidWrite(room, player, value, extra) {
+  const { second } = extra
+  const first = written(100)(room, player, value)
+  // The second fact is a bonus. Leaving it out is always fine.
+  if (room.card.factsEach === 2 && typeof second === 'string' && second.trim()) {
+    const text = written(100)(room, player, second)
+    if (phraseKey(text) !== phraseKey(first)) room.card.seconds[player.id] = text
+  }
+  return first
 }
 
 export function whosaidSubmit({ players }, player, value) {
@@ -478,7 +490,10 @@ export function whosaidSubmit({ players }, player, value) {
 }
 
 export function whosaidBallot(room) {
-  room.facts = openEntries(room, [])
+  const { seconds } = room.card
+  const extras = room.players.filter(p => p.answer !== undefined && Object.hasOwn(seconds, p.id))
+    .map(p => ({ author: p.id, text: seconds[p.id] }))
+  room.facts = openEntries(room, extras)
   return room.facts.length > 0
 }
 

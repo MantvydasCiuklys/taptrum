@@ -319,6 +319,7 @@ export type Room = {
   authors?: string[] // reveal only, aligned with the shuffled replies
   mine?: number // index of a player's own reply
   author?: string // fact author at reveal
+  secondFact?: boolean // small groups may write two
   isAuthor?: boolean // for the decoy voter only
   speakers?: string[] // player ids in clue order
   clues?: string[] // personal identity clues rendered in sequence on phone
@@ -396,7 +397,7 @@ export type Action = {position?:string} & (
  | {type:'nextGame'}
  | {type:'remote';id:string|null}
  | {type:'kick';id:string}
- | {type:'answer';round:number;stage?:Stage; value:number|string;effect?:number;replacement?:string;prediction?:number;bank?:boolean} //index or player id or text guess
+ | {type:'answer';round:number;stage?:Stage; value:number|string;effect?:number;replacement?:string;second?:string;prediction?:number;bank?:boolean} //index or player id or text guess
 )
 // retry means a refusal is temporary, so keep any saved seat.
 export type Ack = {ok:boolean;error?:string;retry?:boolean; code?:string;token?:string; correct?:boolean;close?:boolean}

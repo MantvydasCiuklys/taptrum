@@ -2,7 +2,7 @@ import { difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws, packDeck } from '../shared/quiz-codec.mjs'
 import { countsDouble, games } from '../shared/games.mjs'
 import { sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
-import { paceOptions, reviewSeconds, secondsFor, turnOptions, usualTurns } from '../shared/timing.mjs'
+import { factsEach, paceOptions, reviewSeconds, secondsFor, turnOptions, usualTurns } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics } from './deal.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
 import { refereeFor } from './classics.mjs'
@@ -111,10 +111,10 @@ function plannedRounds(room) {
   if (rounds) return rounds(room, Math.max(games[room.game].min, room.players.filter(ready).length))
   if (room.phase === 'lobby' && (rulesFor(room).rotates || room.game === 'whosaid')) {
     const count = Math.max(games[room.game].min, room.players.filter(ready).length)
-    return rulesFor(room).rotates ? count * turnsEach(room) : count
+    return count * (rulesFor(room).rotates ? turnsEach(room) : factsEach(count))
   }
   if (rulesFor(room).rotates) return room.order.length
-  if (room.game === 'whosaid') return room.facts ? Math.max(1, room.facts.length) : Math.max(games.whosaid.min, room.players.length)
+  if (room.game === 'whosaid') return room.facts ? Math.max(1, room.facts.length) : Math.max(games.whosaid.min, room.players.length) * (room.card?.factsEach ?? 1)
   const length = room.lengths?.[room.game] ?? games[room.game].rounds
   if (room.game === 'intro' && room.playlist && room.phase !== 'lobby') return Math.min(length, room.playlist.titles.length)
   const pack = room.customPacks?.quiz
@@ -377,7 +377,7 @@ function unpause(room) {
 function duration(room) {
   const { game, card, settings } = room
   const turns = rulesFor(room).rotates ? Math.ceil(total(room) / turnsEach(room)) : total(room)
-  return secondsFor(game, settings?.[game]?.pace, card.stage, card.entries?.length, turns) * 1000
+  return secondsFor(game, settings?.[game]?.pace, card.stage, card.factsEach ?? card.entries?.length, turns) * 1000
 }
 
 // Remember the full length for the countdown bar. Someone leaving can

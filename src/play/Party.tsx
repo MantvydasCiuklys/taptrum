@@ -54,14 +54,19 @@ function ReadRoom({room,busy,action}:Props){
 }
 
 function Write({room,action,busy}:Props){
-  const [text,setText]=useDraft(room)
+  const [draft,setDraft]=useDraft(room)
+  // A second fact shares the saved draft, after a line break.
+  const [text,second='']=draft.split('\n')
+  const pair=!!room.secondFact
+  const setText=(value:string)=>setDraft(value+(second&&'\n'+second))
+  const setSecond=(value:string)=>setDraft(text+(value&&'\n'+value))
   const host=room.me==='host'
   const fact=room.game==='whosaid'
   const max=fact?100:80
   const caption=fact?'Share a fact':'Write a one-liner'
   const answered=room.answer!==undefined
   const send=()=>{
-    if(!busy&&!answered&&text.trim())action({type:'answer',round:room.round,value:text.trim()})
+    if(!busy&&!answered&&text.trim())action({type:'answer',round:room.round,value:text.trim(),second:second.trim()||undefined})
   }
   // A half-written fact is personal, so it stays on the phone.
   useLastCall(room,fact||answered,send)
@@ -78,9 +83,11 @@ function Write({room,action,busy}:Props){
       <textarea value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
         aria-label={fact?'Your fact':'Your reply'} maxLength={max} autoComplete="off"
         placeholder={fact?'I once…':'Your reply'}/>
+      {pair&&<textarea value={second} onChange={e=>setSecond(e.target.value.replace(/\n+/g,' '))} rows={2}
+        aria-label="A second fact" maxLength={max} autoComplete="off" placeholder="Add another (optional)"/>}
       <div>
-        <span>{text.length} / {max}</span>
-        <button className="primary" disabled={busy||!text.trim()}>Submit {fact?'fact':'reply'}<Send/></button>
+        <span>{pair?'':text.length+' / '+max}</span>
+        <button className="primary" disabled={busy||!text.trim()}>Submit {pair&&second.trim()?'facts':fact?'fact':'reply'}<Send/></button>
       </div>
     </form>}
   </>

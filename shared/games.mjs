@@ -172,7 +172,7 @@ export const games = {
     title:'Who Said It?',min:3,duration:'6 min',seconds:60,rounds:0,lengths:[],
     tags:['Social','Guessing'],color:'#7ebaff',
     line:'Match an anonymous fact to a friend.',
-    rules:'Write a surprising fact about yourself. The group guesses who wrote each fact. When yours appears, tap any name to keep your cover.',
+    rules:'Write a surprising fact about yourself, or two with three or four players. The group guesses who wrote each fact. When yours appears, tap any name to keep your cover.',
     scoring:'Earn 500 points for each correct guess. Your vote on your own fact stays hidden and doesn’t count.',
   },
   mime:{

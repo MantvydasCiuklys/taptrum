@@ -1,6 +1,6 @@
 import {games,isTeam,gameIds} from './games'
 import {gameInfo} from './gameInfo'
-import {secondsFor,usualTurns} from '../shared/timing.mjs'
+import {factsEach,secondsFor,usualTurns} from '../shared/timing.mjs'
 import {restore} from './preferences'
 import type {Game} from './protocol'
 
@@ -43,10 +43,10 @@ export function minutes(id:Game,n:number){
   if(!games[id].seconds)return Infinity
   if(!games[id].lengths.length&&n>0){
     if(id==='echo')return Math.ceil(Math.max(n,games.echo.min)/(n>=8?2:1)*75/60)
-    const extra=id==='whosaid'?65:id==='frame'?150:0
-    const turn=id==='plot'||id==='frame'?30:id==='whosaid'?33:secondsFor(id,1,undefined,0,n)+(id==='jobs'||id==='tales'?25:id==='edit'?35:0)+10
     const count=Math.max(n,games[id].min)
-    const laps=id==='whosaid'||id==='frame'?1:usualTurns(count)
+    const extra=id==='whosaid'?(count<=4?95:65):id==='frame'?150:0
+    const turn=id==='plot'||id==='frame'?30:id==='whosaid'?33:secondsFor(id,1,undefined,0,n)+(id==='jobs'||id==='tales'?25:id==='edit'?35:0)+10
+    const laps=id==='whosaid'?factsEach(count):id==='frame'?1:usualTurns(count)
     return Math.max(2,Math.ceil((extra+count*laps*turn)/60))
   }
   return parseInt(games[id].duration,10)

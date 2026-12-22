@@ -153,7 +153,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':game==='wake'?'Race legs':turns?'Turns each':'Rounds'}</legend>
         {turns?<div className="segmented">
           {turnOptions.filter(n=>n===1||game!=='plot'||n*players<=12).map(n=><button key={n} aria-pressed={turns===n} onClick={()=>setTurns(n)}>{n}</button>)}
-        </div>:fixed?<p>{game==='frame'?'One drawing from every player.':game==='echo'?'Everyone guesses once, in pairs with eight or more players.':'One fact from every player.'}</p>:<div className="segmented">
+        </div>:fixed?<p>{game==='frame'?'One drawing from every player.':game==='echo'?'Everyone guesses once, in pairs with eight or more players.':players<=4?'Up to two facts from every player.':'One fact from every player.'}</p>:<div className="segmented">
           {meta.lengths.map(n=><button key={n} aria-pressed={rounds===n} onClick={()=>pick(n)}>{n}</button>)}
         </div>}
         {game==='callback'&&<p>{rounds/2} scenes to describe, then the same {rounds/2} to mime in a different order. {players>rounds?'Choose '+(Math.ceil(players/2)*2)+' rounds to give everyone a turn.':'Everyone gets a turn to give a clue.'}</p>}

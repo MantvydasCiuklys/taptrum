@@ -29,7 +29,7 @@ function speedPoints(room, remaining) {
   return 500 + Math.round(500 * Math.min(1, bonusTime / limit))
 }
 
-export function submit(room, player, { round, stage, value, replacement, prediction, bank, effect }) {
+export function submit(room, player, { round, stage, value, replacement, prediction, bank, effect, second }) {
   const remaining = room.endAt - Date.now()
   check(room.phase === 'play' && room.round === round && remaining > 0, 'This round has ended.')
   // These games also distinguish stages by the answer type or the player's role.
@@ -39,7 +39,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
   }
   check(player.id !== room.drawer && player.answer === undefined, 'You’ve already played this round.')
   const rules = rulesFor(room)
-  const extra = { points: speedPoints(room, remaining), replacement, prediction, bank, effect }
+  const extra = { points: speedPoints(room, remaining), replacement, prediction, bank, effect, second }
   if (rules.answer) return rules.answer(room, player, value, extra)
   if (room.card.stage === 'write' && rules.write) {
     player.answer = rules.write(room, player, value, extra)
