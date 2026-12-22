@@ -5,6 +5,7 @@ import { sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.m
 import { paceOptions, secondsFor } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics } from './deal.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
+import { refereeFor } from './classics.mjs'
 import { rulesFor } from './registry.mjs'
 import { tableMove, tableSettled } from './table.mjs'
 import { mosaicColumns, mosaicMove } from './mosaic.mjs'
@@ -939,20 +940,24 @@ function hostAction(room, action, seat) {
   }
 }
 
-function perform(room, seat, { round, turnIndex, solved, guesser }) {
+function perform(room, seat, { type, round, turnIndex, solved, guesser }) {
   const turn = room.performance
   check(room.phase === 'play' && room.round === round && room.endAt > Date.now(), 'This turn has ended.')
   const player = room.game === 'flip' ? flipPlayer(room, seat) : seat
-  check(turn && turn.performer === player?.id, 'Only the current performer can mark a card.')
+  const foul = type === 'foul'
+  if (foul) check(turn && seat.id === refereeFor(room), 'Only the referee can call a slip.')
+  else check(turn && turn.performer === player?.id, 'Only the current performer can mark a card.')
   check(room.game !== 'flip' || !room.card.stage, 'Wait for the first word.')
   check(turnIndex === turn.marks.length + 1, 'That card has already been marked.')
+  if (foul) solved = false
   check(typeof solved === 'boolean', 'Choose solved or pass.')
   // The performer names whoever called out the answer, and both of them
   // score. In Flip It the performer is the one guessing.
   const friend = room.game === 'flip' || !solved ? undefined :
     room.players.find(p => p.id === guesser && p !== player && p.token !== null)
   check(room.game === 'flip' || !solved || friend, 'Choose who guessed it.')
-  turn.marks.push({ word: room.card.word, solved, ...(friend ? { guesser: friend.id } : {}) })
+  check(!friend || friend.id !== refereeFor(room), 'The referee can’t score this turn.')
+  turn.marks.push({ word: room.card.word, solved, ...(friend ? { guesser: friend.id } : {}), ...(foul ? { foul } : {}) })
   if (solved) {
     turn.solved++
     player.gain += room.game === 'flip' ? 1 : 250
@@ -1020,7 +1025,7 @@ export function playAction(room, seat, action) {
   if (action.type === 'rest') return setResting(room, seat, action)
   if (action.type === 'nominate') return nominate(room, player, action.game)
   if (action.type === 'skipTonight') return skipTonight(room, player, action.game)
-  if (action.type === 'perform') return perform(room, player, action)
+  if (action.type === 'perform' || action.type === 'foul') return perform(room, player, action)
   if (action.type === 'flipFix' || action.type === 'flipHold') {
     check(room.game === 'flip' && room.phase === 'reveal' && action.round === room.round, 'This turn is closed.')
     if (action.type === 'flipFix') correctFlip(room, player, action)

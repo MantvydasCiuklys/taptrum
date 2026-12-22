@@ -127,3 +127,89 @@ test('majority games need three players', () => {
     assert.throws(() => send(room, room.host, { type: 'start' }), /at least 3 players/)
   }
 })
+
+// Everyone names the imposter, who then answers with the given guess.
+function catchImposter(guess, closeWords = false) {
+  const room = lobby('imposter', 4)
+  if (closeWords) send(room, room.host, { type: 'configure', closeWords: true })
+  send(room, room.host, { type: 'start' })
+  send(room, room.host, { type: 'vote' })
+  const { imposter, word } = room.card
+  const spy = room.players.find(p => p.id === imposter)
+  const insiders = room.players.filter(p => p !== spy)
+  for (const p of room.players) send(room, p, { type: 'answer', stage: 'vote', value: p === spy ? insiders[0].id : imposter })
+  assert.equal(room.phase, 'play')
+  assert.equal(room.card.stage, 'steal')
+  for (const seat of [room.host, ...room.players]) {
+    const view = roomState(room, seat)
+    assert.deepEqual(view.lastGuess, { id: imposter })
+    if (seat === room.host || (seat === spy && !closeWords)) assert.equal(view.word, undefined, 'The word stays secret')
+    if (seat === spy && closeWords) assert.notEqual(view.word, word)
+  }
+  assert.throws(() => send(room, insiders[0], { type: 'answer', stage: 'steal', value: word }), /Only the imposter/)
+  assert.throws(() => send(room, spy, { type: 'answer', stage: 'vote', value: insiders[0].id }), /stage changed/)
+  if (guess === undefined) send(room, room.host, { type: 'reveal' })
+  else send(room, spy, { type: 'answer', stage: 'steal', value: guess ?? word })
+  assert.equal(room.phase, 'reveal')
+  const view = roomState(room, room.host)
+  assert.equal(Object.keys(view.answers).length, 4, 'The ballot is back for the results')
+  assert.ok(Object.values(view.answers).every(id => room.players.some(p => p.id === id)))
+  return { view, spy: spy.score, insiders: insiders.map(p => p.score) }
+}
+
+test('a caught imposter can steal points by naming the word', () => {
+  for (const closeWords of [false, true]) {
+    const stolen = catchImposter(null, closeWords)
+    assert.equal(stolen.view.lastGuess.right, true)
+    assert.deepEqual([stolen.spy, stolen.insiders], [500, [250, 250, 250]])
+    for (const guess of ['not the word', undefined]) {
+      const safe = catchImposter(guess, closeWords)
+      assert.equal(safe.view.lastGuess.right, false)
+      assert.deepEqual([safe.spy, safe.insiders], [0, [500, 500, 500]])
+    }
+  }
+})
+
+test('a caught imposter who leaves gives up the last guess', () => {
+  const room = lobby('imposter', 4)
+  send(room, room.host, { type: 'start' })
+  send(room, room.host, { type: 'vote' })
+  const spy = room.players.find(p => p.id === room.card.imposter)
+  const insiders = room.players.filter(p => p !== spy)
+  for (const p of insiders) send(room, p, { type: 'answer', stage: 'vote', value: spy.id })
+  leavePlayer(room, spy)
+  send(room, room.host, { type: 'reveal' })
+  assert.equal(room.phase, 'reveal', 'Nobody is left to guess')
+  assert.deepEqual(insiders.map(p => p.score), [500, 500, 500])
+})
+
+test('Off Limits gives one player the banned words and a buzzer', () => {
+  const small = lobby('describe', 3)
+  send(small, small.host, { type: 'start' })
+  assert.equal(roomState(small, small.host).referee, undefined, 'Three players all need to guess')
+
+  const room = lobby('describe', 4)
+  send(room, room.host, { type: 'start' })
+  const judges = new Set()
+  for (let turn = 0; turn < 4; turn++) {
+    const { referee, performer, word } = roomState(room, room.host)
+    assert.equal(word, undefined)
+    assert.notEqual(referee, performer)
+    judges.add(referee)
+    const seat = room.players.find(p => p.id === referee)
+    const actor = room.players.find(p => p.id === performer)
+    const guesser = room.players.find(p => p !== seat && p !== actor)
+    const card = roomState(room, seat)
+    assert.equal(card.word, room.card.word)
+    assert.equal(card.avoid.length, 3)
+    assert.equal(roomState(room, guesser).word, undefined)
+    assert.throws(() => send(room, guesser, { type: 'foul', turnIndex: 1 }), /Only the referee/)
+    assert.throws(() => send(room, actor, { type: 'perform', turnIndex: 1, solved: true, guesser: referee }), /referee/)
+    send(room, seat, { type: 'foul', turnIndex: 1 })
+    assert.throws(() => send(room, seat, { type: 'foul', turnIndex: 1 }), /already been marked/)
+    send(room, room.host, { type: 'reveal' })
+    assert.deepEqual(room.performance.marks, [{ word: card.word, solved: false, foul: true }])
+    send(room, room.host, { type: 'next' })
+  }
+  assert.equal(judges.size, 4, 'Everyone referees once')
+})

@@ -21,7 +21,8 @@ const photo = 'data:image/jpeg;base64,' + Buffer.from([
 
 function perform(room, player) {
   const { performer, marks } = room.performance
-  return performer === player.id ? [{ type: 'perform', turnIndex: marks.length + 1, solved: true, guesser: room.players.find(p => p.id !== performer && p.token !== null).id }] : []
+  const referee = roomState(room, player).referee
+  return performer === player.id ? [{ type: 'perform', turnIndex: marks.length + 1, solved: true, guesser: room.players.find(p => p.id !== performer && p.id !== referee && p.token !== null).id }] : []
 }
 
 function untangle({ card: { mosaic: { tiles } } }) {
@@ -78,7 +79,10 @@ export const bots = {
   picture: ({ card }) => [answer(card.target)],
   mood: () => [answer(moodPin(50, 50))],
   quiz: ({ card }) => [answer(card.correct)],
-  imposter: stage({ vote: ({ card }, player) => answer(other(card.speakers, player.id)) }),
+  imposter: stage({
+    vote: ({ card }, player) => answer(player.id === card.imposter ? other(card.speakers, player.id) : card.imposter),
+    steal: ({ card }) => answer(card.word),
+  }),
   draw: ({ card, drawer }, player) => drawer === player.id ? [] : [answer(card)],
   identity: ({ card }, player) => [answer(card.identities[player.id].name)],
   likely: ({ players }) => [answer(players[0].id)],

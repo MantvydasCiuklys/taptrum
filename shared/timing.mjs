@@ -32,6 +32,7 @@ export function secondsFor(game, pace = 1, stage, entries = 0, turns = 0) {
   if (stage === 'vote' && Object.hasOwn(ballotSeconds, game)) base = Math.max(ballotSeconds[game], 16 + entries * 4)
   if (game === 'dub' && stage === 'vote') return Math.max(25, Math.round((entries * 5 + 12) * Math.max(1, pace)))
   if (stage === 'judge') base = 20
+  if (stage === 'steal') base = 25
   if (stage === 'solve') base = 40
   if (stage === 'revise') base = 60
   if (stage === 'caption') base = 30

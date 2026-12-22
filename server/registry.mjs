@@ -130,8 +130,9 @@ export const registry = {
   quiz: { surprise: true, detail: classic.quizView, submit: classic.quizSubmit },
   imposter: {
     crew: true, surprise: true, secret: always,
-    detail: classic.imposterView, submit: classic.imposterSubmit, score: classic.imposterScore,
-    eligible: ({ card }, player) => here(player) && card.speakers.includes(player.id),
+    detail: classic.imposterView, submit: classic.imposterSubmit, again: classic.imposterSteal,
+    score: classic.imposterScore, eligible: classic.imposterEligible,
+    stranded: ({ card, players }) => card.stage === 'steal' && !players.some(p => p.id === card.imposter && here(p)),
   },
   draw: { rotates: true, surprise: true, secret: always, blank: true, view: classic.drawView, answer: answerWord },
   identity: { surprise: true, view: classic.identityView, answer: answerWord },

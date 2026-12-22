@@ -49,6 +49,7 @@ export function nextStep(room:Room){
   if(room.game==='frame'&&room.stage!=='vote')return room.stage==='sketch'?
     {action:'reveal' as const,label:'Start bluffing',status:'drawn'}:
     {action:'vote' as const,label:'Open gallery',status:'finished'}
+  if(room.stage==='steal')return {action:'reveal' as const,label:'Skip guess',status:''}
   if(room.game==='echo')return room.stage==='write'?
     {action:'vote' as const,label:'Check for echoes',status:'written'}:
     {action:'reveal' as const,label:'Reveal the word',status:'guessed'}
