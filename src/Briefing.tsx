@@ -29,7 +29,7 @@ export function Briefing({room,busy,action,returnLobby}:Props&{returnLobby:()=>v
     </div>}
     {control?<div className="host-action">
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
-      <button className="primary" disabled={busy} onClick={()=>action({type:'begin'})}>Start now<ArrowRight/></button>
+      <button className="primary" disabled={busy} title={host?'Space or → also works':undefined} onClick={()=>action({type:'begin'})}>Start now<ArrowRight/></button>
     </div>:me&&!me.resting&&!room.display?<div className="briefing-tap">
       {me.answered?<p role="status"><Check/>You’re ready. Waiting for {waiting.length===0?'the host':waiting.length===1?waiting[0].name:waiting.length+' others'}.</p>:
         <button className="primary" disabled={busy} onClick={()=>action({type:'gotIt'})}>Got it</button>}
