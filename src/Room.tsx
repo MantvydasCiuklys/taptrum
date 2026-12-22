@@ -1,5 +1,5 @@
 import './play/phone.css'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, Play, FastForward, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
@@ -10,10 +10,11 @@ import { countsDouble, games, isTeam } from './games'
 import {GroupPrompt} from './GroupPrompt'
 import {Briefing} from './Briefing'
 import {useFit} from './useFit'
-import { Face, finalists, ScoreList, type Props } from './players'
+import { Face, ScoreList, type Props } from './players'
 import {screens} from './play/screens'
 import {TeamResult} from './play/Signal'
 import {MutualPicks} from './play/Spotlight'
+import {finale,hidesStandings,standing} from './finale'
 import {FinishGame} from './play/FinishGame'
 import {JoinCard} from './JoinCard'
 import {StoryPrint} from './play/SketchPosters'
@@ -94,7 +95,7 @@ export function Round(props:Props & {socket?:Socket}){
 function PhoneScore({room}:{room:Room}){
   const [open,setOpen]=useState(false)
   const me=room.players.find(p=>p.id===room.me)!
-  const standings=room.phase==='reveal'&&room.players.length>1
+  const standings=room.phase==='reveal'&&room.players.length>1&&!hidesStandings(room)
   return <>
     <div className="my-score">
       <Face player={me} small/>
@@ -190,7 +191,9 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
 export function Results({room,action,busy}:Props){
   const [widen,allowWider]=useState(false)
   const gallery=room.game==='relay'
-  const finished=finalists(room)
+  const finished=standing(room)
+  // Team results have no ranking to build up to.
+  const wait=gallery||isTeam(room.game)||room.game==='cross'||room.game==='bill'?0:finale(finished.map(p=>p.score)).winner
   const high=Math.max(0,...finished.map(p=>p.score))
   const winners=finished.filter(p=>high>0&&p.score===high)
   const host=room.me==='host'
@@ -198,8 +201,8 @@ export function Results({room,action,busy}:Props){
   const needsSongs=!!room.playlist&&(host||room.hosting)&&!room.display&&!hasSongs(room)
   const review=!!room.waitingCount||away.length>0||needsSongs
   const ready=room.players.filter(p=>p.connected).length>=games[room.game].min
-  return <main className="room results">
-    {(winners.length>0||gallery||isTeam(room.game))&&<div className="confetti" aria-hidden="true">{Array.from({length:42},(_,i)=><i key={i} style={{left:(i*17.53%100)+'%',animationDelay:(i%11)*.13+'s'}}/>)}</div>}
+  return <main className={'room results'+(wait?' finale':'')} style={wait?{'--winner':wait+'s'} as CSSProperties:undefined}>
+    {(winners.length>0||gallery||isTeam(room.game))&&<div className="confetti" aria-hidden="true">{Array.from({length:42},(_,i)=><i key={i} style={{left:(i*17.53%100)+'%',animationDelay:wait+(i%11)*.13+'s'}}/>)}</div>}
     <Outcome room={room} winners={winners}/>
     {gallery&&<StoryPrint room={room} action={action} busy={busy}/>}
     {room.mutual?.length?<MutualPicks room={room}/>:null}

@@ -3,6 +3,7 @@ import {useLayoutEffect,useRef} from 'react'
 import {Face, type Props} from '../players'
 import {difficultyLabels} from '../quizLevels'
 import {Hint, Prompt} from './controls'
+import {hidesStandings} from '../finale'
 import './trivia.css'
 
 // Keep the same suspects in clue order even if their phones go offline.
@@ -46,7 +47,7 @@ function quizMoment(room:Props['room'],counts:number[],total:number){
     const only=players.find(p=>answers?.[p.id]===correct)
     if(only)return only.id===me?'Only you got it!':'Only '+only.name+' got it!'
   }
-  if(room.round>1&&!room.practice){
+  if(room.round>1&&!room.practice&&!hidesStandings(room)){
     const high=Math.max(...players.map(p=>p.score))
     const leaders=players.filter(p=>p.score===high)
     const player=players.find(p=>p.id===me)

@@ -1,5 +1,6 @@
 import { Crown, WifiOff } from 'lucide-react'
 import Avatar from './Avatar'
+import {finale,hidesStandings,standing} from './finale'
 import type { Room, Ack, Action, Player } from './protocol'
 
 export type Props = {room:Room;busy:boolean;action:(value:Action,done?:(result:Ack)=>void)=>void}
@@ -22,19 +23,18 @@ export function Face({player,small=false}:{player:Player;small?:boolean}){
   </span>
 }
 
-export function finalists(room:Room){
-  return room.players.filter(p=>room.finishers?room.finishers.includes(p.id):!p.left)
-}
-
 export function ScoreList({room,final=false}:{room:Room;final?:boolean}){
-  const ranking=(final?finalists(room):room.players.slice()).sort((a,b)=>b.score-a.score)
-  return <div className={'scores'+(final?' final-scores':'')}>{ranking.map(p=>
-    <div key={p.id} className={p.id===room.me?'mine':''}>
-      <span className="rank">{p.score===ranking[0].score&&p.score>0?<Crown/>:ranking.findIndex(s=>s.score===p.score)+1}</span>
+  const secret=!final&&hidesStandings(room)
+  const ranking=(final?standing(room):room.players.slice()).sort((a,b)=>secret?b.gain-a.gain:b.score-a.score)
+  const {step}=finale(final?ranking.map(p=>p.score):[])
+  return <div className={'scores'+(final?' final-scores':'')}>{ranking.map((p,i)=>
+    <div key={p.id} className={p.id===room.me?'mine':''} style={step?{animationDelay:.35+step*(ranking.length-1-i)+'s'}:undefined}>
+      {!secret&&<span className="rank">{p.score===ranking[0].score&&p.score>0?<Crown/>:ranking.findIndex(s=>s.score===p.score)+1}</span>}
       <Face player={p} small/>
       <span className="player-points">
         {!final&&p.gain>0&&<b className="earned">+{p.gain.toLocaleString()}</b>}
-        <b className="score">{p.score.toLocaleString()}</b>
+        {!secret&&<b className="score">{p.score.toLocaleString()}</b>}
+        {secret&&!p.gain&&<b className="score">+0</b>}
       </span>
     </div>
   )}</div>

@@ -1,6 +1,7 @@
 import {secondsFor} from '../../shared/timing.mjs'
 import type {Room} from '../protocol'
 import {countsDouble} from '../games'
+import {hidesStandings} from '../finale'
 
 export function duration(room:Room){
   if(room.clock)return room.clock
@@ -45,7 +46,7 @@ export function nextStep(room:Room){
   if(room.flip?.step==='ready'&&room.phase==='play')return {action:'reveal' as const,label:'Skip turn',status:''}
   if(room.phase==='reveal')return {
     action:'next' as const,
-    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':room.game==='frame'?'Next drawing':room.performer||room.game==='callback'?'Next turn':'Next round',
+    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?hidesStandings(room)?'Reveal the winner':'See results':room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':room.game==='frame'?'Next drawing':room.performer||room.game==='callback'?'Next turn':'Next round',
   }
   if(room.game==='frame'&&room.stage!=='vote')return room.stage==='sketch'?
     {action:'reveal' as const,label:'Start bluffing',status:'drawn'}:

@@ -1,0 +1,36 @@
+import {games,isTeam} from './games'
+import type {Room} from './protocol'
+import * as sound from './sound'
+
+// These boards show live positions or running totals all the way through,
+// so there is nothing left to hold back in the last round.
+const open=new Set(['flip','wake','shop','relay','cross','bill'])
+
+// The last round's results show what everyone just earned but not who won.
+// The final screen does that, so the ending isn't given away a tap early.
+export function hidesStandings(room:Room){
+  return room.phase==='reveal'&&!room.practice&&room.round===room.total&&room.total>1&&
+    room.players.length>2&&!!games[room.game].seconds&&!isTeam(room.game)&&!open.has(room.game)
+}
+
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
+
+// Final scores appear from last place up. Returns the wait before each row
+// and before the winner's name, in seconds.
+export function finale(scores:number[]){
+  const suspense=scores.length>2&&new Set(scores).size>1&&!reduced()
+  const step=suspense?Math.min(.28,1.9/(scores.length-1)):0
+  return {step,winner:suspense?.35+step*(scores.length-1):0}
+}
+
+// Hold the closing chime until the winner's name lands.
+export function playFinal(room:Room){
+  const scored=!isTeam(room.game)&&room.game!=='relay'&&room.game!=='cross'&&room.game!=='bill'
+  const wait=scored?finale(standing(room).map(p=>p.score)).winner:0
+  if(wait)setTimeout(()=>sound.play('final'),wait*1000)
+  else sound.play('final')
+}
+
+export function standing(room:Room){
+  return room.players.filter(p=>room.finishers?room.finishers.includes(p.id):!p.left)
+}
