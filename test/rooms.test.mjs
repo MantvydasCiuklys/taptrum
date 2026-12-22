@@ -167,6 +167,31 @@ test('voting hides ballots until reveal and rewards all top ties and majority vo
   assert.deepEqual(host.view.players.map(p => p.gain), [500, 500, 0])
 })
 
+test('quick reactions reach the big screen during results, but not a round or in a flood', async t => {
+  const { host, join } = await setup(t, 'likely')
+  const [a, b, c] = await Promise.all(['Ari', 'Bo', 'Cam'].map(join))
+  const seen = []
+  host.on('cheer', event => seen.push(event))
+  b.on('cheer', () => seen.push('phone'))
+  await host.send('start')
+  await a.wait(r => r.phase === 'play')
+  a.emit('cheer', 'fire')
+  // Actions on one connection arrive in order, so the reaction was handled.
+  await a.answer(a.view.me)
+  await host.send('reveal')
+  await a.wait(r => r.phase === 'reveal')
+  host.emit('cheer', 'fire')
+  for (const kind of ['rude', null, 'laugh', 'laugh', 'laugh']) a.emit('cheer', kind)
+  c.emit('cheer', 'ouch')
+  await a.act('answer', { round: 1, value: a.view.me })
+  await c.act('answer', { round: 1, value: a.view.me })
+  await host.send('next')
+  await host.wait(r => r.round === 2)
+  assert.deepEqual(seen.sort((x, y) => x.kind.localeCompare(y.kind)), [
+    { kind: 'laugh', id: a.view.me }, { kind: 'ouch', id: c.view.me },
+  ])
+})
+
 test('drawing restricts ink to the drawer, restores the canvas, conceals correct guesses and rotates turns', async t => {
   const { host, join, device } = await setup(t, 'draw')
   const phones = await Promise.all(['Ari', 'Bo', 'Cam'].map(join))

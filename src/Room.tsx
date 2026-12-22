@@ -10,6 +10,7 @@ import { countsDouble, games, isTeam } from './games'
 import {GroupPrompt} from './GroupPrompt'
 import {Briefing} from './Briefing'
 import {useFit} from './useFit'
+import {CheerBar,CheerStage} from './Cheers'
 import { Face, ScoreList, type Props } from './players'
 import {screens} from './play/screens'
 import {TeamResult} from './play/Signal'
@@ -90,7 +91,11 @@ export default function Stage(props:GameProps&{returnLobby:()=>void}){
     return r.receivedAt===undefined?r:{...r,serverNow:r.serverNow+Math.max(0,Date.now()-r.receivedAt)}
   },[props.room])
   if(room.phase==='intro')return <Briefing {...props} room={room}/>
-  return room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>
+  return <>
+    {room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>}
+    <CheerBar room={room} socket={props.socket}/>
+    <CheerStage room={room} socket={props.socket}/>
+  </>
 }
 export function Round(props:Props & {socket?:Socket}){
   const {Round:Screen}=screens[props.room.game]
