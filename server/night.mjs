@@ -82,6 +82,8 @@ function awardWins(room, entry) {
   const { number } = entry
   const winners = []
   if (isTeam(game) || game === 'relay') return winners
+  // Beating nobody isn't a win for the standings.
+  if (room.players.length < 2) return winners
   if (game === 'cross' && room.card.cross.winner === -1) return winners
   const players = current(room)
   // If an entire crew leaves, its opponent still has to match or beat

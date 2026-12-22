@@ -88,3 +88,16 @@ test('the host picks the next game from the results without using the queue', ()
   playAction(room, room.host, { type: 'nextGame' })
   assert.equal(room.game, 'mime')
 })
+
+test('playing alone counts as a game, not a win', () => {
+  const room = lobby('recall', 1)
+  send(room, room.host, { type: 'start' })
+  while (room.phase !== 'final') {
+    if (room.phase === 'play') {
+      room.players[0].score += 100
+      send(room, room.host, { type: 'reveal' })
+    } else send(room, room.host, { type: 'next' })
+  }
+  assert.equal(night(room).played, 1)
+  assert.deepEqual(night(room).wins, {})
+})
