@@ -122,8 +122,8 @@ export default function LinkPair(props:Props){
         <p>{writing?'Write a clue on your phone. For example, salt could link a kitchen and a beach.':
           clues?'You sent the only clue. See if someone solves it.':'Match each clue on your phone to two places.'}</p>
         <div className="link-places">{places.map((place,i)=>
-          <div key={i} className={'place-'+i}><MapPin/>{place}</div>)}</div>
-        {!!board?.length&&<div className="link-clues">{board.map((clue,i)=><span key={i}>{clue}</span>)}</div>}
+          <div key={i} className={'place-'+i}><MapPin/><span>{place}</span></div>)}</div>
+        {!!board?.length&&<div className="link-clues">{board.map((clue,i)=><span key={i}><span>{clue}</span></span>)}</div>}
       </div>}
   </section>
 }

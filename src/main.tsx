@@ -1,4 +1,5 @@
 import './olderBrowsers'
+import {helpOlderBrowser} from './compat'
 import { cloudSocket } from './cloud'
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -426,6 +427,7 @@ function App(){
 }
 
 surviveTranslation()
+helpOlderBrowser()
 createRoot(document.getElementById('root')!).render(<Safety><AlbumProvider>
   {television?<Suspense fallback={<main className="loading">Opening TV…</main>}><TvReceiver socket={socket}/></Suspense>:<App/>}
 </AlbumProvider></Safety>)
