@@ -39,3 +39,4 @@
   .coming-back>div{width:100%;margin:0}
   .coming-back button{flex:1}
 }
+.coming-back img{width:62px;height:42px;object-fit:cover;border-radius:9px}

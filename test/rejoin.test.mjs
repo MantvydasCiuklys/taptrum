@@ -72,3 +72,19 @@ test('a refused or abandoned request leaves the seat alone', async t => {
   await state
   assert.equal(back.view.me, id)
 })
+
+test('a closed tab can ask whether its room is still waiting', async t => {
+  const { code, host, token, device, join } = await setup(t, 'quiz')
+  const a = await join('Ari')
+  const home = device()
+  // A seat that is open in another tab isn't offered here.
+  assert.equal((await home.send('held', { code, token })).held, null)
+  assert.equal((await home.act('held', { code, token: 'wrong' })).ok, false)
+  host.disconnect()
+  a.disconnect()
+  await t.waitFor(async () => assert.ok((await home.send('held', { code, token })).held), { interval: 20 })
+  assert.deepEqual((await home.send('held', { code, token })).held, { code, game: 'quiz', host: true })
+  assert.deepEqual((await home.send('held', { code, token: a.credentials.token })).held, { code, game: 'quiz', host: false })
+  await home.send('resume', { code, token })
+  await home.wait(r => r.me === 'host')
+})

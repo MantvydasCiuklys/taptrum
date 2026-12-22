@@ -145,6 +145,12 @@ function depart(rooms, { room, seat }, leaving) {
 function act(service, socket, action, ack) {
   const { rooms } = service
   check(action && typeof action.type === 'string', 'Invalid action.')
+  // The home page asks whether a room from an earlier tab is still waiting.
+  if (action.type === 'held') {
+    const { room, seat } = findSeat(service, socket, action)
+    ack({ ok: true, held: seat.socket ? null : { code: room.code, game: room.game, host: seat === room.host } })
+    return
+  }
   if (['create', 'join', 'resume'].includes(action.type)) {
     const { room, seat, reply } = enter(service, socket, action)
     if (reply) return ack(reply)

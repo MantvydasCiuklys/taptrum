@@ -15,19 +15,19 @@ import {surviveTranslation} from './translated'
 import {Remote} from './Remote'
 import TvButton from './TvButton'
 import HeaderTools from './HeaderTools'
-import {ComingBack,Invite,Reserved} from './Arrivals'
+import {ComingBack,Invite,OpenRoom,Reserved} from './Arrivals'
 import { HowTo, Join, type Return } from './Home'
 import { games } from './games'
 import {accountsAvailable,chosenGroup,returnToSaving,saver,seatCall,session,wasSaving} from './groups'
 import {syncPreview} from './previewLinks'
 import { rememberGame, rememberQuestion, historyForRoom, savePlayed, store } from './preferences'
-import { currentSeat, seatMoved, forgetPlayer, forgetSeat, rememberPlayer, saveSeat, finishJoin, joinAttempt } from './seats'
+import { currentSeat, seatMoved, forgetPlayer, forgetSeat, recentSeats, rememberHost, rememberPlayer, saveSeat, finishJoin, joinAttempt } from './seats'
 import { useWakeLock } from './useWakeLock'
 import {clearSongs} from './music/localClips'
 import { retireDraft } from './play/useDraft'
 import * as sound from './sound'
 import {playFinal} from './finale'
-import type { Action, Game, Room, Ack, Reservation } from './protocol'
+import type { Action, Game, Room, Ack, Held, Reservation } from './protocol'
 import './style.css'
 import './room.css'
 import './lobby.css'
@@ -94,6 +94,7 @@ function App(){
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [notice,setNotice] = useState('')
+  const [held,setHeld] = useState<Held&{token:string}|null>(null)
   const [back,setBack] = useState<Return&{join:Extract<Action,{type:'join'}>}|null>(null)
   const saving=saver.use()
   const [restoring,setRestoring] = useState(!!currentSeat())
@@ -108,6 +109,8 @@ function App(){
     if(room?.phase==='lobby')void loadStage().catch(()=>{})
   },[room?.phase])
 
+  // The offer to return ends once this tab has a room of its own.
+  useEffect(()=>{if(seated)setHeld(null)},[!!seated])
   // The rest of the room is a second download. Fetch it while a guest types
   // their name, so a slow connection doesn't hold them up after they join.
   useEffect(()=>{
@@ -298,6 +301,7 @@ function App(){
       if(prev&&(newStep||prev.phase!==next.phase||prev.round!==next.round))void import('./haptics').then(m=>m.nudgeForTurn(next)).catch(()=>{})
       if(next.phase==='play'&&(next.gameInstance!==prev?.gameInstance||prev?.phase==='intro'))rememberGame(next.game)
       if(next.me==='host'||next.hosting){
+        rememberHost()
         savePlayed(next.history)
       }else{
         rememberPlayer(next)
@@ -339,6 +343,20 @@ function App(){
       window.removeEventListener('online',onOnline)
       socket.removeAllListeners().disconnect()
     }
+  },[])
+  // A closed tab leaves its room open for a while. Offer the way back.
+  useEffect(()=>{
+    if(currentSeat()||joinCode||import.meta.env.VITE_TRANSPORT==='cloud')return
+    let active=true
+    void (async()=>{
+      for(const {code,token} of recentSeats()){
+        const reply:Ack=await socket.timeout(20_000).emitWithAck('action',{type:'held',code,token}).catch(()=>({ok:false,retry:true}))
+        if(!active)return
+        if(reply.held)return setHeld({...reply.held,token})
+        if(!reply.ok&&!reply.retry)forgetPlayer(token)
+      }
+    })()
+    return ()=>{active=false}
   },[])
   // Pick up where a sign-in that left the page began.
   useEffect(()=>{
@@ -444,6 +462,8 @@ function App(){
       </>}
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
     </Modal>}
+    {held&&!seated&&!restoring&&!panel&&<OpenRoom room={held} busy={busy} dismiss={()=>{forgetPlayer(held.token);setHeld(null)}}
+      open={()=>{setHeld(null);action({type:'resume',code:held.code,token:held.token})}}/>}
     {room?.returning&&!panel&&<ComingBack room={room} action={action} busy={busy||offline}/>}
     {saving&&room?.canSaveGroup&&!panel&&<Suspense fallback={null}><SaveGroup room={room}/></Suspense>}
     {!panel && (offline?!seated:notice)&& <div className="toast" role="status">{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</div>}

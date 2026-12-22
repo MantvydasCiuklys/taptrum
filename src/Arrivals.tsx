@@ -4,7 +4,7 @@ import Avatar from './Avatar'
 import {Modal,ModalTitle} from './Dialog'
 import {atCapacity,type Props} from './players'
 import {games} from './games'
-import type {Reservation,Room} from './protocol'
+import type {Held,Reservation,Room} from './protocol'
 import './arrivals.css'
 
 const JoinCard=lazy(async()=>({default:(await import('./JoinCard')).JoinCard}))
@@ -48,6 +48,15 @@ export function ComingBack({room,action,busy}:Props){
     <p><strong>{player.name} is on another phone</strong><span>Let them back in with their score?</span></p>
     <div><button className="secondary small" disabled={busy} onClick={()=>answer(false)}>No</button>
       <button className="primary small" disabled={busy} onClick={()=>answer(true)}><Check/>Let in</button></div>
+  </div>
+}
+
+export function OpenRoom({room,busy,open,dismiss}:{room:Held;busy:boolean;open:()=>void;dismiss:()=>void}){
+  return <div className="coming-back" role="region" aria-label="Open room">
+    <img alt="" src={'/games/'+room.game+'.webp'}/>
+    <p><strong>Room {room.code} is still open</strong><span>{room.host?'You’re hosting ':'You’re playing '}{games[room.game].title}</span></p>
+    <div><button className="secondary small" onClick={dismiss}>Dismiss</button>
+      <button className="primary small" disabled={busy} onClick={open}>Return</button></div>
   </div>
 }
 
