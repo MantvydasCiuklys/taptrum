@@ -129,6 +129,11 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const eligible=room.players.filter(p=>p.eligible!==false && (p.connected||(p.answered&&room.game!=='bags')))
   const answered=eligible.filter(p=>p.answered).length
   const step=nextStep(room)
+  // Once most people are done, name the last one or two so friends can give
+  // them a push. Nobody owes an answer in a race to solve something.
+  const missing=eligible.filter(p=>!p.answered)
+  const holdouts=!reveal&&!room.pausedMs&&eligible.length>2&&missing.length<=Math.min(2,answered)&&step.status!=='solved'?
+    missing.map(p=>p.name):[]
   const gallery=room.game==='relay'
   const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!isTeam(room.game)
   const untimed=!games[room.game].seconds
@@ -153,7 +158,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     </p>}
     {room.pausedMs?null:host?<div className="host-action">
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
-      {step.status&&<span><Users/>{answered} / {eligible.length} {step.status}</span>}
+      {step.status&&<span><Users/>{answered} / {eligible.length} {step.status}{holdouts.length>0&&<em>Waiting for {holdouts.join(' and ')}</em>}</span>}
       <div className="action-buttons">
         {!reveal&&!untimed&&!gettingReady&&room.extensions<4&&<button className="extend secondary" disabled={busy}
           aria-label="Add 30 seconds" title="Add 30 seconds" onClick={()=>action({type:'extend'})}><TimerReset/>+30s</button>}
