@@ -41,7 +41,7 @@ function Suitcase({bag:[colour,icon,strap]}:{bag:Bag}){
 }
 
 function Stars({n}:{n:number}){
-  return <span className="belt-stars" aria-label={n+' out of 3 stars'}>{[1,2,3].map(i=>
+  return <span className="belt-stars" role="img" aria-label={n+' out of 3 stars'}>{[1,2,3].map(i=>
     <Star key={i} className={n>=i?'earned':''} fill="currentColor"/>)}</span>
 }
 
@@ -89,7 +89,7 @@ export default function BaggageCheck({room,action,busy}:Props){
   return <section className={'bag-stage'+(playing?' inspecting':'')}>
     <header className="belt-head">
       {playing?<><div><span>Your rule</span><h1>{rule}</h1></div>
-        <b className={'cart-count'+(full?' full':'')} aria-label={'Your cart, '+mine+' of '+quota}>
+        <b className={'cart-count'+(full?' full':'')} role="img" aria-label={'Your cart, '+mine+' of '+quota}>
           {full?<Check/>:<ShoppingCart/>}{mine} / {quota}</b></>:
       stars!==undefined?<><h1>{title}</h1><Stars n={stars}/></>:
       target?<><h1>Fill every cart</h1><b className="cart-count"><Luggage/>{count} / {target}</b></>:

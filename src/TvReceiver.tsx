@@ -26,9 +26,9 @@ function PairScreen({code}:{code:string}){
       <h1>Play on TV</h1>
       <p>Scan with your phone to host a game.</p>
       <p>Already hosting? Tap <strong><Cast/> Play on TV</strong> in your room and enter these digits.</p>
-      <div className="pair-digits" aria-label="TV code">{code.slice(0,3)} {code.slice(3)}</div>
+      <div className="pair-digits" role="group" aria-label="TV code">{code.slice(0,3)} {code.slice(3)}</div>
     </div>
-    {origin&&<QRCodeSVG value={origin+'/#tv='+code} marginSize={4} size={600} level="M" fgColor="#101012" aria-label="Scan to host on this TV"/>}
+    {origin&&<QRCodeSVG value={origin+'/#tv='+code} marginSize={4} size={600} level="M" fgColor="#101012" title="Scan to host on this TV"/>}
   </main>
 }
 

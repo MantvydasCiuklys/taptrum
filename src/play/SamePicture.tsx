@@ -150,7 +150,7 @@ function Speaker({room}:{room:Room}){
     <div className="picture-roster">
       {members.map(p=><div key={p.id} className={p.answered?'is-ready':''}>
         <Face player={p} small/>
-        {p.answered?<CheckCircle2 aria-label="Picture locked"/>:<i aria-label="Waiting"/>}
+        {p.answered?<CheckCircle2 aria-label="Picture locked"/>:<i role="img" aria-label="Waiting"/>}
       </div>)}
     </div>
   </div>

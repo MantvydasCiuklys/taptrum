@@ -30,7 +30,7 @@ function Team({room,side,final=false}:View&{side:number;final?:boolean}){
     <h2>
       <Mark side={side}/>{names[side]}
       {ids.includes(room.me)&&<small>You</small>}
-      <b aria-label={squares(count)}>{count}</b>
+      <b role="img" aria-label={squares(count)}>{count}</b>
     </h2>
     <div className="cross-members">
       {ids.map(id=>{

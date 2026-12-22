@@ -40,7 +40,7 @@ function PrivateFile({room,close}:{room:Room;close:()=>void}){
 function Reports({room}:{room:Room}){
   const {missing,items}=room.parcel!
   if(!missing.length)return null
-  return <div className="missing-pieces" aria-label="Missing parcels">
+  return <div className="missing-pieces" role="group" aria-label="Missing parcels">
     {missing.map((route,i)=>{
       const Mark=marks[route]
       return <div key={i}>

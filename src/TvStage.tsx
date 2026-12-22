@@ -27,7 +27,7 @@ function TvLobby({room}:{room:Room}){
     <section className="tv-join">
       <h2><ScanLine/>{full?'Scan to rejoin':'Scan to join'}</h2>
       {origin?<QRCodeSVG value={origin+'/?join='+room.code} marginSize={4}
-        size={512} level="M" fgColor="#101012" aria-label="Room QR code"/>:
+        size={512} level="M" fgColor="#101012" title="Room QR code"/>:
         <p>{checking?'Finding your network…':'Enter the room code on your phone.'}</p>}
       <span>{full?'Room full · Rejoin with code':'Room code'}</span>
       <strong>{room.code}</strong>

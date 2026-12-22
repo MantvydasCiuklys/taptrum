@@ -91,7 +91,7 @@ export default function Intro({room,action,busy}:Props){
       <div className="intro-genre"><Disc3/>{room.category}</div>
       <h1>{reveal?room.choices![room.correct!]:room.prompt}</h1>
       {reveal?<p className="intro-credit">{credit}</p>:
-        <div className="intro-bars" aria-label="Listening windows">
+        <div className="intro-bars" role="group" aria-label="Listening windows">
           {introClips.map((clip,i)=><div key={clip} className={level===i?'live':level>i?'past':''}>
             <strong>{clip}s</strong>
             <span>{points(i).toLocaleString()} pts</span>
