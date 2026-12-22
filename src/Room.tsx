@@ -16,6 +16,7 @@ import {screens} from './play/screens'
 import {TeamResult} from './play/Signal'
 import {MutualPicks} from './play/Spotlight'
 import {finale,hidesStandings,placeOf,pairResult,soloResult,standing} from './finale'
+import {useHostKeys} from './useHostKeys'
 import {isWaitingOnMe,nudge} from './haptics'
 import {FinishGame} from './play/FinishGame'
 import {JoinCard} from './JoinCard'
@@ -47,7 +48,7 @@ function Countdown({room,busy,action}:Props){
   const label=seconds<60?seconds+'s':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
   return <div className={'countdown'+(seconds<=5?' hurry':'')}>
     <span><span role="timer"><Clock3/>{label}</span>
-      {room.canPause&&room.me==='host'&&<button className="pause-clock" aria-label="Pause game" title="Pause game"
+      {room.canPause&&room.me==='host'&&<button className="pause-clock" aria-label="Pause game" title="Pause game (P)"
         disabled={busy} onClick={()=>action({type:'pause'})}><Pause/></button>}
     </span>
     <div className="timer-track"><div style={{width:Math.min(100,Math.max(0,left/time/10))+'%'}}/></div>
@@ -104,6 +105,7 @@ export default function Stage(props:GameProps&{returnLobby:()=>void}){
     const r=props.room
     return r.receivedAt===undefined?r:{...r,serverNow:r.serverNow+Math.max(0,Date.now()-r.receivedAt)}
   },[props.room])
+  useHostKeys(room,props.busy,props.action)
   if(room.phase==='intro')return <Briefing {...props} room={room}/>
   return <>
     {room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>}
@@ -188,7 +190,8 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
           <button className="extend secondary auto-next" disabled={busy} aria-pressed={!!room.autoNext} title="Start each round automatically"
             onClick={()=>action({type:'autoNext',on:!room.autoNext})}><FastForward/>Auto</button>
         </>}
-        {untimed&&!reveal?<FinishGame room={room} action={action} busy={busy}/>:(!gettingReady||reveal||!room.sharedPhone)&&<button className={step.action==='reveal'||gallery&&reveal?'secondary':'primary'} disabled={busy} onClick={()=>action({type:step.action})}>
+        {untimed&&!reveal?<FinishGame room={room} action={action} busy={busy}/>:(!gettingReady||reveal||!room.sharedPhone)&&<button className={step.action==='reveal'||gallery&&reveal?'secondary':'primary'} disabled={busy}
+          title={reveal&&!gallery?'Space or → also works':undefined} onClick={()=>action({type:step.action})}>
           {step.label}{left>0&&<span className="next-in">{left}s</span>}<ArrowRight/>
         </button>}
       </div>

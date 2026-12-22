@@ -334,7 +334,7 @@ export const games = {
     tags:['Creative','Teamwork','Social'],color:'#ef9cc9',team:true,
     line:'Tell a story. Let the room choose the next twist.',
     rules:'Start a story out loud using the first two pictures. Everyone else votes on a picture for the next storyteller. Pass it on when you’re ready or let the timer run out.',
-    scoring:'Each person adds one chapter in any language. The last storyteller wraps it up. Then use the final picture to add one last line together.',
+    scoring:'Tell each chapter in any language. The last storyteller wraps it up. Then use the final picture to add one last line together.',
   },
   buzzer:{
     title:'Open Floor',min:1,duration:'Untimed',seconds:0,rounds:1,lengths:[1],
