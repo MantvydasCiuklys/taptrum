@@ -306,6 +306,28 @@ test('turn games name who goes next, and skip anyone who left', () => {
   assert.equal(roomState(quiz, quiz.host).nextUp, undefined)
 })
 
+test('a turn waits for a player whose phone is offline, and the game ends without one who is gone', () => {
+  const room = lobby('mime', 4)
+  send(room, room.host, { type: 'start' })
+  const [, second, third, fourth] = room.order
+  const player = id => room.players.find(p => p.id === id)
+  const away = (id, ago) => Object.assign(player(id), { connected: false, seenAt: Date.now() - ago })
+  away(second, 1000)
+  send(room, room.host, { type: 'reveal' })
+  assert.equal(roomState(room, room.host).nextUp, third)
+  send(room, room.host, { type: 'next' })
+  assert.deepEqual(room.order.slice(1), [third, second, fourth])
+  player(second).connected = true
+  send(room, room.host, { type: 'reveal' })
+  send(room, room.host, { type: 'next' })
+  assert.equal(room.performance.performer, second, 'Back in time for their own turn')
+  away(fourth, 60_000)
+  send(room, room.host, { type: 'reveal' })
+  assert.equal(roomState(room, room.host).total, 3)
+  send(room, room.host, { type: 'next' })
+  assert.equal(room.phase, 'final')
+})
+
 test('results can move on by themselves', () => {
   const room = lobby('quiz', 2)
   send(room, room.host, { type: 'configure', rounds: 5 })
