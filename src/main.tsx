@@ -2,6 +2,7 @@ import { cloudSocket } from './cloud'
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
+import {retryQuickly} from './reconnect'
 import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
@@ -34,7 +35,7 @@ import './library.css'
 import './picker.css'
 import './filter-games.css'
 
-const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : io({autoConnect:false})
+const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : retryQuickly(io({autoConnect:false}))
 const TvReceiver=lazy(()=>import('./TvReceiver'))
 const loadLibrary=()=>import('./Library')
 const television=import.meta.env.VITE_TRANSPORT!=='cloud' && /^\/tv\/?$/.test(location.pathname)
