@@ -6,6 +6,7 @@ import {
 import type {Props} from '../players'
 import {Hint,useVisibleAction} from './controls'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './market.css'
 
 const shops={Apples:Apple,Coffee,Donuts:Donut,Cakes:CakeSlice,Pizza,Flowers:Flower2,Vinyl:Disc3,
@@ -23,6 +24,8 @@ export default function Market({room,action,busy}:Props){
   const [help,toggle]=useState(retry)
   const pin=typeof room.answer==='number'?room.answer:selected
   const locked=room.answer!==undefined
+  const lock=()=>{if(selected!==undefined&&!locked&&!busy)action({type:'answer',value:selected,round:room.round})}
+  useLastCall(room,locked,lock)
   const commit=useVisibleAction<HTMLButtonElement>(selected!==undefined&&!locked)
   const count=room.market!.count??room.players.filter(p=>p.connected||p.answered).length
   const answers=Object.values(room.answers??{})
@@ -63,7 +66,7 @@ export default function Market({room,action,busy}:Props){
       </div>
       {!host&&!reveal&&(!locked?
         <button ref={commit} className="primary market-commit" disabled={selected===undefined||busy}
-          onClick={()=>{if(selected!==undefined)action({type:'answer',value:selected,round:room.round})}}>
+          onClick={lock}>
           {selected!==undefined?<><MapPin/>Pin {board[selected]}</>:'Choose a stall'}
         </button>:<Hint positive label={'Pinned '+board[pin!]+' · Waiting for the team'}/>)}
       {!host&&reveal&&<p className="my-pin">{pin===room.correct?<><Check/>You found it</>:locked?'You pinned '+board[pin!]:'No pin this time'}</p>}

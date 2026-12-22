@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { CheckCircle2, Send } from 'lucide-react'
 import type { Props } from '../players'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import * as sound from '../sound'
 
 // A tap near the top of a long board can enable an unseen button below it.
@@ -33,22 +34,26 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
   const [close,setClose]=useState(false)
   const field=useRef<HTMLInputElement>(null)
   const solved=room.players.find(p=>p.id===room.me)?.answered
+  function send(){
+    const answer=guess.trim()
+    if(!answer||busy||solved)return
+    action({type:'answer',round:room.round,value:answer},ack=>{
+      if(ack.correct) sound.play('correct')
+      else {
+        sound.play(ack.close?'ready':'wrong')
+        setRejected(answer)
+        setClose(!!ack.close)
+      }
+      if(!ack.close)setGuess(value=>value.trim()===answer?'':value)
+    })
+  }
+  useLastCall(room,!!solved,send)
   if(solved)return <Hint label={(names&&room.first===room.me?'You got it first!':'You got it!')+(names?' You’re '+room.identities?.[room.me]+'.':'')} positive/>
   return <>
     <form className="guess" onSubmit={e=>{
       e.preventDefault()
-      const answer=guess.trim()
-      if(!answer||busy)return
+      send()
       field.current?.focus()
-      action({type:'answer',round:room.round,value:answer},ack=>{
-        if(ack.correct) sound.play('correct')
-        else {
-          sound.play(ack.close?'ready':'wrong')
-          setRejected(answer)
-          setClose(!!ack.close)
-        }
-        if(!ack.close)setGuess(value=>value.trim()===answer?'':value)
-      })
     }}>
       <input ref={field} maxLength={60} placeholder="Type your guess" aria-label="Your guess"
         autoComplete="off" autoCorrect="off" value={guess} onChange={e=>setGuess(e.target.value)}/>

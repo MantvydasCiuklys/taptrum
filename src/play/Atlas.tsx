@@ -4,6 +4,7 @@ import {distanceKm,positionOf} from '../../shared/geography.mjs'
 import World,{type Geo} from './World'
 import {Face,type Props} from '../players'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import type {Room} from '../protocol'
 import './atlas.css'
 
@@ -26,6 +27,8 @@ export default function Atlas({room,action,busy}:Props){
   const target=room.place!.coordinates
   const locked=room.answer!=null
   const pin=positionOf(room.answer??draft)
+  const lock=()=>{if(pin&&!locked&&!busy)action({type:'answer',round:room.round,value:draft})}
+  useLastCall(room,locked,lock)
   const hits=target?room.players.flatMap(player=>{
     const point=positionOf(room.answers?.[player.id])
     return point?[{player,point,km:distanceKm(point,target)}]:[]
@@ -54,7 +57,7 @@ export default function Atlas({room,action,busy}:Props){
       </div>}
     </div>
     {!host&&!locked&&!reveal&&<button className="primary pin-save"
-      disabled={busy||!pin} onClick={()=>action({type:'answer',round:room.round,value:draft})}>
+      disabled={busy||!pin} onClick={lock}>
       <MapPin/>{pin?'Lock in pin':'Place a pin first'}
     </button>}
     <p className="city-credit">Map and city data from Natural Earth</p>

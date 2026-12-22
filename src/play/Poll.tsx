@@ -2,6 +2,7 @@ import {ArrowUpRight, Check, CheckCircle2, RotateCcw, Smartphone} from 'lucide-r
 import type {Props} from '../players'
 import type {PollState} from './pollTypes'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './poll.css'
 
 const steps = ['Tap the most popular first', 'Now tap second place', 'Tap third place', 'Tap the last choice', 'Tap a choice to remove it']
@@ -12,6 +13,8 @@ function Ballot({room,busy,action}:Props){
   const order=submitted||(/^[0-3]{0,4}$/.test(draft)&&new Set(draft).size===draft.length?draft:'')
   const host=room.me==='host'
   const items=room.poll!.items
+  const lock=()=>{if(order.length===4&&!submitted&&!busy)action({type:'answer',round:room.round,value:order})}
+  useLastCall(room,!!submitted,lock)
   const indices=submitted?Array.from(submitted,Number):items.map((_,i)=>i)
   return <>
     <p className="bp-guide" role="status">{host?<><Smartphone/>Rank on your phone, most popular first</>:
@@ -31,7 +34,7 @@ function Ballot({room,busy,action}:Props){
     {!host&&!submitted&&<div className="bp-controls">
       <button className="secondary" disabled={busy||!order} onClick={()=>save('')}><RotateCcw/>Reset</button>
       <button className="primary" disabled={busy||order.length!==4}
-        onClick={()=>action({type:'answer',round:room.round,value:order})}>
+        onClick={lock}>
         {order.length===4?<>Lock in order<Check/></>:order.length+' of 4 ranked'}
       </button>
     </div>}

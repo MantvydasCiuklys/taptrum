@@ -5,6 +5,7 @@ import {section,shopBonus,shopValue} from '../../shared/shop.mjs'
 import {Face,type Props} from '../players'
 import type {Room,Shop as WindowStock,Stock} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './shop.css'
 
 type View={room:Room}
@@ -102,6 +103,8 @@ function Tray({room,action,busy}:Props){
   const locked=typeof room.answer==='number'
   const index=locked?Number(room.answer):selected
   const choice=index===undefined?undefined:tray[index]
+  const lock=()=>{if(choice&&index!==undefined&&!locked&&!busy)action({type:'answer',round:room.round,value:index})}
+  useLastCall(room,locked,lock)
   const value=shopValue(stock)
   const bonus=shopBonus(stock)
   const total=choice?shopValue([...stock,choice]):value
@@ -137,9 +140,7 @@ function Tray({room,action,busy}:Props){
         Price {choice.price}{gain>choice.price&&<> + {gain-choice.price} bonus</>}<ArrowRight/>Shop total <b>{points(total)}</b>
       </p>:<Rules/>}
       {locked?<p className="shop-locked" role="status"><CheckCircle2/>{choice&&objectLabel(choice.item)} kept · +{points(gain)}</p>:
-        <button className="primary" disabled={busy||!choice} onClick={()=>{
-          if(index!==undefined)action({type:'answer',round:room.round,value:index})
-        }}>Keep item{choice&&<> · +{points(gain)}</>}<Check/></button>}
+        <button className="primary" disabled={busy||!choice} onClick={lock}>Keep item{choice&&<> · +{points(gain)}</>}<Check/></button>}
     </div>
   </div>
 }

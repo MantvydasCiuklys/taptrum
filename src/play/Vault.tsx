@@ -1,4 +1,5 @@
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import {Check, CheckCircle2, Coins, Landmark, LockKeyhole, TrendingUp, Vault as Safe, X} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint} from './controls'
@@ -32,6 +33,7 @@ function Council({room,action,busy}:Props){
     if(!friend||!ready||busy||locked)return
     action({type:'answer',round:room.round,stage:'back',value:friend.id,bank})
   }
+  useLastCall(room,locked,lock)
   return <div className="council">
     <h1>Whose answer do you trust?</h1>
     <p>{room.category} · {host?'Back one player on your phone.':'Vote for one player. You can back yourself.'}</p>

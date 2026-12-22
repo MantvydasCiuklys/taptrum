@@ -5,6 +5,7 @@ import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import {Hint} from './controls'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import {usePeek} from './usePeek'
 import './parcel.css'
 
@@ -67,6 +68,7 @@ function Play({room,busy,action}:Props){
     if(busy||locked||!ready)return
     action({type:'answer',round:room.round,stage:room.stage,value})
   }
+  useLastCall(room,locked,lock)
   if(!file)return <Hint label={'Roles were dealt while you were away. '+(room.round<room.total?'Join the next case.':'Watch the final case.')}/>
   return <div className="parcel-controls">
     <button className={'secondary parcel-peek'+(first&&!checked?' unread':'')}

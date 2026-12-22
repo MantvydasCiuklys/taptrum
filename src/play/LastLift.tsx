@@ -3,6 +3,7 @@ import type {CSSProperties} from 'react'
 import type {Props} from '../players'
 import Avatar from '../Avatar'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './lift.css'
 
 export default function LastLift({room,action,busy}:Props){
@@ -13,6 +14,8 @@ export default function LastLift({room,action,busy}:Props){
   const locked=typeof room.answer==='number'
   const choice=locked?Number(room.answer):draft?Number(draft):-1
   const chosen=floors[choice]
+  const lock=()=>{if(chosen&&!locked&&!busy)action({type:'answer',value:choice,round:room.round})}
+  useLastCall(room,locked,lock)
   const select=!host&&!reveal&&!locked
   const here=room.players.find(p=>p.id===room.me)
   const roof=floors.length-1
@@ -69,7 +72,7 @@ export default function LastLift({room,action,busy}:Props){
       })}
     </div>
     {select&&<button className="primary lift-lock" disabled={!chosen||busy}
-      onClick={()=>action({type:'answer',value:choice,round:room.round})}>
+      onClick={lock}>
       <Lock/>{chosen?'Lock in '+chosen.name:'Choose a floor'}
     </button>}
     {locked&&!reveal&&<p role="status" className="lift-confirm"><Check/>Your choice is hidden</p>}
