@@ -1,8 +1,8 @@
 import {lazy,Suspense,useState} from 'react'
-import {CheckCircle2, LogOut, QrCode, UsersRound} from 'lucide-react'
+import {Check, CheckCircle2, LogOut, QrCode, UsersRound} from 'lucide-react'
 import Avatar from './Avatar'
 import {Modal,ModalTitle} from './Dialog'
-import {atCapacity} from './players'
+import {atCapacity,type Props} from './players'
 import {games} from './games'
 import type {Reservation,Room} from './protocol'
 import './arrivals.css'
@@ -28,13 +28,27 @@ export function Invite({room}:{room:Room}){
     </button>
     {open&&<Modal close={()=>toggle(false)} className="invite-now">
       <ModalTitle>{full?'Room full':dropIn?'Join '+games[room.game].title:'Join next '+soon}</ModalTitle>
-      <p>{full?'All 12 seats are taken. Use the invite link or scan on your original phone to rejoin.':dropIn?'Scan or open the link to play right away.':'Scan or open the link to '+(room.lateJoin?'join from the next round.':'save a spot for the next game.')}</p>
+      <p>{full?'All 12 seats are taken. Lost your seat? Scan and enter the same name to come back.':dropIn?'Scan or open the link to play right away.':'Scan or open the link to '+(room.lateJoin?'join from the next round.':'save a spot for the next game.')}</p>
       <Suspense fallback={<p role="status">Getting the room code…</p>}>
         <JoinCard room={room} compact/>
       </Suspense>
       <ArrivalCount room={room}/>
     </Modal>}
   </>
+}
+
+// A guest lost their phone's seat and is asking for it from another one.
+// The host can see who is holding that phone, which the server can't.
+export function ComingBack({room,action,busy}:Props){
+  const player=room.returning?.[0]
+  if(!player)return null
+  const answer=(allow:boolean)=>action({type:'letBack',id:player.id,allow})
+  return <div className="coming-back" role="alertdialog" aria-label={player.name+' wants to rejoin'}>
+    <Avatar index={player.avatar} size={40}/>
+    <p><strong>{player.name} is on another phone</strong><span>Let them back in with their score?</span></p>
+    <div><button className="secondary small" disabled={busy} onClick={()=>answer(false)}>No</button>
+      <button className="primary small" disabled={busy} onClick={()=>answer(true)}><Check/>Let in</button></div>
+  </div>
 }
 
 export function Reserved({seat,leave}:{seat:Reservation;leave:()=>void}){

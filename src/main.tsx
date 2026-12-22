@@ -15,8 +15,8 @@ import {surviveTranslation} from './translated'
 import {Remote} from './Remote'
 import TvButton from './TvButton'
 import HeaderTools from './HeaderTools'
-import {Invite,Reserved} from './Arrivals'
-import { HowTo, Join } from './Home'
+import {ComingBack,Invite,Reserved} from './Arrivals'
+import { HowTo, Join, type Return } from './Home'
 import { games } from './games'
 import {accountsAvailable,chosenGroup,returnToSaving,saver,seatCall,session,wasSaving} from './groups'
 import {syncPreview} from './previewLinks'
@@ -94,6 +94,7 @@ function App(){
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [notice,setNotice] = useState('')
+  const [back,setBack] = useState<Return&{join:Extract<Action,{type:'join'}>}|null>(null)
   const saving=saver.use()
   const [restoring,setRestoring] = useState(!!currentSeat())
   const last = useRef<Room|null>(null)
@@ -107,8 +108,21 @@ function App(){
     if(room?.phase==='lobby')void loadStage().catch(()=>{})
   },[room?.phase])
 
+  // The rest of the room is a second download. Fetch it while a guest types
+  // their name, so a slow connection doesn't hold them up after they join.
+  useEffect(()=>{
+    if(panel==='join'&&joinCode)void loadLobby().then(loadStage).catch(()=>{})
+  },[panel])
+  // Keep asking until the host answers. The server remembers this connection.
+  useEffect(()=>{
+    if(!back?.asking)return
+    const timer=window.setInterval(()=>action({...back.join,back:true}),2000)
+    return ()=>window.clearInterval(timer)
+  },[back])
+
   function show(next:Panel){
     setError('')
+    if(back)stopAsking()
     setPanel(next)
     if(!next && joinCode) {
       history.replaceState(null,'','/')
@@ -131,7 +145,7 @@ function App(){
       setNotice('Connecting to Taptrum. Try again in a moment.')
       return
     }
-    if(room?.position && !['leave','end','resume','join','create'].includes(data.type)){
+    if(room?.position && !['leave','end','resume','join','create','letBack'].includes(data.type)){
       data={...data,position:room.position}
     }
     if(data.type==='answer' && room?.stage) data={...data,stage:room.stage}
@@ -150,7 +164,9 @@ function App(){
         if(socket.connected) socket.disconnect().connect()
         return
       }
-      if(data.type==='join')finishJoin()
+      if(data.type==='join'&&!result.away&&!result.asking)finishJoin()
+      if(data.type==='join')setBack(result.away||result.asking?{name:data.name,asking:!!result.asking,join:data}:null)
+      if(result.asking||result.away)return
       if(!result.ok){
         const reason = result.error??'Couldn’t complete that action.'
         if(data.type==='resume'&&result.retry){
@@ -190,6 +206,11 @@ function App(){
       else if(data.type!=='answer')show(null)
       done?.(result)
     })
+  }
+  function stopAsking(){
+    // A new connection withdraws the question from the host's screen.
+    if(back?.asking)socket.disconnect().connect()
+    setBack(null)
   }
   function offerRejoin(reason:string,code?:string){
     if(!code||reason!=='Your seat is no longer available.'||(joinCode&&joinCode!==code))return false
@@ -349,6 +370,8 @@ function App(){
     show(null)
     if(!panel){resetHome(v=>v+1);window.scrollTo(0,0)}
   }
+  const clearError=()=>{setError('');setBack(null)}
+  const askBack=()=>{if(back)action({...back.join,back:true})}
   const exitText = host?'End room':'Leave room'
 
   if(panel==='join'&&joinCode&&!seated)return <div className="app invite-entry">
@@ -357,7 +380,7 @@ function App(){
       <button className="icon" onClick={goHome} aria-label="Close"><X/></button>
     </div></header>
     <main className="invite-sheet">
-      <Join linked error={error} clearError={()=>setError('')} initialCode={joinCode} busy={busy} onSubmit={action}/>
+      <Join linked back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
     </main>
   </div>
@@ -408,7 +431,7 @@ function App(){
         </div>
       </>}
       {panel==='help'&&<HowTo game={room?.game} accuracyOnly={room?.accuracyOnly} closeWords={room?.closeWords}/>}
-      {panel==='join'&&<Join error={error} clearError={()=>setError('')} initialCode={joinCode} busy={busy} onSubmit={action}/>}
+      {panel==='join'&&<Join back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>}
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
@@ -421,6 +444,7 @@ function App(){
       </>}
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
     </Modal>}
+    {room?.returning&&!panel&&<ComingBack room={room} action={action} busy={busy||offline}/>}
     {saving&&room?.canSaveGroup&&!panel&&<Suspense fallback={null}><SaveGroup room={room}/></Suspense>}
     {!panel && (offline?!seated:notice)&& <div className="toast" role="status">{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</div>}
   </div>

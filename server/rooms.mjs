@@ -36,6 +36,7 @@ import { validBrush, validPoints } from './strokes.mjs'
 import { screenSeat } from './screens.mjs'
 import { guard, report } from './contain.mjs'
 import { noteFeat, noteRound } from './recap.mjs'
+import { answerClaim, pendingClaims } from './rejoin.mjs'
 import { postcards, forgetPostcards, makePostcard } from './postcards.mjs'
 export { check, InvalidAction } from './rules.mjs'
 
@@ -259,6 +260,8 @@ export function roomState(room, seat) {
   if (seat === room.host || seat.id === room.remote) {
     base.waitingCount = room.waiting?.length ?? 0
     if (joinsNextRound(room)) base.lateJoin = true
+    const returning = pendingClaims(room)
+    if (returning.length) base.returning = returning
     if (phase === 'lobby' || (phase === 'final' && deckKey(game) === 'quiz')) base.deck = browseDeck(room)
   }
   // History indexes may reveal private trays, ideas or missing objects.
@@ -1105,6 +1108,11 @@ function beginFirstRound(room) {
 
 export function playAction(room, seat, action) {
   check(!isWaiting(room, seat), 'Wait for the host to open the lobby.')
+  // Someone with a new phone may need an answer at any moment, even in a pause.
+  if (action.type === 'letBack') {
+    check(seat === room.host || seat.id === room.remote, 'Only the host can do that.')
+    return answerClaim(room, action)
+  }
   // Phone and TV can advance at the same moment. Ignore stale button presses.
   if (action.position != null || action.type === 'cross' || action.type === 'aim' || action.type === 'tagBag' ||
       (room.game === 'shop' && ['answer', 'reveal', 'next'].includes(action.type)) ||

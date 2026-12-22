@@ -7,6 +7,7 @@ import { watchBacklog } from './backlog.mjs'
 import { atLimit, clientKey, venue, windowLimit } from './clients.mjs'
 import { guard, reportScreen } from './contain.mjs'
 import { clearPhotos, photoAlbum } from './photo.mjs'
+import { claimSeat, withdrawClaim } from './rejoin.mjs'
 import { attachScreens } from './screens.mjs'
 import { check, cleanText, InvalidAction, TryLater } from './validation.mjs'
 
@@ -92,7 +93,18 @@ function enter(service, socket, action) {
     unbind(seat, 'This seat opened on another device.')
   } else {
     room = findRoom(service, socket, action.code)
-    seat = joinPlayer(room, action)
+    const claim = claimSeat(room, socket, action)
+    if (claim.reply) {
+      if (claim.asked) publish(room)
+      return { reply: claim.reply }
+    }
+    // The lost phone's key stops working once the host lets a new one in.
+    if (claim.seat) {
+      seat = claim.seat
+      cancelAnswerGrace(seat)
+      unbind(seat)
+      seat.token = randomHex(24)
+    } else seat = joinPlayer(room, action)
   }
   seat.socket = socket
   delete seat.seenAt
@@ -134,7 +146,9 @@ function act(service, socket, action, ack) {
   const { rooms } = service
   check(action && typeof action.type === 'string', 'Invalid action.')
   if (['create', 'join', 'resume'].includes(action.type)) {
-    const { room, seat } = enter(service, socket, action)
+    const { room, seat, reply } = enter(service, socket, action)
+    if (reply) return ack(reply)
+    withdrawClaim(socket)
     ack({ ok: true, code: room.code, token: seat.token })
     publish(room)
     if (isWaiting(room, seat)) socket.emit('state', roomState(room, seat))
@@ -295,6 +309,8 @@ export function attachRooms(io, limits = venue, recorded = undefined) {
       }))
     }))
     socket.on('disconnect', () => contain('disconnect', () => {
+      const asked = withdrawClaim(socket)
+      if (asked && rooms.has(asked.code)) publish(asked)
       if (socket.data.session) depart(rooms, socket.data.session, false)
     }))
   })
