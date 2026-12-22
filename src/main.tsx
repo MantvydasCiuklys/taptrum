@@ -385,7 +385,7 @@ function App(){
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
       <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={hostGame}/> :
-      <Safety step={[room.phase,room.gameInstance,room.round,room.stage].join()} returnLobby={host&&room.phase!=='lobby'?()=>show('lobby'):undefined}>
+      <Safety socket={socket} step={[room.phase,room.gameInstance,room.round,room.stage].join()} returnLobby={host&&room.phase!=='lobby'?()=>show('lobby'):undefined}>
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy||offline} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy||offline} returnLobby={()=>show('lobby')}/>}

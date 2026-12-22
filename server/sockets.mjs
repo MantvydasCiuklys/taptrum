@@ -5,7 +5,7 @@ import {
 } from './rooms.mjs'
 import { watchBacklog } from './backlog.mjs'
 import { atLimit, clientKey, venue, windowLimit } from './clients.mjs'
-import { guard } from './contain.mjs'
+import { guard, reportScreen } from './contain.mjs'
 import { clearPhotos, photoAlbum } from './photo.mjs'
 import { attachScreens } from './screens.mjs'
 import { check, cleanText, InvalidAction, TryLater } from './validation.mjs'
@@ -213,6 +213,8 @@ export function attachRooms(io, limits = venue, recorded = undefined) {
   const rooms = new Map()
   const connections = new Map()
   const actionsByClient = windowLimit(limits.actionsPerSecond, 1000)
+  // One bad release could break every phone at once. A few reports are enough.
+  const breakages = windowLimit(20, 600_000)
   const service = {
     rooms, limits, recorded, wrongCodes: windowLimit(limits.wrongCodes, 60_000), lostSeats: windowLimit(limits.lostSeats, 60_000),
   }
@@ -262,6 +264,13 @@ export function attachRooms(io, limits = venue, recorded = undefined) {
       tick()
       const { session } = socket.data
       if (session && ++taps <= 8) cheer(session.room, session.seat, kind)
+    }))
+    socket.on('broken', data => contain('broken', () => {
+      const { room } = viewing(socket)
+      if (!room || socket.data.broken || breakages.blocked('all')) return
+      socket.data.broken = true
+      breakages.record('all')
+      reportScreen(data, room)
     }))
     socket.on('pulse', callback => {
       if (socket.data.session && typeof callback === 'function') callback()
