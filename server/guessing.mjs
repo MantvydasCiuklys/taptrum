@@ -78,7 +78,7 @@ export function guessWord(room, player, text, points) {
   if (room.game === 'identity') {
     const identity = card.identities[player.id]
     const names = [identity.name, ...identity.aliases].map(normalized)
-    const correct = names.includes(value)
+    const correct = names.includes(value) || names.some(name => slipped(value, name))
     if (correct) {
       if (!room.accuracyOnly) card.first ??= player.id
       player.answer = true
@@ -87,7 +87,9 @@ export function guessWord(room, player, text, points) {
     return { correct, close: !correct && names.some(name => almostName(value, name)) }
   }
   const key = normalized(card)
-  const correct = isName(value, key)
+  const correct = sameWord(guess, card)
+  // Show a near miss to nobody else, or it gives the word away.
+  if (!correct && almostName(value, key)) return { correct, close: true }
   room.guesses.push({ id: player.id, text: correct ? '' : guess, correct })
   if (room.guesses.length > 10) room.guesses.shift()
   if (correct) {

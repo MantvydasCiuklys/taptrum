@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { sameWord } from '../server/guessing.mjs'
+import { guessWord, sameWord } from '../server/guessing.mjs'
 import { createRoom, InvalidAction, joinPlayer, leavePlayer, playAction, revealIfComplete, roomState } from '../server/rooms.mjs'
 
 function start(size) {
@@ -118,6 +118,19 @@ test('small slips in a guess still count, but different words don’t', () => {
     ['baker', 'bakery'], ['bleach', 'beach'], ['desert', 'dessert'], ['diner', 'dinner']]) {
     assert.ok(!sameWord(guess, word), guess)
   }
+})
+
+test('a drawing guess forgives a plural or a slip, and a near miss stays private', () => {
+  const guess = (card, text) => {
+    const room = { game: 'draw', card, drawer: 'artist', guesses: [], players: [{ id: 'artist', gain: 0 }, { id: 'a', gain: 0 }] }
+    const reply = guessWord(room, room.players[1], text, 900)
+    return [reply.correct, !!reply.close, room.guesses.length, room.players[1].gain]
+  }
+  assert.deepEqual(guess('cat', 'Cats'), [true, false, 1, 900])
+  assert.deepEqual(guess('balloon', 'baloon'), [true, false, 1, 900])
+  assert.deepEqual(guess('castle', 'castel'), [true, false, 1, 900])
+  assert.deepEqual(guess('planet', 'plamet'), [false, true, 0, 0])
+  assert.deepEqual(guess('planet', 'moon'), [false, false, 1, 0])
 })
 
 test('the round ends at once when the only guesser leaves mid-guess', () => {
