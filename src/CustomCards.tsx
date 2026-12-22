@@ -264,7 +264,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
           <span>{examples[game as keyof typeof examples][0]}<small>{cards.length} / {max.cards}</small></span>
           <textarea rows={7} autoComplete="off" placeholder={examples[game as keyof typeof examples][1]} value={text}
             onChange={e=>{change();setText(e.target.value)}}/>
-          <small>Enter one per line, up to {max[game as keyof typeof examples]} characters each.</small>
+          <small>{game==='dilemma'&&'Put | between the two options. '}Enter one per line, up to {max[game as keyof typeof examples]} characters each.</small>
         </label>:<>
           <div className="pack-pager">
             <button className="icon" aria-label="Previous card" disabled={!index} onClick={()=>{select(index-1);setError('')}}><ChevronLeft/></button>

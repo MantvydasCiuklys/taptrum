@@ -20,6 +20,8 @@ function ReadRoom({room,busy,action}:Props){
   const submitted=room.answer!==undefined
   const responses=room.respondents??0
   const total=room.correct??0
+  // Questions from a custom pack can start any way they like.
+  const have=/^have you\b/i.test(room.prompt)
   const send=(value:number)=>action({type:'answer',value,round:room.round})
   return <>
     <Prompt title={room.prompt} caption={reveal?'The result':raise?'Answer privately':'Make a prediction'}/>
@@ -34,8 +36,8 @@ function ReadRoom({room,busy,action}:Props){
         </div>)}</div>
     </div>:<Hint label="Round skipped. We need at least 3 answers to show a total."/>:raise?<>
       {!host&&!submitted&&<div className="binary">
-        <button className="secondary" disabled={busy} onClick={()=>send(1)}>Yes, I have</button>
-        <button className="secondary" disabled={busy} onClick={()=>send(0)}>No, I haven’t</button>
+        <button className="secondary" disabled={busy} onClick={()=>send(1)}>{have?'Yes, I have':'Yes'}</button>
+        <button className="secondary" disabled={busy} onClick={()=>send(0)}>{have?'No, I haven’t':'No'}</button>
       </div>}
       {submitted?<Hint label="Answer saved privately" positive/>:
         <p className="privacy"><LockKeyhole/>{host?'Answer on your phone. ':''}Only the total is shown, after 3 or more answers.</p>}
