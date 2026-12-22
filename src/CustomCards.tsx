@@ -1,10 +1,11 @@
 import {useEffect, useId, useLayoutEffect, useRef, useState} from 'react'
 import {createPortal} from 'react-dom'
 import {
-  ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Download,
+  ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, ClipboardPaste, Download,
   FolderOpen, Layers, Plus, Trash2, Upload, X,
 } from 'lucide-react'
 import {customGames, customLimits as max} from '../shared/custom.mjs'
+import {pastedQuiz,pastedSecrets} from '../shared/paste.mjs'
 import {games} from './games'
 import type {Game} from './protocol'
 import {
@@ -86,7 +87,21 @@ function SecretFields({card,update,closeWords}:{card:SecretCard;update:(card:Sec
   </>
 }
 
-type View='edit'|'saved'|'save'
+const lists={
+  quiz:{
+    help:'One question per line, then the right answer and three wrong ones. Separate them with | or paste rows from a spreadsheet. A question with four answers underneath works too.',
+    example:'Where did we first meet? | Kaunas | Vilnius | Riga | Tallinn\nWho always arrives late? | Dom | Ieva | Jonas | Everyone',
+  },
+  imposter:{
+    help:'One secret word per line, then a hint and an optional second word for Close words. Separate them with | or paste rows from a spreadsheet.',
+    example:'Ferris wheel | At the fair | Roller coaster\nOur first flat | Places we know',
+  },
+}
+
+const isBlank=(card:CustomCard)=>typeof card!=='string'&&('question' in card
+  ?!card.question&&!card.choices.some(Boolean):!card.word&&!card.category&&!card.other)
+
+type View='edit'|'saved'|'save'|'paste'
 type Confirmation={title:string;detail:string;label:string;run:()=>void}
 
 function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {close:()=>void}){
@@ -105,6 +120,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
   const [mode,setMode]=useState(value?.mode??'mix')
   const [list,setList]=useState<CustomCard[]>(()=>value?.cards??[blankCard(game)])
   const [text,setText]=useState(()=>value?.cards?.join('\n')??'')
+  const [pasted,setPasted]=useState('')
   const single=game in examples
   const cards=single ? text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean) : list
   const current=list[index]
@@ -116,7 +132,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
       'Alternate with built-in cards, then keep playing with built-in cards until time runs out.':
       'Each turn ends when time runs out or the player finishes the pack.'):
     mode==='mix'?'Your cards alternate with built-in cards.':'Only the cards in this pack will appear.'
-  const titleText=confirm?.title??(view==='save'?'Save a copy':view==='saved'?'Saved packs':'Custom pack')
+  const titleText=confirm?.title??(view==='save'?'Save a copy':view==='saved'?'Saved packs':view==='paste'?'Paste a list':'Custom pack')
 
   useLayoutEffect(()=>{
     const node=dialog.current!
@@ -170,8 +186,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
       select(Math.min(index,list.length-2))
     }
     if(typeof current==='string')return
-    const empty='question' in current ? !current.question&&!current.choices.some(Boolean) : !current.word&&!current.category&&!current.other
-    if(empty)return discard()
+    if(isBlank(current))return discard()
     ask({title:'Delete card '+(index+1)+'?',detail:'This removes it from the pack you’re editing.',
       label:'Delete',run:discard})
   }
@@ -204,6 +219,18 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
         try {writeLibrary(game,next);setSaved(next);setError('');setNotice('Deleted from this device.')}
         catch(err) {setError((err as Error).message)}
       }})
+  }
+  function addPasted(){
+    try {
+      const found=game==='quiz'?pastedQuiz(pasted):pastedSecrets(pasted)
+      if(!found.length)return setError('Paste at least one card.')
+      const kept=list.filter(card=>!isBlank(card))
+      const room=max.cards-kept.length
+      if(found.length>room)return setError('A pack holds '+max.cards+' cards. There’s room for '+room+' more, and this list has '+found.length+'.')
+      const {cards:added}=makePack(game,mode,found)
+      setList([...kept,...added]);select(kept.length);setPasted('');setDirty(true);navigate('edit')
+      setNotice(countText(added.length)+' added. Check '+(added.length===1?'it':'them')+' here, then choose Use pack.')
+    } catch(err) {setError((err as Error).message)}
   }
   async function load(selected:File){
     try {open(await importPack(game,selected),true)}
@@ -246,6 +273,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
             <button className="text-button" onClick={add} disabled={list.length>=max.cards}><Plus/>Add card</button>
             <button className="icon" aria-label="Delete card" onClick={remove} disabled={list.length===1}><Trash2/></button>
           </div>
+          <button className="text-button pack-paste" onClick={()=>navigate('paste')} disabled={list.length>=max.cards}><ClipboardPaste/>Paste a list</button>
           {typeof current!=='string' && ('question' in current
             ?<QuizFields card={current} update={update}/>
             :<SecretFields card={current} update={update} closeWords={closeWords}/>)}
@@ -272,6 +300,14 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
       <p>Only saved in this browser. Anyone using this browser profile can open these cards.</p>
       {error&&<p role="alert">{error}</p>}
       <button className="primary" type="submit"><BookmarkCheck/>Save on this device</button>
+    </form>:view==='paste'?<form className="pack-content" onSubmit={e=>{e.preventDefault();addPasted()}}>
+      <label className="pack-field">{game==='quiz'?'Questions':'Secret words'}
+        <textarea rows={9} autoFocus autoComplete="off" placeholder={lists[game as keyof typeof lists].example} value={pasted}
+          onChange={e=>{setPasted(e.target.value);setError('')}}/>
+      </label>
+      <p>{lists[game as keyof typeof lists].help}</p>
+      {error&&<p role="alert">{error}</p>}
+      <button className="primary" type="submit" disabled={!pasted.trim()}><Plus/>Add to pack</button>
     </form>:<div className="pack-content">
       <p>{saved.length?'Saved in this browser for '+games[game].title+'.':'No saved packs for this game yet. Create a pack and choose Save a copy to keep it here.'}</p>
       {saved.map(pack=><div key={pack.name} className="pack-item">
