@@ -199,9 +199,9 @@ export function groupRoutes({ store, account, rooms, secure = false, limit = 600
       return {}
     },
     async standings(_req, body) {
-      const { room } = findSeat(body)
+      const { room, seat } = findSeat(body)
       check(room.group, 'This room has no saved group.')
-      return { standings: store.standings(room.group.id) }
+      return { standings: store.standings(room.group.id), me: seat.member }
     },
     async member(req, body, res) {
       const { room, seat } = findSeat(body)

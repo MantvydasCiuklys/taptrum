@@ -6,6 +6,7 @@ import { IconPicker } from './Home'
 import { JoinCard } from './JoinCard'
 import { Postcards } from './Postcards'
 import {PlayerMenu, RemoteHint} from './Remote'
+import {GroupPrompt} from './GroupPrompt'
 import {NightButton} from './Night'
 import LocalSongs,{hasSongs} from './music/LocalSongs'
 import GameSettings from './Setup'
@@ -133,6 +134,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
         <StartButton room={room} busy={busy} action={action} remote/>
       </section>
     </>:<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:<><i/>Waiting for the host to start</>}</p>}
+    <GroupPrompt room={room}/>
     <div className="waiting-queue">
       <NightButton room={room} action={action} busy={busy}/>
       {room.remote!==me.id&&<button className="text-button sit-once" disabled={busy}
@@ -234,6 +236,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
         </div>
       </section>
     </div>}
+    {room.hosting&&<GroupPrompt room={room}/>}
     {(!choosePhone||qr)&&<Postcards room={room} action={action} busy={busy}/>}
   </main>
 }

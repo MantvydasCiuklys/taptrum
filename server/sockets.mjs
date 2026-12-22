@@ -78,7 +78,7 @@ function enter(service, socket, action) {
     seat = room.host
     Object.assign(room, {
       client, close: reason => closeRoom(rooms, room, reason), recover: () => recoverRoom(room),
-      recorded: result => service.recorded?.(room, result),
+      recorded: result => service.recorded?.(room, result), savable: !!service.recorded,
     })
     rooms.set(room.code, room)
   } else if (action.type === 'resume') {

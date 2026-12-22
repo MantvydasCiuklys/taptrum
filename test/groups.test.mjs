@@ -9,7 +9,7 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose'
 import { accountCheck, accountIssuer } from '../server/accounts.mjs'
 import { groupRoutes, noteResult } from '../server/groups.mjs'
 import { recordGame } from '../server/night.mjs'
-import { createRoom, joinPlayer } from '../server/rooms.mjs'
+import { createRoom, joinPlayer, roomState } from '../server/rooms.mjs'
 import { openGroups } from '../server/storage.mjs'
 import { keepUnused, nightGap, openStore } from '../server/store.mjs'
 import { setup } from './devices.mjs'
@@ -231,4 +231,23 @@ test('a live room reports each finished game once, with its players and winners'
   assert.deepEqual(seen[0].players.map(p => p.name), ['Ari', 'Bo'])
   const high = Math.max(...host.view.players.map(p => p.score))
   assert.deepEqual(seen[0].winners.map(p => p.id), high ? host.view.players.filter(p => p.score === high).map(p => p.id) : [])
+})
+
+test('only the host is offered to save, after a finished game, and everyone sees the group', async t => {
+  const s = await site(t)
+  const night = s.room('Ana', 'Ben')
+  const { room, seats: [ana] } = night
+  const offered = seat => !!roomState(room, seat).canSaveGroup
+  assert.equal(offered(room.host), false)
+  night.play(1, 0)
+  assert.equal(offered(room.host), false)
+  room.savable = true
+  assert.equal(offered(room.host), true)
+  assert.equal(offered(ana), false)
+  await s.call('save', { ...night.host, name: 'Crew' }, { as: 'a' })
+  assert.equal(offered(room.host), false)
+  assert.deepEqual(roomState(room, ana).group, { name: 'Crew', saved: 'ask' })
+  const { member } = await s.call('member', { ...night.key(ana), choice: 'new' })
+  assert.deepEqual(roomState(room, ana).group, { name: 'Crew', saved: 'yes' })
+  assert.equal((await s.call('standings', night.key(ana))).me, member)
 })

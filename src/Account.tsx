@@ -1,7 +1,19 @@
-import { Component } from 'react'
-import { ClerkProvider, Show, SignInButton, UserButton } from '@clerk/react'
+import { Component, useEffect } from 'react'
+import { Show, SignInButton, useAuth, UserButton } from '@clerk/react'
 import { CircleUserRound } from 'lucide-react'
+import { ClerkHost } from './ClerkHost'
+import { chosenGroup, session } from './groups'
 import './account.css'
+
+function ShareSession() {
+  const { isSignedIn, getToken } = useAuth()
+  useEffect(() => {
+    session.set(isSignedIn ? () => getToken() : null)
+    if (isSignedIn === false) chosenGroup.set(null)
+    return () => session.set(null)
+  }, [isSignedIn])
+  return null
+}
 
 // Keep account errors local. Joining, hosting and reconnecting use room seats
 // and must work even when the identity provider is unavailable.
@@ -11,17 +23,8 @@ export default class Account extends Component {
 
   render() {
     if (this.state.failed) return null
-    return <ClerkProvider publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}
-      afterSignOutUrl="/"
-      appearance={{
-        options:{ logoImageUrl:location.origin+'/taptrum.svg' },
-        variables:{
-          colorPrimary:'#d2ff54',colorPrimaryForeground:'#16190d',
-          colorBackground:'#1b1b1e',colorForeground:'#fafafd',
-          colorInput:'#262629',colorInputForeground:'#fafafd',
-          colorMutedForeground:'#a9a9b3',fontFamily:'Inter, sans-serif',borderRadius:'0.75rem',
-        },
-      }}>
+    return <ClerkHost>
+      <ShareSession/>
       <Show when="signed-out">
         <SignInButton mode="modal">
           <button type="button" className="icon account-control" aria-label="Sign in" title="Sign in" aria-haspopup="dialog">
@@ -32,6 +35,6 @@ export default class Account extends Component {
       <Show when="signed-in">
         <div className="account-control"><UserButton/></div>
       </Show>
-    </ClerkProvider>
+    </ClerkHost>
   }
 }
