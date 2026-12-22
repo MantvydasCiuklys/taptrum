@@ -27,11 +27,11 @@
 .cross-turn p bdi,.cross-foot p bdi{font-weight:620}
 .cross-pair{display:inline-flex;align-items:center;justify-content:center;gap:.38em;max-width:100%}
 .cross-pair bdi:first-child{flex:none}
-.cross-pair bdi:last-child{min-width:0;color:inherit;overflow-wrap:anywhere}
+.cross-pair bdi:last-child{flex:0 1 auto;min-width:0;color:inherit;overflow-wrap:break-word}
 .cross-pair>span{font:520 .91em/1 var(--body);color:var(--muted)}
 .cross-turn .cross-pair bdi:first-child{
-  display:grid;place-items:center;min-width:1.46em;min-height:1.46em;line-height:1.15;
-  padding:0 .16em;border-radius:.3em;
+  display:grid;place-items:center;width:1.46em;min-height:1.46em;line-height:1.15;
+  border-radius:.3em;
   background:color-mix(in srgb,var(--side) 12%,transparent)
 }
 .cross-turn h1:has(.cross-pair){display:flex;align-items:center;justify-content:center}
