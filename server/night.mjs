@@ -66,21 +66,30 @@ export function recordGame(room) {
   const entry = { game, number, instance: gameInstance, winnerCount: 0 }
   night.games.unshift(entry)
   if (night.games.length > 12) night.games.pop()
+  const winners = awardWins(room, entry)
+  room.recorded?.({ game, instance: gameInstance, players: current(room), winners })
+}
 
-  if (isTeam(game) || game === 'relay') return
-  if (game === 'cross' && room.card.cross.winner === -1) return
+function awardWins(room, entry) {
+  const { game } = room
+  const { number } = entry
+  const winners = []
+  if (isTeam(game) || game === 'relay') return winners
+  if (game === 'cross' && room.card.cross.winner === -1) return winners
   const players = current(room)
   // If an entire crew leaves, its opponent still has to match or beat
   // its score. Only guests still in the room can receive a win.
   const scores = game === 'bill' || game === 'cross' ? room.players : players
   const high = Math.max(0, ...scores.map(p => p.score))
-  if (high <= 0) return
+  if (high <= 0) return winners
   for (const player of players) {
     if (player.score !== high) continue
+    winners.push(player)
     entry.winnerCount++
     player.wins = (player.wins ?? 0) + 1
     player.recentWins = [number, ...(player.recentWins ?? []).filter(n => n > number - 12)]
   }
+  return winners
 }
 
 export function nightView(room, seat) {
@@ -104,6 +113,10 @@ export function nightView(room, seat) {
   const suggestions = Array.from(tally, ([game, votes]) => ({ game, votes }))
     .sort((a, b) => b.votes - a.votes || games[a.game].title.localeCompare(games[b.game].title, 'en'))
   const view = { queue: queueFor(room), night, suggestions }
+  if (room.group) {
+    view.group = { name: room.group.name }
+    if (players.includes(seat)) view.group.saved = seat.unsaved ? 'no' : seat.member && !seat.provisional ? 'yes' : 'ask'
+  }
   if (players.includes(seat)) {
     if (validGame(seat.nomination)) view.nomination = seat.nomination
     view.skipped = (seat.skipped ?? []).filter(validGame)

@@ -5,6 +5,10 @@ import { libraryHints, serveAsset } from './assets.mjs'
 import { fileURLToPath } from 'node:url'
 import { Server } from 'socket.io'
 import { attachRooms } from './sockets.mjs'
+import { venue } from './clients.mjs'
+import { accountCheck } from './accounts.mjs'
+import { groupRoutes, noteResult } from './groups.mjs'
+import { openGroups } from './storage.mjs'
 
 const viteDev = process.argv.includes('--dev')
 const port = Number(process.env.PORT ?? 3000)
@@ -48,6 +52,7 @@ const server = createServer(async (req,res) => {
     res.setHeader('Cache-Control','no-store')
     return res.end(JSON.stringify({origin, origins:configured ? [origin] : origins}))
   }
+  if (req.url?.startsWith('/api/groups/')) return groups(req,res)
   if (vite) return vite.middlewares(req,res)
   try {
     await serveAsset(req, res, dist, hints)
@@ -60,7 +65,9 @@ const vite = viteDev && await (await import('vite')).createServer({
   server:{middlewareMode:true, hmr:{server}, allowedHosts:['.preview.chatgpt.site']}
 })
 const io = new Server(server,{serveClient:false,maxHttpBufferSize:100_000})
-attachRooms(io)
+const store = openGroups(process.env)
+const rooms = attachRooms(io, venue, (room, result) => noteResult(store, room, result))
+const groups = groupRoutes({store, rooms, account:accountCheck(process.env), secure:railway})
 server.listen(port,'0.0.0.0',()=>{
   if (railway) {
     console.log('Taptrum is listening on port '+port)

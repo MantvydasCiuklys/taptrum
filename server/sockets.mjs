@@ -78,6 +78,7 @@ function enter(service, socket, action) {
     seat = room.host
     Object.assign(room, {
       client, close: reason => closeRoom(rooms, room, reason), recover: () => recoverRoom(room),
+      recorded: result => service.recorded?.(room, result),
     })
     rooms.set(room.code, room)
   } else if (action.type === 'resume') {
@@ -163,12 +164,12 @@ function act(service, socket, action, ack) {
 
 const viewing = socket => socket.data.session ?? socket.data.tv ?? {}
 
-export function attachRooms(io, limits = venue) {
+export function attachRooms(io, limits = venue, recorded = undefined) {
   const rooms = new Map()
   const connections = new Map()
   const actionsByClient = windowLimit(limits.actionsPerSecond, 1000)
   const service = {
-    rooms, limits, wrongCodes: windowLimit(limits.wrongCodes, 60_000), lostSeats: windowLimit(limits.lostSeats, 60_000),
+    rooms, limits, recorded, wrongCodes: windowLimit(limits.wrongCodes, 60_000), lostSeats: windowLimit(limits.lostSeats, 60_000),
   }
   attachScreens(io, socketState, randomHex, limits)
   io.httpServer?.once('close', () => {
