@@ -7,7 +7,7 @@ export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
 export type Stage = 'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'|'solve'|'steal'
 export type Phase = 'lobby' | 'intro' | 'play' | 'reveal' | 'final'
-export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; waveUntil?:number; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
+export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; waveUntil?:number; resting?:boolean; team?:number; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
 export type Point = [number, number] // x 0-800, y 0-500
 export type Stroke = { color:string; size:number; points:Point[] } // hex #rrggbb, 1..50
 export type Ink = {position?:string} & ({op:'start'; stroke:Stroke} | {op:'add'; points:Point[]} | {op:'undo'|'clear'})
@@ -244,6 +244,8 @@ export type Room = {
   // Cards guests added for the next game, and whether this round is one.
   friendCards?:{count:number;mine:string[]}
   fromFriend?:boolean
+  // False while the host could still turn teams on.
+  teams?:boolean
   // Available between games.
   queue: Game[]
   canSaveGroup?: boolean
@@ -355,6 +357,7 @@ export type Action = {position?:string} & (
  | {type:'aim';round:number;slot:number;angle:number;previous:number}
  | {type:'tagBag';round:number;slot:number;take:boolean}
  | {type:'wave'}
+ | {type:'teams';op:'on'|'off'|'shuffle'|'switch';id?:string}
  | {type:'addCard';text:string}
  | {type:'dropCards';text?:string}
  | {type:'postcard';kind:'offer';place:string}

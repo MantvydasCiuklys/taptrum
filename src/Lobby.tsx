@@ -7,6 +7,7 @@ import { JoinCard } from './JoinCard'
 import { Postcards } from './Postcards'
 import {PlayerMenu, RemoteHint} from './Remote'
 import {GroupPrompt} from './GroupPrompt'
+import {MyTeam,TeamsControl} from './Teams'
 import {FriendCards,FriendCount} from './FriendCards'
 import {NightButton} from './Night'
 import LocalSongs,{hasSongs} from './music/LocalSongs'
@@ -132,9 +133,11 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
           <button className="secondary small remote-selection" onClick={change}><ArrowLeftRight/>Change game</button>
           <GameSettings key={room.game} room={room} busy={busy} action={action}/>
         </div>
+        <TeamsControl room={room} busy={busy} action={action}/>
         <StartButton room={room} busy={busy} action={action} remote/>
       </section>
     </>:<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:<><i/>Waiting for the host to start</>}</p>}
+    <MyTeam room={room} action={action} busy={busy}/>
     <GroupPrompt room={room}/>
     <div className="waiting-queue">
       <NightButton room={room} action={action} busy={busy}/>
@@ -226,6 +229,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
             <button className="primary" disabled={busy} onClick={()=>action({type:'screenOnly'},()=>ask(false))}>Display only</button>
           </div>
         </Modal>}
+        <TeamsControl room={room} busy={busy} action={action}/>
         <div className="game-settings">
           <GameSettings key={room.game} room={room} busy={busy} action={action}/>
           {room.hosting&&<FriendCards key={'mine-'+room.game} room={room} busy={busy} action={action}/>}

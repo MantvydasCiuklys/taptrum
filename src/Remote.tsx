@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Coffee,UserPlus,ArrowLeft, ArrowRight, FastForward, MonitorPlay, Pause, Radio, SlidersHorizontal, TimerReset, UserMinus, UserPen} from 'lucide-react'
+import {ArrowLeftRight,Coffee,UserPlus,ArrowLeft, ArrowRight, FastForward, MonitorPlay, Pause, Radio, SlidersHorizontal, TimerReset, UserMinus, UserPen} from 'lucide-react'
 import {games} from './games'
 import {nextStep,roundLabel} from './play/round'
 import {FinishGame} from './play/FinishGame'
@@ -7,6 +7,7 @@ import {Face,type Props} from './players'
 import {Modal,ModalTitle} from './Dialog'
 import {ArrivalCount,Invite} from './Arrivals'
 import {seatCall} from './groups'
+import {teamNames} from '../shared/teams.mjs'
 import type {Player} from './protocol'
 import './remote.css'
 
@@ -26,6 +27,8 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
       </div>
     </>:<>
       <ModalTitle><Face player={player}/></ModalTitle>
+      {player.team!==undefined&&<button className="secondary" disabled={busy}
+        onClick={()=>action({type:'teams',op:'switch',id:player.id},close)}><ArrowLeftRight/>Move to {teamNames[1-player.team]}</button>}
       {!room.hosting&&!player.resting&&<>
       <h3>TV remote</h3>
       <p>{linked?'This phone can start games, change settings and move through rounds. The big screen keeps its controls.':

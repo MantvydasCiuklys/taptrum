@@ -1,5 +1,6 @@
 import { Crown, WifiOff } from 'lucide-react'
 import Avatar from './Avatar'
+import {TeamMark} from './TeamMark'
 import {finale,hidesStandings,standing} from './finale'
 import type { Room, Ack, Action, Player } from './protocol'
 
@@ -19,6 +20,7 @@ export function Face({player,small=false}:{player:Player;small?:boolean}){
   return <span className={'face'+(!player.connected?' away':'')}>
     <Avatar index={player.avatar} size={small?32:42}/>
     <span className="name" title={player.name}>{player.name}</span>
+    {player.team!==undefined&&<TeamMark team={player.team}/>}
     {!player.connected&&<WifiOff size={16} aria-label="Offline"/>}
   </span>
 }
