@@ -109,8 +109,8 @@ export const games = {
     title: 'Imposter', min: 3, duration: '8 min', seconds: 120, rounds: 3, lengths:[1,3,5],
     tags:['Social', 'Bluffing'], color:'#ff776e',
     line:'Give a clue. Spot who’s bluffing.',
-    rules:'Everyone except one player gets the same secret word. Take turns giving a short clue out loud. The imposter has to bluff. Discuss, then vote on your phones.',
-    scoring:'If the imposter gets the most votes, everyone else earns 500 points. A tie or a wrong pick gives the imposter 1,000.',
+    rules:'Everyone except one player gets the same secret word. Take turns giving a short clue out loud. The imposter has to bluff. Discuss, then vote on your phones. If you catch the imposter, they get one guess at the word.',
+    scoring:'If the imposter gets the most votes, everyone else earns 500 points. If the imposter then names the word, they take 500 and everyone else gets 250. A tie or a wrong pick gives the imposter 1,000.',
   },
   draw: {
     title:'Sketch It', min:2, duration:'10 min', seconds:60, rounds:0, lengths:[],
@@ -193,7 +193,7 @@ export const games = {
     title:'Off Limits',min:2,duration:'8 min',seconds:60,rounds:0,lengths:[],
     tags:['Words','Guessing','Creative'],color:'#ff968f',
     line:'Give clues without the obvious words.',
-    rules:'Describe the secret word without saying it or the three banned words. Everyone else guesses out loud. Tap the name of whoever gets it. If you slip up, pass.',
+    rules:'Describe the secret word without saying it or the three banned words. Everyone else guesses out loud. Tap the name of whoever gets it. With four or more players, a referee sees the banned words and buzzes any slip.',
     scoring:'The speaker and the guesser each earn 250 points per correct guess. Everyone takes one turn. Passing is free.',
   },
   relay:{

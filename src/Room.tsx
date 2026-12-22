@@ -1,6 +1,6 @@
 import './play/phone.css'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, Play, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
+import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, Play, FastForward, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
 import {NightSummary} from './Night'
@@ -60,6 +60,21 @@ function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
   </section>
 }
 
+// Seconds until the results move on by themselves, or nothing to count.
+function useAutoNext(room:Room){
+  const counting=room.phase==='reveal'&&!room.flip&&room.endAt>0
+  const [left,setLeft]=useState(0)
+  useEffect(()=>{
+    if(!counting)return
+    const end=Date.now()+remaining(room)
+    const update=()=>setLeft(Math.max(1,Math.ceil((end-Date.now())/1000)))
+    update()
+    const timer=window.setInterval(update,250)
+    return ()=>window.clearInterval(timer)
+  },[counting,room.endAt])
+  return counting?left:0
+}
+
 type GameProps=Props&{socket:Socket}
 export default function Stage(props:GameProps&{returnLobby:()=>void}){
   // On a cold phone this module may mount seconds after the state arrived.
@@ -83,7 +98,7 @@ function PhoneScore({room}:{room:Room}){
   return <>
     <div className="my-score">
       <Face player={me} small/>
-      {room.phase==='reveal'&&me.gain>0&&<strong className="earned">+{me.gain}</strong>}
+      {room.phase==='reveal'&&me.gain>0&&<strong className="earned">+{me.gain.toLocaleString()}</strong>}
       <strong>{me.score.toLocaleString()} pts</strong>
       {standings&&<button className="view-scores" onClick={()=>setOpen(true)} aria-label="View scores">
         <ChartNoAxesColumn/><span>Scores</span><ChevronRight/>
@@ -111,6 +126,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!isTeam(room.game)
   const untimed=!games[room.game].seconds
   const gettingReady=room.flip&&room.flip.step!=='live'
+  const left=useAutoNext(room)
   const board=useFit(host&&!room.display&&!room.pausedMs)
   return <div className="match-frame"><main ref={board} className={'room match '+(host?'host':'player')}>
     <div className="round-bar">
@@ -134,8 +150,14 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       <div className="action-buttons">
         {!reveal&&!untimed&&!gettingReady&&room.extensions<4&&<button className="extend secondary" disabled={busy}
           aria-label="Add 30 seconds" title="Add 30 seconds" onClick={()=>action({type:'extend'})}><TimerReset/>+30s</button>}
+        {reveal&&!gallery&&!room.flip&&<>
+          {left>0&&<button className="extend secondary" disabled={busy} aria-label="Hold these results" title="Hold these results"
+            onClick={()=>action({type:'hold'})}><Pause/></button>}
+          <button className="extend secondary auto-next" disabled={busy} aria-pressed={!!room.autoNext} title="Start each round automatically"
+            onClick={()=>action({type:'autoNext',on:!room.autoNext})}><FastForward/>Auto</button>
+        </>}
         {untimed&&!reveal?<FinishGame room={room} action={action} busy={busy}/>:(!gettingReady||reveal||!room.sharedPhone)&&<button className={step.action==='reveal'||gallery&&reveal?'secondary':'primary'} disabled={busy} onClick={()=>action({type:step.action})}>
-          {step.label}<ArrowRight/>
+          {step.label}{left>0&&<span className="next-in">{left}s</span>}<ArrowRight/>
         </button>}
       </div>
     </div>:<>
@@ -144,7 +166,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}
     {reveal&&host&&scored&&<ScoreList room={room}/>}
-    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">Waiting for the host…</p>)}
+    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}{left>0&&<span className="next-in">{left}s</span>}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">{left>0?(room.round<room.total?'Next round in ':'Final scores in ')+left+'s':'Waiting for the host…'}</p>)}
   </main></div>
 }
 

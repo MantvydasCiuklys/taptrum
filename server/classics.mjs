@@ -7,7 +7,7 @@ import { estimatePoints } from '../shared/estimate.mjs'
 import { flipPlayer } from './flip.mjs'
 import { dubBallot, setEffect } from './dub.mjs'
 import { shuffle } from './deal.mjs'
-import { phraseKey } from './guessing.mjs'
+import { phraseKey, sameWord } from './guessing.mjs'
 import { check, cleanText } from './validation.mjs'
 
 // Rules for the games too small to need a module of their own. Views return
@@ -31,11 +31,22 @@ function turnTotals({ performance: { performer, solved, marks } }) {
   return { prompt: '', performer, solved, passed: marks.length - solved, turnIndex: marks.length + 1 }
 }
 
+// In a group of four or more, the player whose turn comes next keeps the
+// banned words in sight and calls out slips. Everyone referees once.
+export function refereeFor(room) {
+  const { game, order, players, performance, round } = room
+  if (game !== 'describe') return
+  const here = id => players.some(p => p.id === id && p.token !== null)
+  if (players.filter(p => p.token !== null).length < 4) return
+  return [...order.slice(round), ...order.slice(0, round)].find(id => id !== performance.performer && here(id))
+}
+
 export function performView(room, seat, reveal) {
   const { card, performance } = room
-  const totals = turnTotals(room)
+  const referee = refereeFor(room)
+  const totals = { ...turnTotals(room), ...(referee ? { referee } : {}) }
   if (reveal) return { ...totals, performance: performance.marks }
-  if (seat.id !== performance.performer) return totals
+  if (seat.id !== performance.performer && seat.id !== referee) return totals
   return { ...totals, word: card.word, ...(card.avoid ? { avoid: card.avoid } : {}) }
 }
 
@@ -217,24 +228,61 @@ export function imposterView({ card }, seat, reveal) {
   else if (speaking) role = odd ? { role: 'imposter' } : { role: 'insider', word: card.word }
   return {
     category: card.category, speakers: card.speakers, ...role,
+    ...(card.lastGuess ? { lastGuess: card.lastGuess } : {}),
     ...(reveal ? { word: card.word, imposter: card.imposter, caught: card.caught } : {}),
     ...(reveal && card.other ? { oddWord: card.other } : {}),
   }
 }
 
 export function imposterSubmit({ card }, player, value) {
+  if (card.stage === 'steal') {
+    check(player.id === card.imposter, 'Only the imposter can guess now.')
+    check(cleanText(value, 40), 'Enter a guess of up to 40 characters.')
+    return
+  }
   check(card.stage === 'vote', 'Wait for voting to start.')
   check(player.token !== null && card.speakers.includes(player.id), 'Only this round’s speakers can vote.')
   // Going offline or leaving after the deal cannot remove a suspect.
   check(value !== player.id && card.speakers.includes(value), 'Vote for another speaker.')
 }
 
-export function imposterScore({ card, players }) {
-  const speakers = players.filter(p => card.speakers.includes(p.id))
+const speakersOf = ({ card, players }) => players.filter(p => card.speakers.includes(p.id))
+function caughtImposter(room) {
+  const popular = popularChoices(speakersOf(room))
+  return popular.size === 1 && popular.has(room.card.imposter)
+}
+
+// A caught imposter gets one shot at the word before anyone sees it. Put
+// the ballot aside, so the guess can use the normal answer flow.
+export function imposterSteal(room) {
+  const { card, players } = room
+  const imposter = players.find(p => p.id === card.imposter)
+  if (card.stage !== 'vote' || !imposter || imposter.token === null || !caughtImposter(room)) return false
+  card.votes = Object.fromEntries(players.map(p => [p.id, p.answer]))
+  card.lastGuess = { id: imposter.id }
+  card.stage = 'steal'
+  for (const p of players) p.answer = undefined
+  room.extensions = 0
+  return true
+}
+
+export function imposterEligible({ card }, player) {
+  return player.token !== null && (card.stage === 'steal' ? player.id === card.imposter : card.speakers.includes(player.id))
+}
+
+export function imposterScore(room) {
+  const { card, players } = room
+  if (card.votes) {
+    const text = cleanText(players.find(p => p.id === card.imposter)?.answer, 40)
+    card.lastGuess = { ...card.lastGuess, ...(text ? { text } : {}), right: !!text && sameWord(text, card.word) }
+    for (const p of players) p.answer = card.votes[p.id]
+  }
+  const stolen = card.lastGuess?.right
+  const speakers = speakersOf(room)
   const popular = popularChoices(speakers)
-  card.caught = popular.size === 1 && popular.has(card.imposter)
+  card.caught = caughtImposter(room)
   for (const p of speakers) {
-    if (card.caught && p.id !== card.imposter) p.gain = 500
+    if (card.caught) p.gain = p.id !== card.imposter ? stolen ? 250 : 500 : stolen ? 500 : 0
     if (popular.size && !card.caught && p.id === card.imposter) p.gain = 1000
   }
 }

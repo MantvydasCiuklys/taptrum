@@ -89,3 +89,7 @@
   .sample-side .secret-action{margin-bottom:0}
   .sample-side .perform-actions{margin-top:7px}
 }
+.act-foul{color:var(--red)}
+.call-foul{width:100%;margin-top:14px;min-height:64px;font-size:20px}
+.act-referee{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text);font-size:17px}
+.act-referee svg{width:18px;color:var(--accent)}

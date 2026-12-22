@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Coffee,UserPlus,ArrowLeft, ArrowRight, MonitorPlay, Pause, Radio, SlidersHorizontal, TimerReset, UserMinus, UserPen} from 'lucide-react'
+import {Coffee,UserPlus,ArrowLeft, ArrowRight, FastForward, MonitorPlay, Pause, Radio, SlidersHorizontal, TimerReset, UserMinus, UserPen} from 'lucide-react'
 import {games} from './games'
 import {nextStep,roundLabel} from './play/round'
 import {FinishGame} from './play/FinishGame'
@@ -72,6 +72,11 @@ export function Remote({room,busy,action,back}:Props&{back:()=>void}){
         {room.canPause&&<button className="secondary" disabled={busy} onClick={()=>action({type:'pause'},()=>setOpen(false))}><Pause/>Pause game</button>}
         {room.phase==='play'&&room.endAt>0&&(!room.flip||room.flip.step==='live')&&games[room.game].seconds>0&&room.extensions<4&&
           <button className="secondary" onClick={()=>action({type:'extend'},()=>setOpen(false))} disabled={busy}><TimerReset/>Add 30 seconds</button>}
+        {room.phase==='reveal'&&!room.flip&&room.game!=='relay'&&<>
+          {room.endAt>0&&<button className="secondary" disabled={busy} onClick={()=>action({type:'hold'},()=>setOpen(false))}><Pause/>Hold these results</button>}
+          <button className="secondary" disabled={busy} onClick={()=>action({type:'autoNext',on:!room.autoNext},()=>setOpen(false))}>
+            <FastForward/>{room.autoNext?'Stop automatic rounds':'Start rounds automatically'}</button>
+        </>}
         {room.game==='cross'&&room.stage==='judge'&&room.phase==='play'&&
           <button className="secondary" disabled={busy} onClick={()=>action({type:'cross',op:'accept',round:room.round},()=>setOpen(false))}>
             Accept word

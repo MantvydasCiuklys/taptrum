@@ -2,9 +2,10 @@ import { difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws, packDeck } from '../shared/quiz-codec.mjs'
 import { games } from '../shared/games.mjs'
 import { sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
-import { paceOptions, secondsFor } from '../shared/timing.mjs'
+import { paceOptions, reviewSeconds, secondsFor } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics } from './deal.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
+import { refereeFor } from './classics.mjs'
 import { rulesFor } from './registry.mjs'
 import { tableMove, tableSettled } from './table.mjs'
 import { mosaicColumns, mosaicMove } from './mosaic.mjs'
@@ -63,7 +64,7 @@ export const seatExpired = (room, seat, now) => seat !== room.host && seat.id !=
 const online = p => !!p.socket || p.connected === true
 const ready = p => !p.resting && online(p)
 export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz' || type === 'freshDraw'
-const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause','begin'])
+const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause','begin','autoNext','hold'])
 const canPause = room => !rulesFor(room).untimed && !rulesFor(room).unpausable && (room.game !== 'flip' || !room.card.stage)
 
 function crewShortage(room) {
@@ -174,6 +175,7 @@ export function roomState(room, seat) {
     code, game, phase, round, total: total(room), endAt, extensions: room.extensions ?? 0, serverNow: Date.now(),
     pace: room.settings?.[game]?.pace ?? 1, topics: selectedTopics(room),
     accuracyOnly: !!room.accuracyOnly,
+    ...(room.autoNext ? { autoNext: true } : {}),
     widen: !room.activeCategory && room.settings?.[game]?.widen === true,
     randomCategory: !!room.settings?.[game]?.randomCategory,
     ...(game === 'imposter' ? {closeWords: !!room.settings?.imposter?.closeWords} : {}),
@@ -418,6 +420,12 @@ export function advanceClock(room, now) {
     if (room.round < total(room)) beginRound(room)
     return true
   }
+  if (room.phase === 'reveal') {
+    room.endAt = 0
+    // Wait for a missing crew instead of ending the game early.
+    if (crewShortage(room) !== 'offline') nextRound(room)
+    return true
+  }
   if (room.phase !== 'play') return false
   while (room.phase === 'play' && now >= room.endAt) {
     if (room.game === 'flip' && room.card.stage === 'countdown') {
@@ -457,6 +465,24 @@ export function revealRound(room, now = Date.now()) {
     recordGame(room)
     room.phase = 'final'
   }
+  else timeResults(room, now)
+}
+
+// Flip It always rotates by itself, and the group steps through the relay
+// gallery at its own speed.
+const advances = room => room.phase === 'reveal' && room.game !== 'flip' && room.game !== 'relay'
+
+function timeResults(room, now) {
+  if (room.autoNext && advances(room)) setDeadline(room, now + reviewSeconds(room.game, room.players.length) * 1000)
+}
+
+function nextRound(room) {
+  if (room.round < total(room)) return beginRound(room)
+  stopClock(room)
+  room.endAt = 0
+  recordGame(room)
+  clearPhotos(room)
+  room.phase = 'final'
 }
 
 function completesOnAnswers(room) {
@@ -928,34 +954,44 @@ function hostAction(room, action, seat) {
       break
     case 'next':
       check(room.phase === 'reveal', 'Reveal the results first.')
-      if (room.round === total(room)) {
-        stopClock(room)
-        room.endAt = 0
-        recordGame(room)
-        clearPhotos(room)
-        room.phase = 'final'
-      }
-      else beginRound(room)
+      nextRound(room)
+      break
+    case 'autoNext':
+      check(typeof action.on === 'boolean', 'Choose whether rounds start by themselves.')
+      room.autoNext = action.on
+      if (!advances(room)) break
+      stopClock(room)
+      room.endAt = 0
+      timeResults(room, Date.now())
+      break
+    case 'hold':
+      check(advances(room) && room.endAt > 0, 'The results aren’t on a timer.')
+      stopClock(room)
+      room.endAt = 0
       break
     default:
       throw new InvalidAction('Unknown action.')
   }
 }
 
-function perform(room, seat, { round, turnIndex, solved, guesser }) {
+function perform(room, seat, { type, round, turnIndex, solved, guesser }) {
   const turn = room.performance
   check(room.phase === 'play' && room.round === round && room.endAt > Date.now(), 'This turn has ended.')
   const player = room.game === 'flip' ? flipPlayer(room, seat) : seat
-  check(turn && turn.performer === player?.id, 'Only the current performer can mark a card.')
+  const foul = type === 'foul'
+  if (foul) check(turn && seat.id === refereeFor(room), 'Only the referee can call a slip.')
+  else check(turn && turn.performer === player?.id, 'Only the current performer can mark a card.')
   check(room.game !== 'flip' || !room.card.stage, 'Wait for the first word.')
   check(turnIndex === turn.marks.length + 1, 'That card has already been marked.')
+  if (foul) solved = false
   check(typeof solved === 'boolean', 'Choose solved or pass.')
   // The performer names whoever called out the answer, and both of them
   // score. In Flip It the performer is the one guessing.
   const friend = room.game === 'flip' || !solved ? undefined :
     room.players.find(p => p.id === guesser && p !== player && p.token !== null)
   check(room.game === 'flip' || !solved || friend, 'Choose who guessed it.')
-  turn.marks.push({ word: room.card.word, solved, ...(friend ? { guesser: friend.id } : {}) })
+  check(!friend || friend.id !== refereeFor(room), 'The referee can’t score this turn.')
+  turn.marks.push({ word: room.card.word, solved, ...(friend ? { guesser: friend.id } : {}), ...(foul ? { foul } : {}) })
   if (solved) {
     turn.solved++
     player.gain += room.game === 'flip' ? 1 : 250
@@ -1023,7 +1059,7 @@ export function playAction(room, seat, action) {
   if (action.type === 'rest') return setResting(room, seat, action)
   if (action.type === 'nominate') return nominate(room, player, action.game)
   if (action.type === 'skipTonight') return skipTonight(room, player, action.game)
-  if (action.type === 'perform') return perform(room, player, action)
+  if (action.type === 'perform' || action.type === 'foul') return perform(room, player, action)
   if (action.type === 'flipFix' || action.type === 'flipHold') {
     check(room.game === 'flip' && room.phase === 'reveal' && action.round === room.round, 'This turn is closed.')
     if (action.type === 'flipFix') correctFlip(room, player, action)

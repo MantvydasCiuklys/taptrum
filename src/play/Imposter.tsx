@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import {usePeek} from './usePeek'
-import { Eye, EyeOff, Fingerprint, ScanSearch, Sparkles } from 'lucide-react'
+import { Eye, EyeOff, Fingerprint, KeyRound, ScanSearch, Send, Sparkles } from 'lucide-react'
 import { Face,type Props } from '../players'
-import { Prompt } from './controls'
+import { Hint, Prompt } from './controls'
+import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import Choices,{speakersFor} from './Choices'
 import {clueOrder,clueTwist,verdict} from './imposterRound'
 import './imposter.css'
@@ -45,6 +47,42 @@ function useHunch(room:Props['room']){
   return {suspect,mark}
 }
 
+// A caught imposter has one last chance, on their own phone.
+function LastGuess(props:Props){
+  const {room,busy,action}=props
+  const [draft,edit]=useDraft(room)
+  const text=draft.trim()
+  const mine=room.lastGuess?.id===room.me
+  const send=()=>{if(mine&&text&&!busy)action({type:'answer',round:room.round,value:text})}
+  useLastCall(room,!mine||room.answer!==undefined,send)
+  const player=room.players.find(p=>p.id===room.lastGuess?.id)
+  if(!player)return null
+  const target=room.closeWords?'the group’s word':'the secret word'
+  if(!mine)return <div className="last-guess">
+    <Face player={player}/>
+    <Prompt title={player.name+' was caught!'} caption="One last guess"/>
+    <p className="lead">If {player.name} names {target}, they take 500 points and everyone else gets 250. Give nothing away!</p>
+  </div>
+  return <div className="last-guess">
+    <Prompt title="They caught you!" caption={'One last guess · '+room.category}/>
+    {room.answer!==undefined?<Hint positive label={'Your guess: '+room.answer}/>:<>
+      <p className="phone-help">{room.closeWords?'You had the odd word, '+room.word+'. What did everyone else have?':'Name the secret word to take 500 points.'}</p>
+      <form className="guess" onSubmit={e=>{e.preventDefault();send()}}>
+        <input value={draft} maxLength={40} placeholder="The word was…" aria-label="Your guess" autoComplete="off" autoCorrect="off"
+          onChange={e=>edit(e.target.value)}/>
+        <button className="primary" aria-label="Submit guess" disabled={busy||!text}><Send/></button>
+      </form>
+    </>}
+  </div>
+}
+
+function guessResult(room:Props['room']){
+  const {id,text,right}=room.lastGuess!
+  const name=id===room.me?'You':room.players.find(p=>p.id===id)?.name??'The imposter'
+  if(!text)return name+' didn’t guess the word.'
+  return name+' guessed “'+text+'”'+(right?' and stole 500 points!':'. Not this time.')
+}
+
 function hunchResult(room:Props['room'],suspect:string,name:string){
   if(suspect===room.imposter)return room.answer===suspect?'You spotted '+name+' before the vote.':'Your first instinct was right about '+name+'.'
   if(room.answer===room.imposter)return 'Good switch! You ruled out '+name+' and found the imposter.'
@@ -60,6 +98,7 @@ export default function Imposter(props:Props){
   const canMark=!host&&!watching&&!room.practice
   const {suspect,mark}=useHunch(room)
   const hunch=canMark?speakers.find(p=>p.id===suspect):undefined
+  if(room.stage==='steal'&&room.phase==='play')return <LastGuess {...props} room={room}/>
   if(room.phase==='reveal'||(!watching&&room.stage!=='clues'))return <>
     {hunch&&room.phase==='play'&&room.answer===undefined&&<p className="clue-reminder">
       <ScanSearch/>Your hunch was {hunch.name}. Vote below.
@@ -68,6 +107,7 @@ export default function Imposter(props:Props){
     {canMark&&room.phase==='play'&&room.answer===undefined&&<RoleCard room={room} reminder/>}
     {room.phase==='reveal'&&<div className="clue-verdict">
       <strong>{verdict(room)}</strong>
+      {room.lastGuess&&<p className={'steal-result'+(room.lastGuess.right?' stolen':'')}><KeyRound/>{guessResult(room)}</p>}
       {hunch&&room.me!==room.imposter&&room.answer&&<p>{hunchResult(room,suspect,hunch.name)}</p>}
     </div>}
   </>

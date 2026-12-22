@@ -68,7 +68,7 @@
 }
 .cross-team h2 small{
   padding:3px .35em;border-radius:5px;letter-spacing:-.02em;
-  font:610 max(11px,.67em)/1.12 var(--body);
+  font:610 max(12px,.67em)/1.12 var(--body);
   background:color-mix(in srgb,var(--side) 14%,transparent)
 }
 .cross-team h2 b{margin-left:auto;font-size:1.23em;letter-spacing:-.029em;font-weight:790}

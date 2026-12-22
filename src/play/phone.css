@@ -122,3 +122,20 @@
   .match.player .rank-stage:has(.rank-revise) .rank-subject{gap:3px}
   .match.player .rank-stage:has(.rank-revise) .rank-subject .rank-art{width:36px}
 }
+
+/* A long ballot runs past the screen. Keep the clock in view while people
+   scroll, and tighten the rows so there is less to scroll. */
+@media(max-width:760px){
+  .match.player:has(:is(.reply-grid,.curio-labels,.photo-grid,.dub-takes)>:nth-child(6)) .round-bar{
+    position:sticky;top:0;z-index:5;margin-inline:-8px;padding:8px 8px 12px;background:var(--bg)
+  }
+  .match.player:has(:is(.reply-grid,.curio-labels,.photo-grid,.dub-takes)>:nth-child(6)) .timer-track{top:calc(100% - 4px)}
+  .match.player:has(:is(.reply-grid,.curio-labels,.photo-grid,.dub-takes)>:nth-child(6)) .gameplay{margin-top:20px}
+  .match.player .reply-grid:has(>:nth-child(6)){gap:7px}
+  .match.player .reply-grid:has(>:nth-child(6)) .vote.reply{min-height:48px;padding:8px 13px;gap:5px;font-size:16px;line-height:1.28}
+  .match.player .curio-labels:has(>:nth-child(7)){gap:7px}
+  .match.player .curio-labels:has(>:nth-child(7)) .curio-label{min-height:48px;padding:8px 11px;line-height:1.27}
+  .match.player .dub-takes:has(>:nth-child(7)){gap:6px}
+  .match.player .story-line sup{font-size:max(12px,.43em)}
+  .match.player .route-path b{font-size:max(12px,.75em)}
+}

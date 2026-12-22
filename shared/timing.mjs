@@ -25,6 +25,14 @@ export function sizesBallot(game) {
   return game === 'dub' || Object.hasOwn(ballotSeconds, game)
 }
 
+// How long results stay up when rounds advance by themselves. A big group
+// has more names to read, and written or drawn entries take longer still.
+const longReviews = new Set(['punchline', 'museum', 'photo', 'frame', 'dub', 'link', 'parcel', 'intro', 'mix'])
+
+export function reviewSeconds(game, players) {
+  return 12 + Math.ceil(players / 2) + (longReviews.has(game) ? 6 : 0)
+}
+
 export function secondsFor(game, pace = 1, stage, entries = 0, turns = 0) {
   let base = turnSeconds(game, turns)
   if (stage === 'vote' || stage === 'predict') base = game === 'train' ? 60 : 25
@@ -32,6 +40,7 @@ export function secondsFor(game, pace = 1, stage, entries = 0, turns = 0) {
   if (stage === 'vote' && Object.hasOwn(ballotSeconds, game)) base = Math.max(ballotSeconds[game], 16 + entries * 4)
   if (game === 'dub' && stage === 'vote') return Math.max(25, Math.round((entries * 5 + 12) * Math.max(1, pace)))
   if (stage === 'judge') base = 20
+  if (stage === 'steal') base = 25
   if (stage === 'solve') base = 40
   if (stage === 'revise') base = 60
   if (stage === 'caption') base = 30

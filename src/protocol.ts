@@ -5,7 +5,7 @@ export type Difficulty = QuizLevel|'mixed'
 type Supply = {size:number;fresh:number}
 export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
-export type Stage = 'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'|'solve'
+export type Stage = 'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'|'solve'|'steal'
 export type Phase = 'lobby' | 'intro' | 'play' | 'reveal' | 'final'
 export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; waveUntil?:number; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
 export type Point = [number, number] // x 0-800, y 0-500
@@ -220,6 +220,7 @@ export type Room = {
   hosting?:boolean
   phoneMode?:boolean
   accuracyOnly?:boolean
+  autoNext?:boolean // results move on by themselves
   widen?:boolean
   quizCard?:number
   freshQuiz?:boolean
@@ -296,6 +297,7 @@ export type Room = {
   closeWords?: boolean
   oddWord?: string // reveal only
   caught?: boolean // reveal only
+  lastGuess?: {id:string;text?:string;right?:boolean} // once caught, with the outcome at reveal
   role?: 'imposter'|'insider' // phone only
   stage?: Stage
   extensions: number
@@ -306,7 +308,8 @@ export type Room = {
   passed?: number
   turnIndex?: number
   avoid?: string[]
-  performance?: {word:string;solved:boolean;guesser?:string}[]
+  performance?: {word:string;solved:boolean;guesser?:string;foul?:boolean}[]
+  referee?: string // Off Limits with four or more players
   matches?: {text:string;ids:string[]}[]
   respondents?: number // number of private responses in Read the Room
   authors?: string[] // reveal only, aligned with the shuffled replies
@@ -363,8 +366,11 @@ export type Action = {position?:string} & (
  | {type:'profile'; name:string; avatar:number}
  | {type:'screenOnly'}
  | {type:'resume'; code:string; token:string}
+ | {type:'autoNext';on:boolean}
+ | {type:'hold'}
  | {type:'vote'|'extend'|'pause'|'unpause'|'begin'}
  | {type:'perform';round:number;turnIndex:number;solved:boolean;guesser?:string}
+ | {type:'foul';round:number;turnIndex:number}
  | {type:'flipReady'|'flipHold';round:number}
  | {type:'flipBest';round:number;id:string}
  | {type:'flipFix';round:number;index:number;solved:boolean}

@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Check, EyeOff, Flame, MessagesSquare, SkipForward, Sparkles, X} from 'lucide-react'
+import {Check, EyeOff, Gavel, OctagonX, Flame, MessagesSquare, SkipForward, Sparkles, X} from 'lucide-react'
 import {Face, type Props} from '../players'
 import type {Room} from '../protocol'
 import {Prompt} from './controls'
@@ -20,7 +20,8 @@ function Recap({cards,players}:{cards:NonNullable<Room['performance']>;players:R
     {best>1&&<div className="act-streak"><Flame/>Best streak · {best} in a row</div>}
     <div className="act-log">
       {cards.map((card,i)=><div key={i} className={best>1&&i>=end-best&&i<end?'in-streak':''}>
-        {card.solved?<Check aria-label="Solved"/>:<X aria-label="Passed"/>}{card.word}
+        {card.solved?<Check aria-label="Solved"/>:card.foul?<OctagonX className="act-foul" aria-label="Buzzed"/>:<X aria-label="Passed"/>}{card.word}
+        {card.foul&&<span className="guessed-by">Slipped up</span>}
         {card.guesser&&<span className="guessed-by">{players.find(p=>p.id===card.guesser)?.name}</span>}
       </div>)}
     </div>
@@ -50,6 +51,20 @@ function PrivateCard({talk,index,word,avoid}:{talk:boolean;index:number;word?:st
   </>
 }
 
+function Referee({room,busy,action,name}:Props&{name:string}){
+  return <>
+    <div className="secret-action"><span><Gavel/>You’re the referee</span><span><EyeOff/>Keep this hidden</span></div>
+    <div key={room.turnIndex} className="act-card">
+      <span>{name} can’t say these</span>
+      <h1>{room.word}</h1>
+      <div className="off-limits"><div>{room.avoid?.map(word=><span key={word}>{word}</span>)}</div></div>
+    </div>
+    <button className="primary call-foul" disabled={busy}
+      onClick={()=>action({type:'foul',round:room.round,turnIndex:room.turnIndex!},()=>play('wrong'))}><OctagonX/>Buzz a slip</button>
+    <p className="phone-help">Buzz if you hear the word or a banned word. The card is skipped. You sit out the guessing this turn.</p>
+  </>
+}
+
 export default function Perform({room,busy,action}:Props){
   const actor=room.players.find(p=>p.id===room.performer)
   const mine=room.me===room.performer
@@ -64,7 +79,8 @@ export default function Perform({room,busy,action}:Props){
     <span key={'solved'+room.solved} className={!reveal&&room.solved?'act-hit':''}><Check/>{room.solved} solved</span>
     <span><SkipForward/>{room.passed} passed</span>
   </div>
-  const guessers=room.players.filter(p=>p!==actor&&!p.left)
+  const referee=room.players.find(p=>p.id===room.referee)
+  const guessers=room.players.filter(p=>p!==actor&&p!==referee&&!p.left)
   const submit=(solved:boolean,guesser?:string)=>{
     if(!busy && room.turnIndex!==undefined)action({type:'perform',round:room.round,turnIndex:room.turnIndex,solved,guesser},
       ()=>play(solved?'correct':'tap'))
@@ -76,10 +92,12 @@ export default function Perform({room,busy,action}:Props){
     {room.performance?.length?<Recap cards={room.performance} players={room.players}/>:<p className="phone-help">No prompts completed.</p>}
   </>
 
+  if(!mine&&referee?.id===room.me)return <><Referee room={room} busy={busy} action={action} name={actor.name}/>{score}</>
   if(!mine)return <>
     <div className="performer"><Face player={actor}/></div>
     <Prompt title={heading} caption={'Card '+room.turnIndex+' · '+(talk?'Guess the secret word':'Guess the action')}/>
     <div className="out-loud"><MessagesSquare/>{description}</div>
+    {referee&&<p className="act-referee"><Gavel/>{referee.name} is listening for banned words</p>}
     {score}
   </>
   return <>
