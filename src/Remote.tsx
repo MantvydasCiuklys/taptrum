@@ -44,6 +44,8 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
           {player.resting?<><UserPlus/>Bring back in</>:<><Coffee/>Sit out once</>}
         </button>
       </>}
+      {room.hosting&&!player.resting&&<button className="secondary" disabled={busy||!player.connected}
+        onClick={()=>action({type:'passHost',id:player.id},close)}><ArrowLeftRight/>Make {player.name} the host</button>}
       {canAsk&&<button className="text-button" disabled={asking} onClick={async()=>{
         ask(true)
         const reply=await seatCall('askAgain',{player:player.id})
