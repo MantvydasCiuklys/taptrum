@@ -213,3 +213,40 @@ test('Off Limits gives one player the banned words and a buzzer', () => {
   }
   assert.equal(judges.size, 4, 'Everyone referees once')
 })
+
+test('results can move on by themselves', () => {
+  const room = lobby('quiz', 2)
+  send(room, room.host, { type: 'configure', rounds: 5 })
+  send(room, room.host, { type: 'start' })
+  assert.throws(() => send(room, room.players[0], { type: 'autoNext', on: true }), /Only the host/)
+  send(room, room.host, { type: 'reveal' })
+  assert.equal(room.endAt, 0, 'The host advances by default')
+  send(room, room.host, { type: 'autoNext', on: true })
+  assert.ok(room.endAt > Date.now() + 10_000)
+  send(room, room.host, { type: 'hold' })
+  assert.equal(room.endAt, 0, 'Holding stops this countdown only')
+  send(room, room.host, { type: 'next' })
+  for (let round = 2; round <= 5; round++) {
+    assert.deepEqual([room.phase, room.round], ['play', round])
+    send(room, room.host, { type: 'reveal' })
+    assert.equal(roomState(room, room.players[0]).autoNext, true)
+    assert.equal(advanceClock(room, room.endAt - 1), false)
+    advanceClock(room, room.endAt)
+  }
+  assert.equal(room.phase, 'final')
+  assert.equal(room.night.played, 1)
+  assert.equal(room.endAt, 0, 'The final scores stay up')
+})
+
+test('automatic rounds wait for a missing crew', () => {
+  const room = lobby('lift', 3)
+  send(room, room.host, { type: 'autoNext', on: true })
+  send(room, room.host, { type: 'start' })
+  send(room, room.host, { type: 'reveal' })
+  room.players[0].connected = false
+  advanceClock(room, room.endAt)
+  assert.deepEqual([room.phase, room.round, room.endAt], ['reveal', 1, 0])
+  room.players[0].connected = true
+  send(room, room.host, { type: 'next' })
+  assert.equal(room.round, 2)
+})

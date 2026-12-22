@@ -220,6 +220,7 @@ export type Room = {
   hosting?:boolean
   phoneMode?:boolean
   accuracyOnly?:boolean
+  autoNext?:boolean // results move on by themselves
   widen?:boolean
   quizCard?:number
   freshQuiz?:boolean
@@ -365,6 +366,8 @@ export type Action = {position?:string} & (
  | {type:'profile'; name:string; avatar:number}
  | {type:'screenOnly'}
  | {type:'resume'; code:string; token:string}
+ | {type:'autoNext';on:boolean}
+ | {type:'hold'}
  | {type:'vote'|'extend'|'pause'|'unpause'|'begin'}
  | {type:'perform';round:number;turnIndex:number;solved:boolean;guesser?:string}
  | {type:'foul';round:number;turnIndex:number}

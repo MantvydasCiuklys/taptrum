@@ -112,7 +112,7 @@
 .last-guess{display:grid;justify-items:center}
 .last-guess>.face{font-size:22px;margin-bottom:16px}
 .last-guess .guess{width:100%;max-width:440px;margin-top:18px}
-.clue-verdict .steal-result{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;color:var(--light);margin-top:8px}
-.steal-result svg{width:19px;flex:none;color:var(--accent)}
+.clue-verdict .steal-result{font-size:18px;color:var(--light);margin-top:8px}
+.steal-result svg{width:19px;height:19px;vertical-align:-.22em;margin-right:7px;color:var(--accent)}
 .steal-result.stolen{color:var(--lime)}
 .steal-result.stolen svg{color:var(--lime)}

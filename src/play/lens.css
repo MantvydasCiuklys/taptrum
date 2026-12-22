@@ -46,7 +46,7 @@
 }
 .lens-tile{
   container:closeup / inline-size;
-  --badge:clamp(10px,15.5cqi,17px)
+  --badge:clamp(12px,15.5cqi,17px)
 }
 .lens-photo,.lens-tile::after,.lens-window::after,.lens-flash{
   position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit

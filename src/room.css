@@ -274,7 +274,7 @@
  .poll-grid:has(>:nth-child(6)) .vote:has(.votes) .face{flex-basis:100%}
  .poll-grid:has(>:nth-child(6)) .votes{margin:0 0 0 39px;font-size:13px;font-weight:550;color:var(--text)}
  .poll-grid:has(>:nth-child(6)) .votes svg{width:14px;height:14px;margin:0}
- .poll-grid:has(>:nth-child(6)) .votes .hidden-badge{font-size:11px}
+ .poll-grid:has(>:nth-child(6)) .votes .hidden-badge{font-size:12px}
  .poll-grid:has(>:nth-child(6)) .votes:has(.hidden-badge){margin-left:0}
  .vote .face{font-size:16px;gap:7px}
  .votes{font-size:15px;gap:5px}
@@ -438,4 +438,13 @@
   .theme-quiz .match.player .phone-count{grid-area:4/1/5/2;margin:0}
   .theme-quiz .match.player :is(.remote-next,.phone-hint){grid-area:3/1/5/2;min-width:0;margin-block:8px}
   .theme-quiz .match.player :is(.fact,.my-score){grid-column:1/-1;margin-top:12px}
+}
+
+.auto-next[aria-pressed=true]{color:var(--lime);border-color:#d2ff5466;background:#d2ff540f}
+.primary .next-in{color:inherit;opacity:.72;font-variant-numeric:tabular-nums;min-width:1.9em}
+@media(min-width:900px) and (max-height:760px){
+  .room.results:not(:has(.final-scores)){padding:12px 0}
+  .results .plot-collage.long{--limit:clamp(78px,12dvh,100px)}
+  .results .plot-outro{margin-top:14px}
+  .results .plot-credits img{width:72px}
 }

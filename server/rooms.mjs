@@ -2,7 +2,7 @@ import { difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws, packDeck } from '../shared/quiz-codec.mjs'
 import { games } from '../shared/games.mjs'
 import { sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
-import { paceOptions, secondsFor } from '../shared/timing.mjs'
+import { paceOptions, reviewSeconds, secondsFor } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics } from './deal.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
 import { refereeFor } from './classics.mjs'
@@ -64,7 +64,7 @@ export const seatExpired = (room, seat, now) => seat !== room.host && seat.id !=
 const online = p => !!p.socket || p.connected === true
 const ready = p => !p.resting && online(p)
 export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz' || type === 'freshDraw'
-const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause','begin'])
+const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause','begin','autoNext','hold'])
 const canPause = room => !rulesFor(room).untimed && !rulesFor(room).unpausable && (room.game !== 'flip' || !room.card.stage)
 
 function crewShortage(room) {
@@ -175,6 +175,7 @@ export function roomState(room, seat) {
     code, game, phase, round, total: total(room), endAt, extensions: room.extensions ?? 0, serverNow: Date.now(),
     pace: room.settings?.[game]?.pace ?? 1, topics: selectedTopics(room),
     accuracyOnly: !!room.accuracyOnly,
+    ...(room.autoNext ? { autoNext: true } : {}),
     widen: !room.activeCategory && room.settings?.[game]?.widen === true,
     randomCategory: !!room.settings?.[game]?.randomCategory,
     ...(game === 'imposter' ? {closeWords: !!room.settings?.imposter?.closeWords} : {}),
@@ -419,6 +420,12 @@ export function advanceClock(room, now) {
     if (room.round < total(room)) beginRound(room)
     return true
   }
+  if (room.phase === 'reveal') {
+    room.endAt = 0
+    // Wait for a missing crew instead of ending the game early.
+    if (crewShortage(room) !== 'offline') nextRound(room)
+    return true
+  }
   if (room.phase !== 'play') return false
   while (room.phase === 'play' && now >= room.endAt) {
     if (room.game === 'flip' && room.card.stage === 'countdown') {
@@ -458,6 +465,24 @@ export function revealRound(room, now = Date.now()) {
     recordGame(room)
     room.phase = 'final'
   }
+  else timeResults(room, now)
+}
+
+// Flip It always rotates by itself, and the group steps through the relay
+// gallery at its own speed.
+const advances = room => room.phase === 'reveal' && room.game !== 'flip' && room.game !== 'relay'
+
+function timeResults(room, now) {
+  if (room.autoNext && advances(room)) setDeadline(room, now + reviewSeconds(room.game, room.players.length) * 1000)
+}
+
+function nextRound(room) {
+  if (room.round < total(room)) return beginRound(room)
+  stopClock(room)
+  room.endAt = 0
+  recordGame(room)
+  clearPhotos(room)
+  room.phase = 'final'
 }
 
 function completesOnAnswers(room) {
@@ -929,14 +954,20 @@ function hostAction(room, action, seat) {
       break
     case 'next':
       check(room.phase === 'reveal', 'Reveal the results first.')
-      if (room.round === total(room)) {
-        stopClock(room)
-        room.endAt = 0
-        recordGame(room)
-        clearPhotos(room)
-        room.phase = 'final'
-      }
-      else beginRound(room)
+      nextRound(room)
+      break
+    case 'autoNext':
+      check(typeof action.on === 'boolean', 'Choose whether rounds start by themselves.')
+      room.autoNext = action.on
+      if (!advances(room)) break
+      stopClock(room)
+      room.endAt = 0
+      timeResults(room, Date.now())
+      break
+    case 'hold':
+      check(advances(room) && room.endAt > 0, 'The results aren’t on a timer.')
+      stopClock(room)
+      room.endAt = 0
       break
     default:
       throw new InvalidAction('Unknown action.')

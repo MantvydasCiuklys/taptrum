@@ -51,7 +51,7 @@
 .tale-card small{
   position:absolute;top:0;left:50%;transform:translate(-50%,-36%);
   background:#f8f6ff;color:#201a23;border-radius:99px;line-height:1.35;
-  padding:3px .65em;white-space:nowrap;font-size:clamp(11px,9.4cqi,17px);font-weight:660;
+  padding:3px .65em;white-space:nowrap;font-size:clamp(12px,9.4cqi,17px);font-weight:660;
   box-shadow:0 2px 4px #190d1729
 }
 .tale-count{
