@@ -123,6 +123,15 @@ export function play(sound: Sound, pitch = 1) {
   for (const [at, hz, ...shape] of cues[sound]) strike(context, bus, start, [at, hz * pitch, ...shape])
 }
 
+// The silent switch on an iPhone also mutes web audio. A song someone chose to
+// play should still be heard, so ask for playback until the clip ends.
+export function playAloud() {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+  if (!session) return () => {}
+  session.type = 'playback'
+  return () => { session.type = 'auto' }
+}
+
 export function toggle() {
   enabled = !enabled
   changes.forEach(update=>update())
