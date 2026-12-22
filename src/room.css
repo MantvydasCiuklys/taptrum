@@ -468,3 +468,10 @@
 .room .round-bar>span.double-round{color:var(--lime);font-weight:650}
 
 .turn-next{margin-top:14px;text-align:center;color:var(--lime);font-weight:620}
+
+/* Five players sit as three and two, not four and a leftover. */
+@media(min-width:761px){
+  .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores):has(>:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+  .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores):has(>:nth-child(5):last-child)>*{grid-column:span 2}
+  .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores):has(>:nth-child(5):last-child)>:nth-child(4){grid-column:2/span 2}
+}
