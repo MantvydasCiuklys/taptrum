@@ -6,6 +6,7 @@ import {
 import { watchBacklog } from './backlog.mjs'
 import { atLimit, clientKey, venue, windowLimit } from './clients.mjs'
 import { guard, reportScreen } from './contain.mjs'
+import { hostAway, hostGrace } from './hosting.mjs'
 import { clearPhotos, photoAlbum } from './photo.mjs'
 import { claimSeat, withdrawClaim } from './rejoin.mjs'
 import { attachScreens } from './screens.mjs'
@@ -114,15 +115,23 @@ function enter(service, socket, action) {
   return { room, seat }
 }
 
+// Tell the players once the host has been gone long enough for one of them to take over.
+function offerHosting(rooms, room) {
+  setTimeout(() => guard('host grace', room, () => {
+    if (rooms.get(room.code) === room && hostAway(room)) publish(room)
+  }), hostGrace + 50).unref()
+}
+
 function depart(rooms, { room, seat }, leaving) {
   unbind(seat, leaving ? 'You left the room.' : undefined)
   if (seat === room.host) {
     if (leaving) closeRoom(rooms, room, 'The host ended the room.')
     else {
       refreshExpiry(rooms, room)
+      seat.seenAt = Date.now()
+      offerHosting(rooms, room)
       if (seat.playerId) {
         const player = playingSeat(room, seat)
-        seat.seenAt = Date.now()
         player.connected = false
         waitForAnswer(room, player)
         revealIfComplete(room)
@@ -223,6 +232,7 @@ function restoreRooms(service, adoptScreen, saved, savedAt) {
       rooms.set(room.code, room)
       if (tv) adoptScreen(room, tv)
       refreshExpiry(rooms, room)
+      offerHosting(rooms, room)
     })
   }
 }

@@ -2,7 +2,7 @@ import {lazy,Suspense,useState} from 'react'
 import {Check, CheckCircle2, LogOut, QrCode, UsersRound} from 'lucide-react'
 import Avatar from './Avatar'
 import {Modal,ModalTitle} from './Dialog'
-import {atCapacity,type Props} from './players'
+import {atCapacity,Face,type Props} from './players'
 import {games} from './games'
 import type {Held,Reservation,Room} from './protocol'
 import './arrivals.css'
@@ -48,6 +48,27 @@ export function ComingBack({room,action,busy}:Props){
     <p><strong>{player.name} is on another phone</strong><span>Let them back in with their score?</span></p>
     <div><button className="secondary small" disabled={busy} onClick={()=>answer(false)}>No</button>
       <button className="primary small" disabled={busy} onClick={()=>answer(true)}><Check/>Let in</button></div>
+  </div>
+}
+
+export function HostAway({room,action,busy}:Props){
+  const [hidden,hide]=useState(false)
+  if(hidden)return null
+  return <div className="coming-back" role="region" aria-label="Host offline">
+    <p><strong>{room.hostAway==='screen'?'The big screen is offline':'The host is offline'}</strong><span>Take over and keep playing on your phones?</span></p>
+    <div><button className="secondary small" onClick={()=>hide(true)}>Wait</button>
+      <button className="primary small" disabled={busy} onClick={()=>action({type:'takeHost'})}>I’ll host</button></div>
+  </div>
+}
+
+// A host on their own phone can go home without ending everyone's night.
+export function PassOn({room,action,busy}:Props){
+  const heirs=room.players.filter(p=>p.connected&&!p.left&&p.id!==room.me)
+  if(!heirs.length)return null
+  return <div className="pass-on">
+    <h3>Leave and let someone else host</h3>
+    <div>{heirs.map(p=><button key={p.id} className="secondary" disabled={busy}
+      onClick={()=>action({type:'passHost',id:p.id},()=>action({type:'leave'}))}><Face player={p} small/></button>)}</div>
   </div>
 }
 

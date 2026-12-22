@@ -224,6 +224,7 @@ export type Room = {
   practice?:boolean
   hosting?:boolean
   phoneMode?:boolean
+  hostAway?:'phone'|'screen'
   accuracyOnly?:boolean
   autoNext?:boolean // results move on by themselves
   widen?:boolean
@@ -408,6 +409,8 @@ export type Action = {position?:string} & (
  | {type:'nextGame';game?:Game}
  | {type:'remote';id:string|null}
  | {type:'kick';id:string}
+ | {type:'passHost';id:string}
+ | {type:'takeHost'}
  | {type:'letBack';id:string;allow:boolean}
  | {type:'answer';round:number;stage?:Stage; value:number|string;effect?:number;replacement?:string;second?:string;prediction?:number;bank?:boolean} //index or player id or text guess
 )

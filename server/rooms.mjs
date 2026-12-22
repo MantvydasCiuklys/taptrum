@@ -36,6 +36,7 @@ import { validBrush, validPoints } from './strokes.mjs'
 import { screenSeat } from './screens.mjs'
 import { guard, report } from './contain.mjs'
 import { noteFeat, noteRound } from './recap.mjs'
+import { handHosting, hostAway } from './hosting.mjs'
 import { answerClaim, pendingClaims } from './rejoin.mjs'
 import { postcards, forgetPostcards, makePostcard } from './postcards.mjs'
 export { check, InvalidAction } from './rules.mjs'
@@ -219,6 +220,7 @@ export function roomState(room, seat) {
   }
   Object.assign(base, friendView(room, player), teamsView(room))
   if (room.host.playerId) base.phoneMode = true
+  if (seat !== room.host && seat !== screenSeat && hostAway(room)) base.hostAway = room.host.playerId ? 'phone' : 'screen'
   if (rulesFor(room).rotates) base.turns = turnsEach(room)
   // Give the next performer a moment to prepare. Flip It and Plot Twist
   // announce their own turns, and a shared phone passes from hand to hand.
@@ -1132,6 +1134,16 @@ function beginFirstRound(room) {
   beginRound(room)
 }
 
+function changeHost(room, seat, { type, id }) {
+  if (type === 'takeHost') check(hostAway(room), 'The host is back.')
+  else check(seat === room.host && seat.playerId, 'Only a host who is playing can hand over.')
+  const heir = type === 'takeHost' ? seat : room.players.find(p => p.id === id)
+  if (heir) cancelAnswerGrace(heir)
+  const former = handHosting(room, heir)
+  if (former && !online(former) && openRoster(room)) scheduleRemoval(room, former)
+  revealIfComplete(room)
+}
+
 export function playAction(room, seat, action) {
   check(!isWaiting(room, seat), 'Wait for the host to open the lobby.')
   // Someone with a new phone may need an answer at any moment, even in a pause.
@@ -1139,6 +1151,7 @@ export function playAction(room, seat, action) {
     check(seat === room.host || seat.id === room.remote, 'Only the host can do that.')
     return answerClaim(room, action)
   }
+  if (action.type === 'passHost' || action.type === 'takeHost') return changeHost(room, seat, action)
   // Phone and TV can advance at the same moment. Ignore stale button presses.
   if (action.position != null || action.type === 'cross' || action.type === 'aim' || action.type === 'tagBag' ||
       (room.game === 'shop' && ['answer', 'reveal', 'next'].includes(action.type)) ||

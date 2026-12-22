@@ -15,7 +15,7 @@ import {surviveTranslation} from './translated'
 import {Remote} from './Remote'
 import TvButton from './TvButton'
 import HeaderTools from './HeaderTools'
-import {ComingBack,Invite,OpenRoom,Reserved} from './Arrivals'
+import {ComingBack,HostAway,Invite,OpenRoom,PassOn,Reserved} from './Arrivals'
 import { HowTo, Join, type Return } from './Home'
 import { games } from './games'
 import {accountsAvailable,chosenGroup,returnToSaving,saver,seatCall,session,wasSaving} from './groups'
@@ -148,7 +148,7 @@ function App(){
       setNotice('Connecting to Taptrum. Try again in a moment.')
       return
     }
-    if(room?.position && !['leave','end','resume','join','create','letBack'].includes(data.type)){
+    if(room?.position && !['leave','end','resume','join','create','letBack','passHost','takeHost'].includes(data.type)){
       data={...data,position:room.position}
     }
     if(data.type==='answer' && room?.stage) data={...data,stage:room.stage}
@@ -456,6 +456,7 @@ function App(){
         <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
         {panel==='exit'&&room&&(room.phase==='lobby'||room.phase==='final')&&room.night.played>1&&
           <button className="text-button exit-recap" onClick={()=>show('recap')}><Trophy/>See tonight’s recap first</button>}
+        {panel==='exit'&&room?.hosting&&<PassOn room={room} busy={busy||offline} action={action}/>}
         <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className="primary" disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
         {panel==='exit'&&room?.canSaveGroup&&room.night?.played>0&&<button className="text-button save-night" onClick={()=>{show(null);saver.set(true)}}>
           <Users/>Save this group and its wins first</button>}
@@ -464,6 +465,7 @@ function App(){
     </Modal>}
     {held&&!seated&&!restoring&&!panel&&<OpenRoom room={held} busy={busy} dismiss={()=>{forgetPlayer(held.token);setHeld(null)}}
       open={()=>{setHeld(null);action({type:'resume',code:held.code,token:held.token})}}/>}
+    {room?.hostAway&&!panel&&<HostAway room={room} action={action} busy={busy||offline}/>}
     {room?.returning&&!panel&&<ComingBack room={room} action={action} busy={busy||offline}/>}
     {saving&&room?.canSaveGroup&&!panel&&<Suspense fallback={null}><SaveGroup room={room}/></Suspense>}
     {!panel && (offline?!seated:notice)&& <div className="toast" role="status">{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</div>}
