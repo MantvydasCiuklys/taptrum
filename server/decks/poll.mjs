@@ -106,6 +106,31 @@ function ratings(page, category, prompt, choices) {
   }
 }
 
+// Published toplines from outside the US. Figures are quoted as printed in
+// each article, never derived. Add only cards whose source states every value.
+function world(page, period, category, note) {
+  return (prompt, choices) => ({
+    category, prompt, period, rows: Object.entries(choices), note,
+    source: 'YouGov', url: 'https://yougov.com/' + page,
+  })
+}
+const cuisines = world('en-gb/articles/22632-italian-cuisine-worlds-most-popular', '24 countries · 2019', 'World food',
+  'Share who like the cuisine among people who have tried it. More than 25,000 people took part.')
+const languages = world('en-gb/articles/55385-how-do-attitudes-to-language-learning-differ-across-europe',
+  'Europe · 2026', 'Languages', 'Survey in Britain, Denmark, France, Germany, Italy and Spain.')
+const loungers = world('de-de/articles/55420-deutsche-urlauber-und-die-liegenfrage-ist-der-mythos-grosser-als-die-realitat',
+  'Europe · 2026', 'By the pool', 'Survey of adults in six countries, July 2026. Between 1,018 and 2,411 people answered in each one.')
+const britishDishes = world('en-gb/articles/23758-classic-british-cuisine-ranked-britons', 'Britain · 2019', 'British classics',
+  'Share who like each dish among people who have tried it.')
+const britishFood = world('en-gb/articles/41659-part-three-favourite-cuisines-and-junk-food', 'Britain · 2022', 'British tastes',
+  'Share naming each one a favorite. Multiple picks allowed.')
+const britishSnacks = world('en-gb/articles/50393-savory-sweet-or-something-else-british-snack-preferences',
+  'Britain · 2024', 'Snack time', 'Survey of 1,000 British adults, July 2024. Multiple picks allowed.')
+const tea = world('en-gb/articles/21255-should-milk-go-cup-tea-first-or-last', 'Britain · 2018', 'Tea time',
+  'Share of British tea drinkers.')
+const india = world('articles/47610-urban-indians-name-indian-as-their-favourite-cuisine-delhi-the-best-place-for-food',
+  'India · 2023', 'Eating out', 'Survey of 1,036 adults in India, October 2023. Multiple picks allowed.')
+
 export const polls = [
   flights('Which airplane move did the most people call rude?', {
     'Reclining your seat': share(352,854), 'Waking someone to use the bathroom': share(315,850),
@@ -444,4 +469,89 @@ export const polls = [
   candy('Which old-school candy held up best in a vote?', {
     'Smarties candy rolls': 46, 'Pixy Stix': 37.7, 'Root Beer Barrels': 29.7, 'Boston Baked Beans': 23.4,
   }),
+  cuisines('Around the world, which cuisine was liked by the most people who tried it?', {
+    Italian: 84, Chinese: 78, Japanese: 71, Peruvian: 32,
+  }),
+  cuisines('Where did the most people say they like Italian food?', {
+    Italy: 99, Spain: 94, France: 92, China: 59,
+  }),
+  cuisines('Where was British food the biggest hit?', {
+    Britain: 91, Singapore: 76, Australia: 71, Japan: 20,
+  }),
+  cuisines('Where did Chinese food have the most fans?', {
+    China: 95, Singapore: 94, 'Hong Kong': 91, 'Saudi Arabia': 54,
+  }),
+  languages('Where can the most people hold a conversation in another language?', {
+    Denmark: 74, Germany: 54, Spain: 47, Britain: 21,
+  }),
+  languages('Where did the most people without a second language want to learn one?', {
+    Italy: 90, Germany: 77, Britain: 75, France: 73,
+  }),
+  loungers('Who hogs sunloungers with towels? Which country blamed itself the most?', {
+    Germany: 51, Britain: 46, Spain: 33, France: 22,
+  }),
+  loungers('Where did the most pool regulars admit to saving a sunlounger with a towel?', {
+    Italy: 45, Denmark: 42, Germany: 38, Britain: 33,
+  }),
+  world('fr-fr/articles/50444-les-repas-un-reflet-saisissant-des-differences-culturelles', '12 countries · 2024', 'Dinner time',
+    'Survey of 13,734 adults in 12 countries, May 2024.')('Where do the most people watch something while eating dinner?', {
+    Spain: 81, Australia: 74, Italy: 72, Germany: 49,
+  }),
+  world('en-gb/articles/52005-what-superpower-would-britons-pick', 'Britain · 2025', 'Superpowers',
+    'People answered in their own words. Time travel tied with teleportation.')('Which superpower did the most Britons pick?', {
+    Invisibility: 19, Flight: 15, Teleportation: 7, Healing: 6,
+  }),
+  world('en-gb/articles/55804-what-is-britains-national-dish', 'Britain · 2026', 'British classics',
+    'People answered in their own words. Survey in October 2026.')('What did the most Britons call their national dish?', {
+    'Fish and chips': 49, 'Roast dinner': 24, 'Chicken tikka masala': 3, 'Bangers and mash': 1,
+  }),
+  world('en-gb/articles/56171-the-yougov-meal-deal-experiment-what-mains-snacks-and-drinks-win-most-across-meal-deal-match-ups',
+    'Britain · 2026', 'Meal deals', 'Share of match-ups won by a meal deal with this item. 14,268 adults each chose between random pairs, or neither.',
+  )('Which item helped a British supermarket meal deal win most often?', {
+    'Roast chicken sandwich': 43, 'Still water': 37, 'Ready salted chips': 35, 'Red Bull': 17,
+  }),
+  britishDishes('Which British dish did the most people who tried it like?', {
+    'Yorkshire puddings': 85, 'Sausages and mash': 76, 'Laverbread (seaweed)': 20, 'Jellied eels': 6,
+  }),
+  britishDishes('Which British sweet treat won over the most tasters?', {
+    Scones: 85, 'Victoria sponge cake': 81, 'Sticky toffee pudding': 73, 'Deep-fried Mars bar': 22,
+  }),
+  britishFood('Which cuisine did the most Britons call a favorite?', {
+    Italian: 51, Chinese: 46, British: 43, Indian: 41,
+  }),
+  britishFood('Which of these cuisines was the most popular in Britain?', {
+    Mexican: 13, Thai: 12, American: 11, French: 5,
+  }),
+  britishFood('Which junk food did the most Britons call a favorite?', {
+    Chocolate: 37, 'Potato chips': 32, 'Takeout pizza': 31, Hamburgers: 18,
+  }),
+  britishSnacks('What mattered to the most Britons when trying a new snack?', {
+    Taste: 74, Ingredients: 50, 'Nutritional value': 41, Packaging: 18,
+  }),
+  britishSnacks('Which snack flavor combination appealed to the most Britons?', {
+    'Sweet and smoky': 62, 'Spicy and cool': 45, 'Salty and umami': 42, 'Spicy and fruity': 39,
+  }),
+  tea('Which age group was most likely to pour the milk in before the tea?', {
+    '65 and over': 32, '50 to 64': 24, '25 to 49': 15, '18 to 24': 4,
+  }),
+  tea('Which answer was the most common for favorite British tea brand?', {
+    'Yorkshire Tea': 25, 'PG Tips': 22, Tetley: 16, 'No favorite, or not sure': 7,
+  }),
+  india('Which fast food chain did the most people in India call a favorite?', {
+    'McDonald’s': 46, KFC: 42, 'Pizza Hut': 27, 'Burger King': 24,
+  }),
+  india('Which coffee or tea chain was the most popular in India?', {
+    Starbucks: 50, Barista: 20, 'Costa Coffee': 14, 'Chai Sutta Bar': 13,
+  }),
+  {
+    prompt: 'What did the most Europeans see as a main benefit of learning a language?',
+    period: 'EU · 2023', category: 'Languages', source: 'European Commission',
+    rows: Object.entries({
+      'Working in another country': 51, 'Understanding other cultures': 45,
+      'Using it on vacation abroad': 42, 'Using it at work': 40,
+    }),
+    note: 'Nearly 27,000 people in 27 EU countries, September–October 2023. Multiple picks allowed.',
+    url: 'https://education.ec.europa.eu/news/europeans-strive-toward-multilingualism-and-value-language-diversity-according-to-latest-eurobarometer',
+    license: 'https://creativecommons.org/licenses/by/4.0/',
+  },
 ]
