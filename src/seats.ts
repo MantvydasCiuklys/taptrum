@@ -44,8 +44,22 @@ export function currentSeat(){return current}
 
 export function forgetPlayer(token:string){
   try {
-    if(restore<Seat|null>('last-player',null)?.token===token)localStorage.removeItem('taptrum-last-player')
+    for(const role of ['last-player','last-host'])
+      if(restore<Seat|null>(role,null)?.token===token)localStorage.removeItem('taptrum-'+role)
   } catch {}
+}
+
+// Closing the tab loses its seat, even though the room stays open for a
+// while. Remember the host's too, so the home page can offer the way back.
+export function rememberHost(){
+  if(!current||Date.now()-(current.updated??0)<60_000)return
+  current={...current,updated:Date.now()}
+  store('last-host',current)
+}
+
+export function recentSeats(){
+  return ['last-host','last-player'].map(role=>restore<Seat|undefined>(role,undefined)).filter(valid)
+    .filter(seat=>Date.now()-(seat.updated??0)<3*60*60_000)
 }
 
 // Same-origin tabs can scan the same invite. A newer successful handoff
