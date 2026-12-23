@@ -20,7 +20,7 @@ function Recap({cards,players}:{cards:NonNullable<Room['performance']>;players:R
     {best>1&&<div className="act-streak"><Flame/>Best streak · {best} in a row</div>}
     <div className="act-log">
       {cards.map((card,i)=><div key={i} className={best>1&&i>=end-best&&i<end?'in-streak':''}>
-        {card.solved?<Check aria-label="Solved"/>:card.foul?<OctagonX className="act-foul" aria-label="Buzzed"/>:<X aria-label="Passed"/>}{card.word}
+        {card.solved?<Check aria-label="Solved"/>:card.foul?<OctagonX className="act-foul" aria-label="Buzzed"/>:<X aria-label="Passed"/>}<span className="act-word">{card.word}</span>
         {card.foul&&<span className="guessed-by">Slipped up</span>}
         {card.guesser&&<span className="guessed-by">{players.find(p=>p.id===card.guesser)?.name}</span>}
       </div>)}
