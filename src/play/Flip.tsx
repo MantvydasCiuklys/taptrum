@@ -67,7 +67,7 @@ function Scoreboard({room}:Props){
       step==='countdown'?'Get ready to give clues in '+seconds+'…':
       live?'Look at the phone. Give clues without saying the word.':'When the phone goes up, start giving clues.'}</p>
     {live&&(room.me==='host'&&!room.practice?<TurnBoard room={room} scored="right"/>:<Tally room={room}/>)}
-    {next&&<span className="flip-next">Up next · {next.name}</span>}
+    {next&&<span className="flip-next">{next.id===room.me?'You’re up next':'Up next · '+next.name}</span>}
     {!room.practice&&room.me==='host'&&<ScoreList room={board}/>}
   </div>
 }
@@ -95,7 +95,7 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
     </div>
     {room.flip?.lastWord&&<p>Last card · <b>{room.flip.lastWord}</b></p>}
     {next&&<div className="flip-handoff">
-      <span className="flip-next">Up next · {next.name}{!!room.endAt&&' in '+seconds+'s'}</span>
+      <span className="flip-next">{next.id===room.me?'You’re up next':'Up next · '+next.name}{!!room.endAt&&' in '+seconds+'s'}</span>
       {canHold&&!!room.endAt&&<button className="small secondary" disabled={busy}
         onClick={()=>action({type:'flipHold',round:room.round})}><Pause/>Hold recap</button>}
     </div>}

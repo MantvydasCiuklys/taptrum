@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {Crown,Ellipsis} from 'lucide-react'
+import {ChevronDown,Crown,Ellipsis} from 'lucide-react'
 import Avatar from './Avatar'
 import {seatCall,type PastNight,type Standing} from './groups'
 import {PastNights} from './PastNights'
@@ -8,8 +8,12 @@ import type {Room} from './protocol'
 export const plural=(n:number,word:string)=>n+' '+word+(n===1?'':'s')
 
 export function Table({standings,me,pick}:{standings:Standing[];me?:string;pick?:(s:Standing)=>void}){
+  const [all,showAll]=useState(false)
   const most=standings[0]?.wins??0
-  return <div className="night-scores">{standings.map(s=>
+  // Keep the past nights below in reach. Hiding one or two people saves nothing.
+  const short=!all&&standings.length>7
+  const shown=short?standings.filter((s,i)=>i<5||s.id===me):standings
+  return <div className="night-scores">{shown.map(s=>
     <div key={s.id} className={s.id===me?'mine':''}>
       <span className="face"><Avatar index={s.avatar} size={32}/>
         <span className="all-time-name"><span className="name" title={s.name}>{s.name}</span>
@@ -18,7 +22,9 @@ export function Table({standings,me,pick}:{standings:Standing[];me?:string;pick?
       <span className="tally"><b>{s.wins}</b> {s.wins===1?'win':'wins'}</span>
       {pick&&<button className="icon" aria-label={'Manage '+s.name} onClick={()=>pick(s)}><Ellipsis/></button>}
     </div>
-  )}</div>
+  )}
+    {short&&<button className="text-button all-people" onClick={()=>showAll(true)}>Show all {standings.length} people<ChevronDown/></button>}
+  </div>
 }
 
 export function AllTime({room}:{room:Room}){
