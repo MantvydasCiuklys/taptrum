@@ -84,7 +84,6 @@
 .up-next b{color:#fff;font-size:20px;font-weight:670;letter-spacing:-.035em}
 .up-next svg{color:var(--lime)}
 .waiting-queue{margin:9px 0}
-.waiting-queue+.instructions{margin-top:14px}
 @media(max-width:760px){
   .lobby-title .open-night span{display:none}
   .lobby-title .open-night{padding:0 8px;gap:4px}

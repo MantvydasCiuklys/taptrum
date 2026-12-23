@@ -35,13 +35,13 @@
   .flip-roster .lobby-setting{padding:9px 0}
 }
 .theme-flip .topbar :is(.brand,.head-help,.mute,.head-exit,.cast-button){min-height:44px;min-width:40px}
-.lobby-title,.scan h2,.roster-head,.roster-head h2,.empty-roster,.face,.players button,.player-strip,.player-strip>span,.start-line,.lobby-setting,.min-count,.open-player,.standby,.in-label,.party-icons{
+.lobby-title,.scan h2,.roster-head,.roster-head h2,.empty-roster,.face,.players button,.start-line,.lobby-setting,.min-count,.open-player,.standby,.in-label,.party-icons{
  display:flex;align-items:center;justify-content:center;gap:12px;
 }
 .room .small,.text-button{font-size:14px;min-height:39px;height:auto;gap:7px;font-weight:580;color:var(--light)}
 .room .small{padding:0 15px}
 .text-button:hover{color:white}
-.room .small svg,.text-button svg,.copy-link svg,.player-strip>span>svg,.min-count svg{width:17px;height:17px}
+.room .small svg,.text-button svg,.copy-link svg,.min-count svg{width:17px;height:17px}
 .lobby-title{margin:0 auto 30px;gap:18px}
 .lobby-title .game-art{width:88px;height:58px;border-radius:11px}
 .lobby-title h1{font-size:clamp(34px,3vw,54px);margin-right:auto;line-height:1.15}
@@ -52,7 +52,7 @@
 .qr-link{display:block;width:min(100%,34vh);margin:23px auto 21px;cursor:zoom-in;border-radius:16px;transition:opacity .2s}
 .qr-link:hover{opacity:.93}
 .qr-code{width:100%;height:auto;border-radius:16px}
-.scan p,.player-strip{font-size:15px;font-weight:520}
+.scan p{font-size:15px;font-weight:520}
 .code,.zoom h2{font:800 clamp(41px,3.8vw,68px)/1.2 var(--display);letter-spacing:.085em;padding-left:.085em;margin:0 0 17px;user-select:all;color:var(--lime)}
 .scan input{font-size:16px;height:43px;text-align:center;min-width:0;width:100%;margin-top:10px;grid-column:1/-1}
 .invite-actions{display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%}
@@ -111,20 +111,33 @@
 .pair-groups .face{max-width:100%}
 .waiting{max-width:455px}
 .in-label{font-size:15px;color:var(--lime);font-weight:550;gap:6px}
-.waiting h1{margin:18px auto 12px;font-size:clamp(32px,3vw,45px)}
 .standby{gap:10px;font-size:16px}
 .standby i{height:7px;width:7px;background:var(--lime);border-radius:100%;animation:pulse 1.8s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px #d2ff541c}}
-.instructions{margin:28px 0 22px;padding:0;text-align:left;overflow:hidden}
-.instructions .game-art{height:auto;aspect-ratio:2.04}
-.instructions>div{padding:24px}
-.instructions h3{font-size:18px;letter-spacing:-.024em}
-.instructions p{font-size:15px;margin-top:8px}
-.instructions h3:nth-of-type(2){margin-top:22px}
-.player-strip{justify-content:space-between;gap:14px}
-.player-strip>span{gap:9px}
-.party-icons{gap:0}
-.party-icons .avatar{margin-left:-7px;box-shadow:0 0 0 2px var(--bg)}
+.instructions{margin:14px 0 6px;padding:14px;text-align:left;display:flex;align-items:flex-start;gap:14px}
+.instructions .game-art{width:92px;height:auto;aspect-ratio:1.5;border-radius:11px;flex:none}
+.instructions>div{min-width:0;flex:1}
+.instructions h1{font-size:21px;line-height:1.2;letter-spacing:-.03em;text-align:left;margin:0}
+.instructions p{font-size:15px;line-height:1.42;margin-top:5px}
+/* A guest's own seat, then everyone they're playing with. */
+.you-card{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.you-card .guest-edit{flex:0 1 auto;min-width:0;gap:12px;text-align:left;border-radius:16px;padding:6px 10px 6px 0;min-height:68px;color:#fff}
+.you-card .guest-edit>span:not(.avatar){min-width:0;display:block}
+.you-card small{display:block;font-size:14px;font-weight:600;color:var(--lime);margin-bottom:1px}
+.you-card strong{display:block;font:740 25px/1.15 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere}
+.you-card .lucide-pencil{width:16px;height:16px;flex:none;color:var(--text)}
+.waiting .standby{margin:12px 0 18px;padding:12px 14px;border-radius:13px;background:#d2ff540d;color:#e4e4ee;font-size:16px}
+.in-the-room{text-align:left}
+.in-the-room h2{display:flex;align-items:center;gap:8px;font-size:17px;letter-spacing:-.02em;margin:0 0 9px}
+.in-the-room h2 span{font:600 13px var(--body);padding:3px 8px;border-radius:8px;background:#ffffff0d;color:#cecfd8}
+.in-the-room h2 small{margin-left:auto;font:550 14px var(--body);letter-spacing:0;color:var(--text)}
+.in-the-room ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.in-the-room li{position:relative;display:flex;align-items:center;gap:7px;max-width:100%;padding:6px 13px 6px 7px;border-radius:24px;background:var(--panel)}
+.in-the-room .face{gap:8px;font-size:15px}
+.in-the-room li.me{box-shadow:inset 0 0 0 1px #d2ff5455}
+.in-the-room li>svg{width:16px;height:16px;color:#ffcf95}
+.in-the-room li:has(.wave-badge){background:#d2ff541c;box-shadow:inset 0 0 0 2px var(--lime)}
+@media(prefers-reduced-motion:no-preference){.in-the-room li{animation:arrive .35s ease-out}@keyframes arrive{from{opacity:0;transform:scale(.85)}}}
 @media(min-width:761px) and (max-height:810px){
  .room{padding:23px 0 34px}
  .lobby{max-width:1000px}
@@ -178,7 +191,6 @@
  .players .avatar{width:30px!important;height:30px!important}
  .start{padding:0 14px;min-width:0;font-size:15px;min-height:44px;height:44px}
  .lobby-setting{padding:12px 0}
- .instructions>div{padding:20px}
 }
 .offline-scan{margin:28px auto;display:grid;max-width:230px;justify-items:center;gap:14px;padding-block:12px}
 .offline-scan>svg{width:42px;height:42px;color:var(--text)}
@@ -194,7 +206,9 @@
 .seat-options .remote-roster{margin:0;text-align:left;font-size:13px;flex:1}
 .seat-options .remote-roster span{max-width:10em}
 .empty-roster .here-button{margin-top:10px}
-.seat-options .here-button{min-height:37px}
+.seat-options .here-button{min-height:40px}
+.seat-options .teams-control{margin:0}
+.seat-options .remote-roster{flex:1 0 100%}
 .screen-switch{width:fit-content;margin:-10px auto 13px;color:var(--text)}
 .remote-panel .invite-button{justify-content:center;margin:0;min-height:44px;letter-spacing:0}
 .remote-panel .invite-button span{display:inline}
@@ -262,9 +276,6 @@
   .waiting .waiting-queue button.open-night,.waiting .sit-once{font-size:13px;padding:0 4px}
 }
 .edit-guest{text-align:left}
-.waiting .guest-edit{display:inline-flex;gap:9px;min-height:42px;padding:0 11px;color:#e2e2e9;background:#ffffff08;border-radius:24px;max-width:100%;overflow-wrap:anywhere}
-.waiting .guest-edit:hover{background:#ffffff11}
-.waiting .guest-edit svg.lucide-pencil{color:var(--text);width:14px;height:14px}
 .join-form .optional-icon{color:var(--text);margin-left:8px;font-size:13px;font-weight:490}
 
 .waiting .fresh-questions{display:flex;align-items:flex-start;text-align:left;gap:12px;width:100%;margin:0 auto 17px;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer}
@@ -286,4 +297,21 @@
  .room.lobby .scan-demo{display:none}
  .room.lobby .empty-roster{min-height:0;padding-block:6px 10px}
  .room.lobby .lobby-setting{padding:7px 0}
+}
+.app .room.waiting:not(.sitting-out){margin-block:0 auto;padding-top:22px}
+@media(max-width:359px){
+  .you-card .guest-edit{gap:9px}
+  .you-card .guest-edit .avatar{width:44px!important;height:44px!important}
+  .you-card strong{font-size:19px}
+  .you-card .wave-button{min-width:0;padding-inline:11px}
+}
+/* A big group on a laptop: three to a row keeps the settings in view. */
+@media(min-width:1100px) and (max-height:820px){
+  .room.lobby .players:has(>:nth-child(7)){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .room.lobby .players:has(>:nth-child(7)) button{padding:5px 9px}
+  .room.lobby .players:has(>:nth-child(7)) .face{gap:7px;font-size:15px}
+  .room.lobby .players:has(>:nth-child(7)) .avatar{width:28px!important;height:28px!important}
+  .room.lobby .players:has(>:nth-child(7)) .lucide-ellipsis{display:none}
+  .room.lobby .players:has(>:nth-child(7)) .rest-status{font-size:0}
+  .room.lobby .seat-options{margin-bottom:12px}
 }

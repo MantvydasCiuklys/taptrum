@@ -1,7 +1,5 @@
-.waiting-profile{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
-.waiting-profile .guest-edit{min-width:0;padding:0 12px 0 7px;min-height:44px}
-.waiting-profile .guest-edit>span:not(.avatar){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wave-button{
+  flex:none;white-space:nowrap;
   min-width:94px;min-height:44px;gap:6px;border-radius:22px;border:1px solid var(--line-hi);
   color:#e4e4ee;font-size:14px;font-weight:570;background:var(--panel)
 }

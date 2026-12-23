@@ -34,17 +34,17 @@ export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?
       'Pack complete. Replay to reshuffle all '+count(custom.count)+'.'}</p></div>
   }
   if(room.randomCategory && !custom){
-    if(!change)return <span className="supply-count">{fresh(deck.fresh)}</span>
+    if(!change)return null
     return <div className="quiz-supply"><p><Layers/>Play again for {level}questions in a new random category.</p></div>
   }
   const remaining=topics.length?deck.topics.filter(t=>topics.includes(t.name)).reduce((sum,t)=>sum+t.fresh,0):deck.fresh
+  // Only worth a line once the questions could run out.
+  if(!custom&&remaining>=100)return null
   const elsewhere=deck.fresh-remaining
   const builtIns=room.total-(custom?Math.min(custom.builtinNext?Math.floor(room.total/2):Math.ceil(room.total/2),left):0)
   const tight=remaining<builtIns
   if(!change)return <span className="supply-count">{custom?left+' custom left':
     fresh(remaining)+(tight&&elsewhere>0&&room.widen?' + other topics':'')}</span>
-  // Only worth a line once the questions could run out.
-  if(!custom&&remaining>=100)return null
   const more=tight&&elsewhere>0
   const offer=more&&room.widen===false
   return <div className="quiz-supply">
