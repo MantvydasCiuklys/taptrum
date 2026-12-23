@@ -104,6 +104,7 @@ body{min-width:260px}
 button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
 button{border:none;background:none;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .19s,opacity .18s,color .18s,background-color .18s,border-color .18s;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;line-height:1.25}
 button:disabled{cursor:default}
+button[data-sending]{outline:2px solid #fafafdb3;outline-offset:-2px}
 button:not(:disabled):active{transform:scale(.977)}
 button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 /* Keep native interaction, form semantics and high contrast rendering. */

@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
 import {retryQuickly} from './reconnect'
+import {markSending} from './sending'
 import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
@@ -143,7 +144,8 @@ function App(){
     if(active.current) return
     const entering=data.type==='create'||data.type==='join'||data.type==='resume'
     // The library can paint before the first handshake. Socket.IO buffers a
-    // single entry request until connected, with the same 8s expiry below.
+    // single entry request until connected. Allow for the handshake too, or a
+    // slow network gives up just as the connection is ready.
     // Never queue gameplay moves or compete with an existing seat's resume.
     const connecting=!socket.connected
     if(connecting&&(!entering||!socket.active||currentSeat())){
@@ -159,8 +161,10 @@ function App(){
     active.current=true
     setBusy(true)
     setError('')
+    const sent=markSending()
     setNotice(connecting?'Connecting to Taptrum…':'')
-    socket.timeout(8000).emit('action',data,(err:Error|null,result:Ack)=>{
+    socket.timeout(connecting?25_000:8000).emit('action',data,(err:Error|null,result:Ack)=>{
+      sent()
       setBusy(false)
       active.current=false
       if(connecting)setNotice('')

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { EventEmitter } from 'node:events'
 import { createServer } from 'node:http'
 import { test } from 'node:test'
 import { Server } from 'socket.io'
@@ -38,4 +39,15 @@ test('a device gives up quickly on a server that hangs while it restarts', async
   await new Promise(done => socket.once('connect', done))
   assert.ok(hung >= 1, 'the first try hangs')
   assert.ok(Date.now() - started < 6000, 'the next try gets through')
+})
+
+test('a device that has not connected yet gets time for a slow network', () => {
+  const limits = []
+  const io = Object.assign(new EventEmitter(), { timeout: ms => limits.push(ms) })
+  retryQuickly({ io })
+  io.emit('reconnect_attempt', 1)
+  io.emit('open')
+  io.emit('reconnect_attempt', 1)
+  io.emit('reconnect_attempt', 4)
+  assert.deepEqual(limits, [20000, 4000, 20000])
 })
