@@ -7,7 +7,7 @@ import { estimatePoints } from '../shared/estimate.mjs'
 import { flipPlayer } from './flip.mjs'
 import { dubBallot, setEffect } from './dub.mjs'
 import { shuffle } from './deal.mjs'
-import { phraseKey, sameAnswer, sameWord } from './guessing.mjs'
+import { phraseKey, sameAnswer, solvesWord } from './guessing.mjs'
 import { check, cleanText } from './validation.mjs'
 
 // Rules for the games too small to need a module of their own. Views return
@@ -276,7 +276,7 @@ export function imposterScore(room) {
   const { card, players } = room
   if (card.votes) {
     const text = cleanText(players.find(p => p.id === card.imposter)?.answer, 40)
-    card.lastGuess = { ...card.lastGuess, ...(text ? { text } : {}), right: !!text && sameWord(text, card.word) }
+    card.lastGuess = { ...card.lastGuess, ...(text ? { text } : {}), right: !!text && solvesWord(text, card.word) }
     for (const p of players) p.answer = card.votes[p.id]
   }
   const stolen = card.lastGuess?.right

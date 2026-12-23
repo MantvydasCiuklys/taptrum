@@ -67,8 +67,8 @@ export function sameWord(guess, word) {
   return !!value && (isName(value, key) || plural(value, key) || plural(key, value) || slipped(value, key))
 }
 
-// No Echo's guesser gets one try and no hint, so other names for the word
-// count too. Elsewhere tree and Christmas tree are two different answers.
+// No Echo's guesser and a caught imposter get one try and no hint, so other names
+// for the word count too. Elsewhere tree and Christmas tree are different answers.
 export function solvesWord(guess, word) {
   const key = normalized(word)
   const names = Object.hasOwn(wordAliases, key) ? wordAliases[key] : []

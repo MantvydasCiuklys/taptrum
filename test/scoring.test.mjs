@@ -243,11 +243,12 @@ test('majority games need three players', () => {
 })
 
 // Everyone names the imposter, who then answers with the given guess.
-function catchImposter(guess, closeWords = false) {
+function catchImposter(guess, closeWords = false, dealt = undefined) {
   const room = lobby('imposter', 4)
   if (closeWords) send(room, room.host, { type: 'configure', closeWords: true })
   send(room, room.host, { type: 'start' })
   send(room, room.host, { type: 'vote' })
+  if (dealt) room.card.word = dealt
   const { imposter, word } = room.card
   const spy = room.players.find(p => p.id === imposter)
   const insiders = room.players.filter(p => p !== spy)
@@ -282,6 +283,11 @@ test('a caught imposter can steal points by naming the word', () => {
       assert.deepEqual([safe.spy, safe.insiders], [0, [500, 500, 500]])
     }
   }
+})
+
+test('a caught imposter may use another name for the word', () => {
+  assert.equal(catchImposter('the chemist', false, 'pharmacy').view.lastGuess.right, true)
+  assert.equal(catchImposter('hospital', false, 'pharmacy').view.lastGuess.right, false)
 })
 
 test('a caught imposter who leaves gives up the last guess', () => {
