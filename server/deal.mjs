@@ -36,6 +36,7 @@ import { edits } from './decks/edits.mjs'
 import { spotlight } from './decks/spotlight.mjs'
 import { cities } from './decks/atlas.mjs'
 import { famousCities, obscureCities } from './decks/city-levels.mjs'
+import { isWidelyKnown } from './decks/identity-levels.mjs'
 import { jobs } from './decks/jobs.mjs'
 import { trainCases } from './decks/train.mjs'
 import { exhibits } from './decks/museum.mjs'
@@ -453,6 +454,10 @@ export function take(room, count, filter) {
       const level = Math.floor(((room.round ?? 1) - 1) * 3 / total)
       const tier = leastUsed.filter(i => cards[i].level === level)
       if (tier.length) leastUsed = tier
+    }
+    if (game === 'identity' && !selectedTopics(room).length) {
+      const known = leastUsed.filter(i => isWidelyKnown(cards[i]))
+      if (known.length) leastUsed = known
     }
     if (game === 'atlas') {
       // Mostly deal cities that people can roughly place, with a harder
