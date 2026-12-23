@@ -1,6 +1,7 @@
 import {useLayoutEffect,useRef,useState} from 'react'
 import {Bookmark,MinusCircle,ArrowDown, ArrowRight, ArrowUp, Check, ChevronRight, Crown, Heart, ListMusic, ListPlus, Plus, Search, Shuffle, Trophy, Users, X} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
+import Avatar from './Avatar'
 import {Face, type Props} from './players'
 import {GameArt} from './GameArt'
 import {games,isTeam} from './games'
@@ -32,14 +33,19 @@ export function Tonight({room,ended}:{room:Room;ended?:boolean}){
   const {games:results,wins}=room.night
   const leaders=room.players.filter(p=>!p.left).sort((a,b)=>(wins[b.id]||0)-(wins[a.id]||0))
   const most=wins[leaders[0]?.id]||0
+  // A long tail of zeros pushes the awards off the screen.
+  const none=leaders.filter(p=>!wins[p.id]&&p.id!==room.me)
+  const rest=leaders.length>6&&none.length>2?none:[]
+  const shown=leaders.filter(p=>!rest.includes(p))
   return <>
     {!ended&&<p>Finish first with at least one point to earn a win. Tied leaders each get a win.{room.teams?" In team games, the whole winning team does.":""}</p>}
     <div className="night-scores">
-      {leaders.map(p=><div key={p.id} className={p.id===room.me?'mine':''}>
+      {shown.map(p=><div key={p.id} className={p.id===room.me?'mine':''}>
         <Face player={p} small/>
         {most>0&&wins[p.id]===most&&<Crown/>}
         <b>{wins[p.id]||0}</b><span>{wins[p.id]===1?'win':'wins'}</span>
       </div>)}
+      {rest.length>0&&<div className="winless"><span className="winless-faces">{rest.map(p=><Avatar key={p.id} index={p.avatar} size={30}/>)}</span><span>No wins yet</span></div>}
     </div>
     <Recap room={room}/>
     <h3>Recently played</h3>
@@ -192,14 +198,14 @@ export function NightButton(props:Props){
       onClick={()=>setPanel('queue')}>
       {control?<ListPlus/>:selected?<Check/>:<Heart/>}
       <span>{control?'Queue':selected?'Your suggestion':'Suggest a game'}</span>
-      {number>0&&control?<b>{number}</b>:requests>0&&control?<i role="img" aria-label="New suggestions"/>:null}
+      {number>0&&control?<b>{number}</b>:requests>0&&control?<b className="asked" aria-label={requests+(requests===1?' suggestion':' suggestions')} role="img"><Heart/>{requests}</b>:null}
     </button>
     {(panel==='mix'||panel==='lists')?<Modal key={panel} className="night" close={back}>
       <Lineups {...props} kind={panel} back={back}/>
     </Modal>:panel==='skips'?<Modal key={panel} className="night planner" close={back} pinned tools={done(back)}>
       <ModalTitle>Skip tonight</ModalTitle>
       <Queue {...props} view={panel} open={setPanel}/>
-    </Modal>:panel&&<Modal className="night planner" close={close} pinned tools={<>
+    </Modal>:panel&&<Modal className={'night planner'+(panel==='standings'?' recap-night':'')} close={close} pinned tools={<>
       {(room.night.played>0||room.group)&&<div className="night-tabs">
         <button aria-pressed={panel==='queue'} onClick={back}><ListMusic/>Queue</button>
         <button aria-pressed={panel==='standings'} onClick={()=>setPanel('standings')}><Trophy/>Standings</button>

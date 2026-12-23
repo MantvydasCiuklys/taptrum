@@ -190,7 +190,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   const selected=room.players.find(p=>p.id===person)
   const remote=room.players.find(p=>p.id===room.remote)
   useEffect(()=>{window.scrollTo(0,0)},[changing])
-  if(changing && (!me || me===remote)) return <Library busy={busy} current={room.game} joined={count} cancel={()=>setChanging(false)} choose={(id,topics)=>action({type:'game',game:id,topics},()=>setChanging(false))}/>
+  if(changing && (!me || me===remote)) return <Library busy={busy} current={room.game} joined={count} wanted={room.suggestions.map(s=>s.game)} cancel={()=>setChanging(false)} choose={(id,topics)=>action({type:'game',game:id,topics},()=>setChanging(false))}/>
 
   if(me&&!room.hosting) return <WaitingRoom room={room} me={me} busy={busy} waves={waving} action={action} change={()=>setChanging(true)}/>
   const need=game.min-count

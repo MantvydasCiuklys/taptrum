@@ -112,7 +112,7 @@ function Preview({view,close,back,refresh}:{view:View;close:()=>void;back:()=>vo
       <span aria-hidden="true">{large?<ZoomOut/>:<ZoomIn/>}</span>
     </div>
       <p role="status">{problem||(ask?'Remove this poster from this browser? Downloaded copies will stay on your device.':
-        existing?item.title:kept?'Saved here. Find it in My posters on the home screen.':
+        existing?item.title:kept?'Find it in My posters on the home screen.':
         personal?'Check the artwork for personal details before sharing.':
         named?'Includes your friends’ names, but no room code.':'Made on this device. No names or room code included.')}</p>
       {ask?<div className="dialog-actions">
@@ -121,7 +121,7 @@ function Preview({view,close,back,refresh}:{view:View;close:()=>void;back:()=>vo
       </div>:<>
         <div className="dialog-actions">
           {!existing&&<button className="secondary" onClick={save} disabled={pending||kept}>
-            {kept?<><BookmarkCheck/>Saved</>:<><Bookmark/>Save here</>}
+            {kept?<><BookmarkCheck/>Saved</>:<><Bookmark/>Add to My posters</>}
           </button>}
           {allowShare&&<button className="secondary share-print" aria-label="Share" title="Share" onClick={share}><Share2/></button>}
           <a className="primary" href={url} download={item.file.name}><Download/>Download</a>

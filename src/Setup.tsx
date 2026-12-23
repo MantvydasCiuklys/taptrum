@@ -127,8 +127,20 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       closeWords:game==='imposter'?closeWords:undefined,
       accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},()=>{dropDraft(game);close()})
   }
+  // A stray tap outside shouldn't throw away a pack someone just picked.
+  const now=JSON.stringify([rounds,turns,columns,pace,accuracyOnly,difficulty,closeWords,selection,selected,reshuffle])
+  const [before]=useState(now)
+  const [leaving,leave]=useState(false)
+  if(leaving)return <Modal close={()=>leave(false)} className="setup-leave">
+    <ModalTitle>Apply your changes?</ModalTitle>
+    <p>{selected?'Your custom cards and new settings aren’t in the game yet.':'The new settings aren’t in the game yet.'}</p>
+    <div className="dialog-actions">
+      <button className="secondary" onClick={close}>Discard</button>
+      <button className="primary" disabled={busy||missingPairs} onClick={apply}>Apply</button>
+    </div>
+  </Modal>
   return <>
-  <Modal pinned close={close} className="setup">
+  <Modal pinned close={()=>now===before?close():leave(true)} className="setup">
     <ModalTitle>Game settings</ModalTitle>
     <div className="setup-body">
       {game==='picture'&&<fieldset>
@@ -231,7 +243,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
     </div>
     <div className="setup-actions">
       {missingPairs&&<p role="status">Add a second word to each custom card, remove the pack or choose Classic.</p>}
-      <button className="text-button" onClick={()=>{pick(meta.rounds);setTurns(turns&&usualTurns(players));setColumns(3);pair(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
+      <button className="text-button" onClick={()=>{pick(meta.rounds);setTurns(turns&&usualTurns(players));setColumns(3);pair(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);setReshuffle(false)}}>Reset</button>
       {length&&<span className="setup-length" aria-live="polite"><Clock3/>About {length} min</span>}
       <button className="primary" aria-label="Apply settings" onClick={apply} disabled={busy||missingPairs}>Apply <i>settings</i></button>
     </div>

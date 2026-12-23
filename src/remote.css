@@ -11,7 +11,7 @@ button.phone-remote{display:flex;align-items:center;gap:7px;min-height:39px;padd
 .remote-hint,.remote-lobby,.remote-lobby>div,.remote-lobby .remote-selection,.remote-roster{display:flex;justify-content:center;align-items:center;gap:8px}
 .remote-hint{color:var(--lime);font-size:15px;font-weight:580;margin:12px auto}
 .remote-hint svg{width:18px;height:18px}
-.remote-lobby{margin:18px auto 0;flex-direction:column;align-items:stretch}
+.remote-lobby{margin:18px auto 24px;flex-direction:column;align-items:stretch}
 .remote-lobby>div{justify-content:space-between}
 .remote-lobby .lobby-setting{border:0;padding:0}
 .remote-lobby .lobby-setting .settings-summary{display:none}
@@ -30,3 +30,4 @@ button.remote-next{margin:12px auto 0;min-width:210px}
   button.phone-remote{min-width:36px;margin:0}
   .phone-remote span{display:none}
 }
+.person-menu h3~.secondary{margin-top:12px}

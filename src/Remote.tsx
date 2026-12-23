@@ -13,6 +13,7 @@ import './remote.css'
 
 export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;close:()=>void}){
   const [leaving,remove]=useState(false)
+  const [handing,hand]=useState(false)
   const [asking,ask]=useState(false)
   const [problem,setProblem]=useState('')
   const canAsk=!!room.group&&(room.me==='host'||room.hosting)
@@ -25,17 +26,23 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
         <button className="secondary" onClick={()=>remove(false)}>Cancel</button>
         <button className="primary danger" disabled={busy} onClick={()=>action({type:'kick',id:player.id},close)}>Remove player</button>
       </div>
+    </>:handing?<><ModalTitle>Make {player.name} the host?</ModalTitle>
+      <p>Their phone will start games and change settings. You stay in as a player.</p>
+      <div className="dialog-actions">
+        <button className="secondary" onClick={()=>hand(false)}>Cancel</button>
+        <button className="primary" disabled={busy||!player.connected} onClick={()=>action({type:'passHost',id:player.id},close)}>Make host</button>
+      </div>
     </>:<>
       <ModalTitle><Face player={player}/></ModalTitle>
       {player.team!==undefined&&<button className="secondary" disabled={busy}
         onClick={()=>action({type:'teams',op:'switch',id:player.id},close)}><ArrowLeftRight/>Move to {teamNames[1-player.team]}</button>}
       {!room.hosting&&!player.resting&&<>
-      <h3>TV remote</h3>
+      <h3>{linked?'Running the game':'Need a hand?'}</h3>
       <p>{linked?'This phone can start games, change settings and move through rounds. The big screen keeps its controls.':
         'Let this player run the game from their phone. You can still use the big screen at any time.'}</p>
       {!linked&&other&&<p>The remote will move from {other.name} to {lastWord(player.name)}.</p>}
-      <button className="primary" disabled={busy||(!linked&&!player.connected)}
-        onClick={()=>action({type:'remote',id:linked?null:player.id},close)}><MonitorPlay/>{linked?'Take back remote':'Give TV remote'}</button>
+      <button className="secondary" disabled={busy||(!linked&&!player.connected)}
+        onClick={()=>action({type:'remote',id:linked?null:player.id},close)}><MonitorPlay/>{linked?'Take back the remote':'Let '+lastWord(player.name)+' run the game'}</button>
       </>}
       {!room.hosting&&!linked&&<>
         <p className="rest-help">{player.resting?'Sitting out the next game. They’ll rejoin automatically when the lobby opens again.':'Stepping away? Save their seat and game night wins for one game.'}</p>
@@ -45,7 +52,7 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
         </button>
       </>}
       {room.hosting&&!player.resting&&<button className="secondary" disabled={busy||!player.connected}
-        onClick={()=>action({type:'passHost',id:player.id},close)}><ArrowLeftRight/>Make {player.name} the host</button>}
+        onClick={()=>hand(true)}><ArrowLeftRight/>Make {player.name} the host</button>}
       {canAsk&&<button className="text-button" disabled={asking} onClick={async()=>{
         ask(true)
         const reply=await seatCall('askAgain',{player:player.id})
@@ -95,5 +102,5 @@ export function Remote({room,busy,action,back}:Props&{back:()=>void}){
 }
 
 export function RemoteHint(){
-  return <p className="remote-hint"><Radio/>You have the TV remote</p>
+  return <p className="remote-hint"><Radio/>You can run the game from this phone</p>
 }

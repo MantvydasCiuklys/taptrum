@@ -325,6 +325,7 @@ function App(){
         rememberPlayer(next)
         rememberQuestion(next)
       }
+      if(prev&&prev.code===next.code&&next.hosting&&!prev.hosting&&prev.me!=='host')setNotice('You’re the host now. Your phone runs the game.')
       last.current=next
       if(results.current?.code!==next.code)results.current=null
       if(next.night?.played)results.current=next
@@ -337,12 +338,13 @@ function App(){
       .on('state',onState).on('closed',(reason:string)=>{
         if(offerRejoin(reason,currentSeat()?.code))return
         const night=results.current
-        const guest=last.current&&last.current.me!=='host'
+        const guest=last.current&&last.current.me!=='host'&&!last.current.hosting
+        const wasHost=night?.me==='host'||!!night?.hosting
         results.current=null
         clearRoom(reason)
         // A host has seen the results already, so one game isn't worth a stop.
-        const ended=reason==='The host ended the room.'||night?.me==='host'&&reason==='You left the room.'
-        if(ended&&night&&!night.sharedPhone&&night.night.played>(night.me==='host'?1:0)){
+        const ended=reason==='The host ended the room.'||wasHost&&reason==='You left the room.'
+        if(ended&&night&&!night.sharedPhone&&night.night.played>(wasHost?1:0)){
           setNotice('')
           setFarewell(night)
           window.scrollTo(0,0)
@@ -487,7 +489,7 @@ function App(){
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy||offline} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy||offline} returnLobby={()=>show('lobby')}/>}
       </Suspense></Safety>}
-    {panel==='recap'&&room?.night&&<Modal className="night recap-night" close={()=>show(null)} pinned>
+    {panel==='recap'&&room?.night&&<Modal className="night recap-night" close={()=>show('exit')} pinned>
       <ModalTitle>Tonight’s recap</ModalTitle>
       <Suspense fallback={<p role="status">Loading…</p>}><Tonight room={room}/></Suspense>
     </Modal>}

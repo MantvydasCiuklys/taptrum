@@ -47,3 +47,5 @@
 .invite-now .pass-on>div{justify-content:center}
 .invite-now .arrival-count + .text-button,.invite-now .text-button:last-child{margin:16px auto 0}
 .invite-now .pass-on{margin:20px 0 4px}
+.pass-on button[aria-pressed=true]{border-color:var(--lime);background:#d2ff5414}
+.pass-on .pass-now{width:100%;margin-top:12px;padding:8px 14px}

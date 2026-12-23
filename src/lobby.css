@@ -312,7 +312,6 @@
   .room.lobby .players:has(>:nth-child(7)) button{padding:5px 9px}
   .room.lobby .players:has(>:nth-child(7)) .face{gap:7px;font-size:15px}
   .room.lobby .players:has(>:nth-child(7)) .avatar{width:28px!important;height:28px!important}
-  .room.lobby .players:has(>:nth-child(7)) .lucide-ellipsis{display:none}
   .room.lobby .players:has(>:nth-child(7)) .rest-status{font-size:0}
   .room.lobby .seat-options{margin-bottom:12px}
 }
