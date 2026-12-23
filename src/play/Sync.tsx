@@ -23,7 +23,7 @@ export default function Sync({room,busy,action}:Props){
     <Prompt title={room.prompt} caption={caption}/>
     {reveal?<div className="pair-groups">{groups.map(group=>
       <section key={group.ids[0]} className={group.ids.length>1?'matched':''}>
-        <h3>{group.text}</h3>
+        <h3>{[group.text,...group.also??[]].join(' · ')}</h3>
         <div>{room.players.filter(p=>group.ids.includes(p.id)).map(p=>
           <Face key={p.id} player={p} small/>
         )}</div>

@@ -324,7 +324,7 @@ export type Room = {
   avoid?: string[]
   performance?: {word:string;solved:boolean;guesser?:string;foul?:boolean}[]
   referee?: string // Off Limits with four or more players
-  matches?: {text:string;ids:string[]}[]
+  matches?: {text:string;also?:string[];ids:string[]}[]
   respondents?: number // number of private responses in Read the Room
   authors?: string[] // reveal only, aligned with the shuffled replies
   mine?: number // index of a player's own reply
