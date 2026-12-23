@@ -42,3 +42,19 @@
 .person-options{display:grid;gap:10px;margin:18px 0}
 .manage-group .text-button.remove{color:#ff9b8c}
 .manage-group .group-names{margin-bottom:12px}
+.night-scores .tally{font-size:14px;color:var(--text)}
+.tally b{font-size:16px;color:#fafafd;margin-right:3px}
+@media(max-width:539px){
+  .group-strip{flex-wrap:wrap;gap:6px 8px}
+  .group-strip>span{width:100%}
+  .group-strip>div{max-width:calc(100% - 52px)}
+}
+@media(max-width:400px){
+  .manage-group .night-scores>div{padding-inline:11px 4px}
+  .manage-group .tally{display:grid;justify-items:end;font-size:13px;line-height:1.25}
+  .manage-group .tally b{margin:0}
+}
+@media(max-width:340px){
+  .manage-group .night-scores>div{gap:5px}
+  .manage-group .lucide-crown{display:none}
+}

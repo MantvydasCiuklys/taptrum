@@ -15,7 +15,7 @@ export function Table({standings,me,pick}:{standings:Standing[];me?:string;pick?
         <span className="all-time-name"><span className="name" title={s.name}>{s.name}</span>
           <small>{plural(s.games,'game')} · {plural(s.nights,'night')}</small></span></span>
       {most>0&&s.wins===most&&<Crown aria-label="Most wins"/>}
-      <b>{s.wins}</b><span>{s.wins===1?'win':'wins'}</span>
+      <span className="tally"><b>{s.wins}</b> {s.wins===1?'win':'wins'}</span>
       {pick&&<button className="icon" aria-label={'Manage '+s.name} onClick={()=>pick(s)}><Ellipsis/></button>}
     </div>
   )}</div>
