@@ -206,3 +206,12 @@
   .sample-side .shelf-action,.sample-side .shelf-tally{margin-top:14px}
   .sample-side .shelf-reveal .shelf-solution h1{font-size:20px}
 }
+
+/* What each player was asked about, and whether they remembered. */
+.shelf-team{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:clamp(14px,2.4dvh,24px)}
+.shelf-team>div{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 12px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.shelf-team .face{min-width:0;margin-right:auto}
+.shelf-team .shelf-art{position:relative;flex:none;width:36px;height:36px}
+.shelf-team svg.lucide{flex:none;width:20px;height:20px;color:var(--red)}
+.shelf-team .right{border-color:#d2ff5466}
+.shelf-team .right svg.lucide{color:var(--lime)}

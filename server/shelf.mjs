@@ -73,7 +73,13 @@ export function shelfView(room, seat, reveal) {
     if (reveal) question.correct = correct
     if (seat.answer !== undefined) view.answer = seat.answer
   }
-  if (reveal) Object.assign(shelf, { hits: card.hits, count: card.count })
+  if (reveal) {
+    const team = answering(room).map(({ id, answer }) => {
+      const { kind, item, choices, correct } = card.questions[id]
+      return { id, item: kind === 'locate' ? item : choices[correct], right: answer === correct }
+    })
+    Object.assign(shelf, { hits: card.hits, count: card.count, team })
+  }
   return view
 }
 
@@ -84,10 +90,12 @@ export function shelfSubmit(room, player, value) {
   check(Number.isInteger(value) && value >= 0 && value < count, 'Choose one of the available answers.')
 }
 
+// Count a submitted answer even if that phone has since disconnected.
+const answering = room => room.players.filter(p => room.card.questions[p.id] && (p.socket || p.connected || p.answer !== undefined))
+
 export function shelfScore(room) {
   const { card, team } = room
-  // Count a submitted answer even if that phone has since disconnected.
-  const players = room.players.filter(p => card.questions[p.id] && (p.socket || p.connected || p.answer !== undefined))
+  const players = answering(room)
   card.count = players.length
   card.hits = players.filter(p => p.answer === card.questions[p.id].correct).length
   team.total += card.count

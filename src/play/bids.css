@@ -175,3 +175,5 @@
  .sample-side .auction.bidding .auction-note{grid-column:1/-1;grid-row:4}
  .sample-side .auction.bidding .auction-actions{grid-column:1/-1}
 }
+
+.lot-value small{font-size:.68em;font-weight:600;color:var(--text)}

@@ -44,11 +44,16 @@ export default function Signal({room,action,busy}:Props){
     const hits=results.filter(c=>c.correct).length
     return <>
       <Prompt title={hits&&hits===results.length?'Perfect round!':hits+' of '+results.length+' delivered'} caption="Team result"/>
-      <div className="signal-results">{results.map(c=>{
+      {/* A miss is the story, so say what was called and what was heard. */}
+      <div className="signal-results">{results.slice().sort((a,b)=>Number(a.correct)-Number(b.correct)).map(c=>{
         const to=room.players.find(p=>p.id===c.to)!
-        return <div key={c.to}>
+        const from=room.players.find(p=>p.id===c.from)
+        return <div key={c.to} className={c.correct?undefined:'mixed-up'}>
           <Face player={to} small me={room.me}/>
-          <Symbol name={c.symbol}/>
+          {c.correct?<Symbol name={c.symbol}/>:<p>
+            <span>{from?.id===room.me?'You':from?.name} said <b>{c.symbol}</b></span>
+            <span>{c.chosen?<>Tapped <b>{c.chosen}</b></>:'No tap'}</span>
+          </p>}
           {c.correct?<Check aria-label="Correct"/>:<X aria-label="Missed"/>}
         </div>
       })}</div>

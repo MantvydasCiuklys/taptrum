@@ -69,7 +69,7 @@ function Results({poll,order,gain}:{poll:PollState;order:string;gain:number}){
                 <div className="bp-stat"><b>{rank}</b><span>{poll.items[i]}</span><strong>{percentages[i]}%</strong></div>
                 <div className="bp-track"><div style={{width:percentages[i]+'%'}}/></div>
               </th>
-              {!!ranks.length&&<td><b className={ranks[i]===rank?'bp-hit':''}>{ranks[i]}</b></td>}
+              {!!ranks.length&&<td><b className={ranks[i]===rank?'bp-hit':''}>#{ranks[i]}</b></td>}
               {order&&<td><b className={guess===rank?'bp-hit':''}>{guess}</b></td>}
             </tr>
           })}</tbody>

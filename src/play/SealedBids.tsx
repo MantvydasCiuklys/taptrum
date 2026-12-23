@@ -32,17 +32,17 @@ function Receipt({room,sale,bid}:{room:Room;sale:Sale;bid:number}){
   const tied=winners.some(w=>w.split)
   return <div className="sale-receipt">
     {room.me!=='host'&&<span className={'sale-profit'+(got?.points?' paid':'')}>
-      {got?(got.points?'+'+got.points+(got.split?' · Split':''):'No profit'):bid?'Outbid':'No bid'}
+      {got?(got.points?'+'+got.points.toLocaleString()+(got.split?' · Split':''):'No profit'):bid?'Outbid':'No bid'}
       {got?<small>{sale.value} − {bid} bid{sale.value<bid?' · Overpaid':''}</small>:
         !!bid&&<small>{bid} bid · Needed {winners.at(-1)?.bid}</small>}
     </span>}
     {!winners.length?<span className="unsold">No bids</span>:
       <div className="sale-winners">
         {shown.map(({id,bid,points})=><div key={id} className={room.me===id?'my-sale':''}>
-          <b>{players.get(id)?.name}</b><span><Coins/>{bid}</span><strong>+{points}</strong>
+          <b>{players.get(id)?.name}</b><span>bid <Coins/>{bid}</span><strong>+{points.toLocaleString()}</strong>
         </div>)}
         {overflow&&shared?<div>
-          <b>{winners.length-shown.length} tied</b><span><Coins/>{shared.bid}</span><strong>+{shared.points}</strong>
+          <b>{winners.length-shown.length} tied</b><span><Coins/>{shared.bid}</span><strong>+{shared.points.toLocaleString()}</strong>
         </div>:null}
         {overflow?<span>Points each after split</span>:
           tied&&<span>Shared profit</span>}
@@ -88,7 +88,7 @@ export default function SealedBids({room,busy,action}:Props){
         return <div key={i} className={'lot lot-'+i}>
           <div className="lot-key"><span className="lot-art"><Icon strokeWidth={1.9}/></span>
             <span className="lot-name">{name}</span>
-            {price&&<span className="lot-value"><Coins/>{price.value}</span>}
+            {price&&<span className="lot-value"><small>Worth</small><Coins/>{price.value}</span>}
           </div>
           {price?<Receipt room={room} sale={price} bid={bids[i]}/>:!host&&
             <div className="lot-counter">

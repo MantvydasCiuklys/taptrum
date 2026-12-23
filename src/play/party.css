@@ -61,3 +61,6 @@
   .host-action{justify-content:center}
   .host-action .text-button{order:1;width:100%}
 }
+
+.reply-grid>.sole{grid-column:1/-1}
+.match.host .reply-grid>.sole>span:first-child{font-size:1.25em}

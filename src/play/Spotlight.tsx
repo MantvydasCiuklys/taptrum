@@ -46,6 +46,7 @@ export default function Spotlight({room,busy,action}:Props){
       })}</div>
       {reveal?room.correct===undefined?<Hint label="No points awarded."/>:<div className="spot-recap">
         <p>{name} predicted <b>{room.prediction}</b> {room.prediction===1?'match':'matches'} · <b>{matched.length}</b> guessed right</p>
+        {room.prediction===matched.length?<p className="positive">Exact! +500</p>:<p>An exact prediction earns 500.</p>}
       </div>:<Hint positive={locked} label={locked?mine?'Locked in · You predicted '+room.prediction+' '+(room.prediction===1?'match':'matches'):'Guess locked in':
         host?'Everyone guesses the featured player’s answer in secret.':mine?'Pick an answer, then predict how many will match you.':'Tap your guess. Keep it secret until the reveal.'}/>}
     </>}

@@ -37,6 +37,8 @@ function Council({room,action,busy}:Props){
   return <div className="council">
     <h1>Whose answer do you trust?</h1>
     <p>{room.category} · {host?'Back one player on your phone.':'Vote for one player. You can back yourself.'}</p>
+    <p className="council-question">{room.prompt}</p>
+    {guess!=null&&<p className="sealed-guess">Your answer: <b>{room.choices?.[guess]}</b></p>}
     <div className="backers">
       {players.map(p=><button key={p.id} disabled={locked||busy||host}
         aria-pressed={!host?selected===p.id:undefined} onClick={()=>setDraft(p.id+'|'+(stake??''))}>
@@ -56,7 +58,6 @@ function Council({room,action,busy}:Props){
     </div>:<p className="vault-stake">A hit puts 500 points in the pot.</p>}
     {!host&&(!locked?<button className="primary" disabled={!ready||busy} onClick={lock}><Check/>Lock vote</button>:
       <Hint positive label={'Backed '+(friend?.id===room.me?'yourself':friend?.name)+(pot>0?' · '+(bank?'Bank it':'Risk it'):'')}/>)}
-    {guess!=null&&<p className="sealed-guess">Your answer · {room.choices?.[guess]}</p>}
   </div>
 }
 
@@ -67,6 +68,14 @@ function Recap({room}:View){
   const votes=Object.values(ballots)
   const supporters=Object.values(room.answers??{})
   const names=room.players.filter(p=>guesses[p.id]!=null)
+  const own=guesses[room.me]
+  const rows=names.map(p=>{
+    const right=guesses[p.id]===room.correct
+    return <div key={p.id} className={right?'right':''}>
+      <Face player={p} small me={room.me}/>
+      <span className={right?'positive':''}>{room.choices![guesses[p.id]]}</span>
+    </div>
+  })
   const banks=votes.filter(Boolean).length
   const last=room.round===room.total
   const award=(stake??0)+(last&&!banked?previousPot:0)
@@ -86,9 +95,11 @@ function Recap({room}:View){
         supporters.filter(id=>id===selected).length+' of '+supporters.length+' votes for '+expert.name}</p>}
     </div>
     {room.fact&&<p>{room.fact}</p>}
-    {names.length>0&&<details><summary>Everyone’s answers</summary>
-      {names.map(p=><div key={p.id}><Face player={p} small me={room.me}/><span className={guesses[p.id]===room.correct?'positive':''}>{room.choices![guesses[p.id]]}</span></div>)}
-    </details>}
+    {names.length>0&&(room.me==='host'?<div className="vault-answers">{rows}</div>:<>
+      {own!=null&&own!==answer&&<p className={own===room.correct?'positive':''}>
+        {own===room.correct?'You had it right!':'You said '+room.choices![own]+'.'}</p>}
+      <details><summary>Everyone’s answers</summary>{rows}</details>
+    </>)}
   </div>
 }
 

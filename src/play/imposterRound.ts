@@ -90,7 +90,7 @@ export function verdict(room:Room){
   const runner=others[0]
   if(!runner)return ''
   if(room.caught)return ballot.length===1?'One vote was enough to catch '+lastWord(spy.name)+'.':
-    hits+' of '+votes(ballot.length)+' went to '+lastWord(spy.name)+'. Caught by '+votes(hits-runner.count)+'!'
+    hits+' of '+votes(ballot.length)+' went to '+lastWord(spy.name)+'.'
   if(hits===runner.count)return 'Tied at '+votes(hits)+' each. '+spy.name+' slips away.'
   if(!hits)return (room.closeWords?'Under the radar! ':'Perfect bluff! ')+'Nobody voted for '+lastWord(spy.name)+'.'
   if(runner.count===others[1]?.count)return 'The top suspects tied at '+votes(runner.count)+' each. '+spy.name+' drew '+votes(hits)+'.'

@@ -95,7 +95,7 @@ function Report({room}:{room:Room}){
       <div><span>{personal?'Your clue':names.get(item.id)}</span>
         {choice?<b className={got?'hit':'missed'}>{got?<><Check/>+500</>:<><X/>Missed</>}</b>:
         personal&&item.solves>0?<b className="hit"><Check/>+500</b>:
-        <b>{item.attempts?item.solves+'/'+item.attempts+' solved':'No guesses'}</b>}</div>
+        <b className={item.solves?'hit':undefined}>{item.attempts?item.solves+'/'+item.attempts+' solved'+(item.solves?' · +500':''):'No guesses'}</b>}</div>
       <h2>{item.text}</h2>
       <Pair places={places} pair={item.pair}/>
       {choice&&!got&&<small>You picked {places[Number(choice[0])]} and {places[Number(choice[1])]}.</small>}

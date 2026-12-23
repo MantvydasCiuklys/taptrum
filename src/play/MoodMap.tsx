@@ -2,6 +2,7 @@ import {useId,useState,type CSSProperties,type PointerEvent} from 'react'
 import {Check,MapPin,Move,Target} from 'lucide-react'
 import {moodPin,moodPoints,pinDistance,pinPosition,validPin} from '../../shared/mood.mjs'
 import {Face,type Props} from '../players'
+import Avatar from '../Avatar'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
@@ -98,6 +99,7 @@ export default function MoodMap({room,busy,action}:Props){
   const scaleY=point&&Math.abs(point.x-50)>10&&point.y>=27&&point.y<=61?15:50
   const guesses=reveal&&placed?guessesFor(room,target,scaleY):[]
   const chosen=guesses.find(g=>g.player.id===highlight)||guesses.find(g=>g.player.id===room.me)||guesses[0]
+  const together=chosen?guesses.filter(g=>g.distance===chosen.distance):[]
   const title=mine?'Your take':reveal?star.name+'’s take':'Predict '+star.name+'’s pin'
   const hint=mine?'Rate it on both scales. Friends guess your pin.':
     'How would '+star.name+' rate it on both scales?'
@@ -109,7 +111,8 @@ export default function MoodMap({room,busy,action}:Props){
       {reveal&&!placed&&<p>No pin from {star.name} this round. Nobody scored.</p>}
       {reveal&&placed&&!guesses.length&&<p>Nobody guessed this time.</p>}
       {reveal&&chosen&&<p className="mood-insight">
-        {chosen.player.id===room.me?'You':chosen.player.name}
+        {together.length>1&&chosen.distance<=6?together.length===2?together.map(g=>g.player.id===room.me?'You':g.player.name).join(' and '):together.length+' players':
+          chosen.player.id===room.me?'You':chosen.player.name}
         {chosen.distance<1?' landed right on the pin!':chosen.distance<=6?' hit the bullseye!':
           ' landed '+Math.round(chosen.distance)+' steps away.'}
       </p>}
@@ -135,7 +138,7 @@ export default function MoodMap({room,busy,action}:Props){
           </svg>}
           <div className={'mood-point'+(point.y>84?' inverted':'')} style={styleAt(point)}><MapPin/></div>
           {guesses.map(g=><span className={'guess-dot'+(chosen===g?' selected':'')} aria-hidden="true"
-            style={{...styleAt(g.label),'--order':g.index} as CSSProperties} key={g.player.id}>{g.index}</span>)}
+            style={{...styleAt(g.label),'--order':g.index} as CSSProperties} key={g.player.id}><Avatar index={g.player.avatar} size={30}/></span>)}
         </>}
       </div>
     </div>
@@ -148,8 +151,8 @@ export default function MoodMap({room,busy,action}:Props){
     </div>}
     {guesses.length>0&&<div className="mood-guesses" role="group" aria-label="Compare guesses">
       {guesses.map(g=><button key={g.player.id} aria-pressed={g===chosen} onClick={()=>focus(g.player.id)}>
-        <b>{g.index}</b><span>{g.player.id===room.me?'You':g.player.name}</span>
-        <strong>{g.gain?'+'+g.gain.toLocaleString():'0'}</strong>
+        <Avatar index={g.player.avatar} size={26}/><span>{g.player.id===room.me?'You':g.player.name}</span>
+        <strong className={g.gain?'positive':undefined}>{g.gain?'+'+g.gain.toLocaleString():'0'}</strong>
       </button>)}
     </div>}
   </section>

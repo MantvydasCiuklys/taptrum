@@ -159,7 +159,8 @@ export function guessWord(room, player, text, points, left = 1) {
   // Show a near miss to nobody else, or it gives the word away.
   if (!correct && almostName(value, key)) return { correct, close: true }
   room.guesses.push({ id: player.id, text: correct ? '' : guess, correct })
-  if (room.guesses.length > 10) room.guesses.shift()
+  // The results list everyone who solved it, so let go of old misses first.
+  if (room.guesses.length > 10) room.guesses.splice(Math.max(0, room.guesses.findIndex(g => !g.correct)), 1)
   if (correct) {
     player.answer = true
     player.gain = points

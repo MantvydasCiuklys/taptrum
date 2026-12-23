@@ -2,6 +2,7 @@ import {useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
 import {ArrowLeft,ArrowRight,CheckCircle2,ImageOff,RefreshCw,Star,X} from 'lucide-react'
 import {itemArt,objectLabel} from '../../shared/shelf.mjs'
 import type {Props} from '../players'
+import Avatar from '../Avatar'
 import type {CloseUp} from '../protocol'
 import {play} from '../sound'
 import './lens.css'
@@ -46,13 +47,15 @@ function Grid({room,open,final=false}:View&{open?:(slot:number)=>void;final?:boo
     {tiles.map((tile,slot)=>{
       const resolved=tile.stars!==undefined
       const full=resolved||final
-      const label='Close-up '+(slot+1)+', '+(full?objectLabel(tile.item)+', ':'')+
+      const finder=tile.stars?room.players.find(p=>p.id===tile.by):undefined
+      const label='Close-up '+(slot+1)+', '+(full?objectLabel(tile.item)+', ':'')+(final&&finder?'found by '+finder.name+', ':'')+
         (tile.stars!==undefined?stars(tile.stars):final?'still open':stars(3-tile.removed.length)+' available')
       const classes='lens-tile'+(resolved?tile.stars?' matched':' missed':final?' unfinished':'')
       const contents=<>
         <Picture tile={tile} full={full}/>
         <b className="lens-number">{slot+1}</b>
         {full&&<span className="lens-value">{resolved?<><Star/>{tile.stars}</>:'Open'}</span>}
+        {final&&finder&&<span className="lens-finder"><Avatar index={finder.avatar} size={30}/></span>}
         {!final&&last===slot&&<span key={tile.removed.length+'-'+tile.stars} className="lens-flash"/>}
       </>
       return open&&!resolved?

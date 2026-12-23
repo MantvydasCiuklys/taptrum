@@ -702,3 +702,5 @@
   .match.host .guess-side{margin-top:14px;padding:16px 20px;min-height:184px}
   .match.host .guesses{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
 }
+.identity-details summary{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 14px;border:1px solid var(--line-hi);border-radius:13px;font-weight:600}
+.identity-list b small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--text)}
