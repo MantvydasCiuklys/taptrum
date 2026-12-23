@@ -1,7 +1,7 @@
 import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
 import { Check, RotateCcw, X } from 'lucide-react'
-import type { Props } from '../players'
+import {Voters,type Props} from '../players'
 import { Prompt, Hint, useVisibleAction } from './controls'
 
 export default function Timeline({room,busy,action}:Props){
@@ -16,6 +16,8 @@ export default function Timeline({room,busy,action}:Props){
   useLastCall(room,locked,lock)
   const items=room.choices!.map((text,i)=>({text,i,year:room.years?.[i]}))
   if(reveal)items.sort((a,b)=>a.year!-b.year!)
+  // Events from the same year count in either order.
+  const right=(answer:string,index:number)=>room.years?.[Number(answer[index])]===items[index].year
   function pick(i:number){
     setDraft((order.includes(i)?order.filter(x=>x!==i):[...order,i]).join(''))
   }
@@ -26,7 +28,8 @@ export default function Timeline({room,busy,action}:Props){
         <button disabled={host||reveal||locked||busy} className={year!=null?'dated':selection.includes(i)?'ordered':''} onClick={()=>pick(i)} key={i}>
           <b>{year??(selection.includes(i)?selection.indexOf(i)+1:'ABCD'[i])}</b>
           <span>{text}</span>
-          {reveal&&!host&&locked&&(selection[index]===i?<Check aria-label="Correct position"/>:<X aria-label="Wrong position"/>)}
+          {reveal&&!host&&locked&&(right(selection.join(''),index)?<Check aria-label="Correct position"/>:<X aria-label="Wrong position"/>)}
+          {host&&<Voters room={room} value={answer=>right(String(answer),index)} label="Placed right by"/>}
         </button>)}
     </div>
     {!host&&!locked&&!reveal&&<div ref={controls} className="sequence-controls">
