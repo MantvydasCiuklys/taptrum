@@ -77,8 +77,34 @@
 .tv-game .host-action>span{font-size:20px}
 .tv-game .take-break{margin-block:90px}
 .tv-game .gameplay{margin-block:44px 24px}
+.tv-game .round-bar~.gameplay:not([hidden]){padding-top:calc(var(--tv-spare,0px)*.42)}
+.tv-board:has(.round-bar~.gameplay:not([hidden])){padding-bottom:calc(var(--tv-spare,0px)*.58)}
 .tv-game .gameplay .question h1{font-size:46px}
-.tv-game .kicker,.tv-game .fact,.tv-game .hint{font-size:20px}
+.tv-game .kicker,.tv-game .fact,.tv-game .hint,.tv-game .phone-help{font-size:20px}
+.tv-game .phone-help{color:#dadae2}
+/* Read from a sofa, the faces matter as much as the count beside them. */
+.tv-game .voters .avatar{width:32px!important;height:32px!important;margin-left:-2px}
+.tv-game .voters:has(>:nth-child(7)) .avatar{width:28px!important;height:28px!important;margin-left:-5px}
+.tv-game .market-grid button>.voters:has(>:nth-child(6)) .avatar{width:20px!important;height:20px!important;margin-left:-5px}
+.tv-game .guesses>div{font-size:22px;margin-top:14px}
+.tv-game .guesses .avatar{width:36px!important;height:36px!important}
+.tv-game .guess-side h3{font-size:22px}
+.tv-game .edit-instruction{font-size:28px;font-weight:700;color:#fff}
+.tv-game .crew li{width:118px;font-size:18px}
+.tv-game .crew .avatar,.tv-game .crew:has(li:nth-child(7)) .avatar{width:52px!important;height:52px!important}
+.tv-game .crew:has(li:nth-child(7)){max-width:530px}
+.tv-game .crew:has(li:nth-child(7)) li{width:118px;font-size:18px}
+.tv-game .crew:has(li:nth-child(9)){max-width:790px}
+.tv-game .pair-groups section>div{gap:12px 28px}
+.tv-game .pair-groups .face{gap:7px}
+.tv-game .pair-groups h3{font-size:34px}
+.tv-game .final-answer h2{font-size:25px}
+.tv-game .final-answer .expert{font-size:27px;max-width:660px;padding:16px 22px}
+.tv-game .final-answer .expert .face{font-size:23px}
+.tv-game .final-answer .positive{font-size:24px;font-weight:650}
+.tv-game .vault-answers>div{font-size:20px}
+.tv-game .vault-answers .face{font-size:18px}
+.tv-game .cab-leads{font-size:22px}
 .tv-game .results h1{font-size:52px}
 .tv-game .scores>div,.tv-game .scores .face{font-size:18px}
 .tv-game .scores:not(.final-scores){grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}

@@ -244,8 +244,8 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
         <span>{answered} / {eligible.length} {step.status}</span>
         {holdouts.length>0&&<em>Waiting for {holdouts.join(' and ')}</em>}
       </div>:!reveal&&room.phoneMode&&step.status&&eligible.length>1&&<div className="phone-count" role="status"><Users/>{answered} / {eligible.length} {step.status}</div>}
-      {!reveal&&me&&scored&&<PhoneScore room={room} key={room.round}/>}
       {!reveal&&upNext}
+      {!reveal&&me&&scored&&<PhoneScore room={room} key={room.round}/>}
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}
     {reveal&&host&&scored&&!hidesStandings(room)&&<TeamBoard room={room}/>}
@@ -268,7 +268,7 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
     <p>{games[room.game].title} · {solo.before===undefined?room.total+' rounds':solo.record?'New personal best! It was '+solo.before.toLocaleString()+'.':'Your best is '+solo.before.toLocaleString()+'.'}</p>
   </>
   const pair=pairResult(room)
-  const title=room.teams?teamResult(room):pair?pair:!winners.length?'No points this time':winners.length>1?'It’s a tie!':
+  const title=room.teams?teamResult(room):pair?pair:!winners.length?'No points this time':winners.length===2?winners.map(p=>p.id===room.me?'You':p.name).sort((a,b)=>Number(b==='You')-Number(a==='You')).join(' & ')+' win!':winners.length>1?'It’s a tie!':
     winners[0].id===room.me?'You win!':winners[0].name+' wins!'
   // On your own phone your own finish comes first.
   const me=room.players.find(p=>p.id===room.me)

@@ -23,7 +23,7 @@
 .dub-script form>div{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .dub-script small,.dub-script form p,.dub-projection .dub-audio{font-size:13px;letter-spacing:-.01em;color:var(--text);line-height:1.42}
 .dub-script form p{margin:12px 0 0}
-.dub-projection h2{font:600 clamp(16px,1.95cqi,25px)/1.32 var(--body);letter-spacing:-.03em;margin:15px auto 0;text-align:center}
+.dub-projection h2{font:600 clamp(16px,1.95cqi,25px)/1.32 var(--body);letter-spacing:-.03em;margin:0 auto 14px;text-align:center}
 .dub-projection .dub-audio{display:flex;align-items:center;gap:6px;justify-content:center;margin:10px auto 0}
 .dub-audio svg.lucide{width:15px;height:15px}
 .dub-stage .dub-ballot h1{font-size:clamp(20px,2.3cqi,30px);margin:0 0 16px}

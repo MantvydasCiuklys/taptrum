@@ -188,6 +188,7 @@ function Reel({room,busy,action}:Props){
   const heading=reveal?!high?'No votes this time':ties>1?'Tied for first':'Best line':locked?'Vote locked in':alone?'Waiting for votes':'Pick the funniest take'
   return <section className={'dub-stage dub-reel'+(n>6?' dub-long':'')}>
     <div className="dub-projection">
+      <h2>{room.prompt}</h2>
       <div className="dub-screen">
         <DubFilm scene={scene} key={[index,manual?.repeat].join('.')} speaking={voice.speaking}
           subtitled={rolling&&(!audible||!voice.ready||voice.unavailable)}/>
@@ -198,7 +199,6 @@ function Reel({room,busy,action}:Props){
           <strong>{line}</strong>
         </div>
       </div>
-      <h2>{room.prompt}</h2>
       {(speaker||!!manual)&&!room.display&&
         <p className="dub-audio">{!enabled?<><VolumeX/>Muted · captions only</>:
           voice.unavailable?<><VolumeX/>Tap play to retry the voice</>:

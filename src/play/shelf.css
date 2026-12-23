@@ -215,3 +215,15 @@
 .shelf-team>div>svg.lucide{flex:none;width:20px;height:20px;color:var(--red)}
 .shelf-team .right{border-color:#d2ff5466}
 .shelf-team>.right>svg.lucide{color:var(--lime)}
+
+.shelf-team small{font-size:14px;color:var(--text);text-align:right;line-height:1.2}
+/* A wide screen has room for the names beside the shelf. */
+@container shelf (min-width:900px){
+  .shelf-recap:has(.shelf-team){display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;gap:clamp(24px,3cqi,40px)}
+  .host .shelf-recap .shelf-cabinet{width:clamp(300px,100dvh - 300px,520px)}
+  .shelf-team{grid-template-columns:1fr;margin-top:0;gap:9px}
+  .shelf-team:has(>:nth-child(7)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shelf-team .face{font-size:19px}
+  .shelf-team:has(>:nth-child(7)) .face{font-size:17px}
+  .shelf-team:has(>:nth-child(7)) small{display:none}
+}

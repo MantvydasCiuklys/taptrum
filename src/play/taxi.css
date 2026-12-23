@@ -2,11 +2,12 @@
 .cab-map{display:block;width:100%;height:auto;border-radius:22px;overflow:hidden;background:#272937}
 .cab-board{display:grid;grid-template-columns:1.26fr 1fr;align-items:center;text-align:left;gap:clamp(20px,3vw,54px)}
 .cab-board>div{min-width:0}
-.cab-crew,.cab-crew>div,.cab-leads,.cab-leads span,.cab-label,.cab-chart>div,.cab-chart :is(b,span),.cab-lock{
+.cab-crew,.cab-crew>div,.cab-label,.cab-chart>div,.cab-chart :is(b,span),.cab-lock{
   display:flex;align-items:center;gap:9px
 }
-.cab-leads{margin-top:16px;justify-content:center;gap:12px 24px;flex-wrap:wrap;font-size:16px}
-.cab-leads span{min-width:0;overflow-wrap:anywhere}
+.cab-leads{list-style:none;display:grid;gap:11px;margin:18px 0 0;padding:0;font-size:18px;font-weight:560;color:#e4e4ea}
+.cab-leads li{display:flex;align-items:center;gap:10px;min-width:0;overflow-wrap:anywhere}
+.cab-leads svg{flex:none}
 .cab-flight{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
   margin:16px auto 0;max-width:430px;color:#c6c6d0;font-size:16px;font-weight:560

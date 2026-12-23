@@ -85,6 +85,7 @@ export default function BaggageCheck({room,action,busy}:Props){
       }else if(ack.correct)play('ready')
     })
   }
+  const short=stars===1?room.players.filter(p=>p.connected&&p.eligible!==false&&owners.filter(o=>o?.id===p.id).length<quota).map(p=>p.name):[]
   const title=!target?'Belt closed':stars===3?'Perfect inspection!':stars===2?'Every cart is full!':stars===1?target-count===1?'So close! One bag short':(target-count)+' bags short':'Try another belt'
   return <section className={'bag-stage'+(playing?' inspecting':'')}>
     <header className="belt-head">
@@ -98,10 +99,10 @@ export default function BaggageCheck({room,action,busy}:Props){
     <p className={'belt-help'+(miss?' mismatch':'')} role="status">
       {playing?message||guidance:stars!==undefined?
         !target?'No players were connected when the belt closed.':
-        count+' of '+target+' bags tagged · '+misses+(misses===1?' miss':' misses'):
+        count+' of '+target+' bags tagged · '+misses+(misses===1?' miss':' misses')+(short.length?' · Still short: '+short.join(', '):''):
         rule===undefined&&room.me!=='host'?
           room.round<room.total?'You’ll join the next inspection.':'Watch the last inspection.':
-          !target?'Waiting for inspectors to reconnect.':'Read your rule. If you need the same bag, ask a friend to release it.'}
+          !target?'Waiting for inspectors to reconnect.':'Your rule is on your phone. Tap the bags that fit it. If you need the same bag, ask a friend to release it.'}
     </p>
     <div className="belt-grid">
       {belt.map((bag,i)=>{

@@ -35,7 +35,7 @@ export function nextStep(room:Room){
     }
     if(room.performer)return ''
     if(room.game==='setlist')return ''
-    if(room.game==='table')return 'seated'
+    if(room.game==='table')return room.me==='host'?'':'seated'
     if(room.game==='draw'||room.game==='identity')return 'solved'
     if(room.game==='atlas'||room.game==='mood')return 'pinned'
     if(room.game==='likely'||room.game==='dilemma')return 'voted'
