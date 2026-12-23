@@ -104,7 +104,8 @@ function Crew({room}:{room:Room}){
       return <div key={id} className={done?'cab-ok':row?'cab-error':''}>
         <Icon aria-hidden/>
         <span><b>{id===room.me?'You':member?.name}</b>
-          <small>{row?taxiControls[control].title+' · '+taxiControls[control].buttons[row.correct]:
+          <small>{row?done?taxiControls[control].title+' · '+taxiControls[control].buttons[row.correct]:
+            (row.answer===undefined?'No tap':taxiControls[control].buttons[row.answer])+' · Needed '+taxiControls[control].buttons[row.correct]:
             !member?.connected?'Offline':control===0?'Driver':control===1?'Navigator':taxiControls[control].title}</small>
         </span>
         {done?<Check aria-label={row?'Correct':'Ready'}/>:row?<X aria-label="Missed"/>:null}

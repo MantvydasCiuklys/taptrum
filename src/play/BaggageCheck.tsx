@@ -85,7 +85,7 @@ export default function BaggageCheck({room,action,busy}:Props){
       }else if(ack.correct)play('ready')
     })
   }
-  const title=!target?'Belt closed':stars===3?'Perfect inspection!':stars===2?'Every cart is full!':stars===1?'Halfway or better':'Try another belt'
+  const title=!target?'Belt closed':stars===3?'Perfect inspection!':stars===2?'Every cart is full!':stars===1?target-count===1?'So close! One bag short':(target-count)+' bags short':'Try another belt'
   return <section className={'bag-stage'+(playing?' inspecting':'')}>
     <header className="belt-head">
       {playing?<><div><span>Your rule</span><h1>{rule}</h1></div>

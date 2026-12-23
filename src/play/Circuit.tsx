@@ -31,7 +31,7 @@ function Summary({room}:{room:Room}){
   const count=[...route].filter((_,i)=>room.rare?.includes(route.slice(i,i+2))).length
   return <div className="circuit-finish">
     <strong className="kicker">{full===0?'One possible solution':full===1?'One full circuit':full+' full circuits'}</strong>
-    <Path room={room} path={room.example!} example/>
+    {full===0&&<Path room={room} path={room.example!} example/>}
     {ranked.length>0?<div className="circuit-routes">
       <div>{ranked.map(p=><button key={p.id} onClick={()=>inspect(p.id)} aria-pressed={p.id===picked}>
         <Face player={p} small me={room.me}/>

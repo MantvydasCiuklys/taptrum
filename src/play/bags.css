@@ -109,3 +109,8 @@ button.belt-case:active .suitcase{transform:scale(.93)}
  .bag-stage .belt-case{padding-block:3px;gap:1px}
  .bag-stage .belt-case .suitcase{height:clamp(38px,12.5dvh,58px)}
 }
+
+/* Once the belt closes, the bags nobody tagged step back. */
+.bag-stage:not(.inspecting) .belt-case.taken{border-color:#8f8d9c}
+.bag-stage:not(.inspecting) .belt-case.taken .suitcase{opacity:1;transform:none}
+.bag-stage:not(.inspecting) .belt-grid:has(.taken,.mine) .belt-case:not(.taken,.mine){opacity:.45}

@@ -103,17 +103,22 @@ function Punchline({room,action,busy}:Props){
   const choices=room.choices??[]
   const counts=choices.map((_,i)=>Object.values(room.answers??{}).filter(value=>value===i).length)
   const top=Math.max(...counts)
+  // The funniest reply goes first once the votes are in.
+  const order=choices.map((_,i)=>i)
+  if(reveal)order.sort((a,b)=>counts[b]-counts[a])
+  const sole=reveal&&top>0&&counts.filter(n=>n===top).length===1
   const noVote=choices.length===1 && room.mine===0
   return <>
     <Prompt title={room.prompt} caption={reveal?'The votes are in':'Pick the funniest reply'}/>
     <div className="reply-grid">
-      {choices.map((line,i)=>{
+      {order.map(i=>{
+        const line=choices[i]
         const mine=i===room.mine
         const picked=i===room.answer
         const winner=reveal && top>0 && counts[i]===top
         const author=room.players.find(p=>p.id===room.authors?.[i])
         return <button key={i}
-          className={'vote reply'+(winner?' winner':'')+(picked?' picked':'')+(mine&&!reveal?' own':'')}
+          className={'vote reply'+(winner?' winner'+(sole?' sole':''):'')+(picked?' picked':'')+(mine&&!reveal?' own':'')}
           disabled={host||reveal||submitted||busy||mine}
           onClick={()=>action({type:'answer',round:room.round,value:i})}>
           <span>{line}</span>
@@ -136,16 +141,20 @@ function WhoSaid({room,action,busy}:Props){
   const reveal=room.phase==='reveal'
   const submitted=room.answer!==undefined
   const author=room.players.find(p=>p.id===room.author)
+  const voters=Object.entries(room.answers??{}).filter(([id])=>id!==room.author)
+  const caught=voters.filter(([,vote])=>vote===room.author).length
   if(!room.prompt)return <Prompt title="No facts submitted" caption="Round complete"/>
   return <>
     <Prompt title={'“'+room.prompt+'”'} caption={reveal?'Written by '+author?.name:'Who wrote this?'}/>
     {room.isAuthor&&!reveal&&!submitted&&<p className="lead">This one’s yours. Tap any name to keep your cover. Your vote won’t count.</p>}
+    {room.isAuthor&&reveal&&<p className="lead">{!voters.length?'Nobody else voted.':
+      !caught?'You fooled everyone!':caught+' of '+voters.length+' guessed you.'}</p>}
     <div className="poll-grid">{room.players.map(p=>{
       const winner=room.author===p.id
       const picked=room.answer===p.id
       const votes=Object.values(room.answers??{}).filter(value=>value===p.id).length
       return <button key={p.id}
-        className={'vote'+(winner?' winner':'')+(picked?' picked':'')}
+        className={'vote'+(winner?' winner':reveal&&!picked?' faded':'')+(picked?' picked':'')}
         disabled={host||reveal||submitted||busy}
         onClick={()=>action({type:'answer',round:room.round,value:p.id})}>
         <Face player={p} small/>

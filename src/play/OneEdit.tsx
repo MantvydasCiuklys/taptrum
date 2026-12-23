@@ -70,6 +70,7 @@ export default function OneEdit({room,busy,action}:Props){
     <span className="kicker">{reveal?'The true story':story+' · One detail is false'}</span>
     <Story template={room.prompt} details={choices} focus={reveal||mine?room.correct:undefined} original={room.original}/>
     {reveal&&<p className="fact">{room.fact}</p>}
+    {host&&!reveal&&!room.automatic&&!room.practice&&<p className="read-aloud">{editor.name}, read your story out loud.</p>}
     {mine&&!reveal?<Hint label={room.automatic?'Taptrum picked a change. The others are voting.':'Read your version out loud. Defend the highlighted detail.'} positive/>:<>
       {!reveal&&<p className="edit-instruction">{answered?'Vote locked in':'Which part was changed?'}</p>}
       <div className="edit-votes">{choices.map((detail,i)=>{
@@ -86,7 +87,8 @@ export default function OneEdit({room,busy,action}:Props){
       })}</div>
     </>}
     {reveal&&<div className="edit-final">{!room.automatic&&<Face player={editor} small/>}
-      <span>{found} of {tally.length} spotted the edit</span>
+      <span>{room.automatic||!tally.length?found+' of '+tally.length+' spotted the edit':
+        found===tally.length?'fooled nobody':<>fooled {tally.length-found} of {tally.length}{!!editor.gain&&<b className="positive"> +{editor.gain.toLocaleString()}</b>}</>}</span>
     </div>}
   </section>
 }

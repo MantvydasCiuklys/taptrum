@@ -1,11 +1,11 @@
-import {ArrowRight,Bell,Check,CheckCircle2,Fish,Flower2,KeyRound,Leaf,Moon,Search,Shell,Star,Sun,Ticket,Users,Waves,Origami,Dog} from 'lucide-react'
+import {ArrowRight,Bell,Check,CheckCircle2,Fish,Flower2,KeyRound,Leaf,Moon,Search,Shell,Star,Sun,Ticket,Users,Waves,Origami,Dog,X} from 'lucide-react'
 import {Voters,type Props} from '../players'
 import {Hint} from './controls'
 import './train.css'
 
 const stamps={Moon,Star,Leaf,Bell,Fish,Kite:Origami,Shell,Sun,Fox:Dog,Key:KeyRound,Rose:Flower2,Wave:Waves}
 export default function Train({room,action,busy}:Props){
-  const {stops,tickets,clues,extra,suspicion}=room.train!
+  const {stops,tickets,clues,extra,suspicion,ruledOut}=room.train!
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
   const inspect=room.stage==='inspect'
@@ -47,12 +47,10 @@ export default function Train({room,action,busy}:Props){
           </span>
           <span className="route-path"><b>{from+1}</b>{stops[from]}<ArrowRight/><b>{to+1}</b>{stops[to]}</span>
           <span className="route-stamp"><Symbol/>{stamp}</span>
+          {reveal&&!right&&ruledOut?.[i]&&<span className="ruled-out"><X/>{ruledOut[i]}</span>}
           <Voters room={room} value={i}/>
         </button>
       })}</div>
-      {reveal&&<div className="evidence"><strong><Ticket/>Key evidence</strong>
-        <div>{clues.map(clue=><p key={clue}>{clue}</p>)}</div>
-      </div>}
       {!host&&!reveal&&!inspect&&suspicion!==undefined&&!locked&&<p className="inspection">You inspected {names[suspicion]}. You can vote for anyone.</p>}
       {!host&&reveal&&<p className="inspection">{locked?'You voted for '+names[Number(room.answer)]+'.':'You didn’t vote this round.'}</p>}
     </div>

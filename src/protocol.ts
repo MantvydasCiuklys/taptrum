@@ -150,6 +150,7 @@ export type Room = {
     question?:ShelfQuestion
     hits?:number
     count?:number
+    team?:{id:string;item:string;right:boolean}[]
   }
   buzzer?:{
     number:number
@@ -266,6 +267,7 @@ export type Room = {
     stops:string[]
     tickets:{from:number;to:number;stamp:string}[]
     clues:string[]
+    ruledOut?:(string|null)[]
     suspicion?:number
     extra?:string
   }

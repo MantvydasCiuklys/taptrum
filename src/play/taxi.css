@@ -127,3 +127,5 @@
  .cab-console .cab-chart>div{min-height:42px}
  .cab-console .cab-buttons button{min-height:65px;gap:4px}
 }
+
+.match.host .cab-crew small{font-size:16px}

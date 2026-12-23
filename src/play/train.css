@@ -73,3 +73,8 @@
  .host .train-case .evidence div{display:flex;gap:10px 25px;flex-wrap:wrap}
  .host .train-case .evidence p{margin:0}
 }
+
+.ruled-out{grid-column:1/-1;display:flex;align-items:flex-start;gap:7px;font-size:clamp(14px,1.6cqw,18px);line-height:1.35;color:#ffb09f}
+.ruled-out svg{flex:none;width:1.15em;height:1.15em;margin-top:.1em}
+.train-ticket.eliminated{opacity:1;background:#1b1b20}
+.train-ticket.eliminated :is(.passenger>b,.route-path,.route-stamp){opacity:.55}

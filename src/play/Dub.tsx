@@ -176,6 +176,7 @@ function Reel({room,busy,action}:Props){
   const index=manual?.index??(cursor<n?cursor:n-1)
   const rolling=!!manual||cursor<n
   const line=choices[index]
+  const writer=room.players.find(p=>p.id===room.authors?.[index])
   const audible=enabled&&(speaker||!!manual)
   const effect=scene.effects?.[index]??0
   const voice=usePlayback(rolling?line:'',index,audible,manual?.repeat??0,effect)
@@ -191,7 +192,7 @@ function Reel({room,busy,action}:Props){
         <DubFilm scene={scene} key={[index,manual?.repeat].join('.')} speaking={voice.speaking}
           subtitled={rolling&&(!audible||!voice.ready||voice.unavailable)}/>
         <div className="dub-caption" aria-live="polite">
-          <span>{reveal&&high&&counts[index]===high?'Crowd favorite':'Take '+(index+1)+' / '+n}
+          <span>{reveal&&high&&counts[index]===high?'Crowd favorite'+(writer?' · '+writer.name:''):'Take '+(index+1)+' / '+n}
             {effects[effect-1]&&<span className="dub-effect-name">[{effects[effect-1]}]</span>}
           </span>
           <strong>{line}</strong>
@@ -201,7 +202,7 @@ function Reel({room,busy,action}:Props){
       {(speaker||!!manual)&&!room.display&&
         <p className="dub-audio">{!enabled?<><VolumeX/>Muted · captions only</>:
           voice.unavailable?<><VolumeX/>Tap play to retry the voice</>:
-          voice.ready?<><Volume2/>Local voice playback</>:<>No local voice · read along</>}</p>}
+          voice.ready?<><Volume2/>Local voice playback</>:<>Read it out loud!</>}</p>}
     </div>
     <div className="dub-ballot">
       <h1>{heading}</h1>

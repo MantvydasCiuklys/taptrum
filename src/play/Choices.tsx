@@ -93,10 +93,10 @@ export default function Choices({room,busy,action}:Props){
   const faces=reveal&&(room.game==='dilemma'||quiz&&host)
   const picked = room.answer!==undefined
   const locked = reveal||picked
-  const title = hidden&&reveal?(!total?'No votes this round':room.caught?'Imposter caught':'Imposter escaped'):prompt
+  const title = poll&&!hidden&&reveal&&winners===1?lastWord(room.players[counts.indexOf(most)].name):hidden&&reveal?(!total?'No votes this round':room.caught?room.lastGuess?.right?'Caught, but stole the win!':'Imposter caught':'Imposter escaped'):prompt
 
   return <>
-    <Prompt title={title} caption={quiz?label:room.game==='dilemma'?'Choose one':hidden&&!reveal?'Secret vote':undefined}/>
+    <Prompt title={title} caption={quiz?label:room.game==='dilemma'?reveal?'The room has spoken':'Choose one':poll&&!hidden&&reveal&&winners===1?prompt:hidden&&!reveal?'Secret vote':undefined}/>
     {hidden&&reveal&&(room.oddWord?<div className={'word-pair-result'+
       ([room.oddWord,room.word].some(text=>text&&/\S{12}/u.test(text))?' long-pair':'')}>
       <div><span>Group word</span><strong>{room.word}</strong></div>
@@ -138,10 +138,10 @@ export default function Choices({room,busy,action}:Props){
       {reveal&&room.correct!=null&&'Correct answer, '+choices[room.correct]+'. '+(headline??'')}
     </div>}
     {reveal&&quiz&&<p className="fact">{headline&&<strong className="quiz-highlight">{headline} </strong>}{room.fact}</p>}
-    {reveal&&!quiz&&!hidden&&<p className="fact">{most===0?'No votes this round.':winners>1?'It’s a tie. Every top pick counts.':poll?'The room picked '+lastWord(room.players[counts.indexOf(most)].name)+'.':Math.round(most*100/total)+'% chose option '+('AB'[counts.indexOf(most)])+'.'}</p>}
+    {reveal&&!quiz&&!hidden&&<p className="fact">{most===0?'No votes this round.':winners>1?'It’s a tie. Every top pick scores 500.':poll?'Everyone who picked '+lastWord(room.players[counts.indexOf(most)].name)+' scores 500.':Math.round(most*100/total)+'% chose option '+('AB'[counts.indexOf(most)])+'. They score 500 each.'}</p>}
     {!reveal&&(room.game==='vault'?
       <Hint label={picked?'Answer locked. Keep it secret.':'Answer privately. Next, decide whose answer to trust.'} positive={picked}/>:
-      host?<Hint label={poll?'Vote on your phone':quiz?'Pick an answer on your phone':'Make your choice on your phone'}/>:
+      host?<Hint label={poll?'Vote on your phone':quiz?'Pick an answer on your phone':'Choose on your phone. The bigger side scores.'}/>:
       busy&&!picked?<Hint label="One moment…"/>:
       offlineSuspect&&!picked?<Hint label="Tap a speaker to vote. Offline speakers still count."/>:
       <Hint label={picked?quiz?'Answer locked in':'Vote locked in':poll?'Tap a player to vote':quiz?'Tap an answer':'Tap an option to vote'} positive={picked}/>)}

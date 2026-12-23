@@ -135,6 +135,8 @@ export function trainView(room, seat, reveal) {
   if (reveal) {
     const { from, to, stamp } = tickets[correct]
     view.correct = correct
+    // One clue is enough to show why each of the others was ruled out.
+    train.ruledOut = tickets.map((_, i) => card.clues.find(note => note.out.includes(i))?.text ?? null)
     view.fact = `${choices[correct]} rode from ${stops[from]} to ${stops[to]} with the ${stamp} stamp. Only this ticket fits every clue.`
   }
   return view

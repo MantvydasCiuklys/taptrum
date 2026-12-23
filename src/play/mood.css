@@ -144,3 +144,9 @@
   .mood-guesses b{width:19px;font-size:11px}
   .mood-guesses strong{font-size:12px}
 }
+
+/* Faces say who guessed where without a number to look up. */
+.guess-dot{width:clamp(22px,8cqw,34px);border:2px solid #fff;overflow:hidden}
+.guess-dot .avatar{width:100%!important;height:100%!important}
+.guess-dot.selected{border-color:var(--lime);background:var(--lime)}
+.mood-guesses button strong.positive{color:var(--lime)}

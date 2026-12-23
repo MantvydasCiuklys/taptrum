@@ -26,9 +26,9 @@ export default function Identity(props:Props){
     {!reveal&&<p className="lead">Ask a yes-or-no question or follow your private clues. Type your guess on your phone.</p>}
     {first&&<div className="first-place"><Trophy/>{first.name} guessed first <span>+300</span></div>}
     <div className="identity-list">
-      {room.players.filter(p=>!p.left).map(p=><div key={p.id}>
+      {room.players.filter(p=>!p.left).map(p=><div key={p.id} className={reveal&&p.answered?'winner':''}>
         <Face player={p} small me={room.me}/>
-        {reveal?<b>{room.identities?.[p.id]}</b>:p.answered?<CheckCircle2/>:<span>Guessing</span>}
+        {reveal?<b>{room.identities?.[p.id]}{!p.answered&&<small>Not solved</small>}</b>:p.answered?<CheckCircle2/>:<span>Guessing</span>}
       </div>)}
     </div>
   </>
@@ -41,7 +41,7 @@ export default function Identity(props:Props){
     <GuessForm {...props} names/>
     <p className="phone-help">Ask a yes-or-no question out loud for help.</p>
     <details className="identity-details">
-      <summary>See everyone else’s identities</summary>
+      <summary>Help the others: see who they are</summary>
       <div className="identity-list">{room.players.filter(p=>!p.left&&p.id!==room.me).map(p=><div key={p.id}>
         <Face player={p} small me={room.me}/><b>{room.identities?.[p.id]}</b>
       </div>)}</div>

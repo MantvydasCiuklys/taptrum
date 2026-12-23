@@ -1,7 +1,7 @@
 import {useState} from 'react'
-import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Check,CheckCircle2,Search,Smartphone,Sparkles} from 'lucide-react'
+import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Check,CheckCircle2,Search,Smartphone,Sparkles,X} from 'lucide-react'
 import {itemArt,objectLabel} from '../../shared/shelf.mjs'
-import type {Props} from '../players'
+import {Face,type Props} from '../players'
 import type {ShelfQuestion} from '../protocol'
 import {Responses} from './Party'
 import {Hint} from './controls'
@@ -114,7 +114,7 @@ function Solution({question,answer}:{question:ShelfQuestion;answer?:number|strin
 }
 
 function Reveal({room}:Pick<Props,'room'>){
-  const {items=[],question,hits=0,count=0}=room.shelf!
+  const {items=[],question,hits=0,count=0,team}=room.shelf!
   const perfect=count>0&&hits===count
   const personal=room.me!=='host'&&question?.correct!==undefined
   const highlight=personal?question.kind==='locate'?question.correct:
@@ -124,6 +124,17 @@ function Reveal({room}:Pick<Props,'room'>){
     {personal?<Solution question={question} answer={room.answer}/>:
       <h1 className="shelf-title">{perfect?<><Sparkles/>Perfect round! <span>{total}</span></>:total}</h1>}
     <Cabinet items={items} highlight={highlight}/>
+    {room.me==='host'&&!!team?.length&&<div className="shelf-team">
+      {team.map(({id,item,right})=>{
+        const player=room.players.find(p=>p.id===id)
+        return player&&<div key={id} className={right?'right':''}>
+          <Face player={player} small/>
+          <ItemArt id={item}/>
+          {right?<CheckCircle2 aria-label={'Remembered the '+objectLabel(item).toLowerCase()}/>:
+            <X aria-label={'Missed the '+objectLabel(item).toLowerCase()}/>}
+        </div>
+      })}
+    </div>}
     {personal&&<p className={'shelf-tally'+(perfect?' perfect':'')}>
       {perfect?<><Sparkles/>Perfect round! · </>:'Team · '}{total}
     </p>}
