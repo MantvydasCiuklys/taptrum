@@ -77,7 +77,7 @@
   border:1px solid var(--line-hi);border-radius:clamp(12px,4.2cqi,19px);
   color:var(--light);background:var(--panel);font-size:clamp(13.5px,4.22cqi,18px);
   line-height:1.23;font-weight:570;letter-spacing:-.023em;overflow-wrap:anywhere;
-  text-wrap:balance;hyphens:auto;user-select:none;-webkit-user-select:none
+  text-wrap:balance;hyphens:auto;hyphenate-limit-chars:11;-webkit-hyphenate-limit-before:6;-webkit-hyphenate-limit-after:5;user-select:none;-webkit-user-select:none
 }
 .spot-card button>span:last-child{max-width:100%;margin-block:auto}
 .spot-dot{
