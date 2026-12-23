@@ -35,7 +35,7 @@
   .flip-roster .lobby-setting{padding:9px 0}
 }
 .theme-flip .topbar :is(.brand,.head-help,.mute,.head-exit,.cast-button){min-height:44px;min-width:40px}
-.lobby-title,.scan h2,.roster-head,.roster-head h2,.empty-roster,.face,.players button,.player-strip,.player-strip>span,.remove-player,.start-line,.lobby-setting,.min-count,.open-player,.standby,.in-label,.party-icons{
+.lobby-title,.scan h2,.roster-head,.roster-head h2,.empty-roster,.face,.players button,.player-strip,.player-strip>span,.start-line,.lobby-setting,.min-count,.open-player,.standby,.in-label,.party-icons{
  display:flex;align-items:center;justify-content:center;gap:12px;
 }
 .room .small,.text-button{font-size:14px;min-height:39px;height:auto;gap:7px;font-weight:580;color:var(--light)}
@@ -109,9 +109,6 @@
 .identity-list>div>b{overflow-wrap:normal}
 .vote .votes{white-space:nowrap;flex-shrink:0}
 .pair-groups .face{max-width:100%}
-.remove-player{margin-bottom:12px;padding:10px;background:#ffffff09;border-radius:12px;font-size:15px}
-.remove-player span{margin-right:auto}
-.remove-player button:last-child{color:#ff8498}
 .waiting{max-width:455px}
 .in-label{font-size:15px;color:var(--lime);font-weight:550;gap:6px}
 .waiting h1{margin:18px auto 12px;font-size:clamp(32px,3vw,45px)}
@@ -179,7 +176,6 @@
  .players{gap:6px}
  .players .face{font-size:14px;gap:6px}
  .players .avatar{width:30px!important;height:30px!important}
- .remove-player{font-size:14px;flex-wrap:wrap}
  .start{padding:0 14px;min-width:0;font-size:15px;min-height:44px;height:44px}
  .lobby-setting{padding:12px 0}
  .instructions>div{padding:20px}

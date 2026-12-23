@@ -38,6 +38,10 @@
 .who-got-it>div:has(>:nth-child(7)) .face{flex-direction:column;gap:3px;width:100%}
 .who-got-it .name{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}
 .pass-card{width:100%;margin-top:10px;min-height:52px}
+.who-got-it.crowd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.who-got-it.crowd>strong{justify-content:flex-start}
+.who-got-it.crowd>div{grid-column:1/-1}
+.who-got-it.crowd>.pass-card{width:auto;min-height:48px;margin:0;padding:0 20px;font-size:16px}
 /* The name gives way before a word in the prompt has to break. */
 .act-word{overflow-wrap:break-word;flex-shrink:0;max-width:calc(100% - 5.5em)}
 .guessed-by{margin-left:auto;min-width:2em;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:.88em}
@@ -81,18 +85,11 @@
   .off-limits{padding-top:6px}
   .off-limits div{margin-top:6px}
   .off-limits span{font-size:15px;padding:5px 8px}
-  .perform-actions{margin-top:10px}
-  .perform-actions button{min-height:54px}
-  .perform-actions+.act-stats{margin-top:12px}
-  .perform-actions+.act-stats+.phone-help{font-size:14px;margin-top:8px}
 }
 .practice-modal .sample-side .act-card{margin:0 auto;padding:10px;min-height:130px;gap:8px}
-.sample-side .perform-actions button{min-height:48px}
-.sample-side .perform-actions+.act-stats{margin-top:12px}
 @media(max-height:620px) and (max-width:620px){
   .sample-side .act-card>span{display:none}
   .sample-side .secret-action{margin-bottom:0}
-  .sample-side .perform-actions{margin-top:7px}
 }
 .act-foul{color:var(--red)}
 .call-foul{width:100%;margin-top:14px;min-height:64px;font-size:20px}
