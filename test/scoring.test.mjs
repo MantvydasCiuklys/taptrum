@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { decks } from '../server/deal.mjs'
+import { secondsFor } from '../shared/timing.mjs'
 import { countsDouble, games } from '../shared/games.mjs'
 import { estimatePoints, timingPoints } from '../shared/estimate.mjs'
 import { raceLeg, wakeRide } from '../shared/wake.mjs'
@@ -514,4 +516,21 @@ test('late arrivals get their own turn, unless the game needs its first crew', (
   assert.equal(roomState(story, waiting).nextRound, undefined)
   advanceClock(story, story.endAt)
   assert.ok(story.waiting.includes(waiting))
+})
+
+test('a nickname copied from a clue on screen is not a guess in Who Am I?', () => {
+  const room = lobby('identity', 2)
+  send(room, room.host, { type: 'start' })
+  const [first, second] = room.players
+  const dickens = decks.identity.find(card => card.name === 'Charles Dickens')
+  const jokic = decks.identity.find(card => card.name === 'Nikola Jokić')
+  room.card.identities = { [first.id]: dickens, [second.id]: jokic }
+  // The first clue gives the pen name Boz. The Joker comes up only in the last.
+  assert.deepEqual(send(room, first, { type: 'answer', value: 'boz' }), { correct: false, shown: true })
+  assert.equal(first.answer, undefined)
+  assert.equal(send(room, first, { type: 'answer', value: 'Dickens' }).correct, true)
+  room.endAt = Date.now() + 1000
+  assert.equal(send(room, second, { type: 'answer', value: 'The Joker' }).shown, true)
+  room.endAt = Date.now() + secondsFor('identity') * 1000
+  assert.equal(send(room, second, { type: 'answer', value: 'The Joker' }).correct, true, 'before that clue, it shows you know')
 })

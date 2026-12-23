@@ -58,6 +58,7 @@ import { historyTrivia } from './decks/history-extra.mjs'
 import { scienceTrivia } from './decks/science-extra.mjs'
 import { nbaTrivia } from './decks/nba.mjs'
 import { moreIdentities } from './decks/identities-more.mjs'
+import { legendIdentities } from './decks/identities-legends.mjs'
 import { estimates, milestones } from './decks/numbers.mjs'
 import { confessions, oneLiners } from './decks/party.mjs'
 import { charades, describe } from './decks/perform.mjs'
@@ -112,6 +113,7 @@ export const decks = {
   identity: [
     ...[...identities, ...moreIdentities].map(card => ({...card, category:identityCategory(card)})),
     ...screenIdentities, ...historyIdentities, ...stageIdentities, ...recognizableIdentities,
+    ...legendIdentities,
   ],
   estimate: estimates,
   dilemma: [...dilemmas, ...dilemmasExtra],

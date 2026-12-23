@@ -420,7 +420,7 @@ export type Action = {position?:string} & (
 export type Held = {code:string;game:Game;host:boolean}
 // away means the name belongs to someone whose phone is gone, and asking that
 // the host has been asked to let them back in.
-export type Ack = {ok:boolean;error?:string;retry?:boolean;away?:boolean;asking?:boolean;held?:Held|null; code?:string;token?:string; correct?:boolean;close?:boolean}
+export type Ack = {ok:boolean;error?:string;retry?:boolean;away?:boolean;asking?:boolean;held?:Held|null; code?:string;token?:string; correct?:boolean;close?:boolean;shown?:boolean}
 // Both ways: "cheer", a quick reaction. Phones send its kind. Screens receive {kind,id}.
 // client to server "action"(Action, ack: (Ack)=>void), "ink"(Ink) incremental, "sync"() request canvas.
 // server to client "state"(Room), "closed"(string reason), "ink"(Ink) incremental (to everyone except drawer), "canvas"(Stroke[]) on join/resume/round change or sync
