@@ -60,6 +60,16 @@ async function waitForInk(view, x = 0.5) {
 }
 
 try {
+  // A guest who opens the app during an update gets the page, then no script.
+  const early = await device(390, 844)
+  let missed = 0
+  await early.route(/\/assets\/index-.*\.js/, route => missed++ ? route.continue() : route.abort())
+  await early.goto(url, { waitUntil: 'commit' })
+  await button(early, 'Join room').waitFor()
+  assert.equal(missed, 2)
+  await early.close()
+  console.log('Recovered from a script that failed to load')
+
   const [host, first, second] = await Promise.all([
     device(1280, 720, false), device(390, 844), device(360, 740),
   ])

@@ -29,6 +29,23 @@
     .loading small { font-size: 14px; animation: loading .3s 12s both }
     @keyframes loading { from { opacity: 0 } }
   </style>
+  <script>
+    // An update can swap the files between this page and its script, and a
+    // phone can lose its signal. Load the page again, up to four times.
+    window.addEventListener('error', function (event) {
+      var url = event.target && (event.target.src || event.target.href)
+      var root = document.getElementById('root')
+      if (!url || url.indexOf(location.origin + '/assets/') || (root && !root.querySelector('.loading'))) return
+      try {
+        var last = JSON.parse(sessionStorage.getItem('taptrum-loading') || '[0,0]')
+        var tries = Date.now() - last[1] < 60000 ? last[0] : 0
+        if (tries > 3 || window.retrying) return
+        window.retrying = true
+        sessionStorage.setItem('taptrum-loading', JSON.stringify([tries + 1, Date.now()]))
+        setTimeout(function () { location.reload() }, 1500 * (tries + 1))
+      } catch (error) { /* Without storage it could reload forever. */ }
+    }, true)
+  </script>
 </head>
 <body>
   <div id="root">
