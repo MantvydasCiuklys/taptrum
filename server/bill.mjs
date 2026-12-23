@@ -1,6 +1,16 @@
 import { randomInt, shuffle, take } from './deal.mjs'
 import { filmTitles } from './double-bill.mjs'
+import { pictures as posters } from '../shared/plot.mjs'
+import { clueKey } from './guessing.mjs'
 import { check, cleanText } from './validation.mjs'
+
+// "The Last Lighthouse" would only ask the crew to read the poster's name.
+export function namesPoster(title, id) {
+  const { label } = posters.find(picture => picture.id === id)
+  const words = text => text.split(/[^\p{L}\p{N}]+/u).filter(word => word.length > 2).map(clueKey)
+  const used = words(title)
+  return words(label).some(word => used.includes(word))
+}
 
 function splitCrews(players) {
   const ids = shuffle(players.map(player => player.id))
@@ -69,6 +79,7 @@ export function billMove(room, player, action) {
     check(stage === 'write' && mine, 'Only the directors can submit titles before voting.')
     const title = cleanText(action.text, 48)
     check(/[^\p{Cf}\p{Mn}\s]/u.test(title), 'Enter a title of up to 48 characters.')
+    check(!namesPoster(title, pictures[mine.target]), 'That names your poster. Hint at it instead.')
     mine.title = title
     player.answer = true
     return
