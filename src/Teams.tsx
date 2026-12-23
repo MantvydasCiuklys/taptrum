@@ -33,6 +33,23 @@ export function teamResult(room:Room){
   return !best.length?'No points this time':best.length>1?'It’s a tie!':best[0]===mine?'Your team wins!':teamNames[best[0]]+' wins!'
 }
 
+// Where someone's side stands, for the place beside their own points.
+export function teamPlace(room:Room){
+  if(!room.teams)return
+  const best=leadingTeams(room.players.filter(p=>!p.left))
+  const mine=room.players.find(p=>p.id===room.me)?.team
+  if(mine===undefined||!best.length)return
+  return best.length>1?'Tied':best[0]===mine?'Ahead':'Behind'
+}
+
+// Before the first round, say what the sides mean for the score.
+export function TeamRules({room}:{room:Room}){
+  if(!room.teams)return null
+  const team=room.players.find(p=>p.id===room.me)?.team
+  return <p className={'team-rules'+(team===undefined?'':' team-'+team)}>{team!==undefined&&<strong><TeamMark team={team} silent/>You’re on {teamNames[team]}</strong>}
+    <span>The team with the higher average score wins.</span></p>
+}
+
 // For whoever runs the lobby.
 export function TeamsControl({room,busy,action}:Props){
   if(room.teams===undefined)return null

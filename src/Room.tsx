@@ -11,7 +11,8 @@ import {GroupPrompt} from './GroupPrompt'
 import {Briefing} from './Briefing'
 import {useFit} from './useFit'
 import {Glide} from './Glide'
-import {TeamBoard,teamResult} from './Teams'
+import {TeamMark} from './TeamMark'
+import {TeamBoard,teamResult,teamPlace} from './Teams'
 import {Announcer} from './Announcer'
 import {CheerBar,CheerStage} from './Cheers'
 import { Face, ScoreList, type Props } from './players'
@@ -145,7 +146,8 @@ function PhoneScore({room}:{room:Room}){
   const verdict=room.game==='quiz'&&room.correct!=null?room.answer===undefined?'No answer':room.answer===room.correct?'Correct':'Not this time':
     reveal&&oneAnswer.has(room.game)&&room.answer===undefined?'No answer in time':undefined
   const standings=reveal&&room.players.length>1&&!hidesStandings(room)
-  const place=placeOf(room,room.me)
+  // In teams, the side decides the game, not your own place.
+  const place=room.teams?reveal?teamPlace(room):undefined:placeOf(room,room.me)
   return <>
     {reveal?<section className={'my-score my-result'+(me.gain>0?' gained':'')} aria-label="Your result">
       <span className="my-gain">
@@ -154,8 +156,8 @@ function PhoneScore({room}:{room:Room}){
       </span>
       <span className="my-total">
         <b>{me.score.toLocaleString()} pts</b>
-        {standings&&<button className="view-scores" onClick={()=>setOpen(true)} aria-label={(place?place+'. ':'')+'View scores'}>
-          <ChartNoAxesColumn/><span>{place??'Scores'}</span><ChevronRight/>
+        {standings&&<button className="view-scores" onClick={()=>setOpen(true)} aria-label={(place?(room.teams?'Your team: ':'')+place+'. ':'')+'View scores'}>
+          {room.teams&&me.team!==undefined?<TeamMark team={me.team} silent/>:<ChartNoAxesColumn/>}<span>{place??'Scores'}</span><ChevronRight/>
         </button>}
       </span>
     </section>:<div className="my-score">
