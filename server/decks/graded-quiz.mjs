@@ -1,4 +1,5 @@
 import ratings from './quiz-levels.json' with {type:'json'}
+import {holidayTopic} from './winter-holidays.mjs'
 
 // Fixed ratings for the first 50,000 IDs. Each letter corresponds to one
 // card in its source group, in permanent history order. Originals were
@@ -29,7 +30,8 @@ export function gradedQuiz(originals, reference, party) {
     const correct = cards.length % 4
     const choices = [b,c,d]
     choices.splice(correct, 0, answer)
-    cards.push({category,difficulty,question,correct,choices,fact,priority:2})
+    // Seasonal questions come early only when the host picks their category.
+    cards.push({category,difficulty,question,correct,choices,fact,priority:category===holidayTopic?1:2})
   }
   return cards
 }

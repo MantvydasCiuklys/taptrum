@@ -61,6 +61,7 @@ import { charades, describe } from './decks/perform.mjs'
 import { extraMime } from './decks/mime.mjs'
 import { frameTitles } from './decks/frame.mjs'
 import { flipDecks } from './decks/flip.mjs'
+import { holidayFlip, holidayPairs, holidayQuiz, holidayTopic, holidayWords } from './decks/winter-holidays.mjs'
 import { extraDescribe } from './decks/describe.mjs'
 import { extraSpotted } from './decks/spotted.mjs'
 import { extraTales } from './decks/tales.mjs'
@@ -98,11 +99,11 @@ const flipTopics = {
   voices: 'Voices & accents', actions: 'Actions', things: 'Objects', afterdark: flipAdult,
 }
 export const decks = {
-  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue]),
+  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz]),
   likely: [...likely, ...likelyExtra],
   draw: [...words, ...moreWords],
   // Append both modes together to preserve saved indexes in either deck.
-  imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs],
+  imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs, ...holidayWords, ...holidayPairs],
   identity: [
     ...[...identities, ...moreIdentities].map(card => ({...card, category:identityCategory(card)})),
     ...screenIdentities, ...historyIdentities, ...stageIdentities, ...recognizableIdentities,
@@ -113,7 +114,10 @@ export const decks = {
   readroom: confessions,
   punchline: oneLiners,
   mime: [...charades, ...extraMime],
-  flip: Object.entries(flipTopics).flatMap(([key, category]) => flipDecks[key].map(word => ({ word, category }))),
+  flip: [
+    ...Object.entries(flipTopics).flatMap(([key, category]) => flipDecks[key].map(word => ({ word, category }))),
+    ...holidayFlip.map(word => ({ word, category: holidayTopic })),
+  ],
   describe: [...describe, ...extraDescribe],
   echo: [...describe, ...extraDescribe].map(([word]) => word),
   frame: frameTitles,

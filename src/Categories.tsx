@@ -29,6 +29,7 @@ export function categoryLabel({topics,randomCategory}:Selection,game?:Room['game
 const keywords:Record<string,string>={
   Family:'junior children kids easy family friendly', Junior:'children kids easy family friendly',
   'Odd but true':'weird facts fun facts strange unusual surprising curious oddities quirky bizarre party trivia',
+  'Winter holidays':'christmas xmas santa new year hanukkah festive seasonal december party',
   'Silly scenes':'funny actions jokes phrases',
   'NBA':'basketball sports', Football:'soccer world cup sports', 'Formula 1':'f1 racing sports',
   'Movie Celebrities':'actors actresses film stars screen', 'TV Stars':'television actors',
@@ -83,6 +84,9 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
     trivia?['General knowledge','Family','Odd but true','NBA','Science','History','Movies','Music']:
     game==='draw'?['Junior','Silly scenes','Animals','Food & drink']:
     game==='identity'?['Celebrities','Movie Celebrities','Historical Figures','Animals','Jobs']:[]
+  // In December and the first days of January, put the season first.
+  const today=new Date()
+  if(today.getMonth()===11||(today.getMonth()===0&&today.getDate()<8))lead.unshift('Winter holidays')
   const priority=(name:string)=>lead.includes(name)?lead.indexOf(name):lead.length
   const results=review?cards:all.filter(t=>
     t.name.toLowerCase().includes(term)||(keywords[t.name]??'').includes(term))
