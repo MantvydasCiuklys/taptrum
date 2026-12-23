@@ -169,7 +169,7 @@ nav .mute{margin-left:5px}
 /* Number and letter tiles. Chromium 85, still found in TVs, pushes bare text
    to the side of a centered grid that inherits text-align:center. */
 .bill-index,.city-pin,.cross-pair bdi:first-child,.destination span,.guess-dot,.line-map b,.mood-guesses b,.route-path b,
-.shelf-space b,.stamp-slot,.tile-order span,.bp-chart td b{text-align:start}
+.shelf-space b,.shop-price,.stamp-slot,.tile-order span,.bp-chart td b{text-align:start}
 .game-meta{color:#c3c3cc;gap:13px;font-size:13px;font-weight:510;margin-top:auto}
 .game-meta span{gap:7px;line-height:1.3}
 .game-meta svg{width:16px;height:16px;color:#a8a8b4}
