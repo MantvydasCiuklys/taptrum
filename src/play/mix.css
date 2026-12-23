@@ -68,3 +68,5 @@
   .host .instrument-list button>svg:first-child{width:26px}
   .host .instrument-list button span{margin-top:2px;line-height:1.25}
 }
+.instrument-list button .voters{display:flex;margin:0}
+.instrument-list button .voters .avatar{display:grid;place-items:center;margin-top:0;color:#111}

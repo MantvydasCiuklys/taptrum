@@ -4,7 +4,7 @@ import {
   Disc3, Donut, Egg, Eye, EyeOff, Fish, Flower2, Gem, Glasses, Guitar, IceCreamCone, Lamp, Map, MapPin,
   Palette, Pizza, Radio, Shirt, ShoppingBag, Soup, Sprout, ToyBrick, Umbrella, Watch,
 } from 'lucide-react'
-import type {Props} from '../players'
+import {Voters,type Props} from '../players'
 import {Hint,useVisibleAction} from './controls'
 import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
@@ -64,6 +64,7 @@ export default function Market({room,action,busy}:Props){
             onClick={()=>save(String(i))}>
             <Icon aria-hidden="true"/>{name}
             {reveal&&pins>0?<span role="img" aria-label={pins+' pins'}>{pins}</span>:picked||winner?<span><MapPin/></span>:null}
+            {host&&<Voters room={room} value={i}/>}
           </button>
         })}
       </div>
