@@ -39,6 +39,8 @@ const hints = viteDev ? '' : await libraryHints(dist)
 const server = createServer(async (req,res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'same-origin')
+  // Another site can't show the app in a frame and trick a signed-in host into tapping it.
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN')
   if (req.url === '/healthz') {
     res.writeHead(200, {'Content-Type':'application/json', 'Cache-Control':'no-store'})
     return res.end('{"ok":true}')
