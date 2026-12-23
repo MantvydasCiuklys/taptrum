@@ -476,12 +476,20 @@ export function whosaidView(room, seat, reveal) {
   }
 }
 
+// Your own name would end the round. Only an exact match counts, capital
+// included, so a player called May can still write "I may".
+function anonymous({ name }, text) {
+  const words = value => value.split(/[^\p{L}\p{N}]+/u)
+  check(!/^\p{Lu}/u.test(name) || !words(text).includes(name), 'Leave your name out, or everyone will know it’s you.')
+  return text
+}
+
 export function whosaidWrite(room, player, value, extra) {
   const { second } = extra
-  const first = written(100)(room, player, value)
+  const first = anonymous(player, written(100)(room, player, value))
   // The second fact is a bonus. Leaving it out is always fine.
   if (room.card.factsEach === 2 && typeof second === 'string' && second.trim()) {
-    const text = written(100)(room, player, second)
+    const text = anonymous(player, written(100)(room, player, second))
     if (phraseKey(text) !== phraseKey(first)) room.card.seconds[player.id] = text
   }
   return first

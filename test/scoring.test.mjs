@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decks } from '../server/deal.mjs'
+import { namesPoster } from '../server/bill.mjs'
+import { filmTitles } from '../server/double-bill.mjs'
 import { secondsFor } from '../shared/timing.mjs'
 import { countsDouble, games } from '../shared/games.mjs'
 import { estimatePoints, timingPoints } from '../shared/estimate.mjs'
@@ -475,7 +477,7 @@ test('Who Said It? keeps one fact each from five players up', () => {
   const [a, ...others] = room.players
   assert.equal(roomState(room, a).secondFact, undefined)
   send(room, a, { type: 'answer', stage: 'write', value: 'I juggle', second: 'I keep bees' })
-  for (const p of others) send(room, p, { type: 'answer', stage: 'write', value: 'Fact from ' + p.name })
+  for (const p of others) send(room, p, { type: 'answer', stage: 'write', value: 'Fact from ' + p.id })
   assert.equal(room.facts.length, 5)
 })
 
@@ -533,4 +535,20 @@ test('a nickname copied from a clue on screen is not a guess in Who Am I?', () =
   assert.equal(send(room, second, { type: 'answer', value: 'The Joker' }).shown, true)
   room.endAt = Date.now() + secondsFor('identity') * 1000
   assert.equal(send(room, second, { type: 'answer', value: 'The Joker' }).correct, true, 'before that clue, it shows you know')
+})
+
+test('a fact can’t name its author, and a film title can’t name its poster', () => {
+  const facts = lobby('whosaid', 4)
+  facts.players[0].name = 'May'
+  send(facts, facts.host, { type: 'start' })
+  assert.throws(() => send(facts, facts.players[0], { type: 'answer', stage: 'write', value: 'My name is May!' }), /your name/)
+  send(facts, facts.players[0], { type: 'answer', stage: 'write', value: 'I may own nine umbrellas' })
+  assert.equal(facts.players[0].answer, 'I may own nine umbrellas')
+
+  assert.equal(namesPoster('The Last Lighthouses', 'lighthouse'), true)
+  assert.equal(namesPoster('Night at the Circus', 'circus'), true)
+  assert.equal(namesPoster('A Light in the Fog', 'lighthouse'), false)
+  for (const [poster, titles] of Object.entries(filmTitles)) {
+    for (const title of titles) assert.equal(namesPoster(title, poster), false, title)
+  }
 })
