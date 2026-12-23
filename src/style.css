@@ -409,3 +409,7 @@ fieldset,legend{border:0;padding:0;min-width:0}
     padding-inline:4px;gap:3px;margin:0
   }
 }
+/* A phone held sideways: keep the picture small so the rules are in view. */
+@media(max-height:500px) and (min-width:540px){
+ .dialog-content :is(.game-art,.animated-art .game-art,.animated-art){aspect-ratio:4.4}
+}
