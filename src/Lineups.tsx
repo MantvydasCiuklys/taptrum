@@ -30,7 +30,7 @@ function Draft({room,ids,change,budget,style}:Pick<Props,'room'>&{ids:Game[];bud
       const conflictText=conflict(room,id)
       const swaps=budget?options.filter(next=>minutes(next,n)+lengthOf(ids,n)-minutes(id,n)<=budget):options
       return <div key={i}>
-        <GameArt id={id}/>
+        <GameArt id={id} size="thumb"/>
         <div><b>{title}</b><span className={conflictText?'mix-warning':''}>
           {conflictText||games[id].tags[0]+' · '+durationText(minutes(id,n))}
         </span></div>
@@ -137,7 +137,7 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
       <div className="saved-lineups">{lists.map((list,i)=>
         <div key={i}>
           <button className="open-lineup" disabled={busy} onClick={()=>{open(i);change(list.games);deleting(undefined)}}>
-            <GameArt id={list.games[0]}/><div><b>{list.title}</b>
+            <GameArt id={list.games[0]} size="thumb"/><div><b>{list.title}</b>
               <span>{list.games.length} {list.games.length===1?'game':'games'} · {durationText(lengthOf(list.games,count),'About ')}</span></div>
             <ArrowRight/>
           </button>

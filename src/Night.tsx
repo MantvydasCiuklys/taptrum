@@ -51,7 +51,7 @@ export function Tonight({room}:{room:Room}){
           names.length?names.join(', ')+(departed>0?' + '+departed+' more':''):
           departed>1?'Winners left':departed===1?'Winner left':'No winner'
         return <div key={result.number}>
-          <GameArt id={result.game}/><strong>{games[result.game].title}</strong><span>{label}</span>
+          <GameArt id={result.game} size="thumb"/><strong>{games[result.game].title}</strong><span>{label}</span>
         </div>
       })}
     </div>
@@ -121,7 +121,7 @@ function Queue({room,busy,action,view,open}:Props&{view:Pane;open:(p:Pane)=>void
     {queue.length?<div ref={lineup} className="queue-list" aria-live="polite">
       {queue.map((id,i)=><div key={i} tabIndex={-1}>
         <strong className="order">{i+1}</strong>
-        <GameArt id={id}/><b>{games[id].title}
+        <GameArt id={id} size="thumb"/><b>{games[id].title}
           {control&&room.excluded?.includes(id)&&<small className="queue-skip">Skipped tonight</small>}
         </b>
         {control&&<>
@@ -160,7 +160,7 @@ function Queue({room,busy,action,view,open}:Props&{view:Pane;open:(p:Pane)=>void
             else if(control)update([...queue,id],queue.length)
             else action({type:'nominate',game:suggested?null:id})
           }}>
-          <GameArt id={id}/>
+          <GameArt id={id} size="thumb"/>
           <div><b>{g.title}</b><span className={short||excluded?'short':''}>{excluded?'Skipped tonight':g.min+'–12 players · '+durationText(minutes(id,count))}</span></div>
           {!skip&&votes(id)>0&&<span className="suggestions"><Heart/>{votes(id)}</span>}
           {control?<Plus/>:suggested?<Check/>:skip?<MinusCircle/>:<Heart/>}
@@ -220,7 +220,7 @@ function NextPicks({room,action,busy}:Props){
     <div>{picks.map(id=>{
       const votes=room.suggestions.find(s=>s.game===id)?.votes??0
       return <button key={id} disabled={busy} onClick={()=>action({type:'nextGame',game:id})}>
-        <GameArt id={id}/><span><b>{games[id].title}</b>
+        <GameArt id={id} size="thumb"/><span><b>{games[id].title}</b>
           {votes>0?<small className="wanted"><Heart/>{votes} {votes===1?'vote':'votes'}</small>:<small>{durationText(minutes(id,count))}</small>}
         </span>
       </button>
@@ -235,7 +235,7 @@ export function NightSummary(props:Props){
   const [show,setShow]=useState(false)
   return <section className="night-summary">
     {next&&<button className="up-next" disabled={busy||!control} onClick={()=>action({type:'nextGame'})}>
-      <GameArt id={next}/><span>Up next<b>{games[next].title}</b>
+      <GameArt id={next} size="thumb"/><span>Up next<b>{games[next].title}</b>
         {control&&room.excluded?.includes(next)&&<small className="queue-skip">Skipped tonight</small>}
       </span>
       {control&&<ArrowRight/>}
