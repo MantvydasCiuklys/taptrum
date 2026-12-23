@@ -313,7 +313,7 @@ export const confessions = [
   "Have you ever made a sandwich so tall you had to take it apart to eat it?",
   "Have you ever dipped fries in a milkshake?",
   "Have you ever peeled a sticker off a piece of fruit and put it on yourself?",
-  "Have you ever eaten a whole meal with the wrong utensil to save washing up?",
+  "Have you ever eaten a whole meal with the wrong utensil to save on dishes?",
   "Have you ever blown on a bite of ice cream out of habit?",
   "Have you ever saved the best bite for last and dropped it?",
   "Have you ever had cold pizza for breakfast?",

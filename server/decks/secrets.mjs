@@ -15,7 +15,7 @@ const words = {
     'a public apology', 'mistaking twins', 'an undone zipper', 'overheard gossip', 'singing off key',
   ],
   'Pet peeves': [
-    'loud chewing', 'loud slurping', 'queue jumping', 'dirty dishes', 'wet towels on the bed',
+    'loud chewing', 'loud slurping', 'cutting in line', 'dirty dishes', 'wet towels on the bed',
     'nail biting', 'slow walkers', 'an empty ice tray', 'talking during a movie', 'double dipping',
     'taking the last bite', 'socks on the floor', 'wet bathroom floor', 'leaving lights on',
     'loud phone calls', 'driving too close', 'stealing the armrest', 'holding up the line',
@@ -150,7 +150,7 @@ const pairs = {
     ['matching outfits', 'clashing outfits'], ['taking the wrong seat', 'taking the wrong coat'],
   ],
   'Pet peeves': [
-    ['loud chewing', 'loud slurping'], ['queue jumping', 'saving ten seats'],
+    ['loud chewing', 'loud slurping'], ['cutting in line', 'saving ten seats'],
     ['dirty dishes', 'wet towels on the bed'], ['nail biting', 'knuckle cracking'],
     ['slow walkers', 'cyclists on sidewalks'], ['an empty ice tray', 'an empty milk carton'],
     ['talking during a movie', 'singing during a movie'], ['double dipping', 'taking the last bite'],
