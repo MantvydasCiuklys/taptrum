@@ -64,7 +64,7 @@ import { charades, describe } from './decks/perform.mjs'
 import { extraMime } from './decks/mime.mjs'
 import { frameTitles } from './decks/frame.mjs'
 import { flipDecks } from './decks/flip.mjs'
-import { holidayFlip, holidayPairs, holidayQuiz, holidayTopic, holidayWords } from './decks/winter-holidays.mjs'
+import { holidayFlip, holidayPairs, holidayQuiz, holidayTopic, holidayWords, moreHolidayQuiz } from './decks/winter-holidays.mjs'
 import { holidayDescribe, holidayLikely, holidayMime, holidayPhotos, holidayPunchlines } from './decks/winter-party.mjs'
 import { extraDescribe } from './decks/describe.mjs'
 import { extraSpotted } from './decks/spotted.mjs'
@@ -104,7 +104,7 @@ const flipTopics = {
   voices: 'Voices & accents', actions: 'Actions', things: 'Objects', afterdark: flipAdult,
 }
 export const decks = {
-  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz, ...partyMore]),
+  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz, ...partyMore, ...moreHolidayQuiz]),
   likely: [...likely, ...likelyExtra, ...holidayLikely],
   draw: [...words, ...moreWords],
   // Append both modes together to preserve saved indexes in either deck.
