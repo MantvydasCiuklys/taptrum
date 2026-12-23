@@ -10,7 +10,7 @@ import {Modal,ModalTitle} from './Dialog'
 import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
 import {apartAdvice,hiddenGames,blank,fits,type Options} from './filters'
 import {HowTo} from './Home'
-import {matchGames,parseDiscovery} from './discovery'
+import {foundAsTyped,matchGames,parseDiscovery} from './discovery'
 import {holidayGames,holidayTopic,inHolidaySeason} from './season'
 import {suggestNext} from './suggest'
 import {linkedGame,syncPreview} from './previewLinks'
@@ -148,7 +148,7 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
   const festive=grouped&&inHolidaySeason()&&holidayGames.some(id=>library.includes(id))
   const viewTitle=tag==='Discover'?'All games':tag
   const groups=grouped?discover(library,recents,current):[
-    {title:searching?'Search results':viewTitle,ids:ordered(library,order,size,saved,recents)},
+    {title:!searching?viewTitle:library.length&&!foundAsTyped(parsed.text,library[0])?'Closest games':'Search results',ids:ordered(library,order,size,saved,recents)},
   ]
   function navigate(name:string){
     setTag(name)
