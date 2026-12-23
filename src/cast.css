@@ -48,3 +48,5 @@
 .cast-dialog p+form{margin-top:22px}
 .tv-links{display:flex;justify-content:space-between;align-items:center;gap:0 12px;flex-wrap:wrap}
 .tv-links a+a{color:var(--light)}
+.linked-tv .tv-music{margin-top:12px}
+.linked-tv .tv-music+.secondary{margin-top:0}

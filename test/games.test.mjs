@@ -165,7 +165,7 @@ const junk = [undefined, null, -1, 0, 1, 2, 3, 1e9, 1.5, NaN, '', 'x', '0123', '
 const types = ['answer', 'aim', 'tagBag', 'wave', 'postcard', 'buzz', 'story', 'song', 'spot', 'title', 'matchPosters',
   'uncover', 'swap', 'table', 'profile', 'perform', 'foul', 'flipReady', 'flipFix', 'flipHold', 'flipBest', 'begin', 'gotIt', 'autoNext', 'hold', 'selectPrint', 'posterOK',
   'cameo', 'taleLie', 'relay', 'showChain', 'cross', 'freshQuiz', 'freshDraw', 'nominate', 'skipTonight', 'rest', 'addCard', 'dropCards', 'teams',
-  'configure', 'playlist', 'queue', 'remote', 'kick', 'letBack', 'passHost', 'takeHost', 'game', 'start', 'playHere', 'unknown', '__proto__']
+  'configure', 'playlist', 'queue', 'remote', 'kick', 'music', 'letBack', 'passHost', 'takeHost', 'game', 'start', 'playHere', 'unknown', '__proto__']
 const fields = ['value', 'slot', 'angle', 'previous', 'take', 'kind', 'place', 'item', 'number', 'op', 'revision', 'delta',
   'index', 'prompt', 'text', 'picks', 'pick', 'misses', 'slots', 'pieces', 'to', 'id', 'name', 'avatar', 'turnIndex',
   'solved', 'allow', 'on', 'strokes', 'step', 'seen', 'recent', 'effect', 'replacement', 'prediction', 'bank', 'games', 'game',

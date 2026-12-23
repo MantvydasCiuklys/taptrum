@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {Cast,Check,Copy,ExternalLink,MonitorCheck,MonitorOff,ScreenShare,ShieldCheck,Tv} from 'lucide-react'
+import {Cast,Check,Copy,ExternalLink,MonitorCheck,MonitorOff,Music,ScreenShare,ShieldCheck,Tv} from 'lucide-react'
 import type {Socket} from 'socket.io-client'
 import {Modal,ModalTitle} from './Dialog'
 import {displayRequest,tvChannel,type DisplayConnection} from './presentation'
@@ -7,7 +7,7 @@ import {useRoomOrigin} from './useRoomOrigin'
 import type {Room} from './protocol'
 import './cast.css'
 
-type Props={socket:Socket;room:Room|null;notify:(message:string)=>void;onPending:(value:boolean)=>void}
+type Props={socket:Socket;room:Room|null;notify:(message:string)=>void;onPending:(value:boolean)=>void;music:(on:boolean)=>void}
 type Reply={ok:boolean;error?:string}
 
 function scanned(){
@@ -30,7 +30,7 @@ function TvAddress(){
   </div>
 }
 
-export default function TvButton({socket,room,notify,onPending}:Props){
+export default function TvButton({socket,room,notify,onPending,music}:Props){
   const [channel]=useState(tvChannel)
   const [tabCode,fromTab]=useState('')
   const [scan]=useState(scanned)
@@ -156,6 +156,8 @@ export default function TvButton({socket,room,notify,onPending}:Props){
         <strong>Room {room?.code}</strong>
         <p>Everyone can see the game and scores. Your controls and private cards stay here.</p>
         {problem}
+        <button className="secondary tv-music" onClick={()=>music(!room?.music)}>
+          <Music/>{room?.music?'Turn off background music':'Play background music'}</button>
         <button className="secondary" disabled={busy} onClick={()=>submit()}><MonitorOff/>Disconnect TV</button>
       </div>:<>
         {prefilled?<>

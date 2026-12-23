@@ -149,7 +149,7 @@ function App(){
       setNotice('Connecting to Taptrum. Try again in a moment.')
       return
     }
-    if(room?.position && !['leave','end','resume','join','create','letBack','passHost','takeHost'].includes(data.type)){
+    if(room?.position && !['leave','end','resume','join','create','letBack','passHost','takeHost','music'].includes(data.type)){
       data={...data,position:room.position}
     }
     if(data.type==='answer' && room?.stage) data={...data,stage:room.stage}
@@ -415,7 +415,7 @@ function App(){
         {host&&room&&!room.sharedPhone&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room} action={action} busy={busy||offline}/>}
         {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy||offline} back={()=>show('lobby')}/>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
-          <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending}/>}
+          <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending} music={on=>action({type:'music',on})}/>}
         <HeaderTools compact={!seated&&!restoring}>
           <button className="head-help" onClick={()=>show('help')} aria-label="How to play" title="How to play"><CircleHelp/><span>How to play</span></button>
           <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}<span>{sfx?'Mute sound':'Enable sound'}</span></button>

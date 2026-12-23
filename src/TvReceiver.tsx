@@ -84,11 +84,15 @@ export default function TvReceiver({socket}:{socket:Socket}){
     socket.on('connect',pair).on('connect_error',offline).on('disconnect',offline)
       .on('state',show).on('closed',reset).on('tv:code',setCode)
     socket.connect()
+    // Most TVs allow sound right away. Browsers that don't wait for a key or a tap.
+    sound.unlock()
     document.addEventListener('pointerdown',sound.unlock)
+    document.addEventListener('keydown',sound.unlock)
     const expanded=()=>setFull(!!document.fullscreenElement)
     document.addEventListener('fullscreenchange',expanded)
     return ()=>{
       document.removeEventListener('pointerdown',sound.unlock)
+      document.removeEventListener('keydown',sound.unlock)
       document.removeEventListener('fullscreenchange',expanded)
       socket.removeAllListeners().disconnect()
     }
