@@ -418,3 +418,4 @@ fieldset,legend{border:0;padding:0;min-width:0}
 @media(min-width:761px) and (max-height:620px){
  .in-room .topbar{height:56px}
 }
+.join-form input[aria-invalid=true]{border-color:#ff8f9a;box-shadow:0 0 0 1px #ff8f9a}
