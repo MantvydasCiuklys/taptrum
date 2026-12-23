@@ -2,6 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {games} from '../shared/games.mjs'
 import {knownNames,respell,similarTo} from '../shared/known-games.mjs'
+import {searchedSubjects,searchedTopic} from '../shared/search-topics.mjs'
+import {validTopics} from '../server/deal.mjs'
 
 test('every familiar name leads to real games, best match first',()=>{
   assert.equal(new Set(knownNames).size,knownNames.length)
@@ -25,4 +27,19 @@ test('one slip in a longer word is forgiven',()=>{
   assert.equal(respell('geogrphy',words),'geography')
   assert.equal(respell('math',words),undefined)
   assert.equal(respell('drinking',words),undefined)
+})
+
+test('a searched topic is a category the game can deal',()=>{
+  assert.equal(new Set(searchedSubjects).size,searchedSubjects.length)
+  for(const word of searchedSubjects){
+    const found=['quiz','vault','identity'].flatMap(game=>{
+      const topic=searchedTopic(game,word)
+      if(topic)assert.ok(validTopics(game,[topic]),word+' in '+game)
+      return topic??[]
+    })
+    assert.ok(found.length,word)
+  }
+  assert.equal(searchedTopic('quiz','chemistry'),'Chemistry')
+  assert.equal(searchedTopic('draw','chemistry'),undefined)
+  assert.equal(searchedTopic('quiz','trivia'),undefined)
 })

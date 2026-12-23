@@ -405,3 +405,4 @@
 .season-shelf b{display:block;color:#e4f5ff;font-size:16px;font-weight:600}
 .season-note{margin:16px 0 -14px;color:var(--text);font-size:15px}
 @media(max-width:959px){.season-shelf,.season-note{margin-bottom:0}}
+.topic-note{margin:-6px 0 16px;color:var(--text);font-size:15px}
