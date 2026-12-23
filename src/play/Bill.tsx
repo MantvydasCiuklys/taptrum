@@ -4,6 +4,7 @@ import {pictureName} from '../../shared/plot.mjs'
 import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
 import {useVisibleAction} from './controls'
 import './bill.css'
@@ -128,7 +129,7 @@ function Direct({room,action,busy,side}:Props&{side:number}){
         </div>
       </div>
       <div className="bill-input">
-        <textarea value={draft} maxLength={48} aria-label="Film title" placeholder="Type a film title"
+        <textarea {...returnSends} value={draft} maxLength={48} aria-label="Film title" placeholder="Type a film title"
           dir="auto" disabled={busy} rows={2} onChange={e=>write(e.target.value.replace(/[\r\n]+/g,' '))}/>
         <span>{draft.length}/48</span>
       </div>

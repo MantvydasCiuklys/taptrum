@@ -1,4 +1,5 @@
 import {useDraft} from './useDraft'
+import {returnMovesOn,returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
 import {Check, CheckCircle2, LockKeyhole, Send, Users} from 'lucide-react'
 import {Face, type Props} from '../players'
@@ -82,10 +83,10 @@ function Write({room,action,busy}:Props){
       send()
     }}>
       <p>{help}{!fact&&' If time runs out, we send what you have.'}</p>
-      <textarea value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
+      <textarea {...pair?returnMovesOn:returnSends} value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
         aria-label={fact?'Your fact':'Your reply'} maxLength={max} autoComplete="off"
         placeholder={fact?'I once…':'Your reply'}/>
-      {pair&&<textarea value={second} onChange={e=>setSecond(e.target.value.replace(/\n+/g,' '))} rows={2}
+      {pair&&<textarea {...returnSends} value={second} onChange={e=>setSecond(e.target.value.replace(/\n+/g,' '))} rows={2}
         aria-label="A second fact" maxLength={max} autoComplete="off" placeholder="Add another (optional)"/>}
       <div>
         <span>{pair?'':text.length+' / '+max}</span>

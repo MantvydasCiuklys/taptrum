@@ -7,6 +7,7 @@ import {Labels} from './Curio'
 import {Responses} from './Party'
 import {Hint,Prompt} from './controls'
 import {useDraft} from './useDraft'
+import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
 import './relay.css'
 import './frame.css'
@@ -53,7 +54,7 @@ function WriteTitles({room,action,busy}:Props){
   return <form className="relay-entry frame-entry" onSubmit={e=>{e.preventDefault();send()}}>
     <Prompt title="Invent a title people will believe" caption={'Drawing '+step+' of '+count}/>
     <Picture strokes={strokes}/>
-    <textarea rows={2} maxLength={titleLimit} autoComplete="off" value={draft} aria-label="Your fake title"
+    <textarea {...returnSends} rows={2} maxLength={titleLimit} autoComplete="off" value={draft} aria-label="Your fake title"
       placeholder="A penguin learning to fly" onChange={e=>edit(e.target.value.replace(/[\r\n]+/g,' '))}/>
     <button className="primary" disabled={busy||!text}>{step===count?'Send title':'Send and see the next one'}<Send/></button>
   </form>

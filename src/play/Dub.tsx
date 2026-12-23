@@ -7,6 +7,7 @@ import {Hint} from './controls'
 import {DubFilm} from './DubFilm'
 import {effects,playEffect} from './DubEffects'
 import {useDraft} from './useDraft'
+import {returnCloses} from './returnKey'
 import {useLastCall} from './useLastCall'
 import './dub.css'
 
@@ -126,7 +127,7 @@ function Write({room,action,busy}:Props){
           e.preventDefault()
           send()
         }}>
-          <textarea aria-label="Your line" placeholder="Give them a line…" rows={2}
+          <textarea {...returnCloses} aria-label="Your line" placeholder="Give them a line…" rows={2}
             autoComplete="off" maxLength={length} value={text}
             onChange={e=>edit(e.target.value.replace(/\n+/g,' '))}/>
           <Effects value={effect} choose={setEffect}/>

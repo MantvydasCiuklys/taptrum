@@ -6,6 +6,7 @@ import type {ChainEntry,Stroke} from '../protocol'
 import {Responses} from './Party'
 import {Hint,Prompt} from './controls'
 import {useDraft} from './useDraft'
+import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
 import {StoryPrint} from './SketchPosters'
 import './relay.css'
@@ -37,7 +38,7 @@ function RelayEntry({room,action,busy}:Props){
     </>:<>
       {room.picture?.length?<><Prompt title="What’s happening here?"/><Picture strokes={room.picture}/></>:
         <><Prompt title={room.prompt} caption="No sketch arrived"/><p className="phone-help">Give this scene a twist for the next artist.</p></>}
-      <textarea rows={2} placeholder="Write a short caption" aria-label="Your caption" maxLength={80}
+      <textarea {...returnSends} rows={2} placeholder="Write a short caption" aria-label="Your caption" maxLength={80}
         value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))}/>
     </>}
     <button className="primary" disabled={busy||(sketch?!ink:!text.trim())}>
