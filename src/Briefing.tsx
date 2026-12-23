@@ -1,3 +1,4 @@
+import {TeamRules} from './Teams'
 import {ArrowLeft,ArrowRight,Check} from 'lucide-react'
 import {GameArt} from './GameArt'
 import {games,resultHeading,scoringFor} from './games'
@@ -27,6 +28,7 @@ export function Briefing({room,busy,action,returnLobby}:Props&{returnLobby:()=>v
     <Rules game={room.game} closeWords={room.closeWords}/>
     <h2>{resultHeading(room.game)}</h2>
     <p>{scoringFor(room.game,room.accuracyOnly)}</p>
+    <TeamRules room={room}/>
     {(control||room.display)&&!room.sharedPhone&&crew.length>0&&<div className="briefing-ready" role="status">
       <div aria-hidden="true">{crew.map(p=><span key={p.id} className={p.answered?'ready':''}><Avatar index={p.avatar} size={36}/>{p.answered&&<Check/>}</span>)}</div>
       <span>{ready} / {crew.length} ready{gone.length>0&&' · '+(gone.length>2?gone.length+' phones':gone.map(p=>p.name).join(' and '))+' reconnecting'}</span>

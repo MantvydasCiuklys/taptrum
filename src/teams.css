@@ -1,5 +1,6 @@
 .team-0{--team:#ff8a73}
 .team-1{--team:#79b2ff}
+.view-scores .team-mark{width:11px;height:11px}
 .team-mark{width:.72em;height:.72em;min-width:9px;flex:none;fill:var(--team)}
 .team-board{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:760px;margin:0 auto 16px}
 .team-board.final{margin-top:12px}
@@ -36,3 +37,5 @@
 }
 @media(max-width:360px){.team-board span svg{display:none}}
 .team-empty{color:#ffc46b;font-size:14px;margin:-4px 0 12px}
+.briefing .team-rules{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin-top:14px;padding:10px 14px;border-radius:12px;background:#ffffff0d;color:var(--light)}
+.briefing .team-rules strong{display:flex;align-items:center;gap:7px;color:var(--team)}
