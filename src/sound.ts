@@ -31,10 +31,13 @@ const active = new Map<'hit' | 'chime', GainNode>()
 
 export let enabled = true
 const changes=new Set<()=>void>()
+const running=new Set<()=>void>()
 export function onChange(callback:()=>void){
   changes.add(callback)
   return ()=>{changes.delete(callback)}
 }
+// Browsers keep sound off until the first tap, and again after a phone call.
+export function onRunning(callback:()=>void){running.add(callback)}
 export const isEnabled=()=>enabled
 try { enabled = localStorage.getItem('taptrum-muted') !== 'yes' } catch { /* Storage is optional. */ }
 
@@ -63,6 +66,7 @@ export function unlock() {
         (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (!Audio) return
       context = new Audio()
+      context.addEventListener('statechange', () => running.forEach(update => update()))
       // Prime WebKit with one silent frame inside the user gesture.
       const source = context.createBufferSource()
       source.buffer = context.createBuffer(1, 1, context.sampleRate)
