@@ -42,3 +42,9 @@
   .player .edit-options button{font-size:15px}
   .player .story-vote .fact{margin-top:15px}
 }
+
+/* The longest place names still fit on one line on a 320 px phone. */
+@media(max-width:350px){
+  .player .edit-options button{padding-inline:10px;gap:6px;font-size:14px}
+  .player .edit-options button>svg{width:14px}
+}
