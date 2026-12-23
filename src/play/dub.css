@@ -59,6 +59,8 @@
 .tv-game .dub-long .dub-vote{padding:9px;min-height:48px}
 @media(max-width:850px){
   .host .dub-stage{grid-template-columns:1fr}
+  /* An upright tablet has the width for two takes side by side. */
+  @media(min-width:600px){.host .dub-takes:has(>:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}
 }
 @container(max-width:630px){
   .dub-screen{border-radius:14px}

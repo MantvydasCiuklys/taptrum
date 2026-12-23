@@ -692,3 +692,6 @@
 .guess-track>.closest .avatar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--lime)}
 .guess-line p{display:flex;justify-content:space-between;margin-top:10px}
 @media(prefers-reduced-motion:no-preference){.guess-track>span{animation:place-in .4s ease-out both}}
+/* A crowd's votes on a short card must not cover its author's name. */
+.match .reply-grid:has(>:nth-child(9)) .voters:has(>:nth-child(7)){bottom:-13px}
+.match .reply-grid:has(>:nth-child(9)) .voters:has(>:nth-child(7)) .avatar{width:17px!important;height:17px!important;box-shadow:0 0 0 1px var(--bg)}
