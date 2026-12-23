@@ -6,6 +6,10 @@ const open:Close[]=[]
 let leaving=false
 const marked=()=>!!history.state?.dialog
 
+// A reload can keep the marker without the entry behind it. Going back from
+// there would leave the site, so only trust markers this page added.
+if(marked())history.replaceState({...history.state,dialog:false},'')
+
 // Dialogs often swap for one another, so wait until the page has settled.
 function settle(){
   window.setTimeout(()=>{
