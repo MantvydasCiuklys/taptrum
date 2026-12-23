@@ -300,6 +300,10 @@ export function Results({room,action,busy}:Props){
   return <div className="match-frame"><main ref={board} className={'room results'+(wait?' finale':'')} style={wait?{'--winner':wait+'s'} as CSSProperties:undefined}>
     {(winners.length>0||gallery||isTeam(room.game))&&<div className="confetti" aria-hidden="true">{Array.from({length:42},(_,i)=><i key={i} style={{left:(i*17.53%100)+'%',animationDelay:wait+(i%11)*.13+'s'}}/>)}</div>}
     <Outcome room={room} winners={winners}/>
+    {/* Nobody is ranked in a team game, so show who pulled it off.
+        The picture boards need the space for themselves. */}
+    {isTeam(room.game)&&!['lens','mosaic','plot'].includes(room.game)&&finished.length>1&&<ul className="crew" aria-label="The team">{finished.map(p=>
+      <li key={p.id} className={p.id===room.me?'mine':undefined}><Avatar index={p.avatar} size={44}/><b>{p.name}</b></li>)}</ul>}
     {gallery&&<StoryPrint room={room} action={action} busy={busy}/>}
     {room.mutual?.length?<MutualPicks room={room}/>:null}
     <GroupPrompt room={room}/>
