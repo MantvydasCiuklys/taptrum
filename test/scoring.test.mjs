@@ -4,7 +4,7 @@ import { countsDouble, games } from '../shared/games.mjs'
 import { estimatePoints, timingPoints } from '../shared/estimate.mjs'
 import { raceLeg, wakeRide } from '../shared/wake.mjs'
 import { callbackActions } from '../server/decks/callback.mjs'
-import { advanceClock, createRoom, joinPlayer, leavePlayer, playAction, roomState } from '../server/rooms.mjs'
+import { advanceClock, createRoom, joinPlayer, leavePlayer, playAction, roomState, waitForAnswer } from '../server/rooms.mjs'
 
 function lobby(game, size) {
   const room = createRoom(game)
@@ -76,6 +76,22 @@ test('the round begins once every phone has read the rules', () => {
   assert.equal(room.round, 1)
   send(room, first, { type: 'gotIt' })
   assert.equal(room.round, 1, 'A late tap changes nothing')
+})
+
+test('nobody misses the vote for taking a photo', t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1_800_000_000_000 })
+  const room = lobby('photo', 3)
+  room.host.socket = null
+  send(room, room.host, { type: 'start' })
+  const [camera, ...others] = room.players
+  camera.connected = false
+  camera.seenAt = Date.now()
+  waitForAnswer(room, camera)
+  for (const p of others) send(room, p, { type: 'answer', stage: 'write', value: 'pass' })
+  t.mock.timers.tick(20_000)
+  assert.equal(room.card.stage, 'write', 'The photographer has time to come back')
+  t.mock.timers.tick(6_000)
+  assert.notEqual(room.card.stage + room.phase, 'writeplay', 'A phone that stays away does not hold everyone up')
 })
 
 test('a full-crew game waits for a phone that dropped out while reading the rules', () => {

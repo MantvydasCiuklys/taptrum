@@ -573,7 +573,9 @@ const writingTitles = room => room.game === 'bill' && room.card?.stage === 'writ
 // answer pending briefly without claiming the player is still online.
 // Cloud rooms already have a heartbeat grace period.
 export function waitForAnswer(room, player, droppedAt = Date.now()) {
-  const remaining = droppedAt + 5500 - Date.now()
+  // Choosing a photo can mean a trip to the camera, which puts the page to sleep.
+  const grace = room.game === 'photo' && room.card?.stage === 'write' ? 25_000 : 5500
+  const remaining = droppedAt + grace - Date.now()
   const trading = room.game === 'table' && room.phase === 'play' && room.pausedAt == null
   if (remaining <= 0 || (!completesOnAnswers(room) && !trading) || writingTitles(room) || room.endAt <= Date.now() ||
     player.answer !== undefined || !eligible(room, player)) return
