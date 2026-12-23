@@ -35,6 +35,7 @@ import { circuitWords } from './decks/circuit.mjs'
 import { edits } from './decks/edits.mjs'
 import { spotlight } from './decks/spotlight.mjs'
 import { cities } from './decks/atlas.mjs'
+import { famousCities, obscureCities } from './decks/city-levels.mjs'
 import { jobs } from './decks/jobs.mjs'
 import { trainCases } from './decks/train.mjs'
 import { exhibits } from './decks/museum.mjs'
@@ -452,6 +453,14 @@ export function take(room, count, filter) {
       const level = Math.floor(((room.round ?? 1) - 1) * 3 / total)
       const tier = leastUsed.filter(i => cards[i].level === level)
       if (tier.length) leastUsed = tier
+    }
+    if (game === 'atlas') {
+      // Mostly deal cities that people can roughly place, with a harder
+      // one every third round. The rest wait until those run out.
+      const level = i => famousCities.has(cards[i].name) ? 'famous' : obscureCities.has(cards[i].name) ? 'obscure' : 'known'
+      const order = (room.round ?? 1) % 3 ? ['famous', 'known'] : ['known', 'famous']
+      const tier = order.map(name => leastUsed.filter(i => level(i) === name)).find(found => found.length)
+      if (tier) leastUsed = tier
     }
     if (game === 'imposter') {
       // Some pair labels also appear in Classic. Avoid repeating either
