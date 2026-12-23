@@ -15,7 +15,7 @@ import GameSettings from './Setup'
 import FlipRoster from './FlipRoster'
 import {replayPack} from './QuizSupply'
 import {guestHistory,previousDrawHints,previousTriviaIds} from './preferences'
-import { games,rulesFor,scoringFor,resultHeading } from './games'
+import { games,rulesFor } from './games'
 import { GameArt } from './GameArt'
 import { Face,type Props } from './players'
 import type { Player } from './protocol'
@@ -116,17 +116,18 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
     <span>{game.title} · Room {room.code}</span>
   </main>
   return <main className="room waiting">
-    <div className="waiting-profile">
-      <button className="in-label guest-edit" aria-label={'Edit player '+me.name} onClick={()=>edit(true)}>
-        <Avatar size={28} index={me.avatar}/><span>{me.name}</span><Pencil size={14}/>
+    <section className="you-card">
+      <button className="guest-edit" aria-label={'Edit player '+me.name} onClick={()=>edit(true)}>
+        <Avatar size={56} index={me.avatar}/>
+        <span><small>You’re in</small><strong>{me.name}</strong></span>
+        <Pencil/>
       </button>
       <button className="wave-button" aria-label="Wave to the room" disabled={busy||sent}
         onClick={()=>action({type:'wave'})}>
         {sent?<Check/>:<Hand/>}<span aria-live="polite">{sent?'Waved':'Wave'}</span>
       </button>
-    </div>
+    </section>
     {editing&&<EditGuest room={room} me={me} busy={busy} action={action} close={()=>edit(false)}/>} 
-    <h1>{game.title}</h1>
     {room.remote===me.id?<><RemoteHint/>
       <section className="remote-lobby">
         <div>
@@ -138,6 +139,20 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
       </section>
     </>:<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:<><i/>Waiting for the host to start</>}</p>}
     <MyTeam room={room} action={action} busy={busy}/>
+    <section className="in-the-room">
+      <h2>In the room <span>{count}</span><small>Code {room.code}</small></h2>
+      <ul>{room.players.filter(p=>!p.left).map(p=><li key={p.id} className={p===me?'me':undefined}>
+        <Face player={p} small/>{p.resting&&<Coffee aria-label="Sitting out"/>}
+        {waves.includes(p)&&<WaveBadge name={p.name}/>}
+      </li>)}</ul>
+    </section>
+    <section className="panel instructions">
+      <GameArt id={room.game} priority size="thumb"/>
+      <div>
+        <h1>{game.title}</h1>
+        <p>{room.closeWords&&<b>Close words. </b>}{rulesFor(room.game,room.closeWords)}</p>
+      </div>
+    </section>
     <GroupPrompt room={room}/>
     <div className="waiting-queue">
       <NightButton room={room} action={action} busy={busy}/>
@@ -148,18 +163,6 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
     <Postcards room={room} action={action} busy={busy}/>
     <FreshQuestions key={room.game} room={room} busy={busy} action={action}/>
     {room.freshDraw!==undefined&&<FreshDrawings room={room} busy={busy} action={action}/>}
-    <section className="panel instructions">
-      <GameArt id={room.game} priority/>
-      <div>
-        <h3>{room.closeWords?'Close words':'How to play'}</h3><p>{rulesFor(room.game,room.closeWords)}</p>
-        <h3>{resultHeading(room.game)}</h3><p>{scoringFor(room.game,room.accuracyOnly)}</p>
-      </div>
-    </section>
-    <div className="player-strip">
-      <span>Room {room.code}</span>
-      <span><span className="party-icons">{room.players.filter(p=>p.connected&&!p.resting).slice(0,4).map(p=><Avatar index={p.avatar} key={p.id} size={27}/>)}</span>
-      {count} {count===1?'player':'players'}</span>
-    </div>
   </main>
 }
 
@@ -218,9 +221,9 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
         {selected&&selected!==me&&<PlayerMenu room={room} action={action} busy={busy} player={selected} close={()=>manage('')}/>}
         {room.players.length>0&&(room.hosting?
           <button className="text-button screen-switch" onClick={()=>ask(true)}><Monitor/>Switch to display only</button>:
-          <div className="seat-options">{hostButton}<div className="remote-roster">
-            <MonitorPlay/>{remote?<><span>{remote.name}</span> has the TV remote</>:'Select a player to give them the TV remote.'}
-          </div></div>)}
+          <div className="seat-options">{hostButton}<TeamsControl room={room} busy={busy} action={action}/>
+            {remote&&<div className="remote-roster"><MonitorPlay/><span>{remote.name}</span> has the TV remote</div>}
+          </div>)}
         {switching&&<Modal close={()=>ask(false)}>
           <ModalTitle>Use as a shared screen?</ModalTitle>
           <p>Your seat and game night wins will be removed. You’ll still host this room and can join on a separate phone.</p>
@@ -229,7 +232,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
             <button className="primary" disabled={busy} onClick={()=>action({type:'screenOnly'},()=>ask(false))}>Display only</button>
           </div>
         </Modal>}
-        <TeamsControl room={room} busy={busy} action={action}/>
+        {room.hosting&&<TeamsControl room={room} busy={busy} action={action}/>}
         <div className="game-settings">
           <GameSettings key={room.game} room={room} busy={busy} action={action}/>
           {room.hosting&&<FriendCards key={'mine-'+room.game} room={room} busy={busy} action={action}/>}
