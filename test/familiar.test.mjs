@@ -1,4 +1,4 @@
-import {isFamiliar} from '../server/decks/quiz-known.mjs'
+import {givesItselfAway, isFamiliar} from '../server/decks/quiz-known.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decks, take } from '../server/deal.mjs'
@@ -64,4 +64,19 @@ test('a longer film title is not mistaken for a familiar one', () => {
   assert.ok(isFamiliar(card('Movies', 'In which decade did Mike Myers star in “Shrek 2”?')))
   assert.ok(!isFamiliar(card('Movies', 'Who joined Lily Tomlin in the cast of “Big Business” (1988)?')))
   assert.ok(!isFamiliar(card('World cities', 'In which country could you visit Porto Velho?')))
+})
+
+test('trivia that gives away its own answer comes after everything else', () => {
+  const card = (question, ...choices) => ({question, choices, correct: 0})
+  assert.ok(givesItselfAway(card('What do you call a passage between rooms or between buildings?', 'Passageway', 'Toolbox', 'Plaid', 'Lifesaver')))
+  assert.ok(!givesItselfAway(card('What do you call the bony skeleton of the head?', 'Skull', 'Fuzz', 'Capsule', 'Bulb')))
+  assert.ok(!givesItselfAway(card('Which Swedish lake is the largest?', 'Swedish Vänern', 'Swedish Vättern', 'Mälaren', 'Siljan')))
+
+  const obvious = decks.quiz.filter(card => card.category === 'Human body' && card.obvious && card.difficulty === 'hard')
+  const hard = decks.quiz.filter(card => card.category === 'Human body' && card.difficulty === 'hard')
+  assert.ok(obvious.length)
+  const room = {game: 'quiz', round: 1, settings: {quiz: {topics: ['Human body'], difficulty: 'hard'}}}
+  const dealt = Array.from({length: hard.length}, () => take(room, 1)[0])
+  assert.equal(new Set(dealt).size, hard.length)
+  assert.ok(dealt.slice(-obvious.length).every(card => card.obvious))
 })
