@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { decks, take, validTopics } from '../server/deal.mjs'
+import { createRoom, playAction } from '../server/rooms.mjs'
 import { games } from '../shared/games.mjs'
 import { holidayGames, inHolidaySeason, midnightPhase } from '../src/season.ts'
 import * as party from '../server/decks/winter-party.mjs'
@@ -43,4 +44,21 @@ test('the New Year countdown runs for the last half hour and a short greeting', 
   assert.deepEqual(at(2027, 0, 1, 0, 0, 0), { left: 0, year: 2027 })
   assert.equal(at(2027, 0, 1, 0, 0, 8), null)
   assert.equal(at(2026, 11, 30, 23, 59, 59), null)
+})
+
+test('a game picked from the holiday shelf starts with its holiday cards', () => {
+  const room = createRoom('likely', undefined, [holidayTopic])
+  assert.deepEqual(room.settings.likely.topics, [holidayTopic])
+  playAction(room, room.host, { type: 'game', game: 'quiz', topics: [holidayTopic] })
+  assert.equal(room.game, 'quiz')
+  assert.deepEqual(room.settings.quiz.topics, [holidayTopic])
+  playAction(room, room.host, { type: 'game', game: 'mime' })
+  assert.equal(room.settings.mime, undefined)
+  playAction(room, room.host, { type: 'queue', games: ['mime'] })
+  playAction(room, room.host, { type: 'queue', games: ['mime', 'flip', 'draw'], topics: [holidayTopic] })
+  assert.equal(room.settings.mime, undefined, 'a game that was already queued keeps its cards')
+  assert.deepEqual(room.settings.flip.topics, [holidayTopic])
+  assert.deepEqual(room.settings.draw.topics, [holidayTopic])
+  assert.throws(() => createRoom('mosaic', undefined, [holidayTopic]), /topics/)
+  assert.throws(() => createRoom('likely', undefined, 'nope'), /topics/)
 })

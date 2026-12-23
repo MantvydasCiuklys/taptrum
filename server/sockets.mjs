@@ -84,7 +84,7 @@ function enter(service, socket, action) {
     const client = clientKey(socket)
     check(rooms.size < maxRooms, 'All rooms are busy. Please try again later.')
     makeRoom(service, client)
-    do room = createRoom(action.game, action.history)
+    do room = createRoom(action.game, action.history, action.topics)
     while (rooms.has(room.code))
     seat = room.host
     rooms.set(room.code, link(service, room, client))

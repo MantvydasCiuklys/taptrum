@@ -374,11 +374,11 @@ function App(){
       saver.set(true)
     }else if(!room)saver.set(false)
   },[room?.code,room?.canSaveGroup])
-  async function hostGame(game:Game){
+  async function hostGame(game:Game,topics?:string[]){
     const group=chosenGroup.get()
     // The account button leaves with the library, so ask for proof first.
     const token=group&&await session.get()?.().catch(()=>null)
-    action({type:'create',game,history:historyForRoom()},()=>{
+    action({type:'create',game,topics,history:historyForRoom()},()=>{
       if(!group)return
       chosenGroup.set(null)
       void seatCall('open',{group:group.id},token).then(reply=>{
