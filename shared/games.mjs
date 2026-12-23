@@ -74,7 +74,7 @@ export const games = {
     title:'Bank Shot',min:2,duration:'4 min',seconds:30,rounds:5,lengths:[3,5,7,10],
     tags:['Quick play','Skill'],color:'#ffb968',
     line:'Bounce your puck closest to the target.',
-    rules:'Tap or drag on the rink to aim. Set your power and lock in one shot. Bounce off the rails and red bumpers. When everyone locks in, the pucks slide together and pass through each other.',
+    rules:'Tap or drag on the rink to aim. Set your power and lock in one shot. Bounce off the rails and round bumpers. When everyone locks in, the pucks slide together and pass through each other.',
     scoring:'Stop on the center for 1,000 points. Each centimeter away costs 5 points, down to zero. The closest puck gets 250 extra. Tied players each get the bonus.',
   },
   lift: {

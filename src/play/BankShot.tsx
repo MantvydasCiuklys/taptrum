@@ -109,7 +109,7 @@ function Setup({room,busy,action}:Props){
     </RinkView>
     <div className="bank-info">
       <h1>{host?rink.name:locked?'Shot locked':'Aim for the target'}</h1>
-      {host?<><p>Tap the rink to aim, choose your power and lock in. Bounce off the red bumpers or the rails.</p>
+      {host?<><p>Tap the rink to aim, choose your power and lock in. Bounce off the round bumpers or the rails.</p>
         <p className="bank-bonus"><Target/>Closest puck gets 250 extra points</p>
       </>:locked?<><p role="status"><Lock/>{angleText(angle)} · {power}% power</p><p>Everyone shoots together.</p></>:<>
         <p>Tap or drag to aim. Bounce off the rails and bumpers.</p>

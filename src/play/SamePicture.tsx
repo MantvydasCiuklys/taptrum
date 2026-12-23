@@ -119,7 +119,7 @@ function Gallery({room}:{room:Room}){
   }
   return <div className="picture-gallery">
     <h1>{heading}</h1>
-    {!!total&&<p>{solved||mine&&mine===showing?'As a team, you matched '+hits+' of '+total+' pieces.':hits?'Green squares match the original.':'Compare the positions with the original.'}</p>}
+    {!!total&&<p>{solved||mine&&mine===showing?'As a team, you matched '+hits+' of '+total+' pieces.':hits?'Squares with a check match the original.':'Compare the positions with the original.'}</p>}
     <div className="picture-wall">
       <article className="picture-original">
         <h2><Image aria-hidden="true"/>Original</h2>
