@@ -50,7 +50,7 @@
 .performer .avatar{width:clamp(75px,11vh,118px)!important;height:auto!important;aspect-ratio:1}
 .act-log,.pair-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin-top:24px}
 .act-log>div,.pair-groups section{background:var(--panel);border-radius:13px;padding:15px 20px;font-size:18px}
-.act-log>div{justify-content:flex-start;text-align:left}
+.act-log>div{justify-content:flex-start;text-align:left;padding-inline:14px}
 .act-log .lucide-x{color:var(--muted)}
 .sync-entry{max-width:440px;margin:auto}
 .sync-entry input{margin:18px auto 12px;font-size:20px;line-height:1.6;background:var(--panel)}
