@@ -31,13 +31,19 @@ import {play} from './sound'
 import './tv-stage.css'
 
 function Countdown({room,busy,action}:Props){
-  const [end] = useState(()=>Date.now()+remaining(room))
-  const [left,setLeft] = useState(remaining(room))
+  const [start] = useState(()=>({left:remaining(room),end:Date.now()+remaining(room)}))
+  const [seconds,setSeconds] = useState(Math.ceil(start.left/1000))
+  // Render once a second. The bar drains by itself, so phones can rest in between.
   useEffect(()=>{
-    const timer = window.setInterval(()=>setLeft(Math.max(0,end-Date.now())),100)
-    return ()=>window.clearInterval(timer)
-  },[end])
-  const seconds=Math.ceil(left/1000)
+    let timer=0
+    const update=()=>{
+      const left=Math.max(0,start.end-Date.now())
+      setSeconds(Math.ceil(left/1000))
+      if(left)timer=window.setTimeout(update,left%1000+10)
+    }
+    update()
+    return ()=>window.clearTimeout(timer)
+  },[start])
   useEffect(()=>{
     if(room.game!=='interval'&&(room.me==='host'||room.hosting)&&seconds>0&&seconds<4)play('tick')
   },[seconds,room.me,room.hosting,room.game])
@@ -46,6 +52,7 @@ function Countdown({room,busy,action}:Props){
     if(mine&&seconds===5)nudge([30,60,30])
   },[mine,seconds])
   const time=duration(room)+30*room.extensions
+  const gone=(left:number)=>'translateX('+(Math.min(100,Math.max(0,left/time/10))-100)+'%)'
   if(room.game==='interval')return <span className="hold-note">{seconds<=4?'Finish now':'One try'}</span>
   const label=seconds<60?seconds+'s':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
   return <div className={'countdown'+(seconds<=5?' hurry':'')}>
@@ -53,7 +60,7 @@ function Countdown({room,busy,action}:Props){
       {room.canPause&&room.me==='host'&&<button className="pause-clock" aria-label="Pause game" title="Pause game (P)"
         disabled={busy} onClick={()=>action({type:'pause'})}><Pause/></button>}
     </span>
-    <div className="timer-track"><div style={{width:Math.min(100,Math.max(0,left/time/10))+'%'}}/></div>
+    <div className="timer-track"><div style={{transform:gone(seconds*1000),animationDuration:start.left+'ms','--from':gone(start.left)} as CSSProperties}/></div>
   </div>
 }
 
