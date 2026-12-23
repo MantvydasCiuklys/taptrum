@@ -682,3 +682,12 @@
 /* Time Warp: who put each event in the right place, at the end of its row. */
 .sequence button .voters{position:static;flex:none;margin:0;padding-left:6px}
 .sequence .avatar svg{color:inherit}
+
+/* Close Enough and Hold It: where each guess fell around the answer. */
+.guess-line{width:min(100%,820px);margin:0 auto 24px;color:var(--text);font-size:16px}
+.guess-track{position:relative;height:calc(var(--lanes)*34px + 12px);border-bottom:4px solid #ffffff1c;border-radius:0 0 4px 4px}
+.guess-track>i{position:absolute;left:50%;bottom:-11px;width:4px;height:18px;margin-left:-2px;border-radius:4px;background:var(--accent)}
+.guess-track>span{position:absolute;bottom:calc(10px + var(--lane)*34px);width:30px;margin-left:-15px}
+.guess-track>.closest .avatar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--lime)}
+.guess-line p{display:flex;justify-content:space-between;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.guess-track>span{animation:place-in .4s ease-out both}}
