@@ -40,7 +40,7 @@
 .who-got-it .name{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}
 .pass-card{width:100%;margin-top:10px;min-height:52px}
 /* The name gives way before a word in the prompt has to break. */
-.act-word{overflow-wrap:break-word;flex-shrink:0;max-width:calc(100% - 5.5em)}
+.act-word{overflow-wrap:break-word;flex-shrink:0;max-width:calc(100% - 6.3em)}
 .guessed-by{margin-left:auto;min-width:2em;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:.88em}
 .out-loud{font-size:clamp(18px,2vw,26px);color:var(--text);font-weight:500;line-height:1.35;text-wrap:balance;margin:0 auto 28px}
 .out-loud svg{width:1.3em;height:1.3em;color:var(--accent)}
