@@ -160,6 +160,8 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     missing.map(p=>p.name):[]
   const gallery=room.game==='relay'
   const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!isTeam(room.game)
+  // Results can run past a phone's screen, so say what you earned at the top too.
+  const earned=reveal&&scored&&me?me.gain:0
   const untimed=!games[room.game].seconds
   const gettingReady=room.flip&&room.flip.step!=='live'
   const left=useAutoNext(room)
@@ -168,7 +170,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     <div className="round-bar">
       <span>{games[room.game].title}</span>
       <span className={countsDouble(room.game,room.round,room.total)?'double-round':undefined}>{roundLabel(room)}</span>
-      {reveal?<strong>{gallery?'Gallery':'Results'}</strong>:gettingReady?<strong>Get ready</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}
+      {reveal?<strong className={earned>0?'earned-now':undefined}>{gallery?'Gallery':earned>0?'+'+earned.toLocaleString()+' pts':'Results'}</strong>:gettingReady?<strong>Get ready</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}
     </div>
     {!!room.pausedMs&&<Break {...props}/>}
     {room.fromFriend&&!room.pausedMs&&<p className="from-friend"><PenLine/>Written by someone in this room</p>}
