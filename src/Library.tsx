@@ -11,6 +11,7 @@ import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
 import {apartAdvice,hiddenGames,blank,fits,type Options} from './filters'
 import {HowTo} from './Home'
 import {foundAsTyped,matchGames,parseDiscovery} from './discovery'
+import {searchedTopic} from '../shared/search-topics.mjs'
 import {holidayGames,holidayTopic,inHolidaySeason} from './season'
 import {suggestNext} from './suggest'
 import {linkedGame,syncPreview} from './previewLinks'
@@ -73,6 +74,8 @@ function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=
   </div>
 }
 
+const together=new Intl.ListFormat('en')
+
 export default function Library({busy,choose:pick,current,joined=0,cancel,searchSlot,tvPending}:LibraryProps){
   const [wide,setWide]=useState(()=>matchMedia('(min-width: 960px)').matches)
   useEffect(()=>{
@@ -94,14 +97,19 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState('Discover')
   const [sort,setSort]=useState('')
-  // A game picked from the holiday shelf deals its holiday cards.
-  const choose=(id:Game)=>pick(id,tag===holidayTopic&&holidayGames.includes(id)?[holidayTopic]:undefined)
   const [preferences,saveFilters] = useState<Options>({...blank,size:joined})
   const [tuning,tune] = useState(false)
   const [hidden,setHidden] = useState<Game[]>(hiddenGames)
   const [change,setChange]=useState<LibraryChange>()
   const parsed=parseDiscovery(query)
   const tooMany=parsed.size>12
+  // A game picked from the holiday shelf deals its holiday cards, and one
+  // found by searching for a category starts with that category.
+  const topicFor=(id:Game)=>tag===holidayTopic&&holidayGames.includes(id)?holidayTopic:searchedTopic(id,parsed.text)
+  function choose(id:Game){
+    const topic=topicFor(id)
+    pick(id,topic?[topic]:undefined)
+  }
   const options={
     size:tooMany?0:parsed.size||preferences.size,
     maxMinutes:parsed.maxMinutes||preferences.maxMinutes,
@@ -140,8 +148,13 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
     const first=new Set<Game>(['draw','mood','quiz','imposter'])
     library.sort((a,b)=>Number(first.has(b))-Number(first.has(a)))
   }
-  const suggestions=library.filter(id=>id!==current)
   const searching=!!query.trim()
+  const suggestions=library.filter(id=>id!==current)
+  const topical=new Map<string,string[]>()
+  if(searching)for(const id of library){
+    const topic=topicFor(id)
+    if(topic)topical.set(topic,[...topical.get(topic)??[],games[id].title])
+  }
   const grouped=tag==='Discover'&&!searching&&!extras
   const standard=defaultOrder(tag,parsed.text)
   const order=sort||standard
@@ -277,6 +290,8 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
                 </div>
               </div>}
             </div>
+            {!index&&topical.size>0&&<p className="topic-note">{[...topical].map(([topic,titles],i)=>
+              together.format(titles)+(i?' with ':' will start with ')+topic).join(', ')}.</p>}
             <div className={'deck '+(compact?'compact':cards)}>{tiles}</div>
           </section>
         })}
