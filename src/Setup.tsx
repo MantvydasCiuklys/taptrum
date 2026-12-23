@@ -22,11 +22,16 @@ function showTime(seconds:number){
   return Math.floor(seconds/60)+'m'+(seconds%60?' '+seconds%60+'s':'')
 }
 
+// The only topic these games have is the holidays, beside their usual mix.
+function seasonal(room:Room){
+  return room.deck?.topics.length===1&&room.deck.topics[0].name===holidayTopic
+}
+
 function topicLabel(room:Room){
   if(room.playlist)return 'Host playlist'
   if(room.custom)return room.custom.mode==='mix'?'Mixed pack':'Custom only'
   if(!room.deck?.topics.length)return ''
-  if(!room.topics.length)return room.game==='atlas'?'All regions':'All topics'
+  if(!room.topics.length)return seasonal(room)?'':room.game==='atlas'?'All regions':'All topics'
   return room.topics.length===1 ? room.topics[0] : room.topics.length+(room.game==='atlas'?' regions':' topics')
 }
 
@@ -105,12 +110,12 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const players=Math.max(meta.min,room.players.filter(p=>p.connected&&!p.resting).length)
   const needed=game==='tales'?players*3*(turns??1):game==='identity'?rounds*players:turns?players*turns:game==='relay'||game==='frame'?players:rounds
   const trivia=game==='quiz'||game==='vault'
-  const noun=game==='intro'?'tunes':game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':'words'
+  const noun=game==='intro'?'tunes':game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':seasonal(room)?'cards':'words'
   const vote=['photo','punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales','frame'].includes(game)
   const detail=game==='edit'?'dispute':game==='echo'?'solve':game==='relay'?'caption':vote?'vote':null
   function toggle(topic:string){
     const value=topics.includes(topic)?topics.filter(t=>t!==topic):[...topics,topic]
-    choose({...selection,topics:value.length===available.length?[]:value})
+    choose({...selection,topics:value.length===available.length&&!seasonal(room)?[]:value})
   }
   function apply(){
     const custom=selected===null?{mode:'off' as const}:selected
@@ -202,16 +207,16 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       {!categories&&available.length>0&&pack?.mode!=='only'&&<fieldset>
         <legend>{game==='atlas'?'Regions':'Topics'}</legend>
         <div className="topic-options">
-          <button aria-pressed={!topics.length} onClick={()=>choose({...selection,topics:[]})}>{game==='atlas'?'All regions':'All topics'}</button>
+          <button aria-pressed={!topics.length} onClick={()=>choose({...selection,topics:[]})}>{game==='atlas'?'All regions':seasonal(room)?'Usual mix':'All topics'}</button>
           {available.map(t=><button key={t.name} aria-pressed={topics.includes(t.name)}
             onClick={()=>toggle(t.name)}>{topics.includes(t.name)&&<Check/>}{t.name}</button>)}
         </div>
-        <p aria-live="polite" className="fresh-cards">
+        {(!seasonal(room)||topics.length>0)&&<p aria-live="polite" className="fresh-cards">
           {count<needed?(game==='tales'?'Choose more topics to give every speaker three fresh ideas.':'Choose more topics to avoid repeats in this game.'):
             newCards===count?count.toLocaleString()+' '+noun+' ready to play.':
               newCards.toLocaleString()+' of '+count.toLocaleString()+' '+noun+' are new to the host.'}
           {newCards<needed&&count>=needed?' Once you’ve seen them all, the deck reshuffles.':''}
-        </p>
+        </p>}
       </fieldset>}
       {(game==='poll'||game==='intro')&&<p className="history-note">
         {game==='poll'?'The poll answers come from published surveys. ':'Built-in tunes are arranged for Taptrum. '}
@@ -239,8 +244,8 @@ export default function GameSettings(props:Props){
   const [picking,setPicking]=useState(false)
   const categories=hasCategories(room)&&room.custom?.mode!=='only'
   const value=currentSelection(room)
-  const festive=categories&&!room.custom&&!value.topics.length&&!value.randomCategory&&inHolidaySeason()&&
-    room.deck!.topics.some(topic=>topic.name===holidayTopic)
+  const festive=!room.custom&&!value.topics.length&&!value.randomCategory&&inHolidaySeason()&&
+    !!room.deck?.topics.some(topic=>topic.name===holidayTopic)
   const fixed=!games[room.game].lengths.length
   const puzzle=room.game==='mosaic'
   const total=room.playlist?Math.min(room.total,room.playlist.count):room.game==='quiz'&&room.custom?.mode==='only'?Math.min(room.total,room.custom.remaining||room.custom.count):room.total
@@ -269,8 +274,12 @@ export default function GameSettings(props:Props){
       <button className="small secondary" onClick={()=>setOpen(true)}><SlidersHorizontal/>Settings</button>
     </div>
     {festive&&<button className="season-offer" disabled={props.busy}
-      onClick={()=>props.action({type:'configure',topics:[holidayTopic],randomCategory:false,widen:false})}>
-      <Snowflake/>Play the winter holidays category
+      onClick={()=>props.action({type:'configure',topics:[holidayTopic],randomCategory:categories?false:undefined})}>
+      <Snowflake/>{categories?'Play the winter holidays category':'Play winter holiday cards'}
+    </button>}
+    {seasonal(room)&&!room.custom&&room.topics.length>0&&<button className="season-offer" disabled={props.busy}
+      onClick={()=>props.action({type:'configure',topics:[]})}>
+      <Snowflake/>Back to the usual mix
     </button>}
     {categories&&room.difficulty&&<DifficultyControl value={room.difficulty} custom={!!room.custom}
       busy={props.busy} onChange={difficulty=>props.action({type:'configure',difficulty})}/>}

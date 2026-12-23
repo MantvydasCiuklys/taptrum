@@ -62,6 +62,7 @@ import { extraMime } from './decks/mime.mjs'
 import { frameTitles } from './decks/frame.mjs'
 import { flipDecks } from './decks/flip.mjs'
 import { holidayFlip, holidayPairs, holidayQuiz, holidayTopic, holidayWords } from './decks/winter-holidays.mjs'
+import { holidayDescribe, holidayLikely, holidayMime, holidayPhotos, holidayPunchlines } from './decks/winter-party.mjs'
 import { extraDescribe } from './decks/describe.mjs'
 import { extraSpotted } from './decks/spotted.mjs'
 import { extraTales } from './decks/tales.mjs'
@@ -100,7 +101,7 @@ const flipTopics = {
 }
 export const decks = {
   quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz]),
-  likely: [...likely, ...likelyExtra],
+  likely: [...likely, ...likelyExtra, ...holidayLikely],
   draw: [...words, ...moreWords],
   // Append both modes together to preserve saved indexes in either deck.
   imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs, ...holidayWords, ...holidayPairs],
@@ -112,14 +113,14 @@ export const decks = {
   dilemma: dilemmas,
   timeline: milestones,
   readroom: confessions,
-  punchline: oneLiners,
-  mime: [...charades, ...extraMime],
+  punchline: [...oneLiners, ...holidayPunchlines],
+  mime: [...charades, ...extraMime, ...holidayMime],
   flip: [
     ...Object.entries(flipTopics).flatMap(([key, category]) => flipDecks[key].map(word => ({ word, category }))),
     ...holidayFlip.map(word => ({ word, category: holidayTopic })),
   ],
-  describe: [...describe, ...extraDescribe],
-  echo: [...describe, ...extraDescribe].map(([word]) => word),
+  describe: [...describe, ...extraDescribe, ...holidayDescribe],
+  echo: [...describe, ...extraDescribe, ...holidayDescribe].map(([word]) => word),
   frame: frameTitles,
   sync,
   relay: scenes,
@@ -152,7 +153,7 @@ export const decks = {
   rank: rankings,
   poll: polls,
   intro: tracks,
-  photo: photoPrompts,
+  photo: [...photoPrompts, ...holidayPhotos],
   dub: dubScenes,
   cross: wordTopics,
 }
@@ -190,8 +191,18 @@ for (const name of topical) {
   topics.set(name, [...groups.keys()].sort().map(topic => ({name: topic, indexes: groups.get(topic)})))
 }
 
+// These games have one mixed deck plus holiday cards at the end of it. The
+// holiday cards are a topic of their own, and never turn up in the usual mix.
+const seasonal = new Map(Object.entries({
+  likely: holidayLikely, punchline: holidayPunchlines, photo: holidayPhotos,
+  mime: holidayMime, describe: holidayDescribe, echo: holidayDescribe,
+}).map(([name, cards]) => [name, decks[name].length - cards.length]))
+for (const [name, start] of seasonal) {
+  topics.set(name, [{ name: holidayTopic, indexes: decks[name].map((_, i) => i).slice(start) }])
+}
+
 const defaultPools = Object.fromEntries(Object.entries(decks).map(([game, cards]) =>
-  [game, cards.map((_, index) => index)]))
+  [game, cards.map((_, index) => index).slice(0, seasonal.get(game))]))
 
 // Trivia Rush and Bank It share a question history, while each title
 // keeps its own category preferences, pace and round count.
@@ -392,7 +403,8 @@ export function take(room, count, filter) {
   // Blocking all but one card in a small category forces the same
   // sequence forever. Keep a short cooldown between games, and exclude
   // the current match separately so a reshuffle cannot repeat a round.
-  const flexible = game === 'quiz' || game === 'intro' || game === 'flip'
+  const flexible = game === 'quiz' || game === 'intro' || game === 'flip' ||
+    (seasonal.has(game) && selectedTopics(room).length > 0)
   // Picture uses up to 60 distinct pieces in one game. Preserve every
   // current piece, but only half the pool between games to vary the order.
   const cooldown = game === 'picture' ? Math.max(30, room.round * count - 1) : historyLength(game)
