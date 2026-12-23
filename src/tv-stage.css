@@ -362,3 +362,9 @@
   .big-board .parcel-trail>div{grid-template-columns:90px 1.2fr 1fr;padding:12px 15px;font-size:19px}
 }
 .tv-guests+.tv-rules{margin-top:28px}
+.tv-host-away{
+  position:absolute;z-index:2;top:1vh;right:5%;
+  display:flex;align-items:center;gap:.5em;margin:0;padding:.5em 1em;border-radius:99px;
+  background:#333339;font-size:max(15px,1.4vw);line-height:1.2;white-space:nowrap
+}
+.tv-host-away svg{width:1.2em;height:1.2em;color:#ffc46b}

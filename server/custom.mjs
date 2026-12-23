@@ -37,7 +37,9 @@ export function cleanCard(game, input, index) {
     }
     return { word, category }
   }
-  const prompt = text(input, limit, field)
+  let prompt = text(input, limit, field)
+  // People finish the sentence instead of writing all of it.
+  if (game === 'likely' && /^to /i.test(prompt)) prompt = text('Who’s most likely ' + prompt[0].toLowerCase() + prompt.slice(1), limit, field)
   if (game === 'draw') check(/[\p{L}\p{N}]/u.test(prompt), field + ' needs a letter or number to guess.')
   if (game === 'dilemma') check(twoOptions(prompt), field + ' needs two different options.')
   return prompt

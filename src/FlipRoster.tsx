@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 import {Minus,Play,Plus} from 'lucide-react'
 import {cleanText} from '../shared/input.mjs'
 import Avatar from './Avatar'
@@ -22,12 +22,11 @@ export default function FlipRoster({room,busy,action}:Props){
   const slots=Array.from({length:count},(_,i)=>'Player '+(i+1))
   const sharedNames=slots.map((label,i)=>cleanText(names[i],16)||label)
   const duplicate=new Set(sharedNames.map(n=>n.toLowerCase())).size<count
-  function start(){
-    try{
-      sessionStorage.setItem('flip-lineup',JSON.stringify({code:room.code,names:slots.map((_,i)=>names[i]||'')}))
-    }catch{ /* Play without saving. */ }
-    action({type:'start',sharedNames})
-  }
+  // A guest who scans the code on the TV switches this form off for a while.
+  const typed=JSON.stringify({code:room.code,names:slots.map((_,i)=>names[i]||'')})
+  useEffect(()=>{
+    try{sessionStorage.setItem('flip-lineup',typed)}catch{ /* Play without saving. */ }
+  },[typed])
   return <section className="panel flip-roster">
     <div className="flip-size">
       <h2>Players</h2>
@@ -48,7 +47,7 @@ export default function FlipRoster({room,busy,action}:Props){
         }}/>
     </label>)}</div>
     {duplicate&&<p className="form-error" role="alert">Give each player a different name.</p>}
-    <div className="game-settings"><GameSettings room={room} action={action} busy={busy}/></div>
-    <button className="primary start" disabled={busy||duplicate} onClick={start}><Play fill="currentColor"/>Start game</button>
+    <div className="game-settings"><GameSettings sharing={count} room={room} action={action} busy={busy}/></div>
+    <button className="primary start" disabled={busy||duplicate} onClick={()=>action({type:'start',sharedNames})}><Play fill="currentColor"/>Start game</button>
   </section>
 }

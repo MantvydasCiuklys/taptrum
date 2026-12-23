@@ -52,3 +52,5 @@
 .linked-tv .tv-music+.secondary{margin-top:0}
 /* A phone can't cast a browser tab, so the steps would only mislead. */
 @media(pointer:coarse) and (max-width:760px){.tv-help,.tv-links{display:none}}
+.cast-button.away svg{color:#ffc46b}
+.cast-dialog .cast-away{padding:11px 14px;border-radius:12px;background:#ffc46b1a;color:var(--text);margin-bottom:14px}

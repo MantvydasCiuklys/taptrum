@@ -42,8 +42,10 @@ export default function TvButton({socket,room,notify,onPending,music}:Props){
   const [request]=useState(()=>location.protocol==='https:'?displayRequest():undefined)
   const [available,offer]=useState(false)
   const [display,setDisplay]=useState<DisplayConnection>()
-  const connected=!!room?.tvConnected
-  const wasConnected=useRef(connected)
+  const linked=!!room?.tvConnected
+  const away=linked&&!!room?.tvAway
+  const connected=linked&&!away
+  const wasConnected=useRef(linked)
   const alert=useRef<HTMLParagraphElement>(null)
   useEffect(()=>{
     onPending(!!pending)
@@ -106,15 +108,15 @@ export default function TvButton({socket,room,notify,onPending,music}:Props){
     }
   },[display])
   useEffect(()=>{
-    if(connected&&!wasConnected.current){
+    if(linked&&!wasConnected.current){
       show(false)
       edit('')
       if(room?.phase!=='lobby')notify('TV connected. Control the game here.')
-    }else if(!connected&&wasConnected.current&&room){
+    }else if(!linked&&wasConnected.current&&room){
       notify('TV disconnected. Your room is still open.')
     }
-    wasConnected.current=connected
-  },[connected,room,notify])
+    wasConnected.current=linked
+  },[linked,room,notify])
   function submit(pin?:string){
     warn('')
     wait(true)
@@ -142,15 +144,16 @@ export default function TvButton({socket,room,notify,onPending,music}:Props){
     return ()=>window.clearTimeout(expiry)
   },[pending,notify])
   const prefilled=!!code&&(code===scan||code===tabCode||!!display)&&!error
-  const title=connected?'TV connected':pending?'TV code saved':'Play on TV'
+  const title=connected?'TV connected':away?'TV reconnecting…':pending?'TV code saved':'Play on TV'
   const problem=error&&<p ref={alert} id="cast-error" role="alert" className="form-error">{error}</p>
   return <>
-    <button className={'icon cast-button'+(connected||pending?' active':'')} aria-haspopup="dialog"
+    <button className={'icon cast-button'+(connected||pending?' active':away?' away':'')} aria-haspopup="dialog"
       aria-label={title} title={title} onClick={()=>{warn('');show(true)}}>
       {connected?<MonitorCheck/>:<Cast/>}<span>{title}</span>
     </button>
     {open&&<Modal close={()=>show(false)} className="cast-dialog">
-      <ModalTitle>{connected?'TV connected':'Play on TV'}</ModalTitle>
+      <ModalTitle>{connected?'TV connected':away?'TV reconnecting…':'Play on TV'}</ModalTitle>
+      {away&&<p className="cast-away" role="status">Your TV went quiet. It comes back by itself if its page is still open, or you can connect it again here.</p>}
       {connected?<div className="linked-tv">
         <MonitorCheck/>
         <strong>Room {room?.code}</strong>

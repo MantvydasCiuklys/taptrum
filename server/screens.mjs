@@ -8,6 +8,10 @@ export const screenSeat = Object.freeze({ id: 'host' })
 const codeLifetime = 5 * 60_000
 const reconnectWindow = 45_000
 
+// A linked TV that dropped long enough ago for the host to hear about it.
+const tvBlink = 5_000
+export const tvAway = tv => !tv.socket && Date.now() - (tv.lostAt ?? 0) >= tvBlink
+
 // Receiver tokens stay on the TV. A short code authorizes sending a room
 // to an idle TV once. Knowing the code never grants access to the room.
 export function attachScreens(io, roomState, randomHex, limits) {
@@ -84,7 +88,9 @@ export function attachScreens(io, roomState, randomHex, limits) {
     clearTimeout(tv.grace)
     socket.data.tvOnly = true
     socket.data.tv = tv
+    const missed = tvAway(tv)
     tv.socket = socket
+    if (missed && tv.room) updateHost(tv.room)
     ack({ ok: true, token: tv.token, linked: !!tv.room, code: tv.code })
     if (tv.room) sync(tv)
   }
@@ -147,7 +153,12 @@ export function attachScreens(io, roomState, randomHex, limits) {
       const { tv } = socket.data
       if (!tv) return
       tv.socket = null
+      tv.lostAt = Date.now()
       expectReturn(tv)
+      // A reload is over before anyone needs to hear about it.
+      setTimeout(() => guard('TV away', tv.room, () => {
+        if (tv.room?.tv === tv && tvAway(tv)) updateHost(tv.room)
+      }), tvBlink + 50).unref()
     })
   })
   io.httpServer?.once('close', () => {

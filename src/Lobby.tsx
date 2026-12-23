@@ -89,9 +89,9 @@ function StartButton({room,busy,action,remote=false,joinIn}:Props&{remote?:boole
     </button>
     {seatless&&joinIn&&<Modal close={()=>askSeat(false)} className="reconnect-check">
       <ModalTitle>You’re not playing yet</ModalTitle>
-      <p>Join in to play on this phone, or keep it as the screen everyone looks at.</p>
+      <p>{room.tvConnected?'Join in to play on this phone too, or use it only to run the game on the TV.':'Join in to play on this phone, or keep it as the screen everyone looks at.'}</p>
       <div className="dialog-actions">
-        <button className="secondary" disabled={busy} onClick={()=>{askSeat(false);if(game.seconds&&missing.length)review(true);else start()}}>Use as the screen</button>
+        <button className="secondary" disabled={busy} onClick={()=>{askSeat(false);if(game.seconds&&missing.length)review(true);else start()}}>{room.tvConnected?'Just run the game':'Use as the screen'}</button>
         <button className="primary" disabled={busy} onClick={()=>{askSeat(false);joinIn()}}><UserPlus/>Join and play</button>
       </div>
     </Modal>}
@@ -196,7 +196,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   const need=game.min-count
   const choosePhone=room.game==='flip'&&!room.players.length
   // Someone hosting from a phone almost always wants to play too.
-  const phoneHost=!room.hosting&&!room.tvConnected&&!room.sharedPhone&&room.players.length<12&&handheld.matches
+  const phoneHost=!room.hosting&&!room.sharedPhone&&room.players.length<12&&handheld.matches
   const hostButton=room.players.length<12&&<button className={(phoneHost?'primary':'secondary')+' small here-button'} disabled={busy} onClick={playHere}><UserPlus/>{phoneHost?'Join as a player':'Play on this device'}</button>
   return <main className={'room lobby'+(room.hosting?' host-phone':'')}>
     <div className="lobby-title">
@@ -228,7 +228,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
           </div>:
           <div className="players" aria-live="polite">{room.players.map(p=>
             <button key={p.id} className={p===me?'own-seat':p.resting?'rest-seat':''} onClick={()=>manage(p.id)} aria-label={'Manage '+p.name+(p.resting?' · Sitting out':'')}>
-              <Face player={p} small={room.players.length>6}/>{p.resting?<span className="rest-status"><Coffee/>Sitting out</span>:p===me?<span>You</span>:p===remote?<MonitorPlay aria-label="TV remote"/>:<Ellipsis/>}
+              <Face player={p} small={room.players.length>6}/>{p.resting?<span className="rest-status"><Coffee/>Sitting out</span>:p===me?<span>You</span>:p===remote?<MonitorPlay aria-label="Runs the game"/>:<Ellipsis/>}
               {waving.includes(p)&&<WaveBadge name={p.name}/>}
             </button>)}
           </div>}
@@ -237,7 +237,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
         {room.players.length>0&&(room.hosting?
           <button className="text-button screen-switch" onClick={()=>ask(true)}><Monitor/>Switch to display only</button>:
           <div className="seat-options">{hostButton}<TeamsControl room={room} busy={busy} action={action}/>
-            {remote&&<div className="remote-roster"><MonitorPlay/><span>{remote.name}</span> has the TV remote</div>}
+            {remote&&<div className="remote-roster"><MonitorPlay/><span>{remote.name}</span> is running the game</div>}
           </div>)}
         {switching&&<Modal close={()=>ask(false)}>
           <ModalTitle>Use as a shared screen?</ModalTitle>

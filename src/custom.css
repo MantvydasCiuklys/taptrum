@@ -218,3 +218,5 @@
   .pack-pager .icon {min-width:34px}
   .pack-mode .segmented button {font-size:12px}
 }
+.cards-held {display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);margin:0}
+.cards-held svg {flex:none;width:17px;height:17px}

@@ -1,3 +1,4 @@
+import {startOver} from './startOver'
 import {useDraft} from './useDraft'
 import {fillLast,useLastCall} from './useLastCall'
 import { Check, RotateCcw, X } from 'lucide-react'
@@ -36,7 +37,7 @@ export default function Timeline({room,busy,action}:Props){
         </button>)}
     </div>
     {!host&&!locked&&!reveal&&<div ref={controls} className="sequence-controls">
-      <button className="secondary" disabled={!selection.length} onClick={()=>setDraft('')}><RotateCcw/>Reset</button>
+      <button className="secondary" disabled={!selection.length} onClick={e=>{setDraft('');startOver(e)}}><RotateCcw/>Reset</button>
       <button className="primary" disabled={selection.length!==4||busy} onClick={lock}>{selection.length===4?'Lock in order':selection.length+' of 4 selected'}</button>
     </div>}
     {!reveal&&<Hint label={host?'Tap all four on your phone, earliest first':locked?'Order locked in':'Tap a selected event to undo it'} positive={locked}/>}

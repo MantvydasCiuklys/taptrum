@@ -36,12 +36,15 @@ export function teamResult(room:Room){
 // For whoever runs the lobby.
 export function TeamsControl({room,busy,action}:Props){
   if(room.teams===undefined)return null
-  return <div className="teams-control">
+  const here=room.players.filter(p=>p.connected&&!p.resting)
+  const empty=room.teams&&here.length>1?teamNames.find((_,team)=>!here.some(p=>p.team===team)):undefined
+  return <><div className="teams-control">
     <button className="text-button" aria-pressed={room.teams} disabled={busy}
       onClick={()=>action({type:'teams',op:room.teams?'off':'on'})}><Users/>{room.teams?'Playing in two teams':'Play in two teams'}
       <i aria-hidden="true"/></button>
     {room.teams&&<button className="text-button" disabled={busy} onClick={()=>action({type:'teams',op:'shuffle'})}><Shuffle/>Shuffle</button>}
   </div>
+  {empty&&<p className="team-empty" role="status">{empty} has nobody yet. Shuffle, or you’ll play without teams.</p>}</>
 }
 
 // A guest's own side while they wait.

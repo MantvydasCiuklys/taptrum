@@ -29,8 +29,10 @@ export function changeTeams(room, seat, player, action) {
   check(['on', 'off', 'shuffle'].includes(action.op), 'Choose how to play.')
   check(action.op === 'off' || takesTeams(room.game), 'This game has its own way of scoring.')
   room.teams = action.op !== 'off'
+  // Switching teams off by accident shouldn't lose the sides people chose.
+  if (action.op === 'off') return
+  if (action.op === 'on' && [0, 1].every(team => present(room).some(p => p.team === team))) return seatTeams(room)
   for (const p of [...room.players, ...(room.waiting ?? [])]) delete p.team
-  if (!room.teams) return
   shuffle(present(room)).forEach((p, i) => { p.team = i % 2 })
   seatTeams(room)
 }

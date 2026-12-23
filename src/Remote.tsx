@@ -40,9 +40,9 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
       <h3>{linked?'Running the game':'Need a hand?'}</h3>
       <p>{linked?'This phone can start games, change settings and move through rounds. The big screen keeps its controls.':
         'Let this player run the game from their phone. You can still use the big screen at any time.'}</p>
-      {!linked&&other&&<p>The remote will move from {other.name} to {lastWord(player.name)}.</p>}
+      {!linked&&other&&<p>{lastWord(player.name)} will take over from {other.name}.</p>}
       <button className="secondary" disabled={busy||(!linked&&!player.connected)}
-        onClick={()=>action({type:'remote',id:linked?null:player.id},close)}><MonitorPlay/>{linked?'Take back the remote':'Let '+lastWord(player.name)+' run the game'}</button>
+        onClick={()=>action({type:'remote',id:linked?null:player.id},close)}><MonitorPlay/>{linked?'Take back control':'Let '+lastWord(player.name)+' run the game'}</button>
       </>}
       {!room.hosting&&!linked&&<>
         <p className="rest-help">{player.resting?'Sitting out the next game. They’ll rejoin automatically when the lobby opens again.':'Stepping away? Save their seat and game night wins for one game.'}</p>
@@ -70,10 +70,10 @@ export function Remote({room,busy,action,back}:Props&{back:()=>void}){
   const [open,setOpen]=useState(false)
   const step=nextStep(room)
   if(room.me!==room.remote||room.pausedMs)return null
-  const title=room.hosting?'Host controls':'TV remote'
+  const title=room.hosting?'Host controls':'Game controls'
   return <>
     <button className="phone-remote" aria-label={title} title={title} onClick={()=>setOpen(true)}>
-      {room.hosting?<SlidersHorizontal/>:<MonitorPlay/>}<span>{room.hosting?'Host':'Remote'}</span>
+      {room.hosting?<SlidersHorizontal/>:<MonitorPlay/>}<span>{room.hosting?'Host':'Controls'}</span>
     </button>
     {open&&<Modal close={()=>setOpen(false)} className="remote-panel">
       <ModalTitle>{title}</ModalTitle>

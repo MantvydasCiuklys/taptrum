@@ -1,6 +1,6 @@
 import {Rules} from './Rules'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {Check,Coffee,Headphones,ScanLine,Users} from 'lucide-react'
+import {Check,Coffee,Headphones,ScanLine,Users,WifiOff} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import type {Socket} from 'socket.io-client'
 import {shopValue} from '../shared/shop.mjs'
@@ -131,7 +131,7 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
 // one is enough for someone who walks in late.
 function LateCode({room}:{room:Room}){
   const {origin}=useRoomOrigin()
-  if(room.phase==='lobby'||room.pausedMs||atCapacity(room))return null
+  if(room.phase==='lobby'||room.pausedMs||room.sharedPhone||atCapacity(room))return null
   return <p className="tv-code">{origin?<>Join <span>at {new URL(origin).host}</span></>:'Join with code'}<b>{room.code}</b></p>
 }
 
@@ -160,6 +160,7 @@ export default function TvStage({room,socket}:{room:Room;socket:Socket}){
     return ()=>observer.disconnect()
   },[])
   return <div className="tv-stage">
+    {room.hostOffline&&<p className="tv-host-away" role="status"><WifiOff/>{room.players.some(p=>p.connected)&&!room.sharedPhone?'Host reconnecting. A player can take over soon.':'Host reconnecting…'}</p>}
     <LateCode room={room}/>
     <div ref={frame} className="tv-frame">
       <div ref={board} className="tv-board">

@@ -78,6 +78,14 @@ type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|'recap'|null
 
 // Keep the header interactive while the rest of the library loads. Hosts
 // usually have its modules in cache by this point from the HTTP preload.
+// An open dialog covers everything else on the page, so a message about what
+// someone just did in one has to go on top of it. Older browsers can't.
+function overDialogs(toast:HTMLElement|null){
+  if(!toast?.showPopover||!document.querySelector('dialog[open]'))return
+  toast.popover='manual'
+  toast.showPopover()
+}
+
 function Browse(props:React.ComponentProps<typeof import('./Library').default>){
   const [Library,ready]=useState<typeof import('./Library').default>()
   const [failed,fail]=useState(false)
@@ -546,7 +554,7 @@ function App(){
     {room?.hostAway&&!panel&&<HostAway room={room} action={action} busy={busy||offline}/>}
     {room?.returning&&!panel&&<ComingBack room={room} action={action} busy={busy||offline}/>}
     {saving&&room?.canSaveGroup&&!panel&&<Suspense fallback={null}><SaveGroup room={room}/></Suspense>}
-    {!panel && (offline?!seated:notice)&& <div className="toast" role="status">{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</div>}
+    {!panel && (offline?!seated:notice)&& <div key={offline?'offline':notice} ref={overDialogs} className="toast" role="status">{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</div>}
   </div>
 }
 

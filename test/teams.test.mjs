@@ -67,3 +67,14 @@ test('ties, empty scores and games without their own scores', () => {
   assert.deepEqual(leadingTeams([{ team: 0, score: 0 }, { team: 1, score: 0 }]), [])
   assert.deepEqual(Object.keys(games).filter(id => ['relay', 'cross', 'bill', 'signal', 'vault', 'quiz'].includes(id) && takesTeams(id)), ['quiz'])
 })
+
+test('switching teams off and on again keeps the sides people chose', t => {
+  const { room, players, teams } = lobby(t, 6)
+  teams(room.host, 'on')
+  teams(players[0], 'switch')
+  const sides = players.map(p => p.team)
+  teams(room.host, 'off')
+  assert.equal(roomState(room, room.host).players[0].team, undefined)
+  teams(room.host, 'on')
+  assert.deepEqual(players.map(p => p.team), sides)
+})

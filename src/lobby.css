@@ -337,3 +337,6 @@
   .room.lobby dialog{zoom:calc(1/1.6)}
 }
 .room .here-button.primary{color:#15170c}
+
+/* A phone zoomed to twice the size. */
+@media(max-width:259px){.you-card{flex-wrap:wrap}.you-card .guest-edit{flex:1 0 100%}}

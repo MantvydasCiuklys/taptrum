@@ -114,6 +114,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
   const [confirm,ask]=useState<Confirmation>()
   const [saved,setSaved]=useState(()=>readLibrary(game))
   const [name,setName]=useState('')
+  const [source,follow]=useState('')
   const [error,setError]=useState('')
   const [draft]=useState(()=>{
     const found=readDraft(game)
@@ -138,7 +139,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
       'Alternate with built-in cards, then keep playing with built-in cards until time runs out.':
       'Each turn ends when time runs out or the player finishes the pack.'):
     mode==='mix'?'Your cards alternate with built-in cards.':'Only the cards in this pack will appear.'
-  const titleText=confirm?.title??(view==='save'?'Save a copy':view==='saved'?'Saved packs':view==='paste'?'Paste a list':'Custom pack')
+  const titleText=confirm?.title??(view==='save'?'Save pack':view==='saved'?'Saved packs':view==='paste'?'Paste a list':'Custom pack')
 
   useLayoutEffect(()=>{
     const node=dialog.current!
@@ -163,8 +164,9 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
   function dismiss() {
     if(confirm)return ask(undefined)
     if(view!=='edit')return navigate('edit')
-    if(!dirty)return close()
-    ask({title:'Discard edits?',detail:'Your changes haven’t been saved or applied.',label:'Discard',run(){dropDraft(game);close()}})
+    const list=!!pasted.trim()
+    if(!dirty&&!list)return close()
+    ask({title:'Discard edits?',detail:list&&!dirty?'The list you pasted isn’t in the pack yet.':'Your changes haven’t been saved or applied.',label:'Discard',run(){dropDraft(game);close()}})
   }
   function update(card:CustomCard) {
     change()
@@ -205,6 +207,8 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
       if(single)setText(pack.cards.join('\n'))
       else setList(pack.cards)
       if(!imported)dropDraft(game)
+      const from=imported?'':(pack as SavedPack).name
+      follow(from);setName(from)
       select(0);setMode(pack.mode);setDirty(imported);navigate('edit')
       if(imported)setNotice('Imported. Save a copy to keep it on this device.')
     }
@@ -216,13 +220,16 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
     const clean=name.normalize('NFKC').trim().replace(/\s+/gu,' ')
     if(!clean)return setError('Enter a pack name.')
     const library=readLibrary(game)
-    if(library.some(pack=>pack.name.toLowerCase()===clean.toLowerCase()))return setError('Choose a different name. You already have a copy with this name.')
-    checked(pack=>{
-      const next=[{...pack,game,name:clean},...library]
+    const older=library.find(pack=>pack.name.toLowerCase()===clean.toLowerCase())
+    const write=()=>checked(pack=>{
+      const next=[{...pack,game,name:clean},...library.filter(saved=>saved!==older)]
       writeLibrary(game,next)
       dropDraft(game)
-      setSaved(next);setDirty(false);setName('');navigate('edit');setNotice('Saved on this device. Choose Use pack to play it.')
+      setSaved(next);setDirty(false);setName(clean);follow(clean);navigate('edit')
+      setNotice((older?'Updated':'Saved')+' on this device. Choose Use pack to play it.')
     })
+    if(!older||older.name===source)return write()
+    ask({title:'Replace “'+older.name+'”?',detail:'You already have a pack with this name. Its '+countText(older.count)+' will be replaced.',label:'Replace',run:write})
   }
   function forget(pack:SavedPack) {
     ask({title:'Delete this pack?',detail:'“'+pack.name+'” will be removed from this browser. The room stays the same.',
@@ -301,7 +308,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
       <div className="pack-bottom">
         {error?<p role="alert">{error}</p>:notice&&<p role="status">{notice}</p>}
         <div>
-          <button className="text-button" onClick={()=>checked(()=>navigate('save'))}><Bookmark/>Save a copy</button>
+          <button className="text-button" onClick={()=>checked(()=>navigate('save'))}><Bookmark/>{source?'Save changes':'Save a copy'}</button>
           <button className="primary" disabled={busy} onClick={()=>checked(onChange)}>Use pack</button>
         </div>
       </div>
@@ -309,7 +316,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
       <label className="pack-field">Pack name
         <input autoFocus autoComplete="off" maxLength={42} value={name} onChange={e=>{setName(e.target.value);setError('')}} placeholder="Friday night"/>
       </label>
-      <p>Only saved in this browser. Anyone using this browser profile can open these cards.</p>
+      <p>{source&&name.trim()===source?'This updates “'+source+'”. Change the name to keep both. ':''}Only saved in this browser. Anyone using this browser profile can open these cards.</p>
       {error&&<p role="alert">{error}</p>}
       <button className="primary" type="submit"><BookmarkCheck/>Save on this device</button>
     </form>:view==='paste'?<form className="pack-content" onSubmit={e=>{e.preventDefault();addPasted()}}>

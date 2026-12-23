@@ -1,3 +1,4 @@
+import {startOver} from './startOver'
 import {useLayoutEffect,useRef} from 'react'
 import {ArrowDown,ArrowRight,ArrowUp,Check,CheckCircle2,ChevronDown,ChevronUp,MessagesSquare,RotateCcw,Smartphone,Sparkles,TrendingUp} from 'lucide-react'
 import {itemArt,objectLabel} from '../../shared/shelf.mjs'
@@ -74,7 +75,7 @@ function FirstVote({room,busy,action}:Props){
     <p className="rank-guide" role="status">{steps[order.length]}</p>
     <Grid items={room.review!.items} order={order} pick={pick} busy={busy}/>
     <div className="rank-actions">
-      <button className="secondary" disabled={busy||!order} onClick={()=>save('')}><RotateCcw/>Reset</button>
+      <button className="secondary" disabled={busy||!order} onClick={e=>{save('');startOver(e)}}><RotateCcw/>Reset</button>
       <button className="primary" disabled={busy||!full}
         onClick={lock}>
         {full?<>Lock in order<Check/></>:order.length+' of 4 ranked'}
@@ -155,7 +156,7 @@ function Revise({room,busy,action}:Props){
   return <>
     <div className="rank-revise">
       <strong>{changed?'Your new order':'Your first order'}</strong>
-      <button disabled={busy||!changed} onClick={()=>save('')}><RotateCcw/>Reset</button>
+      <button disabled={busy||!changed} onClick={e=>{save('');startOver(e)}}><RotateCcw/>Reset</button>
     </div>
     <Order items={items} order={order} busy={busy} edit={save}/>
     <div className="rank-actions">

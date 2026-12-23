@@ -113,7 +113,7 @@ export default function Choices({room,busy,action}:Props){
         const winner=reveal && (quiz?room.correct===value:hidden?value===room.imposter:most>0&&counts[i]===most)
         const rank=winner?' winner':(locked&&!mine?' faded':'')
         const amount=total?counts[i]*100/total:0
-        return <button key={value} className={(poll?'vote':'choice')+rank+(mine?' picked':'')+(quiz&&reveal&&mine&&!winner?' missed':'')}
+        return <button key={value} aria-pressed={host||reveal?undefined:mine} className={(poll?'vote':'choice')+rank+(mine?' picked':'')+(quiz&&reveal&&mine&&!winner?' missed':'')}
           aria-label={quiz&&reveal?['ABCD'[i],option,winner&&'Correct answer',mine&&'Your pick',
             counts[i]+(counts[i]===1?' player':' players')].filter(Boolean).join(', '):undefined}
           disabled={host || locked || busy || masked || (!hidden&&typeof option!=='string'&&!option.connected)}
