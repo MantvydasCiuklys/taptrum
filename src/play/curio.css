@@ -150,3 +150,8 @@ dialog.curio-complete{width:min(96vw,1220px)}
   .host .curio-labels:has(>:nth-child(7)) .curio-label{padding-block:9px}
   .host .curio-truth{padding-block:14px}
 }
+/* Voters sit beside their count, on a line of their own when space is short. */
+.curio-credit{flex-wrap:wrap}
+.curio-credit .curio-tally{margin-left:auto;color:inherit}
+.curio-tally .voters{position:static;margin:0;padding-left:6px}
+.curio-tally .voters .avatar{width:22px!important;height:22px!important}

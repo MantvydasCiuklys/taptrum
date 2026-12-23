@@ -157,7 +157,8 @@
 .room:is(.results,.briefing).fitted{zoom:calc(var(--grow,1)*var(--fit,1))}
 .room.match.fitted>:is(.gameplay,.crew-shortage,.scores){zoom:var(--fit,1);width:100%;max-width:var(--fit-width,none);margin-inline:auto}
 .room.match.fitted>.gameplay[hidden]{display:none}
-.room.match.fitted:not(.briefing)>.host-action{order:1;margin-block:6px 0}
+.room.match.fitted:not(.briefing)>.host-action{order:1;margin-block:calc(6px + var(--spare,0px)*.55) 0}
+.room.match.fitted:not(.briefing)>.round-bar{margin-bottom:calc(var(--spare,0px)*.45)}
 .room:is(.match,.results).fitted{padding-block:clamp(4px,2vh,24px) 0;margin-top:12px}
 .my-score{padding:15px 0;border-top:1px solid var(--line);gap:10px;font-size:16px;white-space:nowrap}
 .my-score .face{margin-right:auto}
