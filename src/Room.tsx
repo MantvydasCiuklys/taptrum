@@ -1,6 +1,6 @@
 import './play/phone.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, PenLine, Play, FastForward, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Check, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, PenLine, Play, FastForward, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
 import {NightSummary} from './Night'
@@ -205,7 +205,9 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     </p>}
     {room.pausedMs?null:host?<div className="host-action">
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
-      {step.status&&<span><Users/>{answered} / {eligible.length} {step.status}{holdouts.length>0&&<em>Waiting for {holdouts.join(' and ')}</em>}</span>}
+      {step.status&&<span className="answer-status"><span className="answer-faces" aria-hidden="true">{eligible.map(p=>
+        <span key={p.id} className={p.answered?'done':undefined}><Avatar index={p.avatar} size={30}/>{p.answered&&<Check/>}</span>)}</span>
+        <span>{answered} / {eligible.length} {step.status}</span>{holdouts.length>0&&<em>Waiting for {holdouts.join(' and ')}</em>}</span>}
       <div className="action-buttons">
         {!reveal&&!untimed&&!gettingReady&&room.extensions<4&&<button className="extend secondary" disabled={busy}
           aria-label="Add 30 seconds" title="Add 30 seconds" onClick={()=>action({type:'extend'})}><TimerReset/>+30s</button>}
