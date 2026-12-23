@@ -106,6 +106,8 @@
 .face .name{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 /* A long name gives way before the result beside it does. */
 .identity-list>div>span:not(.face),.timing-results>div>:not(.face),.circuit-routes button>span:not(.face){white-space:nowrap;flex-shrink:0}
+.identity-list>div>b{overflow-wrap:normal}
+.vote .votes{white-space:nowrap;flex-shrink:0}
 .pair-groups .face{max-width:100%}
 .remove-player{margin-bottom:12px;padding:10px;background:#ffffff09;border-radius:12px;font-size:15px}
 .remove-player span{margin-right:auto}
