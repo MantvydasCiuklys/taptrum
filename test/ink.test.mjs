@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { paint, settle, tip } from '../src/ink.ts'
+import { outline, paint, settle, tip } from '../src/ink.ts'
 
 // Record where the pen goes.
 function recorder() {
@@ -33,6 +33,11 @@ test('a stroke that arrives in pieces ends up the same as a finished one', () =>
   }
   tip(live, stroke)
   assert.deepEqual(drawn(live.calls), drawn(whole.calls))
+})
+
+test('a drawing inside a scene follows the same line', () => {
+  assert.equal(outline([[0, 0], [100, 0], [100, 100]]), 'M0 0L100 0L100 50M100 50L100 100')
+  assert.match(outline(circle), /^M[\d. ]+Q/)
 })
 
 test('a tap leaves a dot', () => {

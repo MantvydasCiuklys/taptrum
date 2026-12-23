@@ -1,4 +1,5 @@
 import {memo,useId} from 'react'
+import {outline} from '../ink'
 import type {DubState} from './dubTypes'
 
 // All six sets share the same camera. Keeping props in stage coordinates
@@ -163,7 +164,7 @@ const Masterpiece=memo(function Masterpiece({drawing}:{drawing:NonNullable<DubSt
       <rect width="800" height="500" fill="#fff"/>
       {drawing.map(({points,size,color},i)=>points.length===1?
         <circle key={i} cx={points[0][0]} cy={points[0][1]} r={size/2} fill={color}/>:
-        <polyline key={i} points={points.join(' ')} stroke={color} fill="none"
+        <path key={i} d={outline(points)} stroke={color} fill="none"
           strokeWidth={size} strokeLinejoin="round" strokeLinecap="round"/>)}
     </svg>
     <path d="M-30 -105Q-28 -123 -12 -116L0 -132L12 -116Q28 -123 30 -105Z" fill="#ffce55"/>
