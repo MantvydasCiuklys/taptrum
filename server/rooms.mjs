@@ -252,7 +252,6 @@ export function roomState(room, seat) {
   }
   if (phase === 'play') {
     base.canPause = canPause(room)
-    base.canWrapUp = canWrapUp(room)
     if (endAt) base.clock = room.clock
     if (room.pausedAt != null) {
       base.pausedMs = endAt - room.pausedAt
@@ -267,6 +266,7 @@ export function roomState(room, seat) {
   }
   if (seat === room.host || seat.id === room.remote) {
     base.waitingCount = room.waiting?.length ?? 0
+    if (canWrapUp(room)) base.canWrapUp = true
     if (joinsNextRound(room) || (phase === 'lobby' && rulesFor(room).lateJoin && !room.sharedPhone)) base.lateJoin = true
     const returning = pendingClaims(room)
     if (returning.length) base.returning = returning
@@ -903,6 +903,10 @@ export function leavePlayer(room, seat) {
   beginOnceRead(room)
 }
 
+// A song list needs checking first, and a new crew may want to pick teams.
+const canRunOn = room => !room.sharedPhone && !room.teams && room.game !== 'setlist' && !rulesFor(room).untimed &&
+  [...room.players, ...(room.waiting ?? [])].filter(p => p.token !== null && online(p)).length >= games[room.game].min
+
 function hostAction(room, action, seat) {
   switch (action.type) {
     case 'playlist': return setPlaylist(room, seat, action.titles)
@@ -1022,6 +1026,12 @@ function hostAction(room, action, seat) {
       if (action.type === 'nextGame') {
         room.game = nextGame(room, action.game)
         clearNominations(room)
+        // With everyone here, the queue goes straight on to the next rules.
+        // The lobby is one tap away from there.
+        if (action.begin === true && canRunOn(room)) {
+          prepareRoster(room, false)
+          return hostAction(room, { type: 'start', intro: true }, seat)
+        }
       }
       if (action.type === 'start') {
         check(room.phase === 'lobby' || room.phase === 'final', 'This game has already started.')
@@ -1243,7 +1253,7 @@ export function playAction(room, seat, action) {
     check(action.position === position(room), 'The game has moved on.')
   }
   if (room.pausedAt != null) {
-    check(action.type === 'unpause' || action.type === 'lobby', 'The game is paused.')
+    check(['unpause', 'lobby', 'wrapUp'].includes(action.type), 'The game is paused.')
   }
   const player = playingSeat(room, seat)
   if (action.type === 'postcard') return makePostcard(room, player, action, ready)

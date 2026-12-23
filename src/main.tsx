@@ -147,7 +147,16 @@ function App(){
     return ()=>window.clearInterval(timer)
   },[back])
 
+  // Deciding whether to stop shouldn't cost the players time on the clock.
+  const onHold=useRef(false)
   function show(next:Panel){
+    if((next==='lobby'||next==='exit')&&host&&room?.phase==='play'&&room.canPause&&!room.pausedMs&&room.endAt>0){
+      onHold.current=true
+      action({type:'pause'})
+    }else if(!next&&onHold.current){
+      onHold.current=false
+      if(room?.pausedMs)action({type:'unpause'})
+    }
     setError('')
     if(back)stopAsking()
     setPanel(next)
@@ -233,7 +242,10 @@ function App(){
       // Reconnect this tab first. A different invitation must never discard
       // the only credentials that can control a live room.
       if(otherInvite)show('otherRoom')
-      else if(data.type!=='answer')show(null)
+      else if(data.type!=='answer'&&data.type!=='pause'){
+        onHold.current=false
+        show(null)
+      }
       done?.(result)
     })
   }

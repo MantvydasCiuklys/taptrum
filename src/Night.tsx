@@ -245,7 +245,7 @@ export function NightSummary(props:Props){
   const next=room.queue[0]
   const [show,setShow]=useState(false)
   return <section className="night-summary">
-    {next&&<button className="up-next" disabled={busy||!control} onClick={()=>action({type:'nextGame'})}>
+    {next&&<button className="up-next" disabled={busy||!control} onClick={()=>action({type:'nextGame',begin:true})}>
       <GameArt id={next} size="thumb"/><span>Up next<b>{games[next].title}</b>
         {control&&room.excluded?.includes(next)&&<small className="queue-skip">Skipped tonight</small>}
       </span>
