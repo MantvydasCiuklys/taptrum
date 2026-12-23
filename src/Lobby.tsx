@@ -138,6 +138,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
         <StartButton room={room} busy={busy} action={action} remote/>
       </section>
     </>:<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:<><i/>Waiting for the host to start</>}</p>}
+    <GroupPrompt room={room}/>
     <MyTeam room={room} action={action} busy={busy}/>
     <section className="in-the-room">
       <h2>In the room <span>{count}</span><small>Code {room.code}</small></h2>
@@ -153,7 +154,6 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
         <p>{room.closeWords&&<b>Close words. </b>}{rulesFor(room.game,room.closeWords)}</p>
       </div>
     </section>
-    <GroupPrompt room={room}/>
     <div className="waiting-queue">
       <NightButton room={room} action={action} busy={busy}/>
       <FriendCards key={room.game} room={room} action={action} busy={busy}/>
@@ -187,7 +187,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   return <main className={'room lobby'+(room.hosting?' host-phone':'')}>
     <div className="lobby-title">
       <GameArt id={room.game} priority/>
-      <h1>{game.title}</h1>
+      <h1>{game.title}{room.group&&<small title={room.group.name}>with {room.group.name}</small>}</h1>
       <NightButton room={room} action={action} busy={busy}/>
       <button className="secondary small change-game" aria-label="Change game" title="Change game" onClick={()=>setChanging(true)}>
         <ArrowLeftRight/><span>Change<i> game</i></span>
