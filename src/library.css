@@ -140,11 +140,11 @@
 .game-card .game-meta svg{width:15px;height:15px}
 .game-card .bookmark,.game-card .host-now{
   position:absolute;right:13px;top:13px;width:35px;height:35px;z-index:1;
-  background:#16151f55;backdrop-filter:blur(14px);border-radius:50%;color:white
+  background:#16151f8c;border-radius:50%;color:white
 }
 .game-card .bookmark svg{width:17px;height:17px;stroke-width:2}
 .game-card .bookmark[aria-pressed=true]{color:var(--lime);background:#19191ff2}
-.game-card .host-now{top:auto;bottom:13px;background:#ffffff20;backdrop-filter:none}
+.game-card .host-now{top:auto;bottom:13px;background:#ffffff20}
 .game-card .host-now svg{width:15px;height:15px;transform:translateX(1px)}
 /* Extend the hit area without covering more of the illustration. */
 .game-card :is(.bookmark,.host-now)::after{
