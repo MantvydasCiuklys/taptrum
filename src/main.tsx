@@ -365,6 +365,9 @@ function App(){
     return ()=>{active=false}
   },[])
   // Pick up where a sign-in that left the page began.
+  // The recap closes when the next game starts, so nobody misses it.
+  const nightOver=panel==='recap'&&!room?.night
+  useEffect(()=>{if(nightOver)show(null)},[nightOver])
   useEffect(()=>{
     if(room?.canSaveGroup&&wasSaving(room.code)){
       returnToSaving(null)
@@ -442,7 +445,7 @@ function App(){
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy||offline} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy||offline} returnLobby={()=>show('lobby')}/>}
       </Suspense></Safety>}
-    {panel==='recap'&&room&&<Modal className="night recap-night" close={()=>show(null)} pinned>
+    {panel==='recap'&&room?.night&&<Modal className="night recap-night" close={()=>show(null)} pinned>
       <ModalTitle>Tonight’s recap</ModalTitle>
       <Suspense fallback={<p role="status">Loading…</p>}><Tonight room={room}/></Suspense>
     </Modal>}
