@@ -654,4 +654,324 @@ export const spotlight = [
     prompt: "The group gets a mural of you doing something iconic. What are you doing?",
     choices: ["Making everyone laugh", "Leading an adventure", "Sharing a great meal", "Taking a glorious nap"],
   },
+  {
+    prompt: "You find a wallet on an empty street. What do you do first?",
+    choices: ["Look for a name", "Hand it to a nearby shop", "Wait for the owner", "Post about it online"],
+  },
+  {
+    prompt: "Your flight is delayed four hours. How do you spend them?",
+    choices: ["Eating my way around", "People-watching", "Asleep across three chairs", "Browsing every shop"],
+  },
+  {
+    prompt: "You’re picking a seat on an empty bus. Where do you go?",
+    choices: ["Right behind the driver", "The very back row", "A window in the middle", "Closest to the door"],
+  },
+  {
+    prompt: "The hotel gives you a choice of floor. Which one do you ask for?",
+    choices: ["As high as possible", "The ground floor", "Near the pool", "Away from the elevator"],
+  },
+  {
+    prompt: "What do you do on the last evening of a vacation?",
+    choices: ["One final big dinner", "Pack everything early", "Visit a favorite spot again", "Refuse to talk about home"],
+  },
+  {
+    prompt: "You’re lost in a city you don’t know. What’s your first move?",
+    choices: ["Check the map", "Ask a passerby", "Keep walking", "Stop for coffee"],
+  },
+  {
+    prompt: "What’s your job on a long car trip?",
+    choices: ["Driving", "Navigating", "Handing out snacks", "Sleeping in the back"],
+  },
+  {
+    prompt: "Which souvenir do you regret most often?",
+    choices: ["The one I didn’t buy", "Something too big to carry", "A shirt I never wear", "Food that didn’t survive"],
+  },
+  {
+    prompt: "You get one phrase in a new language, spoken perfectly. Which one?",
+    choices: ["Where’s the best food?", "That was wonderful", "I’m lost, please help", "Same again, please"],
+  },
+  {
+    prompt: "A tour bus stops for ten minutes. What do you use them for?",
+    choices: ["Photos", "A snack", "A restroom sprint", "Staying in my seat"],
+  },
+  {
+    prompt: "How early do you like to be at the airport?",
+    choices: ["Hours early, to be safe", "Just as the app suggests", "In time for a quick jog", "I’d rather take the train"],
+  },
+  {
+    prompt: "Your friends rent a cabin with no signal. How do you feel about it?",
+    choices: ["Thrilled", "Fine for a day", "Secretly nervous", "Already looking for a hill"],
+  },
+  {
+    prompt: "What kind of cook are you when nobody’s watching?",
+    choices: ["Careful with the recipe", "Totally improvising", "Eating it from the pan", "Ordering in"],
+  },
+  {
+    prompt: "The recipe says two cloves of garlic. How many go in?",
+    choices: ["Exactly two", "Four, obviously", "The whole bulb", "None at all"],
+  },
+  {
+    prompt: "Which leftovers never survive the night in your fridge?",
+    choices: ["Pizza", "Cake", "Anything fried", "Last night’s pasta"],
+  },
+  {
+    prompt: "A waiter brings you the wrong dish. What do you do?",
+    choices: ["Say so politely", "Eat it anyway", "Hope a friend speaks up", "Trade with someone"],
+  },
+  {
+    prompt: "What’s your approach at a buffet?",
+    choices: ["A little of everything", "Straight to the dessert", "One plate, carefully built", "Three visits minimum"],
+  },
+  {
+    prompt: "You’re making a hot drink for a friend. What do you add without asking?",
+    choices: ["A cookie on the side", "Too much sugar", "Nothing, I always ask", "Extra milk"],
+  },
+  {
+    prompt: "Which part of a big family meal is really yours?",
+    choices: ["Setting the table", "The second helping", "Doing the dishes", "The nap afterwards"],
+  },
+  {
+    prompt: "You can only keep one condiment. Which one stays?",
+    choices: ["Ketchup", "Mayonnaise", "Hot sauce", "Mustard"],
+  },
+  {
+    prompt: "How do you eat an ice cream cone on a hot day?",
+    choices: ["Fast and tidy", "Slowly, with regrets", "From the bottom up", "I choose a cup instead"],
+  },
+  {
+    prompt: "What’s in your bag that would surprise your friends?",
+    choices: ["Something to fix things", "An emergency snack", "Old receipts", "Nothing, it’s perfect"],
+  },
+  {
+    prompt: "How many alarms do you set for something important?",
+    choices: ["One is enough", "Two, for safety", "Five, a minute apart", "None, I’ll wake up"],
+  },
+  {
+    prompt: "What happens to a gift you don’t really like?",
+    choices: ["I use it anyway", "It lives in a drawer", "I pass it on", "I tell them kindly"],
+  },
+  {
+    prompt: "Which spot at home is most likely to be a mess?",
+    choices: ["The chair with clothes", "The kitchen counter", "My desk", "That one drawer"],
+  },
+  {
+    prompt: "You’re putting together new furniture. How does it go?",
+    choices: ["I follow every step", "I work it out myself", "I end up with spare parts", "I call someone"],
+  },
+  {
+    prompt: "How do you treat a new houseplant?",
+    choices: ["Water it on schedule", "Give it a name", "Forget it exists", "Read up on it first"],
+  },
+  {
+    prompt: "Someone rings your doorbell without warning. What do you do?",
+    choices: ["Open right away", "Check who it is", "Stay very, very quiet", "Tidy up in ten seconds"],
+  },
+  {
+    prompt: "What do you do with a coin you find on the street?",
+    choices: ["Pocket it for luck", "Leave it for a child", "Walk straight past", "Check if it’s rare"],
+  },
+  {
+    prompt: "You can’t sleep. What do you try first?",
+    choices: ["My phone", "A book", "A snack", "Planning tomorrow"],
+  },
+  {
+    prompt: "How do you usually lose track of an evening?",
+    choices: ["One more episode", "A long phone call", "A game", "A video about nothing"],
+  },
+  {
+    prompt: "Which word best fits your browser tabs right now?",
+    choices: ["Organized", "Countless", "Mysterious", "Just the one"],
+  },
+  {
+    prompt: "You get a voicemail from an unknown number. What happens to it?",
+    choices: ["I listen right away", "I read the transcript", "It waits for weeks", "I delete it"],
+  },
+  {
+    prompt: "A friend borrows a book and never returns it. What do you do?",
+    choices: ["Ask for it back", "Buy another copy", "Borrow one of theirs", "Let it go"],
+  },
+  {
+    prompt: "What do friends ask you for help with most?",
+    choices: ["Technology", "Relationships", "Moving furniture", "Choosing what to buy"],
+  },
+  {
+    prompt: "Your friend’s haircut went badly. What do you say?",
+    choices: ["It’ll grow back", "I love it!", "Tell me what happened", "Have you tried a hat?"],
+  },
+  {
+    prompt: "Two friends are arguing about something silly. What’s your part?",
+    choices: ["The peacemaker", "The judge", "The one adding fuel", "The one leaving the room"],
+  },
+  {
+    prompt: "Someone cancels plans at the last minute. What’s your honest reaction?",
+    choices: ["Pure relief", "Real disappointment", "A new plan at once", "I was about to cancel"],
+  },
+  {
+    prompt: "Which kind of guest are you?",
+    choices: ["First to arrive", "Fashionably late", "Last to leave", "Gone without a goodbye"],
+  },
+  {
+    prompt: "You’re choosing a present for a close friend. How do you go about it?",
+    choices: ["I noted ideas for months", "I panic the day before", "I make something", "I ask what they want"],
+  },
+  {
+    prompt: "What would your friends say you talk about too much?",
+    choices: ["Food", "Work", "A show I’m watching", "My pet or somebody else’s"],
+  },
+  {
+    prompt: "You meet a friend’s new partner. What do you do first?",
+    choices: ["Ask how they met", "Tell embarrassing stories", "Quietly observe", "Find something in common"],
+  },
+  {
+    prompt: "How do you say goodbye at a party?",
+    choices: ["Hugs for everyone", "A wave from the door", "I say it for an hour", "I just disappear"],
+  },
+  {
+    prompt: "A coworker brings cake to work. How do you find out?",
+    choices: ["I smelled it coming", "Somebody tells me", "I brought it", "When it’s all gone"],
+  },
+  {
+    prompt: "You have to give a presentation tomorrow. How’s tonight going?",
+    choices: ["It’s been ready for days", "I’m still making slides", "I’m practicing out loud", "I’ll improvise"],
+  },
+  {
+    prompt: "Which meeting habit is yours?",
+    choices: ["Taking neat notes", "Doodling", "Asking the last question", "Nodding while daydreaming"],
+  },
+  {
+    prompt: "You could swap jobs with someone for a week. Who?",
+    choices: ["A chef", "A pilot", "A zookeeper", "A judge"],
+  },
+  {
+    prompt: "What would you be in a heist movie?",
+    choices: ["The mastermind", "The driver", "The one in disguise", "The one who gets hungry"],
+  },
+  {
+    prompt: "Which role do you play in a group project?",
+    choices: ["The planner", "The one who gets it done", "The ideas person", "The moral support"],
+  },
+  {
+    prompt: "You’re given a microphone and thirty seconds. What do you do?",
+    choices: ["Sing", "Tell a joke", "Thank everybody", "Hand it on"],
+  },
+  {
+    prompt: "How do you behave during a scary movie?",
+    choices: ["Watching through fingers", "Laughing at it", "Explaining the plot", "I chose another movie"],
+  },
+  {
+    prompt: "You already know the ending of a movie. What do you do?",
+    choices: ["Say nothing at all", "Drop little hints", "Watch everyone’s faces", "Doze off"],
+  },
+  {
+    prompt: "What makes you give up on a TV series?",
+    choices: ["A slow start", "My favorite character leaves", "Too many seasons", "I never give up"],
+  },
+  {
+    prompt: "Which seat do you want at the movies?",
+    choices: ["Dead center", "On the aisle", "The back row", "Wherever the snacks are"],
+  },
+  {
+    prompt: "What kind of dancer are you at a wedding?",
+    choices: ["First on the floor", "Only for slow songs", "Guarding the jackets", "Good after midnight"],
+  },
+  {
+    prompt: "What’s your secret weapon in board games?",
+    choices: ["A poker face", "Reading every rule", "Lucky dice", "Charming the others"],
+  },
+  {
+    prompt: "How do you take losing?",
+    choices: ["With real grace", "I demand a rematch", "I blame the rules", "I was only playing for fun"],
+  },
+  {
+    prompt: "A snowball fight breaks out. Where are you?",
+    choices: ["Leading the attack", "Building a fort", "Making a secret pile", "Indoors, with cocoa"],
+  },
+  {
+    prompt: "Which school subject could you still pass today?",
+    choices: ["Math", "Geography", "Biology", "Art"],
+  },
+  {
+    prompt: "What did you spend your allowance on as a kid?",
+    choices: ["Candy", "Toys", "Magazines or comics", "I saved it all"],
+  },
+  {
+    prompt: "Which childhood fear took you longest to shake?",
+    choices: ["The dark", "A big dog", "Deep water", "The basement"],
+  },
+  {
+    prompt: "What would you bring back from your school days?",
+    choices: ["The long summers", "The class trips", "The free afternoons", "Absolutely nothing"],
+  },
+  {
+    prompt: "You can have any animal as a roommate, house-trained. Which one?",
+    choices: ["An otter", "A parrot", "A red panda", "A very small elephant"],
+  },
+  {
+    prompt: "A bee flies into the room. What do you do?",
+    choices: ["Open a window calmly", "Leave the room", "Catch it in a glass", "Announce it loudly"],
+  },
+  {
+    prompt: "How do you get into cold water?",
+    choices: ["I jump right in", "Inch by inch", "Up to the knees", "I watch from the shore"],
+  },
+  {
+    prompt: "You see a perfect pile of fall leaves. What happens?",
+    choices: ["I run through it", "I take a picture", "I think about hedgehogs", "I walk around it"],
+  },
+  {
+    prompt: "What’s your favorite kind of weather?",
+    choices: ["Hot and sunny", "A real thunderstorm", "Fresh snow", "Cool and cloudy"],
+  },
+  {
+    prompt: "You’re caught without an umbrella. What do you do?",
+    choices: ["Run for it", "Walk on, already soaked", "Shelter in a shop", "Use my bag as a hat"],
+  },
+  {
+    prompt: "Which season do you secretly complain about most?",
+    choices: ["Winter", "Spring", "Summer", "Fall"],
+  },
+  {
+    prompt: "You win a small prize in the lottery. Where does it go?",
+    choices: ["Dinner with friends", "Straight into savings", "More lottery tickets", "Something I don’t need"],
+  },
+  {
+    prompt: "What do you always buy more of than you need?",
+    choices: ["Snacks", "Notebooks", "Shoes", "Cables and chargers"],
+  },
+  {
+    prompt: "How do you behave at a sale?",
+    choices: ["I buy nothing", "I had a list", "I come home with regrets", "I wait for a bigger one"],
+  },
+  {
+    prompt: "You could be famous for one thing. What is it?",
+    choices: ["Something I invented", "A song", "A sporting record", "A legendary recipe"],
+  },
+  {
+    prompt: "Which superpower would you misuse most?",
+    choices: ["Being invisible", "Reading minds", "Stopping time", "Flying"],
+  },
+  {
+    prompt: "You may break one small rule for a day. Which one?",
+    choices: ["Skip every line", "Park anywhere", "Talk in the library", "Eat dessert first"],
+  },
+  {
+    prompt: "A time machine has one ticket. Where does it take you?",
+    choices: ["A century ahead", "Back to my childhood", "The age of dinosaurs", "Last weekend"],
+  },
+  {
+    prompt: "You wake up as a cat for a day. What’s the plan?",
+    choices: ["Sleep in the sun", "Knock things off shelves", "Explore the rooftops", "Demand food all day"],
+  },
+  {
+    prompt: "A statue of you is going up in town. What are you holding?",
+    choices: ["A coffee cup", "A phone", "A sword", "A sandwich"],
+  },
+  {
+    prompt: "A robot will do one thing for you forever. What is it?",
+    choices: ["The dishes", "The laundry", "My emails", "Small talk"],
+  },
+  {
+    prompt: "Your life has a narrator for a day. What’s their tone?",
+    choices: ["Epic adventure", "Nature documentary", "Romantic comedy", "Mildly concerned"],
+  },
 ]
