@@ -111,6 +111,9 @@
 .queue-overview,.game-finder{display:flex;flex-direction:column;min-width:0;min-height:0;gap:10px}
 .queue-overview:only-child{grid-column:1/-1}
 .queue-overview>p:not(.full){padding:18px;border:1px dashed var(--line-hi);border-radius:13px}
+.queue-blank{display:grid;justify-items:center;gap:16px;padding:26px 20px;border:1px dashed var(--line-hi);border-radius:13px;text-align:center}
+.queue-blank p{margin:0;max-width:260px;text-wrap:balance}
+.queue-blank svg{width:18px;height:18px;color:var(--lime)}
 .queue-overview .lineup-actions{margin-top:3px}
 .queue-overview .queue-list,.night-list,.planner .standings{
   min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#55555d transparent;
@@ -134,6 +137,9 @@
   .night-queue{gap:14px;padding-top:6px}
   .queue-overview,.game-finder{gap:5px}
   .queue-overview>p:not(.full){padding:6px 0;border:0}
+  .queue-blank{display:flex;align-items:center;gap:12px;padding:8px 0;border:0;text-align:left}
+  .queue-blank p{flex:1;max-width:none}
+  .queue-blank .secondary{flex:none;min-height:44px;padding-inline:14px;font-size:14px}
   .night-queue p{font-size:14px;line-height:1.4}
   .queue-overview .queue-list>div{min-height:48px;gap:1px;padding:3px 4px}
   .queue-overview .queue-list .game-art{display:none}

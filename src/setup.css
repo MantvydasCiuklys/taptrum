@@ -230,6 +230,14 @@
 .setup-length svg{width:16px;height:16px}
 @media(max-width:374px){.setup-length{margin-right:4px}.setup-length svg{display:none}}
 .setup-actions button{white-space:nowrap;flex-shrink:0}
-.setup-actions .primary i{font-style:normal;white-space:pre}
+.setup-actions .primary i{font-style:normal}
+.setup-actions .primary:has(i){gap:.3em}
 @media(max-width:480px){.setup-length~.primary i{display:none}.setup-length~.primary{min-width:96px}}
 @media(max-width:374px){.setup-length~.primary{min-width:0;padding-inline:19px}.setup-actions:has(.setup-length) .text-button{padding:0 2px}}
+/* With room to spare, settings sit side by side instead of behind a scroll. */
+@media(min-width:900px){
+  dialog.setup:has(.setup-body){width:min(880px,calc(100vw - 48px))}
+  dialog.setup:has(.setup-body) .setup-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 34px;align-items:start}
+  dialog.setup .setup-body>*{margin-block:0}
+  .setup-body>:is(.history-note,.pack-progress){grid-column:1/-1}
+}

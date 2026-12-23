@@ -233,7 +233,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       {missingPairs&&<p role="status">Add a second word to each custom card, remove the pack or choose Classic.</p>}
       <button className="text-button" onClick={()=>{pick(meta.rounds);setTurns(turns&&usualTurns(players));setColumns(3);pair(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
       {length&&<span className="setup-length" aria-live="polite"><Clock3/>About {length} min</span>}
-      <button className="primary" aria-label="Apply settings" onClick={apply} disabled={busy||missingPairs}>Apply<i> settings</i></button>
+      <button className="primary" aria-label="Apply settings" onClick={apply} disabled={busy||missingPairs}>Apply <i>settings</i></button>
     </div>
   </Modal>
   {picking&&<Categories room={{...room,deck,closeWords}} value={selection} difficulty={difficulty} rounds={rounds} mixed={!!pack}
