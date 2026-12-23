@@ -695,3 +695,10 @@
 /* A crowd's votes on a short card must not cover its author's name. */
 .match .reply-grid:has(>:nth-child(9)) .voters:has(>:nth-child(7)){bottom:-13px}
 .match .reply-grid:has(>:nth-child(9)) .voters:has(>:nth-child(7)) .avatar{width:17px!important;height:17px!important;box-shadow:0 0 0 1px var(--bg)}
+/* An upright tablet has more room below the drawing than beside it. The guesses
+   keep their height, so the drawing doesn't shrink as they come in. */
+@media(min-width:600px) and (max-width:900px) and (orientation:portrait){
+  .match.host .draw-grid{display:block}
+  .match.host .guess-side{margin-top:14px;padding:16px 20px;min-height:184px}
+  .match.host .guesses{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+}
