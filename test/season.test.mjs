@@ -5,6 +5,7 @@ import { createRoom, playAction } from '../server/rooms.mjs'
 import { games } from '../shared/games.mjs'
 import { holidayGames, inHolidaySeason, midnightPhase } from '../src/season.ts'
 import * as party from '../server/decks/winter-party.mjs'
+import { partyDescribe, partyMime } from '../server/decks/party-cards.mjs'
 import { holidayTopic } from '../server/decks/winter-holidays.mjs'
 
 const cards = {
@@ -26,6 +27,15 @@ test('holiday cards stay out of the usual mix until the host picks them', () => 
     assert.ok(dealt.every(card => festive.has(card)), game)
     const last = dealt.slice(-10)
     assert.ok(!last.includes(take(chosen, 1)[0]), game + ' starts over without a recent card')
+  }
+})
+
+test('cards added after the holiday cards still turn up in the usual mix', () => {
+  for (const [game, last] of [['mime', partyMime.at(-1)], ['describe', partyDescribe.at(-1)], ['echo', partyDescribe.at(-1)[0]]]) {
+    const usual = { game }
+    const dealt = Array.from({ length: decks[game].length - 60 }, () => take(usual, 1)[0])
+    assert.equal(decks[game].at(-1), last)
+    assert.ok(dealt.includes(last), game)
   }
 })
 
