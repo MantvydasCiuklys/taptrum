@@ -59,4 +59,7 @@ test('two-sided spacing and fixed proportions', () => {
   assert.equal(run('.a{inset:0 calc(2 * var(--b)) auto;margin-block:var(--c)}').css,
     '.a{top:0;right:calc(2 * var(--b));bottom:auto;left:calc(2 * var(--b));margin-block-start:var(--c);margin-block-end:var(--c)}')
   assert.deepEqual([...run('.a::before,.b{aspect-ratio:3/2}').found.ratios.values()], [{ selector: '.a,.b', value: '3/2' }])
+  // A shape meant for one screen size must not replace the usual one everywhere.
+  assert.deepEqual([...run('.a{aspect-ratio:2}@media(max-height:500px){.a{aspect-ratio:4}}').found.ratios.values()],
+    [{ selector: '.a', value: '2' }, { selector: '.a', value: '4', media: ['(max-height:500px)'] }])
 })

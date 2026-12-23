@@ -82,9 +82,12 @@ const sized=new Map<HTMLElement,{side:Side;value:string;before:[string,string]}>
 // The last rule that matches wins, like it does for most of the styles here.
 function keepShape(){
   const shapes=new Map<HTMLElement,string>()
-  for(const {selector,value} of found.ratios.values())for(const el of all(selector)){
-    shapes.delete(el)
-    shapes.set(el,value)
+  for(const {selector,value,media=[]} of found.ratios.values()){
+    if(!media.every(query=>matchMedia(query).matches))continue
+    for(const el of all(selector)){
+      shapes.delete(el)
+      shapes.set(el,value)
+    }
   }
   // Take back our own sizes first, to see what the styles ask for.
   for(const [el,{side,value,before}] of sized)if(el.style[side]===value)el.style.setProperty(side,...before)

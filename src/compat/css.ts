@@ -5,7 +5,8 @@
 export type Missing={is:boolean;has:boolean;container:boolean;viewport:boolean;mix:boolean;transforms:boolean;ratio:boolean;sides:boolean}
 export type Has={within:string;args:string[]}
 export type Query={name:string;min:number;max:number}
-export type Ratio={selector:string;value:string}
+// A shape can depend on the screen, so it carries the media queries around it.
+export type Ratio={selector:string;value:string;media?:string[]}
 export type Mix={selector:string;id:number;first:string;share:number;second:string}
 
 export type Findings={
@@ -145,7 +146,7 @@ function sides(name:string,value:string){
   if(/^(margin|padding|inset)-(block|inline)$/.test(name))return `${name}-start:${first};${name}-end:${second}`
 }
 
-function declarations(body:string,selector:string,missing:Missing,found:Findings):string{
+function declarations(body:string,selector:string,missing:Missing,found:Findings,media:string[]):string{
   const list=split(body,';').map(declaration=>{
     const colon=declaration.indexOf(':')
     return [declaration.slice(0,colon).trim(),declaration.slice(colon+1).trim()] as const
@@ -160,7 +161,7 @@ function declarations(body:string,selector:string,missing:Missing,found:Findings
       }
       value=units(value)
     }
-    if(missing.ratio&&name==='aspect-ratio')found.ratios.set(selector+value,{selector:plain(selector),value})
+    if(missing.ratio&&name==='aspect-ratio')found.ratios.set([selector,value,...media].join(),{selector:plain(selector),value,...(media.length?{media}:{})})
     if(missing.viewport)value=value.replace(/(\d)[dsl](v(?:h|w|min|max))\b/g,'$1$2')
     if(missing.mix)value=mixes(value,plain(selector),found.mixes)
     if(missing.transforms&&!moved&&(name==='translate'||name==='scale'||name==='rotate')&&value!=='none')
@@ -169,7 +170,7 @@ function declarations(body:string,selector:string,missing:Missing,found:Findings
   }).filter(Boolean).join(';')
 }
 
-export function rewrite(css:string,missing:Missing,found:Findings,attribute=''):string{
+export function rewrite(css:string,missing:Missing,found:Findings,attribute='',media:string[]=[]):string{
   let out='',at=0
   while(at<css.length){
     let end=at
@@ -182,16 +183,19 @@ export function rewrite(css:string,missing:Missing,found:Findings,attribute=''):
     }
     const close=skip(css,end), body=css.slice(end+1,close-1)
     at=close
-    if(/^@(media|supports|layer)\b/.test(prelude))out+=prelude+'{'+rewrite(body,missing,found,attribute)+'}'
+    if(/^@(media|supports|layer)\b/.test(prelude)){
+      const within=prelude.startsWith('@media')?[...media,prelude.slice(6).trim()]:media
+      out+=prelude+'{'+rewrite(body,missing,found,attribute,within)+'}'
+    }
     else if(/^@container\b/.test(prelude)&&missing.container){
       const query=readQuery(prelude)
       if(!query)continue
       const key=[query.name,query.min,query.max].join()
       let entry=found.queries.get(key)
       if(!entry)found.queries.set(key,entry={...query,id:found.queries.size})
-      out+=rewrite(body,missing,found,attribute+'[data-cq~="'+entry.id+'"]')
+      out+=rewrite(body,missing,found,attribute+'[data-cq~="'+entry.id+'"]',media)
     }
-    else if(/^@container\b/.test(prelude))out+=prelude+'{'+rewrite(body,missing,found,attribute)+'}'
+    else if(/^@container\b/.test(prelude))out+=prelude+'{'+rewrite(body,missing,found,attribute,media)+'}'
     else if(/^@(-\w+-)?keyframes\b/.test(prelude))out+=prelude+'{'+rewrite(body,{...missing,is:false,has:false,mix:false},found)+'}'
     else if(prelude.startsWith('@'))out+=prelude+'{'+body+'}'
     else{
@@ -201,7 +205,7 @@ export function rewrite(css:string,missing:Missing,found:Findings,attribute=''):
       if(attribute)selectors=selectors.map(selector=>mark(selector,attribute))
       // One selector the browser can't read would discard its neighbors.
       const text=[...new Set(selectors)].join(',')
-      const rules=declarations(body,text,missing,found)
+      const rules=declarations(body,text,missing,found,media)
       if(rules)out+=text+'{'+rules+'}'
     }
   }
