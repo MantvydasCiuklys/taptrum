@@ -1,3 +1,4 @@
+import {Rules} from './Rules'
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Check,Coffee,Headphones,ScanLine,Users} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
@@ -6,7 +7,7 @@ import {shopValue} from '../shared/shop.mjs'
 import {GameArt} from './GameArt'
 import {Stamp} from './Postcards'
 import {gameInfo} from './gameInfo'
-import {games,rulesFor} from './games'
+import {games} from './games'
 import {atCapacity,Face} from './players'
 import {useWaves,WaveBadge} from './Wave'
 import {useRoomOrigin} from './useRoomOrigin'
@@ -46,13 +47,14 @@ function TvLobby({room}:{room:Room}){
         {room.game==='flip'&&!players.length?<span>Share the host phone or scan to join</span>:
           need>0?<span>Waiting for {need} more</span>:<span className="positive"><Check/>Ready to start</span>}
       </div>
-      {players.length?<ul className="tv-guests">
+      {players.length>0?<ul className="tv-guests">
         {players.map(p=><li key={p.id}><Face player={p} small/>
           {waving.includes(p)&&<WaveBadge name={p.name}/>}
           {p.resting&&<Coffee aria-label="Sitting out"/>}</li>)}
-      </ul>:<div className="tv-rules">
+      </ul>:null}
+      {players.length<=4&&<div className="tv-rules">
         <h2>How to play</h2>
-        <p>{rulesFor(room.game,room.closeWords)}</p>
+        <Rules game={room.game} closeWords={room.closeWords}/>
       </div>}
       {room.postcards?.wall[0]&&<Stamp card={room.postcards.wall[0]} room={room}/>}
     </section>
