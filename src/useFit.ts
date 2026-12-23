@@ -14,6 +14,12 @@ export function useFit(enabled:boolean,moment:string){
   // Answers can add lines during a round. Let the text shrink to make room,
   // but don't let it grow back for every line that goes, or it would jump about.
   const last=useRef({moment:'',width:0,height:0,grow:largest})
+  // Trying sizes lays out the page about ten times, which a slow computer
+  // feels. Most renders leave the board as it was, so keep the size then.
+  const settled=useRef('')
+  const refit=useRef<()=>void>(undefined)
+  const now=useRef(moment)
+  now.current=moment
   useLayoutEffect(()=>{
     const board=ref.current
     if(!board||!enabled)return
@@ -24,19 +30,22 @@ export function useFit(enabled:boolean,moment:string){
       frame.classList.remove('big-board')
       for(const name of ['--fit','--fit-width','--grow'])board.style.removeProperty(name)
     }
-    const fit=()=>{
+    const top=()=>window.scrollY+frame.getBoundingClientRect().top
+    const state=()=>[now.current,board.offsetWidth,board.offsetHeight,frame.clientWidth,top(),window.innerHeight].join()
+    const measure=()=>{
+      const moment=now.current
       reset()
       board.classList.toggle('fitted',roomy.matches)
       if(!roomy.matches)return
       // Measure the frame, because the board's own size is zoomed.
-      const height=window.innerHeight-window.scrollY-frame.getBoundingClientRect().top
+      const height=window.innerHeight-top()
       const fits=()=>frame.offsetHeight<=height
       // Keep the lines as designed. Growing past the full width would wrap them.
       const grow=()=>{
         const width=frame.clientWidth
         const widest=Math.min(largest,.92*width/board.offsetWidth)
-        const now=last.current
-        if(now.moment!==moment||now.width!==width||now.height!==window.innerHeight)
+        const saved=last.current
+        if(saved.moment!==moment||saved.width!==width||saved.height!==window.innerHeight)
           last.current={moment,width,height:window.innerHeight,grow:largest}
         const grown=(steps:number)=>{
           board.style.setProperty('--grow',String(1+steps*step))
@@ -81,11 +90,18 @@ export function useFit(enabled:boolean,moment:string){
       if(wide>=same)board.style.removeProperty('--fit-width')
       board.style.setProperty('--fit',String(Math.max(wide,same)))
     }
+    const fit=()=>{
+      if(settled.current===state())return
+      measure()
+      settled.current=state()
+    }
     // Pictures, fonts and answers can change the height between renders.
     const later=()=>{
       cancelAnimationFrame(request)
       request=requestAnimationFrame(fit)
     }
+    settled.current=''
+    refit.current=fit
     fit()
     const observer=new ResizeObserver(later)
     observer.observe(board)
@@ -96,7 +112,9 @@ export function useFit(enabled:boolean,moment:string){
       window.removeEventListener('resize',later)
       board.classList.remove('fitted')
       reset()
+      refit.current=undefined
     }
-  })
+  },[enabled])
+  useLayoutEffect(()=>refit.current?.())
   return ref
 }

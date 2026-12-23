@@ -38,7 +38,8 @@
   .pause-clock{margin-left:0;width:33px;height:33px}
 }
 .timer-track{position:absolute;height:5px;top:calc(100% + 15px);width:100%;left:0;border-radius:20px;background:#ffffff13;overflow:hidden}
-.timer-track div{background:var(--accent);height:100%;border-radius:inherit;transition:width .12s linear}
+.timer-track div{background:var(--accent);height:100%;border-radius:inherit;animation:drain linear both}
+@keyframes drain{from{transform:var(--from)}to{transform:translateX(-100%)}}
 .hurry>span{color:var(--red)}
 .hurry .timer-track div{background:var(--red)}
 .gameplay{margin:clamp(46px,6.6vh,90px) 0 clamp(25px,4vh,58px)}
