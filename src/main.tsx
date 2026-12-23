@@ -483,7 +483,7 @@ function App(){
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
-        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
+        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':'This closes the room for all players and clears the scores.':(room&&room.players.some(p=>p.id===room.me&&(p.score>0||room.night?.wins[p.id]>0))?'You’ll give up your seat and your points.':'You’ll give up your seat.')+' To come back, use code '+seated.code+'.'}</p>
         {panel==='exit'&&room&&(room.phase==='lobby'||room.phase==='final')&&room.night.played>1&&
           <button className="text-button exit-recap" onClick={()=>show('recap')}><Trophy/>See tonight’s recap first</button>}
         {panel==='exit'&&room?.hosting&&<PassOn room={room} busy={busy||offline} action={action}/>}
