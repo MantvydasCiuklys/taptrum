@@ -476,7 +476,11 @@
 }
 .room .round-bar>span.double-round{color:var(--lime);font-weight:650}
 
-.turn-next{margin-top:14px;text-align:center;color:var(--lime);font-weight:620}
+.turn-next{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px;padding:11px 14px;border-radius:13px;background:#d2ff5412;color:var(--text);font-size:15px;line-height:1.35}
+.turn-next b{font-weight:640;color:var(--lime);margin-right:3px}
+.turn-next svg{width:17px;height:17px;flex:none;color:var(--lime)}
+.my-score .my-place{font-size:.93em;font-weight:540}
+.my-place+strong{padding-left:10px;border-left:1px solid var(--line-hi)}
 
 /* Five players sit as three and two, not four and a leftover. */
 @media(min-width:761px){
