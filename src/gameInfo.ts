@@ -100,7 +100,7 @@ export const gameInfo:Record<Game,Info>={
   photo:{
     line:'Find a photo that fits. Vote for a favorite.',
     section:'Just added',traits:['personal','visual'],
-    search:'pictures photos camera roll gallery competition challenge photo contest anonymous voting',
+    search:'pictures photos camera roll gallery competition challenge photo contest anonymous voting selfie',
   },
   dub:{
     line:'Write the missing line in a short scene.',
@@ -147,12 +147,12 @@ export const gameInfo:Record<Game,Info>={
   likely:{
     line:'Vote for the friend who fits best.',
     section:'Get to know each other',traits:['personal'],
-    search:'who most likely to whos nomination friends vote voting icebreaker',
+    search:'who most likely to whos nomination friends vote voting icebreaker coworkers office team building',
   },
   whosaid:{
     line:'Match each surprising fact to a friend.',
     section:'Get to know each other',traits:['typing','personal'],
-    search:'anonymous facts about me stories friends icebreaker',
+    search:'anonymous facts about me stories friends icebreaker coworkers office team building',
   },
   spotlight:{
     line:'Guess how a friend answered a question.',
@@ -162,7 +162,7 @@ export const gameInfo:Record<Game,Info>={
   tales:{
     line:'Tell two truths and a lie. Can you fool everyone?',
     section:'Get to know each other',traits:['talking','personal','spotlight'],
-    search:'two truths and a lie 2 truths 1 lie two lies truth lying stories icebreaker ice breaker get to know personal friends bluff speaking spoken story guess',
+    search:'two truths and a lie 2 truths 1 lie two lies truth lying stories icebreaker ice breaker get to know personal friends bluff speaking spoken story guess coworkers office team building',
   },
   readroom:{
     line:'Predict how many friends secretly said yes.',
@@ -209,12 +209,12 @@ export const gameInfo:Record<Game,Info>={
   quiz:{
     line:'Race to tap the right answer.',
     section:'Trivia & guessing',traits:[],
-    search:'family kids children junior odd but true weird facts fun surprising strange unusual nba basketball football soccer olympics formula 1 f1 books movies geography capitals technology animals quizzes quiz questions general knowledge multiple choice history sports sport music food drink world travel movie cinema television puzzles science language',
+    search:'family kids children junior odd but true weird facts fun surprising strange unusual nba basketball football soccer olympics formula 1 f1 books movies geography capitals technology animals quizzes quiz questions general knowledge multiple choice history sports sport music food drink world travel movie cinema television puzzles science language chemistry biology physics space nature plants dogs literature words flags cooking tv shows series oscars directors video games cars tennis dance pop culture facts',
   },
   identity:{
     line:'Ask yes-or-no questions to guess your name.',
     section:'Trivia & guessing',traits:['typing'],
-    search:'nba historical figures movie celebrities tv stars scientists famous celebrity people person characters guess who name clues film directors olympians bands duos musicians jobs occupations animals',
+    search:'nba historical figures movie celebrities tv stars scientists famous celebrity people person characters guess who name clues film directors olympians bands duos musicians jobs occupations animals actors singers authors artists writers mythology myths folklore legends literature sports football',
   },
   atlas:{
     line:'Pin a city on the map. Closest pin wins.',
