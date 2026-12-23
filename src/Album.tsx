@@ -4,7 +4,7 @@ import {Modal,ModalTitle} from './Dialog'
 import {deletePrint,hasPrint,identify,printCount,readAlbum,savePrint,type Print} from './albumStore'
 import './play/poster.css'
 
-export type Offer={name:string;describe:string;create:()=>Promise<Blob>;personal?:boolean}
+export type Offer={name:string;describe:string;create:()=>Promise<Blob>;personal?:boolean;named?:boolean}
 type Album={open:()=>void;preview:(offer:Offer)=>void;available:boolean}
 const Context=createContext<Album|null>(null)
 export const useAlbum=()=>useContext(Context)!
@@ -98,7 +98,7 @@ function Preview({view,close,back,refresh}:{view:View;close:()=>void;back:()=>vo
     catch(e){if(!(e instanceof Error&&e.name==='AbortError'))warn('Couldn’t open sharing. You can still download a copy.')}
   }
   const allowShare=item&&navigator.canShare?.({files:[item.file]})
-  const personal=!existing&&view.offer.personal
+  const {personal,named}=existing?{}:view.offer
   return <Modal close={close} className="poster-preview">
     <ModalTitle>{existing?<button onClick={back}><ArrowLeft/>My posters</button>:'Your poster'}</ModalTitle>
     {item&&url?<><div className="print-view">
@@ -113,7 +113,8 @@ function Preview({view,close,back,refresh}:{view:View;close:()=>void;back:()=>vo
     </div>
       <p role="status">{problem||(ask?'Remove this poster from this browser? Downloaded copies will stay on your device.':
         existing?item.title:kept?'Saved here. Find it in My posters on the home screen.':
-        personal?'Check the artwork for personal details before sharing.':'Made on this device. No names or room code included.')}</p>
+        personal?'Check the artwork for personal details before sharing.':
+        named?'Includes your friends’ names, but no room code.':'Made on this device. No names or room code included.')}</p>
       {ask?<div className="dialog-actions">
         <button className="secondary" disabled={pending} onClick={()=>{confirm(false);warn('')}}>Cancel</button>
         <button className="secondary remove-print" disabled={pending} onClick={remove}><Trash2/>Remove</button>
