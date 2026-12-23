@@ -22,7 +22,8 @@ async function freePort() {
 export async function startApp() {
   const url = 'http://localhost:' + await freePort()
   const child = spawn(process.execPath, [fileURLToPath(new URL('../server/start.mjs', import.meta.url))], {
-    env: { ...process.env, PORT: new URL(url).port }, stdio: ['ignore', 'ignore', 'inherit'],
+    // The phones run on this computer too, so the QR code works without a network.
+    env: { ...process.env, PORT: new URL(url).port, JOIN_ORIGIN: url }, stdio: ['ignore', 'ignore', 'inherit'],
   })
   const deadline = Date.now() + 15_000
   while (Date.now() < deadline && child.exitCode === null) {
