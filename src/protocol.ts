@@ -143,6 +143,7 @@ export type Room = {
   intro?:import('./play/introTypes').IntroState
   photo?:import('./play/photoTypes').PhotoState
   tvConnected?:boolean
+  music?:boolean // what the host chose for a connected TV
   tale?:{speaker:string;ideas?:string[];lie?:number;passed?:boolean}
   shelf?:{
     items?:string[]
@@ -411,6 +412,7 @@ export type Action = {position?:string} & (
  | {type:'kick';id:string}
  | {type:'passHost';id:string}
  | {type:'takeHost'}
+ | {type:'music';on:boolean}
  | {type:'letBack';id:string;allow:boolean}
  | {type:'answer';round:number;stage?:Stage; value:number|string;effect?:number;replacement?:string;second?:string;prediction?:number;bank?:boolean} //index or player id or text guess
 )

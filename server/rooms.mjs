@@ -230,7 +230,11 @@ export function roomState(room, seat) {
   }
   if (room.sharedPhone) base.sharedPhone = true
   if (game === 'flip' && room.customPacks?.flip?.mode === 'only') base.topics = []
-  if (seat === room.host && room.tv) base.tvConnected = true
+  if (seat === room.host && room.tv) {
+    base.tvConnected = true
+    base.music = !!room.music
+  }
+  if (seat === screenSeat && room.music !== undefined) base.music = room.music
   if (seat === screenSeat) base.waitingCount = room.waiting?.length ?? 0
   if (phase === 'final' && room.finishers) base.finishers = room.finishers
   if (player !== seat) base.hosting = true
@@ -1156,6 +1160,13 @@ export function playAction(room, seat, action) {
   if (action.type === 'letBack') {
     check(seat === room.host || seat.id === room.remote, 'Only the host can do that.')
     return answerClaim(room, action)
+  }
+  // The TV has no controls within reach, so the host's device works its music.
+  if (action.type === 'music') {
+    check(seat === room.host, 'Only the host can do that.')
+    check(typeof action.on === 'boolean', 'Choose whether to play music.')
+    room.music = action.on
+    return
   }
   if (action.type === 'passHost' || action.type === 'takeHost') return changeHost(room, seat, action)
   // Phone and TV can advance at the same moment. Ignore stale button presses.

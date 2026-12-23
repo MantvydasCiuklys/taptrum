@@ -85,8 +85,9 @@ export function setMood(next:Mood|null){
   mood=next
   update()
 }
-export function toggle(){
-  on=!on
+export function turn(next:boolean){
+  if(on===next)return
+  on=next
   try{localStorage.setItem(key,on?'on':'off')}catch{/* This visit only. */}
   // Asking for music also means asking for sound.
   if(on&&!sound.enabled)sound.toggle()
