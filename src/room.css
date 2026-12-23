@@ -679,3 +679,6 @@
 }
 @media(prefers-reduced-motion:no-preference){.crew li{animation:place-in .42s cubic-bezier(.2,.9,.3,1.2) both}.crew li:nth-child(2n){animation-delay:.08s}.crew li:nth-child(3n){animation-delay:.16s}}
 @media(min-width:760px){.room .break-scores .scores{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+/* Time Warp: who put each event in the right place, at the end of its row. */
+.sequence button .voters{position:static;flex:none;margin:0;padding-left:6px}
+.sequence .avatar svg{color:inherit}

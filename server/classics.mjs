@@ -331,10 +331,13 @@ export function estimateScore({ card, players }) {
   for (const p of guesses) p.gain = estimatePoints(distance(p), best, card.answer)
 }
 
-export function timelineView({ card }, seat, reveal) {
+export function timelineView({ card, players }, seat, reveal) {
   return {
     prompt: 'Put these events in order', choices: card.map(item => item.event),
-    ...(reveal ? { years: card.map(item => item.year) } : {}),
+    ...(reveal ? {
+      years: card.map(item => item.year),
+      answers: Object.fromEntries(players.filter(p => p.answer !== undefined).map(p => [p.id, p.answer])),
+    } : {}),
   }
 }
 

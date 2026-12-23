@@ -27,10 +27,14 @@ export function Face({player,small=false}:{player:Player;small?:boolean}){
 }
 
 // The people behind one choice, shown on its lower edge once votes are open.
-export function Voters({room,value,except}:{room:Room;value:number|string;except?:string}){
-  const crowd=room.players.filter(p=>p.id!==except&&room.answers?.[p.id]===value)
+export function Voters({room,value,except,label='Picked by'}:{room:Room;value:number|string|((answer:unknown)=>boolean);except?:string;label?:string}){
+  const picked=(id:string)=>{
+    const answer=room.answers?.[id]
+    return answer!==undefined&&(typeof value==='function'?value(answer):answer===value)
+  }
+  const crowd=room.players.filter(p=>p.id!==except&&picked(p.id))
   if(room.phase!=='reveal'||room.players.length<2||!crowd.length)return null
-  return <span className="voters" role="img" aria-label={'Picked by '+crowd.map(p=>p.name).join(', ')}>
+  return <span className="voters" role="img" aria-label={label+' '+crowd.map(p=>p.name).join(', ')}>
     {crowd.map(p=><Avatar key={p.id} index={p.avatar} size={28}/>)}
   </span>
 }
