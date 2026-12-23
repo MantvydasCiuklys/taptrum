@@ -137,6 +137,20 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
     window.addEventListener('keydown',shortcut)
     return ()=>window.removeEventListener('keydown',shortcut)
   },[])
+  // Escape goes back to the room, as it closes the dialogs. A menu, a dialog
+  // or a typed search gets the key first.
+  const leave=useRef(cancel)
+  leave.current=cancel
+  useEffect(()=>{
+    if(!current)return
+    function escape(e:KeyboardEvent){
+      if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||document.querySelector('dialog[open]'))return
+      if((e.target as HTMLElement).closest('input')?.value)return
+      leave.current?.()
+    }
+    window.addEventListener('keydown',escape)
+    return ()=>window.removeEventListener('keydown',escape)
+  },[current])
   const apart=options.needs.includes('apart')
   const matches=matchGames(parsed.text)
   const eligible=tooMany?[]:matches.filter(id=>fits(id,options))
