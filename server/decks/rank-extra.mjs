@@ -11,7 +11,7 @@ export const rankingsExtra = [
     ['You’re lost in a corn maze at sunset. What gets you out?', 'compass balloon trumpet flashlight binoculars pencil rocket watch'],
     ['Your tent blows away. What makes the best emergency roof?', 'umbrella board ship suitcase balloon hat backpack plant'],
     ['The camp cook quits. Which food can you least go wrong with?', 'egg fries sandwich carrot sushi pizza cheese banana'],
-    ['You must swim one item across a cold river. Which is worth the trip?', 'tent passport camera boots flashlight guitar sandwich radio'],
+    ['You can swim one item across a cold river. Which is worth it?', 'tent passport camera boots flashlight guitar sandwich radio'],
     ['A long night in a haunted cabin. What makes you feel braver?', 'flashlight lamp drum radio alarm duck robot headphones'],
     ['The last bus is gone. What helps most on the two-hour walk?', 'boots headphones flashlight banana skate umbrella watch backpack'],
   ]),
@@ -40,7 +40,7 @@ export const rankingsExtra = [
     ['What would you ride onto the stage for your big entrance?', 'skate ship rocket balloon duck suitcase board robot'],
   ]),
   ...set('What if?', [
-    ['One object in your home learns to talk. Which would complain the most?', 'toaster boots alarm lamp fan brush suitcase kettle'],
+    ['One object at home learns to talk. Which complains the most?', 'toaster boots alarm lamp fan brush suitcase kettle'],
     ['You can fill a swimming pool with one thing. What do you choose?', 'berry balloon lemon egg cheese apple melon duck'],
     ['A giant is coming to tea. What do you serve on a boat?', 'melon pizza sushi sandwich cheese cone egg fries'],
     ['Superheroes need a new sidekick. Which gets the job?', 'magnet robot duck umbrella rocket toaster banana anchor'],
