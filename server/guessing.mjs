@@ -1,4 +1,5 @@
 import { drawAliases } from './decks/sketch.mjs'
+import { doing, ideas } from './decks/same-idea.mjs'
 import { wordAliases } from './decks/word-aliases.mjs'
 import { check, cleanText } from './validation.mjs'
 
@@ -99,6 +100,23 @@ const digits = text => text.replace(/\D/g, '')
 /** Whether two players meant the same answer, whoever wrote theirs first. */
 export const sameAnswer = (a, b) => answerKey(a) === answerKey(b) ||
   (digits(a) === digits(b) && (sameWord(a, b) || sameWord(b, a)))
+
+// In Sync asks who thought alike, so mom and mother agree, and so do “swim”
+// and “going swimming”. Other games need the exact word.
+const idea = new Map(ideas.flatMap(row => row.map(word => [word, row[0]])))
+const act = new Map(doing.flatMap(verb => {
+  const base = verb.replace(/e$/, '')
+  return [base + 'ing', base + base.at(-1) + 'ing'].map(word => [word, verb])
+}))
+function ideaOf(text) {
+  const words = text.toLowerCase().split(/[\s-]+/).map(word => act.get(word) ?? word)
+  const small = ['a', 'an', 'the', 'my', 'your', 'some']
+  if (words.length > 1 && (words[0] === 'go' || words[0] === 'going') && act.has(text.toLowerCase().split(/\s+/).at(-1))) words.shift()
+  const kept = words.filter((word, i) => !small.includes(word) || (i && i === words.length - 1))
+  const phrase = kept.join(' ') || text
+  return idea.get(phraseKey(phrase)) ?? idea.get(answerKey(phrase)) ?? phrase
+}
+export const sameIdea = (a, b) => sameAnswer(a, b) || sameAnswer(ideaOf(a), ideaOf(b))
 
 export function phraseKey(value) {
   return value.normalize('NFKD').toLowerCase().replace(/[\p{M}\p{Default_Ignorable_Code_Point}]/gu, '')

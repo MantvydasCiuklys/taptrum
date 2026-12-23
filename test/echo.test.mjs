@@ -1,7 +1,7 @@
 import { cleanText } from '../shared/input.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { guessWord, sameAnswer, sameWord, solvesWord } from '../server/guessing.mjs'
+import { guessWord, sameAnswer, sameIdea, sameWord, solvesWord } from '../server/guessing.mjs'
 import { decks } from '../server/deal.mjs'
 import { wordAliases } from '../server/decks/word-aliases.mjs'
 import { createRoom, InvalidAction, joinPlayer, leavePlayer, playAction, revealIfComplete, roomState } from '../server/rooms.mjs'
@@ -131,6 +131,17 @@ test('In Sync matches people who meant the same thing', () => {
   }
   for (const [a, b] of [['cat', 'car'], ['7', '17'], ['room 101', 'room 1001'], ['one', 'ten'], ['bus', 'bun'], ['red', 'read'], ['Кот', 'Кит']]) {
     assert.ok(!sameAnswer(a, b), a)
+  }
+})
+
+test('In Sync matches different words for one idea', () => {
+  for (const [a, b] of [['Mom', 'my mother'], ['a film', 'The movies'], ['swim', 'going swimming'], ['brush your teeth', 'Brushing teeth'],
+    ['sun cream', 'Sunscreen'], ['the USA', 'America'], ['puppies', 'dog'], ['cry', 'crying']]) {
+    assert.ok(sameIdea(a, b) && sameIdea(b, a), a)
+    assert.ok(!sameAnswer(a, b), a + ' stays apart in other games')
+  }
+  for (const [a, b] of [['bowl', 'bowling'], ['ear', 'earring'], ['wash', 'watch'], ['a', 'the'], ['king', 'kin'], ['go', 'going out']]) {
+    assert.ok(!sameIdea(a, b), a)
   }
 })
 
