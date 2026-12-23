@@ -5,6 +5,7 @@ import { namesPoster } from '../server/bill.mjs'
 import { filmTitles } from '../server/double-bill.mjs'
 import { secondsFor } from '../shared/timing.mjs'
 import { countsDouble, games } from '../shared/games.mjs'
+import { linkClue } from '../shared/links.mjs'
 import { estimatePoints, timingPoints } from '../shared/estimate.mjs'
 import { raceLeg, wakeRide } from '../shared/wake.mjs'
 import { callbackActions } from '../server/decks/callback.mjs'
@@ -551,4 +552,10 @@ test('a fact can’t name its author, and a film title can’t name its poster',
   for (const [poster, titles] of Object.entries(filmTitles)) {
     for (const title of titles) assert.equal(namesPoster(title, poster), false, title)
   }
+})
+
+test('a Link the Pair clue can’t be a form of one of its places', () => {
+  const places = ['Airport', 'Bookstore', 'Beach', 'Fashion show']
+  for (const clue of ['Beaches', 'beachball', 'Book store', 'two fashion shows']) assert.ok(linkClue(clue, places).error, clue)
+  for (const clue of ['sand', 'Passport', 'Fashion', 'Pages']) assert.equal(linkClue(clue, places).text, clue)
 })
