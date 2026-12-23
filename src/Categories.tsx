@@ -82,7 +82,7 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   const needed=game==='identity'?rounds*players:mixed?Math.floor(turns/2):turns
   const term=query.trim().toLowerCase()
   const lead=game==='flip'?['Celebrities','Movies','Animals','Sports','Voices & accents','Actions','Objects',flipAdult]:
-    trivia?['General knowledge','Family','Odd but true','NBA','Science','History','Movies','Music']:
+    trivia?['General knowledge','Family','Odd but true','Movies','TV shows','Music','Science','History','Animals','Food','Football','NBA','Video games','Famous people']:
     game==='draw'?['Junior','Silly scenes','Animals','Food & drink']:
     game==='identity'?['Celebrities','Movie Celebrities','Historical Figures','Animals','Jobs']:[]
   if(inHolidaySeason())lead.unshift(holidayTopic)
