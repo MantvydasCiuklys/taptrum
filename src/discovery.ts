@@ -1,6 +1,7 @@
 import {games, gameIds} from './games'
 import {gameInfo} from './gameInfo'
 import {fits, needs, type Need, type Options} from './filters'
+import {holidayGames} from './season'
 import {customGames} from '../shared/custom.mjs'
 import type { Game } from './protocol'
 
@@ -55,7 +56,8 @@ const index=gameIds.map(id=>{
   const game=games[id]
   const title=normalize(game.title)
   const aliases=[gameInfo[id].search,!game.seconds?'untimed':'',game.min===1?'solo':'',
-    customGames.includes(id)?'custom packs own prompts':''].join(' ')
+    customGames.includes(id)?'custom packs own prompts':'',
+    holidayGames.includes(id)?'christmas xmas new year holidays winter hanukkah festive':''].join(' ')
   const fields=[title,game.tags.join(' '),aliases,game.line+' '+gameInfo[id].line,game.rules].map(field=>normalize(field).split(' '))
   return {id,title,fields}
 })

@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { decks, take, validTopics } from '../server/deal.mjs'
+import { games } from '../shared/games.mjs'
+import { holidayGames, inHolidaySeason } from '../src/season.ts'
 import * as party from '../server/decks/winter-party.mjs'
 import { holidayTopic } from '../server/decks/winter-holidays.mjs'
 
@@ -24,4 +26,11 @@ test('holiday cards stay out of the usual mix until the host picks them', () => 
     const last = dealt.slice(-10)
     assert.ok(!last.includes(take(chosen, 1)[0]), game + ' starts over without a recent card')
   }
+})
+
+test('the library lists exactly the games with holiday cards', () => {
+  const has = Object.keys(games).filter(game => validTopics(game, [holidayTopic]))
+  assert.deepEqual([...holidayGames].sort(), has.sort())
+  assert.ok(inHolidaySeason(new Date(2026, 11, 1)) && inHolidaySeason(new Date(2027, 0, 7)))
+  assert.ok(!inHolidaySeason(new Date(2026, 10, 30)) && !inHolidaySeason(new Date(2027, 0, 8)))
 })
