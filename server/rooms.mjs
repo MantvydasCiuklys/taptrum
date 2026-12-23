@@ -33,7 +33,7 @@ import { contribute, relayView, selectPrint, showChain } from './relay.mjs'
 import { check, cleanText, finishScoring, InvalidAction, submit, turnView } from './rules.mjs'
 import { eligible, extensionMs, isOpeningStage, openBallot } from './stages.mjs'
 import { validBrush, validPoints } from './strokes.mjs'
-import { screenSeat } from './screens.mjs'
+import { screenSeat, tvAway } from './screens.mjs'
 import { guard, report } from './contain.mjs'
 import { noteFeat, noteRound } from './recap.mjs'
 import { handHosting, hostAway, hostOffline } from './hosting.mjs'
@@ -221,8 +221,9 @@ export function roomState(room, seat) {
   Object.assign(base, friendView(room, player), teamsView(room))
   if (room.host.playerId) base.phoneMode = true
   if (seat !== room.host && hostOffline(room)) base.hostOffline = true
-  if (seat !== room.host && seat !== screenSeat && hostAway(room)) base.hostAway = room.host.playerId ? 'phone' : 'screen'
+  if (seat !== room.host && seat !== screenSeat && hostAway(room)) base.hostAway = room.host.playerId || room.tv ? 'phone' : 'screen'
   if (rulesFor(room).rotates) base.turns = turnsEach(room)
+  if (phase === 'lobby' && base.turns && room.settings?.[game]?.turns) base.setTurns = room.settings[game].turns
   // Give the next performer a moment to prepare. Flip It and Plot Twist
   // announce their own turns, and a shared phone passes from hand to hand.
   if (rulesFor(room).rotates && !['flip', 'plot'].includes(game) && (phase === 'play' || phase === 'reveal')) {
@@ -233,6 +234,7 @@ export function roomState(room, seat) {
   if (game === 'flip' && room.customPacks?.flip?.mode === 'only') base.topics = []
   if (seat === room.host && room.tv) {
     base.tvConnected = true
+    if (tvAway(room.tv)) base.tvAway = true
     base.music = !!room.music
   }
   if (seat === screenSeat && room.music !== undefined) base.music = room.music

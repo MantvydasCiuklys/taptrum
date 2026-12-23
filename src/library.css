@@ -331,7 +331,7 @@
   .posters .card-copy{padding:0 11px 18px}
   .posters .card-copy h3{font-size:18px}
   .posters .card-copy p{font-size:12.5px;line-height:1.35}
-  .posters .game-meta{font-size:11.5px;gap:8px}
+  .posters .game-meta{font-size:12px;gap:7px}
   .posters .game-meta i{display:none}
   .posters .game-meta span{gap:4px}
   .posters .game-meta svg{width:13px;height:13px}

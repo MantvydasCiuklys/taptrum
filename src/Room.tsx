@@ -76,7 +76,7 @@ function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
     <p>{sec===1?'1 second':sec<60?sec+' seconds':Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')} left in this {room.stage?'stage':'round'}.</p>
     {control?<><button className="primary" disabled={busy} onClick={()=>action({type:'unpause'})}><Play/>Resume game</button>
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button></>:
-      <p className="phone-hint">{room.hostOffline?'Host reconnecting…':'The host will resume the game.'}</p>}
+      <p className="phone-hint">{room.hostOffline?'Host reconnecting…':(room.players.find(p=>p.id===room.remote)?.name??'The host')+' will resume the game.'}</p>}
     {scored&&<div className="break-scores"><h2>Scores so far</h2><ScoreList room={room}/></div>}
     {(room.me==='host'||room.hosting)&&!room.sharedPhone&&!room.practice&&room.players.length<12&&
       <p className="break-invite">Someone just arrived? Room code <b>{room.code}</b></p>}

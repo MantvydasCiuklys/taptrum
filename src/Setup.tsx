@@ -114,7 +114,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const noun=game==='intro'?'tunes':game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':seasonal(room)?'cards':'words'
   const vote=['photo','punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales','frame'].includes(game)
   const detail=game==='edit'?'dispute':game==='echo'?'solve':game==='relay'?'caption':vote?'vote':null
-  const length=gameLength(game,{rounds:Math.min(rounds,room.playlist?.count??rounds),turns,pace,players})
+  const length=gameLength(game,{rounds:Math.min(rounds,room.playlist?.count??rounds,game==='quiz'&&pack?.mode==='only'?usable:rounds),turns,pace,players})
   function toggle(topic:string){
     const value=topics.includes(topic)?topics.filter(t=>t!==topic):[...topics,topic]
     choose({...selection,topics:value.length===available.length&&!seasonal(room)?[]:value})
@@ -253,8 +253,8 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   </>
 }
 
-export default function GameSettings(props:Props){
-  const {room}=props
+export default function GameSettings(props:Props&{sharing?:number}){
+  const {room,sharing}=props
   const [open,setOpen]=useState(false)
   const [picking,setPicking]=useState(false)
   const categories=hasCategories(room)&&room.custom?.mode!=='only'
@@ -264,7 +264,10 @@ export default function GameSettings(props:Props){
   const fixed=!games[room.game].lengths.length
   const puzzle=room.game==='mosaic'
   const total=room.playlist?Math.min(room.total,room.playlist.count):room.game==='quiz'&&room.custom?.mode==='only'?Math.min(room.total,room.custom.remaining||room.custom.count):room.total
-  const length=gameLength(room.game,{rounds:total,turns:room.turns,pace:room.pace??1,players:room.players.filter(p=>p.connected&&!p.resting).length})
+  // Names passed around on one phone never join the room.
+  const players=sharing??room.players.filter(p=>p.connected&&!p.resting).length
+  const turns=sharing&&room.turns?room.setTurns??usualTurns(sharing):room.turns
+  const length=gameLength(room.game,{rounds:total,turns,pace:room.pace??1,players})
   const Panel=room.game==='cross'?CrossingBuilder:puzzle||room.game==='lens'?PuzzleBuilder:room.game==='spotted'?MomentBuilder:Builder
   if(room.game==='buzzer')return <div className="lobby-setting">
     <div className="settings-summary"><span>Untimed</span><span>Host asks the questions</span></div>
@@ -276,7 +279,7 @@ export default function GameSettings(props:Props){
           room.game==='spotted'?<span>Untimed</span>:room.game==='lens'?<><span>{(room.columns??4)**2} close-ups</span><span>Untimed</span></>:puzzle?<><span>{(room.columns??6)**2*2/3} pieces</span><span>Untimed</span></>:<>
           {room.game==='picture'&&<span>{room.columns} × {room.columns}</span>}
           {room.closeWords&&<span>Close words</span>}
-          <span>{room.turns?room.turns===1?'1 turn each':room.turns+' turns each':fixed&&room.game!=='echo'?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>
+          <span>{turns?turns===1?'1 turn each':turns+' turns each':fixed&&room.game!=='echo'?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>
           <span>{showTime(secondsFor(room.game,room.pace,undefined,0,Math.ceil(total/(room.turns??1))))}{room.game==='flip'?' each':''}</span>
           {length&&<span aria-label={'About '+length+' minutes'}>~{length} min</span>}
         </>}

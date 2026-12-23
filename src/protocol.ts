@@ -136,6 +136,7 @@ export type Room = {
   }
   display?:boolean
   turns?:number // turns for each player, in games where everyone takes one
+  setTurns?:number // in the lobby, when the host chose the turns
   nextUp?:string // whose turn follows, in games where everyone takes one
   taxi?:import('./play/taxiTypes').TaxiState
   poll?:import('./play/pollTypes').PollState
@@ -143,6 +144,7 @@ export type Room = {
   intro?:import('./play/introTypes').IntroState
   photo?:import('./play/photoTypes').PhotoState
   tvConnected?:boolean
+  tvAway?:boolean // the linked TV dropped and may still come back
   music?:boolean // what the host chose for a connected TV
   tale?:{speaker:string;ideas?:string[];lie?:number;passed?:boolean}
   shelf?:{
@@ -249,7 +251,7 @@ export type Room = {
   mutual?:[string,string][]
   custom?:import('./customData').CustomPack
   // Cards guests added for the next game, and whether this round is one.
-  friendCards?:{count:number;mine:string[]}
+  friendCards?:{count:number;mine:string[];held?:boolean} // held: the host's pack leaves no room for them
   fromFriend?:boolean
   // False while the host could still turn teams on.
   teams?:boolean

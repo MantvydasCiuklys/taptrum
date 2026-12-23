@@ -14,6 +14,7 @@ export function Announcer({room}:{room:Room}){
     const timer=window.setTimeout(()=>{
       const heading=document.querySelector<HTMLElement>('main h1')?.innerText.replace(/\s+/g,' ').trim()??''
       const gain=room.players.find(p=>p.id===room.me)?.gain??0
+      const scored=room.players.some(p=>p.score>0)&&room.players.some(p=>p.id===room.me)
       const place=hidesStandings(room)?undefined:placeOf(room,room.me)
       const answer=room.correct===undefined?undefined:
         room.game==='quiz'?room.choices?.[room.correct]:
@@ -21,7 +22,7 @@ export function Announcer({room}:{room:Room}){
       const parts=
         room.phase==='intro'?[heading,'Read the rules']:
         room.phase==='final'?['Final scores',heading]:
-        room.phase==='reveal'?['Results',heading,answer&&'The answer is '+answer,gain>0&&'+'+gain.toLocaleString()+' points',place]:
+        room.phase==='reveal'?['Results',heading,answer&&'The answer is '+answer,gain>0?'+'+gain.toLocaleString()+' points':scored&&'No points for you this round',place]:
         paused?[heading]:[games[room.game].title,roundLabel(room),heading]
       setText(parts.filter(Boolean).map(part=>/[.!?…]$/.test(String(part))?part:part+'.').join(' '))
     },400)

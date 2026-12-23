@@ -1,3 +1,4 @@
+import {startOver} from './startOver'
 import {ArrowUpRight, Check, CheckCircle2, RotateCcw, Smartphone} from 'lucide-react'
 import type {Props} from '../players'
 import type {PollState} from './pollTypes'
@@ -35,7 +36,7 @@ function Ballot({room,busy,action}:Props){
       })}
     </div>
     {!host&&!submitted&&<div className="bp-controls">
-      <button className="secondary" disabled={busy||!order} onClick={()=>save('')}><RotateCcw/>Reset</button>
+      <button className="secondary" disabled={busy||!order} onClick={e=>{save('');startOver(e)}}><RotateCcw/>Reset</button>
       <button className="primary" disabled={busy||order.length!==4}
         onClick={lock}>
         {order.length===4?<>Lock in order<Check/></>:order.length+' of 4 ranked'}

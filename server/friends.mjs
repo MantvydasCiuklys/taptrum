@@ -50,7 +50,8 @@ export function dealFriendCard(room, rounds) {
 
 export function friendView(room, player) {
   if (room.phase !== 'lobby') return room.fromFriend && friendGames.includes(room.game) && ['play', 'reveal'].includes(room.phase) ? { fromFriend: true } : {}
-  if (!takesFriendCards(room)) return {}
   const cards = cardsFor(room)
-  return { friendCards: { count: cards.length, mine: cards.filter(card => card.by === player.id).map(card => card.text) } }
+  const held = !takesFriendCards(room)
+  if (held && !cards.length) return {}
+  return { friendCards: { count: cards.length, mine: cards.filter(card => card.by === player.id).map(card => card.text), ...(held ? { held } : {}) } }
 }

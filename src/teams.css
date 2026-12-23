@@ -35,3 +35,4 @@
   .team-board strong{font-size:19px}
 }
 @media(max-width:360px){.team-board span svg{display:none}}
+.team-empty{color:#ffc46b;font-size:14px;margin:-4px 0 12px}

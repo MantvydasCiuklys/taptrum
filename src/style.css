@@ -100,7 +100,7 @@
 @supports (-webkit-touch-callout:none){html{-webkit-text-size-adjust:100%}}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,fieldset{margin:0}
-body{min-width:260px}
+body{min-width:190px}
 button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
 button{border:none;background:none;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .19s,opacity .18s,color .18s,background-color .18s,border-color .18s;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;line-height:1.25}
 button:disabled{cursor:default}
@@ -421,3 +421,7 @@ fieldset,legend{border:0;padding:0;min-width:0}
 .join-form input[aria-invalid=true]{border-color:#ff8f9a;box-shadow:0 0 0 1px #ff8f9a}
 .invite-note{margin:-6px 0 18px;font-size:15px;color:var(--text)}
 .join-form .code-help{display:block;margin:-8px 0 14px;font-size:14px;font-weight:450;color:var(--text)}
+
+.toast[popover]{inset:auto auto 24px 50%;margin:0;border:0;color:inherit}
+/* A phone zoomed to twice the size. */
+@media(max-width:259px){.topbar .brand{font-size:0;gap:0}}

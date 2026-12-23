@@ -94,6 +94,7 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
     !plan.length?mixing?'Try more time or another play style.':'Go back to choose another lineup.':
     conflictPlan?'Swap or remove the highlighted games to fit your group.':
     mixing&&total>budget?'The group size changed. Shuffle again to fit your time.':
+    mixing&&room.queue.length+plan.length>=6&&total<=budget-8?'A queue holds up to six games.':
     list?'Changes here won’t affect your saved lineup.':''
   return <div className="lineups">
     <div className="lineup-heading">
