@@ -33,7 +33,7 @@ export function ScoreList({room,final=false}:{room:Room;final?:boolean}){
   const steps=final&&room.me==='host'?podium(room):undefined
   const rows=<div className={'scores'+(final?' final-scores':'')}>{ranking.map((p,i)=>steps&&i<3?null:
     <div key={p.id} className={p.id===room.me?'mine':''} style={step?{animationDelay:.35+step*(ranking.length-1-i)+'s'}:undefined}>
-      {!secret&&<span className="rank">{p.score===ranking[0].score&&p.score>0?<Crown/>:ranking.findIndex(s=>s.score===p.score)+1}</span>}
+      {!secret&&ranking[0].score>0&&<span className="rank">{p.score===ranking[0].score&&p.score>0?<Crown/>:ranking.findIndex(s=>s.score===p.score)+1}</span>}
       <Face player={p} small/>
       <span className="player-points">
         {!final&&p.gain>0&&<b className="earned">+{p.gain.toLocaleString()}</b>}

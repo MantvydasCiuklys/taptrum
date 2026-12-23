@@ -567,3 +567,53 @@
   .finale .my-finish{animation:place-in .5s cubic-bezier(.2,.9,.3,1.4) var(--winner) both}
   @keyframes step-up{from{opacity:0;transform:translateY(38px)}}
 }
+
+/* Everyone's face lights up as their answer comes in. */
+.host-action .answer-status{gap:10px;min-width:0}
+.answer-faces{display:flex;gap:4px}
+.answer-faces>span{position:relative;display:grid;transition:opacity .25s,transform .25s;opacity:.32;transform:scale(.86)}
+.answer-faces>.done{opacity:1;transform:none}
+.host-action .answer-faces .done>svg.lucide-check{
+  position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;padding:2px;border-radius:50%;
+  background:var(--lime);color:#141615;stroke-width:4;box-shadow:0 0 0 2px var(--bg)
+}
+.answer-faces:has(>:nth-child(9)) .avatar{width:24px!important;height:24px!important}
+/* Faces of the people behind each choice sit on its lower edge. */
+.voters{position:absolute;right:14px;bottom:-12px;display:flex;pointer-events:none}
+.voters .avatar{margin-left:-6px;box-shadow:0 0 0 2px var(--bg)}
+.trivia-options:has(.voters) .votes{margin-bottom:0}
+@media(max-width:760px){
+  .answer-faces .avatar{width:26px!important;height:26px!important}
+  .voters{bottom:-10px;right:10px}
+  .voters .avatar{width:22px!important;height:22px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  .answer-faces .done{animation:answered .38s ease-out}
+  .voters .avatar{animation:place-in .35s ease-out both}
+  @keyframes answered{45%{transform:translateY(-7px) scale(1.12)}}
+}
+/* These boards already show who's done. */
+.match:has(.response-list,.identity-list,.picture-roster,.shop-stalls,.dinner-board,.cab-crew) .answer-faces{display:none}
+.answer-status>span{white-space:nowrap}
+@media(max-width:699px){
+  .host-action .answer-status{flex-wrap:wrap;justify-content:center;gap:6px 9px}
+  .host-action .answer-status em{white-space:normal;margin:0}
+  .host-action .answer-status em::before{content:none}
+}
+@media(min-width:700px) and (max-width:1100px){
+  .host-action>.text-button{white-space:nowrap}
+  .answer-faces:has(>:nth-child(7)){gap:0}
+  .answer-faces:has(>:nth-child(7))>span+span{margin-left:-7px}
+  .answer-faces:has(>:nth-child(7)) .avatar{box-shadow:0 0 0 2px var(--bg)}
+  .host-action .answer-faces:has(>:nth-child(7)) .done>svg.lucide-check{display:none}
+  /* The names of the last two say more than the faces. */
+  .answer-status:has(em) .answer-faces{display:none}
+}
+@media(min-width:700px) and (max-width:900px){
+  .answer-faces:has(>:nth-child(7)){display:none}
+}
+@media(min-width:700px) and (max-width:900px) and (orientation:portrait){
+  .host-action:has(.answer-status){flex-wrap:wrap;gap:16px 8px}
+  .host-action .answer-status{order:-1;width:100%;justify-content:center}
+  .match:not(:has(.response-list,.identity-list,.picture-roster,.shop-stalls,.dinner-board,.cab-crew)) .answer-status .answer-faces{display:flex}
+}
