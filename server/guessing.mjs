@@ -28,8 +28,10 @@ const aliases = {
   bowlingpin: ['bowlingpins'], golfclub: ['putter'], swing: ['swings', 'swingset'],
   seesaw: ['teetertotter'], puzzle: ['jigsaw', 'jigsawpuzzle', 'puzzlepiece'],
 }
+// Letters that don't split into a plain letter and an accent.
+const plain = { ł: 'l', ø: 'o', đ: 'd', ð: 'd', ı: 'i', ß: 'ss', æ: 'ae', œ: 'oe', þ: 'th' }
 function normalized(value) {
-  return value.normalize('NFKD').toLowerCase().replace(/^(?:a|an|the) /, '').replace(/[^\p{L}\p{N}]/gu, '')
+  return value.normalize('NFKD').toLowerCase().replace(/[łøđðıßæœþ]/gu, letter => plain[letter]).replace(/^(?:a|an|the) /, '').replace(/[^\p{L}\p{N}]/gu, '')
 }
 
 // A misspelling can earn a private hint, never a point or an answer leak.
@@ -57,7 +59,7 @@ function slipped(value, name) {
 }
 
 const isName = (value, key) => value === key || (Object.hasOwn(aliases, key) && aliases[key].includes(value))
-const plural = (one, many) => many === one + 's' || many === one + 'es'
+const plural = (one, many) => many === one + 's' || many === one + 'es' || (one.endsWith('y') && many === one.slice(0, -1) + 'ies')
 
 export function sameWord(guess, word) {
   const value = normalized(guess)

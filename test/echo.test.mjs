@@ -114,7 +114,7 @@ test('writers can’t guess, and a lost guesser never strands the game', () => {
 test('small slips in a guess still count, but different words don’t', () => {
   for (const [guess, word] of [['Light-House', 'lighthouse'], ['lighthouses', 'lighthouse'], ['lighthosue', 'lighthouse'],
     ['tv', 'television'], ['slipper', 'slippers'], ['baloon', 'balloon'], ['umbrela', 'umbrella'],
-    ['penguinn', 'penguin']]) assert.ok(sameWord(guess, word), guess)
+    ['penguinn', 'penguin'], ['butterflies', 'butterfly'], ['cherry pie', 'cherry pies'], ['Lodz', 'Łódź'], ['smorrebrod', 'smørrebrød']]) assert.ok(sameWord(guess, word), guess)
   for (const [guess, word] of [['mouse', 'house'], ['cattle', 'castle'], ['tent', 'ten'], ['', 'dog'], ['lower', 'flower'],
     ['plane', 'planet'], ['plant', 'planet'], ['money', 'monkey'], ['bride', 'bridge'], ['batter', 'battery'],
     ['baker', 'bakery'], ['bleach', 'beach'], ['desert', 'dessert'], ['diner', 'dinner']]) {
