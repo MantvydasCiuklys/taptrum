@@ -146,6 +146,14 @@ for (const [topic, originalIds, additions] of packs) {
 // Keys and accepted spellings follow the same normalization as guessWord.
 // Each variant below belongs to just one prompt across all thirteen categories.
 export const drawAliases = {
+  oven: ['cooker', 'stove'], moose: ['elk'], ring: ['diamondring', 'weddingring', 'engagementring'], bread: ['loaf', 'loafofbread'],
+  island: ['desertisland'], chicken: ['hen'], horse: ['pony'], sheep: ['lamb'], pig: ['piglet'], monkey: ['chimp', 'chimpanzee', 'ape'],
+  snake: ['serpent'], worm: ['earthworm'], seal: ['sealion'], donkey: ['mule'], coral: ['coralreef'], rain: ['raindrops', 'raincloud'],
+  nest: ['birdnest', 'birdsnest'], comet: ['shootingstar', 'meteor'], toolbox: ['toolkit'], mouth: ['lips'], dress: ['gown'],
+  wizard: ['sorcerer'], alien: ['extraterrestrial', 'martian'], stopwatch: ['timer'], umbrella: ['parasol'], canoe: ['kayak'],
+  radio: ['boombox', 'stereo'], lamp: ['tablelamp', 'desklamp'], soap: ['barofsoap'], fountain: ['waterfountain'], bus: ['schoolbus'],
+  slide: ['playgroundslide', 'waterslide'], spotlight: ['stagelight'], hotairballoon: ['airballoon'], mittens: ['mitts'], moon: ['crescentmoon', 'halfmoon'],
+  accordion: ['concertina'], door: ['frontdoor'], mountain: ['mountains', 'mountaintop'],
   cat: ['kitten', 'kitty'],
   dog: ['puppy', 'doggy', 'doggie'],
   penguin: ['penguins'],
@@ -627,7 +635,7 @@ export const drawAliases = {
   lumpofcoal: ['coal', 'pieceofcoal'],
   treetopper: ['starontree', 'treestar', 'christmasstar', 'starontopofthetree', 'christmastreestar'],
   carolsingers: ['carolers', 'carollers', 'caroling', 'christmascarol', 'christmascarols', 'carolsinging'],
-  thegrinch: ['grinch'],
+  grinch: ['mrgrinch'],
   santahat: ['santashat', 'christmashat', 'xmashat'],
   milkandcookies: ['cookiesandmilk', 'cookiesforsanta', 'milkcookies'],
   kissatmidnight: ['midnightkiss', 'newyearskiss', 'newyearkiss', 'newyearseve'],
