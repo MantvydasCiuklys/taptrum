@@ -136,6 +136,8 @@
   .dinner-controls button{font-size:15px}
 }
 @container dinner (max-width:340px){
+  .dinner-board:not(.crowded) li{width:23%}
+  .dinner-name{padding-inline:2px}
   .dinner-requests>div>div{gap:5px}
   .dinner-requests button{padding:0 8px;font-size:13px}
   .dinner-requests .avatar{display:none}
