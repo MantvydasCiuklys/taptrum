@@ -164,6 +164,12 @@ function PhoneScore({room}:{room:Room}){
   </>
 }
 
+// Icons light up as answers come in.
+function AnswerFaces({players}:{players:Room['players']}){
+  return <span className="answer-faces" aria-hidden="true">{players.map(p=>
+    <span key={p.id} className={p.answered?'done':undefined}><Avatar index={p.avatar} size={30}/>{p.answered&&<Check/>}</span>)}</span>
+}
+
 export function Match(props:GameProps & {returnLobby:()=>void}){
   const {room,busy,action,returnLobby}=props
   const host=room.me==='host'
@@ -179,6 +185,8 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const missing=eligible.filter(p=>!p.answered)
   const holdouts=!reveal&&!room.pausedMs&&eligible.length>2&&missing.length<=Math.min(2,answered)&&step.status!=='solved'?
     missing.map(p=>p.name):[]
+  // Once your own answer is in, see who everyone is waiting for.
+  const waiting=!reveal&&!!step.status&&eligible.length>1&&answered<eligible.length&&!!me?.answered&&me.eligible!==false
   const gallery=room.game==='relay'
   const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!isTeam(room.game)
   const untimed=!games[room.game].seconds
@@ -207,8 +215,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     </p>}
     {room.pausedMs?null:host?<div className="host-action">
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
-      {step.status&&<span className="answer-status"><span className="answer-faces" aria-hidden="true">{eligible.map(p=>
-        <span key={p.id} className={p.answered?'done':undefined}><Avatar index={p.avatar} size={30}/>{p.answered&&<Check/>}</span>)}</span>
+      {step.status&&<span className="answer-status"><AnswerFaces players={eligible}/>
         <span>{answered} / {eligible.length} {step.status}</span>{holdouts.length>0&&<em>Waiting for {holdouts.join(' and ')}</em>}</span>}
       <div className="action-buttons">
         {!reveal&&!untimed&&!gettingReady&&room.extensions<4&&<button className="extend secondary" disabled={busy}
@@ -225,7 +232,11 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
         </button>}
       </div>
     </div>:<>
-      {!reveal&&room.phoneMode&&step.status&&eligible.length>1&&<div className="phone-count" role="status"><Users/>{answered} / {eligible.length} {step.status}</div>}
+      {waiting?<div className="phone-wait" role="status">
+        <AnswerFaces players={eligible}/>
+        <span>{answered} / {eligible.length} {step.status}</span>
+        {holdouts.length>0&&<em>Waiting for {holdouts.join(' and ')}</em>}
+      </div>:!reveal&&room.phoneMode&&step.status&&eligible.length>1&&<div className="phone-count" role="status"><Users/>{answered} / {eligible.length} {step.status}</div>}
       {!reveal&&me&&scored&&<PhoneScore room={room} key={room.round}/>}
       {me&&room.nextUp===me.id&&<p className="turn-next">You’re up next</p>}
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
