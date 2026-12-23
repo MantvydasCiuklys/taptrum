@@ -65,6 +65,7 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
     const choice=restore<number|null>('avatar',null)
     return choice!==null&&Number.isInteger(choice)&&choice>=0&&choice<12?choice:null
   })
+  const [digits,sawDigits]=useState(false)
   const [edit,editCode]=useState(!linked||initialCode.length!==4)
   const [alternate,switchPlayer]=useState(false)
   const resume=hosting?undefined:previousPlayer(code)
@@ -99,7 +100,8 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
       <ModalTitle>{hosting?'Host and play':'Join a room'}</ModalTitle>}
     {linked&&!edit&&!back&&!resume&&<p className="invite-note">Play from this phone. No app or account needed.</p>}
     {hosting?<p className="hosting-explainer">You’ll control the game and play here. Keep this screen private once you start.</p>:
-      edit&&<label>Room code<input autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()} autoCapitalize="characters" autoComplete="off" placeholder="ABCD" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))} aria-invalid={wrong==='code'||undefined}/></label>}
+      edit&&<label>Room code<input autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()} autoCapitalize="characters" autoComplete="off" placeholder="ABCD" value={code} onChange={e=>{sawDigits(/[0-9]/.test(e.target.value));setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))}} aria-invalid={wrong==='code'||undefined} aria-describedby="code-help"/>
+        {!(wrong==='code'&&problem)&&<small id="code-help" className="code-help" role="status">{digits?'Room codes have letters only.':'4 letters, shown on the host’s screen'}</small>}</label>}
     {wrong==='code'&&!hosting&&edit&&problem}
     {resume&&!alternate?<div className="returning">
       <p>Your spot is saved on this device.</p>

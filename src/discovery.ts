@@ -34,7 +34,10 @@ export function parseDiscovery(query:string):Options & {text:string}{
     size=quantity(n)
     return ' '
   }
-  let text=normalize(query)
+  // A number on its own can only be the size of the group.
+  const typed=normalize(query).replace(/^(?:for )?(\d{1,2})$/,'$1 players').replace(/\b(\d{1,2}) of us\b/g,'$1 players')
+    .replace(/\b(kids|family|adults|teens) (\d{1,2})$/,'$1 $2 players').replace(/^(?:short|very short|fast)$/,'under 5 minutes')
+  let text=typed
     .replace(timeLimit,(_,n:string)=>{maxMinutes=quantity(n);return ' '})
     .replace(playerCount,count)
     .replace(groupSize,count)
@@ -63,7 +66,9 @@ const index=gameIds.map(id=>{
   return {id,title,fields}
 })
 
-const skip=new Set(['the','is','a','an','game','games','with','for','and'])
+const skip=new Set(['the','is','a','an','game','games','with','for','and',
+  // True of the whole library, so they can't narrow it down.
+  'easy','simple','fun','good','best','party','popular','board','kids','children','family','teens','teenagers','adults'])
 function relevance(fields:string[][],term:string){
   const variant=term.endsWith('s')?term.slice(0,-1):term+'s'
   const exact=fields.findIndex(words=>words.includes(term)||(term.length>2&&words.includes(variant)))

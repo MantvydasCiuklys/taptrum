@@ -420,3 +420,4 @@ fieldset,legend{border:0;padding:0;min-width:0}
 }
 .join-form input[aria-invalid=true]{border-color:#ff8f9a;box-shadow:0 0 0 1px #ff8f9a}
 .invite-note{margin:-6px 0 18px;font-size:15px;color:var(--text)}
+.join-form .code-help{display:block;margin:-8px 0 14px;font-size:14px;font-weight:450;color:var(--text)}

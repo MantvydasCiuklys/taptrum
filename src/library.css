@@ -197,7 +197,8 @@
 .compact .cover{padding:10px 91px 10px 0;background:none;box-shadow:none;border-radius:8px}
 .compact .art{width:66px;aspect-ratio:1.28;border-radius:9px}
 .compact .card-copy h3{font-size:17px;margin-bottom:6px}
-.compact .card-copy p{display:none}
+.compact .card-copy p{margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compact .card-copy h3{margin-bottom:3px}
 .compact .bookmark,.compact .host-now{top:50%;translate:0 -50%;right:5px}
 .compact .bookmark{right:46px}
 @media(hover:hover){

@@ -151,7 +151,7 @@ try {
   await join(third, 'Kai', 'Flame')
   await startNextGame(host, 'Most Likely', code)
   await Promise.all([first, second, third].map(phone => phone.locator('.vote').filter({ hasText: 'Luna' }).tap()))
-  await host.getByText('The room picked Luna.').waitFor()
+  await host.getByText('Everyone who picked Luna scores 500.').waitFor()
   assert.deepEqual(await host.locator('.score').allTextContents(), ['500', '500', '500'])
   await button(host, 'End room').click()
   await button(host.getByRole('dialog'), 'End room').click()
