@@ -126,7 +126,7 @@ test('In Sync matches people who meant the same thing', () => {
     assert.equal(sameAnswer(a, b), sameAnswer(b, a), a)
     if (a !== 'chocolat') assert.ok(sameAnswer(a, b), a)
   }
-  for (const [a, b] of [['cat', 'car'], ['7', '17'], ['one', 'ten'], ['bus', 'bun'], ['red', 'read'], ['Кот', 'Кит']]) {
+  for (const [a, b] of [['cat', 'car'], ['7', '17'], ['room 101', 'room 1001'], ['one', 'ten'], ['bus', 'bun'], ['red', 'read'], ['Кот', 'Кит']]) {
     assert.ok(!sameAnswer(a, b), a)
   }
 })
