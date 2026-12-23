@@ -11,7 +11,7 @@ import Categories,{categoryLabel,currentSelection,hasCategories} from './Categor
 import {holidayTopic,inHolidaySeason} from './season'
 import {leftInPack,QuizSupply} from './QuizSupply'
 import {TakeQuizHistory} from './QuizTransfer'
-import type {FullPack} from './customData'
+import {dropDraft,type FullPack} from './customData'
 import {games,hasSpeedBonus,scoringFor} from './games'
 import type {Props} from './players'
 import type {Room} from './protocol'
@@ -123,7 +123,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       difficulty:trivia?difficulty:undefined, randomCategory:categories?randomCategory:undefined,
       columns:game==='picture'?columns:undefined,
       closeWords:game==='imposter'?closeWords:undefined,
-      accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},close)
+      accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},()=>{dropDraft(game);close()})
   }
   return <>
   <Modal pinned close={close} className="setup">

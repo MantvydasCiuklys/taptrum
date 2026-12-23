@@ -127,3 +127,22 @@ export async function importPack(game:Game,file:File):Promise<FullPack> {
   if(data?.game!==game) throw new Error('Choose a pack for this game.')
   return makePack(game,data.mode,data.cards)
 }
+
+// Phones often reload a tab after a trip to another app, and a pack only counts once the settings
+// are applied. Until then, keep the cards for this tab.
+type Draft={mode:FullPack['mode'];list:CustomCard[];text:string;index:number}
+const draftKey=(game:Game)=>'taptrum-pack-draft-'+game
+
+export function readDraft(game:Game):Draft|undefined {
+  try {
+    const draft=JSON.parse(sessionStorage.getItem(draftKey(game))??'null') as Draft|null
+    if(draft&&Array.isArray(draft.list)&&draft.list[draft.index]!==undefined&&typeof draft.text==='string')return draft
+  } catch {/* Start from the pack in the room. */}
+}
+export function keepDraft(game:Game,draft:Draft){
+  try {sessionStorage.setItem(draftKey(game),JSON.stringify(draft))}
+  catch {/* Storage can be full or blocked. The editor still works. */}
+}
+export function dropDraft(game:Game){
+  try {sessionStorage.removeItem(draftKey(game))} catch {/* Nothing was kept. */}
+}

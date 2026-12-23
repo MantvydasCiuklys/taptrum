@@ -9,7 +9,7 @@ import {pastedQuiz,pastedSecrets} from '../shared/paste.mjs'
 import {games} from './games'
 import type {Game} from './protocol'
 import {
-  blankCard, CardError, downloadPack, examples, importPack, makePack, readLibrary, writeLibrary,
+  blankCard, CardError, downloadPack, dropDraft, examples, importPack, keepDraft, makePack, readDraft, readLibrary, writeLibrary,
   type CustomCard, type CustomPack, type FullPack, type QuizCard, type SavedPack, type SecretCard,
 } from './customData'
 import './custom.css'
@@ -39,7 +39,7 @@ export default function CustomCards({game,value,onChange,needed,busy,closeWords}
       <strong>{label}</strong>
     </button>
     {value&&<button type="button" className="icon" title="Remove custom pack" aria-label="Remove custom pack"
-      disabled={busy} onClick={()=>onChange(null)}><X/></button>}
+      disabled={busy} onClick={()=>{dropDraft(game);onChange(null)}}><X/></button>}
     {open&&<PackEditor key={game} game={game} value={value} needed={needed} busy={busy} closeWords={closeWords} close={()=>setOpen(false)}
       onChange={pack=>{onChange(pack);setOpen(false)}}/>}
   </section>
@@ -98,6 +98,7 @@ const lists={
   },
 }
 
+const lines=(text:string)=>text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean)
 const isBlank=(card:CustomCard)=>typeof card!=='string'&&('question' in card
   ?!card.question&&!card.choices.some(Boolean):!card.word&&!card.category&&!card.other)
 
@@ -114,15 +115,20 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
   const [saved,setSaved]=useState(()=>readLibrary(game))
   const [name,setName]=useState('')
   const [error,setError]=useState('')
-  const [notice,setNotice]=useState('')
-  const [dirty,setDirty]=useState(false)
-  const [index,select]=useState(0)
-  const [mode,setMode]=useState(value?.mode??'mix')
-  const [list,setList]=useState<CustomCard[]>(()=>value?.cards??[blankCard(game)])
-  const [text,setText]=useState(()=>value?.cards?.join('\n')??'')
+  const [draft]=useState(()=>{
+    const found=readDraft(game)
+    // A pack that was already chosen here is no longer unfinished.
+    return found&&JSON.stringify(found.text?lines(found.text):found.list)===JSON.stringify(value?.cards)?undefined:found
+  })
+  const [notice,setNotice]=useState(draft?'Your unfinished cards are back.':'')
+  const [dirty,setDirty]=useState(!!draft)
+  const [index,select]=useState(draft?.index??0)
+  const [mode,setMode]=useState(draft?.mode??value?.mode??'mix')
+  const [list,setList]=useState<CustomCard[]>(()=>draft?.list??value?.cards??[blankCard(game)])
+  const [text,setText]=useState(()=>draft?.text??value?.cards?.join('\n')??'')
   const [pasted,setPasted]=useState('')
   const single=game in examples
-  const cards=single ? text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean) : list
+  const cards=single ? lines(text) : list
   const current=list[index]
   const target=mode==='mix'?Math.ceil((needed??0)/2):needed??0
   const help=game==='quiz'?(mode==='mix'?
@@ -143,6 +149,10 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
     if(view!=='save' || confirm)title.current?.focus({preventScroll:true})
   },[view,confirm])
 
+  useEffect(()=>{
+    if(dirty)keepDraft(game,{mode,list,text,index})
+  },[game,dirty,mode,list,text,index])
+
   function navigate(next:View) {
     setError('');setNotice('');setView(next)
     if(next==='saved')setSaved(readLibrary(game))
@@ -154,7 +164,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
     if(confirm)return ask(undefined)
     if(view!=='edit')return navigate('edit')
     if(!dirty)return close()
-    ask({title:'Discard edits?',detail:'Your changes haven’t been saved or applied.',label:'Discard',run:close})
+    ask({title:'Discard edits?',detail:'Your changes haven’t been saved or applied.',label:'Discard',run(){dropDraft(game);close()}})
   }
   function update(card:CustomCard) {
     change()
@@ -194,6 +204,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
     function replace(){
       if(single)setText(pack.cards.join('\n'))
       else setList(pack.cards)
+      if(!imported)dropDraft(game)
       select(0);setMode(pack.mode);setDirty(imported);navigate('edit')
       if(imported)setNotice('Imported. Save a copy to keep it on this device.')
     }
@@ -209,6 +220,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
     checked(pack=>{
       const next=[{...pack,game,name:clean},...library]
       writeLibrary(game,next)
+      dropDraft(game)
       setSaved(next);setDirty(false);setName('');navigate('edit');setNotice('Saved on this device. Choose Use pack to play it.')
     })
   }
