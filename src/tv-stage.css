@@ -8,6 +8,14 @@
   display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center
 }
 .tv-board{width:1180px}
+.tv-code{
+  position:absolute;top:0;left:5%;height:max(54px,7%);
+  display:flex;align-items:center;gap:.4em;margin:0;
+  font-size:max(15px,1.3vw);line-height:1;color:var(--text)
+}
+.tv-code span{color:#dadae2;white-space:nowrap}
+@media(max-width:700px){.tv-code span{display:none}}
+.tv-code b{margin-left:.3em;color:var(--lime);font:750 1.25em var(--display);letter-spacing:.08em}
 .tv-lobby{display:grid;grid-template-columns:422px minmax(0,1fr);gap:56px}
 .tv-join{
   display:flex;flex-direction:column;align-items:center;justify-content:center;

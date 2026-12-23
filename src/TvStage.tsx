@@ -127,6 +127,14 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
   </>
 }
 
+// The lobby and the pause screen show the code large. During a game a small
+// one is enough for someone who walks in late.
+function LateCode({room}:{room:Room}){
+  const {origin}=useRoomOrigin()
+  if(room.phase==='lobby'||room.pausedMs||atCapacity(room))return null
+  return <p className="tv-code">{origin?<>Join <span>at {new URL(origin).host}</span></>:'Join with code'}<b>{room.code}</b></p>
+}
+
 export default function TvStage({room,socket}:{room:Room;socket:Socket}){
   const frame=useRef<HTMLDivElement>(null)
   const board=useRef<HTMLDivElement>(null)
@@ -145,6 +153,7 @@ export default function TvStage({room,socket}:{room:Room;socket:Socket}){
     return ()=>observer.disconnect()
   },[])
   return <div className="tv-stage">
+    <LateCode room={room}/>
     <div ref={frame} className="tv-frame">
       <div ref={board} className="tv-board">
         {room.phase==='lobby'?<TvLobby room={room}/>:<TvGame room={room} socket={socket}/>}

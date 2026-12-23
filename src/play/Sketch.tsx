@@ -39,7 +39,7 @@ export default function Sketch(props:Props & {socket?:Socket}){
       <div className="guess-side">
         {!isArtist&&!isHost&&!reveal&&<GuessForm {...props}/>}
         {isArtist&&!reveal&&<p className="artist-hint">No letters or numbers.</p>}
-        {isHost&&<h3>Live guesses</h3>}
+        {isHost&&<h3>{room.phase==='reveal'?'Guesses':'Live guesses'}</h3>}
         <div className="guesses" aria-live="polite">
           {!room.guesses?.length&&isHost&&<p>{reveal?'No guesses this round.':'Waiting for guesses…'}</p>}
           {room.guesses?.slice(isHost?-6:-3).reverse().map((g,i)=>{
