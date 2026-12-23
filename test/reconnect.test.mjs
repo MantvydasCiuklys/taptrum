@@ -25,6 +25,10 @@ test('a device gives up quickly on a server that hangs while it restarts', async
     await server.close()
   })
   await new Promise(done => socket.once('connect', done))
+  // A session closed halfway through the switch to WebSocket is only missed
+  // after 45 seconds. A real restart drops every connection at once.
+  const { engine } = socket.io
+  if (engine.transport.name !== 'websocket') await new Promise(done => engine.once('upgrade', done))
   restarting = true
   const lost = new Promise(done => socket.once('disconnect', done))
   for (const { conn } of server.sockets.sockets.values()) conn.close(true)
