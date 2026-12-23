@@ -30,6 +30,7 @@ import { tracks } from './decks/intro.mjs'
 import { photoPrompts } from './decks/photo.mjs'
 import { scenes as dubScenes } from '../shared/dub.mjs'
 import { rankings } from './rankings.mjs'
+import { rankingsExtra } from './decks/rank-extra.mjs'
 import { wordTopics } from './crosswords.mjs'
 import { circuitWords } from './decks/circuit.mjs'
 import { edits } from './decks/edits.mjs'
@@ -151,7 +152,7 @@ export const decks = {
   lens: belongings,
   shop: belongings,
   tales: [...tales, ...extraTales],
-  rank: rankings,
+  rank: [...rankings, ...rankingsExtra],
   poll: polls,
   intro: tracks,
   photo: [...photoPrompts, ...holidayPhotos],
