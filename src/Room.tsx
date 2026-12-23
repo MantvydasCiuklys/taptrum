@@ -131,17 +131,27 @@ export function Round(props:Props & {socket?:Socket}){
 function PhoneScore({room}:{room:Room}){
   const [open,setOpen]=useState(false)
   const me=room.players.find(p=>p.id===room.me)!
-  const standings=room.phase==='reveal'&&room.players.length>1&&!hidesStandings(room)
+  const reveal=room.phase==='reveal'
+  // Games with one right answer can say plainly whether you had it.
+  const verdict=room.game==='quiz'&&room.correct!=null?room.answer===undefined?'No answer':room.answer===room.correct?'Correct':'Not this time':undefined
+  const standings=reveal&&room.players.length>1&&!hidesStandings(room)
   const place=placeOf(room,room.me)
   return <>
-    <div className="my-score">
+    {reveal?<section className={'my-score my-result'+(me.gain>0?' gained':'')} aria-label="Your result">
+      <span className="my-gain">
+        {verdict&&<small>{verdict}</small>}
+        <strong>{me.gain>0?'+'+me.gain.toLocaleString():'No points'}</strong>
+      </span>
+      <span className="my-total">
+        <b>{me.score.toLocaleString()} pts</b>
+        {standings&&<button className="view-scores" onClick={()=>setOpen(true)} aria-label={(place?place+'. ':'')+'View scores'}>
+          <ChartNoAxesColumn/><span>{place??'Scores'}</span><ChevronRight/>
+        </button>}
+      </span>
+    </section>:<div className="my-score">
       <Face player={me} small/>
-      {room.phase==='reveal'&&me.gain>0&&<strong className="earned">+{me.gain.toLocaleString()}</strong>}
       <strong>{me.score.toLocaleString()} pts</strong>
-      {standings&&<button className="view-scores" onClick={()=>setOpen(true)} aria-label={(place?place+'. ':'')+'View scores'}>
-        <ChartNoAxesColumn/><span>{place??'Scores'}</span><ChevronRight/>
-      </button>}
-    </div>
+    </div>}
     {standings&&open&&<Modal className="phone-standings" close={()=>setOpen(false)}>
       <ModalTitle>Scores</ModalTitle>
       <p>{games[room.game].title} · {roundLabel(room)}</p>
@@ -169,8 +179,6 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     missing.map(p=>p.name):[]
   const gallery=room.game==='relay'
   const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!isTeam(room.game)
-  // Results can run past a phone's screen, so say what you earned at the top too.
-  const earned=reveal&&scored&&me?me.gain:0
   const untimed=!games[room.game].seconds
   const gettingReady=room.flip&&room.flip.step!=='live'
   const left=useAutoNext(room)
@@ -179,8 +187,10 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     <div className="round-bar">
       <span>{games[room.game].title}</span>
       <span className={countsDouble(room.game,room.round,room.total)?'double-round':undefined}>{roundLabel(room)}</span>
-      {reveal?<strong className={earned>0?'earned-now':undefined}>{gallery?'Gallery':earned>0?'+'+earned.toLocaleString()+' pts':'Results'}</strong>:gettingReady?<strong>Get ready</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}
+      {reveal?<strong>{gallery?'Gallery':'Results'}</strong>:gettingReady?<strong>Get ready</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}
     </div>
+    {/* Results can run past a phone's screen, so what you earned comes first. */}
+    {reveal&&!host&&me&&scored&&<PhoneScore room={room} key={room.round}/>}
     {!!room.pausedMs&&<Break {...props}/>}
     {room.fromFriend&&!room.pausedMs&&<p className="from-friend"><PenLine/>Written by someone in this room</p>}
     <div className="gameplay" hidden={!!room.pausedMs} inert={!!room.pausedMs}>
@@ -211,7 +221,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       </div>
     </div>:<>
       {!reveal&&room.phoneMode&&step.status&&eligible.length>1&&<div className="phone-count" role="status"><Users/>{answered} / {eligible.length} {step.status}</div>}
-      {me&&scored&&<PhoneScore room={room} key={room.round}/>}
+      {!reveal&&me&&scored&&<PhoneScore room={room} key={room.round}/>}
       {me&&room.nextUp===me.id&&<p className="turn-next">You’re up next</p>}
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}

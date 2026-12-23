@@ -163,8 +163,8 @@
 .phone-standings .scores>div{background:#ffffff08;padding:10px 12px;gap:8px}
 .phone-standings button.secondary{width:100%}
 @media(max-width:359px){
-  .view-scores{min-width:43px}
-  .view-scores span,.view-scores svg:last-child{display:none}
+  .view-scores{min-width:43px;font-size:13px;padding-inline:7px}
+  .view-scores svg:last-child{display:none}
   .phone-standings .scores>div{font-size:14px;padding:9px;gap:6px}
 }
 .scores{margin:26px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,244px),1fr));gap:9px}

@@ -1,4 +1,4 @@
-import {Check, CheckCircle2, Users} from 'lucide-react'
+import {Check, CheckCircle2, Users, X} from 'lucide-react'
 import {useLayoutEffect,useRef} from 'react'
 import {Face, type Props} from '../players'
 import {difficultyLabels} from '../quizLevels'
@@ -111,7 +111,7 @@ export default function Choices({room,busy,action}:Props){
         const winner=reveal && (quiz?room.correct===value:hidden?value===room.imposter:most>0&&counts[i]===most)
         const rank=winner?' winner':(locked&&!mine?' faded':'')
         const amount=total?counts[i]*100/total:0
-        return <button key={value} className={(poll?'vote':'choice')+rank+(mine?' picked':'')}
+        return <button key={value} className={(poll?'vote':'choice')+rank+(mine?' picked':'')+(quiz&&reveal&&mine&&!winner?' missed':'')}
           aria-label={quiz&&reveal?['ABCD'[i],option,winner&&'Correct answer',mine&&'Your pick',
             counts[i]+(counts[i]===1?' player':' players')].filter(Boolean).join(', '):undefined}
           disabled={host || locked || busy || masked || (!hidden&&typeof option!=='string'&&!option.connected)}
@@ -126,6 +126,7 @@ export default function Choices({room,busy,action}:Props){
             {counts[i]} <Users/>
           </span>}
           {!reveal&&mine&&<Check className="chosen"/>}
+          {quiz&&reveal&&mine&&!winner&&<X className="miss" aria-hidden="true"/>}
           {mine&&reveal&&<span className="your-choice">Your pick</span>}
         </button>
       })}
