@@ -93,6 +93,11 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
       <span>{room.passed} passed</span>
       {longest>1&&<span><Flame/>{longest} in a row</span>}
     </div>
+    {editable&&friends.length>1&&<fieldset className="flip-thanks">
+      <legend>Who gave the best clues? They get 2 points.</legend>
+      {friends.map(p=><button key={p.id} aria-pressed={p.id===best} disabled={busy}
+        onClick={()=>action({type:'flipBest',round:room.round,id:p.id})}>{p.id===best&&<Check/>}{p.name}</button>)}
+    </fieldset>}
     {room.flip?.lastWord&&<p>Last card · <b>{room.flip.lastWord}</b></p>}
     {next&&<div className="flip-handoff">
       <span className="flip-next">{next.id===room.me?'You’re up next':'Up next · '+next.name}{!!room.endAt&&' in '+seconds+'s'}</span>
@@ -100,11 +105,6 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
         onClick={()=>action({type:'flipHold',round:room.round})}><Pause/>Hold recap</button>}
     </div>}
     {best&&!editable&&<p className="flip-best"><Hand/>{room.players.find(p=>p.id===best)?.name} gave the best clues · +2</p>}
-    {editable&&friends.length>1&&<fieldset className="flip-thanks">
-      <legend>Who gave the best clues? They get 2 points.</legend>
-      {friends.map(p=><button key={p.id} aria-pressed={p.id===best} disabled={busy}
-        onClick={()=>action({type:'flipBest',round:room.round,id:p.id})}>{p.id===best&&<Check/>}{p.name}</button>)}
-    </fieldset>}
     {editable&&cards.length>0&&<p>Tap a card to correct a score.</p>}
     {(!room.display||cards.length<=8)&&cards.length>0&&<div className="flip-log">
       {cards.map(({word,solved},index)=>{

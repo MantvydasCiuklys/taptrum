@@ -40,6 +40,7 @@ export default function Market({room,action,busy}:Props){
     <div className="market-copy">
       <span className="kicker">{badge}</span>
       {(host||reveal)&&<h1>{lead}</h1>}
+      {!host&&reveal&&<p className="my-pin">{pin===room.correct?<><Check/>You found it</>:locked?'You pinned '+board[pin!]:'No pin this time'}</p>}
       {host&&!reveal&&<p>{retry?'The first pins missed the mark. Try another stall together.':
         'Read the clues on your phones. Find the only stall that fits them all.'}</p>}
       <div className="market-hints">
@@ -73,7 +74,6 @@ export default function Market({room,action,busy}:Props){
           onClick={lock}>
           {selected!==undefined?<><MapPin/>Pin {board[selected]}</>:'Choose a stall'}
         </button>:<Hint positive label={'Pinned '+board[pin!]+' · Waiting for the team'}/>)}
-      {!host&&reveal&&<p className="my-pin">{pin===room.correct?<><Check/>You found it</>:locked?'You pinned '+board[pin!]:'No pin this time'}</p>}
     </div>
   </section>
 }

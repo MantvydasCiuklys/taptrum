@@ -206,7 +206,7 @@ function Arrange({room,action,busy}:Props){
     </div>
     {!locked&&<div className="sky-actions">
       <button className="secondary" disabled={busy||slots===empty} onClick={()=>save('')}><RotateCcw/>Reset</button>
-      <button className="primary" disabled={busy||!ready}
+      <button className={same?'secondary':'primary'} disabled={busy||!ready}
         onClick={lock}>
         {same?'Keep first order':'Lock in cards'}<Check/>
       </button>

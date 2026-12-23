@@ -45,10 +45,10 @@ export default function Signal({room,action,busy}:Props){
     return <>
       <Prompt title={hits&&hits===results.length?'Perfect round!':hits+' of '+results.length+' delivered'} caption="Team result"/>
       {/* A miss is the story, so say what was called and what was heard. */}
-      <div className="signal-results">{results.slice().sort((a,b)=>Number(a.correct)-Number(b.correct)).map(c=>{
+      <div className="signal-results">{results.slice().sort((a,b)=>Number(b.to===room.me)-Number(a.to===room.me)||Number(a.correct)-Number(b.correct)).map(c=>{
         const to=room.players.find(p=>p.id===c.to)!
         const from=room.players.find(p=>p.id===c.from)
-        return <div key={c.to} className={c.correct?undefined:'mixed-up'}>
+        return <div key={c.to} className={(c.correct?'':'mixed-up')+(c.to===room.me?' mine':'')}>
           <Face player={to} small me={room.me}/>
           {c.correct?<Symbol name={c.symbol}/>:<p>
             <span>{from?.id===room.me?'You':from?.name} said <b>{c.symbol}</b></span>
@@ -57,7 +57,7 @@ export default function Signal({room,action,busy}:Props){
           {c.correct?<Check aria-label="Correct"/>:<X aria-label="Missed"/>}
         </div>
       })}</div>
-      <p className="fact">{team?.hits} of {team?.total} signals delivered so far</p>
+      {room.round>1&&<p className="fact">{team?.hits} of {team?.total} signals delivered so far</p>}
     </>
   }
   if(host)return <>
