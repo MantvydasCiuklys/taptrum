@@ -87,7 +87,7 @@ function Write({room,action,busy}:Props){
       e.preventDefault()
       send()
     }}>
-      <p>{help}{!fact&&' If time runs out, we send what you have.'}</p>
+      <p>{help}{fact?' It’s only sent when you tap Submit.':' If time runs out, we send what you have.'}</p>
       <textarea {...pair?returnMovesOn:returnSends} value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
         aria-label={fact?'Your fact':'Your reply'} maxLength={max} autoComplete="off"
         placeholder={fact?'I once…':'Your reply'}/>

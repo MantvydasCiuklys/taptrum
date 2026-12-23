@@ -1,5 +1,5 @@
-// One hex cell per piece in tray order. A dot is an empty position in a
-// local draft and is never accepted in a submitted picture.
+// One hex cell per piece in tray order. A dot is a piece that has no
+// square yet. Only a board cut short by the clock is sent with dots.
 export const pictureCells = columns => '0123456789abcdef'.slice(0, columns * columns)
 export function pictureValid(value, columns, drafting = false) {
   if (typeof value !== 'string' || value.length !== columns + 1) return false

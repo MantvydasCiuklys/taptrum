@@ -237,6 +237,8 @@ export type Room = {
   freshDraw?:boolean
   place?:{country:string;labels:Record<string,string>;coordinates?:[number,number]}
   canPause?:boolean
+  // Whether the scores so far can close the game early.
+  canWrapUp?:boolean
   pausedMs?:number
   waitingCount?:number
   returning?:{id:string;name:string;avatar:number}[]
@@ -388,6 +390,7 @@ export type Action = {position?:string} & (
  | {type:'screenOnly'}
  | {type:'resume'; code:string; token:string}
  | {type:'autoNext';on:boolean}
+ | {type:'wrapUp'}
  | {type:'hold'}
  | {type:'vote'|'extend'|'pause'|'unpause'|'begin'|'gotIt'}
  | {type:'perform';round:number;turnIndex:number;solved:boolean;guesser?:string}

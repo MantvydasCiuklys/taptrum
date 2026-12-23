@@ -1,3 +1,4 @@
+import {useEffect,useState} from 'react'
 import {ArrowRight,AudioLines,Check,CheckCheck,Mic,Plus,SkipForward,Trophy,X} from 'lucide-react'
 import {Face,type Props} from '../players'
 import type {Crossing,Room} from '../protocol'
@@ -142,7 +143,14 @@ function Controls({room,busy,action}:Props){
   const game=room.cross!
   const {speaker,judge}=game
   const host=room.me==='host'
-  const pass=<button className="secondary" disabled={busy}
+  // The judge often speaks next, and a second tap on "Yes" would land here.
+  const [fresh,settle]=useState(true)
+  useEffect(()=>{
+    settle(true)
+    const timer=window.setTimeout(()=>settle(false),900)
+    return ()=>window.clearTimeout(timer)
+  },[room.round,room.stage])
+  const pass=<button className="secondary" disabled={busy||fresh}
     onClick={()=>action({type:'cross',round:room.round,op:'pass',slot:game.slot})}><SkipForward/>Pass</button>
   if(room.stage==='pick')return <div className="cross-foot">
     <Previous game={game}/>

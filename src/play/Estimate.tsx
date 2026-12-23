@@ -1,3 +1,4 @@
+import {useState} from 'react'
 import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
 import {Face,type Props} from '../players'
@@ -6,6 +7,7 @@ import {Hint, Prompt} from './controls'
 
 export default function Estimate({room,busy,action}:Props){
   const [number,setNumber]=useDraft(room)
+  const [note,warn]=useState('')
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
   const locked=room.answer!==undefined
@@ -36,8 +38,13 @@ export default function Estimate({room,busy,action}:Props){
         e.preventDefault()
         send()
       }}>
-        <label><input value={number} placeholder="0" inputMode="numeric" aria-label="Your estimate" onChange={e=>setNumber(e.target.value.replace(/[^0-9]/g,'').slice(0,6))}/>{room.unit}</label>
+        <label><input value={number} placeholder="0" inputMode="numeric" aria-label="Your estimate" onChange={e=>{
+          const typed=e.target.value,digits=typed.replace(/[^0-9]/g,'')
+          warn(/[^0-9\s]/.test(typed)?'Whole numbers only':digits.length>6?'Up to 6 digits':'')
+          setNumber(digits.slice(0,6))
+        }}/>{room.unit}</label>
         <button className="primary" disabled={!number||busy}>Lock in estimate</button>
+        {note&&<p className="number-note" role="status">{note}</p>}
       </form>}
   </>
 }

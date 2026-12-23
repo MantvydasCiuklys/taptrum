@@ -52,9 +52,12 @@ function Decode({room,busy,action}:Props){
   const locked=room.answer!==undefined
   const picks=String(locked?room.answer:draft).split(',')
   const value=picks.map(pair=>[...pair].sort().join('')).join(',')
-  const valid=linkGuess(value,clues.length)
+  const valid=!!linkGuess(value,clues.length)?.every(Boolean)
   const lock=()=>{if(valid&&!busy&&!locked)action({type:'answer',round:room.round,value})}
-  useLastCall(room,locked,lock)
+  useLastCall(room,locked,()=>{
+    const done=clues.map((_,i)=>value.split(',')[i]??'').map(pair=>pair.length===2?pair:'').join(',')
+    if(linkGuess(done,clues.length)&&!busy&&!locked)action({type:'answer',round:room.round,value:done})
+  })
   function toggle(j:number,i:number){
     const digit=String(i)
     const next=clues.map((_,index)=>picks[index]??'')
@@ -66,7 +69,7 @@ function Decode({room,busy,action}:Props){
     <h1>{locked?'Pairs locked':'Pick two places per clue'}</h1>
     {clues.map((clue,j)=><div key={j} className="clue-choice" role="group" aria-label={clue}>
       <h2>{clue}</h2>
-      {locked?<Pair places={places} pair={picks[j]}/>:<div className="place-options">
+      {locked?picks[j]?<Pair places={places} pair={picks[j]}/>:<p>No guess</p>:<div className="place-options">
         {places.map((place,i)=>{
           const picked=picks[j]?.includes(String(i))??false
           return <button key={i} className={'place-'+i} aria-pressed={picked} disabled={busy} onClick={()=>toggle(j,i)}>

@@ -70,7 +70,7 @@ export const seatExpired = (room, seat, now) => seat !== room.host && seat.id !=
 const online = p => !!p.socket || p.connected === true
 const ready = p => !p.resting && online(p)
 export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz' || type === 'freshDraw'
-const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause','begin','autoNext','hold'])
+const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause','begin','autoNext','hold','wrapUp'])
 const canPause = room => !rulesFor(room).untimed && !rulesFor(room).unpausable && (room.game !== 'flip' || !room.card.stage)
 
 function crewShortage(room) {
@@ -252,6 +252,7 @@ export function roomState(room, seat) {
   }
   if (phase === 'play') {
     base.canPause = canPause(room)
+    base.canWrapUp = canWrapUp(room)
     if (endAt) base.clock = room.clock
     if (room.pausedAt != null) {
       base.pausedMs = endAt - room.pausedAt
@@ -266,7 +267,7 @@ export function roomState(room, seat) {
   }
   if (seat === room.host || seat.id === room.remote) {
     base.waitingCount = room.waiting?.length ?? 0
-    if (joinsNextRound(room)) base.lateJoin = true
+    if (joinsNextRound(room) || (phase === 'lobby' && rulesFor(room).lateJoin && !room.sharedPhone)) base.lateJoin = true
     const returning = pendingClaims(room)
     if (returning.length) base.returning = returning
     if (phase === 'lobby' || (phase === 'final' && deckKey(game) === 'quiz')) base.deck = browseDeck(room)
@@ -413,12 +414,14 @@ const joinsNextRound = room => !!rulesFor(room).lateJoin && !room.sharedPhone &&
 // games with turns, theirs comes after everyone else's.
 function seatLatecomers(room) {
   if (!rulesFor(room).lateJoin || !room.waiting?.length) return
+  for (const p of room.waiting) if (p.missedStart && online(p)) comeBack(p)
   const arrivals = room.waiting.filter(p => !p.resting && p.token !== null && online(p))
   if (!arrivals.length) return
   room.waiting = room.waiting.filter(p => !arrivals.includes(p))
   for (const p of arrivals) {
     clearTimeout(p.grace)
     room.players.push(p)
+    p.taught = [...new Set([...p.taught ?? [], room.game])]
     if (rulesFor(room).rotates) room.order.push(p.id)
   }
 }
@@ -560,6 +563,16 @@ function timeResults(room, now) {
 
 function nextRound(room) {
   if (room.round < total(room)) return beginRound(room)
+  finishGame(room)
+}
+
+// Ends a game with the scores so far. Stories, galleries and boards need
+// their last step, and a first round has nothing to show yet.
+const canWrapUp = room => !rulesFor(room).untimed && !rulesFor(room).oneBoard && !room.sharedPhone &&
+  !['relay', 'plot', 'cross', 'callback', 'bill'].includes(room.game) &&
+  (room.phase === 'play' && room.round > 1 || room.phase === 'reveal' && room.round < total(room))
+
+function finishGame(room) {
   stopClock(room)
   room.endAt = 0
   recordGame(room)
@@ -776,7 +789,14 @@ export function scheduleRemoval(room, seat) {
   }), Math.max(0, seatDeadline(room, seat) - Date.now())).unref()
 }
 
+// Back after missing the start: a seat from the next round, not a rest.
+export function comeBack(player) {
+  delete player.missedStart
+  delete player.resting
+}
+
 function returnFromRest(player, now) {
+  delete player.missedStart
   delete player.resting
   // Give a sleeping guest a full lobby grace period. Keep the real
   // heartbeat so a cloud poll won't count the absent player as online.
@@ -821,6 +841,8 @@ function prepareRoster(room, starting) {
     // and game-night wins. Drop-in games can accept it immediately.
     if (starting && !online(p) && !rulesFor(room).untimed) {
       p.resting = true
+      // Not their choice, so they can still drop in once they're back.
+      if (rulesFor(room).lateJoin && !room.sharedPhone) p.missedStart = true
       if (room.remote === p.id) room.remote = undefined
     }
     if (!online(p)) scheduleRemoval(room, p)
@@ -1089,6 +1111,15 @@ function hostAction(room, action, seat) {
     case 'next':
       check(room.phase === 'reveal', 'Reveal the results first.')
       nextRound(room)
+      break
+    case 'wrapUp':
+      check(canWrapUp(room), 'This game can’t be finished early.')
+      // An unfinished round has no scores yet, so it doesn't count.
+      if (room.phase === 'play') {
+        resetTurn(room)
+        room.round--
+      }
+      finishGame(room)
       break
     case 'autoNext':
       check(typeof action.on === 'boolean', 'Choose whether rounds start by themselves.')

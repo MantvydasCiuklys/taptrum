@@ -1,6 +1,6 @@
 import './play/phone.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ArrowRight, ArrowLeft, Check, ChartNoAxesColumn, ChevronRight, Clock3, Hourglass, Images, Pause, PenLine, Play, FastForward, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Check, ChartNoAxesColumn, ChevronRight, Clock3, Hourglass, Images, Pause, PenLine, Play, FastForward, RotateCcw, TimerReset, Trophy, Users, WifiOff } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
 import {NightSummary} from './Night'
@@ -78,7 +78,7 @@ function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button></>:
       <p className="phone-hint">{room.hostOffline?'Host reconnecting…':'The host will resume the game.'}</p>}
     {scored&&<div className="break-scores"><h2>Scores so far</h2><ScoreList room={room}/></div>}
-    {room.me==='host'&&!room.sharedPhone&&!room.practice&&room.players.length<12&&
+    {(room.me==='host'||room.hosting)&&!room.sharedPhone&&!room.practice&&room.players.length<12&&
       <p className="break-invite">Someone just arrived? Room code <b>{room.code}</b></p>}
   </section>
 }
@@ -134,12 +134,16 @@ export function Round(props:Props & {socket?:Socket}){
   return <Screen {...props}/>
 }
 
+// Everyone answers once here, so silence means the clock ran out.
+const oneAnswer=new Set(['atlas','timeline','estimate','poll','bid','sync'])
+
 function PhoneScore({room}:{room:Room}){
   const [open,setOpen]=useState(false)
   const me=room.players.find(p=>p.id===room.me)!
   const reveal=room.phase==='reveal'
   // Games with one right answer can say plainly whether you had it.
-  const verdict=room.game==='quiz'&&room.correct!=null?room.answer===undefined?'No answer':room.answer===room.correct?'Correct':'Not this time':undefined
+  const verdict=room.game==='quiz'&&room.correct!=null?room.answer===undefined?'No answer':room.answer===room.correct?'Correct':'Not this time':
+    reveal&&oneAnswer.has(room.game)&&room.answer===undefined?'No answer in time':undefined
   const standings=reveal&&room.players.length>1&&!hidesStandings(room)
   const place=placeOf(room,room.me)
   return <>
@@ -184,6 +188,10 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const eligible=room.players.filter(p=>p.eligible!==false && (p.connected||(p.answered&&room.game!=='bags')))
   const answered=eligible.filter(p=>p.answered).length
   const step=nextStep(room)
+  // Say who dropped out, or the count just shrinks and nobody knows why.
+  const gone=reveal||!step.status?[]:room.players.filter(p=>!p.left&&!p.connected&&!p.answered)
+  const actor=reveal?undefined:room.players.find(p=>p.id===(room.drawer??room.performer))
+  const stuck=actor&&!actor.left&&!actor.connected&&room.game!=='flip'?actor:undefined
   useAnswerNotes(room,answered,eligible.length)
   // Once most people are done, name the last one or two so friends can give
   // them a push. Nobody owes an answer in a race to solve something.
@@ -215,6 +223,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       <Round key={room.gameInstance+'-'+room.round+'-'+room.stage} {...props}/>
       {untimed&&room.game!=='buzzer'&&host&&!reveal&&<JoinCard room={room} live/>}
     </div>
+    {stuck&&!room.pausedMs&&!room.crewShortage&&<p className="crew-shortage" role="status">{stuck.name}’s phone lost connection. {host||room.hosting?'Wait a moment, or move on to skip this turn.':'Their turn goes on when they’re back.'}</p>}
     {room.crewShortage&&<p className="crew-shortage" role="status">
       {room.crewShortage==='offline'
         ?room.game==='picture'?'Waiting for a guide and at least one builder to reconnect.':'Waiting for players to reconnect. '+games[room.game].min+' players are needed to continue.'
@@ -223,7 +232,8 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     {room.pausedMs?null:host?<div className="host-action">
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
       {step.status&&<span className="answer-status"><AnswerFaces players={eligible}/>
-        <span>{answered} / {eligible.length} {step.status}</span>{holdouts.length>0&&<em>Waiting for {holdouts.join(' and ')}</em>}</span>}
+        <span>{answered} / {eligible.length} {step.status}</span>{holdouts.length>0&&<em>Waiting for {holdouts.join(' and ')}</em>}
+        {!stuck&&gone.length>0&&<em className="gone"><WifiOff/>{gone.length>2?gone.length+' phones':gone.map(p=>p.name).join(' and ')} reconnecting</em>}</span>}
       <div className="action-buttons">
         {!reveal&&!untimed&&!gettingReady&&room.extensions<4&&<button className="extend secondary" disabled={busy}
           aria-label="Add 30 seconds" title="Add 30 seconds" onClick={()=>action({type:'extend'})}><TimerReset/>+30s</button>}
@@ -298,7 +308,7 @@ export function Results({room,action,busy}:Props){
   const host=room.me==='host'
   const away=room.players.filter(p=>!p.left&&!p.connected)
   const needsSongs=!!room.playlist&&(host||room.hosting)&&!room.display&&!hasSongs(room)
-  const review=!!room.waitingCount||away.length>0||needsSongs
+  const review=!!room.waitingCount||needsSongs
   const ready=room.players.filter(p=>p.connected).length>=games[room.game].min
   const board=useFit(host&&!room.display,'final')
   return <div className="match-frame"><main ref={board} className={'room results'+(wait?' finale':'')} style={wait?{'--winner':wait+'s'} as CSSProperties:undefined}>
@@ -316,7 +326,7 @@ export function Results({room,action,busy}:Props){
     {away.length>0&&(host||room.me===room.remote)&&<p role="status">{away.length===1?away[0].name+' is reconnecting. Their seat is saved.':away.length+' players are reconnecting. Their seats are saved.'}</p>}
     {!review&&(host||room.me===room.remote)&&<QuizSupply room={room} widen={widen} change={allowWider}/>}
     {(host||room.me===room.remote)?<div className="result-actions">
-      {review?<button className="primary" disabled={busy} onClick={()=>action({type:'lobby'})}><Users/>{needsSongs?'Review playlist':'Review players'}</button>:<>
+      {review?<button className={room.queue.length&&!needsSongs?'secondary':'primary'} disabled={busy} onClick={()=>action({type:'lobby'})}><Users/>{needsSongs?'Review playlist':'Let the new players in'}</button>:<>
         <button className="secondary" disabled={busy} onClick={()=>action({type:'lobby'})}><ArrowLeft/>Back to lobby</button>
         <button className={room.queue.length?"secondary":"primary"} disabled={!ready||busy} onClick={()=>action({type:'start',intro:true,widen:widen||undefined,restartPack:replayPack(room)})}><RotateCcw/>{replayPack(room)?'Replay pack':'Play again'}</button>
       </>}

@@ -87,7 +87,7 @@ function evening(t, { io, rooms }, game, seed) {
     else if (event < 0.31) socket.act('takeHost')
     else if (event < 0.32) socket.act('passHost', { id: pick(room.players)?.id })
     else if (event < 0.35) {
-      hosting()?.socket.act(pick(['pause', 'unpause', 'extend', 'hold', 'lobby', 'autoNext', 'reveal']), { on: chance(0.7) })
+      hosting()?.socket.act(pick(['pause', 'unpause', 'extend', 'hold', 'lobby', 'autoNext', 'reveal', 'wrapUp']), { on: chance(0.7) })
     }
   }
 

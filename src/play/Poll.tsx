@@ -2,7 +2,7 @@ import {ArrowUpRight, Check, CheckCircle2, RotateCcw, Smartphone} from 'lucide-r
 import type {Props} from '../players'
 import type {PollState} from './pollTypes'
 import {useDraft} from './useDraft'
-import {useLastCall} from './useLastCall'
+import {fillLast,useLastCall} from './useLastCall'
 import './poll.css'
 
 const steps = ['Tap the most popular first', 'Now tap second place', 'Tap third place', 'Tap the last choice', 'Tap a choice to remove it']
@@ -14,7 +14,10 @@ function Ballot({room,busy,action}:Props){
   const host=room.me==='host'
   const items=room.poll!.items
   const lock=()=>{if(order.length===4&&!submitted&&!busy)action({type:'answer',round:room.round,value:order})}
-  useLastCall(room,!!submitted,lock)
+  useLastCall(room,!!submitted,()=>{
+    const full=fillLast(order)
+    if(full.length===4&&!submitted&&!busy)action({type:'answer',round:room.round,value:full})
+  })
   const indices=submitted?Array.from(submitted,Number):items.map((_,i)=>i)
   return <>
     <p className="bp-guide" role="status">{host?<><Smartphone/>Rank on your phone, most popular first</>:

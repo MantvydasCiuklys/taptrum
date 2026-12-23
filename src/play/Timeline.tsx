@@ -1,5 +1,5 @@
 import {useDraft} from './useDraft'
-import {useLastCall} from './useLastCall'
+import {fillLast,useLastCall} from './useLastCall'
 import { Check, RotateCcw, X } from 'lucide-react'
 import {Voters,type Props} from '../players'
 import { Prompt, Hint, useVisibleAction } from './controls'
@@ -13,7 +13,10 @@ export default function Timeline({room,busy,action}:Props){
   const selection=locked?String(room.answer).split('').map(Number):order
   const controls=useVisibleAction<HTMLDivElement>(!locked&&selection.length===4)
   const lock=()=>{if(order.length===4&&!locked&&!busy)action({type:'answer',round:room.round,value:order.join('')})}
-  useLastCall(room,locked,lock)
+  useLastCall(room,locked,()=>{
+    const full=fillLast(order.join(''))
+    if(full.length===4&&!locked&&!busy)action({type:'answer',round:room.round,value:full})
+  })
   const items=room.choices!.map((text,i)=>({text,i,year:room.years?.[i]}))
   if(reveal)items.sort((a,b)=>a.year!-b.year!)
   // Events from the same year count in either order.

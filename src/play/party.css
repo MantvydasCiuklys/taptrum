@@ -67,3 +67,11 @@
 
 .reply>div .voters{position:static;margin-left:auto}
 .reply>div .voters+.votes{margin-left:0}
+.number-note{flex-basis:100%;width:100%;margin-top:10px;text-align:center;color:#ffb677;font-size:15px}
+/* With the keyboard open, the text and its button come first. */
+@media(max-width:760px) and (max-height:560px){
+  .player .write-entry>p{display:none}
+  .player .write-entry textarea{height:4.2em;min-height:0}
+}
+.answer-status .gone{display:inline-flex;align-items:center;gap:6px}
+.answer-status .gone svg{width:16px;height:16px}

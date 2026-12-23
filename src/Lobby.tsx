@@ -99,8 +99,8 @@ function StartButton({room,busy,action,remote=false,joinIn}:Props&{remote?:boole
       <ModalTitle>{!missing.length?'Everyone’s back':missing.length===1?'One phone is offline':missing.length+' phones are offline'}</ModalTitle>
       <p role="status">{missing.length?
         missing.length===1?
-          'If you start now, '+missing[0].name+' will sit out this game and keep their seat and wins.':
-          'If you start now, the players reconnecting will sit out this game and keep their seats and wins.':
+          'If you start now, '+missing[0].name+(room.lateJoin?' can join from the next round.':' will sit out this game and keep their seat and wins.'):
+          room.lateJoin?'If you start now, they can join from the next round.':'If you start now, the players reconnecting will sit out this game and keep their seats and wins.':
         'Everyone who was reconnecting is ready to play.'}</p>
       <div className="dialog-actions">
         <button className="secondary" onClick={()=>review(false)}>{missing.length?'Wait':'Cancel'}</button>

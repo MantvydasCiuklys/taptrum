@@ -135,7 +135,7 @@ export function bidView({ card }, seat, reveal) {
 
 export function bidSubmit({ card }, player, value) {
   check(player.token !== null && Object.hasOwn(card.tips, player.id), 'Join the auction to bid.')
-  check(validBid(value), 'Divide all 10 coins across the three items.')
+  check(validBid(value), 'Bid up to 10 coins across the three items.')
 }
 
 export function bidScore({ card, players }) {

@@ -571,3 +571,53 @@ test('a Link the Pair clue can’t be a form of one of its places', () => {
   for (const clue of ['Beaches', 'beachball', 'Book store', 'two fashion shows']) assert.ok(linkClue(clue, places).error, clue)
   for (const clue of ['sand', 'Passport', 'Fashion', 'Pages']) assert.equal(linkClue(clue, places).text, clue)
 })
+
+test('a phone that slept through the start joins from the next round', () => {
+  const room = lobby('quiz', 3)
+  const [sleeper] = room.players
+  sleeper.connected = false
+  send(room, room.host, { type: 'start' })
+  assert.equal(room.players.length, 2)
+  assert.equal(roomState(room, sleeper).resting, true)
+  sleeper.connected = true
+  send(room, room.host, { type: 'reveal' })
+  send(room, room.host, { type: 'next' })
+  assert.ok(room.players.includes(sleeper))
+  assert.equal(sleeper.resting, undefined)
+})
+
+test('someone who chose to sit out is not pulled back into the game', () => {
+  const room = lobby('quiz', 3)
+  const [rester] = room.players
+  send(room, rester, { type: 'rest', resting: true })
+  send(room, room.host, { type: 'start' })
+  send(room, room.host, { type: 'reveal' })
+  send(room, room.host, { type: 'next' })
+  assert.ok(!room.players.includes(rester))
+})
+
+test('the host can close a game early with the scores so far', () => {
+  const room = lobby('quiz', 2)
+  send(room, room.host, { type: 'start' })
+  assert.throws(() => send(room, room.host, { type: 'wrapUp' }), /finished early/)
+  send(room, room.players[0], { type: 'answer', round: 1, value: room.card.correct ?? 0 })
+  send(room, room.host, { type: 'reveal' })
+  const scores = room.players.map(p => p.score)
+  send(room, room.host, { type: 'next' })
+  assert.throws(() => send(room, room.players[0], { type: 'wrapUp' }), /Only the host/)
+  send(room, room.host, { type: 'wrapUp' })
+  assert.deepEqual([room.phase, room.night.played, roomState(room, room.host).total], ['final', 1, 1])
+  assert.deepEqual(room.players.map(p => p.score), scores)
+})
+
+test('work cut short by the clock counts for what is done', async () => {
+  const { sellLots, validBid } = await import('../shared/bids.mjs')
+  assert.equal(validBid('4,5,0'), true)
+  assert.equal(validBid('0,0,0'), false)
+  assert.equal(validBid('9,9,0'), false)
+  assert.equal(sellLots([6, 6, 6], 1, { a: '4,5,0' }).gains.a, 300)
+  const { linkGuess } = await import('../shared/links.mjs')
+  assert.deepEqual(linkGuess('01,', 2), ['01', ''])
+  assert.equal(linkGuess(',', 2), undefined)
+  assert.equal(linkGuess('01', 2), undefined)
+})
