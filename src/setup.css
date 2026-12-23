@@ -219,7 +219,7 @@
   .quiz-level .segmented svg.lucide{display:none}
 }
 .season-offer{
-  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;margin:-6px 0 16px;padding:8px 14px;
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;margin:-2px 0 16px;padding:8px 14px;
   border:1px solid #8fd6ff4d;border-radius:12px;background:#8fd6ff14;color:#c9ebff;font-size:15px;font-weight:580
 }
 .season-offer svg{width:18px;height:18px;flex-shrink:0;color:#8fd6ff}
