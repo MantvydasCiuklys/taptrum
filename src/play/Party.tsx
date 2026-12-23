@@ -130,8 +130,8 @@ function Punchline({room,action,busy}:Props){
           {picked&&reveal&&<span className="your-choice">Your pick</span>}
           {!reveal&&picked&&<Check className="chosen"/>}
           {mine&&!reveal&&<span className="tiny-label">Your reply</span>}
-          <Voters room={room} value={i}/>
           {reveal&&author&&<div><Face player={author} small/>
+            <Voters room={room} value={i}/>
             <span className="votes">{winner&&<CheckCircle2/>}{counts[i]}<Users/></span></div>}
         </button>
       })}
@@ -168,7 +168,7 @@ function WhoSaid({room,action,busy}:Props){
         {reveal?<span className="votes">{winner&&<CheckCircle2/>}{votes}<Users/></span>:picked&&<Check className="chosen"/>}
       </button>
     })}</div>
-    {!reveal&&<Hint positive={submitted} label={submitted?'Vote locked in':host?'Everyone votes, including the author':'Tap a name to vote'}/>}
+    {!reveal&&<Hint positive={submitted} label={submitted?'Vote locked in':host?'Vote on your phone. The author votes too.':'Tap a name to vote'}/>}
   </>
 }
 

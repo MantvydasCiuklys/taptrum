@@ -62,7 +62,7 @@ export function Labels({room,busy,action,highlights=false,noun='label',locked=fa
   const votes=Object.values(room.answers??{})
   const entries=choices.map((label,i)=>({label,i,count:votes.filter(v=>v===i).length}))
   const shown=highlights?entries.filter(({i,count})=>i!==room.correct&&count>0)
-    .sort((a,b)=>b.count-a.count).slice(0,2):entries
+    .sort((a,b)=>b.count-a.count).slice(0,4):entries
   if(!shown.length)return null
   return <div className={'curio-labels'+(highlights?' curio-highlights':'')} role="group" aria-label={heading(noun)+'s'}>
     {shown.map(({label,i,count})=>{
@@ -108,6 +108,7 @@ export default function Curio(props:Props){
       <div>
         <span className="curio-kicker"><CheckCircle2/>Real label {room.correct!==undefined&&'· '+letter(room.correct)}
           {summary&&<span>· {right} {right===1?'vote':'votes'}</span>}
+          {summary&&<Voters room={room} value={room.correct!}/>}
         </span>
         <h1>{room.prompt}</h1>
         {room.correct!==undefined&&<strong>{room.choices?.[room.correct]}</strong>}

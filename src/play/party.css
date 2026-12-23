@@ -64,3 +64,6 @@
 
 .reply-grid>.sole{grid-column:1/-1}
 .match.host .reply-grid>.sole>span:first-child{font-size:1.25em}
+
+.reply>div .voters{position:static;margin-left:auto}
+.reply>div .voters+.votes{margin-left:0}

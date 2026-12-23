@@ -146,7 +146,7 @@ function Outcome({room}:{room:Room}){
       </article>
     )}</div>
     {swaps.length>0&&(room.display?
-      <p className="swap-count">{title} · See swaps on your phone</p>:
+      <p className="swap-count">{swaps.length>3?title+' · See swaps on your phone':swaps.map(([a,b])=>name(room,a)+' ⇄ '+name(room,b)).join(' · ')}</p>:
       <details>
         <summary>{title}</summary>
         {swaps.map(([a,b])=><p key={a}>{name(room,a)} <ArrowLeftRight aria-label="swapped with"/> {name(room,b)}</p>)}

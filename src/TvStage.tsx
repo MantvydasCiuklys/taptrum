@@ -142,8 +142,15 @@ export default function TvStage({room,socket}:{room:Room;socket:Socket}){
   // Read layout sizes before transforms to avoid a resize feedback loop.
   useLayoutEffect(()=>{
     const area=frame.current!, panel=board.current!
+    let spare=0
     const fit=()=>{
-      const scale=Math.min(area.clientWidth/panel.offsetWidth,area.clientHeight/panel.offsetHeight)
+      // A round fills the screen from the top, so its title and clock stay
+      // put between steps. Everything else sits in the middle.
+      const round=!!panel.querySelector('.round-bar~.gameplay:not([hidden])')
+      const natural=panel.offsetHeight-spare
+      spare=round?Math.max(0,Math.floor(panel.offsetWidth*area.clientHeight/area.clientWidth-natural)):0
+      panel.style.setProperty('--tv-spare',spare+'px')
+      const scale=Math.min(area.clientWidth/panel.offsetWidth,area.clientHeight/(natural+spare))
       panel.style.transform='scale('+scale+')'
     }
     fit()

@@ -3,6 +3,7 @@ import {
   ArrowLeft, ArrowRight, ArrowUp, CarTaxiFront, Check, CloudRain, Cog, Fan, Gauge,
   Lightbulb, MapPin, Megaphone, Music, PanelTop, PlaneTakeoff, Route, SteeringWheel, Thermometer,
   Ticket, Volume2, X,
+  Smartphone,
 } from 'lucide-react'
 import {flightStatus,flightTarget,taxiControls} from '../../shared/taxi.mjs'
 import {addressAsYou,type Props} from '../players'
@@ -129,10 +130,6 @@ function Board({room}:{room:Room}){
   return <section className="cab-board">
     <div>
       <Junction taxi={taxi}/>
-      {!results&&<div className="cab-leads">
-        {caller(0)&&<span><MapPin/>{call(1)} the stop</span>}
-        <span><SteeringWheel/>{call(0)} the street</span>
-      </div>}
       <Flight team={room.team}/>
     </div>
     <div>
@@ -144,7 +141,11 @@ function Board({room}:{room:Room}){
         </p>}
       </div>:<>
         <h1>{room.round===room.total?'Which terminal?':'Which way?'}</h1>
-        <p>Listen for the street, then match the controls on your phone.</p>
+        <ol className="cab-leads">
+          {caller(0)&&<li><MapPin/>{call(1)} the stop</li>}
+          <li><SteeringWheel/>{call(0)} the street</li>
+          <li><Smartphone/>Everyone sets their control</li>
+        </ol>
       </>}
       <Crew room={room}/>
     </div>

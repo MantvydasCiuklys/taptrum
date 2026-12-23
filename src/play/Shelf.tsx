@@ -123,18 +123,21 @@ function Reveal({room}:Pick<Props,'room'>){
   return <div className="shelf-reveal">
     {personal?<Solution question={question} answer={room.answer}/>:
       <h1 className="shelf-title">{perfect?<><Sparkles/>Perfect round! <span>{total}</span></>:total}</h1>}
+    <div className="shelf-recap">
     <Cabinet items={items} highlight={highlight}/>
     {room.me==='host'&&!!team?.length&&<div className="shelf-team">
-      {team.map(({id,item,right})=>{
+      {team.map(({id,item,right,picked})=>{
         const player=room.players.find(p=>p.id===id)
         return player&&<div key={id} className={right?'right':''}>
           <Face player={player} small/>
+          {!right&&<small>{picked===undefined?'No answer':typeof picked==='number'?'Said space '+picked:'Said '+objectLabel(picked).toLowerCase()}</small>}
           <ItemArt id={item}/>
           {right?<CheckCircle2 aria-label={'Remembered the '+objectLabel(item).toLowerCase()}/>:
             <X aria-label={'Missed the '+objectLabel(item).toLowerCase()}/>}
         </div>
       })}
     </div>}
+    </div>
     {personal&&<p className={'shelf-tally'+(perfect?' perfect':'')}>
       {perfect?<><Sparkles/>Perfect round! · </>:'Team · '}{total}
     </p>}

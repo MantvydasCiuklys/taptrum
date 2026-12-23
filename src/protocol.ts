@@ -150,7 +150,7 @@ export type Room = {
     question?:ShelfQuestion
     hits?:number
     count?:number
-    team?:{id:string;item:string;right:boolean}[]
+    team?:{id:string;item:string;right:boolean;picked?:string|number}[]
   }
   buzzer?:{
     number:number

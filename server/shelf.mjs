@@ -76,7 +76,8 @@ export function shelfView(room, seat, reveal) {
   if (reveal) {
     const team = answering(room).map(({ id, answer }) => {
       const { kind, item, choices, correct } = card.questions[id]
-      return { id, item: kind === 'locate' ? item : choices[correct], right: answer === correct }
+      const picked = answer === undefined ? undefined : kind === 'locate' ? answer + 1 : choices[answer]
+      return { id, item: kind === 'locate' ? item : choices[correct], right: answer === correct, picked }
     })
     Object.assign(shelf, { hits: card.hits, count: card.count, team })
   }

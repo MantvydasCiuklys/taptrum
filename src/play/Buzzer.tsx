@@ -171,7 +171,7 @@ function Order(props:Props){
         </li>
       })}
     </ol>:<div className="buzz-empty">
-      {host&&<div>{connected.slice(0,5).map(p=><Avatar key={p.id} index={p.avatar} size={44}/>)}</div>}
+      {host&&<div>{connected.map(p=><Avatar key={p.id} index={p.avatar} size={44}/>)}</div>}
       <p>{closed?'No buzzes this question.':ready?'Buzzes will appear here in order.':'First buzz gets the floor.'}</p>
       {host&&<span>{connected.length} {connected.length===1?'player':'players'} connected</span>}
     </div>}

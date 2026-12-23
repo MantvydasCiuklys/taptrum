@@ -155,3 +155,5 @@ dialog.curio-complete{width:min(96vw,1220px)}
 .curio-credit .curio-tally{margin-left:auto;color:inherit}
 .curio-tally .voters{position:static;margin:0;padding-left:6px}
 .curio-tally .voters .avatar{width:22px!important;height:22px!important}
+
+.curio-kicker .voters{position:static;padding-left:8px}

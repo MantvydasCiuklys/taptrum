@@ -190,7 +190,7 @@ function Race({room,repeat,again}:{room:Room;repeat:boolean;again:()=>void}){
         {lanes.map(s=>{
           const {x,y}=moving?start:s.frames[s.frames.length-1]
           return <g key={s.id} data-puck="" transform={'translate('+x+' '+y+')'}
-            opacity={(moving&&!host&&own&&s!==own)||(!moving&&s!==selected) ? .48 : 1}>
+            opacity={(moving&&!host&&own&&s!==own)||(!moving&&s!==selected&&!s.closest) ? .48 : 1}>
             <Puck avatar={s.player.avatar}/>
           </g>
         })}
@@ -206,7 +206,7 @@ function Race({room,repeat,again}:{room:Room;repeat:boolean;again:()=>void}){
         <p>{rink.name} · {lanes.length} {lanes.length===1?'puck':'pucks'}</p>:<>
           <p>{!host&&!own?'You missed this shot. ':''}{top.distance} cm from center · +250 bonus</p>
           <div className={'bank-ranks'+(lanes.length>6?' long':'')} role="group" aria-label="Show a puck’s path">
-            {rows.map(s=><button key={s.id} aria-pressed={s===selected} onClick={()=>choose(s.id)}
+            {rows.map(s=><button key={s.id} className={s.closest?'closest':undefined} aria-pressed={s===selected} onClick={()=>choose(s.id)}
               aria-label={'Show '+s.player.name+'’s path, '+s.distance+' cm, '+s.gain+' points'}>
               <Avatar index={s.player.avatar} size={25}/><b>{s.id===room.me?'You':s.player.name}</b>
               {s.closest&&<Crown/>}<strong>{s.distance} cm</strong>

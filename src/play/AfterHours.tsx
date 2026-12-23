@@ -136,7 +136,7 @@ export default function AfterHours(props:Props){
     {result?<Outcome room={room}/>:<>
       <div className="parcel-brief">
         <strong className="kicker">{voting?'Final vote':'Shift '+shift+' / 3'} · {task}</strong>
-        <h1>{voting?'Who stole the parcels?':'Send the '+items[shift-1][0].toLowerCase()+items[shift-1].slice(1)}</h1>
+        <h1>{voting?'Who stole the parcels?':'Send the '+(items[shift-1].startsWith('Olympic')?'O':items[shift-1][0].toLowerCase())+items[shift-1].slice(1)}</h1>
         <p>{voting?'Compare clues. Agree on one suspect.':big?'Pick a route on your phone.':missing.length?'Pick a route. Check what went missing.':'Choose your route in secret.'}</p>
         <Reports room={room}/>
       </div>
