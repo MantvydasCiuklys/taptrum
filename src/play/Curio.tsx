@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {Check,CheckCircle2,Landmark,LockKeyhole,Send,List} from 'lucide-react'
 import {Modal,ModalTitle} from '../Dialog'
 import Avatar from '../Avatar'
-import type {Props} from '../players'
+import {Voters,type Props} from '../players'
 import {Responses} from './Party'
 import {useDraft} from './useDraft'
 import {returnSends} from './returnKey'
@@ -78,6 +78,7 @@ export function Labels({room,busy,action,highlights=false,noun='label',locked=fa
           {picked&&<small><Check/>Your pick</small>}
           {mine&&!reveal&&<small><LockKeyhole/>Your {noun}</small>}
         </span>
+        <Voters room={room} value={i}/>
         {reveal&&<span className="curio-credit">
           <span>{real?<><CheckCircle2/>Real {noun}</>:author?
             <><Avatar index={author.avatar} size={23}/>{mine?'Your '+noun:author.name}</>:

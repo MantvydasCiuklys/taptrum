@@ -9,16 +9,16 @@
 .original-story .story-line sup{display:none}
 .edit-options,.edit-votes{display:grid;gap:12px;margin:20px auto 13px}
 .edit-votes{grid-template-columns:repeat(3,minmax(0,1fr))}
-.edit-final,.edit-options button,.edit-votes button,.edit-votes button>span,.edit-options button>span{display:flex;align-items:center;justify-content:center;gap:12px}
+.edit-final,.edit-options button,.edit-votes button,.edit-votes button>span:not(.voters),.edit-options button>span{display:flex;align-items:center;justify-content:center;gap:12px}
 .edit-options button,.edit-votes button{padding:14px 18px;font-size:clamp(19px,1.54vw,29px);border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:left;min-height:84px;justify-content:flex-start}
-.edit-votes button>span,.edit-options button>span{width:1.92em;height:1.92em;flex-shrink:0;background:#ffffff0d;font-size:.95em;font-weight:650;border-radius:10px}
+.edit-votes button>span:not(.voters),.edit-options button>span{width:1.92em;height:1.92em;flex-shrink:0;background:#ffffff0d;font-size:.95em;font-weight:650;border-radius:10px}
 .edit-votes b,.edit-options b{font-weight:620;letter-spacing:-.02em}
 .edit-votes small{margin-left:auto;font-size:.81em;white-space:nowrap;color:var(--text);font-weight:540}
 .edit-options button[aria-pressed=true],.edit-votes .ballot-picked{border-color:var(--accent);background:#ff935a11}
 .edit-votes .real-edit{border-color:#ff9d7585;background:#ff9d750c}
 .edit-votes .real-edit s{color:var(--accent);text-decoration-thickness:2px}
-.edit-votes .real-edit>span{background:var(--accent);color:var(--bg)}
-.edit-votes .ballot-picked>span,.edit-options [aria-pressed=true]>span{background:var(--accent);color:var(--bg)}
+.edit-votes .real-edit>span:not(.voters){background:var(--accent);color:var(--bg)}
+.edit-votes .ballot-picked>span:not(.voters),.edit-options [aria-pressed=true]>span{background:var(--accent);color:var(--bg)}
 .edit-options s{color:var(--text);font-weight:510;text-decoration-thickness:1px}
 .edit-options s,.edit-options b{min-width:0;flex:1}
 .edit-options button>svg{width:17px}

@@ -1,5 +1,5 @@
 import {ArrowLeft,Check,CheckCircle2,Users} from 'lucide-react'
-import {Face,type Props} from '../players'
+import {Face,Voters,type Props} from '../players'
 import {Hint} from './controls'
 import NumberPad from './NumberPad'
 import {useDraft} from './useDraft'
@@ -40,12 +40,12 @@ export default function Spotlight({room,busy,action}:Props){
           disabled={host||busy||locked||reveal} onClick={()=>mine?choose(String(i)):send(i)}>
           <span className="letter">{'ABCD'[i]}</span><span>{text}</span>
           {reveal?<span className="votes">{winner&&<CheckCircle2/>}{votes[i].length}<Users/></span>:selected&&<Check className="chosen"/>}
+          <Voters room={room} value={i} except={star.id}/>
           {selected&&reveal&&<span className="your-choice">Your pick</span>}
         </button>
       })}</div>
       {reveal?room.correct===undefined?<Hint label="No points awarded."/>:<div className="spot-recap">
         <p>{name} predicted <b>{room.prediction}</b> {room.prediction===1?'match':'matches'} · <b>{matched.length}</b> guessed right</p>
-        {matched.length>0&&<div>{matched.map(p=><Face key={p.id} player={p} small/>)}</div>}
       </div>:<Hint positive={locked} label={locked?mine?'Locked in · You predicted '+room.prediction+' '+(room.prediction===1?'match':'matches'):'Guess locked in':
         host?'Everyone guesses the featured player’s answer in secret.':mine?'Pick an answer, then predict how many will match you.':'Tap your guess. Keep it secret until the reveal.'}/>}
     </>}

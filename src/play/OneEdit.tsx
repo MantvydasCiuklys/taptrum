@@ -1,7 +1,7 @@
 import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
 import {ArrowRight, Check, PenLine, PencilLine} from 'lucide-react'
-import {Face,type Props} from '../players'
+import {Face,Voters,type Props} from '../players'
 import {Hint,useVisibleAction} from './controls'
 import {returnCloses} from './returnKey'
 import './edit.css'
@@ -80,6 +80,7 @@ export default function OneEdit({room,busy,action}:Props){
           disabled={host||reveal||busy||answered||mine} onClick={()=>action({type:'answer',value:i,round:room.round})}>
           <span>{'ABC'[i]}</span><b>{correct?<s>{detail}</s>:detail}</b>
           {picked&&<Check aria-label="Your pick"/>}
+          <Voters room={room} value={i}/>
           {reveal&&<small>{votes} {votes===1?'vote':'votes'}</small>}
         </button>
       })}</div>

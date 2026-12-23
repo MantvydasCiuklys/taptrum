@@ -2,7 +2,7 @@ import {useDraft} from './useDraft'
 import {returnMovesOn,returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
 import {Check, CheckCircle2, LockKeyhole, Send, Users} from 'lucide-react'
-import {Face, type Props} from '../players'
+import {Face, Voters, type Props} from '../players'
 import {Prompt, Hint} from './controls'
 import NumberPad from './NumberPad'
 import './party.css'
@@ -120,6 +120,7 @@ function Punchline({room,action,busy}:Props){
           {picked&&reveal&&<span className="your-choice">Your pick</span>}
           {!reveal&&picked&&<Check className="chosen"/>}
           {mine&&!reveal&&<span className="tiny-label">Your reply</span>}
+          <Voters room={room} value={i}/>
           {reveal&&author&&<div><Face player={author} small/>
             <span className="votes">{winner&&<CheckCircle2/>}{counts[i]}<Users/></span></div>}
         </button>
@@ -148,6 +149,7 @@ function WhoSaid({room,action,busy}:Props){
         disabled={host||reveal||submitted||busy}
         onClick={()=>action({type:'answer',round:room.round,value:p.id})}>
         <Face player={p} small/>
+        <Voters room={room} value={p.id}/>
         {picked&&reveal&&<span className="your-choice">Your pick</span>}
         {reveal?<span className="votes">{winner&&<CheckCircle2/>}{votes}<Users/></span>:picked&&<Check className="chosen"/>}
       </button>

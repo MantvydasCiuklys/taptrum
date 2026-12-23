@@ -1,7 +1,6 @@
 import {Check, CheckCircle2, Users, X} from 'lucide-react'
 import {useLayoutEffect,useRef} from 'react'
-import Avatar from '../Avatar'
-import {Face, type Props} from '../players'
+import {Face, Voters, type Props} from '../players'
 import {difficultyLabels} from '../quizLevels'
 import {Hint, Prompt} from './controls'
 import {hidesStandings} from '../finale'
@@ -91,7 +90,7 @@ export default function Choices({room,busy,action}:Props){
   const label=level?room.category+' · '+difficultyLabels[level]:room.category
   const headline=quiz&&reveal?quizMoment(room,counts,total):undefined
   // Who chose what is half the fun, but ballots about a person stay secret.
-  const faces=reveal&&room.players.length>1&&(room.game==='dilemma'||quiz&&host)
+  const faces=reveal&&(room.game==='dilemma'||quiz&&host)
   const picked = room.answer!==undefined
   const locked = reveal||picked
   const title = hidden&&reveal?(!total?'No votes this round':room.caught?'Imposter caught':'Imposter escaped'):prompt
@@ -123,9 +122,7 @@ export default function Choices({room,busy,action}:Props){
           {reveal&&quiz&&total>1&&<span className="trivia-tally" aria-hidden="true"><i style={{width:amount+'%'}}/></span>}
           {typeof option==='string'?<><span className="letter">{'ABCD'[i]}</span><span className="choice-label"><span>{option}</span></span></>:<Face player={option} small/>}
           {masked&&!reveal&&!room.practice&&<span className="tiny-label">You</span>}
-          {faces&&counts[i]>0&&<span className="voters" aria-hidden="true">
-            {room.players.filter(p=>room.answers?.[p.id]===value).map(p=><Avatar key={p.id} index={p.avatar} size={28}/>)}
-          </span>}
+          {faces&&<Voters room={room} value={value}/>}
           {reveal&&<span className="votes">
             {winner&&!hidden&&<CheckCircle2/>}
             {hidden&&winner&&<span className="hidden-badge">Imposter</span>}
