@@ -87,7 +87,7 @@ function Recap({room}:View){
     </div>
     {room.fact&&<p>{room.fact}</p>}
     {names.length>0&&<details><summary>Everyone’s answers</summary>
-      {names.map(p=><div key={p.id}><Face player={p} small/><span className={guesses[p.id]===room.correct?'positive':''}>{room.choices![guesses[p.id]]}</span></div>)}
+      {names.map(p=><div key={p.id}><Face player={p} small me={room.me}/><span className={guesses[p.id]===room.correct?'positive':''}>{room.choices![guesses[p.id]]}</span></div>)}
     </details>}
   </div>
 }

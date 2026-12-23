@@ -23,7 +23,7 @@ export default function Estimate({room,busy,action}:Props){
       {host&&<GuessLine scores={scores} answer={room.correct!}/>}
       <div className="identity-list">
         {scores.map(({p,n})=><div key={p.id} className={p.gain>=1000?'winner':''}>
-          <Face player={p} small/><b>{n.toLocaleString()}</b><span>{n===room.correct?'Exact':Math.abs(n-room.correct!).toLocaleString()+' off'}{p.gain>0&&p.gain<1000&&' · +'+p.gain}</span>
+          <Face player={p} small me={room.me}/><b>{n.toLocaleString()}</b><span>{n===room.correct?'Exact':Math.abs(n-room.correct!).toLocaleString()+' off'}{p.gain>0&&p.gain<1000&&' · +'+p.gain}</span>
         </div>)}
       </div>
     </>:host?<div className="estimate-placeholder">

@@ -52,7 +52,7 @@ export default function Atlas({room,action,busy}:Props){
         target={target} overview={room.display} focus={reveal?active:undefined}/>
       {reveal&&hits.length>0&&<div className="closest-pins">
         {hits.map(({player,km},i)=><button key={player.id} aria-pressed={player.id===active} onClick={()=>focus(player.id)}>
-          <b>{marks[i].rank}</b><Face player={player} small/><span>{asDistance(km)}</span>
+          <b>{marks[i].rank}</b><Face player={player} small me={room.me}/><span>{asDistance(km)}</span>
         </button>)}
       </div>}
     </div>

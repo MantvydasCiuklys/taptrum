@@ -113,7 +113,7 @@ export default function SealedBids({room,busy,action}:Props){
       <table><thead><tr><th>Player</th>{items.map(lot=><th key={lot.name}>{lot.name}</th>)}</tr></thead>
         <tbody>{room.players.map(p=>{
           const offer=parseBid(room.answers?.[p.id])
-          return <tr key={p.id}><th scope="row">{p.name}</th>
+          return <tr key={p.id}><th scope="row">{p.id===room.me?'You':p.name}</th>
             {items.map((lot,i)=><td key={lot.name}
               className={sales[i].winners.some(w=>w.id===p.id)?'bid-win':''}>{offer?.[i]??'–'}</td>)}</tr>
         })}</tbody>

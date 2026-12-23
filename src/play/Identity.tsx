@@ -27,7 +27,7 @@ export default function Identity(props:Props){
     {first&&<div className="first-place"><Trophy/>{first.name} guessed first <span>+300</span></div>}
     <div className="identity-list">
       {room.players.filter(p=>!p.left).map(p=><div key={p.id}>
-        <Face player={p} small/>
+        <Face player={p} small me={room.me}/>
         {reveal?<b>{room.identities?.[p.id]}</b>:p.answered?<CheckCircle2/>:<span>Guessing</span>}
       </div>)}
     </div>
@@ -43,7 +43,7 @@ export default function Identity(props:Props){
     <details className="identity-details">
       <summary>See everyone else’s identities</summary>
       <div className="identity-list">{room.players.filter(p=>!p.left&&p.id!==room.me).map(p=><div key={p.id}>
-        <Face player={p} small/><b>{room.identities?.[p.id]}</b>
+        <Face player={p} small me={room.me}/><b>{room.identities?.[p.id]}</b>
       </div>)}</div>
     </details>
   </>

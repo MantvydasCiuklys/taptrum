@@ -42,7 +42,7 @@ export default function Recall({room,busy,action}:Props){
     <Prompt title="The sequence" caption={pattern.length+' tiles'}/>
     <AnswerStrip pattern={pattern} attempt={pattern}/>
     <div className="recall-results">{room.players.map(p=><div key={p.id}>
-      <Face player={p} small/>
+      <Face player={p} small me={room.me}/>
       <AnswerStrip pattern={pattern} attempt={String(room.answers?.[p.id]??'')} reveal/>
     </div>)}</div>
   </>

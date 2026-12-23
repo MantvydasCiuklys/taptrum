@@ -39,7 +39,7 @@ function Team({room,side,final=false}:View&{side:number;final?:boolean}){
         const speaking=!final&&game.speaker===id
         const judging=!final&&game.judge===id
         return <div key={id}>
-          <Face player={player} small/>
+          <Face player={player} small me={room.me}/>
           {speaking&&<Mic aria-label="Speaker"/>}
           {judging&&<CheckCheck aria-label="Judge"/>}
         </div>

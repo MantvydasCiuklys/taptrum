@@ -29,7 +29,7 @@ export default function Interval({room,action,busy}:Props){
         scores={result.flatMap(({player,ms})=>typeof ms==='number'?[{p:player,n:ms}]:[])}/>}
       <div className="timing-results">{result.map(({player,ms,diff})=>
         <div key={player.id} className={player.gain>=1000?'winner':''}>
-          <Face player={player} small/>
+          <Face player={player} small me={room.me}/>
           {typeof ms==='number'?<>
             <span>{(ms/1000).toFixed(3)}s</span>
             <strong>{diff===0?'Exact':diff<1000?diff+' ms off':(diff/1000).toFixed(2)+' s off'}{player.gain>=1000&&<Trophy/>}</strong>

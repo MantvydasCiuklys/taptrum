@@ -47,7 +47,7 @@ export default function Signal({room,action,busy}:Props){
       <div className="signal-results">{results.map(c=>{
         const to=room.players.find(p=>p.id===c.to)!
         return <div key={c.to}>
-          <Face player={to} small/>
+          <Face player={to} small me={room.me}/>
           <Symbol name={c.symbol}/>
           {c.correct?<Check aria-label="Correct"/>:<X aria-label="Missed"/>}
         </div>
