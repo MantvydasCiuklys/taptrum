@@ -32,6 +32,16 @@
 .take-break>p{margin-top:12px}
 .take-break .primary{margin:28px 0 14px;min-width:214px}
 .take-break .text-button{color:var(--text)}
+.take-break:has(.break-scores){margin-top:clamp(18px,5vh,60px)}
+.break-scores{width:min(100%,900px);margin-top:30px;text-align:center}
+.break-scores h2{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--text);margin-bottom:12px}
+.take-break .break-invite{margin-top:24px;color:var(--text);font-size:17px}
+.break-invite b{color:var(--lime);letter-spacing:.06em;margin-left:4px}
+@media(max-height:760px){
+  .take-break:has(.break-scores)>span{display:none}
+  .take-break:has(.break-scores) .primary{margin:18px 0 8px}
+  .break-scores{margin-top:16px}
+}
 .gameplay[hidden]{display:none}
 @media(max-width:425px){
   .countdown:has(.pause-clock) [role=timer] svg{display:none}
@@ -668,3 +678,4 @@
   .crew:has(li:nth-child(7)) li.mine .avatar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--lime)}
 }
 @media(prefers-reduced-motion:no-preference){.crew li{animation:place-in .42s cubic-bezier(.2,.9,.3,1.2) both}.crew li:nth-child(2n){animation-delay:.08s}.crew li:nth-child(3n){animation-delay:.16s}}
+@media(min-width:760px){.room .break-scores .scores{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
