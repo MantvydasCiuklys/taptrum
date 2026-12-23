@@ -1,3 +1,4 @@
+import { cleanText } from '../shared/input.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { guessWord, sameAnswer, sameWord, solvesWord } from '../server/guessing.mjs'
@@ -229,4 +230,10 @@ test('another name for the word solves No Echo and nothing else', () => {
     assert.ok(known.has(word), word + ' is in the deck')
     assert.ok(names.length && names.every(name => /^[a-z]+$/.test(name)), word)
   }
+})
+
+test('names keep Korean letters typed on their own, and full-width letters are folded', () => {
+  assert.equal(cleanText('ㅋㅋㅋ 김민수', 16), 'ㅋㅋㅋ 김민수')
+  assert.equal(cleanText('Ａｎａ\u202e  ㅎㅎ', 16), 'Ana ㅎㅎ')
+  assert.equal(cleanText('Vakare\u0307', 16), 'Vakarė')
 })
