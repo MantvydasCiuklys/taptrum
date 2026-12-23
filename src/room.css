@@ -617,3 +617,10 @@
   .host-action .answer-status{order:-1;width:100%;justify-content:center}
   .match:not(:has(.response-list,.identity-list,.picture-roster,.shop-stalls,.dinner-board,.cab-crew)) .answer-status .answer-faces{display:flex}
 }
+/* The same faces on your own phone while you wait for the others. */
+.phone-wait{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 11px;margin:4px 0 14px;font-size:15px;font-weight:580;color:var(--text)}
+.phone-wait em{width:100%;font-style:normal;color:var(--light);overflow-wrap:anywhere}
+.phone-wait .answer-faces .done>svg.lucide-check{
+  position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;padding:2px;border-radius:50%;
+  background:var(--lime);color:#141615;stroke-width:4;box-shadow:0 0 0 2px var(--bg)
+}
