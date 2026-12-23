@@ -117,11 +117,11 @@ function enter(service, socket, action) {
 
 // Tell the players that the host dropped, and later that one of them may take over.
 function offerHosting(rooms, room) {
-  for (const [wait, due] of [[hostBlink, hostOffline], [hostGrace, hostAway]]) {
-    setTimeout(() => guard('host grace', room, () => {
-      if (rooms.get(room.code) === room && due(room)) publish(room)
-    }), wait + 50).unref()
-  }
+  const tellAfter = (wait, due) => setTimeout(() => guard('host grace', room, () => {
+    if (rooms.get(room.code) === room && due(room)) publish(room)
+  }), wait + 50).unref()
+  tellAfter(hostBlink, hostOffline)
+  tellAfter(hostGrace, hostAway)
 }
 
 function depart(rooms, { room, seat }, leaving) {
