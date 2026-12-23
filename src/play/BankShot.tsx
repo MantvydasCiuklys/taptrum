@@ -108,7 +108,7 @@ function Setup({room,busy,action}:Props){
       <g transform={'translate('+start.x+' '+start.y+')'}><Puck avatar={me?.avatar}/></g>
     </RinkView>
     <div className="bank-info">
-      <h1>{host?rink.name:locked?'Shot locked':'Aim for the target'}</h1>
+      <h1>{host?rink.name:locked?'Shot locked in':'Aim for the target'}</h1>
       {host?<><p>Tap the rink to aim, choose your power and lock in. Bounce off the round bumpers or the rails.</p>
         <p className="bank-bonus"><Target/>Closest puck gets 250 extra points</p>
       </>:locked?<><p role="status"><Lock/>{angleText(angle)} · {power}% power</p><p>Everyone shoots together.</p></>:<>
@@ -119,7 +119,7 @@ function Setup({room,busy,action}:Props){
             onChange={e=>setDraft(String(packShot(angle,Number(e.target.value))))}/>
         </label>
         <button className="primary bank-lock" disabled={busy}
-          onClick={lock}><Check/>Lock shot</button>
+          onClick={lock}><Check/>Lock in shot</button>
       </>}
     </div>
   </div>

@@ -122,7 +122,7 @@ function Write({room,action,busy}:Props){
       <span className="dub-label"><Clapperboard/>{scene.drawing?.length?'From your group’s sketchbook':'Missing dialogue'}</span>
       <h2>What does the {scene.role} say?</h2>
       {host?<p>Write one line on your phone. Add a sound effect for someone else’s line, then vote for the funniest take.</p>:
-        room.answer!==undefined?<Hint positive label="Line submitted. Get ready to vote."/>:
+        room.answer!==undefined?<Hint positive label="Line sent. Next, everyone votes."/>:
         <form onSubmit={e=>{
           e.preventDefault()
           send()

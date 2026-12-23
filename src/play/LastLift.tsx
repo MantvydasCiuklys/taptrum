@@ -20,7 +20,7 @@ export default function LastLift({room,action,busy}:Props){
   const here=room.players.find(p=>p.id===room.me)
   const roof=floors.length-1
   const heading=reveal?host?'Doors open':!locked?'You missed the lift':
-    here?.gain?'You made it!':'Too crowded':locked?'Floor locked':'Which floor?'
+    here?.gain?'You made it!':'Too crowded':locked?'Floor locked in':'Which floor?'
   const packed=reveal?floors.filter(({limit},i)=>limit&&room.players.filter(p=>room.answers?.[p.id]===i).length>limit).map(f=>f.name):[]
   const subtitle=reveal?host?packed.length?packed.join(' and ')+(packed.length===1?' was':' were')+' too crowded. No points there.':'Nobody overcrowded a floor. Everyone scores!':
     !locked?'Pick a floor before the timer runs out.':

@@ -71,7 +71,7 @@ export default function Circuit({room,action,busy}:Props){
     return ()=>window.clearTimeout(handle)
   },[room.endAt,locked,host,reveal])
   if(reveal)return <Summary room={room}/>
-  const instruction=locked?'Path locked':finished?'All nine linked!':stuck?'Undo or lock in this path':!path?'Start with any word':'Next word starts with '+end?.toUpperCase()
+  const instruction=locked?'Waiting for the others':finished?'All nine linked!':stuck?'Undo or lock in this path':!path?'Start with any word':'Next word starts with '+end?.toUpperCase()
   return <div className="circuit">
     <div className="circuit-intro">
       <span className="kicker">{host?'Last letter to first letter':path.length+' / 9 words'}</span>

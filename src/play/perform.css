@@ -101,3 +101,7 @@
   .who-got-it>div{grid-row:2}
   .who-got-it>.pass-card{grid-area:1/2;width:auto;min-height:48px;margin:0;padding:0 20px;font-size:16px}
 }
+@media(min-width:761px){
+  .host .act-log{display:flex;flex-wrap:wrap;justify-content:center}
+  .host .act-log>div{flex:0 1 260px}
+}

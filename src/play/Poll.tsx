@@ -21,7 +21,7 @@ function Ballot({room,busy,action}:Props){
   const indices=submitted?Array.from(submitted,Number):items.map((_,i)=>i)
   return <>
     <p className="bp-guide" role="status">{host?<><Smartphone/>Rank on your phone, most popular first</>:
-      submitted?<><CheckCircle2/>Your order is locked in</>:steps[order.length]}</p>
+      submitted?<span className="positive bp-locked"><CheckCircle2/>Order locked in</span>:steps[order.length]}</p>
     <div className="bp-options">
       {indices.map(i=>{
         const key=String(i)

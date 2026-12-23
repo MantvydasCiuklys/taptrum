@@ -157,3 +157,4 @@ dialog.curio-complete{width:min(96vw,1220px)}
 .curio-tally .voters .avatar{width:22px!important;height:22px!important}
 
 .curio-kicker .voters{position:static;padding-left:8px}
+@container curio (min-width:785px){.curio-labels:has(>:nth-child(8):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}

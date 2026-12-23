@@ -111,3 +111,7 @@
 .flip-thanks button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
 .flip-thanks svg{width:17px}
 .flip-best{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--lime)}
+@media(min-width:761px){
+  .host .flip-log{display:flex;flex-wrap:wrap;justify-content:center;margin-inline:auto}
+  .host .flip-log>*{flex:0 1 208px}
+}

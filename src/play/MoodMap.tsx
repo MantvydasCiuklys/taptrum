@@ -146,7 +146,7 @@ export default function MoodMap({room,busy,action}:Props){
       {locked?<p role="status"><Check/>Pin locked in</p>:
         <button className="primary" disabled={pin===undefined||busy}
           onClick={lock}>
-          <MapPin/>{mine?'Lock my pin':'Lock my guess'}
+          <MapPin/>{mine?'Lock in my pin':'Lock in my guess'}
         </button>}
     </div>}
     {guesses.length>0&&<div className="mood-guesses" role="group" aria-label="Compare guesses">

@@ -66,7 +66,7 @@ function Decode({room,busy,action}:Props){
     edit(next.join(','))
   }
   return <div className="link-solve">
-    <h1>{locked?'Pairs locked':'Pick two places per clue'}</h1>
+    <h1>{locked?'Pairs locked in':'Pick two places per clue'}</h1>
     {clues.map((clue,j)=><div key={j} className="clue-choice" role="group" aria-label={clue}>
       <h2>{clue}</h2>
       {locked?picks[j]?<Pair places={places} pair={picks[j]}/>:<p>No guess</p>:<div className="place-options">
@@ -79,8 +79,8 @@ function Decode({room,busy,action}:Props){
       </div>}
     </div>)}
     {!locked?<button className="primary" disabled={!valid||busy}
-      onClick={lock}><Link2/>{clues.length===1?'Lock pair':'Lock pairs'}</button>:
-      <p>Waiting for the other guesses.</p>}
+      onClick={lock}><Link2/>{clues.length===1?'Lock in pair':'Lock in pairs'}</button>:
+      null}
   </div>
 }
 
