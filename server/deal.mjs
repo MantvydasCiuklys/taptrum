@@ -44,6 +44,7 @@ import { jobs } from './decks/jobs.mjs'
 import { trainCases } from './decks/train.mjs'
 import { exhibits } from './decks/museum.mjs'
 import { moments } from './decks/moments.mjs'
+import { partyDescribe, partyMime } from './decks/party-cards.mjs'
 import { setlist } from './decks/setlist.mjs'
 import {mixes,mixSeconds,pause} from '../shared/music.mjs'
 import { likely, trivia, words } from './content.mjs'
@@ -120,13 +121,13 @@ export const decks = {
   timeline: milestones,
   readroom: [...confessions, ...confessionsExtra],
   punchline: [...oneLiners, ...holidayPunchlines],
-  mime: [...charades, ...extraMime, ...holidayMime],
+  mime: [...charades, ...extraMime, ...holidayMime, ...partyMime],
   flip: [
     ...Object.entries(flipTopics).flatMap(([key, category]) => flipDecks[key].map(word => ({ word, category }))),
     ...holidayFlip.map(word => ({ word, category: holidayTopic })),
   ],
-  describe: [...describe, ...extraDescribe, ...holidayDescribe],
-  echo: [...describe, ...extraDescribe, ...holidayDescribe].map(([word]) => word),
+  describe: [...describe, ...extraDescribe, ...holidayDescribe, ...partyDescribe],
+  echo: [...describe, ...extraDescribe, ...holidayDescribe, ...partyDescribe].map(([word]) => word),
   frame: frameTitles,
   sync: [...sync, ...syncExtra],
   relay: scenes,
@@ -197,18 +198,23 @@ for (const name of topical) {
   topics.set(name, [...groups.keys()].sort().map(topic => ({name: topic, indexes: groups.get(topic)})))
 }
 
-// These games have one mixed deck plus holiday cards at the end of it. The
-// holiday cards are a topic of their own, and never turn up in the usual mix.
+// These games have one mixed deck plus holiday cards, with any newer cards
+// after them. The holiday cards are a topic of their own, and never turn up
+// in the usual mix.
+const newer = { mime: partyMime, describe: partyDescribe, echo: partyDescribe }
 const seasonal = new Map(Object.entries({
   likely: holidayLikely, punchline: holidayPunchlines, photo: holidayPhotos,
   mime: holidayMime, describe: holidayDescribe, echo: holidayDescribe,
-}).map(([name, cards]) => [name, decks[name].length - cards.length]))
-for (const [name, start] of seasonal) {
-  topics.set(name, [{ name: holidayTopic, indexes: decks[name].map((_, i) => i).slice(start) }])
+}).map(([name, cards]) => {
+  const end = decks[name].length - (newer[name]?.length ?? 0)
+  return [name, new Set(cards.map((_, i) => end - cards.length + i))]
+}))
+for (const [name, indexes] of seasonal) {
+  topics.set(name, [{ name: holidayTopic, indexes: [...indexes] }])
 }
 
 const defaultPools = Object.fromEntries(Object.entries(decks).map(([game, cards]) =>
-  [game, cards.map((_, index) => index).slice(0, seasonal.get(game))]))
+  [game, cards.map((_, index) => index).filter(index => !seasonal.get(game)?.has(index))]))
 
 // Trivia Rush and Bank It share a question history, while each title
 // keeps its own category preferences, pace and round count.
