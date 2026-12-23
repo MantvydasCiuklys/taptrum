@@ -1,0 +1,23 @@
+.turn-board{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px;width:100%;max-width:780px;margin:24px auto 8px}
+.turn-board>div{display:grid;justify-items:center;align-content:center;gap:8px;min-width:0;padding:18px 10px 17px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+.turn-board strong{font:740 clamp(48px,6.4vw,104px)/1 var(--display);letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--light)}
+.turn-board span{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:540;color:var(--text)}
+.turn-board svg{width:18px;height:18px}
+.turn-board .turn-hits{border-color:color-mix(in srgb,var(--lime) 34%,transparent)}
+.turn-board .turn-hits :is(strong,svg){color:var(--lime)}
+.turn-board .hurry{border-color:var(--red)}
+.turn-board .hurry strong{color:var(--red)}
+.turn-board+.flip-next{margin-top:12px}
+/* The big clock takes over from the small one. */
+.match.host:has(.turn-board) .countdown [role=timer]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:no-preference){
+  .turn-hits strong{animation:turn-hit .42s cubic-bezier(.3,1.5,.6,1)}
+  .turn-clock.hurry strong{animation:turn-hit .3s ease-out}
+  @keyframes turn-hit{40%{transform:scale(1.22)}}
+}
+@media(max-width:760px){
+  .turn-board{gap:8px;margin-top:18px}
+  .turn-board>div{padding:13px 5px 12px;border-radius:15px;gap:5px}
+  .turn-board span{font-size:13px;gap:5px}
+  .turn-board svg{width:14px;height:14px}
+}
