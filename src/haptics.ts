@@ -6,6 +6,8 @@ import {nextStep} from './play/round'
 // helps where the browser allows it. Muting the phone turns this off too.
 export function nudge(pattern:number|number[]){
   if(!isEnabled()||document.hidden)return
+  // Browsers refuse, and log it, until this page has been tapped.
+  if(navigator.userActivation?.hasBeenActive===false)return
   try{navigator.vibrate?.(pattern)}catch{/* Optional everywhere. */}
 }
 

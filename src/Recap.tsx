@@ -74,7 +74,10 @@ async function drawRecap(room:Room){
   const quoteHeight=quotes.reduce((sum,_,i)=>sum+wrapped[i].length*56+prompts[i].length*42+104,0)
   const leaders=board.filter(p=>wins[p.id]===wins[board[0].id])
   const title=leaders.length===1?leaders[0].name+' wins the night':leaders.length?'A shared crown':'What a night'
-  const ctx=await printFrame(290+boardHeight+awardHeight+quoteHeight+170,'Game night',title,played+' games')
+  // After midnight it’s still the same night out.
+  const evening=new Date(Date.now()-6*3600_000)
+  const ctx=await printFrame(290+boardHeight+awardHeight+quoteHeight+170,'Game night',title,
+    played+' games · '+evening.toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'}))
   const text=(value:string,x:number,y:number,font:string,color:string,width?:number)=>{
     ctx.font=font
     ctx.fillStyle=color
