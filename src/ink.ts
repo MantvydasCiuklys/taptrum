@@ -54,3 +54,12 @@ export function paint(ctx: CanvasRenderingContext2D, stroke: Stroke) {
   settle(ctx, stroke)
   tip(ctx, stroke)
 }
+
+/** The same line as an SVG path, for drawings that appear inside a scene. */
+export function outline(points: Point[]) {
+  let path = ''
+  const add = (command: string) => (...values: number[]) => { path += command + values.join(' ') }
+  const pen = { moveTo: add('M'), lineTo: add('L'), quadraticCurveTo: add('Q'), beginPath() {}, stroke() {} }
+  paint(pen as unknown as CanvasRenderingContext2D, { color: '', size: 1, points })
+  return path
+}
