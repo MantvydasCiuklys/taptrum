@@ -220,6 +220,7 @@
  .room.lobby .empty-roster{padding:6px 0 15px}
 }
 @media(max-width:349px){
+ .roster-head h2{white-space:nowrap}
  .players .own-seat,.players .rest-seat{grid-column:1/-1}
  .room.lobby .lobby-grid .scan .copy-link:only-child svg{display:none}
  .room.lobby .lobby-grid .scan:has(.qr-link){gap:0 6px;padding-inline:10px}
@@ -270,3 +271,7 @@
 .waiting .fresh-questions input{width:19px;height:19px;flex:none;accent-color:var(--lime,#d2ff54);cursor:pointer;margin:1px 0 0;padding:0}
 .waiting .fresh-questions strong{display:block;font-size:15px;line-height:1.35}
 .waiting .fresh-questions small{display:block;font-weight:450;font-size:13px;line-height:1.45;margin-top:4px;color:var(--muted,#bbbcc6)}
+@media(max-width:310px){
+  .roster-head .text-button{padding-inline:0;gap:5px;font-size:13px}
+  .roster-head h2{font-size:18px}
+}

@@ -100,7 +100,7 @@
 @supports (-webkit-touch-callout:none){html{-webkit-text-size-adjust:100%}}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,fieldset{margin:0}
-body{min-width:300px}
+body{min-width:260px}
 button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
 button{border:none;background:none;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .19s,opacity .18s,color .18s,background-color .18s,border-color .18s;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;line-height:1.25}
 button:disabled{cursor:default}
