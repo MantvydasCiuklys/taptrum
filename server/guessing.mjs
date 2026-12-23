@@ -82,8 +82,12 @@ function answerKey(text) {
   return Object.hasOwn(spellings, key) ? spellings[key] : clueKey(text)
 }
 
+// A slip in a number is a different number.
+const digits = text => text.replace(/\D/g, '')
+
 /** Whether two players meant the same answer, whoever wrote theirs first. */
-export const sameAnswer = (a, b) => answerKey(a) === answerKey(b) || sameWord(a, b) || sameWord(b, a)
+export const sameAnswer = (a, b) => answerKey(a) === answerKey(b) ||
+  (digits(a) === digits(b) && (sameWord(a, b) || sameWord(b, a)))
 
 export function phraseKey(value) {
   return value.normalize('NFKD').toLowerCase().replace(/[\p{M}\p{Default_Ignorable_Code_Point}]/gu, '')

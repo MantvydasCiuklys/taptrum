@@ -1,5 +1,5 @@
 import { shuffle, take } from './deal.mjs'
-import { phraseKey } from './guessing.mjs'
+import { phraseKey, sameAnswer } from './guessing.mjs'
 import { packSketch, unpackSketch } from './strokes.mjs'
 import { check, cleanText } from './validation.mjs'
 
@@ -84,7 +84,7 @@ function addTitle({ frame }, player, value) {
   const { title, decoy } = frame.cards[artist]
   const entries = frame.titles[artist] ?? []
   // Don't say whether it matched the real title or somebody's bluff.
-  check(![title, decoy, ...entries.map(entry => entry.text)].some(taken => phraseKey(taken) === key),
+  check(![title, decoy, ...entries.map(entry => entry.text)].some(taken => sameAnswer(taken, text)),
     'That title is taken. Try a different idea.')
   frame.titles[artist] = [...entries, { author: player.id, text }]
   if (written(frame, player.id) === jobs.length) player.answer = true

@@ -426,7 +426,7 @@ export function museumWrite({ card, players }, player, value) {
   // Never identify whether a match came from a guest, the collection
   // or the house bluff. Keep the accepted text private until voting.
   const taken = [card.use, card.fake, ...players.map(p => p.answer)]
-  check(!taken.some(label => label !== undefined && phraseKey(label) === key),
+  check(!taken.some(label => label !== undefined && sameAnswer(label, text)),
     'That label is taken. Try a different idea.')
   return text
 }
