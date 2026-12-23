@@ -17,7 +17,7 @@ function Entry({room,busy,action,label,button,limit}:Props&{label:string;button:
   const send=()=>{if(text&&!busy)action({type:'answer',round:room.round,value:text})}
   useLastCall(room,false,send)
   return <form className="echo-entry" onSubmit={e=>{e.preventDefault();send()}}>
-    <input value={draft} maxLength={limit} aria-label={label} placeholder={label} autoComplete="off" autoCapitalize="off"
+    <input value={draft} maxLength={limit} aria-label={label} placeholder={label} autoComplete="off" enterKeyHint="send" autoCapitalize="off"
       onChange={e=>edit(e.target.value)}/>
     <button className="primary" disabled={busy||!text}>{button}<Send/></button>
   </form>

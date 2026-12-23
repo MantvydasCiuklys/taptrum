@@ -5,6 +5,7 @@ import Avatar from '../Avatar'
 import type {Props} from '../players'
 import {Responses} from './Party'
 import {useDraft} from './useDraft'
+import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
 import './curio.css'
 
@@ -37,7 +38,7 @@ function Write({room,busy,action}:Props){
         send()
       }}>
         <label>Your fake label
-          <textarea rows={3} maxLength={limit} autoComplete="off" value={draft}
+          <textarea {...returnSends} rows={3} maxLength={limit} autoComplete="off" value={draft}
             placeholder="What might it do?" onChange={e=>edit(e.target.value.replace(/[\r\n]+/g,' '))}/>
         </label>
         <div>

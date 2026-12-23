@@ -37,7 +37,7 @@ export default function Sync({room,busy,action}:Props){
       send()
     }}>
       <p>{intro} If time runs out, we send what you have.</p>
-      <input placeholder="One short answer" aria-label="Your answer" maxLength={36} autoComplete="off"
+      <input placeholder="One short answer" aria-label="Your answer" maxLength={36} autoComplete="off" enterKeyHint="send"
         value={value} onChange={e=>setValue(e.target.value)}/>
       <button className="primary" disabled={busy||!value.trim()}>Lock in<Send/></button>
     </form>}

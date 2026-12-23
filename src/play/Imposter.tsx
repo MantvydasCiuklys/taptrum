@@ -69,7 +69,7 @@ function LastGuess(props:Props){
     {room.answer!==undefined?<Hint positive label={'Your guess: '+room.answer}/>:<>
       <p className="phone-help">{room.closeWords?'You had the odd word, '+room.word+'. What did everyone else have?':'Name the secret word to take 500 points.'}</p>
       <form className="guess" onSubmit={e=>{e.preventDefault();send()}}>
-        <input value={draft} maxLength={40} placeholder="The word was…" aria-label="Your guess" autoComplete="off" autoCorrect="off"
+        <input value={draft} maxLength={40} placeholder="The word was…" aria-label="Your guess" autoComplete="off" enterKeyHint="send" autoCorrect="off"
           onChange={e=>edit(e.target.value)}/>
         <button className="primary" aria-label="Submit guess" disabled={busy||!text}><Send/></button>
       </form>
