@@ -78,6 +78,20 @@ test('the round begins once every phone has read the rules', () => {
   assert.equal(room.round, 1, 'A late tap changes nothing')
 })
 
+test('someone who leaves while reading the rules does not hold up the rest', () => {
+  for (const leave of [(room, p) => leavePlayer(room, p), (room, p) => send(room, room.host, { type: 'kick', id: p.id })]) {
+    const room = lobby('quiz', 3)
+    send(room, room.host, { type: 'start', intro: true })
+    const [first, second, third] = room.players
+    leave(room, first)
+    assert.equal(room.phase, 'intro', 'Nobody has read them yet')
+    send(room, second, { type: 'gotIt' })
+    assert.equal(room.phase, 'intro')
+    leave(room, third)
+    assert.equal(room.phase, 'play')
+  }
+})
+
 test('nobody misses the vote for taking a photo', t => {
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1_800_000_000_000 })
   const room = lobby('photo', 3)

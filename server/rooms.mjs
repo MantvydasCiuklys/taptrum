@@ -867,6 +867,8 @@ export function leavePlayer(room, seat) {
     else room.order = room.order.filter((id, i) => i < room.round || id !== seat.id)
     checkPerformer(room)
   }
+  // The rest of the group may have been waiting for this person to read the rules.
+  beginOnceRead(room)
 }
 
 function hostAction(room, action, seat) {
@@ -1137,6 +1139,13 @@ function setPosterConsent(room, player, allow) {
   else delete permissions[player.id]
 }
 
+// Start as soon as everyone here has read the rules.
+function beginOnceRead(room) {
+  if (room.phase !== 'intro' || tooFewPlayers(room) || tooFewOnline(room)) return
+  const here = room.players.filter(p => p.token !== null && ready(p))
+  if (here.length && here.every(p => p.readRules === room.gameInstance)) beginFirstRound(room)
+}
+
 function beginFirstRound(room) {
   check(!tooFewPlayers(room), 'Too many players have left. Go back to the lobby.')
   check(!tooFewOnline(room), 'Someone’s phone is offline. Wait for them to reconnect.')
@@ -1233,8 +1242,7 @@ export function playAction(room, seat, action) {
     // The last tap can land just after the host has started the round.
     if (room.phase !== 'intro') return
     player.readRules = room.gameInstance
-    const here = room.players.filter(ready)
-    if (!tooFewPlayers(room) && !tooFewOnline(room) && here.every(p => p.readRules === room.gameInstance)) beginFirstRound(room)
+    beginOnceRead(room)
     return
   }
   if (action.type === 'taleLie') return taleLie(room, player, action)
