@@ -69,6 +69,7 @@ function Countdown({room,busy,action}:Props){
 function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
   const control=room.me==='host'||room.me===room.remote
   const sec=Math.ceil(remaining(room)/1000)
+  const scored=!room.teams&&!isTeam(room.game)&&room.players.length>1&&room.players.some(p=>p.score>0)
   return <section className="take-break" aria-live="polite">
     <span><Pause/></span>
     <h1>Game paused</h1>
@@ -76,6 +77,9 @@ function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
     {control?<><button className="primary" disabled={busy} onClick={()=>action({type:'unpause'})}><Play/>Resume game</button>
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button></>:
       <p className="phone-hint">The host will resume the game.</p>}
+    {scored&&<div className="break-scores"><h2>Scores so far</h2><ScoreList room={room}/></div>}
+    {room.me==='host'&&!room.sharedPhone&&!room.practice&&room.players.length<12&&
+      <p className="break-invite">Someone just arrived? Room code <b>{room.code}</b></p>}
   </section>
 }
 
