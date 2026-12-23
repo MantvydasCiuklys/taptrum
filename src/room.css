@@ -624,3 +624,17 @@
   position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;padding:2px;border-radius:50%;
   background:var(--lime);color:#141615;stroke-width:4;box-shadow:0 0 0 2px var(--bg)
 }
+@media(max-width:699px){
+  .answer-faces:has(>:nth-child(9)){gap:0}
+  .answer-faces:has(>:nth-child(9))>span+span{margin-left:-5px}
+  .answer-faces:has(>:nth-child(9)) .avatar{box-shadow:0 0 0 2px var(--bg)}
+  .match .answer-faces:has(>:nth-child(9)) .done>svg.lucide-check{display:none}
+}
+/* How many places someone climbed this round. */
+.scores>div{position:relative}
+.climb{
+  position:absolute;left:-4px;top:-10px;display:flex;align-items:center;padding:1px 7px 1px 3px;border-radius:10px;
+  background:var(--lime);color:#141615;font-size:12px;font-weight:750;line-height:1.35
+}
+.climb svg{width:13px;height:13px;stroke-width:3.4}
+@media(prefers-reduced-motion:no-preference){.climb{animation:place-in .35s 1.35s ease-out both}}

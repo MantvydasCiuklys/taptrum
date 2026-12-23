@@ -1,4 +1,5 @@
-import { Crown, WifiOff } from 'lucide-react'
+import {useEffect,useRef} from 'react'
+import { ChevronUp, Crown, WifiOff } from 'lucide-react'
 import Avatar from './Avatar'
 import {TeamMark} from './TeamMark'
 import {finale,hidesStandings,podium,standing} from './finale'
@@ -25,15 +26,48 @@ export function Face({player,small=false}:{player:Player;small?:boolean}){
   </span>
 }
 
+const place=(scores:number[],mine:number)=>scores.filter(n=>n>mine).length
+
+// Start the rows in the order from before this round, then let whoever
+// overtook somebody slide past them.
+function useOvertakes(ranking:Player[],enabled:boolean){
+  const list=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    if(!enabled||matchMedia('(prefers-reduced-motion:reduce)').matches)return
+    const before=ranking.map((_,i)=>i).sort((a,b)=>(ranking[b].score-ranking[b].gain)-(ranking[a].score-ranking[a].gain)||a-b)
+    if(before.every((from,to)=>from===to))return
+    // Wait until the round has been fitted to the screen.
+    const frame=requestAnimationFrame(()=>{
+      const rows=[...list.current?.children??[]] as HTMLElement[]
+      const spots=rows.map(row=>row.getBoundingClientRect())
+      before.forEach((now,old)=>{
+        if(now===old||!rows[now]||!rows[old])return
+        const zoom=spots[now].width/rows[now].offsetWidth
+        const start='translate('+(spots[old].left-spots[now].left)/zoom+'px,'+(spots[old].top-spots[now].top)/zoom+'px)'
+        rows[now].animate([{transform:start},{transform:start,offset:.45,easing:'cubic-bezier(.5,0,.2,1)'},{transform:'none'}],1500)
+      })
+    })
+    return ()=>cancelAnimationFrame(frame)
+    // Only once, when the results appear.
+  },[])
+  return list
+}
+
 export function ScoreList({room,final=false}:{room:Room;final?:boolean}){
   const secret=!final&&hidesStandings(room)
   const ranking=(final?standing(room):room.players.slice()).sort((a,b)=>secret?b.gain-a.gain:b.score-a.score)
+  // Climbing only means something once people have points to be overtaken on.
+  const past=ranking.map(p=>p.score-p.gain)
+  const moving=!final&&!secret&&past.some(n=>n>0)
+  const list=useOvertakes(ranking,moving&&room.me==='host')
   const {step}=finale(final?ranking.map(p=>p.score):[])
+  const climb=(p:Player)=>moving?Math.max(0,place(past,p.score-p.gain)-place(ranking.map(o=>o.score),p.score)):0
   // The shared screen puts the top three on steps, with everyone else below.
   const steps=final&&room.me==='host'?podium(room):undefined
-  const rows=<div className={'scores'+(final?' final-scores':'')}>{ranking.map((p,i)=>steps&&i<3?null:
+  const rows=<div ref={list} className={'scores'+(final?' final-scores':'')}>{ranking.map((p,i)=>steps&&i<3?null:
     <div key={p.id} className={p.id===room.me?'mine':''} style={step?{animationDelay:.35+step*(ranking.length-1-i)+'s'}:undefined}>
       {!secret&&ranking[0].score>0&&<span className="rank">{p.score===ranking[0].score&&p.score>0?<Crown/>:ranking.findIndex(s=>s.score===p.score)+1}</span>}
+      {climb(p)>0&&<span className="climb" aria-label={'Up '+climb(p)}><ChevronUp/>{climb(p)}</span>}
       <Face player={p} small/>
       <span className="player-points">
         {!final&&p.gain>0&&<b className="earned">+{p.gain.toLocaleString()}</b>}

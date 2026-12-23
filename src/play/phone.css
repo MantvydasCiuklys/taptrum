@@ -175,7 +175,7 @@
   background:var(--panel);border:1px solid var(--line);border-radius:16px;animation:result-in .35s ease-out both
 }
 .my-result.gained{background:#d2ff5414;border-color:#d2ff5452}
-.my-gain,.my-total{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.my-gain,.my-total{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.2}
 .my-gain small{font-size:14px;font-weight:600;color:var(--text)}
 .my-score.my-result .my-gain strong{font:760 23px/1.15 var(--display);letter-spacing:-.03em;color:#fff}
 .my-score.my-result.gained .my-gain strong{color:var(--lime);font-size:27px}
