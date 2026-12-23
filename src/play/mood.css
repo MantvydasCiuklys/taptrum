@@ -55,7 +55,6 @@
 }
 .mood-field .pin-surface:active{transform:none}
 .pin-surface::after{content:"";position:absolute;inset:-11%}
-.mood-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .pin-crosshair,.mood-point,.mood-ring,.guess-dot{position:absolute;translate:-50% -50%;pointer-events:none}
 .pin-crosshair{
   z-index:2;width:11px;height:11px;border:2px solid white;

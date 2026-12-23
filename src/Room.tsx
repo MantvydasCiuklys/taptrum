@@ -11,6 +11,7 @@ import {GroupPrompt} from './GroupPrompt'
 import {Briefing} from './Briefing'
 import {useFit} from './useFit'
 import {TeamBoard,teamResult} from './Teams'
+import {Announcer} from './Announcer'
 import {CheerBar,CheerStage} from './Cheers'
 import { Face, ScoreList, type Props } from './players'
 import {screens} from './play/screens'
@@ -107,11 +108,12 @@ export default function Stage(props:GameProps&{returnLobby:()=>void}){
     return r.receivedAt===undefined?r:{...r,serverNow:r.serverNow+Math.max(0,Date.now()-r.receivedAt)}
   },[props.room])
   useHostKeys(room,props.busy,props.action)
-  if(room.phase==='intro')return <Briefing {...props} room={room}/>
+  const intro=room.phase==='intro'
   return <>
-    {room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>}
-    <CheerBar room={room} socket={props.socket}/>
-    <CheerStage room={room} socket={props.socket}/>
+    {room.me!=='host'&&<Announcer room={room}/>}
+    {intro?<Briefing {...props} room={room}/>:room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>}
+    {!intro&&<CheerBar room={room} socket={props.socket}/>}
+    {!intro&&<CheerStage room={room} socket={props.socket}/>}
   </>
 }
 export function Round(props:Props & {socket?:Socket}){
