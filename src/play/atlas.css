@@ -48,6 +48,11 @@
  .atlas-title{margin-bottom:16px}
  .atlas-title .map-caption{font-size:15px}
 }
+/* Beside the map an upright tablet cuts names short; below it there is room. */
+@media(min-width:600px) and (max-width:900px) and (orientation:portrait){
+ .host .landed .pin-board{display:block}
+ .host .closest-pins{display:grid;grid-template-columns:1fr 1fr;max-height:none;margin-top:14px;padding:0}
+}
 @media(max-width:460px){
  .player .earth-frame{aspect-ratio:1.35}
  .map-tools button{width:34px;height:40px}
