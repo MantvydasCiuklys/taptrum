@@ -92,6 +92,29 @@ test('someone who leaves while reading the rules does not hold up the rest', () 
   }
 })
 
+test('a phone that locks while its owner reads the rules gets a moment to return', t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1_800_000_000_000 })
+  const room = lobby('quiz', 3)
+  room.host.socket = null
+  send(room, room.host, { type: 'start', intro: true })
+  const [locked, ...others] = room.players
+  for (const p of others) send(room, p, { type: 'gotIt' })
+  const drop = () => {
+    locked.connected = false
+    waitForAnswer(room, locked)
+  }
+  drop()
+  t.mock.timers.tick(4_000)
+  locked.connected = true
+  t.mock.timers.tick(6_000)
+  assert.equal(room.phase, 'intro', 'They came back to finish reading')
+  drop()
+  t.mock.timers.tick(7_000)
+  assert.equal(room.phase, 'intro')
+  t.mock.timers.tick(2_000)
+  assert.equal(room.phase, 'play')
+})
+
 test('nobody misses the vote for taking a photo', t => {
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1_800_000_000_000 })
   const room = lobby('photo', 3)
