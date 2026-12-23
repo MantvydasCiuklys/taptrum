@@ -14,7 +14,19 @@ export class Glide extends Component<Props>{
     if(before.round!==round||before.phase===phase||phase!=='reveal'||!board.current||steady())return null
     return new Map([...board.current.querySelectorAll(parts)].map(part=>[part,part.getBoundingClientRect()]))
   }
-  componentDidUpdate(_:Props,__:unknown,places:Map<Element,DOMRect>|null){
+  // The board's ref is only set once the whole page is in place.
+  componentDidMount(){queueMicrotask(()=>this.deal())}
+  // A new question arrives with its choices one after another, so it's plain
+  // that the game moved on.
+  deal(){
+    const {phase,board}=this.props
+    if(phase!=='play'||!board.current||steady())return
+    board.current.querySelectorAll(parts).forEach((part,i)=>part.animate(
+      [{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],
+      {duration:260,delay:Math.min(i,8)*45,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))
+  }
+  componentDidUpdate(before:Props,_:unknown,places:Map<Element,DOMRect>|null){
+    if(before.round!==this.props.round)this.deal()
     if(!places?.size)return
     // Wait until the round has been fitted to the screen again.
     requestAnimationFrame(()=>places.forEach((from,part)=>{

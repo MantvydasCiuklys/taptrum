@@ -45,7 +45,7 @@
 .tv-ready>span.positive{color:var(--lime);gap:6px}
 .tv-rules{border-top:1px solid var(--line);padding-top:25px}
 .tv-rules h2{font-size:23px}
-.tv-rules p{font-size:22px;margin-top:10px;line-height:1.46;color:#c5c5cf;text-wrap:pretty}
+.tv-rules .rule-lines{font-size:22px;margin-top:14px;color:#d5d5dd}
 .tv-guests{margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tv-guests li{
   list-style:none;background:var(--panel);border-radius:13px;font-size:21px;
@@ -327,3 +327,4 @@
   .big-board .parcel-trail{margin:18px 0 0}
   .big-board .parcel-trail>div{grid-template-columns:90px 1.2fr 1fr;padding:12px 15px;font-size:19px}
 }
+.tv-guests+.tv-rules{margin-top:28px}
