@@ -276,11 +276,14 @@
   .roster-head .text-button{padding-inline:0;gap:5px;font-size:13px}
   .roster-head h2{font-size:18px}
 }
-/* A phone held sideways: start with the QR code, not the space above it. */
-@media(min-width:761px) and (max-height:500px){
+/* A phone held sideways or a streaming stick: start with the QR code, not the space above it. */
+@media(min-width:761px) and (max-height:620px){
  .room.lobby{padding:8px 0}
  .room.lobby .lobby-title{margin-bottom:8px}
  .room.lobby .scan{justify-content:flex-start;padding-block:12px}
  .room.lobby .scan h2{display:none}
  .room.lobby .roster{padding-block:12px}
+ .room.lobby .scan-demo{display:none}
+ .room.lobby .empty-roster{min-height:0;padding-block:6px 10px}
+ .room.lobby .lobby-setting{padding:7px 0}
 }
