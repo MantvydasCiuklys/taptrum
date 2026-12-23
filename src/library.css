@@ -387,3 +387,11 @@
   .library-header .cast-button span{display:inline}
   .library-header .cast-button{padding-inline:9px}
 }
+/* Folding phones, and phones set to show everything larger. */
+@media(max-width:310px){
+  .library-header .brand{font-size:0;gap:0}
+  .library-header .brand img{width:26px}
+  .new-games .shelf-heading h2{white-space:nowrap;font-size:18px}
+  .new-games .shelf-heading h2 span,.shelf-nav .see-new{white-space:nowrap}
+  .new-games .shelf-nav .icon{display:none}
+}

@@ -143,3 +143,16 @@
 /* Keep the icon beside the first word when a centered note wraps. */
 .hint.positive,p.privacy{display:block;text-align:center;text-wrap:balance}
 :is(.hint.positive,p.privacy)>svg{display:inline-block;vertical-align:-.2em;margin-right:8px}
+
+/* Folding phones, and phones set to show everything larger. */
+.countdown [role=timer],.shop-receipt header small{white-space:nowrap}
+@media(max-width:330px){
+  .number-entry label{padding-inline:10px;font-size:16px}
+  .number-entry input{min-width:84px}
+  .sequence-controls button{white-space:nowrap}
+  .sequence-controls button:first-child svg{display:none}
+  .who-got-it>div:not(:has(>:nth-child(5))){grid-template-columns:minmax(0,1fr)}
+  .who-got-it>div:not(:has(>:nth-child(5))) button{min-height:48px}
+  .who-got-it>div:has(>:nth-child(5)) .face{font-size:14px;gap:5px}
+  .who-got-it>div:has(>:nth-child(5)) .avatar{width:24px!important;height:24px!important}
+}
