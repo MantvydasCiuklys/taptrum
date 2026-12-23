@@ -173,7 +173,7 @@ export const extraSpotted = [
   { category: 'At a party', prompt: 'A guest gestures a big hug' },
   { category: 'At a party', prompt: 'Someone saves a seat' },
   { category: 'At a party', prompt: '“What’s playing?”' },
-  { category: 'At a party', prompt: 'Someone brings a homemade dish' },
+  { category: 'At a party', prompt: 'Someone brings a dish they made' },
   { category: 'At a party', prompt: 'A guest gives a big grin' },
   { category: 'At a party', prompt: 'Two guests wear the same color' },
   { category: 'At a party', prompt: 'Two guests point the same way' },

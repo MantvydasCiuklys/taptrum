@@ -68,6 +68,7 @@ button.belt-case:active .suitcase{transform:scale(.93)}
 .sample-side .belt-meter{margin-top:10px}
 @container bags (max-width:345px){
  .belt-case.mine .bag-ticket b{display:none}
+ .bag-ticket{letter-spacing:-.03em}
  .bag-ticket b{font-size:12px}
  .belt-head .cart-count{font-size:15px}
 }
