@@ -1,4 +1,3 @@
-import './farewell.css'
 import './olderBrowsers'
 import {helpOlderBrowser} from './compat'
 import { cloudSocket } from './cloud'
@@ -36,6 +35,7 @@ import './style.css'
 import './room.css'
 import './lobby.css'
 import './library.css'
+import './farewell.css'
 // Keep both small control styles in the shell so the browser doesn't have
 // to wait for a second stylesheet request before showing the game shelf.
 import './picker.css'
