@@ -28,12 +28,12 @@ function Standings({room,close}:{room:Room;close:()=>void}){
   </div>
 }
 
-export function Tonight({room}:{room:Room}){
+export function Tonight({room,ended}:{room:Room;ended?:boolean}){
   const {games:results,wins}=room.night
   const leaders=room.players.filter(p=>!p.left).sort((a,b)=>(wins[b.id]||0)-(wins[a.id]||0))
   const most=wins[leaders[0]?.id]||0
   return <>
-    <p>Finish first with at least one point to earn a win. Tied leaders each get a win.{room.teams?" In team games, the whole winning team does.":""}</p>
+    {!ended&&<p>Finish first with at least one point to earn a win. Tied leaders each get a win.{room.teams?" In team games, the whole winning team does.":""}</p>}
     <div className="night-scores">
       {leaders.map(p=><div key={p.id} className={p.id===room.me?'mine':''}>
         <Face player={p} small/>

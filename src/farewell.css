@@ -1,0 +1,8 @@
+.farewell{width:min(100% - 32px,560px);margin:0 auto;padding:clamp(26px,6vh,60px) 0 40px}
+.farewell-badge{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 18px;border-radius:50%;background:#d2ff541a;color:var(--lime)}
+.farewell-badge svg{width:32px;height:32px}
+.farewell>h1{text-align:center;text-wrap:balance;overflow-wrap:anywhere;font:750 clamp(30px,8vw,44px)/1.12 var(--display);letter-spacing:-.045em}
+.farewell-note{text-align:center;margin:10px 0 26px;color:var(--text);font-size:17px}
+.farewell h3{margin-top:28px}
+.farewell-done{display:flex;margin:32px auto 0;min-width:min(100%,260px);justify-content:center}
+@media(max-width:539px){.farewell-done{width:100%}}
