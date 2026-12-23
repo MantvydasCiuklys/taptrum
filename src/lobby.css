@@ -320,3 +320,21 @@
 @media(max-width:374px){
   .lobby-title :is(.change-game,.open-night) svg{display:none}
 }
+.scan .join-address b{color:#fff;font-weight:650;overflow-wrap:anywhere}
+.lobby-title .then{white-space:nowrap}
+.instructions p.then{color:#e4e4ee;font-weight:560}
+.standby svg{width:19px;height:19px;color:#ffcf95}
+@media(max-width:760px){
+  .room.lobby .lobby-grid .scan:has(.qr-link)>p.join-address{display:block;grid-row:4;grid-column:1/-1;margin-top:10px;font-size:14px}
+}
+/* People read this one from the sofa while they join. */
+@media(min-width:1600px) and (min-height:900px){
+  .room.lobby{zoom:1.2;padding-block:20px}
+  .room.lobby dialog{zoom:calc(1/1.2)}
+  .room.lobby :is(.players .face,.min-count,.scan p){font-size:18px}
+}
+@media(min-width:2300px) and (min-height:1250px){
+  .room.lobby{zoom:1.6}
+  .room.lobby dialog{zoom:calc(1/1.6)}
+}
+.room .here-button.primary{color:#15170c}

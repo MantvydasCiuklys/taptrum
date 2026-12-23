@@ -419,3 +419,4 @@ fieldset,legend{border:0;padding:0;min-width:0}
  .in-room .topbar{height:56px}
 }
 .join-form input[aria-invalid=true]{border-color:#ff8f9a;box-shadow:0 0 0 1px #ff8f9a}
+.invite-note{margin:-6px 0 18px;font-size:15px;color:var(--text)}

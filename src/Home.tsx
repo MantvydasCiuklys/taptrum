@@ -97,6 +97,7 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
   }}>
     {linked?<h1>Join {edit?'a room':<>room <b>{code}</b><button type="button" className="icon" onClick={()=>editCode(true)} aria-label="Edit room code"><Pencil/></button></>}</h1>:
       <ModalTitle>{hosting?'Host and play':'Join a room'}</ModalTitle>}
+    {linked&&!edit&&!back&&!resume&&<p className="invite-note">Play from this phone. No app or account needed.</p>}
     {hosting?<p className="hosting-explainer">You’ll control the game and play here. Keep this screen private once you start.</p>:
       edit&&<label>Room code<input autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()} autoCapitalize="characters" autoComplete="off" placeholder="ABCD" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))} aria-invalid={wrong==='code'||undefined}/></label>}
     {wrong==='code'&&!hosting&&edit&&problem}

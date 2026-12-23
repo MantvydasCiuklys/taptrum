@@ -192,7 +192,7 @@ export function NightButton(props:Props){
       onClick={()=>setPanel('queue')}>
       {control?<ListPlus/>:selected?<Check/>:<Heart/>}
       <span>{control?'Queue':selected?'Your suggestion':'Suggest a game'}</span>
-      {number>0?<b>{number}</b>:requests>0&&control?<i role="img" aria-label="New suggestions"/>:null}
+      {number>0&&control?<b>{number}</b>:requests>0&&control?<i role="img" aria-label="New suggestions"/>:null}
     </button>
     {(panel==='mix'||panel==='lists')?<Modal key={panel} className="night" close={back}>
       <Lineups {...props} kind={panel} back={back}/>

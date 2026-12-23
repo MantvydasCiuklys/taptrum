@@ -6,7 +6,7 @@ import {
 import { watchBacklog } from './backlog.mjs'
 import { atLimit, clientKey, venue, windowLimit } from './clients.mjs'
 import { guard, reportScreen } from './contain.mjs'
-import { hostAway, hostGrace } from './hosting.mjs'
+import { hostAway, hostBlink, hostGrace, hostOffline } from './hosting.mjs'
 import { clearPhotos, photoAlbum } from './photo.mjs'
 import { claimSeat, withdrawClaim } from './rejoin.mjs'
 import { attachScreens } from './screens.mjs'
@@ -115,11 +115,13 @@ function enter(service, socket, action) {
   return { room, seat }
 }
 
-// Tell the players once the host has been gone long enough for one of them to take over.
+// Tell the players that the host dropped, and later that one of them may take over.
 function offerHosting(rooms, room) {
-  setTimeout(() => guard('host grace', room, () => {
-    if (rooms.get(room.code) === room && hostAway(room)) publish(room)
-  }), hostGrace + 50).unref()
+  for (const [wait, due] of [[hostBlink, hostOffline], [hostGrace, hostAway]]) {
+    setTimeout(() => guard('host grace', room, () => {
+      if (rooms.get(room.code) === room && due(room)) publish(room)
+    }), wait + 50).unref()
+  }
 }
 
 function depart(rooms, { room, seat }, leaving) {

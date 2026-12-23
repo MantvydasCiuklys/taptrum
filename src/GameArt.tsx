@@ -35,9 +35,9 @@ export function GameArt({id,size,priority=false,animated=false}:Props) {
   </div>
 }
 
-export function GameMeta({id,players=0}:{id:Game;players?:number}){
+export function GameMeta({id,players=0,short=0}:{id:Game;players?:number;short?:number}){
   const game=games[id]
   return <div className="game-meta">
-    <span><Users/><span>{game.min}–12<em> players</em></span></span><i/><span><Clock3/>{players&&game.seconds?minutes(id,players)+' min':game.duration}</span>
+    <span className={short?'needs-more':undefined}><Users/><span>{short?'Needs '+short+' more':<>{game.min}–12<em> players</em></>}</span></span><i/><span><Clock3/>{players&&game.seconds?minutes(id,players)+' min':game.duration}</span>
   </div>
 }

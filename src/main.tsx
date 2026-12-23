@@ -1,3 +1,4 @@
+import './farewell.css'
 import './olderBrowsers'
 import {helpOlderBrowser} from './compat'
 import { cloudSocket } from './cloud'
@@ -58,6 +59,12 @@ const Account = accountsAvailable
   ? lazy<React.ComponentType>(()=>import('./Account').catch(()=>({default:()=>null})))
   : null
 const Tonight=lazy(()=>import('./Night').then(mod=>({default:mod.Tonight})))
+// Rooms that close on a guest without a game night to look back on.
+const sentHome:Record<string,string>={
+  'The host ended the room.':'The host ended the room',
+  'The host removed you from the room.':'The host removed you from the room',
+  'This room expired.':'This room has closed',
+}
 const Farewell=lazy(()=>import('./Farewell'))
 const SaveGroup=lazy(()=>import('./SaveGroup'))
 
@@ -106,6 +113,7 @@ function App(){
   // The latest view with the night's results, kept for after the room closes.
   const results = useRef<Room|null>(null)
   const [farewell,setFarewell]=useState<Room|null>(null)
+  const [closed,setClosed]=useState('')
   const active = useRef(false)
   const host = room?.me==='host'||room?.hosting
   const seated=room??reservation
@@ -321,6 +329,7 @@ function App(){
       if(results.current?.code!==next.code)results.current=null
       if(next.night?.played)results.current=next
       setFarewell(null)
+      setClosed('')
       setRoom(next)
       setRestoring(false)
     }
@@ -328,6 +337,7 @@ function App(){
       .on('state',onState).on('closed',(reason:string)=>{
         if(offerRejoin(reason,currentSeat()?.code))return
         const night=results.current
+        const guest=last.current&&last.current.me!=='host'
         results.current=null
         clearRoom(reason)
         // A host has seen the results already, so one game isn't worth a stop.
@@ -335,6 +345,11 @@ function App(){
         if(ended&&night&&!night.sharedPhone&&night.night.played>(night.me==='host'?1:0)){
           setNotice('')
           setFarewell(night)
+          window.scrollTo(0,0)
+        }else if(guest&&sentHome[reason]){
+          // Without this, a guest lands among the games with no idea why.
+          setNotice('')
+          setClosed(reason)
           window.scrollTo(0,0)
         }
       })
@@ -412,6 +427,7 @@ function App(){
   const goHome = ()=>{
     if(seated)return show('exit')
     setFarewell(null)
+    setClosed('')
     show(null)
     if(!panel){resetHome(v=>v+1);window.scrollTo(0,0)}
   }
@@ -458,6 +474,13 @@ function App(){
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
       farewell ? <Suspense fallback={<main className="loading" role="status">Loading…</main>}><Farewell room={farewell} close={goHome}/></Suspense> :
+      closed ? <main className="farewell sent-home">
+        <span className="farewell-badge"><LogOut/></span>
+        <h1 role="status">{sentHome[closed]}</h1>
+        <p className="farewell-note">Got another code? You can jump straight in.</p>
+        <button className="primary farewell-done" onClick={()=>show('join')}><ScanLine/>Join another room</button>
+        <button className="text-button" onClick={goHome}>Browse games</button>
+      </main> :
       <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={hostGame}/> :
       <Safety socket={socket} step={[room.phase,room.gameInstance,room.round,room.stage].join()} returnLobby={host&&room.phase!=='lobby'?()=>show('lobby'):undefined}>
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
@@ -483,7 +506,7 @@ function App(){
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
-        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':'This closes the room for all players and clears the scores.':(room&&room.players.some(p=>p.id===room.me&&(p.score>0||room.night?.wins[p.id]>0))?'You’ll give up your seat and your points.':'You’ll give up your seat.')+' To come back, use code '+seated.code+'.'}</p>
+        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':room?.night&&room.night.played>0?'This closes the room. Everyone gets to see how the night went.':'This closes the room for all players.':(room&&room.players.some(p=>p.id===room.me&&(p.score>0||room.night?.wins[p.id]>0))?'You’ll give up your seat and your points.':'You’ll give up your seat.')+' To come back, use code '+seated.code+'.'}</p>
         {panel==='exit'&&room&&(room.phase==='lobby'||room.phase==='final')&&room.night.played>1&&
           <button className="text-button exit-recap" onClick={()=>show('recap')}><Trophy/>See tonight’s recap first</button>}
         {panel==='exit'&&room?.hosting&&<PassOn room={room} busy={busy||offline} action={action}/>}

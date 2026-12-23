@@ -6,3 +6,7 @@
 .farewell h3{margin-top:28px}
 .farewell-done{display:flex;margin:32px auto 0;min-width:min(100%,260px);justify-content:center}
 @media(max-width:539px){.farewell-done{width:100%}}
+.sent-home{text-align:center}
+.sent-home .farewell-note{margin-bottom:0}
+.sent-home .text-button{margin:14px auto 0}
+.sent-home .farewell-note{text-wrap:balance}

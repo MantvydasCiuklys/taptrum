@@ -36,7 +36,7 @@ import { validBrush, validPoints } from './strokes.mjs'
 import { screenSeat } from './screens.mjs'
 import { guard, report } from './contain.mjs'
 import { noteFeat, noteRound } from './recap.mjs'
-import { handHosting, hostAway } from './hosting.mjs'
+import { handHosting, hostAway, hostOffline } from './hosting.mjs'
 import { answerClaim, pendingClaims } from './rejoin.mjs'
 import { postcards, forgetPostcards, makePostcard } from './postcards.mjs'
 export { check, InvalidAction } from './rules.mjs'
@@ -220,6 +220,7 @@ export function roomState(room, seat) {
   }
   Object.assign(base, friendView(room, player), teamsView(room))
   if (room.host.playerId) base.phoneMode = true
+  if (seat !== room.host && hostOffline(room)) base.hostOffline = true
   if (seat !== room.host && seat !== screenSeat && hostAway(room)) base.hostAway = room.host.playerId ? 'phone' : 'screen'
   if (rulesFor(room).rotates) base.turns = turnsEach(room)
   // Give the next performer a moment to prepare. Flip It and Plot Twist

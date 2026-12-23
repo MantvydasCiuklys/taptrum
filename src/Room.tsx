@@ -73,10 +73,10 @@ function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
   return <section className="take-break" aria-live="polite">
     <span><Pause/></span>
     <h1>Game paused</h1>
-    <p>{sec===1?'1 second':sec+' seconds'} left in this {room.stage?'stage':'round'}.</p>
+    <p>{sec===1?'1 second':sec<60?sec+' seconds':Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')} left in this {room.stage?'stage':'round'}.</p>
     {control?<><button className="primary" disabled={busy} onClick={()=>action({type:'unpause'})}><Play/>Resume game</button>
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button></>:
-      <p className="phone-hint">The host will resume the game.</p>}
+      <p className="phone-hint">{room.hostOffline?'Host reconnecting…':'The host will resume the game.'}</p>}
     {scored&&<div className="break-scores"><h2>Scores so far</h2><ScoreList room={room}/></div>}
     {room.me==='host'&&!room.sharedPhone&&!room.practice&&room.players.length<12&&
       <p className="break-invite">Someone just arrived? Room code <b>{room.code}</b></p>}
@@ -250,7 +250,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     </>}
     {reveal&&host&&scored&&!hidesStandings(room)&&<TeamBoard room={room}/>}
     {reveal&&host&&scored&&<ScoreList room={room}/>}
-    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}{left>0&&<span className="next-in">{left}s</span>}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">{left>0?(room.round<room.total?step.label+' in ':'Final scores in ')+left+'s':'Waiting for the host…'}</p>)}
+    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}{left>0&&<span className="next-in">{left}s</span>}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">{left>0?(room.round<room.total?step.label+' in ':'Final scores in ')+left+'s':room.hostOffline?'Host reconnecting…':'Waiting for the host…'}</p>)}
   </main></div>
 }
 
@@ -320,6 +320,6 @@ export function Results({room,action,busy}:Props){
         <button className="secondary" disabled={busy} onClick={()=>action({type:'lobby'})}><ArrowLeft/>Back to lobby</button>
         <button className={room.queue.length?"secondary":"primary"} disabled={!ready||busy} onClick={()=>action({type:'start',intro:true,widen:widen||undefined,restartPack:replayPack(room)})}><RotateCcw/>{replayPack(room)?'Replay pack':'Play again'}</button>
       </>}
-    </div>:<p>Waiting for the host…</p>}
+    </div>:<p>{room.hostOffline?'Host reconnecting…':'Waiting for the host…'}</p>}
   </main></div>
 }
