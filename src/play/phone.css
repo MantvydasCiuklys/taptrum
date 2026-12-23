@@ -195,3 +195,18 @@
 .choice.missed .letter{background:#ff7d7d2e;color:#ffb3b3}
 .choice.missed .your-choice{background:#ffb3b3;color:#2a0d10}
 .choice.missed .trivia-tally i{background:#ff8f8f!important}
+
+/* Seven people or more would fill two screens with roomy rows. Set them as
+   one tight table, so most of the group is in view at once. */
+@media(max-width:600px){
+  .match.player :is(.identity-list,.timing-results,.signal-results,.recall-results):has(>:nth-child(7)){gap:3px}
+  .match.player :is(.identity-list,.timing-results,.signal-results,.recall-results):has(>:nth-child(7))>div{
+    min-height:42px;padding:4px 10px;border-radius:9px
+  }
+  .theme-identity .match.player .identity-list:has(>:nth-child(7))>div{gap:0 12px}
+  .match.player :is(.identity-list,.timing-results,.signal-results,.recall-results):has(>:nth-child(7)) .avatar{width:25px!important;height:25px!important}
+  .match.player .pair-groups section>div:has(>:nth-child(7)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+  .match.player .pair-groups section>div:has(>:nth-child(7)) .face{justify-content:flex-start;gap:7px;font-size:14px;text-align:left}
+  .match.player .pair-groups section>div:has(>:nth-child(7)) .name{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+  .match.player .pair-groups section>div:has(>:nth-child(7)) .avatar{width:25px!important;height:25px!important}
+}
