@@ -23,3 +23,14 @@ test('every market map shows 16 different stalls and one of them fits all clues'
     assert.deepEqual([...fits], [room.card.correct])
   }
 })
+
+test('market clues rarely repeat a kind', () => {
+  let repeats = 0
+  for (let i = 0; i < 200; i++) {
+    const players = Array.from({ length: 4 }, (_, id) => ({ id, connected: true }))
+    const { clues } = marketDeal({ game: 'market', round: 2, players, history: {}, settings: {} })
+    assert.equal(clues.length, 4)
+    if (new Set(clues.map(clue => clue.kind)).size < 4) repeats++
+  }
+  assert.ok(repeats < 20, repeats + ' of 200 maps')
+})

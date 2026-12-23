@@ -13,12 +13,12 @@ const online=p=>!!p.socket||p.connected===true
 // so a player can read a natural instruction instead of a coordinate.
 function candidates(board,answer) {
   const available=new Map()
-  function add(text,filter) {
+  function add(text,filter,kind=text) {
     if(!filter(answer))return
     const matches=spots.filter(filter)
     if(matches.length<3||matches.length>12)return
     const mask=matches.reduce((m,p)=>m|bit(p),0)
-    if(!available.has(mask)||randomInt(3)===0)available.set(mask,{text,mask})
+    if(!available.has(mask)||randomInt(3)===0)available.set(mask,{text,mask,kind})
   }
   add('It’s one of the four corner stalls.',p=>[0,3,12,15].includes(p))
   add('It’s one of the middle four stalls.',p=>[5,6,9,10].includes(p))
@@ -35,15 +35,15 @@ function candidates(board,answer) {
     const name=board[a]
     const dx=p=>Math.abs(col(a)-col(p))
     const dy=p=>Math.abs(row(a)-row(p))
-    add('It’s in the same row as '+name+'.',p=>row(p)===row(a)&&p!==a)
-    add('It’s in the same column as '+name+'.',p=>col(p)===col(a)&&p!==a)
-    add('It’s one row above or below '+name+'.',p=>dy(p)===1)
-    add('It’s one column to either side of '+name+'.',p=>dx(p)===1)
-    add('It’s in the same row or column as '+name+'.',p=>(dx(p)===0||dy(p)===0)&&p!==a)
-    add('It’s exactly two steps from '+name+'. No diagonal steps.',p=>dx(p)+dy(p)===2)
-    add('It’s exactly three steps from '+name+'. No diagonal steps.',p=>dx(p)+dy(p)===3)
-    add('It touches '+name+', even if only at a corner.',p=>Math.max(dx(p),dy(p))===1)
-    add('It’s on a diagonal through '+name+'.',p=>dx(p)===dy(p)&&p!==a)
+    add('It’s in the same row as '+name+'.',p=>row(p)===row(a)&&p!==a,'row')
+    add('It’s in the same column as '+name+'.',p=>col(p)===col(a)&&p!==a,'column')
+    add('It’s one row above or below '+name+'.',p=>dy(p)===1,'next row')
+    add('It’s one column to either side of '+name+'.',p=>dx(p)===1,'next column')
+    add('It’s in the same row or column as '+name+'.',p=>(dx(p)===0||dy(p)===0)&&p!==a,'line')
+    add('It’s exactly two steps from '+name+'. No diagonal steps.',p=>dx(p)+dy(p)===2,'two steps')
+    add('It’s exactly three steps from '+name+'. No diagonal steps.',p=>dx(p)+dy(p)===3,'three steps')
+    add('It touches '+name+', even if only at a corner.',p=>Math.max(dx(p),dy(p))===1,'touching')
+    add('It’s on a diagonal through '+name+'.',p=>dx(p)===dy(p)&&p!==a,'diagonal')
   }
   return shuffle([...available.values()])
 }
@@ -52,7 +52,7 @@ function uniqueClues(board,answer,n,easy) {
   const pool=candidates(board,answer)
   const target=bit(answer)
   const combine=clues=>clues.reduce((m,c)=>m&c.mask,all)
-  let budget=2200
+  let budget, varied
   // Each added clue has to rule something out. Removing any one of the
   // chosen clues must leave more than one candidate, even in a large group.
   function pick(picked,index,remaining) {
@@ -61,7 +61,7 @@ function uniqueClues(board,answer,n,easy) {
     for(let i=index;i<pool.length&&budget>=0;i++) {
       const clue=pool[i]
       const mask=remaining&clue.mask
-      if(mask===remaining)continue
+      if(mask===remaining||varied&&picked.some(c=>c.kind===clue.kind))continue
       const next=[...picked,clue]
       if(picked.some(c=>combine(next.filter(x=>x!==c))===mask))continue
       const result=pick(next,i+1,mask)
@@ -69,8 +69,13 @@ function uniqueClues(board,answer,n,easy) {
     }
   }
   if(!easy||n>2) {
-    const chosen=pick([],0,all)
-    if(chosen)return shuffle(chosen)
+    // Different kinds of clues are more fun to compare. Repeat a kind only
+    // where the map needs it.
+    for(varied of [true,false]) {
+      budget=2200
+      const chosen=pick([],0,all)
+      if(chosen)return shuffle(chosen)
+    }
   }
   // An introductory two-player puzzle, also a bounded fallback.
   const rowHint=pool.find(c=>c.text.startsWith('It’s in the same row as'))
