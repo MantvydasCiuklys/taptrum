@@ -1,16 +1,19 @@
 import {games,gameIds,isTeam} from './games'
 import type {Game,Room} from './protocol'
 import {restore,store} from './preferences'
+import {holidayGames,holidayTopic,inHolidaySeason} from './season'
 import {hiddenGames,meets,minutes,needs} from './filters'
 export {minutes} from './filters'
 
 export const MAX=6
 export const budgets=[10,20,30,45]
-export type MixStyle={name:string;hint:string;allows:(game:Game)=>boolean}
+export type MixStyle={name:string;hint:string;allows:(game:Game)=>boolean;topics?:string[]}
 export const styles:MixStyle[]=[
   {name:'Any style',hint:'We’ll mix up the types of games.',allows:()=>true},
   {name:'First time together',hint:'No typing, performing or personal questions.',
     allows:id=>meets(id,'neutral')&&meets(id,'offstage')&&meets(id,'taps')},
+  ...(inHolidaySeason()?[{name:holidayTopic,hint:'Every game deals Christmas and New Year cards.',topics:[holidayTopic],
+    allows:(id:Game)=>holidayGames.includes(id)}]:[]),
   ...needs.map(rule=>({name:rule.name,hint:rule.hint+'.',allows:(id:Game)=>meets(id,rule.key)})),
   ...['Trivia','Bluffing','Creative','Words','Guessing'].map(tag=>({
     name:tag,hint:'Only games in '+tag+'.',allows:(id:Game)=>games[id].tags.includes(tag)

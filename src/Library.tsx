@@ -24,7 +24,7 @@ import type { Game } from './protocol'
 const Rehearsal=lazy(()=>import('./practice/Rehearsal'))
 type LibraryProps={
   busy:boolean
-  choose:(id:Game)=>void
+  choose:(id:Game,topics?:string[])=>void
   searchSlot?:HTMLDivElement|null
   tvPending?:boolean
   current?:Game
@@ -73,7 +73,7 @@ function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=
   </div>
 }
 
-export default function Library({busy,choose,current,joined=0,cancel,searchSlot,tvPending}:LibraryProps){
+export default function Library({busy,choose:pick,current,joined=0,cancel,searchSlot,tvPending}:LibraryProps){
   const [wide,setWide]=useState(()=>matchMedia('(min-width: 960px)').matches)
   useEffect(()=>{
     const media=matchMedia('(min-width: 960px)')
@@ -94,6 +94,8 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState('Discover')
   const [sort,setSort]=useState('')
+  // A game picked from the holiday shelf deals its holiday cards.
+  const choose=(id:Game)=>pick(id,tag===holidayTopic&&holidayGames.includes(id)?[holidayTopic]:undefined)
   const [preferences,saveFilters] = useState<Options>({...blank,size:joined})
   const [tuning,tune] = useState(false)
   const [hidden,setHidden] = useState<Game[]>(hiddenGames)
@@ -238,7 +240,7 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
       {festive&&<button className="season-shelf" onClick={()=>navigate(holidayTopic)}>
         <Snowflake/><span><b>Winter holiday party</b>{count(holidayTopic)} games with Christmas and New Year cards</span><ArrowRight/>
       </button>}
-      {tag===holidayTopic&&<p className="season-note">Host any of these, then tap the snowflake button in the lobby.</p>}
+      {tag===holidayTopic&&<p className="season-note">These games start with holiday cards. You can switch back in the lobby.</p>}
       {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
         <button onClick={()=>{setChange(undefined);setHidden([]);store('hidden',[]);clear()}}>Restore all</button>
       </div>}

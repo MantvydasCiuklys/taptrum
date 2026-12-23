@@ -31,7 +31,7 @@ function response(input, room, seat, ack, version, canvasVersion) {
 async function create(db, input) {
   await db.prepare('DELETE FROM rooms WHERE expires_at <= ?').bind(Date.now()).run()
   for (let attempt = 0; attempt < 8; attempt++) {
-    const room = createRoom(input.action.game, input.action.history)
+    const room = createRoom(input.action.game, input.action.history, input.action.topics)
     room.host.seenAt = Date.now()
     const write = await db.prepare(`INSERT OR IGNORE INTO rooms
       (code, revision, version, canvas_version, expires_at, snapshot) VALUES (?, ?, 1, 1, ?, ?)`)

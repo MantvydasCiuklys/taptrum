@@ -378,7 +378,7 @@ export type Action = {position?:string} & (
  | {type:'table';round:number;op:'offer';to:string}
  | {type:'table';round:number;op:'cancel'|'accept'|'decline';id:number}
  | {type:'table';round:number;op:'stay'}
- | {type:'create'|'game'; game:Game;history?:History} // 'game' switches a lobby's game without changing its code or seats
+ | {type:'create'|'game'; game:Game;history?:History;topics?:string[]} // 'game' switches a lobby's game without changing its code or seats
  | {type:'join'; code:string; name:string; avatar:number;autoAvatar?:boolean;attempt?:string;back?:boolean}
  | {type:'playHere'; name:string; avatar:number;autoAvatar?:boolean}
  | {type:'profile'; name:string; avatar:number}
@@ -405,7 +405,7 @@ export type Action = {position?:string} & (
  | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;turns?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;closeWords?:boolean;custom?:import('./customData').FullPack|{mode:'off'}}
  | {type:'start';intro?:boolean;widen?:boolean;restartPack?:boolean;sharedNames?:string[]}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
- | {type:'queue';games:Game[]}
+ | {type:'queue';games:Game[];topics?:string[]}
  | {type:'nominate'|'skipTonight';game:Game|null}
  | {type:'nextGame';game?:Game}
  | {type:'remote';id:string|null}

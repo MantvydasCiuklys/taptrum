@@ -150,7 +150,7 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
     </div>
     <div className="night-close">
       {mixing||list?<button className="primary" disabled={busy||!plan.length||conflictPlan||warning}
-        onClick={()=>action({type:'queue',games:[...current,...plan]},back)}>{actionText}<ArrowRight/></button>:
+        onClick={()=>action({type:'queue',games:[...current,...plan],topics:mixing?style.topics:undefined},back)}>{actionText}<ArrowRight/></button>:
         <button className="secondary" onClick={back}>Back to queue</button>}
     </div>
   </div>

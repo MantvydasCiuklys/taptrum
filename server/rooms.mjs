@@ -699,11 +699,19 @@ export function unbind(seat, reason) {
   }
 }
 
-export function createRoom(game, history) {
+// The holiday shelf and the holiday mix pick games together with their cards.
+function dealFrom(room, topics, game = room.game) {
+  if (topics === undefined || room.customPacks?.[game]) return
+  check(validTopics(game, topics), 'Select available topics.')
+  room.settings = { ...room.settings, [game]: { ...room.settings?.[game], topics: [...new Set(topics)], randomCategory: false } }
+}
+
+export function createRoom(game, history, topics) {
   checkGame(game)
   const code = Array.from({ length: 4 }, () => letters[randomInt(letters.length)]).join('')
   const host = { id: 'host', token: randomHex(24) }
   const room = { code, game, host, players: [], waiting: [], phase: 'lobby', round: 0, history: cleanHistory(history), lengths: {} }
+  dealFrom(room, topics)
   resetTurn(room)
   return room
 }
@@ -895,7 +903,12 @@ function hostAction(room, action, seat) {
     }
     case 'pause': return pause(room)
     case 'unpause': return unpause(room)
-    case 'queue': return editQueue(room, action)
+    case 'queue': {
+      const added = Array.isArray(action.games) ? action.games.filter(game => !room.queue?.includes(game)) : []
+      editQueue(room, action)
+      for (const game of added) dealFrom(room, action.topics, game)
+      return
+    }
     case 'remote': {
       check(room.phase === 'lobby', 'Return to the lobby to hand over the remote.')
       check(!room.host.playerId, 'Switch to screen only before handing over the remote.')
@@ -909,6 +922,7 @@ function hostAction(room, action, seat) {
       check(room.phase === 'lobby', 'Return to the lobby to change games.')
       checkGame(action.game)
       room.game = action.game
+      dealFrom(room, action.topics)
       break
     }
     case 'configure': {
