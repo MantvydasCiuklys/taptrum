@@ -68,6 +68,16 @@ export function minutes(id:Game,n:number){
   }
   return parseInt(games[id].duration,10)
 }
+// About how long a game takes with the host's own settings. Undefined when it depends on the room.
+export function gameLength(id:Game,{rounds,turns,pace=1,players}:{rounds:number;turns?:number;pace?:number;players:number}){
+  const game=games[id]
+  if(!game.seconds||id==='cross')return
+  const count=Math.max(players,game.min)
+  const slower=secondsFor(id,pace,undefined,0,count)-secondsFor(id,1,undefined,0,count)
+  const [seconds,played]=game.lengths.length?[parseInt(game.duration,10)*60*rounds/game.rounds,rounds]:
+    [minutes(id,count)*60*(turns?turns/usualTurns(count):1),count*(turns??1)]
+  return Math.max(1,Math.round((seconds+played*slower)/60))
+}
 export function fits(id:Game,options:Options) {
   const {size,maxMinutes,needs}=options
   if(size&&games[id].min>size)return false

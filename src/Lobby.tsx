@@ -190,7 +190,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
       <h1>{game.title}</h1>
       <NightButton room={room} action={action} busy={busy}/>
       <button className="secondary small change-game" aria-label="Change game" title="Change game" onClick={()=>setChanging(true)}>
-        <ArrowLeftRight/><span>Change game</span>
+        <ArrowLeftRight/><span>Change<i> game</i></span>
       </button>
     </div>
     {choosePhone&&<div className="flip-mode" role="group" aria-label="How will you play?">
