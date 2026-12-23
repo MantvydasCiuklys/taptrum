@@ -1,4 +1,5 @@
 import ratings from './quiz-levels.json' with {type:'json'}
+import {isFamiliar} from './quiz-known.mjs'
 import {holidayTopic} from './winter-holidays.mjs'
 
 // Fixed ratings for the first 50,000 IDs. Each letter corresponds to one
@@ -20,8 +21,9 @@ export function gradedQuiz(originals, reference, party) {
   }
   // Serve the new party cards first (2), then the original authored
   // questions (1), followed by specialist material and NBA records (0).
+  // Familiar names come first there.
   const cards = originals.map((card, i) => apply(card, 'Originals', i >= 1000 && i < 1390 ? 0 : 1))
-  for (const card of reference) cards.push(apply(card, card.category, 0))
+  for (const card of reference) cards.push({...apply(card, card.category, 0), familiar:isFamiliar(card)})
   for (const [pack, codes] of Object.entries(keys)) {
     if (offsets.get(pack) !== codes.length) throw Error('Unexpected quiz rating count for '+pack)
   }

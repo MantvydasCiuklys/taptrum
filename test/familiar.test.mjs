@@ -1,3 +1,4 @@
+import {isFamiliar} from '../server/decks/quiz-known.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decks, take } from '../server/deal.mjs'
@@ -33,4 +34,22 @@ test('Who Am I? saves the names that only fans know, unless the host asks for th
 
   const chosen = { game: 'identity', round: 1, players: [], settings: { identity: { topics: ['Olympians'] } } }
   assert.ok(take(chosen, 6).every(card => card.category === 'Olympians'))
+})
+
+test('a trivia category deals familiar reference questions before the rest', () => {
+  const songs = decks.quiz.filter(card => card.category === 'Chart hits')
+  const familiar = songs.filter(card => card.familiar).length
+  assert.ok(familiar > 500 && familiar < songs.length / 2)
+  const room = {game: 'quiz', round: 1, settings: {quiz: {topics: ['Chart hits'], difficulty: 'hard'}}}
+  const dealt = Array.from({length: 100}, () => take(room, 1)[0])
+  const reference = dealt.findIndex(card => !card.priority)
+  assert.ok(reference > 0 && dealt.slice(reference).every(card => card.familiar))
+})
+
+test('a longer film title is not mistaken for a familiar one', () => {
+  const card = (category, question) => ({category, question, choices: ['Someone'], correct: 0})
+  assert.ok(isFamiliar(card('Movies', 'Who joined Tom Hanks in the cast of “Big” (1988)?')))
+  assert.ok(isFamiliar(card('Movies', 'In which decade did Mike Myers star in “Shrek 2”?')))
+  assert.ok(!isFamiliar(card('Movies', 'Who joined Lily Tomlin in the cast of “Big Business” (1988)?')))
+  assert.ok(!isFamiliar(card('World cities', 'In which country could you visit Porto Velho?')))
 })
