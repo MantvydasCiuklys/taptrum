@@ -74,6 +74,7 @@ import { puzzleQuiz } from './decks/puzzle-quiz.mjs'
 import { worldFoodQuiz } from './decks/worldfood.mjs'
 import { travelQuiz } from './decks/travel.mjs'
 import { musicScienceQuiz } from './decks/music-science.mjs'
+import { confessionsExtra, dilemmasExtra, syncExtra } from './decks/party-extra.mjs'
 import { scenes, sync } from './decks/words.mjs'
 import { factsEach } from '../shared/timing.mjs'
 
@@ -110,9 +111,9 @@ export const decks = {
     ...screenIdentities, ...historyIdentities, ...stageIdentities, ...recognizableIdentities,
   ],
   estimate: estimates,
-  dilemma: dilemmas,
+  dilemma: [...dilemmas, ...dilemmasExtra],
   timeline: milestones,
-  readroom: confessions,
+  readroom: [...confessions, ...confessionsExtra],
   punchline: [...oneLiners, ...holidayPunchlines],
   mime: [...charades, ...extraMime, ...holidayMime],
   flip: [
@@ -122,7 +123,7 @@ export const decks = {
   describe: [...describe, ...extraDescribe, ...holidayDescribe],
   echo: [...describe, ...extraDescribe, ...holidayDescribe].map(([word]) => word),
   frame: frameTitles,
-  sync,
+  sync: [...sync, ...syncExtra],
   relay: scenes,
   market: stalls,
   circuit: circuitWords,
