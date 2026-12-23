@@ -64,7 +64,7 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
   const resume=hosting?undefined:previousPlayer(code)
   const alert=useRef<HTMLDivElement>(null)
   // Show what went wrong at the field that caused it, ready to be typed over.
-  const wrong=/^Room not found/.test(error)?'code':/name is taken/.test(error)?'name':undefined
+  const wrong=error.startsWith('Room not found')?'code':/name is taken/.test(error)?'name':undefined
   const form=useRef<HTMLFormElement>(null)
   useEffect(()=>{
     if(!error)return
