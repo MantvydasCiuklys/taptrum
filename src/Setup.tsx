@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Check, ChevronDown, ChevronRight, LayoutGrid, SlidersHorizontal} from 'lucide-react'
+import {Check, ChevronDown, ChevronRight, LayoutGrid, SlidersHorizontal, Snowflake} from 'lucide-react'
 import {secondsFor,paceOptions,sizesBallot,turnOptions,usualTurns} from '../shared/timing.mjs'
 import {flipAdult} from '../shared/custom.mjs'
 import {Modal,ModalTitle} from './Dialog'
@@ -8,6 +8,7 @@ import {topicsAtLevel} from './quizLevels'
 import CrossingBuilder from './CrossingBuilder'
 import CustomCards from './CustomCards'
 import Categories,{categoryLabel,currentSelection,hasCategories} from './Categories'
+import {holidayTopic,inHolidaySeason} from './season'
 import {leftInPack,QuizSupply} from './QuizSupply'
 import {TakeQuizHistory} from './QuizTransfer'
 import type {FullPack} from './customData'
@@ -238,6 +239,8 @@ export default function GameSettings(props:Props){
   const [picking,setPicking]=useState(false)
   const categories=hasCategories(room)&&room.custom?.mode!=='only'
   const value=currentSelection(room)
+  const festive=categories&&!room.custom&&!value.topics.length&&!value.randomCategory&&inHolidaySeason()&&
+    room.deck!.topics.some(topic=>topic.name===holidayTopic)
   const fixed=!games[room.game].lengths.length
   const puzzle=room.game==='mosaic'
   const total=room.playlist?Math.min(room.total,room.playlist.count):room.game==='quiz'&&room.custom?.mode==='only'?Math.min(room.total,room.custom.remaining||room.custom.count):room.total
@@ -265,6 +268,10 @@ export default function GameSettings(props:Props){
       </button>}
       <button className="small secondary" onClick={()=>setOpen(true)}><SlidersHorizontal/>Settings</button>
     </div>
+    {festive&&<button className="season-offer" disabled={props.busy}
+      onClick={()=>props.action({type:'configure',topics:[holidayTopic],randomCategory:false,widen:false})}>
+      <Snowflake/>Play the winter holidays category
+    </button>}
     {categories&&room.difficulty&&<DifficultyControl value={room.difficulty} custom={!!room.custom}
       busy={props.busy} onChange={difficulty=>props.action({type:'configure',difficulty})}/>}
     {picking&&categories&&<Categories room={room} value={value} rounds={total} mixed={!!room.custom}
