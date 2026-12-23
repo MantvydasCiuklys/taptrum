@@ -15,3 +15,4 @@
   .midnight b{animation:midnight-beat .9s ease-out both}
   @keyframes midnight-beat{from{transform:scale(1.25);opacity:.2}35%{transform:none;opacity:1}}
 }
+.midnight-tab.across-room{font-size:1.6vw;padding:.2vw 1.4vw .35vw}

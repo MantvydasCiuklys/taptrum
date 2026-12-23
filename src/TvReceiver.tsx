@@ -133,7 +133,7 @@ export default function TvReceiver({socket}:{socket:Socket}){
           if(err||!reply?.ok)warn('Couldn’t disconnect. Try again.')
         })}><MonitorOff/></button>}
     </nav>
-    {room&&<Midnight/>}
+    {room&&<Midnight tv/>}
     {room?<Safety socket={socket} step={[room.phase,room.gameInstance,room.round,room.stage].join()}><TvStage room={room} socket={socket}/></Safety>:code?<PairScreen code={code}/>:!error&&<main className="loading">Opening TV…</main>}
     {error&&<div className="toast" role="status">{error}</div>}
   </div>
