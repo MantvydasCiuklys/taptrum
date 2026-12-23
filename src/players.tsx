@@ -17,10 +17,11 @@ export function addressAsYou(room:Room,id:string){
   return id===room.me||(room.practice===true&&id==='you')
 }
 
-export function Face({player,small=false}:{player:Player;small?:boolean}){
+// Pass `me` in lists of results, so people find their own row on their phone.
+export function Face({player,small=false,me}:{player:Player;small?:boolean;me?:string}){
   return <span className={'face'+(!player.connected?' away':'')}>
     <Avatar index={player.avatar} size={small?32:42}/>
-    <span className="name" title={player.name}>{player.name}</span>
+    <span className="name" title={player.name}>{player.id===me?'You':player.name}</span>
     {player.team!==undefined&&<TeamMark team={player.team}/>}
     {!player.connected&&<WifiOff size={16} aria-label="Offline"/>}
   </span>

@@ -103,7 +103,7 @@ function Crew({room}:{room:Room}){
       const done=row?row.answer===row.correct:member?.answered
       return <div key={id} className={done?'cab-ok':row?'cab-error':''}>
         <Icon aria-hidden/>
-        <span><b>{member?.name}</b>
+        <span><b>{id===room.me?'You':member?.name}</b>
           <small>{row?taxiControls[control].title+' · '+taxiControls[control].buttons[row.correct]:
             !member?.connected?'Offline':control===0?'Driver':control===1?'Navigator':taxiControls[control].title}</small>
         </span>

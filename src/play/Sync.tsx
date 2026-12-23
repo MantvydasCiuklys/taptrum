@@ -25,7 +25,7 @@ export default function Sync({room,busy,action}:Props){
       <section key={group.ids[0]} className={group.ids.length>1?'matched':''}>
         <h3>{[group.text,...group.also??[]].join(' · ')}</h3>
         <div>{room.players.filter(p=>group.ids.includes(p.id)).map(p=>
-          <Face key={p.id} player={p} small/>
+          <Face key={p.id} player={p} small me={room.me}/>
         )}</div>
         {group.ids.length>1&&<b>+{((group.ids.length-1)*250).toLocaleString()} each</b>}
       </section>

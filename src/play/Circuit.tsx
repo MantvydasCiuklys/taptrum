@@ -34,7 +34,7 @@ function Summary({room}:{room:Room}){
     <Path room={room} path={room.example!} example/>
     {ranked.length>0?<div className="circuit-routes">
       <div>{ranked.map(p=><button key={p.id} onClick={()=>inspect(p.id)} aria-pressed={p.id===picked}>
-        <Face player={p} small/>
+        <Face player={p} small me={room.me}/>
         <span>{String(room.answers![p.id]).length}/9</span>
         {p.id===picked?<ChevronDown/>:<ChevronRight/>}
       </button>)}</div>

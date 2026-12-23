@@ -1,6 +1,6 @@
 .cheer-bar{
   position:sticky;bottom:0;z-index:3;display:flex;justify-content:center;gap:8px;width:100%;
-  margin-top:-12px;padding:20px 12px max(12px,env(safe-area-inset-bottom));
+  margin-top:auto;padding:16px 12px max(12px,env(safe-area-inset-bottom));
   background:linear-gradient(#10101200,var(--bg) 18px)
 }
 .cheer-bar button{

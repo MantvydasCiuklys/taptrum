@@ -33,7 +33,7 @@ function ReadRoom({room,busy,action}:Props){
       <p>Predictions</p>
       <div className="identity-list">{room.players.map(p=>
         <div key={p.id} className={room.answers?.[p.id]===total?'winner':''}>
-          <Face player={p} small/>
+          <Face player={p} small me={room.me}/>
           <b>{room.answers?.[p.id]??'–'}</b>
         </div>)}</div>
     </div>:<Hint label="Round skipped. We need at least 3 answers to show a total."/>:raise?<>

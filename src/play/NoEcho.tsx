@@ -84,7 +84,7 @@ function Reveal({room}:Pick<Props,'room'>){
       const right=solved.includes(player.id)
       const guess=room.answers?.[player.id]
       return <div key={player.id} className={right?'right':''}>
-        <Face player={player} small/>
+        <Face player={player} small me={room.me}/>
         <span>{right?<CheckCircle2 aria-label="Correct"/>:<XCircle aria-label="Not solved"/>}{guess||'No guess'}</span>
       </div>
     })}</div>
