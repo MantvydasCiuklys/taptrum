@@ -485,6 +485,13 @@
   .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores):has(>:nth-child(5):last-child)>:nth-child(4){grid-column:2/span 2}
 }
 
+/* Three names a row on an upright tablet leave little room beside the votes. */
+@media(min-width:761px) and (max-width:1000px){
+  .match.host .poll-grid:has(>:nth-child(5)) .vote:has(.votes){padding-inline:12px;gap:6px}
+  .match.host .poll-grid:has(>:nth-child(5)) .vote:has(.votes) .face{font-size:16px;gap:7px}
+  .match.host .poll-grid:has(>:nth-child(5)) .votes svg:first-child:not(:only-child){margin-right:0}
+}
+
 /* Hosting from a phone: the next step stays in reach over a long result. */
 @media(max-width:699px){
   .room.match.host .host-action{
