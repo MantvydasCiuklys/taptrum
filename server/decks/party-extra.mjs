@@ -57,7 +57,7 @@ export const dilemmasExtra = [
   ['Sit next to a crying baby on a plane', 'Sit next to a nonstop talker on a plane'],
   ['Give a speech with no notes', 'Sing a song with no music'],
   ['Have breakfast in Paris', 'Have dinner in Tokyo'],
-  ['Own a castle with no heating', 'Own a tiny flat with a perfect view'],
+  ['Own a castle with no heating', 'Own a tiny apartment with a perfect view'],
   ['Only whisper for a day', 'Only shout for a day'],
   ['Know the truth about aliens', 'Know the truth about ghosts'],
   ['Be a side character in a great film', 'Be the star of a terrible film'],

@@ -278,7 +278,7 @@ export const dilemmas = [
   ["Be adopted by a family of otters", "Join a flock of fancy flamingos"],
   ["Have a crow that finds spare change", "Have a rabbit that finds lost keys"],
   ["Understand your pet for one hour", "Have your pet understand you for a day"],
-  ["Get a lift to work from a giant bird", "Take a shortcut through a mole tunnel"],
+  ["Get a ride to work from a giant bird", "Take a shortcut through a mole tunnel"],
   ["Build a jungle gym for goats", "Design a water park for penguins"],
   ["Have a dog pick your daily walk", "Have a cat pick your daily nap spot"],
   ["Look after a baby elephant for a day", "Teach a seal one trick in a week"],
@@ -455,7 +455,7 @@ export const likelyExtra = [
   "Who’s most likely to laugh just from making eye contact across the room?",
   "Who’s most likely to win tonight without checking their score once?",
   "Who’s most likely to put on a fake accent and stay in character all night?",
-  "Who’s most likely to start washing up while still playing the game?",
+  "Who’s most likely to start washing dishes while still playing the game?",
 
   "Who’s most likely to explain a dream with a map and a cast list?",
   "Who’s most likely to save a good joke until the right person walks in?",
