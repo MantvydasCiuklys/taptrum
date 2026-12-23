@@ -28,9 +28,12 @@ export default function Recall({room,busy,action}:Props){
   const active=watching&&elapsed>=0&&elapsed%cadence<cadence*.78?Number(pattern[position]):null
   useEffect(()=>{
     if(reveal||!watching)return
-    const clock=window.setInterval(()=>setNow(performance.now()),50)
-    return ()=>window.clearInterval(clock)
-  },[watching,reveal])
+    // Wake up when a tile lights up or goes dark, and rest in between.
+    const beat=elapsed<0?0:elapsed%cadence
+    const wait=elapsed<0?-elapsed:(beat<cadence*.78?cadence*.78:cadence)-beat
+    const clock=window.setTimeout(()=>setNow(performance.now()),wait+1)
+    return ()=>window.clearTimeout(clock)
+  },[watching,reveal,elapsed,cadence])
   const entry=submitted?String(room.answer):attempt
   const full=entry.length===pattern.length
   const lock=()=>{if(full&&!submitted&&!busy)action({type:'answer',round:room.round,value:entry})}

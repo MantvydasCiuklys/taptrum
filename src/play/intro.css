@@ -8,7 +8,10 @@
 .intro-bars strong{display:block;font:800 26px/1.1 var(--display);letter-spacing:-.04em}
 .intro-bars span{display:block;margin:6px 0 11px;font-size:14px}
 .intro-bars i,.intro-bars b{display:block;height:4px;border-radius:4px;background:var(--line)}
-.intro-bars b{background:currentColor;transition:width .1s linear}
+.intro-bars i{overflow:hidden}
+.intro-bars b{background:currentColor}
+.intro-bars .filling{animation:clip-window linear both}
+@keyframes clip-window{from{transform:translateX(-100%)}to{transform:none}}
 .intro-bars .live{background:var(--soft);border-color:color-mix(in srgb,var(--accent) 62%,transparent);color:var(--accent)}
 .intro-bars .live strong{color:white}
 .intro-bars .past{color:var(--muted)}
