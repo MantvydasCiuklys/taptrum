@@ -82,12 +82,13 @@ export function PassOn({room,action,busy}:Props){
   const heirs=room.players.filter(p=>p.connected&&!p.left&&p.id!==room.me)
   const heir=heirs.find(p=>p.id===chosen)
   if(!heirs.length)return null
+  const screen=!room.hosting
   return <div className="pass-on">
-    <h3>Leave and let someone else host</h3>
+    <h3>{screen?'Leave and keep the room going on phones':'Leave and let someone else host'}</h3>
     <div>{heirs.map(p=><button key={p.id} className="secondary" disabled={busy} aria-pressed={p===heir}
       onClick={()=>choose(p===heir?'':p.id)}><Face player={p} small/></button>)}</div>
     {heir&&<button className="primary pass-now" disabled={busy}
-      onClick={()=>action({type:'passHost',id:heir.id},()=>action({type:'leave'}))}><ArrowRight/>Leave and make {heir.name} the host</button>}
+      onClick={()=>action({type:'passHost',id:heir.id},()=>{if(!screen)action({type:'leave'})})}><ArrowRight/>Leave and make {heir.name} the host</button>}
   </div>
 }
 

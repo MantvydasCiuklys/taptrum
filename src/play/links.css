@@ -84,6 +84,7 @@
  .link-board:has(.link-clues) .link-places>div{padding:16px 8px;flex-direction:row;font-size:clamp(18px,2.4cqi,25px)}
  .link-clues,.link-results{grid-template-columns:repeat(2,minmax(0,1fr))}
  .link-clues:has(>:nth-child(5)),.link-results:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .link-clues:has(>:nth-child(7):last-child),.link-clues:has(>:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
  .link-clues:has(>:nth-child(10)),.link-results:has(>:nth-child(10)){grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
  .link-results:has(>:nth-child(7)) .link-line{padding:10px 12px;gap:6px}
  .link-results:has(>:nth-child(7)) .link-line h2{font-size:21px}
@@ -130,3 +131,4 @@
  .player .link-write form input,.player .link-write form button{height:44px}
  .player .link-write form label{font-size:14px}
 }
+.link-write form p>span{flex:none;white-space:nowrap}
