@@ -248,7 +248,7 @@ function catchImposter(guess, closeWords = false, dealt = undefined) {
   if (closeWords) send(room, room.host, { type: 'configure', closeWords: true })
   send(room, room.host, { type: 'start' })
   send(room, room.host, { type: 'vote' })
-  if (dealt) room.card.word = dealt
+  if (dealt) [room.card.word, room.card.other] = dealt
   const { imposter, word } = room.card
   const spy = room.players.find(p => p.id === imposter)
   const insiders = room.players.filter(p => p !== spy)
@@ -286,8 +286,9 @@ test('a caught imposter can steal points by naming the word', () => {
 })
 
 test('a caught imposter may use another name for the word', () => {
-  assert.equal(catchImposter('the chemist', false, 'pharmacy').view.lastGuess.right, true)
-  assert.equal(catchImposter('hospital', false, 'pharmacy').view.lastGuess.right, false)
+  assert.equal(catchImposter('the chemist', false, ['pharmacy']).view.lastGuess.right, true)
+  assert.equal(catchImposter('hospital', false, ['pharmacy']).view.lastGuess.right, false)
+  assert.equal(catchImposter('stream', true, ['river', 'stream']).view.lastGuess.right, false, 'their own close word')
 })
 
 test('a caught imposter who leaves gives up the last guess', () => {
