@@ -246,6 +246,7 @@
 .players .rest-status{display:flex;flex-shrink:0;align-items:center;gap:5px;font-size:13px;color:#ffcf95}
 .players .rest-status svg{width:16px;height:16px}
 .person-menu .rest-help{margin-top:20px}
+.person-menu>.secondary,.person-menu .dialog-content>.secondary{width:100%}
 .person-menu .secondary.rest-player{width:100%;margin-top:13px}
 .waiting .waiting-queue{gap:6px 10px}
 .waiting .waiting-queue button.open-night,.waiting .sit-once{font-size:14px;padding:0 9px;min-height:42px;color:#c7c7d2}

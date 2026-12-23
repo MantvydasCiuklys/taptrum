@@ -238,7 +238,7 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
       onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing)e.currentTarget.blur()}}/>
     {query?<button aria-label="Clear search" onClick={()=>{setQuery('');setSort('');search.current?.focus()}}><X/></button>:<kbd>/</kbd>}
   </div>
-  const random=<button className="surprise" aria-label="Suggest a game"
+  const random=<button className="surprise" aria-label="Surprise me"
     disabled={!suggestions.length||tag==='Hidden'} onClick={shuffle}><Shuffle/><span>Surprise me</span></button>
   const hasScope=tag!=='Discover'&&tag!=='All games'
   const unscopedCount=hasScope?count('All games'):0
@@ -258,7 +258,7 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
       <div className="catalog-controls">
         {searchSlot&&wide?createPortal(field,searchSlot):field}
         <PlayerCount size={size} change={n=>filter({...options,size:n})}/>
-        <button className="tune-mode" aria-label="Filter games" aria-haspopup="dialog" title="Filter games"
+        <button className="tune-mode" aria-label="Filters" aria-haspopup="dialog" title="Filters"
           onClick={()=>tune(true)}><SlidersHorizontal/><span>Filters</span>{extras>0&&<b>{extras}</b>}</button>
         {current&&random}
       </div>
