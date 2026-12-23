@@ -39,6 +39,7 @@ import { spotlight } from './decks/spotlight.mjs'
 import { cities } from './decks/atlas.mjs'
 import { famousCities, obscureCities } from './decks/city-levels.mjs'
 import { isWidelyKnown } from './decks/identity-levels.mjs'
+import { everydayHabits } from './decks/likely-levels.mjs'
 import { jobs } from './decks/jobs.mjs'
 import { trainCases } from './decks/train.mjs'
 import { exhibits } from './decks/museum.mjs'
@@ -485,6 +486,15 @@ export function take(room, count, filter) {
       const order = (room.round ?? 1) % 3 ? ['famous', 'known'] : ['known', 'famous']
       const tier = order.map(name => leastUsed.filter(i => level(i) === name)).find(found => found.length)
       if (tier) leastUsed = tier
+    }
+    if (game === 'likely' && (room.round ?? 1) % 3) {
+      // Open with habits the group can argue about, and make every third
+      // card a what-if.
+      const habits = leastUsed.filter(i => everydayHabits.has(cards[i]))
+      if (habits.length) leastUsed = habits
+    } else if (game === 'likely') {
+      const ideas = leastUsed.filter(i => !everydayHabits.has(cards[i]))
+      if (ideas.length) leastUsed = ideas
     }
     if (game === 'imposter') {
       // Some pair labels also appear in Classic. Avoid repeating either

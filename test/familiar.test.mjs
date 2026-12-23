@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { decks, take } from '../server/deal.mjs'
 import { famousCities, obscureCities } from '../server/decks/city-levels.mjs'
+import { everydayHabits } from '../server/decks/likely-levels.mjs'
 import { isWidelyKnown, lesserKnown } from '../server/decks/identity-levels.mjs'
 
 test('every listed city exists and has one level', () => {
@@ -34,6 +35,17 @@ test('Who Am I? saves the names that only fans know, unless the host asks for th
 
   const chosen = { game: 'identity', round: 1, players: [], settings: { identity: { topics: ['Olympians'] } } }
   assert.ok(take(chosen, 6).every(card => card.category === 'Olympians'))
+})
+
+test('Most Likely opens with everyday habits, and still reaches every card', () => {
+  const room = { game: 'likely', players: [] }
+  const seen = []
+  for (let i = 0; i < 340; i++) {
+    room.round = i % 5 + 1
+    seen.push(take(room, 1)[0])
+  }
+  assert.equal(new Set(seen).size, 340)
+  for (let i = 0; i < 100; i++) assert.equal(everydayHabits.has(seen[i]), i % 5 !== 2)
 })
 
 test('a trivia category deals familiar reference questions before the rest', () => {
