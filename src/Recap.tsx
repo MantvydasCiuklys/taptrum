@@ -38,7 +38,7 @@ export function Recap({room}:{room:Room}){
         <q>{line.text}</q>
         <small>{people(room,[line.by])[0]?.name} · {games[line.game].title} · {line.votes} votes</small>
       </li>)}</ul></>}
-    {played>1&&<Poster label="Save recap" name="Taptrum-Game-Night" describe="Game night recap" create={()=>drawRecap(room)}/>}
+    {played>1&&<Poster label="Save recap" name="Taptrum-Game-Night" describe="Game night recap" named create={()=>drawRecap(room)}/>}
   </>
 }
 

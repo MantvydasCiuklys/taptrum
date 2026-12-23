@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
+import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 test('functions that older TVs lack behave like the real ones', async () => {
-  const real = { at: Array.prototype.at, stringAt: String.prototype.at, hasOwn: Object.hasOwn }
+  const real = { at: Array.prototype.at, stringAt: String.prototype.at, hasOwn: Object.hasOwn, timeout: AbortSignal.timeout }
   delete Array.prototype.at
   delete String.prototype.at
   delete Object.hasOwn
+  delete AbortSignal.timeout
+  const Canvas = globalThis.CanvasRenderingContext2D = class {}
   await import('../src/olderBrowsers.ts')
   try {
     assert.notEqual(Array.prototype.at, real.at)
@@ -17,10 +20,16 @@ test('functions that older TVs lack behave like the real ones', async () => {
     assert.equal(Object.hasOwn({ a: 1 }, 'a'), true)
     assert.equal(Object.hasOwn({ a: 1 }, 'toString'), false)
     assert.deepEqual(Object.keys([]), [])
+    const signal = AbortSignal.timeout(5)
+    assert.equal(signal.aborted, false)
+    await once(signal, 'abort')
+    assert.equal(typeof Canvas.prototype.roundRect, 'function')
   } finally {
     Array.prototype.at = real.at
     String.prototype.at = real.stringAt
     Object.hasOwn = real.hasOwn
+    AbortSignal.timeout = real.timeout
+    delete globalThis.CanvasRenderingContext2D
   }
 })
 
