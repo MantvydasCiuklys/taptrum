@@ -531,6 +531,11 @@ test('a nickname copied from a clue on screen is not a guess in Who Am I?', () =
   // The first clue gives the pen name Boz. The Joker comes up only in the last.
   assert.deepEqual(send(room, first, { type: 'answer', value: 'boz' }), { correct: false, shown: true })
   assert.equal(first.answer, undefined)
+  room.card.identities[first.id] = decks.identity.find(card => card.name === 'Michael Jackson')
+  assert.equal(send(room, first, { type: 'answer', value: 'jackson' }).part, true)
+  assert.equal(send(room, first, { type: 'answer', value: 'Johnson' }).part, false)
+  assert.equal(first.answer, undefined)
+  room.card.identities[first.id] = dickens
   assert.equal(send(room, first, { type: 'answer', value: 'Dickens' }).correct, true)
   room.endAt = Date.now() + 1000
   assert.equal(send(room, second, { type: 'answer', value: 'The Joker' }).shown, true)

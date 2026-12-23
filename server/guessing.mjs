@@ -130,7 +130,11 @@ export function guessWord(room, player, text, points, left = 1) {
       player.answer = true
       player.gain = points + (card.first === player.id ? 300 : 0)
     }
-    return { correct, close: !correct && names.some(name => almostName(value, name)) }
+    if (correct) return { correct }
+    // "Jackson" isn't wrong for Michael Jackson, but it isn't enough either.
+    const words = identity.name.split(/\s+/)
+    const part = value.length > 2 && words.some((_, i) => i > 0 && normalized(words.slice(i).join(' ')) === value)
+    return { correct, part, close: !part && names.some(name => almostName(value, name)) }
   }
   const key = normalized(card)
   const correct = sameWord(guess, card)
