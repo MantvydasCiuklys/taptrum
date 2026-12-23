@@ -174,7 +174,7 @@ export const holidayMime = [
   'giving a long toast', 'throwing confetti',
   'kissing everyone at midnight', 'covering your ears during fireworks',
   'dancing with your grandmother', 'losing at a board game',
-  'waking up with a hangover', 'vacuuming pine needles',
+  'untangling a string of paper lanterns', 'vacuuming pine needles',
   'dragging the old tree outside', 'breaking a New Year’s resolution',
   'hopping into an icy lake', 'holding a very small candle in the wind',
   'ringing a huge bell', 'being a Christmas tree',
@@ -225,7 +225,7 @@ export const holidayDescribe = [
   ['Love Actually', 'movie', 'London', 'Hugh Grant'], ['The Polar Express', 'train', 'movie', 'bell'],
   ['Times Square', 'New York', 'ball', 'crowd'], ['Auld Lang Syne', 'song', 'midnight', 'New Year'],
   ['party popper', 'string', 'confetti', 'bang'], ['champagne cork', 'pop', 'bottle', 'fly'],
-  ['party hat', 'head', 'cone', 'wear'], ['hangover', 'drink', 'headache', 'morning'],
+  ['party hat', 'head', 'cone', 'wear'], ['good luck', 'wish', 'clover', 'chance'],
   ['gym membership', 'exercise', 'January', 'join'], ['latkes', 'potato', 'fry', 'Hanukkah'],
   ['roasted chestnuts', 'nuts', 'fire', 'street'], ['candlelight', 'flame', 'dark', 'romantic'],
 ]

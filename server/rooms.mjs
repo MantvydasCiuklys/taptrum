@@ -921,8 +921,8 @@ function hostAction(room, action, seat) {
     case 'game': {
       check(room.phase === 'lobby', 'Return to the lobby to change games.')
       checkGame(action.game)
+      dealFrom(room, action.topics, action.game)
       room.game = action.game
-      dealFrom(room, action.topics)
       break
     }
     case 'configure': {
