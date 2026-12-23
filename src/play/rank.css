@@ -212,3 +212,6 @@
 @media(prefers-reduced-motion:reduce){
   .rank-tile[aria-pressed=true] .rank-badge{animation:none}
 }
+
+.rank-own{font-size:14px;color:var(--text)}
+.rank-own.same{color:var(--lime)}

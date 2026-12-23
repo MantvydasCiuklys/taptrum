@@ -38,10 +38,11 @@ export default function Recall({room,busy,action}:Props){
   const full=entry.length===pattern.length
   const lock=()=>{if(full&&!submitted&&!busy)action({type:'answer',round:room.round,value:entry})}
   useLastCall(room,submitted,lock)
+  const right=(id:string)=>[...String(room.answers?.[id]??'')].filter((tile,i)=>tile===pattern[i]).length
   if(reveal)return <>
     <Prompt title="The sequence" caption={pattern.length+' tiles'}/>
     <AnswerStrip pattern={pattern} attempt={pattern}/>
-    <div className="recall-results">{room.players.map(p=><div key={p.id}>
+    <div className="recall-results">{room.players.slice().sort((a,b)=>right(b.id)-right(a.id)).map(p=><div key={p.id}>
       <Face player={p} small me={room.me}/>
       <AnswerStrip pattern={pattern} attempt={String(room.answers?.[p.id]??'')} reveal/>
     </div>)}</div>

@@ -1,4 +1,4 @@
-import {ArrowRight,AudioLines,Check,CheckCheck,Mic,Plus,SkipForward,Trophy} from 'lucide-react'
+import {ArrowRight,AudioLines,Check,CheckCheck,Mic,Plus,SkipForward,Trophy,X} from 'lucide-react'
 import {Face,type Props} from '../players'
 import type {Crossing,Room} from '../protocol'
 import './cross.css'
@@ -148,9 +148,14 @@ function Controls({room,busy,action}:Props){
     <Previous game={game}/>
     {room.me===speaker&&pass}
   </div>
-  const accept=<button className={host?'secondary':'primary'} disabled={busy}
+  const accept=<button className="secondary" disabled={busy}
     onClick={()=>action({type:'cross',round:room.round,op:'accept',slot:game.slot})}><Check/>Accept word</button>
-  if(room.me===judge)return <div className="cross-foot"><div className="cross-choice">{pass}{accept}</div></div>
+  if(room.me===judge)return <div className="cross-foot"><div className="cross-choice">
+    <button className="secondary" disabled={busy}
+      onClick={()=>action({type:'cross',round:room.round,op:'pass',slot:game.slot})}><X/>No, next team</button>
+    <button className="primary" disabled={busy}
+      onClick={()=>action({type:'cross',round:room.round,op:'accept',slot:game.slot})}><Check/>Yes, it fits</button>
+  </div></div>
   return <div className="cross-foot">
     <p><Person room={room} id={judge}/> checks the word.</p>
     {host&&!room.practice&&accept}

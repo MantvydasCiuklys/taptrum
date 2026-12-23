@@ -253,3 +253,6 @@ button.cross-square{
     .match.host .cross-members>div>svg.lucide{color:var(--side);margin-left:auto;width:20px;height:20px;flex:none}
   }
 }
+
+/* The final board needs room for both team lists beside it. */
+.room.results:has(.cross-result){max-width:1120px}

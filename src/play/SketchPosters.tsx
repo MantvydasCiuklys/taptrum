@@ -31,7 +31,7 @@ export function StoryPrint(props:Props){
 
   return <div className="story-prints">
     {player&&<Permit {...props}/>}
-    {final&&<p className="art-caption">Group posters need permission from everyone who contributed to that story.</p>}
+    {final&&player&&<p className="art-caption">Group posters need permission from everyone who contributed to that story.</p>}
     <div className="posters-row">
       {!!mySketches.length&&<Poster name="Taptrum-My-Sketches" describe="My sketches · Sketch Relay"
         label={mySketches.length===1?'My sketch':'My sketches'} create={()=>makeSketches(mySketches)} personal/>}

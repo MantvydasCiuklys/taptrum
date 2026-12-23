@@ -233,3 +233,8 @@
   }
   .theme-picture:not(.tv-receiver) .room.match.host .picture-gallery .picture-wall article h2{font-size:12px;margin-bottom:4px}
 }
+
+@container picture (min-width:1000px){
+  .match.host .picture-wall:has(>:nth-child(5):last-child){--across:5;--card:clamp(150px,calc(100dvh - 420px),250px)}
+}
+.match.host .picture-wall h2{font-size:18px}

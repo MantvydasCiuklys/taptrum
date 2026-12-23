@@ -95,3 +95,10 @@ dialog.photo-zoom{width:min(720px,94vw);text-align:left}
 .sample-side .photo-pick button{min-height:40px;font-size:14px}
 .sample-side .photo-pick button.icon{min-height:36px}
 .sample-side .photo-round .lead,.sample-side .photo-gallery .hint{font-size:14px;margin:0 auto 12px}
+
+/* Four or five photos fit one row, which leaves each one far more height. */
+@container shots (min-width:1000px){
+  .room.match.host .photo-grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .room.match.host .photo-grid:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
+  .room.match.host .photo-grid:is(:has(>:nth-child(4):last-child),:has(>:nth-child(5):last-child)) img{aspect-ratio:.82;height:auto;max-height:clamp(230px,100dvh - 440px,420px)}
+}

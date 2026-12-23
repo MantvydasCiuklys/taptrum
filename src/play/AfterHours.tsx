@@ -41,7 +41,7 @@ function PrivateFile({room,close}:{room:Room;close:()=>void}){
 function Reports({room}:{room:Room}){
   const {missing,items}=room.parcel!
   if(!missing.length)return null
-  return <div className="missing-pieces" role="group" aria-label="Missing parcels">
+  return <><p className="missing-title">Stolen{room.stage==='accuse'?'':' so far'}</p><div className="missing-pieces" role="group" aria-label="Missing parcels">
     {missing.map((route,i)=>{
       const Mark=marks[route]
       return <div key={i}>
@@ -49,7 +49,7 @@ function Reports({room}:{room:Room}){
         <strong>{items[i]}</strong>
       </div>
     })}
-  </div>
+  </div></>
 }
 
 function Play({room,busy,action}:Props){
@@ -136,7 +136,7 @@ export default function AfterHours(props:Props){
     {result?<Outcome room={room}/>:<>
       <div className="parcel-brief">
         <strong className="kicker">{voting?'Final vote':'Shift '+shift+' / 3'} · {task}</strong>
-        <h1>{voting?'Who stole the parcels?':items[shift-1]}</h1>
+        <h1>{voting?'Who stole the parcels?':'Send the '+items[shift-1][0].toLowerCase()+items[shift-1].slice(1)}</h1>
         <p>{voting?'Compare clues. Agree on one suspect.':big?'Pick a route on your phone.':missing.length?'Pick a route. Check what went missing.':'Choose your route in secret.'}</p>
         <Reports room={room}/>
       </div>
