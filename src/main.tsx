@@ -468,7 +468,7 @@ function App(){
         {panel==='exit'&&room&&(room.phase==='lobby'||room.phase==='final')&&room.night.played>1&&
           <button className="text-button exit-recap" onClick={()=>show('recap')}><Trophy/>See tonight’s recap first</button>}
         {panel==='exit'&&room?.hosting&&<PassOn room={room} busy={busy||offline} action={action}/>}
-        <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className="primary" disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
+        <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className={panel!=="lobby"&&host?"primary danger":"primary"} disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
         {panel==='exit'&&room?.canSaveGroup&&room.night?.played>0&&<button className="text-button save-night" onClick={()=>{show(null);saver.set(true)}}>
           <Users/>Save this group and its wins first</button>}
       </>}

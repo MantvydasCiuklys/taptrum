@@ -145,6 +145,7 @@ nav .mute{margin-left:5px}
 .music-switch[aria-pressed=true]{color:var(--lime)}
 .primary,.secondary{padding:0 22px;min-height:48px;font-size:16px;font-weight:660;border-radius:12px}
 .primary{color:#16190d;background:var(--lime)}
+.primary.danger{color:#2a0a0a;background:var(--red)}
 .secondary{background:#ffffff08;border:1px solid var(--line-hi)}
 .primary:disabled,.secondary:disabled{background:#303035;color:#93939f}
 .primary svg{stroke-width:2.1}

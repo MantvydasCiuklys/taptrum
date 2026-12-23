@@ -23,7 +23,7 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
       <p>They’ll leave this room. They can join again with the same room code.</p>
       <div className="dialog-actions">
         <button className="secondary" onClick={()=>remove(false)}>Cancel</button>
-        <button className="primary" disabled={busy} onClick={()=>action({type:'kick',id:player.id},close)}>Remove player</button>
+        <button className="primary danger" disabled={busy} onClick={()=>action({type:'kick',id:player.id},close)}>Remove player</button>
       </div>
     </>:<>
       <ModalTitle><Face player={player}/></ModalTitle>
