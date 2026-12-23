@@ -138,6 +138,15 @@
  .lobby-setting{padding:15px 0}
  .code{margin-bottom:12px}
 }
+@media(min-width:941px) and (min-height:811px) and (max-height:920px){
+ .room.lobby{padding-block:34px 30px}
+}
+@media(min-width:941px) and (max-height:750px){
+ .room.lobby{padding:12px 0 10px}
+ .room.lobby .lobby-title{margin-bottom:12px}
+ .scan,.roster{padding-block:16px}
+ .lobby-setting{padding:10px 0}
+}
 @media(min-width:761px) and (max-width:940px){
  .lobby-grid{grid-template-columns:39% 1fr;gap:18px}
  .roster{padding:22px}
