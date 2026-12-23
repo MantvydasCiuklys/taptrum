@@ -6,8 +6,9 @@ export function parseBid(value) {
   const coins = value.split(',').map(Number)
   return coins[0] + coins[1] + coins[2] <= budget ? coins : undefined
 }
+// Coins still in hand when time runs out are simply not spent.
 export function validBid(value) {
-  return parseBid(value)?.reduce((sum, n) => sum + n, 0) === budget
+  return !!parseBid(value)?.some(n => n > 0)
 }
 
 // One set of prizes per four players. Split just the prizes left at the

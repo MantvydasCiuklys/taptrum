@@ -326,6 +326,7 @@ function App(){
         rememberQuestion(next)
       }
       if(prev&&prev.code===next.code&&next.hosting&&!prev.hosting&&prev.me!=='host')setNotice('You’re the host now. Your phone runs the game.')
+      if(prev&&prev.code===next.code&&prev.hosting&&!next.hosting&&next.me!=='host')setNotice('Someone else is hosting now. You’re still playing, with your score.')
       last.current=next
       if(results.current?.code!==next.code)results.current=null
       if(next.night?.played)results.current=next
@@ -508,10 +509,11 @@ function App(){
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
-        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':room?.night&&room.night.played>0?'This closes the room. Everyone gets to see how the night went.':'This closes the room for all players.':(room&&room.players.some(p=>p.id===room.me&&(p.score>0||room.night?.wins[p.id]>0))?'You’ll give up your seat and your points.':'You’ll give up your seat.')+' To come back, use code '+seated.code+'.'}</p>
+        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This game’s scores won’t count. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':room?.night&&room.night.played>0?'This closes the room. Everyone gets to see how the night went.':'This closes the room for all players.':(room&&room.players.some(p=>p.id===room.me&&(p.score>0||room.night?.wins[p.id]>0))?'You’ll give up your seat and your points.':'You’ll give up your seat.')+' To come back, use code '+seated.code+'.'}</p>
         {panel==='exit'&&room&&(room.phase==='lobby'||room.phase==='final')&&room.night.played>1&&
           <button className="text-button exit-recap" onClick={()=>show('recap')}><Trophy/>See tonight’s recap first</button>}
         {panel==='exit'&&room?.hosting&&<PassOn room={room} busy={busy||offline} action={action}/>}
+        {room?.canWrapUp&&<button className="secondary wrap-up" disabled={busy} onClick={()=>action({type:'wrapUp'},()=>show(null))}><Trophy/>Finish now and show the winner</button>}
         <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className={panel!=="lobby"&&host?"primary danger":"primary"} disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
         {panel==='exit'&&room?.canSaveGroup&&room.night?.played>0&&<button className="text-button save-night" onClick={()=>{show(null);saver.set(true)}}>
           <Users/>Save this group and its wins first</button>}

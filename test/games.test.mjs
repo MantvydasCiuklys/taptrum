@@ -163,7 +163,7 @@ test('good play earns points or a shared result in every game', t => {
 const junk = [undefined, null, -1, 0, 1, 2, 3, 1e9, 1.5, NaN, '', 'x', '0123', 'a'.repeat(5000), true, [], {}, [null],
   [0, 1], [1, 1, 1], [{}], [[]], { x: 1 }, '__proto__', 'constructor']
 const types = ['answer', 'aim', 'tagBag', 'wave', 'postcard', 'buzz', 'story', 'song', 'spot', 'title', 'matchPosters',
-  'uncover', 'swap', 'table', 'profile', 'perform', 'foul', 'flipReady', 'flipFix', 'flipHold', 'flipBest', 'begin', 'gotIt', 'autoNext', 'hold', 'selectPrint', 'posterOK',
+  'uncover', 'swap', 'table', 'profile', 'perform', 'foul', 'flipReady', 'flipFix', 'flipHold', 'flipBest', 'begin', 'gotIt', 'autoNext', 'hold', 'wrapUp', 'selectPrint', 'posterOK',
   'cameo', 'taleLie', 'relay', 'showChain', 'cross', 'freshQuiz', 'freshDraw', 'nominate', 'skipTonight', 'rest', 'addCard', 'dropCards', 'teams',
   'configure', 'playlist', 'queue', 'remote', 'kick', 'music', 'letBack', 'passHost', 'takeHost', 'game', 'start', 'playHere', 'unknown', '__proto__']
 const fields = ['value', 'slot', 'angle', 'previous', 'take', 'kind', 'place', 'item', 'number', 'op', 'revision', 'delta',

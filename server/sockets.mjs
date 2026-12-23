@@ -1,5 +1,5 @@
 import {
-  broadcastCanvas, cancelAnswerGrace, cheer, createRoom, hostTimeout, ink, isWaiting, joinPlayer, leavePlayer, members,
+  broadcastCanvas, cancelAnswerGrace, cheer, comeBack, createRoom, hostTimeout, ink, isWaiting, joinPlayer, leavePlayer, members,
   openRoster, playAction, playingSeat, privateAction, publish, randomHex, recoverRoom, revealIfComplete, roomState,
   holdRoom, reopenRoom, scheduleRemoval, seatExpired, socketState, stopClock, unbind, waitForAnswer,
 } from './rooms.mjs'
@@ -109,6 +109,7 @@ function enter(service, socket, action) {
   }
   seat.socket = socket
   delete seat.seenAt
+  if (seat.missedStart) comeBack(seat)
   if (seat === room.host && seat.playerId) playingSeat(room, seat).connected = true
   socket.data.session = { room, seat }
   if (room.host.socket) refreshExpiry(rooms, room)

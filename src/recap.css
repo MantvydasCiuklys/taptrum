@@ -18,3 +18,5 @@
   .recap-night .night-scores{grid-template-columns:repeat(2,minmax(0,1fr))}
   .recap-night .night-awards{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+.wrap-up{width:100%;margin-top:18px;color:var(--lime)}
+.wrap-up+.dialog-actions{margin-top:12px}

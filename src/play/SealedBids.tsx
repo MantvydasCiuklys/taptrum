@@ -60,7 +60,8 @@ export default function SealedBids({room,busy,action}:Props){
   const bids=parseBid(locked?room.answer:draft)??[0,0,0]
   const left=budget-bids.reduce((a:number,b:number)=>a+b,0)
   const lock=()=>{if(left===0&&!locked&&!busy)action({type:'answer',round:room.round,value:bids.join(',')})}
-  useLastCall(room,locked,lock)
+  // Time ran out with coins in hand: the bids already placed still count.
+  useLastCall(room,locked,()=>{if(left<10&&!locked&&!busy)action({type:'answer',round:room.round,value:bids.join(',')})})
   function adjust(i:number,delta:number){
     const next=[...bids]
     next[i]+=delta

@@ -4,7 +4,7 @@ import {itemArt,objectLabel} from '../../shared/shelf.mjs'
 import type {Props} from '../players'
 import type {Ranking,Review,Room} from '../protocol'
 import {useDraft} from './useDraft'
-import {useLastCall} from './useLastCall'
+import {fillLast,useLastCall} from './useLastCall'
 import './rank.css'
 
 const places=['1st','2nd','3rd','4th']
@@ -63,7 +63,10 @@ function FirstVote({room,busy,action}:Props){
   const order=validOrder(draft)?draft:''
   const full=order.length===4
   const lock=()=>{if(full&&!busy)action({type:'answer',round:room.round,value:order})}
-  useLastCall(room,false,lock)
+  useLastCall(room,false,()=>{
+    const whole=fillLast(order)
+    if(whole.length===4&&!busy)action({type:'answer',round:room.round,value:whole})
+  })
   function pick(key:string){
     save(order.includes(key)?order.replace(key,''):order+key)
   }

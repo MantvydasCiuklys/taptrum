@@ -23,8 +23,10 @@ export function linkClue(raw, places) {
   return { text }
 }
 
+// A guess left open when time ran out is empty. The others still count.
 export function linkGuess(value, count) {
-  if (typeof value !== 'string' || !count || value.length !== 3 * count - 1) return
+  if (typeof value !== 'string' || !count) return
   const guesses = value.split(',')
-  if (guesses.length === count && guesses.every(pair => placePairs.includes(pair))) return guesses
+  if (guesses.length === count && guesses.some(Boolean) &&
+    guesses.every(pair => pair === '' || placePairs.includes(pair))) return guesses
 }

@@ -57,7 +57,7 @@ function Builder({room,busy,action}:Props){
   const selected=selection??board.indexOf('.')
   const complete=!board.includes('.')
   const lock=()=>{if(complete&&!busy)action({type:'answer',value:board,round:room.round})}
-  useLastCall(room,false,lock)
+  useLastCall(room,false,()=>{if(!busy&&/[^.]/.test(board))action({type:'answer',value:board,round:room.round})})
   // An empty square accepts the selected piece. On an occupied square,
   // swap two pieces or put the displaced one back in the player's hand.
   function place(cell:string){
