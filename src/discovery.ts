@@ -78,14 +78,16 @@ const vocabulary=new Set(index.flatMap(({fields})=>fields.slice(0,3).flat()))
 function literalMatches(text:string){
   const parts=text.split(' ').filter(word=>word&&!skip.has(word))
   if(!parts.length)return gameIds
-  const results:{id:Game;score:number}[]=[]
+  const results:{id:Game;score:number;passing:boolean}[]=[]
   for(const {id,title,fields} of index){
     const scores=parts.map(word=>relevance(fields,word))
     if(scores.includes(0))continue
     const bonus=title===text?100:title.startsWith(text)?15:0
-    results.push({id,score:scores.reduce((sum,value)=>sum+value,bonus)})
+    // A word that only turns up in the rules, such as a drawn vote, is a weak hit.
+    results.push({id,score:scores.reduce((sum,value)=>sum+value,bonus),passing:scores.includes(2)})
   }
-  return results.sort((a,b)=>b.score-a.score).map(item=>item.id)
+  const close=results.filter(item=>!item.passing)
+  return (close.length?close:results).sort((a,b)=>b.score-a.score).map(item=>item.id)
 }
 
 function byName(text:string){

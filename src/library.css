@@ -39,6 +39,7 @@
 }
 .catalog-nav button svg{width:18px;height:18px;stroke-width:1.75;color:#a6a6af}
 .catalog-nav button small{margin-left:auto;font-size:12px;color:#94949e;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+.catalog-nav .none-here:not(:hover){opacity:.5}
 .catalog-nav .nav-more{display:none}
 .catalog-nav button[aria-pressed=true],.catalog-nav button.active{background:#d2ff5415;color:var(--lime);font-weight:630}
 .catalog-nav button[aria-pressed=true] :is(svg,small),.catalog-nav button.active svg{color:inherit}

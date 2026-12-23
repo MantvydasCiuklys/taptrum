@@ -30,6 +30,23 @@ export function meets(id:Game,need:Need) {
   }
 }
 
+// What taking part asks of people, for the game's details.
+export function asks(id:Game){
+  const {traits}=gameInfo[id]
+  const list:Ask[]=[]
+  if(meets(id,'together'))list.push('Play as a team')
+  if(traits.includes('spotlight'))list.push('Solo turns')
+  if(traits.includes('talking'))list.push('Talk out loud')
+  if(traits.includes('audio'))list.push('Sound on')
+  if(id==='draw'||id==='relay'||id==='frame')list.push('Drawing')
+  if(id==='photo')list.push('Use your camera')
+  if(traits.includes('typing'))list.push('Some typing')
+  if(traits.includes('personal')&&id!=='photo')list.push('About you')
+  if(meets(id,'quiet')&&meets(id,'taps')&&!traits.includes('personal'))list.push('Just tap')
+  return list
+}
+export type Ask='Play as a team'|'Solo turns'|'Talk out loud'|'Sound on'|'Some typing'|'About you'|'Just tap'|'Drawing'|'Use your camera'
+
 export function apartAdvice(id:Game){
   if(!meets(id,'apart'))return
   if(id==='jobs')return 'Use a voice call. Name the prop out loud before you pitch.'
