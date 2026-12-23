@@ -14,7 +14,7 @@ export function useFit(enabled:boolean,moment:string){
   // Answers can add lines during a round. Let the text shrink to make room,
   // but don't let it grow back for every line that goes, or it would jump about.
   const last=useRef({moment:'',width:0,height:0,grow:largest})
-  // Trying sizes lays out the page about ten times, which a slow computer
+  // Trying sizes lays out the page several times, which a slow computer
   // feels. Most renders leave the board as it was, so keep the size then.
   const settled=useRef('')
   const refit=useRef<()=>void>(undefined)
@@ -40,6 +40,10 @@ export function useFit(enabled:boolean,moment:string){
       // Measure the frame, because the board's own size is zoomed.
       const height=window.innerHeight-top()
       const fits=()=>frame.offsetHeight<=height
+      const tall=(name:string,size:number)=>{
+        board.style.setProperty(name,String(size))
+        return frame.offsetHeight
+      }
       // Keep the lines as designed. Growing past the full width would wrap them.
       const grow=()=>{
         const width=frame.clientWidth
@@ -47,22 +51,22 @@ export function useFit(enabled:boolean,moment:string){
         const saved=last.current
         if(saved.moment!==moment||saved.width!==width||saved.height!==window.innerHeight)
           last.current={moment,width,height:window.innerHeight,grow:largest}
-        const grown=(steps:number)=>{
-          board.style.setProperty('--grow',String(1+steps*step))
-          return fits()
-        }
+        const grown=(steps:number)=>tall('--grow',1+steps*step)
         const whole=(size:number)=>Math.max(0,Math.floor((size-1)/step+.001))
-        let high=whole(widest)
-        if(!grown(high)){
-          let low=0
-          while(high-low>1){
-            const middle=(low+high)>>1
-            if(grown(middle))low=middle
-            else high=middle
-          }
-          grown(low)
-          high=low
+        // The height mostly follows the size, so aim for the right step and
+        // check the one next to it. Lines that wrap can throw the aim off.
+        let low=0,short=frame.offsetHeight
+        let high=whole(widest),long=grown(high)
+        if(long<=height)low=high
+        for(let tries=0;high-low>1;tries++){
+          const aim=tries<3?low+Math.floor((height-short)/(long-short)*(high-low)):(low+high)>>1
+          const middle=Math.min(high-1,Math.max(low+1,aim))
+          const now=grown(middle)
+          if(now<=height){low=middle;short=now}
+          else{high=middle;long=now}
         }
+        grown(low)
+        high=low
         // A little more room is not worth a jump. A lot more is.
         const before=whole(last.current.grow)
         if(before<high&&high-before<4)grown(before)
@@ -72,21 +76,24 @@ export function useFit(enabled:boolean,moment:string){
       frame.classList.add('big-board')
       if(fits())return grow()
       last.current={moment,width:frame.clientWidth,height:window.innerHeight,grow:1}
-      const biggest=()=>{
-        let low=smallest,high=1
-        for(let i=0;i<6;i++){
-          const middle=(low+high)/2
-          board.style.setProperty('--fit',String(middle))
-          if(fits())low=middle
-          else high=middle
+      const biggest=(aim:number)=>{
+        let low=smallest,high=1,size=aim
+        for(let tries=0;tries<6&&high-low>.01;tries++){
+          if(size<=low||size>=high)size=(low+high)/2
+          const now=tall('--fit',size)
+          if(now<=height){
+            low=size
+            if(now>height*.985)break
+          }else high=size
+          size*=height/now*.997
         }
         return low
       }
       // Zooming out gives lists more room to wrap. A picture that fills the
       // width would just grow again, so also try keeping the same shape.
-      const wide=biggest()
+      const wide=biggest(height/frame.offsetHeight)
       board.style.setProperty('--fit-width',board.clientWidth+'px')
-      const same=biggest()
+      const same=biggest(wide)
       if(wide>=same)board.style.removeProperty('--fit-width')
       board.style.setProperty('--fit',String(Math.max(wide,same)))
     }
