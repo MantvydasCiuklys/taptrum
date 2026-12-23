@@ -8,11 +8,12 @@ export async function loadArt(url:string){
   return image
 }
 
-export function png(canvas:HTMLCanvasElement){
-  return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>{
-    if(blob)resolve(blob)
-    else reject(new Error('Could not prepare this picture'))
-  },'image/png'))
+// toBlob waits for the browser to be idle, which can take seven seconds
+// while a game is running. Converting right away takes a fraction of one.
+export async function png(canvas:HTMLCanvasElement){
+  const [type,data]=canvas.toDataURL('image/png').split(';base64,')
+  if(!data)throw new Error('Could not prepare this picture')
+  return new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:type.slice(5)})
 }
 
 export async function printFrame(height:number,game:string,title:string,detail:string){
