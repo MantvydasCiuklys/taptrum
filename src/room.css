@@ -505,6 +505,11 @@
   .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores,.identity-list,.spot-guests):has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+/* Seven and eight fill two rows of four, the way the scores below them do. */
+@media(min-width:1000px){
+  .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.spot-guests):has(>:nth-last-child(n+7):nth-last-child(-n+8):first-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
 /* Three names a row on an upright tablet leave little room beside the votes. */
 @media(min-width:761px) and (max-width:1000px){
   .match.host .poll-grid:has(>:nth-child(5)) .vote:has(.votes){padding-inline:12px;gap:6px}

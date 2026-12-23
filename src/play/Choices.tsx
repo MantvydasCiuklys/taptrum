@@ -1,3 +1,4 @@
+import {canRevote} from '../../shared/votes.mjs'
 import {Check, CheckCircle2, Users, X} from 'lucide-react'
 import {useLayoutEffect,useRef} from 'react'
 import {Face, Voters, type Props} from '../players'
@@ -93,6 +94,7 @@ export default function Choices({room,busy,action}:Props){
   const faces=reveal&&(room.game==='dilemma'||quiz&&host)
   const picked = room.answer!==undefined
   const locked = reveal||picked
+  const revote = picked&&!reveal&&canRevote(room.game,room.stage)
   const title = poll&&!hidden&&reveal&&winners===1?lastWord(room.players[counts.indexOf(most)].name):hidden&&reveal?(!total?'No votes this round':room.caught?room.lastGuess?.right?'Caught, but stole the win!':'Imposter caught':'Imposter escaped'):prompt
 
   return <>
@@ -111,12 +113,12 @@ export default function Choices({room,busy,action}:Props){
         const mine = room.answer===value
         const masked=hidden&&room.me===value
         const winner=reveal && (quiz?room.correct===value:hidden?value===room.imposter:most>0&&counts[i]===most)
-        const rank=winner?' winner':(locked&&!mine?' faded':'')
+        const rank=winner?' winner':(locked&&!mine&&!revote?' faded':'')
         const amount=total?counts[i]*100/total:0
         return <button key={value} aria-pressed={host||reveal?undefined:mine} className={(poll?'vote':'choice')+rank+(mine?' picked':'')+(quiz&&reveal&&mine&&!winner?' missed':'')}
           aria-label={quiz&&reveal?['ABCD'[i],option,winner&&'Correct answer',mine&&'Your pick',
             counts[i]+(counts[i]===1?' player':' players')].filter(Boolean).join(', '):undefined}
-          disabled={host || locked || busy || masked || (!hidden&&typeof option!=='string'&&!option.connected)}
+          disabled={host || (locked&&!(revote&&!mine)) || busy || masked || (!hidden&&typeof option!=='string'&&!option.connected)}
           onClick={()=>action({type:'answer',round:room.round,stage:room.stage,value})}>
           {reveal&&!quiz&&<i className="vote-meter" style={{width:amount+'%'}}/>}
           {reveal&&quiz&&total>1&&<span className="trivia-tally" aria-hidden="true"><i style={{width:amount+'%'}}/></span>}
@@ -144,6 +146,6 @@ export default function Choices({room,busy,action}:Props){
       host?<Hint label={poll?'Vote on your phone':quiz?'Pick an answer on your phone':'Choose on your phone. The bigger side scores.'}/>:
       busy&&!picked?<Hint label="One moment…"/>:
       offlineSuspect&&!picked?<Hint label="Tap a speaker to vote. Offline speakers still count."/>:
-      <Hint label={picked?quiz?'Answer locked in':'Vote locked in':poll?'Tap a player to vote':quiz?'Tap an answer':'Tap an option to vote'} positive={picked}/>)}
+      <Hint label={picked?quiz?'Answer locked in':revote?'You voted. You can still change it.':'Vote locked in':poll?'Tap a player to vote':quiz?'Tap an answer':'Tap an option to vote'} positive={picked}/>)}
   </>
 }

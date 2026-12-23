@@ -9,7 +9,7 @@ import { linkClue } from '../shared/links.mjs'
 import { estimatePoints, timingPoints } from '../shared/estimate.mjs'
 import { raceLeg, wakeRide } from '../shared/wake.mjs'
 import { callbackActions } from '../server/decks/callback.mjs'
-import { advanceClock, createRoom, joinPlayer, leavePlayer, playAction, roomState, waitForAnswer } from '../server/rooms.mjs'
+import { advanceClock, createRoom, joinPlayer, leavePlayer, playAction, roomState, stopClock, waitForAnswer } from '../server/rooms.mjs'
 
 function lobby(game, size) {
   const room = createRoom(game)
@@ -637,4 +637,20 @@ test('the queue goes straight on to the next game’s rules', () => {
   assert.deepEqual([room.game, room.phase, room.players.length], ['likely', 'intro', 4])
   assert.ok(room.players.includes(late))
   assert.equal(roomState(room, late).canWrapUp, undefined, 'Only the host can finish early')
+})
+
+test('a vote can be changed until the last one is in, and only the final pick counts', t => {
+  const room = createRoom('dilemma')
+  t.after(() => stopClock(room))
+  const players = ['Ari', 'Bo', 'Cam'].map((name, avatar) => Object.assign(joinPlayer(room, { type: 'join', name, avatar }), { connected: true }))
+  playAction(room, room.host, { type: 'start' })
+  const vote = (player, value) => playAction(room, player, { type: 'answer', round: 1, value })
+  vote(players[0], 0)
+  vote(players[0], 1)
+  vote(players[1], 1)
+  assert.throws(() => vote(players[1], 7), /Choose one/)
+  vote(players[2], 1)
+  assert.equal(room.phase, 'reveal')
+  assert.deepEqual(players.map(p => p.score), [500, 500, 500])
+  assert.throws(() => vote(players[0], 0), /ended/)
 })

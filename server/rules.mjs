@@ -1,3 +1,4 @@
+import { canRevote } from '../shared/votes.mjs'
 import { secondsFor } from '../shared/timing.mjs'
 import { extensionMs } from './stages.mjs'
 import { rulesFor } from './registry.mjs'
@@ -41,7 +42,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
   if (room.card.stage && (!optionalStage || stage !== undefined)) {
     check(stage === room.card.stage, 'The stage changed. Try again.')
   }
-  check(player.id !== room.drawer && player.answer === undefined, 'You’ve already played this round.')
+  check(player.id !== room.drawer && (player.answer === undefined || canRevote(room.game, room.card.stage)), 'You’ve already played this round.')
   const rules = rulesFor(room)
   const extra = { points: speedPoints(room, remaining), left: timeLeft(room, remaining), replacement, prediction, bank, effect, second }
   if (rules.answer) return rules.answer(room, player, value, extra)
