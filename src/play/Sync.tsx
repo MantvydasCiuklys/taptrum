@@ -27,7 +27,7 @@ export default function Sync({room,busy,action}:Props){
         <div>{room.players.filter(p=>group.ids.includes(p.id)).map(p=>
           <Face key={p.id} player={p} small/>
         )}</div>
-        {group.ids.length>1&&<b>+{(group.ids.length-1)*250} each</b>}
+        {group.ids.length>1&&<b>+{((group.ids.length-1)*250).toLocaleString()} each</b>}
       </section>
     )}</div>:host?<><p className="lead">{intro}</p><Responses room={room}/></>:
     locked?<><Hint label="Answer locked in" positive/>
