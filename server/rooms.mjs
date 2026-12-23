@@ -1225,10 +1225,16 @@ function beginFirstRound(room) {
 
 function changeHost(room, seat, { type, id }) {
   if (type === 'takeHost') check(hostAway(room), 'The host is back.')
-  else check(seat === room.host && seat.playerId, 'Only a host who is playing can hand over.')
+  else check(seat === room.host, 'Only the host can hand over.')
   const heir = type === 'takeHost' ? seat : room.players.find(p => p.id === id)
   if (heir) cancelAnswerGrace(heir)
+  const screen = seat === room.host && !seat.playerId ? seat.socket : undefined
   const former = handHosting(room, heir)
+  // A shared screen has no seat to go back to.
+  if (screen) {
+    screen.data.session = null
+    screen.emit('closed', heir.name + ' is hosting now. The game carries on without this screen.')
+  }
   if (former && !online(former) && openRoster(room)) scheduleRemoval(room, former)
   revealIfComplete(room)
 }

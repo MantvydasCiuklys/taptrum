@@ -1,3 +1,4 @@
+import {useState} from 'react'
 import {Check, Link2, MapPin, Send, X} from 'lucide-react'
 import {clueLimit,linkClue,linkGuess} from '../../shared/links.mjs'
 import type {Props} from '../players'
@@ -23,7 +24,10 @@ function WriteLink({room,busy,action}:Props){
   const [draft,edit]=useDraft(room)
   const {text,error}=linkClue(draft,places)
   const locked=room.answer!==undefined
-  const send=()=>{if(text&&!busy&&!locked)action({type:'answer',value:text,round:room.round})}
+  const [sent,mark]=useState('')
+  // The message about a clue someone else used fades, so keep the reason here.
+  const taken=!!text&&sent===text&&!busy&&!locked
+  const send=()=>{if(text&&!busy&&!locked){mark(text);action({type:'answer',value:text,round:room.round},()=>mark(''))}}
   useLastCall(room,locked,send)
   return <div className="link-write">
     <h1>Your secret pair</h1>
@@ -37,8 +41,8 @@ function WriteLink({room,busy,action}:Props){
         <div><input id="connect-clue" placeholder="Write a short clue" value={draft} maxLength={clueLimit}
           autoComplete="off" enterKeyHint="send" onChange={e=>edit(e.target.value)}/>
           <button className="primary" aria-label="Send clue" disabled={!text||busy}><Send/></button></div>
-        <p aria-live="polite" className={error&&draft.trim()?'link-error':''}>
-          {draft.trim()&&error?error:'Leave the place names out.'}<span>{draft.length}/{clueLimit}</span>
+        <p aria-live="polite" className={taken||error&&draft.trim()?'link-error':''}>
+          {taken?'That clue didn’t go in. Someone may have used it, so try another.':draft.trim()&&error?error:'Leave the place names out.'}<span>{draft.length}/{clueLimit}</span>
         </p>
       </form>}
     <p className="other-places">The other places</p>

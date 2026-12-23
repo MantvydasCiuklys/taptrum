@@ -66,6 +66,7 @@
 .picture-roster:has(>:nth-child(5)){
   display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))
 }
+.host .picture-roster:is(:has(>:nth-child(7):last-child),:has(>:nth-child(8):last-child)){grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
 .picture-roster:has(>:nth-child(5))>div{min-width:0;gap:6px;padding:8px 10px}
 .picture-roster:has(>:nth-child(5)) .face{font-size:clamp(15px,1.5cqi,18px);gap:7px}
 .picture-roster .face .name{white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.18}
