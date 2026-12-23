@@ -134,7 +134,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
   const label=result?'Round complete':'Practice round'
   return <div className={'rehearsal theme-'+game+(big?' show-tv':'')} ref={ref} style={{'--accent':accent} as React.CSSProperties}>
     <header className="sample-intro">
-      <img alt="" src={'/games/'+game+'.webp'}/>
+      <img alt="" src={'/games/720/'+game+'.webp'}/>
       <div><span>{label}<span className="sample-cast"> · Sample players</span></span><ModalTitle>{games[game].title}</ModalTitle></div>
     </header>
     <div ref={guide} tabIndex={-1} className="sample-guide" role="status">{result?<CheckCircle2/>:<Lightbulb/>}
