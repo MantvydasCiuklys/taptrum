@@ -7,7 +7,7 @@ import { estimatePoints } from '../shared/estimate.mjs'
 import { flipPlayer } from './flip.mjs'
 import { dubBallot, setEffect } from './dub.mjs'
 import { shuffle } from './deal.mjs'
-import { phraseKey, sameAnswer, sameWord, solvesWord } from './guessing.mjs'
+import { phraseKey, sameAnswer, sameIdea, sameWord, solvesWord } from './guessing.mjs'
 import { check, cleanText } from './validation.mjs'
 
 // Rules for the games too small to need a module of their own. Views return
@@ -206,7 +206,7 @@ export function syncAnswer({ card }, player, value) {
   const text = cleanText(value, 36)
   const key = phraseKey(text)
   check(key.length, 'Enter a word or phrase of up to 36 characters.')
-  const group = card.matches.find(match => sameAnswer(match.text, text))
+  const group = card.matches.find(match => sameIdea(match.text, text))
   if (group) group.ids.push(player.id)
   else card.matches.push({ text, ids: [player.id] })
   player.answer = text
