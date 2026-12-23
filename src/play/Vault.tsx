@@ -36,7 +36,7 @@ function Council({room,action,busy}:Props){
   useLastCall(room,locked,lock)
   return <div className="council">
     <h1>Whose answer do you trust?</h1>
-    <p>{room.category} · {host?'Back one player on your phone.':'Vote for one player. You can back yourself.'}</p>
+    <p className="council-help">{room.category} · {host?'Back one player on your phone.':'Vote for one player. You can back yourself.'}</p>
     <p className="council-question">{room.prompt}</p>
     {guess!=null&&<p className="sealed-guess">Your answer: <b>{room.choices?.[guess]}</b></p>}
     <div className="backers">
