@@ -28,7 +28,7 @@ export function useFit(enabled:boolean,moment:string){
     let request=0
     const reset=()=>{
       frame.classList.remove('big-board')
-      for(const name of ['--fit','--fit-width','--grow'])board.style.removeProperty(name)
+      for(const name of ['--fit','--fit-width','--grow','--spare'])board.style.removeProperty(name)
     }
     const top=()=>window.scrollY+frame.getBoundingClientRect().top
     const state=()=>[now.current,board.offsetWidth,board.offsetHeight,frame.clientWidth,top(),window.innerHeight].join()
@@ -97,9 +97,18 @@ export function useFit(enabled:boolean,moment:string){
       if(wide>=same)board.style.removeProperty('--fit-width')
       board.style.setProperty('--fit',String(Math.max(wide,same)))
     }
+    // Share out what is left over, so the buttons stay at the bottom of the
+    // screen from round to round and the round sits between them and the timer.
+    const spread=()=>{
+      if(!roomy.matches)return
+      const spare=window.innerHeight-top()-frame.offsetHeight
+      const grown=Number(board.style.getPropertyValue('--grow'))||1
+      if(spare>1)board.style.setProperty('--spare',Math.floor(spare/grown)+'px')
+    }
     const fit=()=>{
       if(settled.current===state())return
       measure()
+      spread()
       settled.current=state()
     }
     // Pictures, fonts and answers can change the height between renders.

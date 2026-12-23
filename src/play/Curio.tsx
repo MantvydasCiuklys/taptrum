@@ -78,13 +78,12 @@ export function Labels({room,busy,action,highlights=false,noun='label',locked=fa
           {picked&&<small><Check/>Your pick</small>}
           {mine&&!reveal&&<small><LockKeyhole/>Your {noun}</small>}
         </span>
-        <Voters room={room} value={i}/>
         {reveal&&<span className="curio-credit">
           <span>{real?<><CheckCircle2/>Real {noun}</>:author?
             <><Avatar index={author.avatar} size={23}/>{mine?'Your '+noun:author.name}</>:
             authorId?'Former guest':<><Landmark/>House bluff</>}
           </span>
-          <b>{count} {count===1?'vote':'votes'}</b>
+          <span className="curio-tally"><Voters room={room} value={i}/><b>{count} {count===1?'vote':'votes'}</b></span>
         </span>}
       </>
       return host||reveal?<article key={i} className={style}>{contents}</article>:
