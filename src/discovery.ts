@@ -3,6 +3,7 @@ import {gameInfo} from './gameInfo'
 import {fits, needs, type Need, type Options} from './filters'
 import {holidayGames} from './season'
 import {customGames} from '../shared/custom.mjs'
+import {knownNames, respell, similarTo} from '../shared/known-games.mjs'
 import type { Game } from './protocol'
 
 function normalize(text:string){
@@ -72,10 +73,9 @@ function relevance(fields:string[][],term:string){
   return term.length>=3&&fields.slice(1,3).some(words=>words.some(word=>word.startsWith(term)))?1:0
 }
 
-export function matchGames(keywords:string){
-  const text=keywords
-    .replace(/\b(?:(?:no|without)(?: a)? (?:timer|time limit|clock)|timer free)\b/g,'untimed')
-    .replace(/\bsingle player\b/g,'solo')
+const vocabulary=new Set(index.flatMap(({fields})=>fields.slice(0,3).flat()))
+
+function literalMatches(text:string){
   const parts=text.split(' ').filter(word=>word&&!skip.has(word))
   if(!parts.length)return gameIds
   const results:{id:Game;score:number}[]=[]
@@ -87,6 +87,30 @@ export function matchGames(keywords:string){
   }
   return results.sort((a,b)=>b.score-a.score).map(item=>item.id)
 }
+
+function byName(text:string){
+  const literal=literalMatches(text)
+  const similar=similarTo(text)
+  if(!similar)return literal
+  const ids=similar.games as Game[]
+  return similar.exact?[...new Set([...ids,...literal])]:literal.length?literal:ids
+}
+
+export function matchGames(keywords:string){
+  const text=keywords
+    .replace(/\b(?:(?:no|without)(?: a)? (?:timer|time limit|clock)|timer free)\b/g,'untimed')
+    .replace(/\bsingle player\b/g,'solo')
+  const found=byName(text)
+  if(found.length)return found
+  // Nothing fits as typed, so allow for a slip of the thumb.
+  const name=respell(text,knownNames)
+  if(name)return byName(name)
+  const corrected=text.split(' ').map(word=>vocabulary.has(word)?word:respell(word,vocabulary)??word).join(' ')
+  return corrected===text?found:byName(corrected)
+}
+
+/** Whether the words typed appear in a game, not only in a similar one's name. */
+export const foundAsTyped=(text:string,id:Game)=>literalMatches(text).includes(id)
 
 export function searchGames(query:string){
   const options=parseDiscovery(query)

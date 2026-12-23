@@ -281,5 +281,6 @@
  .room.lobby{padding:8px 0}
  .room.lobby .lobby-title{margin-bottom:8px}
  .room.lobby .scan{justify-content:flex-start;padding-block:12px}
+ .room.lobby .scan h2{display:none}
  .room.lobby .roster{padding-block:12px}
 }
