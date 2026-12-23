@@ -3,12 +3,18 @@ import { check } from './validation.mjs'
 // Long enough to restart a laptop's Wi-Fi or lock and unlock a phone.
 export const hostGrace = 40_000
 
+// A blink of the connection isn't worth a mention.
+export const hostBlink = 5_000
+
 /**
  * Nobody can move the game along while the host is offline, so let a player
  * offer to. In Spotted, every phone is meant to be asleep.
  */
-export const hostAway = (room, now = Date.now()) => Object.hasOwn(room.host, 'socket') && !room.host.socket &&
-  !room.sharedPhone && !(room.game === 'spotted' && room.phase === 'play') && !!room.host.seenAt && now - room.host.seenAt >= hostGrace
+export const hostAway = (room, now = Date.now()) => hostGone(room, hostGrace, now)
+export const hostOffline = (room, now = Date.now()) => hostGone(room, hostBlink, now)
+
+const hostGone = (room, wait, now) => Object.hasOwn(room.host, 'socket') && !room.host.socket &&
+  !room.sharedPhone && !(room.game === 'spotted' && room.phase === 'play') && !!room.host.seenAt && now - room.host.seenAt >= wait
 
 /**
  * Give a player the host's controls. They keep their own seat, score and

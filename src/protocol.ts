@@ -226,6 +226,7 @@ export type Room = {
   hosting?:boolean
   phoneMode?:boolean
   hostAway?:'phone'|'screen'
+  hostOffline?:boolean // dropped a moment ago, too soon to take over
   accuracyOnly?:boolean
   autoNext?:boolean // results move on by themselves
   widen?:boolean

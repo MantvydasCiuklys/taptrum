@@ -1,5 +1,5 @@
 import { lazy, useEffect, useState } from 'react'
-import { Pencil, Coffee, ArrowLeftRight, Check, Ellipsis, MonitorPlay, Info, Play, QrCode, Smartphone, Users, UserPlus, Monitor, Hand } from 'lucide-react'
+import { Pencil, Coffee, ArrowLeftRight, Check, Ellipsis, MonitorPlay, Info, Play, QrCode, Smartphone, Users, UserPlus, Monitor, Hand,WifiOff} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import { cleanText } from '../shared/input.mjs'
 import { IconPicker } from './Home'
@@ -72,8 +72,9 @@ function FreshDrawings({room,busy,action}:Props){
   </label>
 }
 
-function StartButton({room,busy,action,remote=false}:Props&{remote?:boolean}){
+function StartButton({room,busy,action,remote=false,joinIn}:Props&{remote?:boolean;joinIn?:()=>void}){
   const [check,review]=useState(false)
+  const [seatless,askSeat]=useState(false)
   const game=games[room.game]
   const count=room.players.filter(p=>p.connected&&!p.resting).length
   const missing=room.players.filter(p=>!p.connected&&!p.resting&&!p.left)
@@ -83,9 +84,17 @@ function StartButton({room,busy,action,remote=false}:Props&{remote?:boolean}){
   const start=()=>action({type:'start',intro:true,restartPack:replayPack(room)})
   return <>
     <button className={'primary'+(remote?'':' start')} disabled={busy||waiting>0||needsSongs}
-      onClick={()=>game.seconds&&missing.length?review(true):start()}>
+      onClick={()=>joinIn?askSeat(true):game.seconds&&missing.length?review(true):start()}>
       <Play fill="currentColor"/>{remote&&waiting>0?'Waiting for '+waiting+' more':label}
     </button>
+    {seatless&&joinIn&&<Modal close={()=>askSeat(false)} className="reconnect-check">
+      <ModalTitle>You’re not playing yet</ModalTitle>
+      <p>Join in to play on this phone, or keep it as the screen everyone looks at.</p>
+      <div className="dialog-actions">
+        <button className="secondary" disabled={busy} onClick={()=>{askSeat(false);if(game.seconds&&missing.length)review(true);else start()}}>Use as the screen</button>
+        <button className="primary" disabled={busy} onClick={()=>{askSeat(false);joinIn()}}><UserPlus/>Join and play</button>
+      </div>
+    </Modal>}
     {check&&<Modal close={()=>review(false)} className="reconnect-check">
       <ModalTitle>{!missing.length?'Everyone’s back':missing.length===1?'One phone is offline':missing.length+' phones are offline'}</ModalTitle>
       <p role="status">{missing.length?
@@ -100,6 +109,8 @@ function StartButton({room,busy,action,remote=false}:Props&{remote?:boolean}){
     </Modal>}
   </>
 }
+
+const handheld=matchMedia('(pointer: coarse) and (max-width: 760px)')
 
 function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;change:()=>void;waves:Player[]}){
   const game=games[room.game]
@@ -137,7 +148,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
         <TeamsControl room={room} busy={busy} action={action}/>
         <StartButton room={room} busy={busy} action={action} remote/>
       </section>
-    </>:<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:<><i/>Waiting for the host to start</>}</p>}
+    </>:<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:room.hostOffline?<><WifiOff/>Host reconnecting…</>:<><i/>Waiting for the host to start</>}</p>}
     <GroupPrompt room={room}/>
     <MyTeam room={room} action={action} busy={busy}/>
     <section className="in-the-room">
@@ -152,6 +163,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
       <div>
         <h1>{game.title}</h1>
         <p>{room.closeWords&&<b>Close words. </b>}{rulesFor(room.game,room.closeWords)}</p>
+        {room.queue.length>0&&<p className="then">Up next: {games[room.queue[0]].title}</p>}
       </div>
     </section>
     <div className="waiting-queue">
@@ -183,11 +195,14 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   if(me&&!room.hosting) return <WaitingRoom room={room} me={me} busy={busy} waves={waving} action={action} change={()=>setChanging(true)}/>
   const need=game.min-count
   const choosePhone=room.game==='flip'&&!room.players.length
-  const hostButton=room.players.length<12&&<button className="secondary small here-button" disabled={busy} onClick={playHere}><UserPlus/>Play on this device</button>
+  // Someone hosting from a phone almost always wants to play too.
+  const phoneHost=!room.hosting&&!room.tvConnected&&!room.sharedPhone&&room.players.length<12&&handheld.matches
+  const hostButton=room.players.length<12&&<button className={(phoneHost?'primary':'secondary')+' small here-button'} disabled={busy} onClick={playHere}><UserPlus/>{phoneHost?'Join as a player':'Play on this device'}</button>
   return <main className={'room lobby'+(room.hosting?' host-phone':'')}>
     <div className="lobby-title">
       <GameArt id={room.game} priority/>
-      <h1>{game.title}{room.group&&<small title={room.group.name}>with {room.group.name}</small>}</h1>
+      <h1>{game.title}{room.group&&<small title={room.group.name}>with {room.group.name}</small>}
+        {room.queue.length>0&&<small className="then">Then {games[room.queue[0]].title}{room.queue.length>1&&' +'+(room.queue.length-1)}</small>}</h1>
       <NightButton room={room} action={action} busy={busy}/>
       <button className="secondary small change-game" aria-label="Change game" title="Change game" onClick={()=>setChanging(true)}>
         <ArrowLeftRight/><span>Change<i> game</i></span>
@@ -243,7 +258,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
           <div className={'min-count'+(need<=0?' ready':'')}>{need>0?<Users/>:<Check/>}
             <span>{need>0?'Need '+need+(count?' more':'')+(need===1?' player':' players'):room.hosting?'You’re playing':'Ready to play'}</span>
           </div>
-          <StartButton room={room} busy={busy} action={action}/>
+          <StartButton room={room} busy={busy} action={action} joinIn={phoneHost?playHere:undefined}/>
         </div>
       </section>
     </div>}

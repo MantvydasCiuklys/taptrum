@@ -9,6 +9,7 @@ type Props={
   id:Game
   saved:boolean
   players:number
+  short?:number // how many more people the game needs
   busy:boolean
   changing:boolean
   priority:boolean
@@ -17,7 +18,7 @@ type Props={
   save:()=>void
 }
 
-export function GameTile({id,saved,players,busy,changing,priority,preview,choose,save}:Props){
+export function GameTile({id,saved,players,short=0,busy,changing,priority,preview,choose,save}:Props){
   const game=games[id]
   const action=(changing?'Choose ':'Host ')+game.title
   return <article className="game-card" style={{'--art-color':game.color} as CSSProperties}>
@@ -27,7 +28,7 @@ export function GameTile({id,saved,players,busy,changing,priority,preview,choose
       <div className="card-copy">
         <h3>{game.title}</h3>
         <p id={'game-'+id+'-summary'}>{gameInfo[id].line}</p>
-        <div id={'game-'+id+'-meta'}><GameMeta id={id} players={players}/></div>
+        <div id={'game-'+id+'-meta'}><GameMeta id={id} players={players} short={short}/></div>
       </div>
     </button>
     <button className="bookmark" title={saved?'Remove from saved':'Save game'} aria-pressed={saved}

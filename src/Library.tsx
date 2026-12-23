@@ -97,7 +97,7 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
   const [query, setQuery] = useState('')
   const [tag, setTag] = useState('Discover')
   const [sort,setSort]=useState('')
-  const [preferences,saveFilters] = useState<Options>({...blank,size:joined})
+  const [preferences,saveFilters] = useState<Options>(blank)
   const [tuning,tune] = useState(false)
   const [hidden,setHidden] = useState<Game[]>(hiddenGames)
   const [change,setChange]=useState<LibraryChange>()
@@ -153,6 +153,10 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
   },[current])
   const apart=options.needs.includes('apart')
   const matches=matchGames(parsed.text)
+  // People may still be arriving, so games that need more stay in the list,
+  // after the ones this room can play now.
+  const short=(id:Game)=>size?0:joined&&games[id].min>joined?games[id].min-joined:0
+  const playableFirst=(ids:Game[])=>ids.slice().sort((a,b)=>Number(short(a)>0)-Number(short(b)>0))
   const eligible=tooMany?[]:matches.filter(id=>fits(id,options))
   const belongs=(category:string,id:Game)=>inCollection(category,id,saved,recents,hidden)
   const count=(category:string)=>eligible.filter(id=>belongs(category,id)).length
@@ -174,8 +178,8 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
   const order=sort||standard
   const festive=grouped&&inHolidaySeason()&&holidayGames.some(id=>library.includes(id))
   const viewTitle=tag==='Discover'?'All games':tag
-  const groups=grouped?discover(library,recents,current):[
-    {title:!searching?viewTitle:library.length&&!foundAsTyped(parsed.text,library[0])?'Closest games':'Search results',ids:ordered(library,order,size,saved,recents)},
+  const groups=grouped?discover(playableFirst(library),recents,current).map(group=>({...group,ids:playableFirst(group.ids)})):[
+    {title:!searching?viewTitle:library.length&&!foundAsTyped(parsed.text,library[0])?'Closest games':'Search results',ids:searching||sort?ordered(library,order,size,saved,recents):playableFirst(ordered(library,order,size,saved,recents))},
   ]
   function navigate(name:string){
     setTag(name)
@@ -265,7 +269,7 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
       {!wide&&navigation}
       <ActiveFilters value={options} change={filter} count={library.length}/>
       {festive&&<button className="season-shelf" onClick={()=>navigate(holidayTopic)}>
-        <Snowflake/><span><b>Winter holiday party</b>{count(holidayTopic)} games with Christmas and New Year cards</span><ArrowRight/>
+        <Snowflake/><span><b>Winter holiday party</b>{count(holidayTopic)} {count(holidayTopic)===1?'game':'games'} with Christmas and New Year cards</span><ArrowRight/>
       </button>}
       {tag===holidayTopic&&<p className="season-note">These games start with holiday cards. You can switch back in the lobby.</p>}
       {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
@@ -278,12 +282,14 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
           <p>{tooMany?'Split into teams and share one phone per team.':tag==='Saved'&&!saved.length?'Tap the bookmark on a game to keep it here.':'Try another search, group size or filter.'}</p>
           {unscopedCount>0&&(searching||extras>0||size>0)?
             <button className="secondary" onClick={()=>navigate('All games')}>Show {unscopedCount} {unscopedCount===1?'match':'matches'} in all games</button>:
+            size>0&&!tooMany&&searching&&matches.some(id=>fits(id,{...options,size:0}))?
+            <button className="secondary" onClick={()=>filter({...options,size:0})}>Show for any group size</button>:
             <button className="secondary" onClick={()=>clear()}>Browse games</button>}
           {hidden.length>0&&tag!=='Hidden'&&<button className="view-excluded" onClick={()=>clear('Hidden')}><EyeOff/>View hidden games ({hidden.length})</button>}
         </section>:
         groups.map(({title,ids},index)=>{
           const featured=grouped&&index===0&&ids.length===4
-          const tiles=ids.map((id,i)=><GameTile key={id} id={id} players={size} saved={saved.includes(id)} priority={index===0&&i<6}
+          const tiles=ids.map((id,i)=><GameTile key={id} id={id} players={size||joined} short={short(id)} saved={saved.includes(id)} priority={index===0&&i<6}
             busy={busy} changing={!!current} choose={()=>choose(id)} preview={()=>setLooking(id)} save={()=>toggleSaved(id)}/>)
           if(!compact&&grouped&&index>0&&title==='Just added'&&ids.length>2)return (
             <NewGames key={title} count={ids.length} all={()=>navigate('New games')}>{tiles}</NewGames>

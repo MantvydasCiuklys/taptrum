@@ -72,7 +72,7 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
         <WifiOff/><p>Connect this screen and the phones to the same Wi-Fi.</p>
         <button className="secondary small" onClick={retry}><RefreshCw/>Try again</button>
       </>}</div>}
-    <p>Room code</p>
+    <p className="join-address">{origin?<>Or go to <b>{new URL(origin).host}</b></>:'Room code'}</p>
     <div className="code">{code}</div>
     {origin&&<InviteLink key={url} url={url} lan={lan} full={full}/>}
     {lan&&origin&&<div className="network-tip"><Wifi/>Same Wi-Fi
