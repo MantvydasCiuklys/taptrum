@@ -141,6 +141,7 @@ nav{gap:6px}
 .head-help::after{content:'';margin-left:15px;margin-right:-21px;height:19px;border-right:1px solid #ffffff20}
 .head-exit{background:var(--raised);margin-left:8px}
 nav .mute{margin-left:5px}
+.music-switch[aria-pressed=true]{color:var(--lime)}
 .primary,.secondary{padding:0 22px;min-height:48px;font-size:16px;font-weight:660;border-radius:12px}
 .primary{color:#16190d;background:var(--lime)}
 .secondary{background:#ffffff08;border:1px solid var(--line-hi)}
@@ -268,7 +269,7 @@ fieldset,legend{border:0;padding:0;min-width:0}
   .icon,.head-help,.head-exit{height:36px;min-width:36px}
   .head-help,.head-exit{padding:0}
   .head-help,.head-exit,nav .mute{margin:0}
-  .head-help span,.head-exit span,.head-help::after,.expand{display:none}
+  .head-help span,.head-exit span,.head-help::after,.expand,.topbar .music-switch{display:none}
   .join-button{min-height:37px;font-size:14px;padding:0 13px;margin-left:7px;gap:7px;border-radius:10px}
   .join-button svg{width:17px;height:17px}
   .search-field{width:215px}

@@ -26,6 +26,7 @@ import { useWakeLock } from './useWakeLock'
 import {clearSongs} from './music/localClips'
 import { retireDraft } from './play/useDraft'
 import * as sound from './sound'
+import BackgroundMusic from './music/BackgroundMusic'
 import {playFinal} from './finale'
 import type { Action, Game, Room, Ack, Held, Reservation } from './protocol'
 import './style.css'
@@ -418,6 +419,7 @@ function App(){
         <HeaderTools compact={!seated&&!restoring}>
           <button className="head-help" onClick={()=>show('help')} aria-label="How to play" title="How to play"><CircleHelp/><span>How to play</span></button>
           <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}<span>{sfx?'Mute sound':'Enable sound'}</span></button>
+          {room?.me==='host'&&!room.tvConnected&&!room.sharedPhone&&<BackgroundMusic room={room}/>}
           {document.fullscreenEnabled&&<button className="icon expand" onClick={expand} aria-label={full?'Exit fullscreen':'Enter fullscreen'} title={full?'Exit fullscreen':'Enter fullscreen'}>{full?<Minimize/>:<Maximize/>}<span>{full?'Exit fullscreen':'Enter fullscreen'}</span></button>}
           {!seated&&<MyPosters/>}
           {Account&&!seated&&!restoring&&<Suspense fallback={null}><Account/></Suspense>}

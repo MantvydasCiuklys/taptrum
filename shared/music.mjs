@@ -19,3 +19,18 @@ export const styleFor = id=>styles[id%styles.length]
 export const instruments=['Drums','Bass','Keys','Lead']
 export const mixSeconds = id=>60*8/styleFor(id).bpm
 export const pause = .6
+
+// Games people play by talking, listening or making noises. Background music
+// would only get in the way of those. In Hold It, a steady beat would help
+// people count the seconds.
+const unaccompanied = new Set(['interval', 'imposter', 'mime', 'describe', 'flip', 'callback', 'signal', 'market', 'taxi', 'train', 'table',
+  'picture', 'beacon', 'tales', 'edit', 'jobs', 'plot', 'cross', 'buzzer', 'identity', 'shelf', 'link', 'rank', 'parcel'])
+const audible = new Set(['mix', 'intro', 'setlist', 'dub'])
+
+/** How the shared screen's background music should sound: 'bright' between rounds, 'soft' while people think. */
+export function backdrop({ game, phase }) {
+  if (phase === 'lobby') return 'bright'
+  if (audible.has(game)) return phase === 'final' ? 'bright' : null
+  if (phase === 'play') return unaccompanied.has(game) ? null : 'soft'
+  return phase === 'final' ? 'bright' : 'soft'
+}

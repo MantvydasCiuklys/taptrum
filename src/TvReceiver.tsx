@@ -6,6 +6,7 @@ import {useRoomOrigin} from './useRoomOrigin'
 import {useWakeLock} from './useWakeLock'
 import {sendTvCode} from './presentation'
 import * as sound from './sound'
+import BackgroundMusic from './music/BackgroundMusic'
 import {games} from './games'
 import {playFinal} from './finale'
 import TvStage from './TvStage'
@@ -119,6 +120,7 @@ export default function TvReceiver({socket}:{socket:Socket}){
     style={{'--accent':room?games[room.game].color:'#d2ff54'} as React.CSSProperties}>
     <nav aria-label="TV controls" className={'tv-toolbar'+(room&&!visible?' fade':'')}>
       <button className="icon" aria-label={enabled?'Mute sound':'Enable sound'} onClick={()=>sound.toggle()}>{enabled?<Volume2/>:<VolumeX/>}</button>
+      {room&&<BackgroundMusic room={room}/>}
       {document.fullscreenEnabled&&<button className="icon" aria-label={full?'Exit fullscreen':'Enter fullscreen'}
         onClick={fullscreen}>{full?<Minimize/>:<Maximize/>}</button>}
       {room&&<button className="icon" aria-label="Disconnect TV" title="Disconnect TV"
