@@ -23,14 +23,8 @@
   .match.player .vault-recap details>div>.face,.match.player .final-answer .expert>.face{flex:none;max-width:100%}
 }
 @media(max-width:420px){
-  .match.player .my-score:has(.earned){
-    display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 8px
-  }
   .match.player .my-score .face{gap:6px;font-size:15px;max-width:100%}
   .match.player .my-score .view-scores{min-height:44px}
-  .match.player .my-score:has(.earned) :is(.face,.view-scores){grid-row:1/3}
-  .match.player .my-score:has(.earned) strong{grid-column:2;text-align:right}
-  .match.player .my-score .earned{font-size:14px;grid-row:2}
   .phone-standings .player-points{flex-direction:column-reverse;align-items:flex-end;gap:2px}
   .phone-standings .player-points .earned{font-size:max(12px,.84em)}
   .phone-standings .face{gap:5px;font-size:14px}
@@ -174,3 +168,30 @@
   }
   .match.player :is(.poll-grid .vote,.quiz-grid:not(.trivia-options) .choice){min-height:50px}
 }
+
+/* Your own result opens every reveal. */
+.room.match.player .my-result{
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin:12px 0 0;padding:10px 12px 10px 16px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;animation:result-in .35s ease-out both
+}
+.my-result.gained{background:#d2ff5414;border-color:#d2ff5452}
+.my-gain,.my-total{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.my-gain small{font-size:14px;font-weight:600;color:var(--text)}
+.my-score.my-result .my-gain strong{font:760 23px/1.15 var(--display);letter-spacing:-.03em;color:#fff}
+.my-score.my-result.gained .my-gain strong{color:var(--lime);font-size:27px}
+.my-total{flex-direction:row;align-items:center;gap:10px;margin-left:auto}
+.my-total b{font-size:15px;font-weight:620;color:var(--text);font-variant-numeric:tabular-nums}
+@media(max-width:359px){
+  .room.match.player .my-result{padding:8px 8px 8px 12px;gap:6px}
+  .my-total{gap:6px}
+  .my-total b{font-size:14px}
+  .my-score.my-result.gained .my-gain strong{font-size:23px}
+  .my-score.my-result .my-gain strong{font-size:18px}
+}
+@keyframes result-in{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.room.match.player .my-result{animation:none}}
+.choice.picked.missed{background:#ff6b6b14;border-color:#ff7d7d8c;opacity:1}
+.choice.missed .miss{color:#ff8f8f;flex:none}
+.choice.missed .letter{background:#ff7d7d2e;color:#ffb3b3}
+.choice.missed .your-choice{background:#ffb3b3;color:#2a0d10}
+.choice.missed .trivia-tally i{background:#ff8f8f!important}
