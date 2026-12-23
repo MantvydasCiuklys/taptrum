@@ -2,6 +2,7 @@ import { cleanText } from '../shared/input.mjs'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { guessWord, sameAnswer, sameIdea, sameWord, solvesWord } from '../server/guessing.mjs'
+import { syncAnswer } from '../server/classics.mjs'
 import { decks } from '../server/deal.mjs'
 import { wordAliases } from '../server/decks/word-aliases.mjs'
 import { createRoom, InvalidAction, joinPlayer, leavePlayer, playAction, revealIfComplete, roomState } from '../server/rooms.mjs'
@@ -143,6 +144,9 @@ test('In Sync matches different words for one idea', () => {
   for (const [a, b] of [['bowl', 'bowling'], ['ear', 'earring'], ['wash', 'watch'], ['a', 'the'], ['king', 'kin'], ['go', 'going out']]) {
     assert.ok(!sameIdea(a, b), a)
   }
+  const room = { card: { matches: [] } }
+  for (const [id, text] of [['a', 'Mom'], ['b', 'mother'], ['c', 'moms'], ['d', 'dad']]) syncAnswer(room, { id }, text)
+  assert.deepEqual(room.card.matches, [{ text: 'Mom', also: ['mother'], ids: ['a', 'b', 'c'] }, { text: 'dad', ids: ['d'] }])
 })
 
 test('a drawing guess forgives a plural or a slip, and a near miss stays private', () => {

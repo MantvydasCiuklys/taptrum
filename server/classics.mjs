@@ -207,8 +207,11 @@ export function syncAnswer({ card }, player, value) {
   const key = phraseKey(text)
   check(key.length, 'Enter a word or phrase of up to 36 characters.')
   const group = card.matches.find(match => sameIdea(match.text, text))
-  if (group) group.ids.push(player.id)
-  else card.matches.push({ text, ids: [player.id] })
+  if (group) {
+    group.ids.push(player.id)
+    // Name both, or nobody can tell why mom matched mother.
+    if (![group.text, ...group.also ?? []].some(other => sameAnswer(other, text))) group.also = [...group.also ?? [], text]
+  } else card.matches.push({ text, ids: [player.id] })
   player.answer = text
 }
 
