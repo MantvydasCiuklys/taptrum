@@ -1,5 +1,6 @@
 import {createContext,useContext,useId,useLayoutEffect,useRef,type ComponentProps,type ReactNode} from 'react'
 import {X} from 'lucide-react'
+import {closeOnBack} from './backButton'
 
 const Heading=createContext<{id?:string;tools?:ReactNode}>({})
 
@@ -26,6 +27,9 @@ export function Modal({children,close,className,pinned,tools}:DialogProps){
     dialog.showModal()
     return ()=>dialog.close()
   },[])
+  const latest=useRef(close)
+  latest.current=close
+  useLayoutEffect(()=>closeOnBack(()=>latest.current()),[])
   const dismiss=<button type="button" className="dismiss icon" aria-label="Close" onClick={close}><X/></button>
   return <dialog ref={ref} className={className} aria-labelledby={id} data-pinned={pinned||undefined}
     onCancel={e=>{

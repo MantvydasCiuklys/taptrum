@@ -147,12 +147,12 @@ export const gameInfo:Record<Game,Info>={
   likely:{
     line:'Vote for the friend who fits best.',
     section:'Get to know each other',traits:['personal'],
-    search:'who most likely to whos nomination friends vote voting icebreaker coworkers office team building',
+    search:'who most likely to whos nomination friends vote voting icebreaker icebreakers ice breaker breakers coworkers office team building',
   },
   whosaid:{
     line:'Match each surprising fact to a friend.',
     section:'Get to know each other',traits:['typing','personal'],
-    search:'anonymous facts about me stories friends icebreaker coworkers office team building',
+    search:'anonymous facts about me stories friends icebreaker icebreakers ice breaker breakers coworkers office team building',
   },
   spotlight:{
     line:'Guess how a friend answered a question.',
@@ -162,7 +162,7 @@ export const gameInfo:Record<Game,Info>={
   tales:{
     line:'Tell two truths and a lie. Can you fool everyone?',
     section:'Get to know each other',traits:['talking','personal','spotlight'],
-    search:'two truths and a lie 2 truths 1 lie two lies truth lying stories icebreaker ice breaker get to know personal friends bluff speaking spoken story guess coworkers office team building',
+    search:'two truths and a lie 2 truths 1 lie two lies truth lying stories icebreaker icebreakers ice breaker breakers ice breaker get to know personal friends bluff speaking spoken story guess coworkers office team building',
   },
   readroom:{
     line:'Predict how many friends secretly said yes.',
@@ -270,7 +270,7 @@ export const gameInfo:Record<Game,Info>={
   jobs:{
     line:'Pitch a strange new use for an object nearby.',
     section:'Draw, act & improvise',traits:['talking','spotlight'],
-    search:'improv pitch sell object items presentation public speaking icebreaker advertisement sales product performance',
+    search:'improv pitch sell object items presentation public speaking icebreaker icebreakers ice breaker breakers advertisement sales product performance',
   },
   setlist:{
     line:'Hum a song and see who recognizes it.',

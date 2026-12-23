@@ -281,13 +281,13 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
       {library.length===0?
         <section className="no-results">
           {tag==='Saved' && !saved.length?<Bookmark/>:<SearchX/>}
-          <h2>{tooMany?'Up to 12 players per room':tag==='Saved'&&!saved.length?'No saved games yet':'No matching games'}</h2>
-          <p>{tooMany?'Split into teams and share one phone per team.':tag==='Saved'&&!saved.length?'Tap the bookmark on a game to keep it here.':'Try another search, group size or filter.'}</p>
+          <h2>{tooMany?'Up to 12 players per room':tag==='Saved'&&!saved.length?'No saved games yet':parsed.text?<>Nothing for “{parsed.text}”</>:'No matching games'}</h2>
+          <p>{tooMany?'Split into teams and share one phone per team.':tag==='Saved'&&!saved.length?'Tap the bookmark on a game to keep it here.':extras||size?'Try another search, or change the group size and filters.':'Try the name of a game, or a word like drawing, music or trivia.'}</p>
           {unscopedCount>0&&(searching||extras>0||size>0)?
             <button className="secondary" onClick={()=>navigate('All games')}>Show {unscopedCount} {unscopedCount===1?'match':'matches'} in all games</button>:
             size>0&&!tooMany&&searching&&matches.some(id=>fits(id,{...options,size:0}))?
             <button className="secondary" onClick={()=>filter({...options,size:0})}>Show for any group size</button>:
-            <button className="secondary" onClick={()=>clear()}>Browse games</button>}
+            <button className="secondary" onClick={()=>size>0&&searching&&!tooMany?(setQuery(''),saveFilters({...options})):clear()}>{size>0&&searching&&!tooMany?'Show games for '+size:'Browse games'}</button>}
           {hidden.length>0&&tag!=='Hidden'&&<button className="view-excluded" onClick={()=>clear('Hidden')}><EyeOff/>View hidden games ({hidden.length})</button>}
         </section>:
         groups.map(({title,ids},index)=>{

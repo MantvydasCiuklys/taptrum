@@ -163,6 +163,12 @@ function act(service, socket, action, ack) {
     ack({ ok: true, held: seat.socket ? null : { code: room.code, game: room.game, host: seat === room.host } })
     return
   }
+  // An invite link says so at once when its room has closed.
+  if (action.type === 'invited') {
+    findRoom(service, socket, action.code)
+    ack({ ok: true })
+    return
+  }
   if (['create', 'join', 'resume'].includes(action.type)) {
     const { room, seat, reply } = enter(service, socket, action)
     if (reply) return ack(reply)

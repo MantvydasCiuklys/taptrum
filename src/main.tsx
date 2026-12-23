@@ -131,6 +131,15 @@ function App(){
   useEffect(()=>{
     if(panel==='join'&&joinCode)void loadLobby().then(loadStage).catch(()=>{})
   },[panel])
+  // Say that an invite is out of date before its guest fills in a name.
+  useEffect(()=>{
+    if(panel!=='join'||joinCode.length!==4||seated)return
+    let current=true
+    void socket.timeout(20_000).emitWithAck('action',{type:'invited',code:joinCode}).then((reply:Ack)=>{
+      if(current&&reply.error?.startsWith('Room not found'))setError('Room not found. It may have closed. Ask the host for the new code.')
+    }).catch(()=>{})
+    return ()=>{current=false}
+  },[panel])
   // Keep asking until the host answers. The server remembers this connection.
   useEffect(()=>{
     if(!back?.asking)return
