@@ -63,7 +63,7 @@ export default function ManageGroup({group,close,changed}:{group:Group;close:()=
       <p>This deletes every person, night and win in this group. It can’t be undone.</p>
       {problem}
       <div className="dialog-actions"><button className="secondary" disabled={busy} onClick={()=>move({view:'group'})}>Cancel</button>
-        <button className="primary" disabled={busy} onClick={()=>void call('delete')}>Delete group</button></div>
+        <button className="primary danger" disabled={busy} onClick={()=>void call('delete')}>Delete group</button></div>
     </>}
     {step.view==='person'&&<>
       <ModalTitle>{step.person.name}</ModalTitle>
@@ -89,7 +89,7 @@ export default function ManageGroup({group,close,changed}:{group:Group;close:()=
       <ModalTitle>Remove {step.person.name}?</ModalTitle>
       <p>Their name and wins are deleted from every night. This can’t be undone.</p>
       {problem}
-      <div className="dialog-actions">{back}<button className="primary" disabled={busy}
+      <div className="dialog-actions">{back}<button className="primary danger" disabled={busy}
         onClick={()=>void call('remove',{member:step.person.id})}>Remove</button></div>
     </>}
   </Modal>

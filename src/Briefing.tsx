@@ -1,6 +1,7 @@
 import {ArrowLeft,ArrowRight,Check} from 'lucide-react'
 import {GameArt} from './GameArt'
-import {games,resultHeading,rulesFor,scoringFor} from './games'
+import {games,resultHeading,scoringFor} from './games'
+import {Rules} from './Rules'
 import Avatar from './Avatar'
 import type {Props} from './players'
 import {useFit} from './useFit'
@@ -22,7 +23,7 @@ export function Briefing({room,busy,action,returnLobby}:Props&{returnLobby:()=>v
     <GameArt id={room.game} priority/>
     <span className="kicker">How to play</span>
     <h1>{games[room.game].title}</h1>
-    <p>{rulesFor(room.game,room.closeWords)}</p>
+    <Rules game={room.game} closeWords={room.closeWords}/>
     <h2>{resultHeading(room.game)}</h2>
     <p>{scoringFor(room.game,room.accuracyOnly)}</p>
     {(control||room.display)&&!room.sharedPhone&&crew.length>0&&<div className="briefing-ready" role="status">
