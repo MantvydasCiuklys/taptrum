@@ -89,7 +89,7 @@ export function PassOn({room,action,busy}:Props){
 
 export function OpenRoom({room,busy,open,dismiss}:{room:Held;busy:boolean;open:()=>void;dismiss:()=>void}){
   return <div className="coming-back" role="region" aria-label="Open room">
-    <img alt="" src={'/games/'+room.game+'.webp'}/>
+    <img alt="" src={'/games/720/'+room.game+'.webp'}/>
     <p><strong>Room {room.code} is still open</strong><span>{room.host?'You’re hosting ':'You’re playing '}{games[room.game].title}</span></p>
     <div><button className="secondary small" onClick={dismiss}>Dismiss</button>
       <button className="primary small" disabled={busy} onClick={open}>Return</button></div>
@@ -104,7 +104,7 @@ export function Reserved({seat,leave}:{seat:Reservation;leave:()=>void}){
     <h1>{seat.resting?'Your seat is saved':seat.nextRound?'You’re in from the next round':'You’re in for the next game'}</h1>
     <p>{seat.resting?'You’re sitting this one out. You’ll be back in the lobby automatically when this game ends.':seat.nextRound?'Keep this page open. You’ll join automatically.':'Keep this page open. You’ll join automatically when the host returns to the lobby.'}</p>
     <div className="running-now">
-      <img alt="" src={'/games/'+seat.game+'.webp'}/>
+      <img alt="" src={'/games/720/'+seat.game+'.webp'}/>
       <div><small>Current game</small><strong>{games[seat.game].title}</strong></div>
     </div>
     {seat.nextRound&&<p className="running-rules">{games[seat.game].rules}</p>}

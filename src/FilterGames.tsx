@@ -54,7 +54,7 @@ export default function FilterGames({value,choices,apply,close,hidden,seeHidden,
       <legend>Game length</legend>
       <div className="game-time">
         {lengths.map(t=><button key={t} onClick={()=>update({...draft,maxMinutes:t})}
-          aria-label={t?'Up to '+t+' minutes':'Any length'} aria-pressed={draft.maxMinutes===t}>{t?t+' min':'Any'}</button>)}
+          aria-label={t?'Up to '+t+' min':'Any length'} aria-pressed={draft.maxMinutes===t}>{t?t+' min':'Any'}</button>)}
       </div>
       <p>Approximate maximum with standard settings.</p>
     </fieldset>
