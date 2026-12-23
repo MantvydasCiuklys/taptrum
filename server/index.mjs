@@ -2,6 +2,7 @@ import { createServer } from 'node:http'
 import { stat } from 'node:fs/promises'
 import { networkInterfaces } from 'node:os'
 import { libraryHints, serveAsset } from './assets.mjs'
+import { answerLost } from './lost.mjs'
 import { fileURLToPath } from 'node:url'
 import { Server } from 'socket.io'
 import { attachRooms } from './sockets.mjs'
@@ -58,8 +59,8 @@ const server = createServer(async (req,res) => {
   try {
     await serveAsset(req, res, dist, hints)
   } catch {
-    if (!res.headersSent) res.writeHead(404)
-    res.end('Not found')
+    if (res.headersSent) res.end()
+    else answerLost(req, res)
   }
 })
 const vite = viteDev && await (await import('vite')).createServer({
