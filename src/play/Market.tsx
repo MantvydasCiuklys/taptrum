@@ -1,7 +1,8 @@
 import {useState} from 'react'
 import {
-  Apple, Bike, BookOpen, CakeSlice, Camera, Check, Coffee, Croissant, Disc3, Donut, Eye, EyeOff,
-  Flower2, Map, MapPin, Pizza, Shirt, ShoppingBag, Sprout, Watch,
+  Apple, Bike, BookOpen, CakeSlice, Camera, Candy, Carrot, Check, Cherry, Coffee, Cookie, Croissant,
+  Disc3, Donut, Egg, Eye, EyeOff, Fish, Flower2, Gem, Glasses, Guitar, IceCreamCone, Lamp, Map, MapPin,
+  Palette, Pizza, Radio, Shirt, ShoppingBag, Soup, Sprout, ToyBrick, Umbrella, Watch,
 } from 'lucide-react'
 import type {Props} from '../players'
 import {Hint,useVisibleAction} from './controls'
@@ -11,7 +12,9 @@ import './market.css'
 
 const shops={Apples:Apple,Coffee,Donuts:Donut,Cakes:CakeSlice,Pizza,Flowers:Flower2,Vinyl:Disc3,
   Cameras:Camera,Books:BookOpen,Plants:Sprout,Watches:Watch,Bikes:Bike,Shirts:Shirt,
-  Bread:Croissant,Bags:ShoppingBag,Maps:Map}
+  Bread:Croissant,Bags:ShoppingBag,Maps:Map,
+  Fish,Candy,'Ice cream':IceCreamCone,Guitars:Guitar,Jewels:Gem,Glasses,Eggs:Egg,Carrots:Carrot,
+  Cherries:Cherry,Soup,Cookies:Cookie,Paint:Palette,Lamps:Lamp,Umbrellas:Umbrella,Toys:ToyBrick,Radios:Radio}
 
 export default function Market({room,action,busy}:Props){
   const host=room.me==='host'
