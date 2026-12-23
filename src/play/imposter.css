@@ -44,7 +44,7 @@
   width:100%;height:100%;border:1px solid var(--line);border-radius:inherit;background:var(--panel);
   padding:10px;justify-content:flex-start;gap:7px;min-height:46px;min-width:0
 }
-.clue-round .speaker-order .mine{background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.speaker-you{margin-left:auto;font-size:13px;font-weight:600;color:var(--text)}
 .clue-round .speaker-order button[aria-pressed=true]{border-color:var(--lime);background:#d2ff5410}
 .clue-round .speaker-order button>svg{margin-left:auto;color:var(--lime);width:16px;height:16px}
 .clue-hunch{font-size:14px;margin-top:12px;text-wrap:balance}

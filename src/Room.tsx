@@ -199,6 +199,8 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const holdouts=!reveal&&!room.pausedMs&&eligible.length>2&&missing.length<=Math.min(2,answered)&&step.status!=='solved'?
     missing.map(p=>p.name):[]
   // Once your own answer is in, see who everyone is waiting for.
+  // Moving on now would cut someone off, so don't make it the obvious choice.
+  const early=step.action==='vote'&&!!step.status&&answered<eligible.length&&['write','raise','rank','guess','inspect'].includes(room.stage??'')
   const waiting=!reveal&&!!step.status&&eligible.length>1&&answered<eligible.length&&!!me?.answered&&me.eligible!==false
   const gallery=room.game==='relay'
   const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!isTeam(room.game)
@@ -243,8 +245,8 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
           <button className="extend secondary auto-next" disabled={busy} aria-pressed={!!room.autoNext} title="Start each round automatically"
             onClick={()=>action({type:'autoNext',on:!room.autoNext})}><FastForward/>Auto</button>
         </>}
-        {untimed&&!reveal?<FinishGame room={room} action={action} busy={busy}/>:(!gettingReady||reveal||!room.sharedPhone)&&<button className={step.action==='reveal'||gallery&&reveal?'secondary':'primary'} disabled={busy}
-          title={reveal&&!gallery?'Space or → also works':undefined} onClick={()=>action({type:step.action})}>
+        {untimed&&!reveal?<FinishGame room={room} action={action} busy={busy}/>:(!gettingReady||reveal||!room.sharedPhone)&&<button className={step.action==='reveal'||gallery&&reveal||early?'secondary':'primary'} disabled={busy}
+          title={reveal&&!gallery?'Space or → also works':undefined} onClick={()=>action({type:step.action,...(early?{soon:true}:{})})}>
           {step.label}{left>0&&<span className="next-in">{left}s</span>}<ArrowRight/>
         </button>}
       </div>

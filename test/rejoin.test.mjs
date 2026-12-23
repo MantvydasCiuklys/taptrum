@@ -175,3 +175,26 @@ test('a shared screen can hand the room to a player and drop out', async t => {
   await a.send('reveal')
   await b.wait(r => r.phase === 'reveal')
 })
+
+test('a new host gets the room, not the answers in the old host’s pack', async t => {
+  const { host, join, room } = await setup(t, 'quiz')
+  const a = await join('Ari')
+  await join('Bo')
+  const cards = [{ question: 'Who is late?', choices: ['Ari', 'Bo', 'Cam', 'Dee'], correct: 2 }]
+  await host.send('configure', { custom: { mode: 'mix', cards } })
+  assert.equal((await host.wait(r => r.custom)).custom.cards.length, 1)
+  await host.send('passHost', { id: room.players.find(p => p.name === 'Ari').id })
+  const view = await a.wait(r => r.hosting)
+  assert.equal(view.custom.count, 1)
+  assert.equal(view.custom.cards, undefined)
+})
+
+test('a clock stopped by the leaving dialog starts again for the new host', async t => {
+  const { host, join, room } = await setup(t, 'quiz')
+  const a = await join('Ari')
+  await join('Bo')
+  await host.send('start')
+  await host.send('pause')
+  await host.send('passHost', { id: room.players.find(p => p.name === 'Ari').id, resume: true })
+  assert.equal((await a.wait(r => r.hosting)).pausedMs ?? 0, 0)
+})

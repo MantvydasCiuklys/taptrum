@@ -67,7 +67,7 @@ export const games = {
     title:'After Hours',min:5,duration:'6 min',seconds:30,rounds:2,lengths:[1,2,3,5],
     tags:['Social','Bluffing','Guessing'],color:'#69eac2',
     line:'Three missing parcels. Who’s behind it?',
-    rules:'Peek at your role and secretly choose a route each shift. One rogue steals from their route. With eight or more players, two rogues take turns. Sorters spot one colleague on their route. The inspector sees everyone there. Compare stories, then vote after three shifts.',
+    rules:'Someone here is a rogue who steals parcels. Check your secret role, then pick a route each shift. The rogue steals from the route they pick. Your phone shows who you saw on yours. Compare stories, then vote after three shifts. Groups of eight or more have two rogues who take turns.',
     scoring:'A single rogue leading the vote earns the crew 500 points each. A tie or a wrong call pays each rogue 1,000. Crew members get 250 extra for picking a rogue. Only voters score.',
   },
   bank: {
@@ -298,8 +298,8 @@ export const games = {
     title:'Bank It',min:2,duration:'6 min',seconds:25,rounds:6,lengths:[4,6,8,10],
     tags:['Trivia','Teamwork','Social'],color:'#ffe075',team:true,
     line:'Back a friend’s answer. Bank the points or risk it all.',
-    rules:'Answer privately. Then vote for the player you trust most on that subject, even if it’s you. The group uses their answer. A draw picks a tied player at random.',
-    scoring:'Start with 500 points for a hit. When you have points, vote to bank them and play for 500 again, or risk the pot for 1,000 more. A miss clears the pot. Ties favor banking. The last pot goes straight to the bank.',
+    rules:'Answer privately. Then vote for the player you trust most on that subject, even if it’s you. The group uses their answer. If two tie, one of them is picked at random.',
+    scoring:'If the chosen player is right, 500 points go in the pot. Before each new answer, vote to bank the pot and keep it safe, or risk it for 1,000 more. A wrong answer empties the pot. A tied vote banks it. The last pot is banked for you.',
   },
   mosaic:{
     title:'Mosaic',min:1,duration:'Untimed',seconds:0,rounds:1,lengths:[1],

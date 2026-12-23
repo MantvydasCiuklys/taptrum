@@ -418,7 +418,7 @@ export type Action = {position?:string} & (
  | {type:'nextGame';game?:Game;begin?:boolean}
  | {type:'remote';id:string|null}
  | {type:'kick';id:string}
- | {type:'passHost';id:string}
+ | {type:'passHost';id:string;resume?:boolean}
  | {type:'takeHost'}
  | {type:'music';on:boolean}
  | {type:'letBack';id:string;allow:boolean}

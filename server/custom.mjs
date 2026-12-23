@@ -37,9 +37,7 @@ export function cleanCard(game, input, index) {
     }
     return { word, category }
   }
-  let prompt = text(input, limit, field)
-  // People finish the sentence instead of writing all of it.
-  if (game === 'likely' && /^to /i.test(prompt)) prompt = text('Who’s most likely ' + prompt[0].toLowerCase() + prompt.slice(1), limit, field)
+  const prompt = text(input, limit, field)
   if (game === 'draw') check(/[\p{L}\p{N}]/u.test(prompt), field + ' needs a letter or number to guess.')
   if (game === 'dilemma') check(twoOptions(prompt), field + ' needs two different options.')
   return prompt
@@ -98,6 +96,18 @@ export function customView(room, seat) {
 // Choose the length before the first deal. A custom-only rematch can
 // finish the last few questions without quietly recycling older ones.
 // Mixed packs switch to the built-in deck once every custom card is used.
+// A Custom only pack whose questions have all been asked.
+export const quizSpent = ({ customPacks }) => customPacks?.quiz?.mode === 'only' && customPacks.quiz.used.length >= customPacks.quiz.cards.length
+
+// The host's seat goes by the same id whoever sits in it, and packs can hold
+// answers. Leave them with the person who wrote them.
+export function keepPacks(room, former, heir) {
+  for (const pack of Object.values(room.customPacks ?? {})) {
+    pack.owner = pack.owner === room.host.id ? former : pack.owner === heir ? room.host.id : pack.owner
+  }
+  if (room.playlist) room.playlist.sealed = true
+}
+
 export function beginQuiz(room, restart) {
   const pack = room.customPacks?.quiz
   room.quizTurns = undefined

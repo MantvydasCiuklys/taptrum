@@ -240,7 +240,6 @@
 .speaker-order{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,242px),1fr));gap:10px}
 .speaker-order>div,.identity-list>div,.clue-list>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:17px;font-weight:520;text-align:left;padding:14px 16px;justify-content:flex-start}
 .speaker-order b{color:var(--text);min-width:1.5em}
-.speaker-order .mine{border-color:var(--accent)}
 .first-place{margin:0 auto 22px}
 .first-place span{font-weight:660}
 .identity-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,318px),1fr));gap:12px;text-align:left}
