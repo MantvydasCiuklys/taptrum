@@ -210,3 +210,7 @@
   .night-history strong{font-size:19px}
 }
 .winless-faces{display:flex;flex-wrap:wrap;gap:5px}
+/* With a queue, the next game is the main way on. */
+.results .night-summary .up-next:enabled{background:var(--lime);border-color:var(--lime);color:#111}
+.results .night-summary .up-next:enabled :is(span,b,small,svg.lucide){color:#111}
+@media(hover:hover){.results .night-summary .up-next:enabled:hover{background:#ddff7d}}

@@ -413,7 +413,7 @@ export type Action = {position?:string} & (
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[];topics?:string[]}
  | {type:'nominate'|'skipTonight';game:Game|null}
- | {type:'nextGame';game?:Game}
+ | {type:'nextGame';game?:Game;begin?:boolean}
  | {type:'remote';id:string|null}
  | {type:'kick';id:string}
  | {type:'passHost';id:string}
