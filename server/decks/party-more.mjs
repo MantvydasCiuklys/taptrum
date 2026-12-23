@@ -142,7 +142,7 @@ export const partyMore = [
     ['What is the famous Konami Code’s opening move?', 'Up, up', 'Down, down', 'Left, right', 'A, B', 'The full code goes up, up, down, down, left, right, left, right, B, A.'],
     ['Which company did the makers of Doom work for?', 'id Software', 'Epic Games', 'Blizzard', 'Rare', 'Fans have since made Doom run on calculators, printers and even a tractor.'],
     ['In BioShock, what is the underwater city called?', 'Rapture', 'Columbia', 'Atlantis', 'Arcadia', 'It was meant to be a paradise for artists and scientists with no government.'],
-    ['Which home console has sold the most units, more than 150 million?', 'PlayStation 2', 'Wii', 'Xbox 360', 'PlayStation 4', 'It could also play DVDs, which helped it into living rooms.'],
+    ['Which of these home consoles has sold the most units?', 'PlayStation 2', 'Wii', 'Xbox 360', 'PlayStation 4', 'It sold about 160 million. It could also play DVDs, which helped it into living rooms.'],
     ['Which game popularized the “battle royale” idea before Fortnite joined in?', 'PUBG', 'Overwatch', 'Halo 3', 'Left 4 Dead', 'The full name is PlayerUnknown’s Battlegrounds. PlayerUnknown is the nickname of its designer, Brendan Greene.'],
     ['Which studio made Dark Souls and Elden Ring?', 'FromSoftware', 'Capcom', 'Square Enix', 'Bandai', 'Author George R. R. Martin helped write the backstory of Elden Ring.'],
     ['In Metroid, what surprise came when players finished the game quickly?', 'The hero was a woman', 'The planet was Earth', 'It was all a dream', 'The villain won', 'Samus takes off her armored suit at the end.'],
@@ -434,7 +434,7 @@ export const partyMore = [
   ...set('Sport', 'easy', [
     ['How many players does a volleyball team have on court?', 'Six', 'Five', 'Seven', 'Eleven', 'They rotate one position clockwise each time they win back the serve.'],
     ['How many points is a free throw worth in basketball?', 'One', 'Two', 'Three', 'Four', 'The player shoots from 15 feet away with nobody defending.'],
-    ['How long does a marathon take the fastest men in the world?', 'About 2 hours', 'About 1 hour', 'About 3 hours', 'About 4 hours', 'That is close to 3 minutes for every kilometer, 42 times in a row.'],
+    ['How long does a marathon take the fastest men in the world?', 'About 2 hours', 'About 1 hour', 'About 3 hours', 'About 4 hours', 'In April 2026, Sabastian Sawe became the first man to break two hours in an official race.'],
     ['Which piece of equipment does a goalkeeper wear on their hands in soccer?', 'Gloves', 'Mittens', 'Wrist weights', 'Rings', 'The grip is softer when damp, so many keepers wet it before a match.'],
     ['Which sport has a ring, a bell and rounds?', 'Boxing', 'Judo', 'Fencing', 'Gymnastics', 'The “ring” is actually a square.'],
     ['Which sport do people play on a frozen rink with a puck?', 'Ice hockey', 'Field hockey', 'Curling', 'Bandy', 'Bandy is similar, but it’s played with a ball on a rink the size of a soccer field.'],
