@@ -10,6 +10,7 @@ import { countsDouble, games, isTeam } from './games'
 import {GroupPrompt} from './GroupPrompt'
 import {Briefing} from './Briefing'
 import {useFit} from './useFit'
+import {Glide} from './Glide'
 import {TeamBoard,teamResult} from './Teams'
 import {Announcer} from './Announcer'
 import {CheerBar,CheerStage} from './Cheers'
@@ -185,6 +186,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const left=useAutoNext(room)
   const board=useFit(host&&!room.display&&!room.pausedMs,[room.gameInstance,room.phase,room.round,room.stage].join())
   return <div className="match-frame"><main ref={board} className={'room match '+(host?'host':'player')}>
+    <Glide board={board} phase={room.phase} round={[room.gameInstance,room.round,room.stage].join()}/>
     <div className="round-bar">
       <span>{games[room.game].title}</span>
       <span className={countsDouble(room.game,room.round,room.total)?'double-round':undefined}>{roundLabel(room)}</span>
