@@ -80,7 +80,8 @@ function uniqueClues(board,answer,n,easy) {
 
 export function marketDeal(room){
   const [target]=take(room,1)
-  const board=shuffle(stalls)
+  const others=shuffle(stalls.filter(stall=>stall!==target)).slice(0,spots.length-1)
+  const board=shuffle([target,...others])
   const correct=board.indexOf(target)
   const active=room.players.filter(online)
   const n=Math.max(2,Math.min(active.length,4))
