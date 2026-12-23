@@ -15,6 +15,7 @@ import {surviveTranslation} from './translated'
 import {Remote} from './Remote'
 import TvButton from './TvButton'
 import HeaderTools from './HeaderTools'
+import Midnight from './Midnight'
 import {ComingBack,HostAway,Invite,OpenRoom,PassOn,Reserved} from './Arrivals'
 import { HowTo, Join, type Return } from './Home'
 import { games } from './games'
@@ -428,6 +429,7 @@ function App(){
         {seated&&<button className="head-exit" onClick={goHome} aria-label={exitText}><LogOut/><span>{exitText}</span></button>}
       </nav>
     </div></header>
+    {host&&room&&<Midnight/>}
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
       <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={hostGame}/> :
