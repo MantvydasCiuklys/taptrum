@@ -36,7 +36,11 @@ The type check or the tests fail until each of these has an entry for the new ga
 4. `src/play/screens.ts` picks the component for a round and, optionally, the final result.
 5. `test/bots.mjs` has a player that makes valid moves.
 
-Then add a practice round in `src/practice`, a cover in `public/games`, and any custom button labels in `src/play/round.ts`.
+Then add a practice round in `src/practice`, a cover, and any custom button labels in `src/play/round.ts`. Save the cover as WebP at three widths: 1024 pixels in `public/games`, 720 in `public/games/720` and 256 in `public/games/256`.
+
+## Add cards
+
+Questions, words and prompts are in `server/decks`. Add new cards at the end of a list, and correct old ones where they are. Browsers remember the cards a host has already played by their position, so moving or removing one makes them repeat or skip others. Holiday cards are in the `winter-` files and stay out of ordinary games.
 
 ## Railway
 
