@@ -1,0 +1,27 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { decks, take, validTopics } from '../server/deal.mjs'
+import * as party from '../server/decks/winter-party.mjs'
+import { holidayTopic } from '../server/decks/winter-holidays.mjs'
+
+const cards = {
+  likely: party.holidayLikely, punchline: party.holidayPunchlines, photo: party.holidayPhotos,
+  mime: party.holidayMime, describe: party.holidayDescribe, echo: party.holidayDescribe.map(([word]) => word),
+}
+
+test('holiday cards stay out of the usual mix until the host picks them', () => {
+  for (const [game, holiday] of Object.entries(cards)) {
+    const festive = new Set(holiday)
+    assert.ok(validTopics(game, [holidayTopic]), game)
+    const usual = { game }
+    // Far enough to empty the deck and start it again.
+    for (let i = 0; i < decks[game].length + 20; i++) assert.ok(!festive.has(take(usual, 1)[0]), game)
+
+    const chosen = { game, settings: { [game]: { topics: [holidayTopic] } } }
+    const dealt = Array.from({ length: holiday.length }, () => take(chosen, 1)[0])
+    assert.equal(new Set(dealt).size, holiday.length, game + ' deals every holiday card before a repeat')
+    assert.ok(dealt.every(card => festive.has(card)), game)
+    const last = dealt.slice(-10)
+    assert.ok(!last.includes(take(chosen, 1)[0]), game + ' starts over without a recent card')
+  }
+})
