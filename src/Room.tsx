@@ -14,10 +14,11 @@ import {TeamBoard,teamResult} from './Teams'
 import {Announcer} from './Announcer'
 import {CheerBar,CheerStage} from './Cheers'
 import { Face, ScoreList, type Props } from './players'
+import Avatar from './Avatar'
 import {screens} from './play/screens'
 import {TeamResult} from './play/Signal'
 import {MutualPicks} from './play/Spotlight'
-import {finale,hidesStandings,placeOf,pairResult,soloResult,standing} from './finale'
+import {finale,hidesStandings,placeOf,podium,pairResult,soloResult,standing} from './finale'
 import {useHostKeys} from './useHostKeys'
 import {isWaitingOnMe,nudge} from './haptics'
 import {FinishGame} from './play/FinishGame'
@@ -247,8 +248,17 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
   const pair=pairResult(room)
   const title=room.teams?teamResult(room):pair?pair:!winners.length?'No points this time':winners.length>1?'It’s a tie!':
     winners[0].id===room.me?'You win!':winners[0].name+' wins!'
+  // On your own phone your own finish comes first.
+  const me=room.players.find(p=>p.id===room.me)
+  const place=!room.teams&&!pair&&winners.length&&me&&!winners.includes(me)?placeOf(room,me.id):undefined
+  if(me&&place)return <>
+    <span className="my-finish"><Avatar index={me.avatar} size={64}/></span>
+    <h1>{place}</h1>
+    <p>{winners.length>1?'First place is a tie':winners[0].name+' wins '+games[room.game].title}</p>
+    <ScoreList room={room} final/>
+  </>
   return <>
-    <Trophy className="trophy"/><h1>{title}</h1>
+    {!(room.me==='host'&&podium(room))&&<Trophy className="trophy"/>}<h1>{title}</h1>
     <p>{games[room.game].title} · {room.teams?'Average points per player':'Final scores'}</p>
     <TeamBoard room={room} final/>
     <ScoreList room={room} final/>
