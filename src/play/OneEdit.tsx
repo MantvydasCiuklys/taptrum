@@ -3,6 +3,7 @@ import {useLastCall} from './useLastCall'
 import {ArrowRight, Check, PenLine, PencilLine} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint,useVisibleAction} from './controls'
+import {returnCloses} from './returnKey'
 import './edit.css'
 
 function Story({template,details,focus,original}:{
@@ -53,7 +54,7 @@ export default function OneEdit({room,busy,action}:Props){
         </button>)}
       </div>
       {picked!==undefined&&(invent?<label className="edit-custom">Replace “{choices[picked]}” with
-        <input autoFocus maxLength={36} placeholder="Your version" value={value} onChange={e=>saveEdit(picked+'+'+e.target.value)}/>
+        <input {...returnCloses} autoFocus maxLength={36} placeholder="Your version" value={value} onChange={e=>saveEdit(picked+'+'+e.target.value)}/>
         <button className="text-button" onClick={()=>saveEdit(picked+'-'+value)}>Use suggestion</button>
       </label>:<button className="text-button" onClick={()=>saveEdit(picked+'+'+value)}><PencilLine/>Write your own instead</button>)}
       <button ref={submit} className="primary share-story" disabled={busy||!ready}
