@@ -77,7 +77,8 @@ export function HostAway({room,action,busy}:Props){
 }
 
 // A host on their own phone can go home without ending everyone's night.
-export function PassOn({room,action,busy}:Props){
+// held: opening this dialog stopped the clock, so leaving starts it again.
+export function PassOn({room,action,busy,held}:Props&{held:boolean}){
   const [chosen,choose]=useState('')
   const heirs=room.players.filter(p=>p.connected&&!p.left&&p.id!==room.me)
   const heir=heirs.find(p=>p.id===chosen)
@@ -88,7 +89,7 @@ export function PassOn({room,action,busy}:Props){
     <div>{heirs.map(p=><button key={p.id} className="secondary" disabled={busy} aria-pressed={p===heir}
       onClick={()=>choose(p===heir?'':p.id)}><Face player={p} small/></button>)}</div>
     {heir&&<button className="primary pass-now" disabled={busy}
-      onClick={()=>action({type:'passHost',id:heir.id},()=>{if(!screen)action({type:'leave'})})}><ArrowRight/>Leave and make {heir.name} the host</button>}
+      onClick={()=>action({type:'passHost',id:heir.id,resume:held||undefined},()=>{if(!screen)action({type:'leave'})})}><ArrowRight/>Leave and make {heir.name} the host</button>}
   </div>
 }
 

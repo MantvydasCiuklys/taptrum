@@ -24,7 +24,7 @@ import { setPlaylist } from './intro.mjs'
 import { aimBeacon } from './beacon.mjs'
 import { tagBag } from './bags.mjs'
 import { crossMove, customGrid, refreshCrossRoles } from './cross.mjs'
-import { beginQuiz, configureCustom, customView, takeCustom } from './custom.mjs'
+import { beginQuiz, configureCustom, customView, keepPacks, quizSpent, takeCustom } from './custom.mjs'
 import { addFriendCard, dealFriendCard, dropAuthor, friendView, removeFriendCards } from './friends.mjs'
 import { changeTeams, seatTeams, teamsPlaying, teamsView } from './teams.mjs'
 import { questionKey } from '../shared/custom.mjs'
@@ -36,6 +36,7 @@ import { validBrush, validPoints } from './strokes.mjs'
 import { screenSeat, tvAway } from './screens.mjs'
 import { guard, report } from './contain.mjs'
 import { noteFeat, noteRound } from './recap.mjs'
+import { bankPot } from './vault.mjs'
 import { handHosting, hostAway, hostOffline } from './hosting.mjs'
 import { answerClaim, pendingClaims } from './rejoin.mjs'
 import { postcards, forgetPostcards, makePostcard } from './postcards.mjs'
@@ -214,7 +215,7 @@ export function roomState(room, seat) {
   }
   if (game === 'intro' && room.playlist) {
     base.playlist = { count: room.playlist.titles.length }
-    if (seat === room.host && phase === 'lobby') base.playlist.titles = room.playlist.titles
+    if (seat === room.host && !room.playlist.sealed && phase === 'lobby') base.playlist.titles = room.playlist.titles
     base.topics = []
     base.randomCategory = false
   }
@@ -577,6 +578,8 @@ const canWrapUp = room => !rulesFor(room).untimed && !rulesFor(room).oneBoard &&
 function finishGame(room) {
   stopClock(room)
   room.endAt = 0
+  // The rules promise that the last pot goes to the bank.
+  if (room.vault) bankPot(room.vault)
   recordGame(room)
   clearPhotos(room)
   room.phase = 'final'
@@ -842,9 +845,9 @@ function prepareRoster(room, starting) {
     // Don't deal a role to a disconnected phone, or discard its place
     // and game-night wins. Drop-in games can accept it immediately.
     if (starting && !online(p) && !rulesFor(room).untimed) {
-      p.resting = true
       // Not their choice, so they can still drop in once they're back.
-      if (rulesFor(room).lateJoin && !room.sharedPhone) p.missedStart = true
+      if (!p.resting && rulesFor(room).lateJoin && !room.sharedPhone) p.missedStart = true
+      p.resting = true
       if (room.remote === p.id) room.remote = undefined
     }
     if (!online(p)) scheduleRemoval(room, p)
@@ -905,8 +908,8 @@ export function leavePlayer(room, seat) {
   beginOnceRead(room)
 }
 
-// A song list needs checking first, and a new crew may want to pick teams.
-const canRunOn = room => !room.sharedPhone && !room.teams && room.game !== 'setlist' && !rulesFor(room).untimed &&
+// So does a pack with no questions left. A song list needs checking first, and a new crew may want to pick teams.
+const canRunOn = room => !room.sharedPhone && !room.teams && room.game !== 'setlist' && !rulesFor(room).untimed && !(room.game === 'quiz' && quizSpent(room)) &&
   [...room.players, ...(room.waiting ?? [])].filter(p => p.token !== null && online(p)).length >= games[room.game].min
 
 function hostAction(room, action, seat) {
@@ -1110,6 +1113,11 @@ function hostAction(room, action, seat) {
       setDeadline(room, room.endAt + extensionMs)
       break
     case 'vote':
+      // A skip gives unfinished drafts a moment to arrive. Pressing again goes at once.
+      if (action.soon === true && room.phase === 'play' && room.pausedAt == null && isOpeningStage(room) && room.endAt - Date.now() > lastCallMs + 1000) {
+        setDeadline(room, Date.now() + lastCallMs)
+        break
+      }
       startVote(room, Date.now())
       break
     case 'reveal':
@@ -1216,6 +1224,9 @@ function waitForReader(room, player) {
   }), 8000).unref()
 }
 
+// Long enough for phones to send what's half written.
+const lastCallMs = 3500
+
 function beginFirstRound(room) {
   check(!tooFewPlayers(room), 'Too many players have left. Go back to the lobby.')
   check(!tooFewOnline(room), 'Someone’s phone is offline. Wait for them to reconnect.')
@@ -1223,13 +1234,15 @@ function beginFirstRound(room) {
   beginRound(room)
 }
 
-function changeHost(room, seat, { type, id }) {
+function changeHost(room, seat, { type, id, resume }) {
   if (type === 'takeHost') check(hostAway(room), 'The host is back.')
   else check(seat === room.host, 'Only the host can hand over.')
   const heir = type === 'takeHost' ? seat : room.players.find(p => p.id === id)
   if (heir) cancelAnswerGrace(heir)
   const screen = seat === room.host && !seat.playerId ? seat.socket : undefined
   const former = handHosting(room, heir)
+  keepPacks(room, former?.id ?? 'left', heir.id)
+  if (type === 'passHost' && resume === true && room.phase === 'play' && room.pausedAt != null) unpause(room)
   // A shared screen has no seat to go back to.
   if (screen) {
     screen.data.session = null

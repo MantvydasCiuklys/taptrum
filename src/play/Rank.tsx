@@ -186,8 +186,8 @@ export function RankResult({room}:{room:Room}){
   const {changed,ballots,agreed,best}=room.recap!
   return <section className="rank-result">
     <MessagesSquare className="trophy"/>
-    <h1>{changed} {changed===1?'change':'changes'} of mind</h1>
-    <p>{ballots?Math.round(changed/ballots*100)+'% of '+ballots+' '+(ballots===1?'ranking':'rankings')+' changed':'No rankings submitted'}
+    <h1>{ballots&&!changed?agreed===room.total?'You agreed on everything':'Nobody budged':changed+' '+(changed===1?'change':'changes')+' of mind'}</h1>
+    <p>{ballots&&!changed?ballots+(ballots===1?' ranking':' rankings')+', not one changed':ballots?Math.round(changed/ballots*100)+'% of '+ballots+' '+(ballots===1?'ranking':'rankings')+' changed':'No rankings submitted'}
       {' · '}{agreed} unanimous {agreed===1?'round':'rounds'}</p>
     {best&&<div className="rank-best">
       <Art item={best.item}/>

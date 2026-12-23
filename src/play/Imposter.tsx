@@ -17,8 +17,8 @@ function RoleCard({room,reminder=false}:Pick<Props,'room'>&{reminder?:boolean}){
     {visible?<><EyeOff/>{bluffing?'Imposter · '+room.category:room.word}</>:<><Eye/>{room.closeWords?'Peek at my word':'Peek at my role'}</>}
   </button>
   return <button className={'role-card'+(visible?' showing':'')} onClick={()=>show(!visible)} aria-pressed={visible}>
-    {visible?<><span>{bluffing?'You’re the imposter':room.closeWords?room.category:'Your secret word'}</span><b>{bluffing?room.category:room.word}</b>
-      <span>{bluffing?'Blend in. Invent a clue that fits the category.':room.closeWords?'Your word might be the odd one out.':'Describe it without saying the word.'}</span>
+    {visible?<><span>{bluffing?'You don’t know the word':room.closeWords?room.category:'Your secret word'}</span><b>{bluffing?'You’re the imposter':room.word}</b>
+      <span>{bluffing?'The category is '+room.category+'. Bluff a clue that fits.':room.closeWords?'Your word might be the odd one out.':'Describe it without saying the word.'}</span>
       <span><EyeOff/>Tap to hide · Auto-hides in 10s</span></>:<><Fingerprint/><b>{room.closeWords?'Reveal your word':'Reveal your role'}</b><span><Eye/>Tap when nobody’s looking</span></>}
   </button>
 }
@@ -133,7 +133,7 @@ export default function Imposter(props:Props){
     <div className="speaker-order" role="list" aria-label="Clue order">
       {speakers.map((p,i)=>{
         const mine=p.id===room.me
-        const face=<><b>{i+1}</b><Face player={p} small/></>
+        const face=<><b>{i+1}</b><Face player={p} small/>{mine&&<small className="speaker-you">You</small>}</>
         return <div key={p.id} role="listitem" className={mine?'mine':''}>
           {canMark&&!mine?<button onClick={()=>mark(p.id)} aria-pressed={p.id===suspect} aria-label={'Mark '+p.name+' as your hunch'}>
             {face}{p.id===suspect&&<ScanSearch/>}

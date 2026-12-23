@@ -422,6 +422,5 @@ fieldset,legend{border:0;padding:0;min-width:0}
 .invite-note{margin:-6px 0 18px;font-size:15px;color:var(--text)}
 .join-form .code-help{display:block;margin:-8px 0 14px;font-size:14px;font-weight:450;color:var(--text)}
 
-.toast[popover]{inset:auto auto 24px 50%;margin:0;border:0;color:inherit}
 /* A phone zoomed to twice the size. */
 @media(max-width:259px){.topbar .brand{font-size:0;gap:0}}

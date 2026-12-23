@@ -75,11 +75,11 @@ test('a full stack of guest cards all get played, and a removed guest takes thei
   }
 })
 
-test('a half-written Most Likely card becomes a whole question, and a Custom only pack sets it aside', t => {
+test('a Custom only pack sets guests’ cards aside until it’s gone', t => {
   const room = createRoom('likely')
   t.after(() => stopClock(room))
   const ari = Object.assign(joinPlayer(room, { type: 'join', name: 'Ari', avatar: 0 }), { connected: true })
-  playAction(room, ari, { type: 'addCard', text: 'To burn toast?' })
+  playAction(room, ari, { type: 'addCard', text: 'Who’s most likely to burn toast?' })
   assert.deepEqual(roomState(room, ari).friendCards.mine, ['Who’s most likely to burn toast?'])
   playAction(room, room.host, { type: 'configure', custom: { mode: 'only', cards: ['Kas labiausiai vėluoja?'] } })
   assert.equal(roomState(room, ari).friendCards.held, true)

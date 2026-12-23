@@ -17,6 +17,7 @@ import {Remote} from './Remote'
 import TvButton from './TvButton'
 import HeaderTools from './HeaderTools'
 import Midnight from './Midnight'
+import {Toast} from './Toast'
 import {ComingBack,HostAway,Invite,OpenRoom,PassOn,Reserved} from './Arrivals'
 import { HowTo, Join, type Return } from './Home'
 import { games } from './games'
@@ -78,13 +79,6 @@ type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|'recap'|null
 
 // Keep the header interactive while the rest of the library loads. Hosts
 // usually have its modules in cache by this point from the HTTP preload.
-// An open dialog covers everything else on the page, so a message about what
-// someone just did in one has to go on top of it. Older browsers can't.
-function overDialogs(toast:HTMLElement|null){
-  if(!toast?.showPopover||!document.querySelector('dialog[open]'))return
-  toast.popover='manual'
-  toast.showPopover()
-}
 
 function Browse(props:React.ComponentProps<typeof import('./Library').default>){
   const [Library,ready]=useState<typeof import('./Library').default>()
@@ -541,7 +535,7 @@ function App(){
         <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This game’s scores won’t count. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':room?.night&&room.night.played>0?'This closes the room. Everyone gets to see how the night went.':'This closes the room for all players.':(room&&room.players.some(p=>p.id===room.me&&(p.score>0||room.night?.wins[p.id]>0))?'You’ll give up your seat and your points.':'You’ll give up your seat.')+' To come back, use code '+seated.code+'.'}</p>
         {panel==='exit'&&room&&(room.phase==='lobby'||room.phase==='final')&&room.night.played>1&&
           <button className="text-button exit-recap" onClick={()=>show('recap')}><Trophy/>See tonight’s recap first</button>}
-        {panel==='exit'&&room&&(room.hosting||host&&!room.sharedPhone&&!room.practice)&&<PassOn room={room} busy={busy||offline} action={action}/>}
+        {panel==='exit'&&room&&(room.hosting||host&&!room.sharedPhone&&!room.practice)&&<PassOn room={room} busy={busy||offline} action={action} held={onHold.current}/>}
         {room?.canWrapUp&&<button className="secondary wrap-up" disabled={busy} onClick={()=>action({type:'wrapUp'},()=>show(null))}><Trophy/>Finish now and show the winner</button>}
         <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className={panel!=="lobby"&&host?"primary danger":"primary"} disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
         {panel==='exit'&&room?.canSaveGroup&&room.night?.played>0&&<button className="text-button save-night" onClick={()=>{show(null);saver.set(true)}}>
@@ -554,7 +548,7 @@ function App(){
     {room?.hostAway&&!panel&&<HostAway room={room} action={action} busy={busy||offline}/>}
     {room?.returning&&!panel&&<ComingBack room={room} action={action} busy={busy||offline}/>}
     {saving&&room?.canSaveGroup&&!panel&&<Suspense fallback={null}><SaveGroup room={room}/></Suspense>}
-    {!panel && (offline?!seated:notice)&& <div key={offline?'offline':notice} ref={overDialogs} className="toast" role="status">{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</div>}
+    {!panel && (offline?!seated:notice)&& <Toast key={offline?'offline':notice}>{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</Toast>}
   </div>
 }
 

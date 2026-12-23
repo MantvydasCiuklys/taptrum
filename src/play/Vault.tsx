@@ -35,8 +35,8 @@ function Council({room,action,busy}:Props){
   }
   useLastCall(room,locked,lock)
   return <div className="council">
-    <h1>Whose answer do you trust?</h1>
-    <p className="council-help">{room.category} · {host?'Back one player on your phone.':'Vote for one player. You can back yourself.'}</p>
+    <h1>{players.length===1?'Only '+players[0].name+' answered':'Whose answer do you trust?'}</h1>
+    <p className="council-help">{room.category} · {host?'Vote for one player on your phone.':room.practice||guess!=null?'Vote for one player. You can back yourself.':'You didn’t answer in time. Trust someone who did.'}</p>
     <p className="council-question">{room.prompt}</p>
     {guess!=null&&<p className="sealed-guess">Your answer: <b>{room.choices?.[guess]}</b></p>}
     <div className="backers">
@@ -55,7 +55,7 @@ function Council({room,action,busy}:Props){
           <TrendingUp/><b>Risk it</b><span>Win 1,000 more<br/>or lose the pot.</span>
         </button>
       </div>
-    </div>:<p className="vault-stake">A hit puts 500 points in the pot.</p>}
+    </div>:<p className="vault-stake">If they’re right, 500 points go in the pot.</p>}
     {!host&&(!locked?<button className="primary" disabled={!ready||busy} onClick={lock}><Check/>Lock in vote</button>:
       <Hint positive label={'Backed '+(friend?.id===room.me?'yourself':friend?.name)+(pot>0?' · '+(bank?'Bank it':'Risk it'):'')}/>)}
   </div>

@@ -654,3 +654,52 @@ test('a vote can be changed until the last one is in, and only the final pick co
   assert.deepEqual(players.map(p => p.score), [500, 500, 500])
   assert.throws(() => vote(players[0], 0), /ended/)
 })
+
+const crowd = (t, game, size = 3) => {
+  const room = createRoom(game)
+  t.after(() => stopClock(room))
+  const players = Array.from({ length: size }, (_, avatar) =>
+    Object.assign(joinPlayer(room, { type: 'join', name: 'P' + avatar, avatar }), { connected: true }))
+  return { room, players }
+}
+
+test('skipping a writing stage leaves a moment for drafts, and a second press goes at once', t => {
+  const { room } = crowd(t, 'punchline')
+  playAction(room, room.host, { type: 'start' })
+  playAction(room, room.host, { type: 'vote', soon: true })
+  assert.equal(room.card.stage, 'write')
+  assert.ok(room.endAt - Date.now() < 4000)
+  playAction(room, room.host, { type: 'vote', soon: true })
+  assert.notEqual(room.card.stage === 'write' && room.phase === 'play', true)
+})
+
+test('finishing Bank It early banks the pot', t => {
+  const { room } = crowd(t, 'vault')
+  playAction(room, room.host, { type: 'start' })
+  room.vault.pot = 1500
+  room.round = 2
+  playAction(room, room.host, { type: 'wrapUp' })
+  assert.deepEqual([room.phase, room.vault.bank, room.vault.pot], ['final', 1500, 0])
+})
+
+test('the queue stops in the lobby when a Custom only pack has run out', t => {
+  const { room } = crowd(t, 'quiz')
+  const cards = [{ question: 'Who is late?', choices: ['Ari', 'Bo', 'Cam', 'Dee'], correct: 2 }]
+  playAction(room, room.host, { type: 'configure', custom: { mode: 'only', cards } })
+  room.customPacks.quiz.used = [0]
+  playAction(room, room.host, { type: 'game', game: 'dilemma' })
+  playAction(room, room.host, { type: 'queue', games: ['quiz'] })
+  playAction(room, room.host, { type: 'start' })
+  room.phase = 'final'
+  playAction(room, room.host, { type: 'nextGame', begin: true })
+  assert.deepEqual([room.game, room.phase], ['quiz', 'lobby'])
+})
+
+test('someone sitting out stays out when their phone sleeps through the start', t => {
+  const { room, players } = crowd(t, 'quiz', 4)
+  playAction(room, players[3], { type: 'rest', resting: true })
+  players[3].connected = false
+  playAction(room, room.host, { type: 'start' })
+  assert.equal(players[3].resting, true)
+  assert.equal(players[3].missedStart, undefined)
+})

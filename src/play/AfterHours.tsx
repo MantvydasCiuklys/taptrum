@@ -11,7 +11,7 @@ import './parcel.css'
 
 const routes=['Air','Rail','Sea']
 const marks=[Plane,TrainFront,Ship]
-const roles={rogue:'Rogue',inspector:'Inspector',sorter:'Sorter'}
+const roles={rogue:'You’re the rogue',inspector:'You’re the inspector',sorter:'You’re a sorter'}
 const name=(room:Room,id:string)=>room.players.find(p=>p.id===id)?.name??'Unknown'
 const names=(room:Room,ids:string[])=>ids.map(id=>name(room,id)).join(', ')
 
@@ -25,7 +25,7 @@ function PrivateFile({room,close}:{room:Room;close:()=>void}){
     role==='inspector'?'You see everyone on your route. Check who was there when a parcel vanished.':
     'You spot one other person on your route, if anyone is there. Listen for a story that doesn’t fit.'
   return <Modal className="parcel-file" close={close} pinned>
-    <ModalTitle>{roles[role]}</ModalTitle>
+    <ModalTitle>{partner?'You’re a rogue':roles[role]}</ModalTitle>
     <p>{job}</p>
     {partner&&<p className="parcel-partner">Your partner · {name(room,partner)}</p>}
     {clues.map(({lane,auto,seen},i)=><div key={i} className="parcel-note">
@@ -34,7 +34,7 @@ function PrivateFile({room,close}:{room:Room;close:()=>void}){
       <b>{seen.length?'You saw '+names(room,seen):'You were alone.'}</b>
     </div>)}
     <small>Private · Hides after 15 seconds</small>
-    <button className="primary" onClick={close}><EyeOff/>Hide file</button>
+    <button className="primary" onClick={close}><EyeOff/>Hide my role</button>
   </Modal>
 }
 
@@ -142,8 +142,8 @@ export default function AfterHours(props:Props){
       </div>
       {big?<div className="parcel-lead">
         {voting?<ScanSearch/>:<PackageOpen/>}
-        <span>{voting?'Who kept turning up on those routes? A tie lets the thief escape.':
-          !missing.length?'The thief steals on their own route. Check your role before you choose.':
+        <span>{voting?'Who kept turning up on those routes? A tie lets the rogue escape.':
+          !missing.length?'The rogue steals from the route they pick. Check your role before you choose.':
           'Compare stories. Ask who else took the '+routes[missing.at(-1)!]+' route.'}</span>
       </div>:<Play {...props}/>}
     </>}
