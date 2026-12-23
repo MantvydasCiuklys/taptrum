@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { Check, Eraser, Trash2, Undo2 } from 'lucide-react'
 import type { Socket } from 'socket.io-client'
+import { paint, settle, tip } from './ink'
 import type { Ink, Point, Stroke } from './protocol'
 import { MAX_STROKES, readDraft, saveDraft, snapshot } from './drawingDraft'
 import './drawing.css'
@@ -20,24 +21,6 @@ function point(event: PointerEvent<HTMLCanvasElement>): Point {
     Math.min(800, Math.max(0, Math.round(800 * (event.clientX - box.left) / box.width))),
     Math.min(500, Math.max(0, Math.round(500 * (event.clientY - box.top) / box.height))),
   ]
-}
-
-function paint(ctx: CanvasRenderingContext2D, { points, color, size }: Stroke, offset = 0) {
-  if (!points.length) return
-  const [x, y] = points[offset]
-  ctx.beginPath()
-  if (points.length === 1) {
-    ctx.fillStyle = color
-    ctx.arc(x, y, size / 2, 0, Math.PI * 2)
-    ctx.fill()
-    return
-  }
-  ctx.strokeStyle = color
-  ctx.lineWidth = size
-  ctx.lineJoin = ctx.lineCap = 'round'
-  ctx.moveTo(x, y)
-  for (let i = offset + 1; i < points.length; i++) ctx.lineTo(...points[i])
-  ctx.stroke()
 }
 
 export function redraw(ctx: CanvasRenderingContext2D, strokes: Stroke[]) {
@@ -71,6 +54,8 @@ type BoardProps = Omit<Props, 'socket'> & Partial<Draft> & { socket?: Socket }
 
 function Board({ socket, canDraw, active, draftKey, onChange, position, finished }: BoardProps) {
   const board = useRef<HTMLCanvasElement>(null)
+  // Everything but the tip of the newest stroke. The tip moves with the finger.
+  const settled = useRef<CanvasRenderingContext2D | null>(null)
   const strokes = useRef<Stroke[]>([])
   const pointer = useRef<{ id: number; type: string } | null>(null)
   const lastPen = useRef(-Infinity)
@@ -96,25 +81,45 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
     setStatus(!length ? 'empty' : !socket && length >= MAX_STROKES ? 'full' : 'open')
   }
 
-  function apply(ink: Ink) {
+  function show(lines: Stroke[]) {
     const ctx = board.current?.getContext('2d')
-    if (!ctx) return
+    if (!ctx || !settled.current) return
+    ctx.drawImage(settled.current.canvas, 0, 0, 800, 500)
+    if (lines.length) tip(ctx, lines[lines.length - 1])
+  }
+
+  function repaint(lines: Stroke[]) {
+    if (!settled.current) {
+      const canvas = document.createElement('canvas')
+      canvas.width = 1600
+      canvas.height = 1000
+      settled.current = canvas.getContext('2d')!
+      settled.current.setTransform(2, 0, 0, 2, 0, 0)
+    }
+    redraw(settled.current, lines.slice(0, -1))
+    if (lines.length) settle(settled.current, lines[lines.length - 1])
+    show(lines)
+  }
+
+  function apply(ink: Ink) {
     const lines = strokes.current
+    const line = lines.at(-1)
     if (ink.op === 'add') {
-      const line = lines.at(-1)
-      if (!line) return
+      if (!line || !settled.current) return
       const from = line.points.length - 1
       line.points.push(...ink.points)
-      paint(ctx, line, from)
+      settle(settled.current, line, from)
+      show(lines)
       return
     }
     if (ink.op === 'start') {
+      if (line && settled.current) tip(settled.current, line)
       lines.push({ ...ink.stroke, points: [...ink.stroke.points] })
-      paint(ctx, ink.stroke)
+      show(lines)
     } else {
       if (ink.op === 'undo') lines.pop()
       else lines.length = 0
-      redraw(ctx, lines)
+      repaint(lines)
     }
     updateStatus(lines.length)
   }
@@ -133,7 +138,7 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
     function restore(lines: Stroke[]) {
       resetPointer()
       strokes.current = lines
-      redraw(ctx, lines)
+      repaint(lines)
       updateStatus(lines.length)
       setReady(true)
     }
