@@ -53,3 +53,8 @@
   .tile-order span{height:36px}
   .tile-matrix{gap:8px}
 }
+
+@media(min-width:600px) and (max-width:900px){
+  .match.host .timing-results>div{gap:8px;padding-inline:12px}
+  .match.host .timing-results strong{min-width:84px}
+}
