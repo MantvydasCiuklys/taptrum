@@ -256,8 +256,8 @@
 .sitting-out .primary{width:100%;margin:26px auto 16px}
 .sitting-out>span:last-child{font-size:14px;color:var(--text)}
 @media(max-width:500px){
-  .lobby-title .change-game span{display:none}
-  .lobby-title :is(.change-game,.open-night){min-width:42px;min-height:42px;padding-inline:0}
+  .lobby-title .change-game i{display:none}
+  .lobby-title :is(.change-game,.open-night){min-height:42px;padding:0 11px;gap:6px}
   .lobby-title h1{flex:1;min-width:0;text-wrap:balance}
   .room.lobby{padding-block:18px 30px}
   .room.lobby .lobby-title{gap:7px;margin-bottom:15px}
@@ -314,4 +314,8 @@
   .room.lobby .players:has(>:nth-child(7)) .lucide-ellipsis{display:none}
   .room.lobby .players:has(>:nth-child(7)) .rest-status{font-size:0}
   .room.lobby .seat-options{margin-bottom:12px}
+}
+.lobby-title .change-game i{font-style:normal}
+@media(max-width:374px){
+  .lobby-title :is(.change-game,.open-night) svg{display:none}
 }

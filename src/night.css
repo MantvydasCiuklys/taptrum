@@ -85,8 +85,7 @@
 .up-next svg{color:var(--lime)}
 .waiting-queue{margin:9px 0}
 @media(max-width:760px){
-  .lobby-title .open-night span{display:none}
-  .lobby-title .open-night{padding:0 8px;gap:4px}
+  .lobby-title .open-night span{display:inline}
   .lobby-title .open-night svg{width:18px;height:18px}
   .night .dialog-content{padding-inline:16px}
   .queue-list .game-art{display:none}

@@ -226,3 +226,10 @@
 .season-offer svg{width:18px;height:18px;flex-shrink:0;color:#8fd6ff}
 .season-offer:hover{background:#8fd6ff24}
 .remote-lobby .season-offer{margin:10px auto 0;grid-column:1/-1}
+.setup-length{display:flex;align-items:center;gap:7px;margin-left:auto;margin-right:14px;color:var(--text);font-size:14px;font-weight:520;white-space:nowrap}
+.setup-length svg{width:16px;height:16px}
+@media(max-width:374px){.setup-length{margin-right:4px}.setup-length svg{display:none}}
+.setup-actions button{white-space:nowrap;flex-shrink:0}
+.setup-actions .primary i{font-style:normal;white-space:pre}
+@media(max-width:480px){.setup-length~.primary i{display:none}.setup-length~.primary{min-width:96px}}
+@media(max-width:374px){.setup-length~.primary{min-width:0;padding-inline:19px}.setup-actions:has(.setup-length) .text-button{padding:0 2px}}
