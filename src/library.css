@@ -259,6 +259,19 @@
 }
 @media(max-width:800px){
   .rows,.compact{grid-template-columns:1fr}
+  /* A shelf shows three games and swipes sideways for the rest, so every
+     shelf is a short scroll away. */
+  .deck.rows:has(>:nth-child(4)){
+    --edge:3.5vw;grid-template:repeat(3,auto) / none;grid-auto-flow:column;grid-auto-columns:min(88%,430px);
+    gap:10px;margin:-5px calc(-1*var(--edge));padding:5px var(--edge);scroll-padding-inline:var(--edge);
+    overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory
+  }
+  .deck.rows>*{scroll-snap-align:start}
+  /* A mouse in a narrow window still needs the bar. */
+  @media(hover:none){
+    .deck.rows{scrollbar-width:none}
+    .deck.rows::-webkit-scrollbar{display:none}
+  }
   .rows .art{max-width:122px}
   .catalog-nav button small{display:none}
 }
