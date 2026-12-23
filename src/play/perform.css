@@ -25,12 +25,13 @@
 .off-limits strong{font-size:15px;color:var(--text);font-weight:550}
 .off-limits div{margin-top:10px;flex-wrap:wrap}
 .off-limits span{border-radius:10px;padding:7px 12px;font-size:18px;font-weight:650;background:var(--raised)}
-.who-got-it{margin-top:14px}
+.who-got-it{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-top:14px}
 .who-got-it>strong{display:flex;align-items:center;justify-content:center;gap:7px;font-size:16px}
 .who-got-it>strong svg{width:19px;color:var(--lime)}
+.who-got-it>strong,.who-got-it>div,.pass-card{grid-column:1/-1}
 .who-got-it>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .who-got-it>div:has(>:nth-child(7)){grid-template-columns:repeat(3,minmax(0,1fr))}
-.who-got-it button{min-height:56px;min-width:0;padding:4px 8px;font-size:17px;justify-content:flex-start}
+.who-got-it>div button{min-height:56px;min-width:0;padding:4px 8px;font-size:17px;justify-content:flex-start}
 .who-got-it .face{min-width:0;gap:6px;opacity:1}
 /* Seven or more names sit under their pictures, so none of them is cut. */
 .who-got-it>div:has(>:nth-child(7)) button{min-height:54px;padding:4px 3px;font-size:14px;justify-content:center}
@@ -38,10 +39,6 @@
 .who-got-it>div:has(>:nth-child(7)) .face{flex-direction:column;gap:3px;width:100%}
 .who-got-it .name{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}
 .pass-card{width:100%;margin-top:10px;min-height:52px}
-.who-got-it.crowd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.who-got-it.crowd>strong{justify-content:flex-start}
-.who-got-it.crowd>div{grid-column:1/-1}
-.who-got-it.crowd>.pass-card{width:auto;min-height:48px;margin:0;padding:0 20px;font-size:16px}
 /* The name gives way before a word in the prompt has to break. */
 .act-word{overflow-wrap:break-word;flex-shrink:0;max-width:calc(100% - 5.5em)}
 .guessed-by{margin-left:auto;min-width:2em;max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:.88em}
@@ -95,3 +92,12 @@
 .call-foul{width:100%;margin-top:14px;min-height:64px;font-size:20px}
 .act-referee{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text);font-size:17px}
 .act-referee svg{width:18px;color:var(--accent)}
+/* Beside the heading, Pass stays in view under a crowd's names or on a short screen. */
+.who-got-it.crowd>strong{grid-column:1;justify-content:flex-start}
+.who-got-it.crowd>div{grid-row:2}
+.who-got-it.crowd>.pass-card{grid-area:1/2;width:auto;min-height:48px;margin:0;padding:0 20px;font-size:16px}
+@media(max-height:740px){
+  .who-got-it>strong{grid-column:1;justify-content:flex-start}
+  .who-got-it>div{grid-row:2}
+  .who-got-it>.pass-card{grid-area:1/2;width:auto;min-height:48px;margin:0;padding:0 20px;font-size:16px}
+}
