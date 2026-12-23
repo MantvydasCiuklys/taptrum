@@ -577,6 +577,7 @@ const writingTitles = room => room.game === 'bill' && room.card?.stage === 'writ
 // answer pending briefly without claiming the player is still online.
 // Cloud rooms already have a heartbeat grace period.
 export function waitForAnswer(room, player, droppedAt = Date.now()) {
+  if (room.phase === 'intro') return waitForReader(room, player)
   // Choosing a photo can mean a trip to the camera, which puts the page to sleep.
   const grace = room.game === 'photo' && room.card?.stage === 'write' ? 25_000 : 5500
   const remaining = droppedAt + grace - Date.now()
@@ -1144,6 +1145,17 @@ function beginOnceRead(room) {
   if (room.phase !== 'intro' || tooFewPlayers(room) || tooFewOnline(room)) return
   const here = room.players.filter(p => p.token !== null && ready(p))
   if (here.length && here.every(p => p.readRules === room.gameInstance)) beginFirstRound(room)
+}
+
+// Checking a message shouldn't cost anyone the rules, so give a phone that
+// drops out a moment to come back before the others start without it.
+function waitForReader(room, player) {
+  const { gameInstance } = room
+  setTimeout(() => guard('reader grace', room, () => {
+    if (online(player) || room.gameInstance !== gameInstance) return
+    beginOnceRead(room)
+    if (room.phase === 'play') publish(room)
+  }), 8000).unref()
 }
 
 function beginFirstRound(room) {
