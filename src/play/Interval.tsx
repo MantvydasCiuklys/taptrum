@@ -8,6 +8,7 @@ import {Responses} from './Party'
 export default function Interval({room,action,busy}:Props){
   const start=useRef<{time:number;source:number|string}|null>(null)
   const [pressed,hold]=useState(false)
+  const [slipped,slip]=useState(false)
   const target=room.targetMs??0
   const time=(target/1000).toFixed(1)+' seconds'
   useEffect(()=>{
@@ -54,7 +55,11 @@ export default function Interval({room,action,busy}:Props){
     const since=start.current.time
     start.current=null
     hold(false)
-    if(time!==undefined)action({type:'answer',round:room.round,value:Math.max(0,Math.round(time-since))})
+    if(time===undefined)return
+    // A tap is a slip, not a guess. Every target is far longer.
+    const brief=time-since<400
+    slip(brief)
+    if(!brief)action({type:'answer',round:room.round,value:Math.max(0,Math.round(time-since))})
   }
   return <div className="hold-game">
     <Prompt title={time} caption="Hold for"/>
@@ -85,7 +90,8 @@ export default function Interval({room,action,busy}:Props){
         }}>
         <Fingerprint/>{pressed?'Release to stop':'Hold here'}
       </button>
-      <p className="phone-help">One try. Release when the time feels right.</p>
+      {slipped&&!pressed?<p className="phone-help too-short" role="alert">Too short. Press and hold the button.</p>:
+        <p className="phone-help">One try. Release when the time feels right.</p>}
     </>}
   </div>
 }

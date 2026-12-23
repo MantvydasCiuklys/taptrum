@@ -102,7 +102,7 @@ export function nextStep(room:Room){
     if(room.game==='market')return 'Show meeting point'
     if(room.game==='atlas'||room.game==='mood')return 'Show all pins'
     if(room.game==='circuit')return 'Show paths'
-    if(room.game==='recall')return 'Show sequence'
+    if(room.game==='recall')return 'End round'
     if(room.game==='relay')return last?'Open gallery':'Pass it on'
     if(room.game==='sync')return 'Show matches'
     if(room.game==='timeline')return 'Show order'

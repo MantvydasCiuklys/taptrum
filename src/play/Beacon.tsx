@@ -116,7 +116,7 @@ export default function Beacon(props:Props){
   const mine=owner?.id===room.me
   const missed=stop!=='empty'
   const solved=stars!==undefined&&stars>=2
-  const turn=mine?(missed?'Turn ':'Aim ')+letter(next):(owner?.name??'Team')+' · '+letter(next)
+  const turn=mine?(missed?'Turn ':'Aim ')+letter(next):(owner?.name??'Team')+', '+(missed?'turn ':'aim ')+letter(next)
   const title=solution?solved?stars===3?'Perfect route!':'Star lit!':recall?'Your route':'The solution':turn
   const help=solution?
     solved?changes?(changes===1?'1 change':changes+' changes'):'No changes needed':

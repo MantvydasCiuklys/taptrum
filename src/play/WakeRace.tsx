@@ -80,11 +80,15 @@ function Recap({room,move}:{room:Room;move?:Move}){
   const boosts=moves.filter(m=>m.boost).length
   const rival=move?.boost?moves.find(m=>m.speed&&m.stop===move.stop+1):undefined
   const name=room.players.find(p=>p.id===rival?.id)?.name
+  // The shared screen explains the first wake by name.
+  const named=(id:string)=>room.players.find(p=>p.id===id)?.name
+  const lift=moves.find(m=>m.boost)
+  const chased=lift&&moves.find(m=>m.speed&&m.stop===lift.stop+1)
   const title=!move?boosts===0?'No wakes this leg':boosts===1?'One boat caught a wake':boosts+' boats caught a wake':
     move.boost?'You caught a wake!':move.speed?'You sailed '+move.speed+(move.speed===1?' space':' spaces'):'You missed this leg'
   return <header role="status">
     <h1>{title}</h1>
-    <p>{!move?tip:
+    <p>{!move?lift&&chased?<>{named(lift.id)} stopped right behind {named(chased.id)} and sailed <b>{lift.speed+lift.boost} spaces</b>.</>:tip:
       rival?<>{name} stopped at {rival.stop}. You stopped at {move.stop} and sailed <b>{move.boost} more</b>.</>:
       move.speed?'No rival moved to '+(move.stop+1)+'. You finished at '+move.to+'.':
       'Your boat stayed at '+move.stop+'.'}</p>

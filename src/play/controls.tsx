@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { CheckCircle2, Send } from 'lucide-react'
+import { CheckCircle2, Send, Smartphone } from 'lucide-react'
 import type { Props } from '../players'
 import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
@@ -25,7 +25,7 @@ export function Prompt({title,caption}:{title:string;caption?:string}){
 }
 
 export function Hint({label,positive}:{label:string;positive?:boolean}){
-  return <div className={'hint'+(positive?' positive':'')} role="status">{positive&&<CheckCircle2/>}<span>{label}</span></div>
+  return <div className={'hint'+(positive?' positive':'')} role="status">{positive?<CheckCircle2/>:/\bon your phones?\b/.test(label)&&<Smartphone/>}<span>{label}</span></div>
 }
 
 export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean}){

@@ -44,7 +44,9 @@
   .market .hint,.my-pin{font-size:15px;margin-top:16px}
 }
 /* Who pinned each stall. The count alone says enough for a big crowd. */
-.market-grid button>.voters{display:flex;top:auto;right:8px;bottom:-9px;min-width:0;height:auto;background:none}
+.market-grid button>.voters{display:flex;top:auto;right:8px;bottom:-12px;min-width:0;height:auto;background:none}
 .market-grid button>.voters .avatar{width:22px!important;height:22px!important}
 .market-grid .voters .avatar svg{width:62%}
-.market-grid .voters:has(>:nth-child(6)){display:none}
+.market-grid button>.voters:has(>:nth-child(6)){right:4px;bottom:-8px}
+.market-grid button>.voters:has(>:nth-child(6)) .avatar{width:16px!important;height:16px!important}
+@media(max-width:760px){.market-grid button>.voters:has(>:nth-child(6)){display:none}}

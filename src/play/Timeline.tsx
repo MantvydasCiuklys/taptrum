@@ -22,7 +22,7 @@ export default function Timeline({room,busy,action}:Props){
     setDraft((order.includes(i)?order.filter(x=>x!==i):[...order,i]).join(''))
   }
   return <>
-    <Prompt title={reveal?'The correct order':host?'Which happened first?':'Tap in order'} caption="Earliest to latest"/>
+    <Prompt title={reveal?'The correct order':host?'Put these in order':'Tap in order'} caption="Earliest to latest"/>
     <div className="sequence">
       {items.map(({text,i,year},index)=>
         <button disabled={host||reveal||locked||busy} className={year!=null?'dated':selection.includes(i)?'ordered':''} onClick={()=>pick(i)} key={i}>
@@ -36,6 +36,6 @@ export default function Timeline({room,busy,action}:Props){
       <button className="secondary" disabled={!selection.length} onClick={()=>setDraft('')}><RotateCcw/>Reset</button>
       <button className="primary" disabled={selection.length!==4||busy} onClick={lock}>{selection.length===4?'Lock in order':selection.length+' of 4 selected'}</button>
     </div>}
-    {!reveal&&<Hint label={host?'Select all four events on your phone':locked?'Order locked in':'Tap a selected event to undo it'} positive={locked}/>}
+    {!reveal&&<Hint label={host?'Tap all four on your phone, earliest first':locked?'Order locked in':'Tap a selected event to undo it'} positive={locked}/>}
   </>
 }

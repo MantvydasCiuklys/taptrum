@@ -41,12 +41,14 @@ function Grid({items,order='',rows,pick,busy}:GridProps){
     {(rows?.map(row=>row.item)??items).map((item,i)=>{
       const row=rows?.[i]
       const place=row?.after??order.indexOf(String(i))+1
+      const mine=row?order.indexOf(String(items.indexOf(item)))+1:0
       const name=objectLabel(item)
       const tile=<>
         {place>0&&<b className="rank-badge">{places[place-1]}</b>}
         {row&&<Shift row={row}/>}
         <Art item={item}/>
         <strong>{name}</strong>
+        {row&&mine>0&&<small className={'rank-own'+(mine===place?' same':'')}>You: {places[mine-1]}</small>}
       </>
       return pick?<button key={item} className="rank-tile" disabled={busy} aria-pressed={!!place}
         aria-label={name+(place?', '+places[place-1]+', tap to remove':'')}
@@ -162,14 +164,14 @@ function Revise({room,busy,action}:Props){
   </>
 }
 
-function Reveal({review:{ballots,rows,agreed,changed=0,items}}:{review:Review}){
+function Reveal({own,review:{ballots,rows,agreed,changed=0,items}}:{own:string;review:Review}){
   if(!ballots||!rows?.length)return <>
     <p className="rank-guide">No rankings this round</p>
     <Grid items={items}/>
   </>
   return <>
     <p className="rank-guide">{agreed?<><Sparkles/>Unanimous ranking!</>:'Group ranking'}</p>
-    <Grid rows={rows} items={items}/>
+    <Grid rows={rows} items={items} order={own}/>
     <p className="rank-summary" role="status">
       {!changed?'No one changed their mind':changed+' of '+ballots+' changed their '+(changed===1?'mind':'minds')}
     </p>
@@ -204,7 +206,7 @@ export default function Rank(props:Props){
   const submitted=typeof room.answer==='string'?room.answer:''
   return <section className="rank-stage">
     <h1>{room.prompt}</h1>
-    {room.phase==='reveal'?<Reveal review={review}/>:<>
+    {room.phase==='reveal'?<Reveal review={review} own={host?'':submitted||review.previous||''}/>:<>
       {revise&&<>
         <p className="rank-guide"><MessagesSquare/>Make a case for or against it.</p>
         <Debate review={review}/>

@@ -22,19 +22,24 @@ function ReadRoom({room,busy,action}:Props){
   const submitted=room.answer!==undefined
   const responses=room.respondents??0
   const total=room.correct??0
+  const miss=(id:string)=>{
+    const guess=room.answers?.[id]
+    return typeof guess==='number'?Math.abs(guess-total):Infinity
+  }
   // Questions from a custom pack can start any way they like.
   const have=/^have you\b/i.test(room.prompt)
   const send=(value:number)=>action({type:'answer',value,round:room.round})
   return <>
-    <Prompt title={room.prompt} caption={reveal?'The result':raise?'Answer privately':'Make a prediction'}/>
+    <Prompt title={reveal||raise?room.prompt:'How many of the '+responses+' said yes?'}
+      caption={reveal?'The result':raise?'Answer privately':'Make a prediction'}/>
     {reveal?room.correct!==undefined?<div className="split-reveal">
       <div className="tally"><strong>{total}</strong> of {responses} said yes</div>
       <div className="tally-pips">{Array.from({length:responses},(_,i)=><i key={i} className={i<total?'raised':''}/>)}</div>
       <p>Predictions</p>
-      <div className="identity-list">{room.players.map(p=>
-        <div key={p.id} className={room.answers?.[p.id]===total?'winner':''}>
+      <div className="identity-list">{room.players.slice().sort((a,b)=>miss(a.id)-miss(b.id)).map(p=>
+        <div key={p.id} className={miss(p.id)===0?'winner':miss(p.id)===1?'near':''}>
           <Face player={p} small me={room.me}/>
-          <b>{room.answers?.[p.id]??'–'}</b>
+          <b>{room.answers?.[p.id]??'–'}{miss(p.id)<2&&<small>{miss(p.id)?'Close':'Exact'}</small>}</b>
         </div>)}</div>
     </div>:<Hint label="Round skipped. We need at least 3 answers to show a total."/>:raise?<>
       {!host&&!submitted&&<div className="binary">
@@ -46,7 +51,7 @@ function ReadRoom({room,busy,action}:Props){
       {host&&<Responses room={room}/>}
       <p className="phone-help">Next, guess how many people said yes.</p>
     </>:<>
-      <h2>How many of the {responses} said yes?</h2>
+      <h2>{room.prompt}</h2>
       <p className="phone-help">Count your own answer too.</p>
       {host?<Responses room={room}/>:<>
         <NumberPad count={responses+1} picked={room.answer} disabled={busy||submitted} choose={send}/>
