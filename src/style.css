@@ -96,6 +96,8 @@
   font-synthesis:none;
   -webkit-font-smoothing:antialiased
 }
+/* Stop iPhones from enlarging some of the text when held sideways. */
+@supports (-webkit-touch-callout:none){html{-webkit-text-size-adjust:100%}}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,fieldset{margin:0}
 body{min-width:300px}

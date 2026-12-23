@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101012">
+  <meta name="color-scheme" content="dark">
   <meta property="og:site_name" content="Taptrum">
   <meta property="og:title" content="Taptrum — Party games for up to 12 players">
   <meta property="og:description" content="Pick a game on the big screen. Scan to join on your phone. Play trivia, drawing games, mysteries and more without a download.">
@@ -19,9 +20,27 @@
   <link rel="icon" type="image/svg+xml" href="/taptrum.svg">
   <link rel="manifest" href="/manifest.webmanifest">
   <title>Taptrum — Party games for everyone</title>
+  <style>
+    html { background: #101012 }
+    /* Shown on a slow connection until the app has loaded and replaces it. */
+    .loading { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px;
+      color: #c9c9d3; font: 500 16px/1.5 system-ui, sans-serif; text-align: center; animation: loading .3s .5s both }
+    .loading small { font-size: 14px; animation: loading .3s 12s both }
+    @keyframes loading { from { opacity: 0 } }
+  </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div id="root">
+    <div class="loading">
+      <svg width="56" height="56" viewBox="0 0 48 48" fill="#d2ff54" aria-hidden="true">
+        <path d="M7.91 5H46c.93 0 1.53.98 1.12 1.82l-3.66 7.59c-.45.96-1.42 1.59-2.5 1.59H30.2L17.85 41.58A2.55 2.55 0 0 1 15.58 43H6.44c-.94 0-1.55-.98-1.14-1.82L17.43 16H3.08c-.93 0-1.53-.98-1.12-1.82L5.55 6.7A2.65 2.65 0 0 1 7.91 5Z"/>
+        <path d="M33.09 20H39a1 1 0 0 1 .91 1.44l-5.3 10.97A2.86 2.86 0 0 1 32.03 34h-6.28a.94.94 0 0 1-.85-1.35l5.33-11.02A3.17 3.17 0 0 1 33.09 20Z"/>
+      </svg>
+      <span>Loading Taptrum…</span>
+      <small>Taking a while? Check your connection,<br>or try a newer browser.</small>
+      <noscript>Turn on JavaScript in your browser to play.</noscript>
+    </div>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
