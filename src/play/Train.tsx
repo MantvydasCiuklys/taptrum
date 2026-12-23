@@ -1,5 +1,5 @@
 import {ArrowRight,Bell,Check,CheckCircle2,Fish,Flower2,KeyRound,Leaf,Moon,Search,Shell,Star,Sun,Ticket,Users,Waves,Origami,Dog} from 'lucide-react'
-import type {Props} from '../players'
+import {Voters,type Props} from '../players'
 import {Hint} from './controls'
 import './train.css'
 
@@ -47,6 +47,7 @@ export default function Train({room,action,busy}:Props){
           </span>
           <span className="route-path"><b>{from+1}</b>{stops[from]}<ArrowRight/><b>{to+1}</b>{stops[to]}</span>
           <span className="route-stamp"><Symbol/>{stamp}</span>
+          <Voters room={room} value={i}/>
         </button>
       })}</div>
       {reveal&&<div className="evidence"><strong><Ticket/>Key evidence</strong>

@@ -4,7 +4,7 @@ import {clipAt,clipPoints,clipWindows,introClips,introLeadIn} from '../../shared
 import {introKeys} from '../music/introKeys'
 import {localClip,playClip,type Clip} from '../music/localClips'
 import * as sound from '../sound'
-import type {Props} from '../players'
+import {Voters,type Props} from '../players'
 import './intro.css'
 
 function Playback({clip,seconds,waiting,auto}:{clip:Clip;seconds:number;waiting:boolean;auto:boolean}){
@@ -127,6 +127,7 @@ export default function Intro({room,action,busy}:Props){
           <b>{winner?<Check aria-label="Correct"/>:'ABCD'[i]}</b><span>{title}</span>
           {mine&&!reveal&&<Check aria-label="Your pick"/>}
           {reveal&&<small>{votes} {votes===1?'vote':'votes'}</small>}
+          <Voters room={room} value={i}/>
           {mine&&reveal&&<em>Your pick</em>}
         </button>
       })}

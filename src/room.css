@@ -579,7 +579,7 @@
 }
 .answer-faces:has(>:nth-child(9)) .avatar{width:24px!important;height:24px!important}
 /* Faces of the people behind each choice sit on its lower edge. */
-.voters{position:absolute;right:14px;bottom:-12px;display:flex;pointer-events:none}
+.voters{position:absolute;z-index:1;right:14px;bottom:-12px;display:flex;pointer-events:none}
 .voters .avatar{margin-left:-6px;box-shadow:0 0 0 2px var(--bg)}
 .trivia-options:has(.voters) .votes{margin-bottom:0}
 @media(max-width:760px){
@@ -638,3 +638,12 @@
 }
 .climb svg{width:13px;height:13px;stroke-width:3.4}
 @media(prefers-reduced-motion:no-preference){.climb{animation:place-in .35s 1.35s ease-out both}}
+:is(.train-ticket,.edit-votes>*,.pitch-options .choice,.reply){position:relative}
+/* One line for the count leaves room for the faces below it. */
+@media(max-width:760px){
+  .room .choice.winner:has(.voters) .votes{display:flex}
+  .room .choice.winner:has(.voters) .votes svg:first-child{margin:0}
+  .room :is(.choice,.vote):has(.voters>:nth-child(7)){margin-bottom:4px}
+  .room .voters:has(>:nth-child(7)){bottom:-14px}
+  .room .voters:has(>:nth-child(7)) .avatar{width:20px!important;height:20px!important}
+}

@@ -26,6 +26,15 @@ export function Face({player,small=false}:{player:Player;small?:boolean}){
   </span>
 }
 
+// The people behind one choice, shown on its lower edge once votes are open.
+export function Voters({room,value,except}:{room:Room;value:number|string;except?:string}){
+  const crowd=room.players.filter(p=>p.id!==except&&room.answers?.[p.id]===value)
+  if(room.phase!=='reveal'||room.players.length<2||!crowd.length)return null
+  return <span className="voters" role="img" aria-label={'Picked by '+crowd.map(p=>p.name).join(', ')}>
+    {crowd.map(p=><Avatar key={p.id} index={p.avatar} size={28}/>)}
+  </span>
+}
+
 const place=(scores:number[],mine:number)=>scores.filter(n=>n>mine).length
 
 // Start the rows in the order from before this round, then let whoever
@@ -60,13 +69,15 @@ export function ScoreList({room,final=false}:{room:Room;final?:boolean}){
   const past=ranking.map(p=>p.score-p.gain)
   const moving=!final&&!secret&&past.some(n=>n>0)
   const list=useOvertakes(ranking,moving&&room.me==='host')
+  // A crown on every row says nothing, so a room that's level has no places.
+  const ranked=!secret&&ranking[0].score>0&&(final||ranking.length<2||ranking[ranking.length-1].score<ranking[0].score)
   const {step}=finale(final?ranking.map(p=>p.score):[])
   const climb=(p:Player)=>moving?Math.max(0,place(past,p.score-p.gain)-place(ranking.map(o=>o.score),p.score)):0
   // The shared screen puts the top three on steps, with everyone else below.
   const steps=final&&room.me==='host'?podium(room):undefined
   const rows=<div ref={list} className={'scores'+(final?' final-scores':'')}>{ranking.map((p,i)=>steps&&i<3?null:
     <div key={p.id} className={p.id===room.me?'mine':''} style={step?{animationDelay:.35+step*(ranking.length-1-i)+'s'}:undefined}>
-      {!secret&&ranking[0].score>0&&<span className="rank">{p.score===ranking[0].score&&p.score>0?<Crown/>:ranking.findIndex(s=>s.score===p.score)+1}</span>}
+      {ranked&&<span className="rank">{p.score===ranking[0].score&&p.score>0?<Crown/>:ranking.findIndex(s=>s.score===p.score)+1}</span>}
       {climb(p)>0&&<span className="climb" aria-label={'Up '+climb(p)}><ChevronUp/>{climb(p)}</span>}
       <Face player={p} small/>
       <span className="player-points">

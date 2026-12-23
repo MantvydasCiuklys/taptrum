@@ -1,5 +1,5 @@
 import {ArrowRight, Check, CheckCircle2, LockKeyhole, Users} from 'lucide-react'
-import {Face, type Props} from '../players'
+import {Face, Voters, type Props} from '../players'
 import {Hint} from './controls'
 import './jobs.css'
 
@@ -44,13 +44,13 @@ export default function Jobs({room,busy,action}:Props){
         <span className="letter">{'ABC'[i]}</span><span>{job}</span>
         {reveal?<span className="votes">{correct&&<CheckCircle2/>}{guesses[i].length}<Users/></span>:
           selected&&<Check className="chosen"/>}
+        <Voters room={room} value={i}/>
         {selected&&reveal&&<span className="your-choice">Your guess</span>}
       </button>
     })}</div>
     {reveal?<div className="spot-recap">
       <p>{hits.length?name+' earned '+(hits.length*250).toLocaleString()+' points for the pitch.':
         room.stage==='pitch'?'No votes this time.':'No one guessed the pitch.'}</p>
-      <div>{hits.map(p=><Face key={p.id} player={p} small/>)}</div>
     </div>:<Hint label={mine?'You’ll earn 250 points for each correct guess.':locked?'Guess locked in':host?'Vote on your phones.':'Tap the use you think they’re selling.'} positive={locked}/>}
   </section>
 }
