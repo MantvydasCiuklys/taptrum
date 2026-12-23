@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { decks, take, validTopics } from '../server/deal.mjs'
 import { games } from '../shared/games.mjs'
-import { holidayGames, inHolidaySeason } from '../src/season.ts'
+import { holidayGames, inHolidaySeason, midnightPhase } from '../src/season.ts'
 import * as party from '../server/decks/winter-party.mjs'
 import { holidayTopic } from '../server/decks/winter-holidays.mjs'
 
@@ -33,4 +33,14 @@ test('the library lists exactly the games with holiday cards', () => {
   assert.deepEqual([...holidayGames].sort(), has.sort())
   assert.ok(inHolidaySeason(new Date(2026, 11, 1)) && inHolidaySeason(new Date(2027, 0, 7)))
   assert.ok(!inHolidaySeason(new Date(2026, 10, 30)) && !inHolidaySeason(new Date(2027, 0, 8)))
+})
+
+test('the New Year countdown runs for the last half hour and a short greeting', () => {
+  const at = (...time) => midnightPhase(new Date(...time))
+  assert.equal(at(2026, 11, 31, 23, 29, 59), null)
+  assert.deepEqual(at(2026, 11, 31, 23, 30, 0), { left: 1800, year: 2027 })
+  assert.deepEqual(at(2026, 11, 31, 23, 59, 59, 400), { left: 1, year: 2027 })
+  assert.deepEqual(at(2027, 0, 1, 0, 0, 0), { left: 0, year: 2027 })
+  assert.equal(at(2027, 0, 1, 0, 0, 8), null)
+  assert.equal(at(2026, 11, 30, 23, 59, 59), null)
 })
