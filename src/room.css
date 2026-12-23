@@ -112,7 +112,11 @@
 .choice.picked,.vote.picked{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
 .choice.winner,.vote.winner,.identity-list .winner{border-color:var(--lime);color:#fff;background:#d2ff5415}
 .theme-imposter .vote.winner{border-color:var(--red);background:#ff997c10}
-.hidden-badge{font-size:13px;font-weight:600;color:var(--red)}
+.hidden-badge{font-size:13px;font-weight:600;color:var(--red);white-space:nowrap}
+@media(min-width:700px) and (max-width:1000px){
+  .host .votes:has(.hidden-badge){display:grid;grid-template-columns:1fr auto;gap:2px 5px;flex:none;text-align:right}
+  .host .votes .hidden-badge{grid-column:1/-1}
+}
 .faded{opacity:.55}
 .your-choice{position:absolute;top:-11px;right:9px;background:var(--accent);color:#111;border-radius:16px;font-size:12px;font-weight:670;padding:3px 8px;letter-spacing:0}
 .phone-hint,.fact,.hint,.lead{font-size:18px;margin:24px auto 0;color:var(--text);text-wrap:balance;max-width:850px;line-height:1.5}
@@ -167,7 +171,7 @@
 .scores .face{margin-right:auto;gap:8px}
 .scores>div{container-type:inline-size}
 .player-points{display:flex;flex-shrink:0;gap:10px;white-space:nowrap;line-height:1.16;font-variant-numeric:tabular-nums}
-@container(max-width:252px){
+@container(max-width:285px){
   .player-points{flex-direction:column-reverse;align-items:flex-end;gap:2px}
   .player-points .earned{font-size:.84em}
 }

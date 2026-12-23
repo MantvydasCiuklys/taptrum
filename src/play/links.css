@@ -30,7 +30,7 @@
  width:100%;text-wrap:balance;font:720 clamp(17px,4.76cqi,25px)/1.15 var(--display);
  letter-spacing:-.03em
 }
-.location-pair>span{min-width:0;color:var(--place)}
+.location-pair>span{min-width:0;color:var(--place);overflow-wrap:normal}
 .location-pair svg{width:1.05em;height:1.05em;color:#babac3}
 .link-write>h2{margin:15px 0}
 .link-write .location-pair{margin-block:clamp(15px,3.65dvh,30px);gap:clamp(5px,2cqi,14px)}
@@ -89,6 +89,10 @@
  .link-results:has(>:nth-child(7)) .link-line h2{font-size:21px}
  .link-results:has(>:nth-child(7)) .link-line>div{font-size:16px}
  .link-results:has(>:nth-child(7)) .location-pair{font-size:17px;gap:6px}
+}
+/* A tablet held upright. */
+@container links (min-width:650px) and (max-width:880px){
+ .link-results:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(hover:hover){.place-options button:enabled:hover{border-color:var(--place)}}
 @media(max-height:720px){

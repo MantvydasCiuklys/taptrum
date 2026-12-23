@@ -33,6 +33,7 @@
 .player h1.story-line{font-size:clamp(22px,5.75vw,29px);line-height:1.48}
 .player .edit-instruction,.player .edit-final{font-size:16px;flex-wrap:wrap}
 .player .edit-final{margin:17px auto 0}
+@media(max-width:900px){.edit-votes{grid-template-columns:1fr}}
 @media(max-width:760px){
   .edit-votes{grid-template-columns:1fr}
   .edit-votes button{min-height:56px;padding:12px;font-size:16px}
