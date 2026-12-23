@@ -171,7 +171,7 @@ Which of these places is famous for lending books to the public for free?|Librar
 `),
   ...cards('Books', 'medium', `
 Where would you usually look for a book’s blurb when deciding whether to buy a paperback?|Back cover|Page 42|Last chapter|Footnotes|Humorist Gelett Burgess helped popularize “blurb” with a fake endorsement in 1907.
-What do you call a printed book whose pages are in the right order but still have joined edges?|Uncut|Abridged|Illustrated|Out of print|Some older books needed a paper knife before their owners could read every page.
+What do you call a printed book whose pages are in the right order but still have joined edges?|Unopened|Abridged|Illustrated|Out of print|Some older books needed a paper knife before their owners could read every page.
 A publisher asks for a new ISBN. What does the S in those initials stand for?|Standard|Sales|Series|Stock|An International Standard Book Number can identify a particular edition and format.
 A ghostwriter helped with a celebrity memoir. What did that person do?|Wrote in their voice|Designed the cover|Read it onstage|Printed the pages|A ghostwriter can contribute entire chapters without appearing on the cover.
 A library labels a book 641.5 in the Dewey Decimal System. What’s probably inside?|Recipes|Poetry|Travel maps|Ghost stories|The broader 640 section deals with home and family management.
