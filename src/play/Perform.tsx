@@ -5,6 +5,7 @@ import type {Room} from '../protocol'
 import {Prompt} from './controls'
 import {play} from '../sound'
 import {dealTwists} from './performTwists'
+import TurnBoard from './TurnBoard'
 import './perform.css'
 
 function Recap({cards,players}:{cards:NonNullable<Room['performance']>;players:Room['players']}){
@@ -98,7 +99,7 @@ export default function Perform({room,busy,action}:Props){
     <Prompt title={heading} caption={'Card '+room.turnIndex+' · '+(talk?'Guess the secret word':'Guess the action')}/>
     <div className="out-loud"><MessagesSquare/>{description}</div>
     {referee&&<p className="act-referee"><Gavel/>{referee.name} is listening for banned words</p>}
-    {score}
+    {room.me==='host'&&!room.practice?<TurnBoard room={room} scored="solved"/>:score}
   </>
   return <>
     <PrivateCard talk={talk} index={room.turnIndex??1} word={room.word} avoid={room.avoid}/>

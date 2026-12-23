@@ -6,27 +6,10 @@ import {flipAdult} from '../../shared/custom.mjs'
 import {ScoreList,type Props} from '../players'
 import type {Room} from '../protocol'
 import {play} from '../sound'
-import {duration,remaining} from './round'
+import {duration} from './round'
 import {useFlipTilt} from './useFlipTilt'
+import TurnBoard,{useSeconds} from './TurnBoard'
 import './flip.css'
-
-function useSeconds(room:Room){
-  const [seconds,setSeconds]=useState(0)
-  useLayoutEffect(()=>{
-    if(room.practice||!room.endAt)return
-    // Stage has already corrected serverNow for time spent loading assets.
-    const end=Date.now()+remaining(room)
-    let handle:number
-    function tick(){
-      const left=Math.max(0,end-Date.now())
-      setSeconds(Math.ceil(left/1000))
-      if(left)handle=window.setTimeout(tick,left%1000||1000)
-    }
-    tick()
-    return ()=>window.clearTimeout(handle)
-  },[room])
-  return room.practice?duration(room):seconds
-}
 
 // Fit the actual typeface and word into the available rectangle, including
 // after rotation. Prefer intact words and never shrink the controls.
@@ -83,7 +66,7 @@ function Scoreboard({room}:Props){
     <p>{!actor.connected?'Waiting for the guesser to reconnect.':
       step==='countdown'?'Get ready to give clues in '+seconds+'…':
       live?'Look at the phone. Give clues without saying the word.':'When the phone goes up, start giving clues.'}</p>
-    {live&&<Tally room={room}/>}
+    {live&&(room.me==='host'&&!room.practice?<TurnBoard room={room} scored="right"/>:<Tally room={room}/>)}
     {next&&<span className="flip-next">Up next · {next.name}</span>}
     {!room.practice&&room.me==='host'&&<ScoreList room={board}/>}
   </div>
