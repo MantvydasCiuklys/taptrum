@@ -100,14 +100,18 @@ export default function Perform({room,busy,action}:Props){
     {referee&&<p className="act-referee"><Gavel/>{referee.name} is listening for banned words</p>}
     {score}
   </>
+  // Beside the heading, a crowd's names can't push it off a small phone.
+  const crowd=guessers.length>6
+  const pass=<button className="secondary pass-card" disabled={busy} onClick={()=>submit(false)}><SkipForward/>Pass</button>
   return <>
     <PrivateCard talk={talk} index={room.turnIndex??1} word={room.word} avoid={room.avoid}/>
-    <div className="who-got-it" role="group" aria-label="Who got it?">
+    <div className={crowd?'who-got-it crowd':'who-got-it'} role="group" aria-label="Who got it?">
       <strong><Check/>Who got it?</strong>
+      {crowd&&pass}
       <div>{guessers.map(p=><button className="secondary" key={p.id} disabled={busy}
         aria-label={p.name+' got it'} onClick={()=>submit(true,p.id)}><Face player={p} small/></button>)}</div>
     </div>
-    <button className="secondary pass-card" disabled={busy} onClick={()=>submit(false)}><SkipForward/>Pass</button>
+    {!crowd&&pass}
     {score}
   </>
 }
