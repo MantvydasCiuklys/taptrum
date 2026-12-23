@@ -138,7 +138,7 @@ export const moreHolidayQuiz = [
     ['Which movie has a boy fighting off the Wet Bandits?', 'Home Alone', 'Elf', 'Gremlins', 'The Polar Express', 'They get their name from leaving the taps running in every house they rob.'],
     ['In Love Actually, how does Mark tell Juliet that he loves her?', 'With written cards', 'By phone', 'In a song', 'In a crossword', 'The first card asks her to say it’s carol singers.'],
     ['Which skeleton tries to take over Christmas in a 1993 Tim Burton story?', 'Jack Skellington', 'Skeletor', 'Mr. Bones', 'Captain Barbossa', 'The Nightmare Before Christmas was filmed one frame at a time with puppets.'],
-    ['Who composed the music for The Nutcracker?', 'Tchaikovsky', 'Mozart', 'Beethoven', 'Chopin', 'He didn’t think much of it himself.'],
+    ['In The Nutcracker, what kind of army does the wooden hero fight?', 'Mice', 'Snowmen', 'Pirates', 'Wolves', 'Their leader is the Mouse King, who has seven heads in the original story.'],
     ['What do people do on the first morning of the year at a “polar bear plunge”?', 'Swim in icy water', 'Visit the zoo', 'Climb a glacier', 'Race on sleds', 'Many of them do it for charity.'],
     ['Which city’s harbor bridge is famous for its New Year’s fireworks?', 'Sydney', 'Lisbon', 'Istanbul', 'Budapest', 'It’s one of the first big shows of the night because of the time zone.'],
     ['How many candles, apart from the helper, burn on the last night of Hanukkah?', 'Eight', 'Six', 'Seven', 'Twelve', 'One more is lit each night.'],
