@@ -363,7 +363,7 @@
   .results:has(.next-picks) .quiz-supply{margin-top:6px}
 }
 @media(min-width:1100px){
-  .results:has(.final-scores>:nth-child(9)){max-width:1120px}
+  .results:has(.podium+.final-scores>:nth-child(5)),.results:has(.final-scores>:nth-child(9)){max-width:1120px}
   .results .final-scores:has(>:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:760px){
@@ -511,7 +511,7 @@
 
 /* Center the last row when five or seven final scores sit in pairs. */
 @media(min-width:761px){
-  .results .final-scores:is(:has(>:nth-child(5):last-child),:has(>:nth-child(7):last-child))>:last-child{
+  .results :not(.podium)+.final-scores:is(:has(>:nth-child(5):last-child),:has(>:nth-child(7):last-child))>:last-child{
     grid-column:1/-1;justify-self:center;width:calc(50% - 4px)
   }
 }
@@ -532,3 +532,38 @@
 }
 /* For screen readers only. */
 .announcer,.mood-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+
+/* The top three on the shared screen, winner in the middle. */
+.podium{list-style:none;margin:16px auto 0;padding:0;display:flex;justify-content:center;align-items:flex-end;gap:10px;width:100%;max-width:600px}
+.podium li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.podium li:nth-child(1){order:2}
+.podium li:nth-child(2){order:1}
+.podium li:nth-child(3){order:3}
+.podium li>svg{width:28px;height:28px;color:var(--lime);margin-bottom:3px}
+.podium strong{max-width:100%;margin:8px 0 9px;font-size:20px;line-height:1.15;font-weight:680;text-align:center;overflow-wrap:anywhere}
+.podium li>div{
+  width:100%;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:14px 14px 0 0;background:var(--panel);border-top:3px solid #c08a5c
+}
+.podium .step-2>div{height:102px;border-color:#c3c9d6}
+.podium .step-1>div{height:136px;border-color:var(--lime);background:#d2ff541c}
+.podium div>b{font:780 38px/1 var(--display);color:#d9a478}
+.podium .step-2 b{color:#d5dae4}
+.podium .step-1 b{color:var(--lime);font-size:52px}
+.podium div>span{margin-top:5px;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.results .podium+.final-scores{--each:calc(50% - 4px);display:flex;flex-wrap:wrap;justify-content:center;margin-top:12px;max-width:600px}
+.results .podium+.final-scores>div{flex:0 1 var(--each)}
+.results .podium+.final-scores:has(>:only-child){--each:100%}
+.results .podium+.final-scores:has(>:nth-child(5)){--each:calc((100% - 18px)/3);max-width:100%}
+.my-finish{display:flex;justify-content:center;margin-bottom:12px}
+@media(max-width:760px){
+  .podium{gap:6px}
+  .podium strong{font-size:16px}
+  .podium div>span{font-size:16px}
+  .results .podium+.final-scores,.results .podium+.final-scores:has(>:nth-child(5)){--each:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .finale .podium li{animation:step-up .5s cubic-bezier(.2,.9,.3,1.15) both}
+  .finale .my-finish{animation:place-in .5s cubic-bezier(.2,.9,.3,1.4) var(--winner) both}
+  @keyframes step-up{from{opacity:0;transform:translateY(38px)}}
+}

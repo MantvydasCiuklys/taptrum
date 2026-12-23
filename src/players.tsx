@@ -1,7 +1,7 @@
 import { Crown, WifiOff } from 'lucide-react'
 import Avatar from './Avatar'
 import {TeamMark} from './TeamMark'
-import {finale,hidesStandings,standing} from './finale'
+import {finale,hidesStandings,podium,standing} from './finale'
 import type { Room, Ack, Action, Player } from './protocol'
 
 export type Props = {room:Room;busy:boolean;action:(value:Action,done?:(result:Ack)=>void)=>void}
@@ -29,7 +29,9 @@ export function ScoreList({room,final=false}:{room:Room;final?:boolean}){
   const secret=!final&&hidesStandings(room)
   const ranking=(final?standing(room):room.players.slice()).sort((a,b)=>secret?b.gain-a.gain:b.score-a.score)
   const {step}=finale(final?ranking.map(p=>p.score):[])
-  return <div className={'scores'+(final?' final-scores':'')}>{ranking.map((p,i)=>
+  // The shared screen puts the top three on steps, with everyone else below.
+  const steps=final&&room.me==='host'?podium(room):undefined
+  const rows=<div className={'scores'+(final?' final-scores':'')}>{ranking.map((p,i)=>steps&&i<3?null:
     <div key={p.id} className={p.id===room.me?'mine':''} style={step?{animationDelay:.35+step*(ranking.length-1-i)+'s'}:undefined}>
       {!secret&&<span className="rank">{p.score===ranking[0].score&&p.score>0?<Crown/>:ranking.findIndex(s=>s.score===p.score)+1}</span>}
       <Face player={p} small/>
@@ -40,4 +42,16 @@ export function ScoreList({room,final=false}:{room:Room;final?:boolean}){
       </span>
     </div>
   )}</div>
+  if(!steps)return rows
+  return <>
+    <ol className="podium">{steps.map(({player,place},i)=>
+      <li key={player.id} className={'step-'+place} style={step?{animationDelay:.35+step*(ranking.length-1-i)+'s'}:undefined}>
+        {place===1&&<Crown aria-hidden="true"/>}
+        <Avatar index={player.avatar} size={place===1?72:58}/>
+        <strong>{player.name}</strong>
+        <div><b>{place}</b><span>{player.score.toLocaleString()}</span></div>
+      </li>)}
+    </ol>
+    {ranking.length>3&&rows}
+  </>
 }

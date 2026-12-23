@@ -43,6 +43,8 @@ export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?
   const tight=remaining<builtIns
   if(!change)return <span className="supply-count">{custom?left+' custom left':
     fresh(remaining)+(tight&&elsewhere>0&&room.widen?' + other topics':'')}</span>
+  // Only worth a line once the questions could run out.
+  if(!custom&&remaining>=100)return null
   const more=tight&&elsewhere>0
   const offer=more&&room.widen===false
   return <div className="quiz-supply">

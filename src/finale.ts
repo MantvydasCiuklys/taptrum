@@ -42,10 +42,19 @@ export function pairResult(room:Room){
   if(room.game==='mime'||room.game==='describe')return 'You solved '+count+(count===1?' card':' cards')+' together'
 }
 
+// The top three and their places, best first. Without a clear top three, such
+// as when third place is shared, a plain list is fairer.
+export function podium(room:Room){
+  const ranking=standing(room).sort((a,b)=>b.score-a.score)
+  if(room.teams||ranking.length<3||!ranking[0].score||ranking[0].score===ranking[2].score||ranking[2].score===ranking[3]?.score)return
+  return ranking.slice(0,3).map(player=>({player,place:1+ranking.filter(p=>p.score>player.score).length}))
+}
+
 // "2nd place" on a player's own phone, once somebody has pulled ahead.
 export function placeOf(room:Room,id:string){
-  const scores=room.players.map(p=>p.score)
-  const mine=room.players.find(p=>p.id===id)?.score
+  const players=room.phase==='final'?standing(room):room.players
+  const scores=players.map(p=>p.score)
+  const mine=players.find(p=>p.id===id)?.score
   if(mine===undefined||new Set(scores).size<2)return
   const place=1+scores.filter(n=>n>mine).length
   const suffix=place>3?'th':['st','nd','rd'][place-1]
