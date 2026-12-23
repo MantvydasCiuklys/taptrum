@@ -1017,7 +1017,7 @@ export const estimates = [
   {
     question: "How many acres are in a square mile?",
     answer: 640, unit: "acres",
-    fact: "An acre is a little smaller than a soccer field.",
+    fact: "An acre is a bit more than half a soccer field.",
   },
   {
     question: "What was the original character limit for a tweet?",
