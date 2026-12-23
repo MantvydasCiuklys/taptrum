@@ -1,5 +1,5 @@
 import {lazy,Suspense,useState} from 'react'
-import {Check, CheckCircle2, LogOut, QrCode, UserMinus, UsersRound} from 'lucide-react'
+import {ArrowRight, Check, CheckCircle2, LogOut, QrCode, UserMinus, UsersRound} from 'lucide-react'
 import Avatar from './Avatar'
 import {Modal,ModalTitle} from './Dialog'
 import {atCapacity,Face,type Props} from './players'
@@ -27,16 +27,16 @@ export function Invite({room,action,busy}:Props){
   const dropIn=!games[room.game].seconds&&room.phase==='play'
   const full=atCapacity(room)
   return <>
-    <button className="invite-button" onClick={()=>toggle(true)} aria-label={(full?'Rejoin room ':'Invite to room ')+room.code} title={full?'Room full · Scan to rejoin':dropIn?'Join '+games[room.game].title:'Invite for the next '+soon}>
+    <button className="invite-button" onClick={()=>toggle(true)} aria-label={(full?'Rejoin room ':'Invite to room ')+room.code} title="Invite or remove players">
       <QrCode/><span>{room.hosting?full?'Rejoin room ':'Invite to room ':''}{room.code}</span>
       {n>0&&<b role="img" aria-label={n+' joining next '+(room.lateJoin?'round':'game')}>{n}</b>}
     </button>
     {open&&managing&&<Modal close={close} className="invite-now">
-      <ModalTitle>{chosen?'Remove '+chosen.name+'?':'Remove a player'}</ModalTitle>
-      <p>{chosen?'The game carries on without them. They can join again with the room code, but their score won’t come back.':'Did someone go home, or join by mistake?'}</p>
+      <ModalTitle>{chosen?'Remove '+chosen.name+'?':'Players'}</ModalTitle>
+      <p>{chosen?'The game carries on without them. They can join again with the room code, but their score won’t come back.':'Did someone go home, or join by mistake? Tap them to remove them.'}</p>
       {chosen?<div className="dialog-actions">
         <button className="secondary" onClick={()=>remove('')}>Cancel</button>
-        <button className="primary" disabled={busy} onClick={()=>action({type:'kick',id:chosen.id},close)}>Remove player</button>
+        <button className="primary danger" disabled={busy} onClick={()=>action({type:'kick',id:chosen.id},close)}>Remove player</button>
       </div>:<div className="pass-on"><div>{others.map(p=><button key={p.id} className="secondary"
         onClick={()=>remove(p.id)}><Face player={p} small/></button>)}</div></div>}
     </Modal>}
@@ -78,12 +78,16 @@ export function HostAway({room,action,busy}:Props){
 
 // A host on their own phone can go home without ending everyone's night.
 export function PassOn({room,action,busy}:Props){
+  const [chosen,choose]=useState('')
   const heirs=room.players.filter(p=>p.connected&&!p.left&&p.id!==room.me)
+  const heir=heirs.find(p=>p.id===chosen)
   if(!heirs.length)return null
   return <div className="pass-on">
     <h3>Leave and let someone else host</h3>
-    <div>{heirs.map(p=><button key={p.id} className="secondary" disabled={busy}
-      onClick={()=>action({type:'passHost',id:p.id},()=>action({type:'leave'}))}><Face player={p} small/></button>)}</div>
+    <div>{heirs.map(p=><button key={p.id} className="secondary" disabled={busy} aria-pressed={p===heir}
+      onClick={()=>choose(p===heir?'':p.id)}><Face player={p} small/></button>)}</div>
+    {heir&&<button className="primary pass-now" disabled={busy}
+      onClick={()=>action({type:'passHost',id:heir.id},()=>action({type:'leave'}))}><ArrowRight/>Leave and make {heir.name} the host</button>}
   </div>
 }
 

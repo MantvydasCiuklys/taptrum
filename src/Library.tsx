@@ -31,6 +31,7 @@ type LibraryProps={
   current?:Game
   joined?:number
   cancel?:()=>void
+  wanted?:Game[]
 }
 
 function BackToTop(){
@@ -76,7 +77,7 @@ function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=
 
 const together=new Intl.ListFormat('en')
 
-export default function Library({busy,choose:pick,current,joined=0,cancel,searchSlot,tvPending}:LibraryProps){
+export default function Library({busy,choose:pick,current,joined=0,cancel,searchSlot,tvPending,wanted=[]}:LibraryProps){
   const [wide,setWide]=useState(()=>matchMedia('(min-width: 960px)').matches)
   useEffect(()=>{
     const media=matchMedia('(min-width: 960px)')
@@ -181,6 +182,8 @@ export default function Library({busy,choose:pick,current,joined=0,cancel,search
   const groups=grouped?discover(playableFirst(library),recents,current).map(group=>({...group,ids:playableFirst(group.ids)})):[
     {title:!searching?viewTitle:library.length&&!foundAsTyped(parsed.text,library[0])?'Closest games':'Search results',ids:searching||sort?ordered(library,order,size,saved,recents):playableFirst(ordered(library,order,size,saved,recents))},
   ]
+  const asked=wanted.filter(id=>id!==current&&library.includes(id))
+  if(grouped&&asked.length)groups.unshift({title:'Your friends want',ids:asked})
   function navigate(name:string){
     setTag(name)
     setSort('')

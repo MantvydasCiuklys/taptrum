@@ -200,3 +200,13 @@
   .night-list button span{font-size:12px}
   .queue-overview .queue-list b{font-size:14px}
 }
+.open-night b.asked{display:flex;align-items:center;gap:4px}
+.open-night b.asked svg{display:block!important;width:13px;height:13px;fill:currentColor}
+.night-scores .winless{flex-wrap:wrap;justify-content:space-between}
+@media(min-width:1600px){
+  .night-scores>div{padding:14px 20px}
+  .night-scores .face,.night-scores b{font-size:21px}
+  .night-scores>div>span:last-child,.night-history>div>span{font-size:18px}
+  .night-history strong{font-size:19px}
+}
+.winless-faces{display:flex;flex-wrap:wrap;gap:5px}
