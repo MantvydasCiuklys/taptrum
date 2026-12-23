@@ -24,9 +24,13 @@ export function turnView(room, seat, reveal) {
 // Extra time keeps submissions open without replenishing the speed bonus.
 function speedPoints(room, remaining) {
   if (room.accuracyOnly) return 1000
-  const bonusTime = Math.max(0, remaining - extensionMs * (room.extensions ?? 0))
+  return 500 + Math.round(500 * timeLeft(room, remaining))
+}
+
+// From 1 at the start of a round to 0, without any time the host added.
+function timeLeft(room, remaining) {
   const limit = secondsFor(room.game, room.settings?.[room.game]?.pace) * 1000
-  return 500 + Math.round(500 * Math.min(1, bonusTime / limit))
+  return Math.min(1, Math.max(0, remaining - extensionMs * (room.extensions ?? 0)) / limit)
 }
 
 export function submit(room, player, { round, stage, value, replacement, prediction, bank, effect, second }) {
@@ -39,7 +43,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
   }
   check(player.id !== room.drawer && player.answer === undefined, 'You’ve already played this round.')
   const rules = rulesFor(room)
-  const extra = { points: speedPoints(room, remaining), replacement, prediction, bank, effect, second }
+  const extra = { points: speedPoints(room, remaining), left: timeLeft(room, remaining), replacement, prediction, bank, effect, second }
   if (rules.answer) return rules.answer(room, player, value, extra)
   if (room.card.stage === 'write' && rules.write) {
     player.answer = rules.write(room, player, value, extra)

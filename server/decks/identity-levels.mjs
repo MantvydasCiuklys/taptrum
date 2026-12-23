@@ -14,6 +14,7 @@ export const lesserKnown = new Set([
   'Hoyeon Jung', 'Taraji P. Henson', 'Hannah Waddingham', 'Edie Falco', 'Ty Burrell', 'Irrfan Khan', 'Donnie Yen', 'Song Kang-ho',
   'Zedd', 'Kygo', 'Steve Aoki', 'Georges Seurat', 'Keith Haring', 'Ansel Adams', 'Annie Leibovitz', 'Marcel Duchamp', 'Chinua Achebe',
   'Isabel Allende', 'Kazuo Ishiguro', 'Rabindranath Tagore', 'Pablo Neruda', 'Anansi', 'Marques Brownlee', 'Emma Chamberlain',
+  'Hephaestus', 'Osiris', 'Horus', 'Freya', 'Gilgamesh', 'Quetzalcoatl',
 ])
 
 export const isWidelyKnown = ({ name, category }) => !specialist.has(category) && !lesserKnown.has(name)

@@ -282,8 +282,8 @@ export const registry = {
   },
 }
 
-function answerWord(room, player, value, { points }) {
-  return guessWord(room, player, value, points)
+function answerWord(room, player, value, { points, left }) {
+  return guessWord(room, player, value, points, left)
 }
 
 /** @returns {Rules} */

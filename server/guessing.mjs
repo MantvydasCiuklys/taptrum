@@ -106,13 +106,23 @@ export function phraseKey(value) {
     .replace(/[^\p{L}\p{N}]/gu, '')
 }
 
-export function guessWord(room, player, text, points) {
+// Who Am I? shows a clue for each quarter of the round. Some clues give a
+// nickname, and copying it from the screen doesn't show that you know who it is.
+function readFromClue(identity, value, left) {
+  const shown = Math.max(1, Math.min(4, 4 - Math.floor(left * 4 - 0.001)))
+  const words = text => ' ' + text.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '
+  return normalized(identity.name) !== value && identity.aliases.some(alias => normalized(alias) === value &&
+    identity.clues.slice(0, shown).some(clue => words(clue).includes(words(alias.replace(/^the /i, '')))))
+}
+
+export function guessWord(room, player, text, points, left = 1) {
   const guess = cleanText(text, 60)
   check(guess, 'Enter a guess of up to 60 characters.')
   const value = normalized(guess)
   const { card } = room
   if (room.game === 'identity') {
     const identity = card.identities[player.id]
+    if (readFromClue(identity, value, left)) return { correct: false, shown: true }
     const names = [identity.name, ...identity.aliases].map(normalized)
     const correct = names.includes(value) || names.some(name => slipped(value, name))
     if (correct) {
