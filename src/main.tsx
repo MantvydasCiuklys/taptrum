@@ -58,6 +58,7 @@ const Account = accountsAvailable
   ? lazy<React.ComponentType>(()=>import('./Account').catch(()=>({default:()=>null})))
   : null
 const Tonight=lazy(()=>import('./Night').then(mod=>({default:mod.Tonight})))
+const Farewell=lazy(()=>import('./Farewell'))
 const SaveGroup=lazy(()=>import('./SaveGroup'))
 
 // A room can outlive the site version its host opened. Refresh once if the
@@ -102,6 +103,9 @@ function App(){
   const saving=saver.use()
   const [restoring,setRestoring] = useState(!!currentSeat())
   const last = useRef<Room|null>(null)
+  // The latest view with the night's results, kept for after the room closes.
+  const results = useRef<Room|null>(null)
+  const [farewell,setFarewell]=useState<Room|null>(null)
   const active = useRef(false)
   const host = room?.me==='host'||room?.hosting
   const seated=room??reservation
@@ -314,12 +318,25 @@ function App(){
         rememberQuestion(next)
       }
       last.current=next
+      if(results.current?.code!==next.code)results.current=null
+      if(next.night?.played)results.current=next
+      setFarewell(null)
       setRoom(next)
       setRestoring(false)
     }
     socket.on('connect',onConnect).on('disconnect',onDisconnect).on('connect_error',onDisconnect)
       .on('state',onState).on('closed',(reason:string)=>{
-        if(!offerRejoin(reason,currentSeat()?.code))clearRoom(reason)
+        if(offerRejoin(reason,currentSeat()?.code))return
+        const night=results.current
+        results.current=null
+        clearRoom(reason)
+        // A host has seen the results already, so one game isn't worth a stop.
+        const ended=reason==='The host ended the room.'||night?.me==='host'&&reason==='You left the room.'
+        if(ended&&night&&!night.sharedPhone&&night.night.played>(night.me==='host'?1:0)){
+          setNotice('')
+          setFarewell(night)
+          window.scrollTo(0,0)
+        }
       })
     socket.connect()
     document.addEventListener('fullscreenchange',onFull)
@@ -394,6 +411,7 @@ function App(){
   }
   const goHome = ()=>{
     if(seated)return show('exit')
+    setFarewell(null)
     show(null)
     if(!panel){resetHome(v=>v+1);window.scrollTo(0,0)}
   }
@@ -439,6 +457,7 @@ function App(){
     {host&&room&&<Midnight/>}
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
+      farewell ? <Suspense fallback={<main className="loading" role="status">Loading…</main>}><Farewell room={farewell} close={goHome}/></Suspense> :
       <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={hostGame}/> :
       <Safety socket={socket} step={[room.phase,room.gameInstance,room.round,room.stage].join()} returnLobby={host&&room.phase!=='lobby'?()=>show('lobby'):undefined}>
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
