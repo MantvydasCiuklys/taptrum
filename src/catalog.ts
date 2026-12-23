@@ -2,6 +2,7 @@ import { gameIds, games } from './games'
 import {restore} from './preferences'
 import { minutes } from './filters'
 import {gameInfo,type SectionTitle} from './gameInfo'
+import {holidayGames,holidayTopic} from './season'
 import { customGames } from '../shared/custom.mjs'
 import type { Game } from './protocol'
 
@@ -46,6 +47,7 @@ export function inCollection(name:string,id:Game,saved:Game[],played:Game[],hidd
     case 'New games':return latest.includes(id)
     case 'Recently played':return played.includes(id)
     case 'Unplayed':return !played.includes(id)
+    case holidayTopic:return holidayGames.includes(id)
     case 'Custom packs':return customGames.includes(id)
     default:return games[id].tags.includes(name)
   }
@@ -57,6 +59,7 @@ export function defaultOrder(tag:string,query:string){
   if(tag==='New games')return 'Newest first'
   if(tag==='Recently played')return 'Recently played'
   if(tag==='Saved')return 'Recently saved'
+  if(tag===holidayTopic)return 'Best openers'
   return 'Recommended'
 }
 export function ordered(ids:Game[],order:string,size:number,saved:Game[],played:Game[]){
@@ -69,6 +72,7 @@ export function ordered(ids:Game[],order:string,size:number,saved:Game[],played:
     case 'Newest first':return rows.sort((a,b)=>latest.indexOf(a)-latest.indexOf(b))
     case 'Recently saved':return rows.sort((a,b)=>saved.indexOf(b)-saved.indexOf(a))
     case 'Recently played':return rows.sort((a,b)=>played.indexOf(a)-played.indexOf(b))
+    case 'Best openers':return rows.sort((a,b)=>holidayGames.indexOf(a)-holidayGames.indexOf(b))
     default:return rows
   }
 }

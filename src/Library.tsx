@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {createPortal} from 'react-dom'
-import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, Snowflake, X } from 'lucide-react'
 import {Picker} from './Picker'
 import {GameTile} from './GameTile'
 import NewGames from './NewGames'
@@ -11,6 +11,7 @@ import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
 import {apartAdvice,hiddenGames,blank,fits,type Options} from './filters'
 import {HowTo} from './Home'
 import {matchGames,parseDiscovery} from './discovery'
+import {holidayGames,holidayTopic,inHolidaySeason} from './season'
 import {suggestNext} from './suggest'
 import {linkedGame,syncPreview} from './previewLinks'
 import {GroupStrip} from './GroupStrip'
@@ -142,6 +143,7 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
   const grouped=tag==='Discover'&&!searching&&!extras
   const standard=defaultOrder(tag,parsed.text)
   const order=sort||standard
+  const festive=grouped&&inHolidaySeason()&&holidayGames.some(id=>library.includes(id))
   const viewTitle=tag==='Discover'?'All games':tag
   const groups=grouped?discover(library,recents,current):[
     {title:searching?'Search results':viewTitle,ids:ordered(library,order,size,saved,recents)},
@@ -233,6 +235,10 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
       </div>
       {!wide&&navigation}
       <ActiveFilters value={options} change={filter} count={library.length}/>
+      {festive&&<button className="season-shelf" onClick={()=>navigate(holidayTopic)}>
+        <Snowflake/><span><b>Winter holiday party</b>{count(holidayTopic)} games with Christmas and New Year cards</span><ArrowRight/>
+      </button>}
+      {tag===holidayTopic&&<p className="season-note">Host any of these, then tap the snowflake button in the lobby.</p>}
       {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
         <button onClick={()=>{setChange(undefined);setHidden([]);store('hidden',[]);clear()}}>Restore all</button>
       </div>}

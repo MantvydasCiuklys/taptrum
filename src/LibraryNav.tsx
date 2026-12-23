@@ -1,9 +1,10 @@
 import {
   AudioLines,Bookmark,Boxes,Brain,Clock3,Compass,EyeOff,Gamepad2,Grid2X2,
-  Handshake,Lightbulb,MessageCircle,Palette,ScanSearch,Sparkles,Target,
+  Handshake,Lightbulb,MessageCircle,Palette,ScanSearch,Snowflake,Sparkles,Target,
   Type,VenetianMask,Zap,type LucideIcon,
 } from 'lucide-react'
 import {Picker} from './Picker'
+import {holidayTopic,inHolidaySeason} from './season'
 
 type Destination=[string,LucideIcon]
 const categories:Destination[]=[
@@ -22,6 +23,7 @@ export default function LibraryNav({tag,select,count,hasPlayed,hasHidden}:Props)
   const browse:Destination[]=[['Discover',Compass],['All games',Grid2X2],['Saved',Bookmark]]
   if(hasPlayed)browse.push(['Recently played',Clock3])
   browse.push(['New games',Sparkles])
+  if(inHolidaySeason()||tag===holidayTopic)browse.push([holidayTopic,Snowflake])
   const other:Destination[]=[['Custom packs',Boxes]]
   if(hasPlayed)other.push(['Unplayed',Lightbulb])
   if(hasHidden)other.push(['Hidden',EyeOff])
