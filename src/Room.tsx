@@ -1,6 +1,6 @@
 import './play/phone.css'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { ArrowRight, ArrowLeft, Check, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, PenLine, Play, FastForward, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Check, ChartNoAxesColumn, ChevronRight, Clock3, Hourglass, Images, Pause, PenLine, Play, FastForward, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
 import {NightSummary} from './Night'
@@ -152,6 +152,7 @@ function PhoneScore({room}:{room:Room}){
       </span>
     </section>:<div className="my-score">
       <Face player={me} small/>
+      {place&&<span className="my-place">{place}</span>}
       <strong>{me.score.toLocaleString()} pts</strong>
     </div>}
     {standings&&open&&<Modal className="phone-standings" close={()=>setOpen(false)}>
@@ -193,6 +194,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const gettingReady=room.flip&&room.flip.step!=='live'
   const left=useAutoNext(room)
   const board=useFit(host&&!room.display&&!room.pausedMs,[room.gameInstance,room.phase,room.round,room.stage].join())
+  const upNext=me&&room.nextUp===me.id&&<p className="turn-next"><Hourglass/><span><b>You’re up next</b> {reveal?'Get ready.':'After this turn.'}</span></p>
   return <div className="match-frame"><main ref={board} className={'room match '+(host?'host':'player')}>
     <Glide board={board} phase={room.phase} round={[room.gameInstance,room.round,room.stage].join()}/>
     <div className="round-bar">
@@ -202,6 +204,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     </div>
     {/* Results can run past a phone's screen, so what you earned comes first. */}
     {reveal&&!host&&me&&scored&&<PhoneScore room={room} key={room.round}/>}
+    {reveal&&upNext}
     {!!room.pausedMs&&<Break {...props}/>}
     {room.fromFriend&&!room.pausedMs&&<p className="from-friend"><PenLine/>Written by someone in this room</p>}
     <div className="gameplay" hidden={!!room.pausedMs} inert={!!room.pausedMs}>
@@ -238,7 +241,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
         {holdouts.length>0&&<em>Waiting for {holdouts.join(' and ')}</em>}
       </div>:!reveal&&room.phoneMode&&step.status&&eligible.length>1&&<div className="phone-count" role="status"><Users/>{answered} / {eligible.length} {step.status}</div>}
       {!reveal&&me&&scored&&<PhoneScore room={room} key={room.round}/>}
-      {me&&room.nextUp===me.id&&<p className="turn-next">You’re up next</p>}
+      {!reveal&&upNext}
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}
     {reveal&&host&&scored&&!hidesStandings(room)&&<TeamBoard room={room}/>}
