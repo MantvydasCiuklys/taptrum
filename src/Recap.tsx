@@ -56,7 +56,9 @@ function wrap(ctx:CanvasRenderingContext2D,text:string,width:number){
 // One tall picture with the standings, awards and best lines of the night.
 async function drawRecap(room:Room){
   const {awards:given=[],lines=[],wins,played}=room.night
-  const board=standing(room).filter(p=>wins[p.id]>0).sort((a,b)=>wins[b.id]-wins[a.id]).slice(0,5)
+  const board=standing(room).filter(p=>wins[p.id]>0).sort((a,b)=>wins[b.id]-wins[a.id])
+  // Everyone with a win is on it, side by side when there are many.
+  const columns=board.length>5?2:1
   const quotes=lines.slice(0,3)
   const probe=document.createElement('canvas').getContext('2d')!
   // Naming the text also loads letters such as ė, which come in a separate file.
@@ -67,7 +69,7 @@ async function drawRecap(room:Room){
   probe.font='500 30px Inter, sans-serif'
   const prompts=quotes.map(line=>wrap(probe,line.prompt,1240))
   const gap=70
-  const boardHeight=board.length?board.length*82+gap:0
+  const boardHeight=board.length?Math.ceil(board.length/columns)*82+gap:0
   const awardHeight=given.length?Math.ceil(given.length/2)*172+gap:0
   const quoteHeight=quotes.reduce((sum,_,i)=>sum+wrapped[i].length*56+prompts[i].length*42+104,0)
   const leaders=board.filter(p=>wins[p.id]===wins[board[0].id])
@@ -86,17 +88,18 @@ async function drawRecap(room:Room){
     ctx.fill()
   }
   let y=290
-  for(const player of board){
+  const wide=columns===2?656:1328
+  board.forEach((player,i)=>{
     const n=wins[player.id]
     const first=n===wins[board[0].id]
-    panel(56,y,1328,70)
-    text(player.name,84,y+47,'700 36px Manrope, sans-serif',first?'#d2ff54':'#fafafd',900)
+    const x=i%columns?728:56,top=y+Math.floor(i/columns)*82
+    panel(x,top,wide,70)
+    text(player.name,x+28,top+47,'700 36px Manrope, sans-serif',first?'#d2ff54':'#fafafd',wide-228)
     ctx.textAlign='right'
-    text(times(n,'win','wins'),1356,y+46,'600 30px Inter, sans-serif',first?'#d2ff54':'#c9c9d3')
+    text(times(n,'win','wins'),x+wide-28,top+46,'600 30px Inter, sans-serif',first?'#d2ff54':'#c9c9d3')
     ctx.textAlign='left'
-    y+=82
-  }
-  if(board.length)y+=gap
+  })
+  y+=boardHeight
   given.forEach(({kind,ids,count},i)=>{
     const [name,,detail]=awards[kind]
     const x=i%2?728:56,top=y+Math.floor(i/2)*172
