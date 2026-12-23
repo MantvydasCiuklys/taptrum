@@ -123,8 +123,8 @@ function Punchline({room,action,busy}:Props){
         const winner=reveal && top>0 && counts[i]===top
         const author=room.players.find(p=>p.id===room.authors?.[i])
         return <button key={i}
-          className={'vote reply'+(winner?' winner'+(sole?' sole':''):'')+(picked?' picked':'')+(mine&&!reveal?' own':submitted&&!picked&&!reveal?' faded':'')}
-          disabled={host||reveal||submitted||busy||mine}
+          className={'vote reply'+(winner?' winner'+(sole?' sole':''):'')+(picked?' picked':'')+(mine&&!reveal?' own':'')}
+          disabled={host||reveal||picked||busy||mine}
           onClick={()=>action({type:'answer',round:room.round,value:i})}>
           <span>{line}</span>
           {picked&&reveal&&<span className="your-choice">Your pick</span>}
@@ -137,7 +137,7 @@ function Punchline({room,action,busy}:Props){
       })}
     </div>
     {!choices.length?<Hint label="No replies this round."/>:!reveal&&
-      <Hint positive={submitted} label={noVote?'Yours was the only reply. Wait for the others to vote.':submitted?'Vote locked in':host?'Vote on your phone':'Tap a reply to vote'}/>}
+      <Hint positive={submitted} label={noVote?'Yours was the only reply. Wait for the others to vote.':submitted?'You voted. You can still change it.':host?'Vote on your phone':'Tap a reply to vote'}/>}
   </>
 }
 
@@ -159,8 +159,8 @@ function WhoSaid({room,action,busy}:Props){
       const picked=room.answer===p.id
       const votes=Object.values(room.answers??{}).filter(value=>value===p.id).length
       return <button key={p.id}
-        className={'vote'+(winner?' winner':(reveal||submitted)&&!picked?' faded':'')+(picked?' picked':'')}
-        disabled={host||reveal||submitted||busy}
+        className={'vote'+(winner?' winner':reveal&&!picked?' faded':'')+(picked?' picked':'')}
+        disabled={host||reveal||picked||busy}
         onClick={()=>action({type:'answer',round:room.round,value:p.id})}>
         <Face player={p} small/>
         <Voters room={room} value={p.id}/>
@@ -168,7 +168,7 @@ function WhoSaid({room,action,busy}:Props){
         {reveal?<span className="votes">{winner&&<CheckCircle2/>}{votes}<Users/></span>:picked&&<Check className="chosen"/>}
       </button>
     })}</div>
-    {!reveal&&<Hint positive={submitted} label={submitted?'Vote locked in':host?'Vote on your phone. The author votes too.':'Tap a name to vote'}/>}
+    {!reveal&&<Hint positive={submitted} label={submitted?'You voted. You can still change it.':host?'Vote on your phone. The author votes too.':'Tap a name to vote'}/>}
   </>
 }
 
