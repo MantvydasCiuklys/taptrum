@@ -31,8 +31,7 @@ export function Hint({label,positive}:{label:string;positive?:boolean}){
 export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean}){
   const [guess,setGuess]=useDraft(room)
   const [rejected,setRejected]=useState('')
-  const [close,setClose]=useState(false)
-  const [shown,setShown]=useState(false)
+  const [hint,setHint]=useState<'close'|'shown'|'part'|''>('')
   const field=useRef<HTMLInputElement>(null)
   const solved=room.players.find(p=>p.id===room.me)?.answered
   function send(){
@@ -41,12 +40,11 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
     action({type:'answer',round:room.round,value:answer},ack=>{
       if(ack.correct) sound.play('correct')
       else {
-        sound.play(ack.close?'ready':'wrong')
+        sound.play(ack.close||ack.part?'ready':'wrong')
         setRejected(answer)
-        setClose(!!ack.close)
-        setShown(!!ack.shown)
+        setHint(ack.close?'close':ack.shown?'shown':ack.part?'part':'')
       }
-      if(!ack.close)setGuess(value=>value.trim()===answer?'':value)
+      if(!ack.close&&!ack.part)setGuess(value=>value.trim()===answer?'':value)
     })
   }
   useLastCall(room,!!solved,send)
@@ -61,6 +59,11 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
         autoComplete="off" enterKeyHint="send" autoCorrect="off" value={guess} onChange={e=>setGuess(e.target.value)}/>
       <button className="primary" aria-label="Submit guess" disabled={busy||!guess.trim()}><Send/></button>
     </form>
-    {rejected&&<p className={'try-again'+(close?' close-name':'')} role="status">{close?'Very close. Check the spelling and try again.':shown?'“'+rejected+'” is in your clues. Type the name that goes with it.':'“'+rejected+'” isn’t it. Try again.'}</p>}
+    {rejected&&<p className={'try-again'+(hint==='close'||hint==='part'?' close-name':'')} role="status">
+      {hint==='close'?'Very close. Check the spelling and try again.':
+        hint==='part'?'“'+rejected+'” is part of the name. Type all of it.':
+        hint==='shown'?'“'+rejected+'” is in your clues. Type the name that goes with it.':
+        '“'+rejected+'” isn’t it. Try again.'}
+    </p>}
   </>
 }
