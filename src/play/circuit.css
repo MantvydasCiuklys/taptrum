@@ -54,3 +54,8 @@
   .circuit-breakdown p{font-size:14px}
   .circuit-finish>.circuit-path{margin:10px auto 22px}
 }
+/* Show everyone's path without scrolling on a shared screen. */
+@media(min-width:900px){
+  .host .circuit-routes:has(>div:first-child>:nth-child(6)){grid-template-columns:1.25fr 1fr}
+  .host .circuit-routes>div:first-child:has(>:nth-child(6)){grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
+}

@@ -7,6 +7,7 @@ import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
 import Choices,{speakersFor} from './Choices'
 import {clueOrder,clueTwist,verdict} from './imposterRound'
+import {lastWord} from './round'
 import './imposter.css'
 
 function RoleCard({room,reminder=false}:Pick<Props,'room'>&{reminder?:boolean}){
@@ -84,9 +85,9 @@ function guessResult(room:Props['room']){
 }
 
 function hunchResult(room:Props['room'],suspect:string,name:string){
-  if(suspect===room.imposter)return room.answer===suspect?'You spotted '+name+' before the vote.':'Your first instinct was right about '+name+'.'
+  if(suspect===room.imposter)return room.answer===suspect?'You spotted '+name+' before the vote.':'Your first instinct was right about '+lastWord(name)+'.'
   if(room.answer===room.imposter)return 'Good switch! You ruled out '+name+' and found the imposter.'
-  return 'Your hunch was '+name+'. They were an insider.'
+  return 'Your hunch was '+lastWord(name)+'. They were an insider.'
 }
 
 export default function Imposter(props:Props){
@@ -101,7 +102,7 @@ export default function Imposter(props:Props){
   if(room.stage==='steal'&&room.phase==='play')return <LastGuess {...props} room={room}/>
   if(room.phase==='reveal'||(!watching&&room.stage!=='clues'))return <>
     {hunch&&room.phase==='play'&&room.answer===undefined&&<p className="clue-reminder">
-      <ScanSearch/>Your hunch was {hunch.name}. Vote below.
+      <ScanSearch/>Your hunch was {lastWord(hunch.name)}. Vote below.
     </p>}
     <Choices {...props} room={room}/>
     {canMark&&room.phase==='play'&&room.answer===undefined&&<RoleCard room={room} reminder/>}
