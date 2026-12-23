@@ -1,6 +1,7 @@
 import {ArrowLeft,Check,CheckCircle2,Users} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint} from './controls'
+import NumberPad from './NumberPad'
 import {useDraft} from './useDraft'
 import './spotlight.css'
 
@@ -27,8 +28,7 @@ export default function Spotlight({room,busy,action}:Props){
       <button className="change-pick secondary" disabled={busy} onClick={()=>choose('')}>
         <ArrowLeft/><b>{choices[pick]}</b><span>Change</span>
       </button>
-      <div className="predict-grid">{room.players.filter(p=>!p.left||p.answered).map((_,i)=>
-        <button key={i} className="secondary" disabled={busy} onClick={()=>send(pick,i)}>{i}</button>)}</div>
+      <NumberPad count={room.players.filter(p=>!p.left||p.answered).length} disabled={busy} choose={i=>send(pick,i)}/>
       <Hint label="Tap a number to lock in both picks."/>
     </div>:<>
       <h1>{room.prompt}</h1>

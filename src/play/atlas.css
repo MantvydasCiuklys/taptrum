@@ -54,6 +54,10 @@
  .map-tools{padding:3px;gap:0}
  .map-tools>span{font-size:13px}
 }
+/* The first tap zooms in, and a tall phone has room to show more around it. */
+@media(max-width:460px) and (min-height:720px){
+ .player .atlas:not(.landed) .earth-frame{aspect-ratio:1.04}
+}
 .sample-side.host .landed .pin-board{display:block}
 .sample-side.host .closest-pins{margin-top:12px}
 .sample-side .atlas .city-credit{font-size:12px}

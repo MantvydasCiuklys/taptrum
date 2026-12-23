@@ -3,6 +3,7 @@ import {useLastCall} from './useLastCall'
 import {Check, CheckCircle2, LockKeyhole, Send, Users} from 'lucide-react'
 import {Face, type Props} from '../players'
 import {Prompt, Hint} from './controls'
+import NumberPad from './NumberPad'
 import './party.css'
 
 export function Responses({room}:Pick<Props,'room'>){
@@ -47,8 +48,7 @@ function ReadRoom({room,busy,action}:Props){
       <h2>How many of the {responses} said yes?</h2>
       <p className="phone-help">Count your own answer too.</p>
       {host?<Responses room={room}/>:<>
-        <div className="predict-grid">{Array.from({length:responses+1},(_,i)=>
-          <button key={i} className={'secondary'+(room.answer===i?' picked':'')} disabled={busy||submitted} onClick={()=>send(i)}>{i}</button>)}</div>
+        <NumberPad count={responses+1} picked={room.answer} disabled={busy||submitted} choose={send}/>
         <Hint positive={submitted} label={submitted?'Prediction saved':'Tap a number to predict'}/>
       </>}
     </>}
