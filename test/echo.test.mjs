@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { guessWord, sameAnswer, sameWord } from '../server/guessing.mjs'
+import { guessWord, sameAnswer, sameWord, solvesWord } from '../server/guessing.mjs'
+import { decks } from '../server/deal.mjs'
+import { wordAliases } from '../server/decks/word-aliases.mjs'
 import { createRoom, InvalidAction, joinPlayer, leavePlayer, playAction, revealIfComplete, roomState } from '../server/rooms.mjs'
 
 function start(size) {
@@ -210,5 +212,21 @@ test('a clue has to be visible', () => {
   const room = start(4)
   for (const blank of ['\u3164', '\u200b', '\uffa0', '\u2060']) {
     assert.throws(() => answer(room, writers(room)[0], blank), InvalidAction)
+  }
+})
+
+test('another name for the word solves No Echo and nothing else', () => {
+  for (const [guess, word] of [
+    ['lift', 'elevator'], ['Moustache', 'mustache'], ['the grinch', 'the Grinch'], ['Christmas lights', 'fairy lights'],
+    ['skates', 'ice skates'], ['Petrol station', 'gas station'], ['Advent calender', 'Advent calendar'], ['pyjamas', 'pajamas'],
+  ]) assert.ok(solvesWord(guess, word), guess)
+  assert.ok(!solvesWord('escalator', 'elevator'))
+  assert.ok(!solvesWord('', 'elevator'))
+  assert.ok(!sameWord('tree', 'Christmas tree'), 'A drawing of a Christmas tree still needs both words')
+
+  const known = new Set(decks.echo.map(word => word.normalize('NFKD').toLowerCase().replace(/^the /, '').replace(/[^a-z]/g, '')))
+  for (const [word, names] of Object.entries(wordAliases)) {
+    assert.ok(known.has(word), word + ' is in the deck')
+    assert.ok(names.length && names.every(name => /^[a-z]+$/.test(name)), word)
   }
 })

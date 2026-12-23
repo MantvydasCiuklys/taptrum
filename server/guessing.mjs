@@ -1,4 +1,5 @@
 import { drawAliases } from './decks/sketch.mjs'
+import { wordAliases } from './decks/word-aliases.mjs'
 import { check, cleanText } from './validation.mjs'
 
 const aliases = {
@@ -62,6 +63,14 @@ export function sameWord(guess, word) {
   const value = normalized(guess)
   const key = normalized(word)
   return !!value && (isName(value, key) || plural(value, key) || plural(key, value) || slipped(value, key))
+}
+
+// No Echo's guesser gets one try and no hint, so other names for the word
+// count too. Elsewhere tree and Christmas tree are two different answers.
+export function solvesWord(guess, word) {
+  const key = normalized(word)
+  const names = Object.hasOwn(wordAliases, key) ? wordAliases[key] : []
+  return [word, ...names].some(name => sameWord(guess, name))
 }
 
 // Boat and boats are the same idea. Accents, case and hyphens don't count.

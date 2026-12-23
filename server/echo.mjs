@@ -1,5 +1,5 @@
 import { shuffle, take } from './deal.mjs'
-import { clueKey, phraseKey, sameWord } from './guessing.mjs'
+import { clueKey, phraseKey, solvesWord } from './guessing.mjs'
 import { check, cleanText } from './validation.mjs'
 
 // No Echo. Everyone but the guesser writes a one-word clue. Clues that
@@ -90,7 +90,7 @@ export function openClues(room) {
 }
 
 const solvers = ({ card, players }) => players.filter(p =>
-  card.guessers.includes(p.id) && typeof p.answer === 'string' && sameWord(p.answer, card.word))
+  card.guessers.includes(p.id) && typeof p.answer === 'string' && solvesWord(p.answer, card.word))
 
 export function echoScore(room) {
   const { card, players } = room
