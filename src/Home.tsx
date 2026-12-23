@@ -1,6 +1,7 @@
 import {ModalTitle} from './Dialog'
 import { useEffect, useRef, useState } from 'react'
-import { Check, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
+import { Camera, Check, ExternalLink, Handshake, Keyboard, MessageCircle, Mic, Pencil, PencilLine, Pointer, RotateCcw, UsersRound, Volume2, type LucideIcon } from 'lucide-react'
+import {asks,type Ask} from './filters'
 import GettingStarted from './GettingStarted'
 import {Rules} from './Rules'
 import { games,scoringFor,resultHeading } from './games'
@@ -10,11 +11,21 @@ import { restore } from './preferences'
 import { previousPlayer } from './seats'
 import Avatar, {avatarNames} from './Avatar'
 
+const askIcons:Record<Ask,LucideIcon>={'Play as a team':Handshake,'Solo turns':Mic,'Talk out loud':MessageCircle,
+  'Sound on':Volume2,'Some typing':Keyboard,'About you':UsersRound,'Just tap':Pointer,'Drawing':PencilLine,'Use your camera':Camera}
+function GameAsks({id}:{id:Game}){
+  return <ul className="game-asks" aria-label="What to expect">{asks(id).map(ask=>{
+    const Icon=askIcons[ask]
+    return <li key={ask}><Icon/>{ask}</li>
+  })}</ul>
+}
+
 export function HowTo({game,accuracyOnly,players,closeWords}:{game?:Game;accuracyOnly?:boolean;players?:number;closeWords?:boolean}){
   if(game)return <>
     <ModalTitle aria-live="polite">{games[game].title}</ModalTitle>
     <GameArt key={game} id={game} priority animated/>
     <GameMeta id={game} players={players}/>
+    {players!==undefined&&<GameAsks id={game}/>}
     <h3>{closeWords?'Close words':'How to play'}</h3>
     <Rules game={game} closeWords={closeWords}/>
     {game==='imposter'&&closeWords===undefined&&<p className="variant-hint">Try <b>Close words</b> in game settings. The imposter gets a similar word without knowing they’re the imposter.</p>}

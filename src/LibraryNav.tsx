@@ -31,7 +31,7 @@ export default function LibraryNav({tag,select,count,hasPlayed,hasHidden}:Props)
   const activeMenu=menu.some(([item])=>item===tag)
   function link([name,Icon]:Destination){
     const n=count(name)
-    return <button type="button" key={name} onClick={()=>select(name)}
+    return <button type="button" key={name} className={n||name===tag||name==='Saved'?undefined:'none-here'} onClick={()=>select(name)}
       aria-label={name} aria-pressed={name===tag}>
       <Icon/><span>{name}</span>{name!=='Discover'&&<small>{n}</small>}
     </button>
