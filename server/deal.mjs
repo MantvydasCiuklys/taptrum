@@ -1,5 +1,6 @@
 import { quizIndex, selectedDifficulty } from './quiz.mjs'
 import { gradedQuiz } from './decks/graded-quiz.mjs'
+import { partyMore } from './decks/party-more.mjs'
 import { partyTrivia } from './decks/party-trivia.mjs'
 import { partyNight } from './decks/party-night.mjs'
 import { family } from './decks/family.mjs'
@@ -102,7 +103,7 @@ const flipTopics = {
   voices: 'Voices & accents', actions: 'Actions', things: 'Objects', afterdark: flipAdult,
 }
 export const decks = {
-  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz]),
+  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz, ...partyMore]),
   likely: [...likely, ...likelyExtra, ...holidayLikely],
   draw: [...words, ...moreWords],
   // Append both modes together to preserve saved indexes in either deck.
