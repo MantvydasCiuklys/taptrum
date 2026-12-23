@@ -63,16 +63,24 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
   const [alternate,switchPlayer]=useState(false)
   const resume=hosting?undefined:previousPlayer(code)
   const alert=useRef<HTMLDivElement>(null)
+  // Show what went wrong at the field that caused it, ready to be typed over.
+  const wrong=/^Room not found/.test(error)?'code':/name is taken/.test(error)?'name':undefined
+  const form=useRef<HTMLFormElement>(null)
   useEffect(()=>{
-    if(error)alert.current?.scrollIntoView({block:'nearest'})
-  },[error])
+    if(!error)return
+    if(wrong==='code')editCode(true)
+    const field=wrong&&form.current?.querySelector<HTMLInputElement>('.'+wrong+'-input')
+    field?.focus()
+    field?.select()
+    alert.current?.scrollIntoView({block:'nearest'})
+  },[error,edit])
   const problem=error&&<div ref={alert} role="alert" className="form-error">{error}</div>
   if(back?.asking)return <div className="join-form asking-back" role="status">
     {linked?<h1>Waiting for the host</h1>:<ModalTitle>Waiting for the host</ModalTitle>}
     <p>The host can let you back in as <b>{back.name}</b>. You’ll keep your score and your place in the game.</p>
     <button type="button" className="secondary" onClick={giveUp}>Join with another name</button>
   </div>
-  return <form className="join-form" onInput={()=>{if(error||back)clearError()}} onSubmit={(event)=>{
+  return <form ref={form} className="join-form" onInput={()=>{if(error||back)clearError()}} onSubmit={(event)=>{
     event.preventDefault()
     if(busy||code.length!==4||!name.trim())return
     if(resume?.player===name.trim())onSubmit({type:'resume',code,token:resume.token})
@@ -84,7 +92,8 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
     {linked?<h1>Join {edit?'a room':<>room <b>{code}</b><button type="button" className="icon" onClick={()=>editCode(true)} aria-label="Edit room code"><Pencil/></button></>}</h1>:
       <ModalTitle>{hosting?'Host and play':'Join a room'}</ModalTitle>}
     {hosting?<p className="hosting-explainer">You’ll control the game and play here. Keep this screen private once you start.</p>:
-      edit&&<label>Room code<input autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()} autoCapitalize="characters" autoComplete="off" placeholder="ABCD" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))}/></label>}
+      edit&&<label>Room code<input autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()} autoCapitalize="characters" autoComplete="off" placeholder="ABCD" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))} aria-invalid={wrong==='code'||undefined}/></label>}
+    {wrong==='code'&&!hosting&&edit&&problem}
     {resume&&!alternate?<div className="returning">
       <p>Your spot is saved on this device.</p>
       <button type="button" className="primary" disabled={busy}
@@ -92,10 +101,10 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
         <RotateCcw/>Rejoin as {resume.player}
       </button>
       <button type="button" className="text-button" disabled={busy} onClick={()=>{clearError();setName('');switchPlayer(true)}}>Play as someone else</button>
-      {problem}
+      {wrong!=='code'&&problem}
     </div>:<>
-    <label>{resume?'Join with another name':'Your name'}<input autoFocus={alternate||!!initialCode&&!name&&!linked} maxLength={16} placeholder="Enter your name" autoComplete="nickname" value={name} onChange={e=>setName(e.target.value)}/></label>
-    {problem}
+    <label>{resume?'Join with another name':'Your name'}<input className="name-input" aria-invalid={wrong==='name'||undefined} autoFocus={alternate||!!initialCode&&!name&&!linked} maxLength={16} placeholder="Enter your name" autoComplete="nickname" value={name} onChange={e=>setName(e.target.value)}/></label>
+    {(wrong!=='code'||hosting)&&problem}
     {back&&<div className="come-back">
       <p><b>{back.name}</b> is in this room, but their phone is offline. Is that you?</p>
       <button type="button" className="secondary" disabled={busy} onClick={askBack}><RotateCcw/>Yes, let me back in</button>
