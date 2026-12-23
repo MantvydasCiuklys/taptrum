@@ -4,7 +4,7 @@ import './midnight.css'
 
 // Nobody should miss midnight because of a game. On New Year's Eve the shared
 // screen counts down for the last half hour, by its own clock.
-export default function Midnight(){
+export default function Midnight({tv}:{tv?:boolean}){
   const [now,tick]=useState(()=>Date.now())
   const phase=midnightPhase(new Date(now))
   const near=phase!==null
@@ -15,7 +15,7 @@ export default function Midnight(){
     return ()=>window.clearTimeout(timer)
   },[now,near])
   if(!phase)return null
-  if(phase.left>10)return <div className="midnight-tab">
+  if(phase.left>10)return <div className={'midnight-tab'+(tv?' across-room':'')}>
     Midnight in {Math.floor(phase.left/60)}:{String(phase.left%60).padStart(2,'0')}
   </div>
   return <div className="midnight" role="status">
