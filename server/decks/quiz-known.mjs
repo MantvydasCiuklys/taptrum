@@ -42,3 +42,14 @@ export function isFamiliar({category, question, choices, correct}) {
   const pattern = patterns[category]
   return !!pattern && !reissue.test(question+choices[correct]) && (pattern.test(question) || pattern.test(choices[correct]))
 }
+
+// Some reference questions hand over the answer: “a passage between rooms” is
+// a passageway, and “Britney” is by Britney Spears. Compare the first letters
+// of long words, and let it pass if a wrong answer shares some too.
+const stems = text => (text.toLowerCase().match(/\p{L}{5,}/gu) ?? []).map(word => word.slice(0, word.length > 6 ? 6 : 5))
+
+export function givesItselfAway({question, choices, correct}) {
+  const asked = stems(question)
+  const echoes = choice => stems(choice).some(stem => asked.some(other => other.startsWith(stem) || stem.startsWith(other)))
+  return echoes(choices[correct]) && !choices.some((choice, i) => i !== correct && echoes(choice))
+}

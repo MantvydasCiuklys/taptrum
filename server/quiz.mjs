@@ -22,10 +22,11 @@ function targetLevel(room, offset = 0) {
   return wave[turn % wave.length]
 }
 
-const rank = card => card.priority || (card.familiar ? .5 : 0)
+const rank = card => card.priority || (card.obvious ? -1 : card.familiar ? .5 : 0)
 
 // Index once. Each cell has one topic, one difficulty and one editorial
-// priority, with familiar names ahead of the rest of the reference bank.
+// priority, with familiar names ahead of the rest of the reference bank and
+// questions that give themselves away behind it.
 // The cache is disposable (a Worker can rebuild it on a cold read).
 export function quizIndex(cards, groups, randomInt) {
   const cells = []
@@ -33,7 +34,7 @@ export function quizIndex(cards, groups, randomInt) {
   const byTopic = groups.map(({name,indexes}, topic) => {
     const buckets = []
     for (const level of difficulties) {
-      for (const priority of [2,1,.5,0]) {
+      for (const priority of [2,1,.5,0,-1]) {
         const ids = indexes.filter(id => cards[id].difficulty === level && rank(cards[id]) === priority)
         if (!ids.length) continue
         const slot = cells.length
@@ -125,7 +126,7 @@ export function quizIndex(cards, groups, randomInt) {
     const topics = recent.map(id => cells[cellFor[id]].topic)
     const varied = options.filter(cell => cell.topic !== topics.at(-1))
     if (varied.length) options = varied
-    let best = 0
+    let best = -Infinity
     for (const cell of options) best = Math.max(best, cell.priority)
     options = options.filter(cell => cell.priority === best)
     let oldest = Infinity
