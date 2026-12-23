@@ -21,3 +21,11 @@
 .game-asks{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:7px}
 .game-asks li{display:flex;align-items:center;gap:7px;padding:6px 11px 6px 9px;border-radius:9px;background:#ffffff0d;color:var(--light);font-size:13.5px;font-weight:540;line-height:1.3}
 .game-asks svg{width:15px;height:15px;color:var(--accent,var(--lime))}
+/* With room beside the picture, the rules fit without scrolling. */
+@media(min-width:900px){
+  dialog:has(.game-sheet){width:min(860px,calc(100vw - 48px))}
+  dialog:has(.game-sheet) .game-sheet{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:30px}
+  .game-sheet:not(:last-child){margin-bottom:16px}
+  .game-sheet>div:last-child>h3:first-child{margin-top:0}
+  .game-sheet .game-asks{margin-bottom:0}
+}
