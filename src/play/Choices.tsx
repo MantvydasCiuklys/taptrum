@@ -140,7 +140,7 @@ export default function Choices({room,busy,action}:Props){
     {reveal&&quiz&&<p className="fact">{headline&&<strong className="quiz-highlight">{headline} </strong>}{room.fact}</p>}
     {reveal&&!quiz&&!hidden&&<p className="fact">{most===0?'No votes this round.':winners>1?'It’s a tie. Every top pick scores 500.':poll?'Everyone who picked '+lastWord(room.players[counts.indexOf(most)].name)+' scores 500.':Math.round(most*100/total)+'% chose option '+('AB'[counts.indexOf(most)])+'. They score 500 each.'}</p>}
     {!reveal&&(room.game==='vault'?
-      <Hint label={picked?'Answer locked. Keep it secret.':'Answer privately. Next, decide whose answer to trust.'} positive={picked}/>:
+      <Hint label={picked?'Answer locked in. Keep it secret.':'Answer privately. Next, decide whose answer to trust.'} positive={picked}/>:
       host?<Hint label={poll?'Vote on your phone':quiz?'Pick an answer on your phone':'Choose on your phone. The bigger side scores.'}/>:
       busy&&!picked?<Hint label="One moment…"/>:
       offlineSuspect&&!picked?<Hint label="Tap a speaker to vote. Offline speakers still count."/>:

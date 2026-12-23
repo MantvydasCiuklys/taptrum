@@ -26,7 +26,7 @@ function Write({room,busy,action}:Props){
       {(host||!submitted)&&<p>Invent a believable fake use for this object.{host?' Write your label on your phone.':' If time runs out, we send what you have.'}</p>}
     </header>
     {!host&&submitted?<div className="curio-sent" role="status">
-      <strong><CheckCircle2/>Label submitted</strong>
+      <strong><CheckCircle2/>Label sent</strong>
       <p>Keep it secret. Next, everyone votes for the real label.</p>
     </div>:<>
       <div className="curio-example">
@@ -43,7 +43,7 @@ function Write({room,busy,action}:Props){
         </label>
         <div>
           <span>{draft.length} / {limit}</span>
-          <button className="primary" disabled={busy||!text}>Submit label<Send/></button>
+          <button className="primary" disabled={busy||!text}>Send label<Send/></button>
         </div>
       </form>}
     </>}

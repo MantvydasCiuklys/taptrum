@@ -91,7 +91,7 @@ function Builder({room,busy,action}:Props){
     </div>
     <button className="primary" disabled={!complete||busy}
       onClick={lock}>
-      <Lock/>Lock picture
+      <Lock/>Lock in picture
     </button>
   </div>
 }
@@ -160,7 +160,7 @@ function Speaker({room}:{room:Room}){
   const guiding=room.me===guide
   return <div className="picture-hold">
     <div className="picture-directions">
-      <h1>{guiding?'Describe this picture':'Picture locked'}</h1>
+      <h1>{guiding?'Describe this picture':'Picture locked in'}</h1>
       <p>{guiding?'Use colors, shapes and positions. Keep object names secret.':'Keep your picture hidden until the reveal.'}</p>
     </div>
     <Grid label={guiding?'Secret picture':'Your picture'} collage={collage} board={guiding?target:String(room.answer)}/>

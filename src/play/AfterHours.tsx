@@ -74,7 +74,7 @@ function Play({room,busy,action}:Props){
     <button className={'secondary parcel-peek'+(first&&!checked?' unread':'')}
       onClick={()=>{show(true);mark(true)}}><Fingerprint/>{first?'Check my role':'Role & clues'}</button>
     {open&&<PrivateFile room={room} close={()=>show(false)}/>}
-    {locked?<Hint positive label={voting?'Vote locked':'Route locked'}/>:
+    {locked?<Hint positive label={voting?'Vote locked in':'Route locked in'}/>:
       <>
         {voting?<div className="parcel-vote">
           {room.players.filter(p=>p.id!==room.me&&crew.includes(p.id)).map(p=>
@@ -87,7 +87,7 @@ function Play({room,busy,action}:Props){
           </button>)}
         </div>}
         <button className="primary parcel-lock" disabled={busy||!ready} onClick={lock}>
-          {ready&&<Check/>}{voting?target?'Vote for '+target.name:'Vote for a rogue':first&&!checked?'Check your role first':'Lock route'}
+          {ready&&<Check/>}{voting?target?'Vote for '+target.name:'Vote for a rogue':first&&!checked?'Check your role first':'Lock in route'}
         </button>
       </>}
   </div>

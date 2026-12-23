@@ -163,7 +163,7 @@ export default function Photo(props:Props){
   return <section className="photo-round">
     <Prompt title={room.prompt} caption="Find a photo"/>
     {host?<><p className="lead">Pick one photo on your phone or pass. Everyone can vote.</p><Responses room={room}/></>:
-      room.answer!==undefined?<><Hint label={room.answer==='pass'?'You passed':'Photo shared'} positive/><p className="phone-help">Waiting for the others. Get ready to vote.</p></>:
+      room.answer!==undefined?<><Hint label={room.answer==='pass'?'You passed':'Photo sent'} positive/><p className="phone-help">Next, everyone votes.</p></>:
       <PickPhoto {...props}/>}
   </section>
 }

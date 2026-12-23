@@ -62,8 +62,8 @@
 .cab-lock{font-size:14px;color:var(--text);margin-top:18px}
 .cab-lock svg{width:17px;height:17px}
 .cab-car{transform:translate(330px,341px)}
-.cab-left{transform:translate(236px,200px) rotate(-90deg)}
-.cab-right{transform:translate(424px,200px) rotate(90deg)}
+.cab-left{transform:translate(268px,200px) rotate(-90deg)}
+.cab-right{transform:translate(392px,200px) rotate(90deg)}
 .cab-ahead{transform:translate(330px,122px)}
 @media(prefers-reduced-motion:no-preference){
  .cab-wait{animation:cab-arrive 1s ease-out both}
@@ -78,7 +78,7 @@
    37%{transform:translate(330px,278px);animation-timing-function:linear}
    49%{transform:translate(calc(330px + 6px * var(--side)),248px) rotate(calc(23deg * var(--side)));animation-timing-function:linear}
    61%{transform:translate(calc(330px + 23px * var(--side)),223px) rotate(calc(45deg * var(--side)));animation-timing-function:linear}
-   73%{transform:translate(calc(330px + 48px * var(--side)),206px) rotate(calc(68deg * var(--side)));animation-timing-function:ease-out}
+   73%{transform:translate(calc(330px + 42px * var(--side)),206px) rotate(calc(68deg * var(--side)));animation-timing-function:ease-out}
  }
 }
 .sample-side.host .cab-board,.player .cab-board{display:block}

@@ -56,7 +56,7 @@ function Council({room,action,busy}:Props){
         </button>
       </div>
     </div>:<p className="vault-stake">A hit puts 500 points in the pot.</p>}
-    {!host&&(!locked?<button className="primary" disabled={!ready||busy} onClick={lock}><Check/>Lock vote</button>:
+    {!host&&(!locked?<button className="primary" disabled={!ready||busy} onClick={lock}><Check/>Lock in vote</button>:
       <Hint positive label={'Backed '+(friend?.id===room.me?'yourself':friend?.name)+(pot>0?' · '+(bank?'Bank it':'Risk it'):'')}/>)}
   </div>
 }

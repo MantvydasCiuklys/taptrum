@@ -115,7 +115,7 @@ function Helm({room,busy,action}:Props){
     <>If a rival stops at <b>{stop+1}</b>, you’ll sail {wakeRide} spaces to reach <b>{at+wakeRide}</b>.</>:
     <>No rival can stop at {stop+1}. You’ll reach <b>{stop}</b> without a boost.</>
   return locked?<header role="status">
-    <h1><Check/>Speed {speed} locked</h1>
+    <h1><Check/>Speed {speed} locked in</h1>
     <p>{forecast}</p>
   </header>:<div className="wake-helm">
     <header>
@@ -130,7 +130,7 @@ function Helm({room,busy,action}:Props){
       </button>)}
     </div>
     <button className="primary" disabled={!selected||busy} onClick={lock}>
-      <Lock/>Lock speed{selected&&' '+speed}
+      <Lock/>Lock in speed{selected&&' '+speed}
     </button>
   </div>
 }

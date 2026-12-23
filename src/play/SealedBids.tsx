@@ -75,7 +75,7 @@ export default function SealedBids({room,busy,action}:Props){
         <p>{reveal?'Every coin of profit is worth 100 points.':
           'Hidden values are '+cash+' coins. '+copiesText+' per item.'}</p></>:
       reveal?<h1>{locked?'Your auction results':'The bids are in'}</h1>:
-      locked?<h1><Check/> Bids locked</h1>:
+      locked?<h1><Check/> Bids locked in</h1>:
       <><h1>Split 10 coins</h1>
         <b role="status"><Coins/>{left} left</b></>}
     </header>
@@ -105,7 +105,7 @@ export default function SealedBids({room,busy,action}:Props){
     {placing&&<div className="auction-actions">
       <button className="secondary" onClick={()=>edit(left===10?'4,3,3':'')} disabled={busy}>
         {left===10?'Auto split':'Reset'}</button>
-      <button className="primary" disabled={busy||left>0} onClick={lock}><Lock/>Lock bids</button>
+      <button className="primary" disabled={busy||left>0} onClick={lock}><Lock/>Lock in bids</button>
     </div>}
     {!reveal&&<p className="auction-note">{host?'Split your coins on your phone. Your profit is the value minus your bid.':
       'Values · '+cash+' coins. '+copiesText+' per item.'}</p>}

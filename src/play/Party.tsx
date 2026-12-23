@@ -46,7 +46,7 @@ function ReadRoom({room,busy,action}:Props){
         <button className="secondary" disabled={busy} onClick={()=>send(1)}>{have?'Yes, I have':'Yes'}</button>
         <button className="secondary" disabled={busy} onClick={()=>send(0)}>{have?'No, I haven’t':'No'}</button>
       </div>}
-      {submitted?<Hint label="Answer saved privately" positive/>:
+      {submitted?<Hint label="Answer locked in" positive/>:
         <p className="privacy"><LockKeyhole/>{host?'Answer on your phone. ':''}Only the total is shown, after 3 or more answers.</p>}
       {host&&<Responses room={room}/>}
       <p className="phone-help">Next, guess how many people said yes.</p>
@@ -55,7 +55,7 @@ function ReadRoom({room,busy,action}:Props){
       <p className="phone-help">Count your own answer too.</p>
       {host?<Responses room={room}/>:<>
         <NumberPad count={responses+1} picked={room.answer} disabled={busy||submitted} choose={send}/>
-        <Hint positive={submitted} label={submitted?'Prediction saved':'Tap a number to predict'}/>
+        <Hint positive={submitted} label={submitted?'Prediction locked in':'Tap a number to predict'}/>
       </>}
     </>}
   </>
@@ -82,12 +82,12 @@ function Write({room,action,busy}:Props){
   return <>
     <Prompt title={room.prompt} caption={caption}/>
     {host?<><p className="lead">Write on your phone. {help}</p><Responses room={room}/></>:
-    room.answer!==undefined?<><Hint label={fact?'Fact submitted':'Reply submitted'} positive/><p className="phone-help">Waiting for the others. Get ready to vote.</p></>:
+    room.answer!==undefined?<><Hint label={fact?'Fact sent':'Reply sent'} positive/><p className="phone-help">Next, everyone votes.</p></>:
     <form className="write-entry" onSubmit={e=>{
       e.preventDefault()
       send()
     }}>
-      <p>{help}{fact?' It’s only sent when you tap Submit.':' If time runs out, we send what you have.'}</p>
+      <p>{help}{fact?' It’s only sent when you tap the button.':' If time runs out, we send what you have.'}</p>
       <textarea {...pair?returnMovesOn:returnSends} value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
         aria-label={fact?'Your fact':'Your reply'} maxLength={max} autoComplete="off"
         placeholder={fact?'I once…':'Your reply'}/>
@@ -95,7 +95,7 @@ function Write({room,action,busy}:Props){
         aria-label="A second fact" maxLength={max} autoComplete="off" placeholder="Add another (optional)"/>}
       <div>
         <span>{pair?'':text.length+' / '+max}</span>
-        <button className="primary" disabled={busy||!text.trim()}>Submit {pair&&second.trim()?'facts':fact?'fact':'reply'}<Send/></button>
+        <button className="primary" disabled={busy||!text.trim()}>Send {pair&&second.trim()?'facts':fact?'fact':'reply'}<Send/></button>
       </div>
     </form>}
   </>
@@ -123,7 +123,7 @@ function Punchline({room,action,busy}:Props){
         const winner=reveal && top>0 && counts[i]===top
         const author=room.players.find(p=>p.id===room.authors?.[i])
         return <button key={i}
-          className={'vote reply'+(winner?' winner'+(sole?' sole':''):'')+(picked?' picked':'')+(mine&&!reveal?' own':'')}
+          className={'vote reply'+(winner?' winner'+(sole?' sole':''):'')+(picked?' picked':'')+(mine&&!reveal?' own':submitted&&!picked&&!reveal?' faded':'')}
           disabled={host||reveal||submitted||busy||mine}
           onClick={()=>action({type:'answer',round:room.round,value:i})}>
           <span>{line}</span>
@@ -159,7 +159,7 @@ function WhoSaid({room,action,busy}:Props){
       const picked=room.answer===p.id
       const votes=Object.values(room.answers??{}).filter(value=>value===p.id).length
       return <button key={p.id}
-        className={'vote'+(winner?' winner':reveal&&!picked?' faded':'')+(picked?' picked':'')}
+        className={'vote'+(winner?' winner':(reveal||submitted)&&!picked?' faded':'')+(picked?' picked':'')}
         disabled={host||reveal||submitted||busy}
         onClick={()=>action({type:'answer',round:room.round,value:p.id})}>
         <Face player={p} small/>
