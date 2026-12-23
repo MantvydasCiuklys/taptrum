@@ -275,7 +275,7 @@ export default function GameSettings(props:Props){
     </div>
     {festive&&<button className="season-offer" disabled={props.busy}
       onClick={()=>props.action({type:'configure',topics:[holidayTopic],randomCategory:categories?false:undefined})}>
-      <Snowflake/>{categories?'Play the winter holidays category':'Play winter holiday cards'}
+      <Snowflake/>{room.game==='quiz'||room.game==='vault'?'Play winter holiday questions':'Play winter holiday cards'}
     </button>}
     {seasonal(room)&&!room.custom&&room.topics.length>0&&<button className="season-offer" disabled={props.busy}
       onClick={()=>props.action({type:'configure',topics:[]})}>

@@ -18,6 +18,7 @@ export function replayPack(room:Room){
 }
 
 const count=(n:number)=>n.toLocaleString()+(n===1?' question':' questions')
+const fresh=(n:number)=>n.toLocaleString()+(n===1?' new question':' new questions')
 
 // Both trivia games draw from the same host history, although they may
 // have different topics. Never send a guest a list of upcoming cards.
@@ -27,13 +28,13 @@ export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?
   const left=custom?.remaining??custom?.count??0
   const level=room.difficulty&&room.difficulty!=='mixed'?room.difficulty+' ':''
   if(custom?.mode==='only'){
-    if(!change)return <span className="supply-count">{left?left+' new':'Pack complete'}</span>
+    if(!change)return <span className="supply-count">{left?fresh(left):'Pack complete'}</span>
     return <div className="quiz-supply"><p><Layers/>{left?
       count(left)+' left in your pack. Play again to continue.':
       'Pack complete. Replay to reshuffle all '+count(custom.count)+'.'}</p></div>
   }
   if(room.randomCategory && !custom){
-    if(!change)return <span className="supply-count">{deck.fresh.toLocaleString()} new</span>
+    if(!change)return <span className="supply-count">{fresh(deck.fresh)}</span>
     return <div className="quiz-supply"><p><Layers/>Play again for {level}questions in a new random category.</p></div>
   }
   const remaining=topics.length?deck.topics.filter(t=>topics.includes(t.name)).reduce((sum,t)=>sum+t.fresh,0):deck.fresh
@@ -41,7 +42,7 @@ export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?
   const builtIns=room.total-(custom?Math.min(custom.builtinNext?Math.floor(room.total/2):Math.ceil(room.total/2),left):0)
   const tight=remaining<builtIns
   if(!change)return <span className="supply-count">{custom?left+' custom left':
-    remaining.toLocaleString()+' new'+(tight&&elsewhere>0&&room.widen?' + other topics':'')}</span>
+    fresh(remaining)+(tight&&elsewhere>0&&room.widen?' + other topics':'')}</span>
   const more=tight&&elsewhere>0
   const offer=more&&room.widen===false
   return <div className="quiz-supply">
