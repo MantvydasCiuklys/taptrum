@@ -145,6 +145,7 @@ test('a screen that breaks is reported once per connection, without anything a p
   ari.emit('broken', { name: 'TypeError', lines: [] })
   bo.emit('broken', { name: 'private words', lines: 'nope' })
   bo.emit('broken', null)
+  bo.emit('broken', { name: { toString: null } })
   // Moves on one connection arrive in order, so both reports are in.
   await Promise.all([ari, bo].map(phone => phone.act('answer', { round: 1, value: 0 })))
   await host.send('start')
