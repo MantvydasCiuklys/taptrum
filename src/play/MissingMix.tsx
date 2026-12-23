@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {AudioLines, Check, Drum, Guitar, Headphones, Piano} from 'lucide-react'
 import Deck from '../music/Deck'
-import type {Props} from '../players'
+import {Voters,type Props} from '../players'
 import {Hint} from './controls'
 import './mix.css'
 
@@ -43,6 +43,7 @@ export default function MissingMix({room,action,busy}:Props){
             <div>{room.choices![i]}<span>{hint}</span></div>
             {picked&&<Check aria-label="Your pick"/>}
             {reveal&&<b>{votes}</b>}
+            <Voters room={room} value={i}/>
           </button>
         })}
       </div>
