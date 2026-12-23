@@ -41,7 +41,7 @@ dialog.album{width:min(740px,calc(100vw - 28px))}
 .print-view .print-zoom{display:block;width:100%;border-radius:10px;cursor:zoom-in;max-height:52dvh;overflow:auto;background:#101012;overscroll-behavior:contain}
 .print-zoom.large{cursor:zoom-out}
 .print-zoom.large img{width:100%;max-height:none}
-.print-view>span{display:grid;place-items:center;position:absolute;right:8px;top:8px;background:#202024ce;border:1px solid #ffffff26;color:white;border-radius:999px;width:32px;height:32px;pointer-events:none}
+.print-view>span{display:grid;place-items:center;position:absolute;left:calc(50% - 16px);bottom:8px;background:#202024ce;border:1px solid #ffffff26;color:white;border-radius:999px;width:32px;height:32px;pointer-events:none}
 .print-view>span svg{width:17px;height:17px}
 .print-view .print-zoom:active{transform:none}
 @media (min-width:760px){.poster-preview:has(.print-zoom.large){width:min(700px,78vw)}}
