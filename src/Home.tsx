@@ -23,14 +23,20 @@ function GameAsks({id}:{id:Game}){
 export function HowTo({game,accuracyOnly,players,closeWords}:{game?:Game;accuracyOnly?:boolean;players?:number;closeWords?:boolean}){
   if(game)return <>
     <ModalTitle aria-live="polite">{games[game].title}</ModalTitle>
-    <GameArt key={game} id={game} priority animated/>
-    <GameMeta id={game} players={players}/>
-    {players!==undefined&&<GameAsks id={game}/>}
-    <h3>{closeWords?'Close words':'How to play'}</h3>
-    <Rules game={game} closeWords={closeWords}/>
-    {game==='imposter'&&closeWords===undefined&&<p className="variant-hint">Try <b>Close words</b> in game settings. The imposter gets a similar word without knowing they’re the imposter.</p>}
-    <h3>{resultHeading(game)}</h3>
-    <p>{scoringFor(game,accuracyOnly)}</p>
+    <div className="game-sheet">
+      <div>
+        <GameArt key={game} id={game} priority animated/>
+        <GameMeta id={game} players={players}/>
+        {players!==undefined&&<GameAsks id={game}/>}
+      </div>
+      <div>
+        <h3>{closeWords?'Close words':'How to play'}</h3>
+        <Rules game={game} closeWords={closeWords}/>
+        {game==='imposter'&&closeWords===undefined&&<p className="variant-hint">Try <b>Close words</b> in game settings. The imposter gets a similar word without knowing they’re the imposter.</p>}
+        <h3>{resultHeading(game)}</h3>
+        <p>{scoringFor(game,accuracyOnly)}</p>
+      </div>
+    </div>
   </>
   return <>
     <ModalTitle>How to play</ModalTitle>
