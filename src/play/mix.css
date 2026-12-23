@@ -56,3 +56,15 @@
   .instrument-list button>svg:first-child{width:28px}
   .instrument-list button span{margin-top:3px;line-height:1.25}
 }
+/* A host who plays along also has the round buttons at the bottom. */
+@media(max-width:760px) and (max-height:900px){
+  .host .missing-mix h1{margin-bottom:10px}
+  .host .mix-deck{padding:10px 14px;margin:10px 0}
+  .host .mix-timeline{margin:6px auto 8px}
+  .host .mix-wave{height:42px}
+  .host .mix-part{margin-top:2px}
+  .host .instrument-list{gap:8px}
+  .host .instrument-list button{min-height:84px;gap:4px;font-size:18px;padding:8px}
+  .host .instrument-list button>svg:first-child{width:26px}
+  .host .instrument-list button span{margin-top:2px;line-height:1.25}
+}
