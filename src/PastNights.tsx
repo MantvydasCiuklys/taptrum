@@ -18,7 +18,7 @@ export function PastNights({nights}:{nights:PastNight[]}){
           <small>{best.length?list.format(best)+' won the most':'No wins'} · {night.games.length} {night.games.length===1?'game':'games'}</small></span><ChevronDown/></summary>
         <p>Played: {list.format(night.people.map(p=>p.name))}</p>
         <div className="night-history">{night.games.map(({game,winners},i)=>games[game]&&<div key={i}>
-          <GameArt id={game}/><strong>{games[game].title}</strong>
+          <GameArt id={game} size="thumb"/><strong>{games[game].title}</strong>
           <span>{isTeam(game)?'Team game':game==='relay'?'Gallery':winners.length?winners.join(', '):'No winner'}</span>
         </div>)}</div>
       </details>

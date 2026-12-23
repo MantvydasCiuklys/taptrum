@@ -23,7 +23,7 @@ export function GameTile({id,saved,players,busy,changing,priority,preview,choose
   return <article className="game-card" style={{'--art-color':game.color} as CSSProperties}>
     <button className="cover" title="Preview rules and try a round" aria-label={'Preview '+game.title} aria-haspopup="dialog" onClick={preview}
       aria-describedby={'game-'+id+'-summary game-'+id+'-meta'}>
-      <div className="art"><GameArt id={id} priority={priority}/></div>
+      <div className="art"><GameArt id={id} size="tile" priority={priority}/></div>
       <div className="card-copy">
         <h3>{game.title}</h3>
         <p id={'game-'+id+'-summary'}>{gameInfo[id].line}</p>

@@ -61,7 +61,7 @@ function Library(){
       {[0,1,2].map(i=><circle key={i} cx={172+i*8} cy="17" r="2.4" fill="#71717b"/>)}
       {covers.map((cover,i)=><g key={cover} transform={'translate('+(12+62*(i%3))+' '+(31+37*Math.floor(i/3))+')'}>
         {cover==='quiz'&&<rect x="-2" y="-2" width="60" height="34" rx="5.5" fill="none" stroke="var(--lime)" strokeWidth="2"/>}
-        <image href={'/games/'+cover+'.webp'} width="56" height="30" clipPath={'url(#'+clip+')'}/>
+        <image href={'/games/256/'+cover+'.webp'} width="56" height="30" clipPath={'url(#'+clip+')'}/>
       </g>)}
       <IconAt icon={MousePointer2} x={130} y={63} size={30} color="#131316" fill="white"/>
     </Display>
@@ -69,8 +69,8 @@ function Library(){
     <Phone x={278} tilt={5}>
       <image href="/wordmark.svg" x="8" y="13" width="31" height="7"/>
       <rect x="5.5" y="25" width="37" height="22" rx="3" stroke="var(--lime)" strokeWidth="1.5"/>
-      <image href="/games/quiz.webp" x="7" y="27" width="34" height="18"/>
-      <image href="/games/draw.webp" x="7" y="53" width="34" height="18"/>
+      <image href="/games/256/quiz.webp" x="7" y="27" width="34" height="18"/>
+      <image href="/games/256/draw.webp" x="7" y="53" width="34" height="18"/>
       <rect x="7" y="75" width="23" height="3" rx="1.5" fill="#58595e"/>
     </Phone>
   </>
