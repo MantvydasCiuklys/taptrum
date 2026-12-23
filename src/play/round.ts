@@ -132,3 +132,6 @@ export function roundLabel(room:Room) {
   if(countsDouble(room.game,room.round,room.total))return 'Final round · Double points'
   return (room.performer?'Turn ':'Round ')+room.round+' / '+room.total
 }
+
+// “Tom K.” already ends in a period, so a sentence that ends with it needs no other.
+export const lastWord=(name:string)=>name.replace(/\.$/,'')

@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {ArrowLeftRight,Coffee,UserPlus,ArrowLeft, ArrowRight, FastForward, MonitorPlay, Pause, Radio, SlidersHorizontal, TimerReset, UserMinus, UserPen} from 'lucide-react'
 import {games} from './games'
-import {nextStep,roundLabel} from './play/round'
+import {lastWord,nextStep,roundLabel} from './play/round'
 import {FinishGame} from './play/FinishGame'
 import {Face,type Props} from './players'
 import {Modal,ModalTitle} from './Dialog'
@@ -33,7 +33,7 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
       <h3>TV remote</h3>
       <p>{linked?'This phone can start games, change settings and move through rounds. The big screen keeps its controls.':
         'Let this player run the game from their phone. You can still use the big screen at any time.'}</p>
-      {!linked&&other&&<p>The remote will move from {other.name} to {player.name}.</p>}
+      {!linked&&other&&<p>The remote will move from {other.name} to {lastWord(player.name)}.</p>}
       <button className="primary" disabled={busy||(!linked&&!player.connected)}
         onClick={()=>action({type:'remote',id:linked?null:player.id},close)}><MonitorPlay/>{linked?'Take back remote':'Give TV remote'}</button>
       </>}

@@ -1,4 +1,5 @@
 import type {Room} from '../protocol'
+import {lastWord} from './round'
 
 // Each turn uses a different style, even in a five-round game. These are
 // optional prompts that work without knowing the word or anyone's role.
@@ -88,10 +89,10 @@ export function verdict(room:Room){
     .sort((a,b)=>b.count-a.count)
   const runner=others[0]
   if(!runner)return ''
-  if(room.caught)return ballot.length===1?'One vote was enough to catch '+spy.name+'.':
-    hits+' of '+votes(ballot.length)+' went to '+spy.name+'. Caught by '+votes(hits-runner.count)+'!'
+  if(room.caught)return ballot.length===1?'One vote was enough to catch '+lastWord(spy.name)+'.':
+    hits+' of '+votes(ballot.length)+' went to '+lastWord(spy.name)+'. Caught by '+votes(hits-runner.count)+'!'
   if(hits===runner.count)return 'Tied at '+votes(hits)+' each. '+spy.name+' slips away.'
-  if(!hits)return (room.closeWords?'Under the radar! ':'Perfect bluff! ')+'Nobody voted for '+spy.name+'.'
+  if(!hits)return (room.closeWords?'Under the radar! ':'Perfect bluff! ')+'Nobody voted for '+lastWord(spy.name)+'.'
   if(runner.count===others[1]?.count)return 'The top suspects tied at '+votes(runner.count)+' each. '+spy.name+' drew '+votes(hits)+'.'
-  return runner.name+' drew '+votes(runner.count)+'. That’s '+(runner.count-hits)+' more than '+spy.name+'.'
+  return runner.name+' drew '+votes(runner.count)+'. That’s '+(runner.count-hits)+' more than '+lastWord(spy.name)+'.'
 }

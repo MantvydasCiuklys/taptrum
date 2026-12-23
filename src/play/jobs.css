@@ -19,3 +19,6 @@
   .pitch-options .choice{min-height:66px;font-size:17px}
   .sales .hint{margin-top:15px}
 }
+/* The options are full width, so the tally always fits on one line. */
+.host .pitch-options .choice.winner .votes{display:flex}
+.host .pitch-options .choice.winner .votes svg:first-child{margin:0 5px 0 0}

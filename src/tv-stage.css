@@ -209,7 +209,7 @@
   .big-board .reply-grid .reply .face,.big-board .reply-grid .votes{font-size:17px}
   .big-board .host .poll-grid:has(>:nth-child(9)){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .big-board .poll-grid .vote{padding:9px 10px;gap:8px}
-  .big-board .votes:has(.hidden-badge){display:grid;grid-template-columns:auto auto;gap:2px 4px}
+  .big-board .votes:has(.hidden-badge){display:grid;grid-template-columns:1fr auto;gap:2px 4px;text-align:right}
   .big-board .votes .hidden-badge{grid-column:1/-1;font-size:15px}
   .big-board .recall-results .tile-order{gap:3px}
   .big-board .recall-results .tile-order span{width:20px}
