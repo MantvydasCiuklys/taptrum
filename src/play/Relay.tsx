@@ -9,6 +9,7 @@ import {Hint,Prompt} from './controls'
 import {useDraft} from './useDraft'
 import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
+import {useDialogClock} from './TurnBoard'
 import {StoryPrint} from './SketchPosters'
 import './relay.css'
 
@@ -28,6 +29,7 @@ function predictions(room:Props['room']):Picks{
 }
 
 function ArtistGuess({room,sent=false}:Pick<Props,'room'>&{sent?:boolean}){
+  const clock=useDialogClock(room)
   const [open,show]=useState(false)
   const [pick,choose]=useState(()=>predictions(room).byLeg[room.round])
   const selected=room.players.find(p=>p.id===pick)
@@ -52,7 +54,7 @@ function ArtistGuess({room,sent=false}:Pick<Props,'room'>&{sent?:boolean}){
   return <>
     <button type="button" className="text-button relay-predict-open" aria-haspopup="dialog"
       onClick={()=>show(true)}><ScanSearch/>{selected?'Your guess · '+selected.name:'Who drew it? Make a guess'}</button>
-    {open&&<Modal pinned close={()=>show(false)} className="relay-predict">
+    {open&&!room.pausedMs&&<Modal pinned close={()=>show(false)} className="relay-predict" tools={clock}>
       <ModalTitle>Who drew it?</ModalTitle>{choices}
     </Modal>}
   </>

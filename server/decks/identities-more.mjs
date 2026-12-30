@@ -29,7 +29,7 @@ export const moreIdentities = [
   {
     name: 'Mariah Carey', aliases: ['Mariah', 'Carey', 'Mimi'], category: 'Music',
     clues: [
-      'I named a comeback album The Emancipation of Mimi.',
+      'My 2005 comeback album included the hit “We Belong Together.”',
       'I recorded “One Sweet Day” with Boyz II Men.',
       'I hit whistle notes in “Emotions” and sang “Hero.”',
       'I’m the voice behind the holiday hit “All I Want for Christmas Is You.”',
@@ -176,7 +176,7 @@ export const moreIdentities = [
     clues: [
       'I went from Indian television to a film debut in Deewana.',
       'I starred with Kajol in Dilwale Dulhania Le Jayenge.',
-      'I played the lead in the film My Name Is Khan.',
+      'In one film I cross the US to deliver a message to the president.',
       'I’m the Bollywood superstar whose three initials are S, R and K.',
     ],
   },
@@ -302,8 +302,8 @@ export const moreIdentities = [
   {
     name: 'Charles Dickens', aliases: ['Dickens', 'Charles John Huffam Dickens', 'Boz'], category: 'History',
     clues: [
-      'I published early sketches under the pen name Boz.',
-      'I released many of my novels in installments.',
+      'I signed my early sketches of London life with a family nickname, Boz.',
+      'My readers often had to wait a month for the next part of a novel.',
       'I set A Tale of Two Cities in London and Paris.',
       'I wrote Oliver Twist, Great Expectations and A Christmas Carol.',
     ],

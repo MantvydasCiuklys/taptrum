@@ -1,4 +1,5 @@
-import {use,type ComponentType} from 'react'
+import type {ComponentType} from 'react'
+import {prepared} from '../prepared'
 import type {Socket} from 'socket.io-client'
 import type {Game,Stroke} from '../protocol'
 import type {Props} from '../players'
@@ -100,22 +101,27 @@ const views:Record<Game,()=>Promise<View>>={
   market:()=>import('./Market'),
 }
 
-const prepared=new Map<Game,Promise<View>>()
-export function prepareGame(id:Game){
-  let pending=prepared.get(id)
-  if(!pending){
-    pending=views[id]()
-    // An unused warm-up must never interrupt the current round. Rendering
-    // this view later will surface a failed import to the recovery screen.
-    void pending.catch(()=>{})
-    prepared.set(id,pending)
+const screens=new Map<Game,ReturnType<typeof prepared<View>>>()
+function screen(id:Game){
+  let view=screens.get(id)
+  if(!view){
+    view=prepared(views[id])
+    screens.set(id,view)
   }
+  return view
+}
+
+export function prepareGame(id:Game){
+  const pending=screen(id).preload()
+  // A failed warm-up must never interrupt the current round. Rendering
+  // this view later will surface the failure to the recovery screen.
+  void pending.catch(()=>{})
   return pending
 }
 
 // Keep the same thenable on the initial render and its Suspense retry.
 export function useGameView(id:Game){
-  return use(prepareGame(id))
+  return screen(id).useModule()
 }
 
 export function Round(props:PlayProps){

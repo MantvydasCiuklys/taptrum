@@ -28,6 +28,7 @@ import { familyRooms, rememberGame, rememberQuestion, historyForRoom, savePlayed
 import type { LaunchOptions } from './discovery'
 import { currentSeat, seatMoved, forgetPlayer, forgetSeat, recentSeats, rememberHost, rememberPlayer, saveSeat, finishJoin, joinAttempt } from './seats'
 import { useWakeLock } from './useWakeLock'
+import {prepared} from './prepared'
 import {clearSongs} from './music/localClips'
 import { retireDraft } from './play/useDraft'
 import * as sound from './sound'
@@ -58,10 +59,16 @@ if(!television){
   afterLoad()
   listenForInstall()
 }
-const loadLobby=()=>import('./Lobby')
-const loadStage=()=>import('./Room')
-const Lobby=lazy(loadLobby)
-const Stage=lazy(loadStage)
+const {preload:loadLobby,useModule:useLobby}=prepared(()=>import('./Lobby'))
+const {preload:loadStage,useModule:useStage}=prepared(()=>import('./Room'))
+function Lobby(props:React.ComponentProps<typeof import('./Lobby').default>){
+  const Screen=useLobby().default
+  return <Screen {...props}/>
+}
+function Stage(props:React.ComponentProps<typeof import('./Room').default>){
+  const Screen=useStage().default
+  return <Screen {...props}/>
+}
 
 // People joining a game in progress may wait through several rounds.
 // Fetch only the next screen while they type, and skip speculative

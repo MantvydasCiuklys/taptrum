@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {CheckCircle2, Lightbulb, Trophy, Users} from 'lucide-react'
+import {CheckCircle2, Lightbulb, NotebookPen, Trophy, Undo2, Users} from 'lucide-react'
 import {clueOffer, clueWaitMs, unaidedBonus} from '../../shared/hints.mjs'
 import {extensionMs} from '../../shared/timing.mjs'
 import {Face,type Props} from '../players'
@@ -7,27 +7,78 @@ import {Modal,ModalTitle} from '../Dialog'
 import type {Room} from '../protocol'
 import {useDisplayPages} from './useDisplayPages'
 import {duration} from './round'
+import {useDialogClock} from './TurnBoard'
+import {conversation,fallbackQuestions} from './identityQuestions'
 import {GuessForm, Prompt} from './controls'
 import './identity.css'
 
-const questions:Record<string,string>={
-  Animals:'Do I live in water?',
-  Jobs:'Do I wear a uniform?',
-  'Bands & Duos':'Did we form before 2000?',
-  Music:'Am I known for playing an instrument?',
-  'Historical Figures':'Was I alive in the 1900s?',
-  'Writers & Artists':'Did I write books?',
-  'Scientists & Inventors':'Did I invent something people still use?',
-  'Film Directors':'Have I directed an animated movie?',
-  'Movie Celebrities':'Have I won an Oscar?',
-  'TV Stars':'Am I known for a comedy series?',
-  NBA:'Have I played for the Lakers?',
-  Olympians:'Do I compete in winter sports?',
-  Sports:'Do I play a team sport?',
-  Football:'Have I played in a World Cup final?',
-  Folklore:'Do I have magical powers?',
-  Literature:'Am I human?',
-  Myths:'Am I a god?',
+type Notes={next:number; replies:[number,boolean][]}
+const storage='taptrum-identity-notes'
+
+function readNotes(room:Room,key:string,size:number):Notes{
+  // Only this tab keeps the question numbers and spoken yes/no replies.
+  // No name or part of a guess needs to be written to storage.
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(storage)??'null')
+    const valid=(i:number)=>Number.isInteger(i)&&i>=0&&i<size
+    if(saved?.key===key&&valid(saved.next)&&Array.isArray(saved.replies)&&saved.replies.length<=size&&
+      saved.replies.every(([i,yes]:[number,boolean])=>valid(i)&&typeof yes==='boolean'))return saved
+  }catch{}
+  // Alternate between a broad starter and a more specific question.
+  const seed=Array.from(room.me+(room.gameInstance??'')).reduce((n,c)=>n+c.charCodeAt(0),room.round)
+  return {next:seed%2?0:3+seed%(size-3),replies:[]}
+}
+
+function Notebook({room,compact}:{room:Room;compact:boolean}){
+  const questions=conversation[room.category??'']??fallbackQuestions
+  const key=[room.code,room.me,room.gameInstance,room.round,room.replacement].join('.')
+  const [open,show]=useState(false)
+  const [{next,replies},setNotes]=useState(()=>readNotes(room,key,questions.length))
+  const clock=useDialogClock(room)
+  const complete=replies.length===questions.length
+  function save(notes:Notes){
+    setNotes(notes)
+    try{sessionStorage.setItem(storage,JSON.stringify({...notes,key}))}catch{}
+  }
+  function advance(yes?:boolean){
+    const entries=[...replies]
+    if(yes!==undefined)entries.unshift([next,yes])
+    // Follow a broad question with the matching branch. Leave skipped
+    // ideas in circulation, but never repeat an answer on the page.
+    const start=next===0&&yes===false?2:next+1
+    const order=questions.map((_,i)=>(start+i)%questions.length)
+    const asked=new Set(entries.map(([index])=>index))
+    save({next:order.find(i=>!asked.has(i))??0,replies:entries})
+  }
+  return <>
+    <button type="button" className={'identity-ask'+(compact||complete?' compact':'')} aria-haspopup="dialog"
+      onClick={()=>show(true)}>
+      <span><NotebookPen/>{replies.length?`My notes · ${replies.length}`:compact?'Ask a friend':'Ask out loud'}</span>
+      {!compact&&!complete&&<strong>“{questions[next]}”</strong>}
+      {!compact&&!replies.length&&<small>Note a reply or skip</small>}
+    </button>
+    {open&&!room.pausedMs&&<Modal pinned className="identity-notebook" close={()=>show(false)} tools={clock}>
+      <ModalTitle>My notes</ModalTitle>
+      {complete?<p>Try a guess or make up a question of your own.</p>:<>
+        <p>Ask a friend out loud. Your notes are private and cost no points.</p>
+        <h3 aria-live="polite">{questions[next]}</h3>
+        <div className="identity-reply" role="group" aria-label="Your friend’s reply">
+          <button type="button" className="secondary" onClick={()=>advance(true)}>Yes</button>
+          <button type="button" className="secondary" onClick={()=>advance(false)}>No</button>
+          {replies.length+1<questions.length&&<button type="button" className="text-button" onClick={()=>advance()}>Skip</button>}
+        </div>
+      </>}
+      <button type="button" className="text-button identity-return" onClick={()=>show(false)}>Back to my guess</button>
+      {replies.length>0&&<ol>
+        {replies.map(([index,yes],i)=><li key={index}>
+          <b className={yes?'yes':''}>{yes?'Yes':'No'}</b>
+          <span>{questions[index]}</span>
+          {!i&&<button type="button" aria-label="Undo last reply" title="Undo last reply" className="icon"
+            onClick={()=>save({next:index,replies:replies.slice(1)})}><Undo2/></button>}
+        </li>)}
+      </ol>}
+    </Modal>}
+  </>
 }
 
 function Identities({room,helping=false}:{room:Room;helping?:boolean}){
@@ -49,7 +100,7 @@ function Identities({room,helping=false}:{room:Room;helping?:boolean}){
     <button className="identity-roster text-button" aria-haspopup="dialog" aria-label={reveal?undefined:'See friends’ identities'} onClick={()=>show(true)}>
       <Users/>{reveal?'See all identities':'Friends’ cards'}
     </button>
-    {open&&<Modal pinned className="identity-details" close={()=>show(false)}>
+    {open&&!room.pausedMs&&<Modal pinned className="identity-details" close={()=>show(false)}>
       <ModalTitle>{reveal?'All identities':'Friends’ identities'}</ModalTitle>
       {!reveal&&<p>Answer your friends’ questions without saying their names.</p>}
       {rows}
@@ -136,7 +187,8 @@ export default function Identity(props:Props){
       <Identities room={room}/>
     </div>
     <div className="identity-help">
-      {!clues.length&&<p className="clue-intro">Ask a friend a yes-or-no question. Try “{questions[room.category??'']??'Am I alive?'}”</p>}
+      {room.practice?!clues.length&&<p className="clue-intro">In a live game, ask friends yes-or-no questions out loud.</p>:
+        <Notebook room={room} compact={!!clues.length}/>}
       <div className="clue-list">
         {clues.map((text,index)=><div key={index}><b>{index+1}</b>{text}</div>)}
         {clues.length<count&&<ClueButton {...props}/>}
@@ -146,7 +198,6 @@ export default function Identity(props:Props){
       {!room.accuracyOnly&&!clues.length&&<p className="clue-bonus">Solve without clues for +{unaidedBonus} extra</p>}
       {!!room.clueSpent&&<p className="clue-summary">Early clues · −{room.clueSpent} from a correct guess</p>}
       <GuessForm {...props} names/>
-      {clues.length>0&&<p className="phone-help">Ask a yes-or-no question out loud for help.</p>}
     </div>
   </div>
 }

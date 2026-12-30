@@ -15,6 +15,7 @@
 .relay-predict-open svg,.relay-prediction svg{width:18px;height:18px}
 .relay-predict:not(dialog){margin:22px auto 0;max-width:550px}
 .relay-predict h2{font-size:23px}
+.relay-predict .dialog-heading h2{font-size:clamp(18px,5vw,23px)}
 .relay-predict p{font-size:15px;line-height:1.38;margin:8px auto 14px;text-wrap:balance}
 .relay-picks{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .relay-picks button{

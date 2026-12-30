@@ -1,4 +1,39 @@
 .clue-intro{font-size:16px;margin:0 auto 18px;max-width:380px;text-wrap:balance}
+.identity-ask{
+  display:grid;justify-items:center;gap:5px;width:100%;margin:0 auto 14px;min-height:44px;
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.25;
+  color:var(--light);background:var(--panel);font-size:17px;text-align:center;text-wrap:balance
+}
+.identity-ask span{
+  display:flex;align-items:center;gap:7px;color:var(--accent);font-weight:620;font-size:14px
+}
+.identity-ask strong{font-weight:610}
+.identity-ask small{font-size:13px;font-weight:520;color:var(--text)}
+.identity-ask.compact{padding:0;width:auto;border:none;background:none;margin-bottom:5px}
+.identity-ask.compact span{font-size:15px}
+.identity-ask svg,.identity-notebook svg{width:17px;height:17px}
+.identity-notebook{text-align:left}
+.identity-notebook .dialog-heading h2{font-size:23px}
+.identity-notebook p{line-height:1.4}
+.identity-notebook h3{font-size:21px;line-height:1.23;margin:18px 0;text-wrap:balance}
+.identity-reply{display:flex;align-items:center;gap:8px}
+.identity-reply .secondary{flex:1;min-height:46px;padding-inline:8px}
+.identity-reply .text-button,.identity-return.text-button{min-height:44px;font-size:15px}
+.identity-reply .text-button{padding:0 8px}
+.identity-return.text-button{display:flex;margin:7px auto 0;color:var(--accent)}
+.identity-notebook ol{list-style:none;padding:0;margin:4px 0 0}
+.identity-notebook li{
+  display:flex;align-items:center;gap:10px;min-height:56px;text-align:left;
+  border-top:1px solid var(--line);padding:9px 0;font-size:15px;line-height:1.35
+}
+.identity-notebook li b{width:26px;flex:none;color:var(--accent)}
+.identity-notebook li b.yes{color:var(--lime)}
+.identity-notebook li span{flex:1}
+.identity-notebook li .icon{border:1px solid var(--line);width:44px;height:44px}
+@media(hover:hover){
+  .identity-ask:not(.compact):hover{border-color:var(--accent)}
+  .identity-ask.compact:hover span{color:var(--light)}
+}
 .clue-list .clue-offer{
   min-height:62px;padding:10px 15px;justify-content:flex-start;background:var(--panel);
   border-color:color-mix(in srgb,var(--accent) 38%,transparent);gap:9px;font-size:15px
@@ -52,9 +87,16 @@ dialog.identity-details{padding:0;text-align:left}
 .tv-distance .tv-game .identity-scores>div{padding:12px 18px}
 .tv-game .identity-scores:not(:has(>:nth-child(3))){grid-template-columns:repeat(2,minmax(0,1fr));font-size:23px}
 @media(max-height:700px) and (max-width:760px){
+  .identity-ask{gap:3px;padding:8px;margin-bottom:10px;font-size:16px}
+  .identity-ask.compact{order:1;margin-block:4px 0}
+  .identity-notebook h3{margin-block:12px}
   .theme-identity .question{margin-bottom:14px}
   .theme-identity .clue-list{gap:6px}
   .theme-identity .clue-list>div{padding-block:8px;font-size:14px}
+}
+@media(max-height:700px) and (max-width:539px){
+  .match.player .identity-round:has(.identity-ask.compact){display:flex;flex-direction:column}
+  .identity-round:has(.identity-ask.compact) .identity-help{display:contents}
 }
 @media(max-height:650px) and (max-width:480px){
   .in-room.theme-identity:has(.match.player) .topbar{height:50px}
@@ -66,11 +108,15 @@ dialog.identity-details{padding:0;text-align:left}
   .theme-identity .match.player .phone-hint{margin-top:10px}
 }
 @media(max-height:460px) and (min-width:540px) and (orientation:landscape){
+  .identity-notebook .dialog-heading{padding-top:8px;margin-bottom:3px}
+  .identity-notebook p{font-size:14px}
+  .identity-notebook h3{font-size:18px;margin-block:8px}
+  .identity-return.text-button{margin-top:0}
   .match.player:not(.sample-side) .identity-round{
     display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
     align-items:start;grid-template-rows:auto 1fr;column-gap:14px
   }
-  .room .identity-help{grid-column:1;grid-row:1/-1}
+  .room .identity-round .identity-help{display:flex;flex-direction:column;grid-column:1;grid-row:1/-1}
   .room .identity-round .identity-controls{grid-column:2;gap:6px;margin-bottom:0}
   .room .identity-round .identity-controls h1{font-size:17px;overflow-wrap:normal}
   .room .identity-round .identity-roster{font-size:14px;gap:5px;padding-inline:8px}

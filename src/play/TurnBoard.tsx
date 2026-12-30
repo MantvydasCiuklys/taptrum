@@ -22,6 +22,14 @@ export function useSeconds(room:Room){
   return room.practice?duration(room):seconds
 }
 
+// Mount alongside the round, not inside the dialog. A player may have
+// taken time to open it since the server last sent an update.
+export function useDialogClock(room:Room){
+  const seconds=useSeconds(room)
+  const label=seconds<60?seconds+'s':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+  return <span className={'dialog-clock'+(seconds<=10?' hurry':'')} role="timer"><Clock3/>{label}</span>
+}
+
 // While someone performs, the room looks up for two things: how long is left
 // and how many they have. Both are big enough to read from a sofa.
 export default function TurnBoard({room,scored}:{room:Room;scored:string}){

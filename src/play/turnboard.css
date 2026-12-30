@@ -21,3 +21,9 @@
   .turn-board span{font-size:13px;gap:5px}
   .turn-board svg{width:14px;height:14px}
 }
+span.dialog-clock{
+  display:flex;align-items:center;gap:6px;font-size:14px;color:var(--accent);
+  font-weight:620;font-variant-numeric:tabular-nums
+}
+.dialog-clock svg.lucide{width:17px;height:17px}
+span.dialog-clock.hurry{color:var(--red)}

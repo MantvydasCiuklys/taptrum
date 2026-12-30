@@ -99,7 +99,7 @@ export const extraIdentities = [
   sports('Lou Gehrig', ['Gehrig', 'Iron Horse'],
     'I studied at Columbia University.',
     'I played 2,130 consecutive major-league games.',
-    'I was Babe Ruth’s teammate, nicknamed the Iron Horse.',
+    'I played first base for the Yankees alongside Babe Ruth.',
     'An illness known as ALS also bears my name.'),
   sports('Willie Mays', ['Mays', 'Say Hey Kid'],
     'I played in the Negro leagues as a teenager.',
