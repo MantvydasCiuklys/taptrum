@@ -13,6 +13,8 @@
   text-wrap:balance;line-height:1.35;overflow-wrap:anywhere
 }
 .wake-race header p b,.wake-race h1 svg{color:var(--sea)}
+.wake-race .wake-ferry{color:#ffd488;width:1.36em;height:auto;flex:none}
+.wake-race .wake-arrival{display:inline-flex;align-items:center;gap:.28em;vertical-align:bottom;color:#ffd488;font-weight:640;white-space:nowrap}
 .wake-tip{
   display:flex;align-items:center;justify-content:center;gap:.45em;
   color:var(--sea);font-weight:620;font-size:clamp(14px,3.8cqi,20px);margin-top:clamp(12px,2dvh,24px)
@@ -21,7 +23,7 @@
 
 .wake-hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2.5cqi,16px);margin:clamp(11px,2dvh,26px) 0 12px}
 .wake-hand button{
-  display:grid;place-items:center;align-content:center;gap:3px;
+  position:relative;display:grid;place-items:center;align-content:center;gap:3px;
   min-height:clamp(76px,11.3dvh,112px);padding:6px;border-radius:clamp(14px,4cqi,21px);
   border:1px solid #78ccf24a;background:linear-gradient(155deg,#1d3345,#122132);color:var(--sea)
 }
@@ -29,6 +31,8 @@
 .wake-hand span{font-size:clamp(14px,4cqi,17px);color:#e4eff7;font-weight:580;white-space:nowrap}
 .wake-hand button[aria-pressed=true]{background:var(--sea);color:#0e2230;border-color:var(--sea)}
 .wake-hand button[aria-pressed=true] span{color:#102d40}
+.wake-hand .wake-ferry{position:absolute;top:7px;right:7px;width:clamp(15px,5cqi,23px)}
+.wake-hand button[aria-pressed=true] .wake-ferry{color:#102d40}
 @media(hover:hover){.wake-hand button:enabled:hover{border-color:var(--sea)}}
 .wake-helm .primary{width:100%;min-height:48px}
 .wake-helm .primary svg{height:18px;width:18px}
@@ -54,7 +58,7 @@
   background:linear-gradient(112deg,#19202c,#111e2a 64%,#182c39);font-weight:580;line-height:1.17
 }
 .wake-lane.aboard{order:-1;box-shadow:inset 0 0 0 1px var(--hull)}
-.wake-lane>b{color:var(--hull);font-weight:690;text-align:left;line-height:1.08;
+.wake-lane>b{color:var(--hull);font-weight:690;text-align:left;line-height:1.08;text-wrap:balance;
   overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .wake-lane>strong{font:800 1.15em/1 var(--display)}
 .wake-speed,.wake-history{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -103,6 +107,7 @@
  .wake-course.fleet .wake-labels+.wake-labels{display:grid}
  .wake-course.fleet :is(.wake-labels,.wake-lane){gap:8px;padding-inline:12px}
  .wake-recap .wake-course.fleet{--lane:clamp(34px,4.8dvh,50px)}
+ .tv-game .wake-recap .wake-course.fleet.sailed{--columns:minmax(0,35%) 3.2em 2.4em minmax(0,1fr) 2em}
  .wake-recap .wake-course{margin-top:14px;row-gap:5px}
 }
 @container wake (max-width:510px){
@@ -130,14 +135,18 @@
  .room.match.player:has(.wake-race){padding-top:6px;width:min(94%,800px);max-width:800px}
  .room.match.player:has(.wake-race) .gameplay{margin-top:22px}
  .player .wake-race:has(.wake-helm){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}
- .player .wake-race:has(.wake-helm) .wake-course{margin:0;align-content:start;font-size:14px;--span:32px;--lane:32px}
- .player .wake-race:has(.wake-helm) .wake-course.later{--columns:minmax(0,22%) 3.85em minmax(0,1fr) 3em}
+ .player .wake-race:has(.wake-helm) .wake-course{margin:0;align-content:start;font-size:14px;--span:32px;--lane:32px;--columns:minmax(0,38%) minmax(0,1fr) 3em}
+ .player .wake-race:has(.wake-helm) .wake-course.later{--columns:minmax(0,33%) 3.85em minmax(0,1fr) 2.9em}
  .player .wake-race:has(.wake-helm) :is(.wake-labels,.wake-lane){padding-inline:6px;gap:4px}
  .player .wake-race h1{font-size:20px}
  .player .wake-race header p{font-size:14px;margin-top:5px}
  .player .wake-hand{margin-block:8px;gap:6px}
  .player .wake-hand b{font-size:25px}
  .player .wake-hand button{min-height:59px}
+ .player .wake-hand .wake-ferry{top:5px;right:5px;width:14px}
+ .sample-side.player .wake-hand button{padding:15px 0 3px;gap:1px}
+ .sample-side.player .wake-hand .wake-ferry{top:4px;right:50%;transform:translateX(50%)}
+ .sample-side.player .wake-helm .primary{column-gap:5px;padding-inline:6px}
  .player .wake-tip{font-size:13px}
 }
 
@@ -147,7 +156,7 @@
 @media(min-height:661px) and (max-width:510px){
  .room.match.player:has(.wake-course.fleet) .gameplay{margin-block:30px 12px}
  .room.match.player:has(.wake-course.fleet) .my-score{padding-block:8px}
- .room.match.player:has(.wake-course.fleet) .wake-course{--lane:30px;row-gap:3px;margin-top:12px}
+ .room.match.player:has(.wake-course.fleet) .wake-course{--lane:28px;row-gap:2px;margin-top:10px}
  .room.match.player:has(.wake-course.fleet) .wake-hand{margin-block:12px}
  .room.match.player:has(.wake-course.fleet) .wake-hand button{min-height:77px}
 }

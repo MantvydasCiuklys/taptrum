@@ -22,10 +22,10 @@ export const games = {
     scoring:'One point per correct guess. Passing is free. With 3+ players, the guesser can give 2 bonus points for the best clues. The highest score wins.',
   },
   wake: {
-    title:'Wake Race',min:3,duration:'3 min',seconds:20,rounds:5,lengths:[3,4,5],
+    title:'Wake Race',min:2,duration:'3 min',seconds:20,rounds:5,lengths:[3,4,5],
     tags:['Quick play','Skill','Guessing'],color:'#74d7fa',
     line:'Slip behind another boat and ride its wake.',
-    rules:'Pick a speed from your hand. Everyone moves at once. Stop one space behind a moving rival to ride their wake for 12 spaces total. Use speeds 1 to 7 once each. Go farthest to win.',
+    rules:'Pick a speed. Everyone moves at once. Stop one space behind a moving boat to sail 12 spaces total. On ferry legs, one of two equally likely stops is drawn after you lock in. Each speed can be used once. Go farthest to win.',
     scoring:'Earn 100 points per space or 1,200 for a wake. Only each boat’s first stop counts. You can catch one wake per leg.',
   },
   callback: {

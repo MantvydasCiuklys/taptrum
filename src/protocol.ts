@@ -151,6 +151,7 @@ export type Room = {
   wake?:{
     boats:{id:string;position:number;used:number[]}[]
     hand?:number[];launchAt?:number
+    ferry?:{stops:number[];at?:number}
     moves?:{id:string;speed:number;stop:number;boost:number;to:number}[]
   }
   callback?:{

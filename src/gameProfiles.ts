@@ -13,7 +13,7 @@ export const profiles={
   frame:profile(4,8,'Laughs','One player drew a penguin holding flowers. Which title did they get? Invent one that could fool the room.'),
   echo:profile(5,9,'Teamwork','The word is “penguin.” Will someone else also type “tuxedo” and wipe out both clues?'),
   flip:profile(3,8,'Laughs','Your friends say “a bird in a tuxedo” and waddle. What’s on your forehead?','One phone'),
-  wake:profile(4,8,'Compete','A rival is four spaces ahead. Can you land one space behind them and catch their wake?'),
+  wake:profile(4,8,'Compete','The ferry could stop at 16 or 18. Do you aim for 15 to catch its wake or race after a friend?'),
   callback:profile(4,8,'Laughs','Describe a raccoon ironing a shirt. Later, mime the ironing so friends can pick the animal.'),
   link:profile(4,8,'Think','Your secret pair is a school and a church. Could “bell” bring the two together?'),
   bid:profile(3,6,'Compete','The middle item could be worth more than both others combined. How many of your ten coins would you risk?'),

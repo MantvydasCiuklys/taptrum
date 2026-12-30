@@ -81,7 +81,7 @@ export const gameInfo:Record<Game,Info>={
   wake:{
     line:'Catch a wake to sail 12 spaces.',
     section:'Quick rounds',traits:['visual'],
-    search:'wake race racing boats regatta speed sailing speedboat catch up boost strategy drafting cards simultaneous prediction',
+    search:'wake race racing boats ferry regatta speed sailing speedboat catch up boost strategy drafting cards simultaneous prediction',
   },
   recall:{
     line:'Tap the tiles in the order they lit up.',
