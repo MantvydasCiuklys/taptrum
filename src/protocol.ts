@@ -96,6 +96,7 @@ export type Award={kind:'comedian'|'bluffer'|'performer'|'guesser'|'brains'|'rea
 export type BestLine={game:Game;prompt:string;text:string;by:string;votes:number}
 export type Room = {
   unpicked?: boolean
+  highlight?:string
   family?: boolean
   locked?: boolean
   tvDistance?: boolean
@@ -491,6 +492,7 @@ export type Action = {position?:string} & (
  | {type:'tvDistance'; enabled:boolean}
  | {type:'errands'; enabled:boolean}
  | {type:'dealErrand'; request:'draw'|'swap'|'leave'; key?:string}
+ | {type:'highlight';page:string|null}
  | {type:'completeErrand'; key:string}
  | {type:'autoAdvance';seconds:number}
  | {type:'holdAdvance';held:boolean}

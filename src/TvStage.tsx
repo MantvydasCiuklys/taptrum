@@ -1,5 +1,5 @@
 import {Rules} from './Rules'
-import {useEffect,useLayoutEffect,useRef} from 'react'
+import {lazy,Suspense,useEffect,useLayoutEffect,useRef} from 'react'
 import {Check,Coffee,Headphones,ScanLine,Users,LockKeyhole,WifiOff} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import type {Socket} from 'socket.io-client'
@@ -148,6 +148,8 @@ function LateCode({room}:{room:Room}){
   return <p className="tv-code">{origin?<>Join <span>at {new URL(origin).host}</span></>:'Join with code'}<b>{room.code}</b></p>
 }
 
+const Highlights=lazy(()=>import('./Highlights').then(m=>({default:m.Highlights})))
+
 export default function TvStage({room,socket}:{room:Room;socket:Socket}){
   const upcoming=room.phase==='lobby'&&!room.unpicked?room.game:room.phase==='final'?room.queue[0]:undefined
   useEffect(()=>{
@@ -191,15 +193,16 @@ export default function TvStage({room,socket}:{room:Room;socket:Socket}){
       observer.disconnect()
       cancelAnimationFrame(frameId)
     }
-  },[room.game,room.phase,room.round,room.stage,room.pausedMs,room.tvDistance])
-  const invite=(room.phase==='reveal'||room.phase==='final')&&!room.locked&&!room.sharedPhone&&!atCapacity(room)
+  },[room.game,room.phase,room.round,room.stage,room.pausedMs,room.tvDistance,room.highlight])
+  const invite=!room.highlight&&(room.phase==='reveal'||room.phase==='final')&&!room.locked&&!room.sharedPhone&&!atCapacity(room)
   const sideScores=!!room.tvDistance&&invite&&room.phase==='reveal'&&hasRoundScores(room)&&room.game!=='identity'
   return <div className={'tv-stage'+(room.tvDistance?' tv-distance':'')+(room.unpicked?' tv-unpicked':'')}>
     {room.hostOffline&&<p className="tv-host-away" role="status"><WifiOff/>{room.players.some(p=>p.connected)&&!room.sharedPhone?'Host reconnecting. A player can take over soon.':'Host reconnecting…'}</p>}
     <LateCode room={room}/>
     <div ref={frame} className="tv-frame">
       <div ref={board} className={'tv-board'+(sideScores?' with-rail':invite?' with-invite':'')}>
-        {room.flow?.kind==='ready'?<ReadyCheck room={{...room,display:true}} busy action={()=>{}}/>:
+        {room.highlight?<Suspense fallback={null}><Highlights room={room}/></Suspense>:
+          room.flow?.kind==='ready'?<ReadyCheck room={{...room,display:true}} busy action={()=>{}}/>:
           room.phase==='lobby'?<TvLobby room={room}/>:<TvGame room={room} socket={socket} sideScores={sideScores}/>}
         {invite&&!sideScores&&<TvInvite room={room}/>}
       </div>

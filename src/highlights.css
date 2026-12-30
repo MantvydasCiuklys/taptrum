@@ -1,0 +1,151 @@
+/* The same design scales with the presenter card or the TV's fixed board. */
+.highlights{
+  container-type:inline-size;
+  background:radial-gradient(ellipse at 45% 0,#36354460,transparent 76%),#111114;
+  border:1px solid var(--line);border-radius:22px;overflow:hidden;margin:auto;
+  font-family:var(--display);color:white;text-align:center
+}
+.highlight-title,.highlight-title>span,.highlights-scores li,.prize-people,.prize-people>div,.highlights-teams>div{
+  display:flex;align-items:center;justify-content:center;gap:12px
+}
+.highlight-title{
+  justify-content:space-between;margin:0 4%;padding:2.6% 0;
+  font-weight:710;font-size:clamp(14px,2.4cqw,31px);letter-spacing:-.03em
+}
+.highlight-title span:last-child{font:580 max(14px,2cqw) var(--body);color:var(--text);font-variant-numeric:tabular-nums}
+.highlight-title img{width:max(22px,3cqw);height:auto}
+.highlight-body{
+  min-height:max(300px,43cqw);display:grid;align-items:center;padding:1% 5% 5%;
+  animation:highlight-in .35s cubic-bezier(.2,.78,.32,1)
+}
+.highlights .highlight-body h2{
+  font-size:max(28px,5.5cqw);font-weight:800;letter-spacing:-.055em;
+  margin:0;line-height:1.15;padding:0;text-align:center;text-wrap:balance
+}
+.highlights .highlight-body p{
+  font:560 max(16px,2.9cqw)/1.33 var(--body);color:var(--text);
+  letter-spacing:-.026em;text-wrap:balance;text-align:center;margin:1.5cqw 0 0
+}
+@keyframes highlight-in{from{opacity:0;transform:translateY(9px)}}
+.highlights-covers{display:flex;align-items:center;justify-content:center;margin:1cqw 0 4cqw}
+.highlights .highlights-covers img.game-art{
+  width:34%;height:auto!important;aspect-ratio:1.54;object-fit:cover;transform:rotate(-6deg);
+  border-radius:1.85cqw;box-shadow:0 1cqw 3cqw #0005;flex-shrink:0;margin:0 -3.5%
+}
+.highlights .highlights-covers img:nth-child(2){transform:rotate(5deg)}
+.highlights .highlights-covers img:nth-child(3){transform:rotate(6deg)}
+.highlights .highlights-covers img:nth-child(2):not(:last-child){transform:translateY(-5%);z-index:1}
+.highlights .highlights-covers img:only-child{width:43%;aspect-ratio:1.87;transform:rotate(-4deg)}
+.prize-icon{
+  width:max(62px,11cqw);aspect-ratio:1;margin:0 auto max(14px,2.7cqw);display:grid;place-items:center;
+  border-radius:32%;background:var(--lime);color:#151519;transform:rotate(-7deg);box-shadow:0 8px 60px #d2ff5419
+}
+.prize-icon svg.lucide{width:60%;height:60%;stroke-width:1.65}
+.highlights .highlights-award h2{color:var(--lime);font-size:max(20px,3.6cqw)}
+.prize-people{margin:max(16px,3cqw) auto;gap:3cqw;flex-wrap:wrap}
+.prize-people>div{max-width:100%;min-width:0;gap:max(8px,1.5cqw)}
+.prize-people strong{
+  overflow-wrap:anywhere;font-size:max(26px,5cqw);font-weight:800;
+  line-height:1.16;letter-spacing:-.047em
+}
+.prize-people:has(>:nth-child(2)) strong{font-size:max(21px,3.9cqw)}
+.prize-people .avatar{height:max(36px,6cqw)!important;width:max(36px,6cqw)!important}
+.highlights .highlights-scores h2{
+  font-size:max(22px,4cqw);display:flex;align-items:center;justify-content:center;gap:1.3cqw;margin-bottom:max(13px,3cqw)
+}
+.highlights-scores h2 svg.lucide{width:1em;height:1em;color:var(--lime)}
+.highlights-scores ol{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;margin:0;padding:0;list-style:none}
+.highlights-scores li{
+  display:grid;grid-template-columns:max(19px,3cqw) auto minmax(0,1fr) auto;
+  gap:max(6px,1cqw);min-height:8cqw;padding:1cqw 1.5cqw;border-radius:max(10px,1.35cqw);
+  background:#ffffff08;border:1px solid var(--line);font-size:max(16px,2.5cqw)
+}
+.highlights-scores li strong{font-weight:710;text-align:left;overflow-wrap:anywhere;line-height:1.18;letter-spacing:-.03em}
+.highlights-scores li .avatar{height:max(31px,4.6cqw)!important;width:max(31px,4.6cqw)!important}
+.highlights-scores li b{display:grid;place-items:center;font-size:max(14px,2.1cqw);color:var(--text)}
+.highlights-scores li b svg.lucide{width:1em;height:1em}
+.highlights-scores li>span:last-child{font:640 max(14px,2cqw) var(--body);white-space:nowrap;letter-spacing:-.04em}
+.highlights-scores li.top{border-color:#d2ff5460;background:#d2ff540e}
+.highlights-scores li.top b,.highlights-scores li.top>span:last-child{color:var(--lime)}
+.highlights-teams>div{gap:3%;margin:4cqw 0 0}
+.highlights-teams>div>div{
+  display:grid;align-content:center;width:40%;padding:1.5cqw 0 2.5cqw;border-radius:2cqw;
+  color:#17171a;background:#ff907d;font-size:max(19px,3.6cqw);font-weight:730
+}
+.highlights-teams>div>div+div{background:#80baff}
+.highlights-teams strong{font-size:max(50px,10cqw);line-height:1.17}
+@container(max-width:620px){
+  .highlights-scores ol{grid-template-columns:1fr;gap:6px}
+  .highlights-scores li{padding:7px;gap:8px}
+  .highlight-title{margin:0 5%;padding:14px 0}
+  .highlight-title>span{gap:6px}
+  .highlights-covers{margin-bottom:9cqw}
+  .highlights .highlights-covers img.game-art{width:40%;margin-inline:-4%;border-radius:9px}
+  .highlights .highlights-covers img:only-child{width:69%}
+  .highlights .highlight-body p{margin-top:13px}
+  .highlight-body{min-height:264px;padding:10px 4% 23px}
+  .highlights .highlights-scores h2 svg{display:none}
+  .highlights-teams>div{margin-top:8cqw}
+}
+dialog.presenter{width:min(910px,calc(100vw - 22px))}
+.presentation-page{display:none}
+.presenter .dialog-heading{margin-bottom:13px}
+.presenter .highlights{border-radius:15px}
+.presenter-status{
+  display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:center;
+  margin:12px 0 0;font-size:14px;color:var(--text);font-weight:540
+}
+.presenter-status:empty{display:none}
+.presenter-status span,.presenter-controls{display:flex;align-items:center;justify-content:center;gap:9px}
+.presenter-status svg.lucide{color:var(--lime);width:17px;height:17px}
+.presenter-controls{margin-top:15px}
+.presenter .presenter-controls button{padding-inline:14px;font-size:16px;gap:8px;min-height:48px}
+.presenter .presenter-controls button.icon{min-width:48px}
+.presenter-controls button:not(.icon){flex:1;max-width:220px}
+@media(max-width:530px),(max-height:620px){
+  .presenter>.dialog-content{padding:0 12px 12px}
+  .presenter .dialog-heading{padding-top:8px;margin:0 2px 8px}
+  .presenter .dialog-heading h2{font-size:21px}
+  .presenter .presenter-controls{
+    position:sticky;bottom:-12px;background:var(--panel);padding:9px 0 12px;margin:5px 0 -12px
+  }
+  .presenter .presenter-controls button{font-size:15px;padding-inline:6px;gap:5px}
+  .presenter-controls button svg.lucide{width:17px}
+}
+@media(max-width:680px) and (max-height:660px){
+  .presenter .dialog-heading{padding-top:5px;margin-bottom:4px}
+  .presenter .dialog-heading .dismiss{min-width:44px;height:44px}
+  .presenter .highlight-title{padding:9px 0}
+  .presenter .highlight-body{padding-block:5px 10px}
+  .presenter .highlights-scores h2{font-size:19px;margin-bottom:8px}
+  .presenter .highlights-scores ol{gap:4px}
+  .presenter .highlights-scores li{min-height:37px;padding:5px;gap:6px}
+  .presenter .highlights-scores li .avatar{width:25px!important;height:25px!important}
+  .presenter .presenter-status{margin-top:6px}
+  .presenter .presenter-controls{margin-top:0}
+}
+@media(min-width:500px) and (max-height:515px){
+  dialog.presenter{width:min(96vw,800px);max-height:96dvh}
+  .presenter>.dialog-content{padding-inline:12px;padding-bottom:9px}
+  .presenter .dialog-heading{padding-block:2px;margin-bottom:1px}
+  .presenter .dialog-heading h2{font-size:19px}
+  .presenter .highlight-title{display:none}
+  .presentation-page{display:inline;font-size:15px;color:var(--text)}
+  .presenter .highlight-body{min-height:clamp(146px,47dvh,235px);padding:5px 2%}
+  .presenter .highlights .highlight-body h2{font-size:21px;margin:1px auto 5px}
+  .presenter .highlights .highlight-body p{margin:5px auto;font-size:15px}
+  .presenter .highlights-scores ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .presenter .highlights-scores li{min-height:36px;padding:4px 7px;gap:5px;grid-template-columns:17px auto minmax(0,1fr) auto}
+  .presenter .highlights-scores li .avatar{width:25px!important;height:25px!important}
+  .presenter .highlights-scores h2 svg.lucide{display:none}
+  .presenter .prize-icon{width:45px;margin-bottom:8px}
+  .presenter .prize-people{margin-block:9px}
+  .presenter .highlights .highlights-covers{margin:7px 0 11px}
+  .presenter .highlights .highlights-covers img.game-art{width:30%;max-height:26dvh;height:auto;aspect-ratio:1.85}
+  .presenter .highlights-teams>div{margin-top:8px}
+  .presenter .highlights-teams>div>div{padding:6px 0;font-size:18px}
+  .presenter .highlights-teams strong{font-size:37px}
+  .presenter .presenter-controls{padding:6px 0 6px;bottom:-9px;margin-top:0;margin-bottom:-9px}
+  .presenter .presenter-controls button{min-height:44px}
+  .presenter .presenter-status{margin-top:4px}
+}

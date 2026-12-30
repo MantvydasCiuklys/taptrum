@@ -209,8 +209,20 @@
   .night-scores>div>span:last-child,.night-history>div>span{font-size:18px}
   .night-history strong{font-size:19px}
 }
-.winless-faces{display:flex;flex-wrap:wrap;gap:5px}
+.winless-faces{display:flex;flex-wrap:wrap;gap:5px;max-width:100%}
+.night-scores .winless-faces .avatar{width:28px!important;height:28px!important}
+.night-scores .winless-faces .avatar+.avatar{margin-left:-10px;outline:2px solid var(--panel)}
 /* With a queue, the next game is the main way on. */
 .results .night-summary .up-next:enabled{background:var(--lime);border-color:var(--lime);color:#111}
 .results .night-summary .up-next:enabled :is(span,b,small,svg.lucide){color:#111}
 @media(hover:hover){.results .night-summary .up-next:enabled:hover{background:#ddff7d}}
+.night .present-night{
+  width:100%;padding-inline:14px;min-height:48px;gap:10px;margin-bottom:16px;font-size:15px;
+  color:var(--lime);border-color:#d2ff5445;background:#d2ff5409
+}
+.night .present-night svg{width:18px}
+.night .present-night svg:last-child{margin-left:auto}
+@media(max-width:375px){
+  .night .present-night{font-size:14px;padding-inline:7px;gap:7px}
+  .night .present-night svg:last-child{display:none}
+}

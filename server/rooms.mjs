@@ -1,6 +1,7 @@
 import { adjustDifficulty, difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { countsDouble, games, hasSpeedBonus } from '../shared/games.mjs'
+import { highlightPages } from '../shared/highlights.mjs'
 import { cheerGap, cheers } from '../shared/cheers.mjs'
 import { activeFlipId, nextFlipCard, offerFlipSteal, startFlipRelay, sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
 import { factsEach, paceOptions, reviewSeconds, secondsFor, turnOptions, usualTurns } from '../shared/timing.mjs'
@@ -338,6 +339,10 @@ export function roomState(room, seat) {
   // Personal nominations follow the player. A private pack belongs to
   // the same controller across switches between hosting and playing.
   if (phase === 'lobby' || phase === 'final') Object.assign(base, nightView(room, player), customView(room, seat))
+  if ((seat === screenSeat || seat === room.host) && room.highlights?.position === base.position && base.night) {
+    const pages = highlightPages(base.night, base.players.filter(p => !p.left).length)
+    if (pages.length) base.highlight = pages.includes(room.highlights.page) ? room.highlights.page : pages[0]
+  }
   if (seat === room.host && room.savable && !room.group && !room.sharedPhone && (phase === 'final' || room.night)) {
     base.canSaveGroup = true
   }
@@ -390,6 +395,7 @@ export function socketState(room, seat) {
 
 export function publish(room) {
   refreshPresence(room)
+  if (room.highlights && room.highlights.position !== position(room)) delete room.highlights
   for (const seat of participants(room)) seat.socket?.emit('state', socketState(room, seat))
   room.tv?.socket?.emit('state', roomState(room, screenSeat))
   // Avoid exposing the timing of private submissions to waiting phones.
@@ -1283,6 +1289,26 @@ function hostAction(room, action, seat) {
     case 'playlist':
       check(!room.family, 'Family mode uses the included tracks.')
       return setPlaylist(room, seat, action.titles)
+    case 'highlight': {
+      check(seat === room.host, 'Only the host can present highlights.')
+      if (action.page === null) {
+        delete room.highlights
+        break
+      }
+      check(room.phase === 'lobby' || room.phase === 'final', 'Show highlights between games.')
+      check(!room.tiebreak || room.tiebreak.stage === 'done', 'Settle the tie before presenting.')
+      const { night } = nightView(room, screenSeat)
+      const pages = highlightPages(night, room.players.filter(p => p.token !== null).length)
+      check(pages.includes(action.page), 'These results have changed. Choose another page.')
+      // Never let a queued game start behind a presentation. The host can
+      // resume the queue explicitly after closing the last slide.
+      if (room.flow?.kind === 'queue' && !room.flow.held) {
+        room.flow.held = true
+        setDeadline(room, 0)
+      }
+      room.highlights = { position:position(room), page:action.page }
+      break
+    }
     case 'playHere': {
       check(room.phase === 'lobby', 'Return to the lobby to join as a player.')
       check(!room.host.playerId, 'You’re already playing on this device.')

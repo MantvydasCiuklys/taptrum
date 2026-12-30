@@ -1,5 +1,5 @@
 import {lazy,Suspense,useEffect,useState} from 'react'
-import {ArrowRight,Check,ChevronRight,Crown,Heart,ListMusic,ListPlus,Trophy,Users} from 'lucide-react'
+import {ArrowRight,Check,ChevronRight,Crown,Heart,ListMusic,ListPlus,Presentation,Trophy,Users} from 'lucide-react'
 import {TournamentPanel,TournamentResult} from './GameNight'
 import Avatar from './Avatar'
 import {teamNames} from '../shared/teams.mjs'
@@ -36,7 +36,7 @@ function Queue(props:Props&{view:Pane;open:(p:Pane)=>void}){
 }
 const admin=(room:Room)=>!room.display&&(room.me==='host'||room.me===room.remote||room.hosting)
 
-function Standings({room,close}:{room:Room;close:()=>void}){
+function Standings({room,busy,action,close}:Props&{close:()=>void}){
   const [allTime,setAllTime]=useState(!room.night.played)
   const played=room.night.played>0
   return <div className="standings">
@@ -44,6 +44,12 @@ function Standings({room,close}:{room:Room;close:()=>void}){
       <button aria-pressed={!allTime} onClick={()=>setAllTime(false)}>Tonight</button>
       <button aria-pressed={allTime} onClick={()=>setAllTime(true)}>All time</button>
     </div>}
+    {!allTime&&played&&admin(room)&&(room.me==='host'||room.hosting)&&
+      (!room.tiebreak||room.tiebreak.stage==='done')&&room.flow?.kind!=='ready'&&
+      <button type="button" className="secondary present-night" disabled={busy}
+        onClick={()=>action({type:'highlight',page:'night'})} aria-haspopup="dialog">
+        <Presentation/>{room.tvConnected?'Show highlights on TV':'Present highlights'}<ChevronRight/>
+      </button>}
     {room.group&&(allTime||!played)?<AllTime room={room}/>:<Tonight room={room}/>}
     {room.canSaveGroup&&<button className="secondary save-night" onClick={()=>{close();saver.set(true)}}><Users/>Save this group</button>}
   </div>
@@ -124,7 +130,7 @@ export function NightButton(props:Props&{browse?:boolean}){
       {done(close)}
     </>}>
       <ModalTitle>Game night</ModalTitle>
-      {panel==='queue'?<Queue {...props} view={panel} open={setPanel}/>:panel==='teams'?<TournamentPanel {...props}/>:<Standings room={room} close={close}/>}
+      {panel==='queue'?<Queue {...props} view={panel} open={setPanel}/>:panel==='teams'?<TournamentPanel {...props}/>:<Standings {...props} close={close}/>}
     </Modal>}
   </>
 }
@@ -153,7 +159,7 @@ export function NightSummary(props:Props){
     {room.errands&&<ErrandButton {...props}/>}
     {show&&<Modal className="night" close={()=>setShow(false)} pinned>
       <ModalTitle>{room.group?.name??'Tonight’s standings'}</ModalTitle>
-      <Standings room={room} close={()=>setShow(false)}/>
+      <Standings {...props} close={()=>setShow(false)}/>
     </Modal>}
   </section>
 }

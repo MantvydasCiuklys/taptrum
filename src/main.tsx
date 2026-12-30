@@ -44,6 +44,7 @@ const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : retr
 const TvReceiver=lazy(()=>import('./TvReceiver'))
 const HowTo=lazy(()=>import('./HowTo'))
 const DeviceControls=lazy(()=>import('./DeviceControls'))
+const Presenter=lazy(()=>import('./Highlights'))
 const GettingStarted=lazy(()=>import('./GettingStarted'))
 const Remote=lazy(()=>import('./Remote').then(mod=>({default:mod.Remote})))
 const RoomControls=lazy(()=>import('./RoomControls'))
@@ -523,6 +524,9 @@ function App(){
     </div></header>
     {host&&room&&<Midnight/>}
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
+    {host&&room?.highlight&&<Suspense fallback={null}>
+      <Presenter room={room} action={action} busy={busy||offline} offline={offline}/>
+    </Suspense>}
     {room?.hostOffer&&!host&&<TakeOver room={room} busy={busy||offline} action={action}/>}
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
       farewell ? <Suspense fallback={<main className="loading" role="status">Loading…</main>}><Farewell room={farewell} close={goHome}/></Suspense> :
