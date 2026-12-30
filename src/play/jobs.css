@@ -1,21 +1,54 @@
-.sales>p{font-size:clamp(17px,1.6vw,25px);max-width:680px;margin:20px auto 24px;color:var(--light);line-height:1.5;text-wrap:balance}
+.sales>p{font-size:clamp(17px,1.6vw,25px);max-width:680px;margin:17px auto;color:var(--light);line-height:1.45;text-wrap:balance}
 .sales>.primary{width:100%;max-width:420px}
-.pitch-photo{display:block;width:min(340px,65%);border-radius:22px;margin:0 auto 24px}
-.pitch-secret{background:color-mix(in srgb,var(--accent) 9%,var(--panel));padding:28px 20px;border-radius:20px;border:1px solid color-mix(in srgb,var(--accent) 27%,transparent)}
-.pitch-secret span{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent);font-weight:630;margin-bottom:18px}
+.pitch-seller,.pitch-faces{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px}
+.pitch-seller{margin:0 auto 15px}
+.pitch-seller .face,.pitch-faces .face{font-size:clamp(15px,1.65vw,20px)}
+.pitch-seller>span:nth-child(2){font-weight:550;font-size:clamp(14px,1.5vw,19px);color:var(--text)}
+.pitch-seller b{color:var(--lime);font-size:clamp(16px,1.7vw,22px)}
+.pitch-photo{display:block;width:min(330px,58%);border-radius:22px;margin:0 auto 20px}
+.pitch-secret{background:color-mix(in srgb,var(--accent) 9%,var(--panel));padding:24px 18px;border-radius:20px;border:1px solid color-mix(in srgb,var(--accent) 27%,transparent)}
+.pitch-secret>span{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--accent);font-weight:630;margin-bottom:12px}
 .pitch-secret svg{width:17px}
+.pitch-secret h1{line-height:1.3}
+.pitch-secret u{text-underline-offset:.14em;text-decoration-color:var(--accent);text-decoration-thickness:.07em}
+.pitch-idea{font-size:clamp(15px,1.6vw,22px);margin:0 auto 21px;color:var(--light);text-wrap:balance;line-height:1.35}
+.pitch-idea b{color:var(--accent);font-weight:600}
+.pitch-idea q{display:block;margin:5px auto 0;max-width:32em}
 .pitch-options{display:grid;gap:14px;max-width:800px;margin:24px auto 0}
 .pitch-options .choice{min-height:clamp(76px,10vh,114px)}
 .pitch-options .choice>span:nth-child(2){text-wrap:balance}
+.pitch-options .choice.faded{opacity:.76}
+.pitch-hits{max-width:875px;margin:18px auto 0}
+.pitch-hits p,.pitch-hits summary{font-size:clamp(15px,1.65vw,21px);line-height:1.45;font-weight:580;color:var(--light)}
+.pitch-hits summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--accent)}
+.pitch-hits .pitch-faces{margin-top:11px;gap:10px 18px}
 @media(min-width:850px) and (max-height:820px){
   .host:has(.sales) .gameplay{margin:34px 0 18px}
-  .host .sales .spot-name{margin-bottom:10px}
+  .host .sales .pitch-seller{margin-bottom:10px}
   .host .sales h1{font-size:36px}
-  .host .sales .spot-recap p,.host .pitch-options{margin-top:14px}
+  .host .sales .pitch-hits,.host .pitch-options{margin-top:14px}
   .host .pitch-options .choice{min-height:64px;padding-block:10px;font-size:21px}
 }
+.tv-game .sales .pitch-options{max-width:970px;margin-top:16px;gap:10px}
+.tv-game .sales .pitch-options .choice{min-height:74px;padding:9px 18px;font-size:27px}
+.tv-game .sales .votes,.tv-game .sales .face,.tv-game .sales .pitch-seller>span:nth-child(2){font-size:23px}
+.tv-game .sales .pitch-hits{margin-top:15px;max-width:1120px}
+.tv-game .sales .pitch-hits p{font-size:22px}
+.tv-game .sales .pitch-hits .face{max-width:30%}
+.tv-distance .tv-game .sales .pitch-hits .face{max-width:44%}
 @media(max-width:600px){
   .pitch-options{margin-top:18px}
   .pitch-options .choice{min-height:66px;font-size:17px}
   .sales .hint{margin-top:15px}
+  .sales .pitch-seller{gap:7px 10px}
+  .sales .pitch-seller .face{min-width:0;max-width:calc(100% - 115px)}
+}
+@media(max-width:420px) and (max-height:690px){
+  .player .gameplay:has(.sales){margin:17px 0 13px}
+  .sales .pitch-seller,.sales .pitch-photo{margin-bottom:10px}
+  .sales>p,.sales .pitch-idea,.sales .hint{margin-block:12px;font-size:15px}
+  .sales .pitch-secret{padding:14px 10px}
+  .sales .pitch-secret>span{margin-bottom:7px}
+  .sales .pitch-options .choice{min-height:57px;padding:8px 9px;gap:7px;font-size:16px}
+  .sales .pitch-hits{margin-top:8px}
 }

@@ -137,11 +137,17 @@ export const core:Examples={
   },
   jobs:{
     start:{featured:'you',word:'A microphone for a mouse',stage:'pitch'},
-    guide:r=>r.phase==='reveal'?'Maya and Jo guessed right. You earned 250 points for each.':
+    guide:r=>r.featured==='maya'?(r.phase==='reveal'?
+      r.answer===r.correct?'Exactly. The crumbs are cargo on a tiny boat.':'Maya pitched a ferry for ants. The crumbs are its cargo.':
+      'Maya holds up a spoon. “Six legs, a huge puddle, a crumb to deliver. All aboard!” What is she selling?'):
+      r.phase==='reveal'?'Maya and Jo guessed right. You earned 250 points for each.':
       r.stage==='pitch'?'Try selling a teaspoon. “Now even the tiniest singer can fill the room.”':
       'Your sample audience has voted. Reveal the guesses to see who got it.',
-    advance:r=>r.stage==='vote'?'Reveal guesses':undefined,
+    advance:r=>r.stage==='pitch'?'Try guessing instead':r.featured==='you'?'Reveal guesses':undefined,
     move:(r,m)=>{
+      if(r.featured==='maya'&&m.type==='answer')return reveal({answers:{you:m.value,jo:1,finn:0},answer:m.value,correct:1},m.value===1?500:0)
+      if(r.stage==='pitch'&&m.type==='continue')return {patch:{stage:'vote',featured:'maya',word:undefined,
+        choices:['A diving board for a flea','A ferry for ants','A bathtub for a beetle']}}
       if(r.stage==='pitch'&&m.type==='answer')return {patch:{stage:'vote',choices:['A diving board for a flea',r.word!,'A wand for a magician']}}
       if(m.type==='continue')return reveal({answers:{maya:1,jo:1,finn:0},correct:1},500)
     },

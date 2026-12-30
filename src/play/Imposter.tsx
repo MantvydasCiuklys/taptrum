@@ -80,16 +80,26 @@ export default function Imposter(props:Props){
   const canMark=!host&&!watching&&!room.practice
   const {suspect,mark}=useHunch(room)
   const hunch=canMark?speakers.find(p=>p.id===suspect):undefined
+  const [allVotes,showAll]=useState(false)
+  // Keep the entire ballot during voting. On a crowded phone reveal, show
+  // both imposters and every vote first, with zero-vote insiders one tap away.
+  const tallies=!host&&room.phase==='reveal'&&speakers.length>5?
+    room.speakers.filter(id=>id===room.imposter||id===room.accomplice||Object.values(room.answers??{}).includes(id)):
+    room.speakers
+  const omitted=speakers.length-tallies.length
   if(room.phase==='play'&&room.stage==='steal')return <LastGuess {...props}/>
   if(room.phase==='reveal'||(!watching&&room.stage!=='clues'))return <>
     {hunch&&room.phase==='play'&&room.answer===undefined&&<p className="clue-reminder">
       <ScanSearch/>Your hunch was {hunch.name}. Vote below.
     </p>}
-    <Choices {...props} room={room}/>
+    <Choices {...props} room={!allVotes&&omitted>0?{...room,speakers:tallies}:room}/>
     {canMark&&room.phase==='play'&&room.answer===undefined&&<RoleCard room={room} reminder/>}
-    {room.phase==='reveal'&&<div className="clue-verdict">
+    {room.phase==='reveal'&&<div className="clue-verdict" role="status">
       <strong>{verdict(room)}</strong>
       {hunch&&room.me!==room.imposter&&room.me!==room.accomplice&&room.answer&&<p>{hunchResult(room,suspect,hunch.name)}</p>}
+      {omitted>0&&<button className="text-button imposter-tallies" aria-expanded={allVotes} onClick={()=>showAll(v=>!v)}>
+        {allVotes?'Hide players with no votes':'Show '+omitted+(omitted===1?' player':' players')+' with no votes'}
+      </button>}
     </div>}
   </>
   const [style,hint]=clueTwist(room)
@@ -110,6 +120,9 @@ export default function Imposter(props:Props){
       <div><Sparkles/><span>Optional twist</span><strong>{style}</strong></div>
       <p>{hint}</p>
     </div>}
+    {canMark&&<p className="clue-hunch" role="status">{hunch?
+      <>Private hunch · <strong>{hunch.name}</strong> · Tap again to clear</>:
+      'Tap a name to save a private hunch. Vote later.'}</p>}
     <div className="speaker-order" role="list" aria-label="Clue order">
       {speakers.map((p,i)=>{
         const mine=p.id===room.me
@@ -121,8 +134,5 @@ export default function Imposter(props:Props){
         </div>
       })}
     </div>
-    {canMark&&<p className="clue-hunch" role="status">{hunch?
-      <>Private hunch · <strong>{hunch.name}</strong> · Tap again to clear</>:
-      'Tap a name to save a private hunch. Vote later.'}</p>}
   </div>
 }

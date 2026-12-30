@@ -47,12 +47,19 @@
 .clue-round .speaker-order .mine{background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
 .clue-round .speaker-order button[aria-pressed=true]{border-color:var(--lime);background:#d2ff5410}
 .clue-round .speaker-order button>svg{margin-left:auto;color:var(--lime);width:16px;height:16px}
-.clue-hunch{font-size:14px;margin-top:12px;text-wrap:balance}
+.clue-hunch{font-size:14px;margin:12px 0;text-wrap:balance}
 .clue-hunch strong{color:var(--lime)}
 .clue-reminder{margin:0 auto 13px;color:var(--lime);font-size:15px}
 .clue-verdict{max-width:720px;margin:20px auto 0;text-wrap:balance}
 .clue-verdict strong{font-size:18px;font-weight:570}
 .clue-verdict p{margin-top:4px}
+.clue-verdict .imposter-tallies{margin-top:6px;min-height:44px;font-size:15px;color:var(--accent)}
+.theme-imposter .poll-grid .votes{flex-shrink:0;white-space:nowrap}
+.theme-imposter .tv-game .poll-grid .votes:has(.hidden-badge){display:flex;gap:4px}
+.theme-imposter .tv-game .poll-grid .hidden-badge{
+  position:absolute;top:-8px;right:9px;padding:1px 7px;border-radius:20px;
+  background:var(--red);color:var(--bg);font-size:14px;line-height:1.2;font-weight:700
+}
 .clue-verdict,.theme-imposter .secret-reveal,.imposter-steal,.clue-round .role-card span{overflow-wrap:anywhere}
 .imposter-steal{margin:auto;max-width:620px}
 .imposter-steal p{font-size:clamp(16px,2.1vw,22px);line-height:1.45;text-wrap:balance}
@@ -69,6 +76,9 @@
 }
 @media(max-width:760px){
   .clue-round .speaker-order button{font-size:15px;gap:5px;padding:8px}
+  .theme-imposter .match.player .poll-grid:has(.votes):not(:has(>:nth-child(6))){grid-template-columns:1fr;gap:9px}
+  .theme-imposter .match.player .poll-grid:has(.votes):not(:has(>:nth-child(6))) .vote{padding:10px;min-height:51px;gap:5px}
+  .theme-imposter .match.player .poll-grid .votes .hidden-badge{display:none}
   .clue-round .speaker-order>div{min-height:46px}
   .clue-verdict strong{font-size:16px}
   .clue-verdict p{font-size:14px}

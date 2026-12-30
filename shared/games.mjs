@@ -298,7 +298,7 @@ export const games = {
     title:'Odd Jobs',min:2,duration:'7 min',seconds:45,rounds:0,lengths:[],
     tags:['Creative','Social','Guessing'],color:'#92bfff',
     line:'Give a familiar object an unlikely sales pitch.',
-    rules:'Take turns selling something within reach. Your phone gives you an unusual use for it. Pitch the idea out loud without saying the words on your card. Open guesses when you finish. Everyone else picks from three possible uses.',
+    rules:'Take turns selling an object within reach. Your phone gives it a new purpose. Pitch it out loud without saying the underlined words. Try the suggested style or make up your own. Open guesses when you finish. Everyone else picks from three possible uses.',
     scoring:'A correct guess earns 500 points. The seller gets 250 points per correct guess.',
   },
   press:{
