@@ -16,21 +16,23 @@ export function dismissLink(hash:string){
   if(location.hash===hash)history.replaceState(history.state,'',location.pathname+location.search)
 }
 
-// Dialogs often swap for one another, so wait until the page has settled.
+// Register before the dialog's first paint. Even the next animation frame
+// can arrive before a timer, allowing a quick Back to leave the room.
+function guard(){
+  if(!open.length||leaving||marked())return
+  history.scrollRestoration='manual'
+  history.pushState({...history.state,dialog:true},'')
+}
+
+// Dialogs often swap for one another. Only defer *removing* our entry.
 function settle(){
   window.setTimeout(()=>{
-    if(leaving||marked()===open.length>0)return
-    if(open.length){
-      // Going back must not move the page underneath.
-      history.scrollRestoration='manual'
-      history.pushState({...history.state,dialog:true},'')
-    }else{
-      // The dialog can consume a shared link by clearing its hash or
-      // game parameter. Popping our marker must not restore that link
-      // and open the same dialog over a newly created room.
-      leaving=location.href
-      history.back()
-    }
+    if(open.length||leaving||!marked())return
+    // The dialog can consume a shared link by clearing its hash or
+    // game parameter. Popping our marker must not restore that link
+    // and open the same dialog over a newly created room.
+    leaving=location.href
+    history.back()
   })
 }
 
@@ -40,12 +42,15 @@ window.addEventListener('popstate',()=>{
     leaving=undefined
   }
   else if(!marked())open.at(-1)?.()
+  // A parent dialog may remain, or a dirty editor may request confirmation.
+  // Give React its close callback first, then protect the remaining dialog.
+  queueMicrotask(guard)
   settle()
 })
 
 export function closeOnBack(close:Close){
   open.push(close)
-  settle()
+  guard()
   return ()=>{
     open.splice(open.lastIndexOf(close),1)
     settle()

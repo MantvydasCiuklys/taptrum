@@ -176,7 +176,7 @@ function App(){
     if(back)stopAsking()
     setPanel(next)
     if(!next && joinCode) {
-      history.replaceState(null,'','/')
+      history.replaceState(history.state,'','/')
       joinCode=''
     }
   }
@@ -282,7 +282,7 @@ function App(){
     // Require a fresh submit, and preserve any different invitation.
     clearRoom('')
     joinCode=code
-    history.replaceState(null,'','/?join='+joinCode)
+    history.replaceState(history.state,'','/?join='+joinCode)
     setRestoring(false)
     setPanel('join')
     setError('Your old spot is no longer available. Join again to get a new one.')
