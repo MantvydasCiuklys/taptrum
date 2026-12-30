@@ -94,9 +94,10 @@ export type CallbackScene={animal:string;item:string;action:string}
 export type Clue={text:string;by?:string}
 export type Award={kind:'comedian'|'bluffer'|'performer'|'guesser'|'brains'|'reader'|'hands'|'fan'|'wins'|'comeback'|'detective'|'trivia'|'artist'|'identity'|'flip';ids:string[];count:number}
 export type BestLine={game:Game;prompt:string;text:string;by:string;votes:number}
+export type PerformanceMark={word:string;solved:boolean;guesser?:string;foul?:boolean;referee?:string;revision?:number}
 export type Room = {
-  unpicked?: boolean
   highlight?:string
+  unpicked?: boolean
   family?: boolean
   locked?: boolean
   tvDistance?: boolean
@@ -415,7 +416,8 @@ export type Room = {
   passed?: number
   turnIndex?: number
   avoid?: string[]
-  performance?: {word:string;solved:boolean;guesser?:string;foul?:boolean}[]
+  performance?: PerformanceMark[]
+  lastMark?: PerformanceMark
   performanceFinished?: boolean
   referee?: string // Off Limits with four or more players
   matches?: {text:string;also?:string[];ids:string[]}[]
@@ -490,9 +492,9 @@ export type Action = {position?:string} & (
  | {type:'game'; game:Game;topics?:string[];options?:LaunchOptions}
  | {type:'lock'; locked:boolean}
  | {type:'tvDistance'; enabled:boolean}
+ | {type:'highlight';page:string|null}
  | {type:'errands'; enabled:boolean}
  | {type:'dealErrand'; request:'draw'|'swap'|'leave'; key?:string}
- | {type:'highlight';page:string|null}
  | {type:'completeErrand'; key:string}
  | {type:'autoAdvance';seconds:number}
  | {type:'holdAdvance';held:boolean}
@@ -511,6 +513,7 @@ export type Action = {position?:string} & (
  | {type:'hold';review?:boolean}
  | {type:'vote'|'extend'|'pause'|'unpause'|'begin'|'gotIt'}
  | {type:'perform';round:number;turnIndex:number;solved:boolean;guesser?:string}
+ | {type:'performFix';round:number;index:number;revision:number;guesser:string|null}
  | {type:'foul';round:number;turnIndex:number}
  | {type:'flipReady'|'flipHold';round:number}
  | {type:'flipBest';round:number;id:string}

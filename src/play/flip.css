@@ -148,5 +148,13 @@
   .host .flip-log{display:flex;flex-wrap:wrap;justify-content:center;margin-inline:auto}
   .host .flip-log>*{flex:0 1 208px}
 }
+.tv-game .host .flip-log[data-columns]{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:none
+}
+.tv-game .host .flip-log[data-columns="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tv-game .host .flip-log[data-columns="1"]{grid-template-columns:minmax(0,1fr)}
+.tv-game .flip-log>*{font-size:21px;padding:9px 12px}
+.tv-game .flip-review p,.tv-game .flip-handoff .flip-next,.tv-game .flip-summary{font-size:20px}
+.tv-game .flip-review .flip-teams,.tv-game .flip-review p,.tv-game .flip-handoff{margin-top:9px}
 
 .flip-board .steal-time{font:740 clamp(38px,8vmin,82px)/1 var(--display);font-variant-numeric:tabular-nums;color:var(--lime)}

@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Check, Dices, Search, Shuffle, X} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {categoryGames,games} from './games'
@@ -94,6 +94,31 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   const input=useRef<HTMLInputElement>(null)
   const [opener]=useState(()=>document.activeElement)
   useEffect(()=>()=>{if(opener instanceof HTMLElement)opener.focus({preventScroll:true})},[opener])
+  // On phone browsers the software keyboard can cover a centered dialog
+  // without changing CSS viewport units. Keep Apply beside the results.
+  useLayoutEffect(()=>{
+    const dialog=input.current?.closest('dialog')
+    if(!dialog)return
+    const viewport=window.visualViewport
+    const resize=()=>{
+      const height=Math.floor(viewport?.height??window.innerHeight)
+      const small=window.innerWidth<540&&height<=500&&(viewport?.scale??1)===1
+      dialog.toggleAttribute('data-short',small)
+      if(small){
+        dialog.style.setProperty('--picker-height',height+'px')
+        dialog.style.setProperty('--picker-top',(viewport?.offsetTop??0)+'px')
+      }
+    }
+    resize()
+    window.addEventListener('resize',resize)
+    viewport?.addEventListener('resize',resize)
+    viewport?.addEventListener('scroll',resize)
+    return ()=>{
+      window.removeEventListener('resize',resize)
+      viewport?.removeEventListener('resize',resize)
+      viewport?.removeEventListener('scroll',resize)
+    }
+  },[])
   const {game}=room
   const trivia=game==='quiz'||game==='vault'
   const all=topicsAtLevel(room.deck!.topics,difficulty??'mixed')
@@ -154,7 +179,7 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
         <Dices/><span>Random category<small>One per game</small></span>
       </button>
     </div>
-    {game==='flip'&&!room.family&&<p className="flip-adult-note">Party mix and Random both skip the 18+ deck.</p>}
+    {game==='flip'&&!room.family&&<p className="flip-adult-note">18+ cards are opt-in only.</p>}
     <div className="category-tools">
       <span>{game==='auction'?'Pick one or mix both':difficulty&&difficulty!=='mixed'?difficultyLabels[difficulty]+' questions':'Pick one or more'}</span>
       {picked.length>0&&!compact&&<button aria-label={review?'Show all categories':'Review '+picked.length+' selected'} aria-pressed={review} onClick={()=>{showPicked(!review);search('')}}>

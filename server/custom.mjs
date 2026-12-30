@@ -1,5 +1,5 @@
 import { games } from '../shared/games.mjs'
-import { customGames, customLimits, questionKey, twoOptions } from '../shared/custom.mjs'
+import { customGames, customLimits, friendGames, questionKey, socialKey, twoOptions } from '../shared/custom.mjs'
 import { imposterDeal, randomInt, shuffle, stageKey, take, turnWords } from './deal.mjs'
 import { check, cleanText } from './validation.mjs'
 
@@ -47,6 +47,7 @@ export const cardKey = card => typeof card === 'string' ? card.toLowerCase() :
   card.question !== undefined ? questionKey(card.question) : card.word.toLowerCase()
 
 export function configureCustom(room, action, seat = room.host, paired = room.settings?.imposter?.closeWords) {
+  check(!room.family, 'Family mode uses the included cards.')
   check(room.phase === 'lobby' && controller(room, seat), 'Only the host or remote can edit cards in the lobby.')
   const { game } = room
   check(customGames.includes(game), 'This game doesn’t support custom cards.')
@@ -62,14 +63,15 @@ export function configureCustom(room, action, seat = room.host, paired = room.se
   if (game === 'imposter' && paired) {
     check(cards.every(card => card.other), 'Add a second word to every card or choose Classic.')
   }
-  const keys = cards.map(cardKey)
+  const key = friendGames.includes(game) ? card => socialKey(game, card) : cardKey
+  const keys = cards.map(key)
   check(new Set(keys).size === cards.length, 'Give every card a different prompt.')
 
   // Editing or reordering a pack preserves its unfinished cycle. A different
   // controller replacing the pack starts with a clean slate.
   const old = room.customPacks?.[game]
   const own = old?.owner === seat.id ? old : undefined
-  const used = (own?.used ?? []).map(i => keys.indexOf(cardKey(own.cards[i]))).filter(i => i >= 0)
+  const used = (own?.used ?? []).map(i => keys.indexOf(key(own.cards[i]))).filter(i => i >= 0)
   room.customPacks ??= {}
   room.customPacks[game] = {
     owner: seat.id, mode: action.mode, cards, used,
@@ -78,6 +80,7 @@ export function configureCustom(room, action, seat = room.host, paired = room.se
 }
 
 export function customView(room, seat) {
+  if (room.family) return {}
   const pack = room.customPacks?.[room.game]
   if (!pack) return {}
   const custom = { mode: pack.mode, count: pack.cards.length }
@@ -146,6 +149,7 @@ function draw(pack, batch, exclude) {
 }
 
 export function takeCustom(room) {
+  if (room.family) return
   const pack = room.customPacks?.[room.game]
   if (!pack) return
   if (room.game === 'quiz' && pack.used.length === pack.cards.length) return
@@ -154,12 +158,26 @@ export function takeCustom(room) {
     const seen = new Set(room.questionsThisGame)
     exclude = card => seen.has(cardKey(card))
   }
+  if (friendGames.includes(room.game)) {
+    const seen = new Set(room.questionsThisGame)
+    if (pack.mode === 'mix') {
+      // Give an overlap to its guest author. A short pack never has to
+      // repeat within a mixed game because we can keep using built-ins.
+      for (const {text} of room.friendCards?.[room.game] ?? []) seen.add(socialKey(room.game, text))
+    }
+    if (pack.mode === 'mix' || seen.size < pack.cards.length) {
+      exclude = card => seen.has(socialKey(room.game, card))
+    }
+  }
   if (room.game === 'flip' || room.game === 'mime') {
     const seen = turnWords(room.performance)
     if (pack.mode === 'only' && seen.size >= pack.cards.length) return
     exclude = card => seen.has(stageKey(card))
   }
-  const card = draw(pack, undefined, exclude)
+  let card = draw(pack, undefined, exclude)
+  // An older saved room can contain two spellings of the same prompt.
+  // Even in that case a custom-only pack must never fall back to built-ins.
+  if (card === undefined && pack.mode === 'only' && friendGames.includes(room.game)) card = draw(pack)
   if (card !== undefined) return dealCustom(room, card)
 }
 

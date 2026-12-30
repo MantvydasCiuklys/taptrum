@@ -1,34 +1,38 @@
 import {memo,useEffect,useMemo,useState} from 'react'
-import {AudioLines,CheckCircle2,Crown,Grid2x2,Mic,Play,RotateCcw,Send,Square,Undo2,Users,Volume2,X} from 'lucide-react'
+import {CheckCircle2,ChevronRight,Crown,Grid2x2,Mic,Play,RotateCcw,Send,Square,Undo2,Users,Volume2,X} from 'lucide-react'
 import type {Socket} from 'socket.io-client'
 import type {Room} from '../protocol'
 import {Face,type Props} from '../players'
 import {Prompt,Hint} from './controls'
 import {Responses} from './Responses'
-import {compose,effects,pads,transform,waveform,type Effect,type Pad} from './boothAudio'
+import {banks,compose,effects,sampleRate,transform,waveform,type Effect,type Pad} from './boothAudio'
 import {useBooth} from './useBooth'
 import {useAlbum} from './useAlbum'
 import './soundbooth.css'
 
 type LiveProps=Props & {socket?:Socket}
 
-function Meter({bars}:{bars:number[]}){
-  return <span aria-hidden className="booth-bars">{bars.map((level,i)=><i key={i} style={{height:Math.max(7,level*100)+'%'}}/>)}</span>
+function Meter({bars,duration}:{bars:number[];duration?:number}){
+  return <span aria-hidden className={'booth-bars'+(duration?' sweeping':'')}
+    style={duration?{animationDuration:duration+'s'}:undefined}>
+    {bars.map((level,i)=><i key={i} style={{height:Math.max(7,level*100)+'%'}}/>)}
+  </span>
 }
-const Wave=memo(function Wave({clip}:{clip:string}){
-  return <Meter bars={waveform(clip)}/>
+const Wave=memo(function Wave({clip,active}:{clip:string;active:boolean}){
+  const bars=useMemo(()=>waveform(clip),[clip])
+  return <Meter bars={bars} duration={active?clip.length*.75/sampleRate:undefined}/>
 })
 
 function Recorder({room,action,busy}:Props){
   const [mixing,mix]=useState(!!room.practice)
+  const [bank,select]=useState(0)
+  const {name,pads}=banks[bank]
   const [sequence,arrange]=useState<Pad[]>([])
   const [take,save]=useState('')
   const [effect,apply]=useState<Effect>('Original')
   const {playing,play,stop,meter,record,finish,problem}=useBooth(!!room.pausedMs)
-  const clip=useMemo(()=>{
-    const raw=mixing?compose(sequence):take
-    return raw?transform(raw,effect):''
-  },[mixing,sequence,take,effect])
+  const raw=useMemo(()=>mixing?compose(sequence):take,[mixing,sequence,take])
+  const clip=useMemo(()=>raw?transform(raw,effect):'',[raw,effect])
   function send(value:string){
     stop()
     action({type:'answer',stage:'write',value,round:room.round})
@@ -37,7 +41,8 @@ function Recorder({room,action,busy}:Props){
     stop()
     const next=pad?[...sequence,pad]:sequence.slice(0,-1)
     arrange(next)
-    if(pad)void play([compose([pad])])
+    // A pad previews only itself. Preview always plays the complete take.
+    if(pad)void play([transform(compose([pad]),effect)],-1)
   }
   function reset(){
     stop()
@@ -57,10 +62,14 @@ function Recorder({room,action,busy}:Props){
       <button className="text-button" onClick={stop}>Cancel</button>
     </div>:mixing?<div className="booth-deck">
       <div className="booth-sequence">
-        <strong>{sequence.length?sequence.join(' · '):'Tap up to five sounds'}</strong>
+        <button className="booth-bank" onClick={()=>select((bank+1)%banks.length)}
+          aria-label={'Next sound bank. '+name+', '+(bank+1)+' of '+banks.length} title="Next sound bank">
+          {name}<ChevronRight/>
+        </button>
+        <strong aria-live="polite">{sequence.length?sequence.join(' · '):'Tap up to five sounds'}</strong>
         <button className="icon" disabled={!sequence.length} onClick={()=>change()} aria-label="Undo last sound"><Undo2/></button>
       </div>
-      <div className="booth-pads">{pads.map(pad=>
+      <div className="booth-pads" role="group" aria-label={name+' sound pads'}>{pads.map(pad=>
         <button key={pad} disabled={sequence.length>=5} onClick={()=>change(pad)}>{pad}</button>)}</div>
     </div>:!take?<div className="booth-start">
       {access?<><p>Record a sound for this scene. Listen back before sharing.</p>
@@ -71,12 +80,12 @@ function Recorder({room,action,busy}:Props){
     {problem&&<p className="form-error" role="alert">{problem}</p>}
     {!meter&&clip&&<>
       <div className="booth-monitor">
-        <button className="booth-monitor-play" onClick={()=>playing!=null?stop():play([clip])}>
-          {playing!=null?<><Square/>Stop</>:<><Play/>Preview</>}
-          <Wave clip={clip}/>
+        <button className="booth-monitor-play" onClick={()=>playing===0?stop():play([clip])}>
+          {playing===0?<><Square/>Stop</>:<><Play/>Preview</>}
+          <Wave key={effect} clip={clip} active={playing===0}/>
         </button>
         <div className="booth-fx" role="group" aria-label="Sound effect">
-          {effects.map(fx=><button key={fx} aria-pressed={fx===effect} onClick={()=>{stop();apply(fx);void play([transform(mixing?compose(sequence):take,fx)])}}>{fx}</button>)}
+          {effects.map(fx=><button key={fx} aria-pressed={fx===effect} onClick={()=>{apply(fx);void play([transform(raw,fx)])}}>{fx}</button>)}
         </div>
       </div>
       <p className="booth-consent">{room.practice?'This sample stays in practice.':'Only share sounds you have permission to use. The room can hear your clip. Your name appears after voting.'}</p>
@@ -154,8 +163,8 @@ function Ballot({room,busy,action,socket}:LiveProps){
             aria-label={(playing===i?'Stop':'Play')+' clip '+(i+1)}
             onClick={()=>playing===i?stop():play([clips[i]],i)}>
             <span className="booth-number">{i+1}</span>
-            {room.display?<AudioLines/>:playing===i?<Square/>:<Play/>}
-            {owner?<Face player={owner} small/>:<Wave clip={clips[i]}/>}
+            {!room.display&&(playing===i?<Square/>:<Play/>)}
+            {owner?<Face player={owner} small/>:<Wave clip={clips[i]} active={listening===i}/>}
           </button>
           {reveal?<span className="booth-result">{best&&<Crown aria-label="Winner"/>}{votes}<Users aria-label="votes"/></span>:
             picked?<CheckCircle2 aria-label="Your vote"/>:i===mine?<span className="booth-own">Yours</span>:

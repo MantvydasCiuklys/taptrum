@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {Check, ChevronDown, ChevronRight, Clock3, LayoutGrid, SlidersHorizontal, Snowflake} from 'lucide-react'
-import {secondsFor,paceOptions,sizesBallot,turnOptions,usualTurns} from '../shared/timing.mjs'
+import {factsEach,secondsFor,paceOptions,sizesBallot,turnOptions,usualTurns} from '../shared/timing.mjs'
+import {friendGames} from '../shared/custom.mjs'
 import {guestLength} from '../shared/guestCards.mjs'
 import {Modal,ModalTitle} from './Dialog'
 import DifficultyControl from './DifficultyControl'
@@ -21,6 +22,10 @@ import './setup.css'
 function showTime(seconds:number){
   if(seconds<60)return seconds+'s'
   return Math.floor(seconds/60)+'m'+(seconds%60?' '+seconds%60+'s':'')
+}
+
+function openingTime(game:Room['game'],pace:number,players:number){
+  return showTime(game==='whosaid'?secondsFor(game,pace,'write',factsEach(players)):secondsFor(game,pace,undefined,0,players))
 }
 
 // The only topic these games have is the holidays, beside their usual mix.
@@ -243,15 +248,20 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         {room.playlist&&room.playlist.count<rounds&&<p className="fresh-cards">This game will end after {room.playlist.count} songs to avoid repeats.</p>}
         {game==='quiz'&&pack?.mode==='only'&&usable<rounds&&
           <p className="fresh-cards">The game will end after {usable===1?'one round':usable+' rounds'} to avoid repeating questions.</p>}
+        {friendGames.includes(game)&&deck&&!topics.length&&pack?.mode!=='only'&&<p className="fresh-cards">
+          {deck.fresh.toLocaleString()} of {deck.size.toLocaleString()} {room.family?'family':'built-in'} prompts unseen on this device.
+          {deck.fresh<needed&&' The deck reshuffles after the last one.'}
+        </p>}
       </fieldset>
       <fieldset>
         <legend>Timer</legend>
         <div className="segmented timer-options">
           {paceOptions.map(({label,value})=><button key={value} aria-pressed={value===pace} onClick={()=>setPace(value)}>
-            {showTime(secondsFor(game,value,undefined,0,players))}<span>{label}</span>
+            {openingTime(game,value,players)}<span>{label}</span>
           </button>)}
         </div>
-        {game==='brain'?<p>Writers get {showTime(secondsFor(game,pace,undefined,0,players))} to write two clues. The guesser then has {showTime(secondsFor(game,pace,'solve'))} to solve it.</p>:
+        {game==='whosaid'?<p>Write for {openingTime(game,pace,players)}, then take {showTime(secondsFor(game,pace,'vote'))} to guess each author.</p>:
+          game==='brain'?<p>Writers get {showTime(secondsFor(game,pace,undefined,0,players))} to write two clues. The guesser then has {showTime(secondsFor(game,pace,'solve'))} to solve it.</p>:
           sizesBallot(game)?<p>Voting time grows with the number of entries.</p>:
           secondsFor(game,1,undefined,0,players)<meta.seconds?<p>Turns get shorter in a big group, so everyone gets a go sooner.</p>:
           game==='intro'?<p>The host plays three clips, each longer than the last.</p>:
@@ -370,8 +380,9 @@ export default function GameSettings(props:Props&{sharing?:number}){
           {room.debate&&<span>Debate</span>}
           {room.playoffs&&<span>Playoffs</span>}
           {room.teamRelay&&<span>Team relay at 4+</span>}
-          <span>{turns?turns===1?'1 turn each':turns+' turns each':fixed&&room.game!=='echo'?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>
-          <span>{showTime(secondsFor(room.game,room.pace,undefined,0,Math.ceil(total/(room.turns??1))))}{room.game==='flip'?' each':''}</span>
+          <span>{room.game==='whosaid'?factsEach(players)===2?'1–2 facts each':'1 fact each':
+            turns?turns===1?'1 turn each':turns+' turns each':fixed&&room.game!=='echo'?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>
+          <span>{openingTime(room.game,room.pace??1,room.game==='whosaid'?players:Math.ceil(total/(room.turns??1)))}{room.game==='flip'?' each':''}</span>
           {length&&<span aria-label={'About '+length+' minutes'}>~{length} min</span>}
         </>}
         {(!categories||room.custom)&&topicLabel(room)&&<span>{topicLabel(room)}</span>}

@@ -57,15 +57,25 @@ export function apartAdvice(id:Game){
     'Everyone plays on their own screen. No call needed.'
 }
 
+// All players write at the same time, then vote once per submitted fact.
+// Small groups have a longer writing phase and a second optional fact.
+function factMinutes(players:number,pace=1){
+  const entries=factsEach(players)
+  const writing=secondsFor('whosaid',pace,'write',entries)
+  const voting=secondsFor('whosaid',pace,'vote')
+  return Math.ceil((writing+5+players*entries*(voting+8))/60)
+}
+
 export function minutes(id:Game,n:number){
   if(id==='story'&&n>0)return Math.ceil((Math.max(3,n)*3*games.story.seconds+35)/60)
   if(!games[id].seconds)return Infinity
   if(!games[id].lengths.length&&n>0){
     if(id==='echo')return Math.ceil(Math.max(n,games.echo.min)/(n>=8?2:1)*75/60)
     const count=Math.max(n,games[id].min)
-    const extra=id==='whosaid'?(count<=4?95:65):id==='frame'?150:0
-    const turn=id==='plot'||id==='frame'?30:id==='whosaid'?33:secondsFor(id,1,undefined,0,n)+(id==='jobs'||id==='tales'||id==='brain'?25:id==='edit'?35:0)+10
-    const laps=id==='whosaid'?factsEach(count):id==='frame'?1:usualTurns(count)
+    if(id==='whosaid')return factMinutes(count)
+    const extra=id==='frame'?150:0
+    const turn=id==='plot'||id==='frame'?30:secondsFor(id,1,undefined,0,n)+(id==='jobs'||id==='tales'||id==='brain'?25:id==='edit'?35:0)+10
+    const laps=id==='frame'?1:usualTurns(count)
     return Math.max(2,Math.ceil((extra+count*laps*turn)/60))
   }
   return parseInt(games[id].duration,10)
@@ -76,6 +86,7 @@ export function gameLength(id:Game,{rounds,turns,pace=1,players}:{rounds:number;
   if(!game.seconds||id==='cross')return
   if(id==='story')return Math.ceil((Math.max(3,players)*3*secondsFor(id,pace,undefined,0,players)+35)*rounds/60)
   const count=Math.max(players,game.min)
+  if(id==='whosaid')return factMinutes(count,pace)
   const slower=secondsFor(id,pace,undefined,0,count)-secondsFor(id,1,undefined,0,count)
   const [seconds,played]=game.lengths.length?[parseInt(game.duration,10)*60*rounds/game.rounds,rounds]:
     [minutes(id,count)*60*(turns?turns/usualTurns(count):1),count*(turns??1)]

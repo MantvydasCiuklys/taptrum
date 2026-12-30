@@ -1,11 +1,13 @@
 import {useDisplayPages} from './useDisplayPages'
 import {useDraft} from './useDraft'
-import {returnMovesOn,returnSends} from './returnKey'
+import {returnCloses,returnMovesOn,returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
 import {Check, CheckCircle2, LockKeyhole, Send, Users} from 'lucide-react'
 import {Face, Voters, type Props} from '../players'
 import {Prompt, Hint} from './controls'
 import NumberPad from './NumberPad'
+import FactIdea from './FactIdea'
+import {phraseKey} from '../../shared/clues.mjs'
 import './party.css'
 
 import './answer-details.css'
@@ -49,7 +51,7 @@ function ReadRoom({room,busy,action}:Props){
       <p className="phone-help">Next, guess how many people said yes.</p>
     </>:<>
       <h2>{room.prompt}</h2>
-      <p className="phone-help">Count your own answer too.</p>
+      <p className="phone-help">If you answered, count yourself too.</p>
       {host?<Responses room={room}/>:<>
         <NumberPad count={responses+1} picked={room.answer} disabled={busy||submitted} choose={send}/>
         <Hint positive={submitted} label={submitted?'Prediction locked in':'Tap a number to predict'}/>
@@ -68,31 +70,41 @@ function Write({room,action,busy}:Props){
   const host=room.me==='host'
   const fact=room.game==='whosaid'
   const max=fact?100:80
-  const caption=fact?'Share a fact':'Write a one-liner'
+  const caption=fact?host?'Share a fact':undefined:'Write a one-liner'
   const answered=room.answer!==undefined
+  const value=text.trim()||(pair?second.trim():'')
+  const extra=pair&&text.trim()?second.trim():''
+  const duplicate=!!extra&&phraseKey(extra)===phraseKey(value)
   const send=()=>{
-    if(!busy&&!answered&&text.trim())action({type:'answer',round:room.round,value:text.trim(),second:second.trim()||undefined})
+    if(!busy&&!answered&&value&&!duplicate)action({type:'answer',round:room.round,value,second:extra||undefined})
   }
   // A half-written fact is personal, so it stays on the phone.
   useLastCall(room,fact||answered,send)
-  const help=fact?'Choose something you’re happy to share. Leave out your name.':'Make it funny. The group will vote for their favorite reply.'
+  const help=fact?'Share only what you’re comfortable with. Leave your name out.':'Make it funny. The group will vote for their favorite reply.'
   return <>
-    <Prompt title={room.prompt} caption={caption}/>
+    {(!fact||host||!answered)&&<Prompt title={room.prompt} caption={caption}/>}
     {host?<><p className="lead">Write on your phone. {help}</p><Responses room={room}/></>:
-    room.answer!==undefined?<><Hint label={fact?'Fact sent':'Reply sent'} positive/><p className="phone-help">Next, everyone votes.</p></>:
-    <form className="write-entry" onSubmit={e=>{
+    answered?<><Hint label={fact?extra?'Facts sent':'Fact sent':'Reply sent'} positive/>
+      <p className="phone-help">{fact?'Next, guess who wrote each fact.':'Next, everyone votes.'}</p></>:
+    <form className={'write-entry'+(fact?' fact-entry':'')} onSubmit={e=>{
       e.preventDefault()
       send()
     }}>
-      <p>{help}{fact?' It’s only sent when you tap the button.':' If time runs out, we send what you have.'}</p>
-      <textarea {...pair?returnMovesOn:returnSends} value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
+      <p>{fact?'Leave out your name. Nothing is shared until you tap Send.':help+' If time runs out, we send what you have.'}</p>
+      {fact&&<FactIdea/>}
+      <textarea {...pair?returnMovesOn:fact?returnCloses:returnSends} value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
         aria-label={fact?'Your fact':'Your reply'} maxLength={max} autoComplete="off"
         placeholder={fact?'I once…':'Your reply'}/>
-      {pair&&<textarea {...returnSends} value={second} onChange={e=>setSecond(e.target.value.replace(/\n+/g,' '))} rows={2}
+      {pair&&<textarea {...returnCloses} value={second} onChange={e=>setSecond(e.target.value.replace(/\n+/g,' '))} rows={2}
         aria-label="A second fact" maxLength={max} autoComplete="off" placeholder="Add another (optional)"/>}
+      {duplicate&&<p role="alert">Change one fact or leave the second blank.</p>}
       <div>
-        <span>{pair?'':text.length+' / '+max}</span>
-        <button className="primary" disabled={busy||!text.trim()}>Send {pair&&second.trim()?'facts':fact?'fact':'reply'}<Send/></button>
+        {pair?<span className="fact-count">
+          <span>100 per fact</span>
+          <span>{text.length} / {max}</span>
+          <span>{second.length} / {max}</span>
+        </span>:<span>{text.length} / {max}</span>}
+        <button className="primary" disabled={busy||!value||duplicate}>Send {extra?'facts':fact?'fact':'reply'}<Send/></button>
       </div>
     </form>}
   </>

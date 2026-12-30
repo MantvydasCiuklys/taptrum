@@ -198,6 +198,27 @@
   .compact-picker .category-list{grid-area:2/2/5/3}
 }
 
+/* Reserve a scrollable row for results when the keyboard takes half the screen. */
+.category-picker[data-short]{
+  top:calc(var(--picker-top) + 6px);bottom:auto;margin-block:0;max-height:calc(var(--picker-height) - 12px)
+}
+.category-picker[data-short] .dialog-content{height:calc(var(--picker-height) - 14px);padding:10px 12px;min-height:0}
+.category-picker[data-short] h2{font-size:19px;line-height:24px;margin-bottom:10px;padding-right:127px}
+.category-picker[data-short] .dismiss{top:3px;right:8px;height:38px;min-width:38px}
+.category-picker[data-short] .category-modes{gap:5px;margin-bottom:6px}
+.category-picker[data-short] .category-modes button{display:block;font-size:13px;min-height:42px;padding:5px;text-align:center}
+.category-picker[data-short] .category-modes :is(small,svg),.category-picker[data-short] .flip-adult-note{display:none}
+.category-picker[data-short] .category-tools{position:absolute;top:2px;right:55px;margin:0}
+.category-picker[data-short] .category-tools>span{display:none}
+.category-picker[data-short] .category-list{min-height:52px;margin-top:0}
+.category-picker[data-short] .category-list button{min-height:44px;padding:6px 9px}
+.category-picker[data-short] .category-list p{padding:8px}
+.category-picker[data-short] .category-widen{font-size:12px;line-height:1.25;min-height:38px}
+.category-picker[data-short] .category-footer{padding-top:6px;margin-top:0;gap:6px}
+.category-picker[data-short] .category-footer button{min-height:44px;min-width:75px}
+.category-picker[data-short] .category-footer strong{font-size:14px}
+.category-picker[data-short] .category-footer small{font-size:12px}
+
 .quiz-level{
   display:flex;align-items:center;justify-content:space-between;gap:9px 12px;flex-wrap:wrap;container:quiz-mode / inline-size;
   margin:-5px 0 18px;font-size:14px;font-weight:580;color:var(--text);text-align:left

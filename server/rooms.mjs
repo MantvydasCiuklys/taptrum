@@ -40,7 +40,7 @@ import { finishGuestCards, forgetGuestCards, guestView, setGuestMode, submitGues
 import { chooseSketch, sketchDeal } from './sketch.mjs'
 import { openClue } from './identity.mjs'
 import { reviewMatches } from './social-rounds.mjs'
-import { questionKey } from '../shared/custom.mjs'
+import { friendGames, questionKey, socialKey } from '../shared/custom.mjs'
 import { submitSketch } from './frame.mjs'
 import { contribute, relayView, selectPrint, showChain } from './relay.mjs'
 import { check, cleanText, finishScoring, InvalidAction, submit, turnView } from './rules.mjs'
@@ -665,11 +665,14 @@ function beginRound(room, startAt = Date.now(), replacement = false) {
   else room.card = dealFriendCard(room, plannedRounds(room)) ?? takeCustom(room) ?? deal(room)
   if (room.game === 'quiz' || room.game === 'vault') {
     (room.questionsThisGame ??= []).push(questionKey(room.card.question))
+  } else if (friendGames.includes(room.game)) {
+    (room.questionsThisGame ??= []).push(socialKey(room.game, room.card))
   }
   if (['draw','mime','describe'].includes(room.game)) {
     const performer = room.order[room.round - 1]
     if (room.game === 'draw') room.drawer = performer
     else room.performance = { performer, solved: 0, marks: [] }
+    if (room.game === 'describe') room.performance.referee = refereeFor(room)
   }
   if (!untimed) startClock(room, startAt)
 }
@@ -1286,9 +1289,6 @@ function hostAction(room, action, seat) {
       check(typeof action.enabled === 'boolean', 'Choose a display size.')
       room.tvDistance = action.enabled
       break
-    case 'playlist':
-      check(!room.family, 'Family mode uses the included tracks.')
-      return setPlaylist(room, seat, action.titles)
     case 'highlight': {
       check(seat === room.host, 'Only the host can present highlights.')
       if (action.page === null) {
@@ -1309,6 +1309,9 @@ function hostAction(room, action, seat) {
       room.highlights = { position:position(room), page:action.page }
       break
     }
+    case 'playlist':
+      check(!room.family, 'Family mode uses the included tracks.')
+      return setPlaylist(room, seat, action.titles)
     case 'playHere': {
       check(room.phase === 'lobby', 'Return to the lobby to join as a player.')
       check(!room.host.playerId, 'You’re already playing on this device.')
@@ -1589,12 +1592,15 @@ function hostAction(room, action, seat) {
   }
 }
 
+const performancePoints = 250
+
 function perform(room, seat, { type, round, turnIndex, solved, guesser }) {
   const turn = room.performance
   check(room.phase === 'play' && room.round === round && room.endAt > Date.now(), 'This turn has ended.')
   const player = room.game === 'flip' ? flipPlayer(room, seat) : seat
   const foul = type === 'foul'
-  if (foul) check(turn && seat.id === refereeFor(room), 'Only the referee can call a slip.')
+  const referee = turn?.referee
+  if (foul) check(turn && seat.id === referee, 'Only the referee can call a slip.')
   else check(turn && player && (turn.stealer ?? turn.performer) === player.id, 'Only the current performer can mark a card.')
   check(room.game !== 'flip' || !room.card.stage, 'Wait for the first word.')
   check(turnIndex === turn.marks.length + (turn.stealer ? 2 : 1), 'That card has already been marked.')
@@ -1609,12 +1615,13 @@ function perform(room, seat, { type, round, turnIndex, solved, guesser }) {
   const friend = room.game === 'flip' || !solved ? undefined :
     room.players.find(p => p.id === guesser && p !== player && p.token !== null)
   check(room.game === 'flip' || !solved || friend, 'Choose who guessed it.')
-  check(!friend || friend.id !== refereeFor(room), 'The referee can’t score this turn.')
-  turn.marks.push({ word: room.card.word, solved, ...(friend ? { guesser: friend.id } : {}), ...(foul ? { foul } : {}) })
+  check(!friend || friend.id !== referee, 'The referee can’t score this turn.')
+  turn.marks.push({ word: room.card.word, solved, ...(friend ? { guesser: friend.id } : {}),
+    ...(foul ? { foul } : referee ? { referee } : {}) })
   if (solved) {
     turn.solved++
-    player.gain += room.game === 'flip' ? 1 : 250
-    if (friend) friend.gain += 250
+    player.gain += room.game === 'flip' ? 1 : performancePoints
+    if (friend) friend.gain += performancePoints
   }
   // Deal the next prompt without restarting the shared, extendable timer.
   const next = room.game === 'flip' ? nextFlipCard(room, player.id) : takeGuestPrompt(room, player.id) ?? takeCustom(room) ?? deal(room)
@@ -1623,6 +1630,45 @@ function perform(room, seat, { type, round, turnIndex, solved, guesser }) {
     return revealRound(room)
   }
   room.card = next
+  if (room.game === 'describe') turn.referee = refereeFor(room)
+}
+
+// Change the result on a played card without re-dealing it, losing the
+// current prompt or resetting a timer. A referee's slip stays final.
+function correctPerformance(room, player, { round, index, revision, guesser }) {
+  const turn = room.performance
+  const reveal = room.phase === 'reveal'
+  check((room.game === 'mime' || room.game === 'describe') && turn && round === room.round &&
+    (reveal || (room.phase === 'play' && room.endAt > Date.now())), 'This turn is closed.')
+  check(player.id === turn.performer && player.token !== null, 'Only the performer can correct this score.')
+  check(Number.isInteger(index) && index >= 0 && index < turn.marks.length &&
+    (reveal || index === turn.marks.length - 1), 'Pick the last card or wait for results.')
+  const mark = turn.marks[index]
+  check(!mark.foul, 'The referee called a slip on this card.')
+  check(revision === (mark.revision ?? 0), 'This card has already been corrected.')
+  // Referees can change when phones disconnect. Exclude whoever saw
+  // this particular word, even if somebody else now has the buzzer.
+  const friend = room.players.find(p => p.id === guesser && p !== player && p.id !== mark.referee && p.token !== null)
+  check(guesser === null || friend, 'Choose a guesser or mark this card as passed.')
+  if (mark.guesser === friend?.id) return
+  const previous = room.players.find(p => p.id === mark.guesser)
+  function adjust(p, role, delta) {
+    if (!p || !delta) return
+    p.gain += delta * performancePoints
+    // Reveal has already committed the gains and the night's awards.
+    if (reveal) {
+      p.score += delta * performancePoints
+      noteFeat(p, role, delta)
+    }
+  }
+  const change = Number(!!friend) - Number(mark.solved)
+  adjust(player, 'performer', change)
+  adjust(previous, 'guesser', -1)
+  adjust(friend, 'guesser', 1)
+  turn.solved += change
+  mark.solved = !!friend
+  mark.guesser = friend?.id
+  mark.revision = revision + 1
 }
 
 function setPosterConsent(room, player, allow) {
@@ -1704,7 +1750,7 @@ export function playAction(room, seat, action) {
   if (action.type === 'passHost' || action.type === 'takeHost') return changeHost(room, seat, action)
   // Phone and TV can advance at the same moment. Ignore stale button presses.
   if (action.position != null || action.type === 'cross' || action.type === 'aim' || action.type === 'tagBag' ||
-      action.type === 'challengeQuestion' || action.type === 'reviewQuestion' ||
+      action.type === 'challengeQuestion' || action.type === 'reviewQuestion' || action.type === 'performFix' ||
       (room.replacement && ['answer','next','vote','reveal'].includes(action.type)) ||
       action.type === 'tiebreakAnswer' || action.type === 'decideTie' ||
       (room.game === 'shop' && ['answer', 'reveal', 'next'].includes(action.type)) ||
@@ -1793,6 +1839,7 @@ export function playAction(room, seat, action) {
   if (action.type === 'nominate') return nominate(room, player, action.game)
   if (action.type === 'skipTonight') return skipTonight(room, player, action.game)
   if (action.type === 'perform' || action.type === 'foul') return perform(room, player, action)
+  if (action.type === 'performFix') return correctPerformance(room, player, action)
   if (action.type === 'flipFix' || action.type === 'flipHold') {
     check(room.game === 'flip' && room.phase === 'reveal' && action.round === room.round, 'This turn is closed.')
     if (action.type === 'flipFix') correctFlip(room, player, action)

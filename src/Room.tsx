@@ -163,7 +163,7 @@ function PhoneScore({room}:{room:Room}){
     {reveal?<section className={'my-score my-result'+(me.gain>0?' gained':'')} aria-label="Your result">
       <span className="my-gain">
         {verdict&&<small>{verdict}</small>}
-        <strong>{me.gain>0?'+'+me.gain.toLocaleString():'No points'}</strong>
+        <strong>{me.gain>0?'+'+me.gain.toLocaleString():room.game==='whosaid'&&room.isAuthor?'Your fact':'No points'}</strong>
       </span>
       <span className="my-total">
         <b>{me.score.toLocaleString()} pts</b>

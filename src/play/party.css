@@ -19,6 +19,32 @@
 .write-entry textarea:focus{border-color:var(--accent);outline:none}
 .write-entry>div{justify-content:space-between}
 .write-entry>div span{font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+.fact-idea{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:9px 12px;
+  margin:14px 0 0;background:var(--panel);border:1px solid var(--line-hi);border-radius:13px;
+  color:var(--accent);font:600 15px/1.35 var(--body);text-align:left;letter-spacing:-.01em
+}
+.fact-idea span{flex:1;text-wrap:pretty}
+.fact-idea svg{width:18px;height:18px;flex:none}
+.fact-idea:hover{border-color:var(--accent)}
+.fact-entry textarea{display:block;margin:10px 0;font-size:18px;padding:12px 14px;min-height:0;line-height:1.35}
+.fact-entry textarea:has(+textarea){height:76px}
+@media(pointer:coarse){.fact-entry textarea{resize:none}}
+.fact-entry p{font-size:15px;line-height:1.4}
+.fact-entry p[role=alert]{color:#ffb677;margin:8px 0}
+.fact-entry>div span{font-size:13px}
+.fact-count span:not(:first-child),.fact-entry:has(textarea:focus) .fact-count span:first-child{display:none}
+.fact-entry:has(textarea:first-of-type:focus) .fact-count span:nth-child(2),
+.fact-entry:has(textarea+textarea:focus) .fact-count span:last-child{display:inline}
+@media(max-height:720px) and (max-width:480px){
+  .theme-whosaid .match.player:has(.fact-entry) .gameplay{margin-block:27px 12px}
+  .theme-whosaid .match.player:has(.fact-entry) .question{margin-bottom:8px}
+  .theme-whosaid .match.player:has(.fact-entry) .my-score{padding-block:9px}
+  .fact-entry textarea{font-size:16px;padding:9px 12px}
+  .fact-entry textarea:has(+textarea){height:64px}
+  .fact-entry>p{font-size:14px}
+  .fact-idea{font-size:14px;margin-top:8px}
+}
 .reply-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .host .reply-grid:has(>:nth-child(7)){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .vote.reply{flex-direction:column;min-width:0;align-items:stretch;justify-content:center;gap:10px;font-size:clamp(18px,1.56vw,24px);overflow-wrap:anywhere;line-height:1.35}
@@ -61,7 +87,7 @@
 .number-note{flex-basis:100%;width:100%;margin-top:10px;text-align:center;color:#ffb677;font-size:15px}
 /* With the keyboard open, the text and its button come first. */
 @media(max-width:760px) and (max-height:560px){
-  .player .write-entry>p{display:none}
+  .player .write-entry>p:not([role=alert]){display:none}
   .player .write-entry textarea{height:4.2em;min-height:0}
 }
 .answer-status .gone{display:inline-flex;align-items:center;gap:6px}

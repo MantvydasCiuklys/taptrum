@@ -9,6 +9,7 @@ import type {Room} from '../protocol'
 import {play} from '../sound'
 import {duration} from './round'
 import {useFlipTilt} from './useFlipTilt'
+import {useDisplayPages} from './useDisplayPages'
 import TurnBoard,{useSeconds} from './TurnBoard'
 import './flip.css'
 
@@ -128,6 +129,8 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
   const actor=room.players.find(p=>p.id===room.performer)!
   const next=room.players.find(p=>p.id===room.flip?.next)
   const cards=room.performance??[]
+  const size=room.tvDistance?4:6
+  const {visible,index:page,pages}=useDisplayPages(room,cards,size,3900)
   const {stealer,stealResult,teams}=room.flip!
   const bonus=room.players.find(p=>p.id===stealer)
   const canEditSteal=!!bonus&&!room.display&&!room.practice&&(room.sharedPhone||room.me===stealer)
@@ -148,6 +151,7 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
     {!skipped&&<div className="flip-summary">
       <span>{room.passed} passed</span>
       {longest>1&&<span><Flame/>{longest} in a row</span>}
+      {pages>1&&<span>Page {page+1} / {pages}</span>}
     </div>}
     {next&&<div className="flip-handoff">
       <span className="flip-next" data-club={teamOf(room,next.id)}>{next.id===room.me?'You’re up next':room.sharedPhone?'Pass to '+next.name:'Up next · '+next.name}{!!room.endAt&&!room.flow&&' in '+seconds+'s'}</span>
@@ -171,8 +175,9 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
     {teams&&<Teams room={room}/>}
     {best&&!mine&&<p className="flip-best"><Hand/>{room.players.find(p=>p.id===best)?.name} gave the best clues · +2</p>}
     {mine&&cards.length>0&&<p>Tap a card to correct a score.</p>}
-    {(!room.display||cards.length<=8)&&cards.length>0&&<div className="flip-log">
-      {cards.map(({word,solved},index)=>{
+    {cards.length>0&&<div className="flip-log" data-columns={room.display?Math.min(size/2,visible.length):undefined}>
+      {visible.map(({word,solved},i)=>{
+        const index=page*size+i
         const content=<>{solved?<Check aria-label="Correct"/>:<SkipForward aria-label="Passed"/>}<span>{word}</span></>
         return mine?<button key={index} aria-pressed={solved} disabled={busy}
           onClick={()=>action({type:'flipFix',index,round:room.round,solved:!solved})}>{content}</button>:

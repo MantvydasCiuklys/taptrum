@@ -32,6 +32,10 @@ const GameSettings=lazy(()=>import('./Setup'))
 const FlipRoster=lazy(()=>import('./FlipRoster'))
 const LocalSongs=lazy(()=>import('./music/LocalSongs'))
 
+function FamilyLabel(){
+  return <small className="family-label"><ShieldCheck aria-hidden="true"/>Family mode</small>
+}
+
 function EditGuest({room,me,action,busy,close}:Props&{me:Player;close:()=>void}){
   const [name,rename]=useState(me.name)
   const [avatar,select]=useState(me.avatar)
@@ -149,7 +153,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
     {!room.unpicked&&<section className="panel instructions">
       <GameArt id={room.game} priority size="thumb"/>
       <div>
-        <h1>{game.title}</h1>
+        <h1>{game.title}{room.family&&<FamilyLabel/>}</h1>
         <p>{room.closeWords&&<b>Close words. </b>}{rulesFor(room.game,room)}</p>
         {room.queue.length>0&&<p className="then">Up next · {games[room.queue[0]].title}</p>}
       </div>
@@ -199,7 +203,8 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   return <main className={'room lobby'+(room.hosting?' host-phone':'')}>
     <div className="lobby-title">
       {!room.unpicked&&<GameArt id={room.game} priority/>}
-      <h1>{room.unpicked?room.family?'Family room':'Party room':game.title}{room.group&&<small title={room.group.name}>with {room.group.name}</small>}
+      <h1>{room.unpicked?room.family?'Family room':'Party room':game.title}{!room.unpicked&&room.family&&<FamilyLabel/>}
+        {room.group&&<small title={room.group.name}>with {room.group.name}</small>}
         {room.queue.length>0&&<small className="then">Then {games[room.queue[0]].title}{room.queue.length>1&&' +'+(room.queue.length-1)}</small>}</h1>
       <NightButton room={room} action={action} busy={busy}/>
       {!room.unpicked&&<button className="secondary small change-game" aria-label="Change game" title="Change game" onClick={()=>setChanging(true)}>

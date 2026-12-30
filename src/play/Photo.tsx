@@ -1,9 +1,10 @@
-import {useRef,useState} from 'react'
-import {Camera,CheckCircle2,ChevronLeft,ChevronRight,Crown,Images,LockKeyhole,Send,Users,X} from 'lucide-react'
+import {useEffect,useRef,useState} from 'react'
+import {Camera,CheckCircle2,ChevronLeft,ChevronRight,Crown,EyeOff,Images,LockKeyhole,Send,Users,X} from 'lucide-react'
 import {Modal,ModalTitle} from '../Dialog'
 import {Face,type Props} from '../players'
 import {Prompt,Hint} from './controls'
 import {Responses} from './Responses'
+import PhotoCover from './PhotoCover'
 import './photo.css'
 
 const jpegPrefix='data:image/jpeg;base64,'
@@ -41,30 +42,35 @@ async function preparePhoto(file:File){
   try{
     image.src=source
     try{await image.decode()}catch{throw Error('This browser couldn’t read the photo. Try a JPEG or PNG.')}
-    const w=image.naturalWidth,h=image.naturalHeight
-    const canvas=document.createElement('canvas')
-    const ctx=canvas.getContext('2d')
-    if(!ctx)throw Error('Couldn’t prepare this photo. Try another or pass.')
-    for(const side of [768,576,432,320,240]){
-      const scale=Math.min(1,side/Math.max(w,h))
-      canvas.width=Math.round(w*scale)
-      canvas.height=Math.round(h*scale)
-      if(Math.min(canvas.width,canvas.height)<8)break
-      ctx.fillStyle='#161619'
-      ctx.fillRect(0,0,canvas.width,canvas.height)
-      ctx.imageSmoothingQuality='high'
-      ctx.drawImage(image,0,0,canvas.width,canvas.height)
-      for(const quality of [.84,.65,.48]){
-        const preview=canvas.toDataURL('image/jpeg',quality)
-        if(preview.startsWith(jpegPrefix)&&preview.length<=60000)return canvasJPEG(preview)
-      }
-    }
-    throw Error('Try a less panoramic photo or a smaller image.')
+    return preparePreview(image)
   }finally{URL.revokeObjectURL(source)}
+}
+
+function preparePreview(image:HTMLImageElement|HTMLCanvasElement){
+  const w=image.width,h=image.height
+  const canvas=document.createElement('canvas')
+  const ctx=canvas.getContext('2d')
+  if(!ctx)throw Error('Couldn’t prepare this photo. Try another or pass.')
+  for(const side of [768,576,432,320,240]){
+    const scale=Math.min(1,side/Math.max(w,h))
+    canvas.width=Math.round(w*scale)
+    canvas.height=Math.round(h*scale)
+    if(Math.min(canvas.width,canvas.height)<8)break
+    ctx.fillStyle='#161619'
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(image,0,0,canvas.width,canvas.height)
+    for(const quality of [.84,.65,.48]){
+      const preview=canvas.toDataURL('image/jpeg',quality)
+      if(preview.startsWith(jpegPrefix)&&preview.length<=60000)return canvasJPEG(preview)
+    }
+  }
+  throw Error('Try a less panoramic photo or a smaller image.')
 }
 
 function PickPhoto({room,action,busy}:Props){
   const [preview,setPreview]=useState('')
+  const [cover,edit]=useState(false)
   const [error,warn]=useState('')
   const [reading,load]=useState(false)
   const input=useRef<HTMLInputElement>(null)
@@ -82,6 +88,7 @@ function PickPhoto({room,action,busy}:Props){
   return <section className="photo-pick">
     {preview?<div className="photo-preview">
       <span><LockKeyhole/>Private preview</span>
+      <button className="cover-start" aria-label="Cover details" disabled={blocked} onClick={()=>edit(true)}><EyeOff/>Cover</button>
       <button className="icon" aria-label="Remove photo" disabled={blocked} onClick={()=>setPreview('')}><X/></button>
       <img src={preview} alt="Your selected photo"/>
     </div>:<div className="photo-intro">
@@ -101,16 +108,34 @@ function PickPhoto({room,action,busy}:Props){
       else input.current?.click()
     }}><Images/>{reading?'Preparing preview…':preview?'Change photo':room.practice?'Choose sample photo':'Choose photo'}</button>
     <button className="text-button photo-pass" disabled={blocked} onClick={()=>send('pass')}>Pass and still vote</button>
+    {cover&&preview&&<PhotoCover preview={preview} paused={!!room.pausedMs} close={()=>edit(false)} apply={canvas=>{
+      setPreview(preparePreview(canvas))
+      edit(false)
+    }}/>}
   </section>
 }
 
 function Gallery({room,action,busy}:Props){
   const [opened,open]=useState<number>()
+  const swipe=useRef<{x:number;y:number;id:number}|null>(null)
   const reveal=room.phase==='reveal'
   const host=room.me==='host'
   const entries=room.photo?.entries??[]
   const mine=host?undefined:room.photo?.mine
   const count=entries.length
+  useEffect(()=>{
+    if(opened===undefined||count<2||room.pausedMs)return
+    function move(event:KeyboardEvent){
+      if(!document.activeElement?.closest('dialog.photo-zoom'))return
+      if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+        event.preventDefault()
+        const step=event.key==='ArrowRight'?1:-1
+        open(n=>n===undefined?undefined:(n+step+count)%count)
+      }
+    }
+    document.addEventListener('keydown',move)
+    return ()=>document.removeEventListener('keydown',move)
+  },[opened,count,room.pausedMs])
   const highest=Math.max(0,...entries.map(entry=>entry.votes??0))
   const tied=highest>0&&entries.filter(entry=>entry.votes===highest).length>1
   const onlyMine=count===1&&mine===0
@@ -143,9 +168,22 @@ function Gallery({room,action,busy}:Props){
     </div>
     {canVote&&<button className="text-button photo-pass" disabled={busy} onClick={()=>vote('pass')}>Skip vote</button>}
     {active&&opened!==undefined&&!room.pausedMs&&<Modal close={()=>open(undefined)} className="photo-zoom">
-      <ModalTitle>Photo {opened+1} of {count}</ModalTitle>
+      <ModalTitle aria-live="polite">Photo {opened+1} of {count}</ModalTitle>
       <p>{room.prompt}</p>
-      <img src={active.src} alt={'Photo '+(opened+1)}/>
+      <img src={active.src} alt={'Photo '+(opened+1)} draggable={false}
+        onPointerDown={e=>{
+          if(!e.isPrimary||e.button!==0||count<2)return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          swipe.current={x:e.clientX,y:e.clientY,id:e.pointerId}
+        }}
+        onPointerCancel={()=>{swipe.current=null}}
+        onPointerUp={e=>{
+          const start=swipe.current
+          swipe.current=null
+          if(start?.id!==e.pointerId)return
+          const dx=e.clientX-start.x
+          if(Math.abs(dx)>Math.max(40,Math.abs(e.clientY-start.y)*1.5))open((opened+count-Math.sign(dx))%count)
+        }}/>
       <div className="photo-flip">
         {count>1&&<button className="secondary" aria-label="Previous photo" onClick={()=>open((opened+count-1)%count)}><ChevronLeft/></button>}
         {canVote&&opened!==mine?<button className="primary" disabled={busy} onClick={()=>vote(opened)}>Vote for #{opened+1}</button>:

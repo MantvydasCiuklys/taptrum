@@ -48,8 +48,10 @@ export function useBooth(paused:boolean){
   }
 
   async function play(clips:string[],start=0){
+    let request:AbortSignal|undefined
     try{
       const {ctx,ready,signal}=activate()
+      request=signal
       await ready
       function next(offset:number){
         if(signal.aborted)return
@@ -60,8 +62,11 @@ export function useBooth(paused:boolean){
           buffer.copyToChannel(samples,0)
           const src=ctx.createBufferSource(),gain=ctx.createGain()
           src.buffer=buffer
-          // Keep the output below full scale even for a very loud clip.
-          gain.gain.value=.65
+          // Cap both peak gain and average energy. A sustained buzz should
+          // not blast the room when it follows a short, quiet recording.
+          let energy=0
+          for(const level of samples)energy+=level*level
+          gain.gain.value=Math.min(.65,.13/Math.max(.001,Math.sqrt(energy/samples.length)))
           src.connect(gain).connect(ctx.destination)
           const halt=()=>{src.onended=null;src.stop();src.disconnect();gain.disconnect()}
           signal.addEventListener('abort',halt,{once:true})
@@ -71,12 +76,19 @@ export function useBooth(paused:boolean){
             gain.disconnect()
             next(offset+1)
           }
-          setPlaying(start+offset)
+          if(offset){
+            // The gap separates two takes. Send the TV cue when the next
+            // clip starts so a short take never looks like the previous one.
+            const nextCue=window.setTimeout(()=>{
+              if(!signal.aborted)setPlaying(start+offset)
+            },280)
+            signal.addEventListener('abort',()=>clearTimeout(nextCue),{once:true})
+          }else setPlaying(start)
           src.start(ctx.currentTime+(offset ? .28 : 0))
         }catch{stop();warn(noSound)}
       }
       next(0)
-    }catch{stop();warn(noSound)}
+    }catch{if(!request?.aborted){stop();warn(noSound)}}
   }
 
   async function record(save:(audio:string)=>void){

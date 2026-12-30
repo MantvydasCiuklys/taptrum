@@ -34,3 +34,15 @@ export function twoOptions(text) {
   const [one, two] = parts.map(part => part.charAt(0).toUpperCase() + part.slice(1))
   if (parts.length === 2 && one && two && one.toLowerCase() !== two.toLowerCase()) return [one, two]
 }
+
+// Guest, host and built-in prompts can describe the same card. In Split
+// Decision, “Tea | Coffee” and “Would you rather coffee or tea?” are one vote.
+const promptText = text => questionKey(text.replace(/[‘’]/gu, "'").replace(/[“”]/gu, '"'))
+export function socialKey(game, card) {
+  if (game === 'dilemma') {
+    const pair = Array.isArray(card) ? card : twoOptions(card)
+    if (pair) return JSON.stringify(pair.map(promptText).sort())
+  }
+  const value = promptText(typeof card === 'string' ? card : card.prompt)
+  return game === 'likely' ? value.replace(/^who(?:'s| is) most likely to /u, '') : value
+}

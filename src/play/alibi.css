@@ -126,8 +126,10 @@
 @media(max-height:480px) and (orientation:landscape){
  .room.match.player:has(.alibi-game){padding-block:5px;width:min(94%,820px);max-width:820px}
  .room.match.player:has(.alibi-game) .gameplay{margin-block:20px 8px}
- .player .alibi-clues,.player .alibi-report{grid-template-columns:repeat(3,minmax(0,1fr))}
- .player .alibi-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .player .alibi-clues{grid-template-columns:repeat(3,minmax(0,1fr))}
+ @container alibi (min-width:480px){
+   .player .alibi-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+ }
  .player .alibi-options:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
  .player .alibi-steps{margin-block:7px}
  .player .alibi-steps button{display:flex;justify-content:center;align-items:center;min-height:43px;padding:5px}

@@ -7,6 +7,9 @@ const trivia = [
   'Vocabulary', 'World', 'World cities', 'World food', 'World travel',
 ]
 const topics = {
+  // These voting games use dedicated family cards. Seasonal topics and
+  // player-authored cards stay out of family rooms.
+  likely: [], dilemma: [], readroom: [],
   quiz: trivia,
   vault: trivia,
   flip: ['Actions', 'Animals', 'Objects', 'Sports', 'Food & drink', 'Games & toys', 'Jobs',

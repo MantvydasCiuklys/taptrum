@@ -1,6 +1,6 @@
 dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh;max-width:96vw;text-align:left}
-.practice-modal .dialog-content{padding:23px 26px 0}
-.practice-modal .dismiss{z-index:3}
+.practice-modal>.dialog-content{padding:23px 26px 0}
+.practice-modal>.dialog-content>.dismiss{z-index:3}
 .sample-intro,.sample-guide,.sample-footer,.sample-switch,.sample-pane>h3,.sample-switch button{display:flex;align-items:center;gap:11px}
 .sample-intro{padding-right:38px;gap:16px}
 .sample-intro img{width:90px;height:58px;object-fit:cover;border-radius:12px}
@@ -111,7 +111,7 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
 /* On laptops the title and guide can share a row. Reserve space for the
    exit button while keeping both device previews within the viewport. */
 @media(min-width:991px){
- .practice-modal .dialog-content{padding-top:17px}
+ .practice-modal>.dialog-content{padding-top:17px}
  .practice-modal .rehearsal{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:center}
  .practice-modal .sample-intro{padding:0;gap:12px;max-width:360px}
  .practice-modal .sample-intro img{width:78px;height:52px}
@@ -146,7 +146,7 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .sample-footer button{flex:1}
 }
 @media(max-width:620px){
- .practice-modal .dialog-content{padding:20px 16px 0}
+ .practice-modal>.dialog-content{padding:20px 16px 0}
  .sample-intro img{width:58px;height:47px;border-radius:9px}
  .sample-intro{gap:12px}
  .sample-intro div>span{font-size:12px}
@@ -170,8 +170,8 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .sample-side.player .draw-grid .sketch-board{max-width:48dvh;margin:auto}
 }
 @media(max-width:990px) and (max-height:740px){
- .practice-modal .dialog-content{padding:12px 12px 0}
- .practice-modal .dismiss{top:12px;right:12px;min-width:40px;height:40px}
+ .practice-modal>.dialog-content{padding:12px 12px 0}
+ .practice-modal>.dialog-content>.dismiss{top:12px;right:12px;min-width:40px;height:40px}
  .sample-intro{padding-right:44px;gap:8px}
  .sample-intro img{width:42px;height:42px}
  .sample-intro div>span{font-size:12px}
@@ -224,8 +224,8 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
    The play area scrolls independently and resets on each step. */
 @media(min-width:540px) and (max-width:990px) and (max-height:500px){
  dialog.practice-modal{--rail:clamp(182px,32vw,270px);width:96vw;max-height:96dvh}
- .practice-modal .dialog-content{padding-bottom:12px}
- .practice-modal .dismiss{left:calc(var(--rail) - 28px);right:auto}
+ .practice-modal>.dialog-content{padding-bottom:12px}
+ .practice-modal>.dialog-content>.dismiss{left:calc(var(--rail) - 28px);right:auto}
  .rehearsal{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;column-gap:12px;align-items:start}
  .sample-intro img,.sample-intro .sample-cast{display:none}
  .sample-intro{min-height:40px}
@@ -431,6 +431,11 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
 
 /* The shared game rules expect the whole viewport in landscape. Practice
    also needs a guide rail, so size controls to the remaining pane. */
+@media(min-width:540px) and (max-width:700px) and (max-height:500px){
+ .sample-side.match.host .picture-wall article h2{font-size:14px}
+ .sample-side.match.host .picture-original h2 svg{display:none}
+ .sample-side.match.player .spotlight .quiz-grid{grid-template-columns:1fr}
+}
 @media(min-width:540px) and (max-width:990px) and (max-height:500px){
  .sample-side.match.player .relay-entry:has(.sketch-tools){display:block}
  .sample-side.match.player .relay-entry:has(.sketch-tools) .sketch-board{display:block}
@@ -614,7 +619,7 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
 .practice-modal .sample-side .credit-link{min-height:44px}
 
 @media(min-width:991px) and (max-height:740px){
- .practice-modal .dialog-content{padding:12px 18px 0}
+ .practice-modal>.dialog-content{padding:12px 18px 0}
  .practice-modal .sample-panes{margin-top:9px;padding-bottom:10px;gap:12px;grid-template-columns:minmax(0,1.35fr) minmax(365px,1fr)}
  .practice-modal .sample-intro img{width:70px;height:44px}
  .practice-modal .sample-intro h2{font-size:20px}

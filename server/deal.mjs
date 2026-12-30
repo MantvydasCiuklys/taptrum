@@ -32,7 +32,7 @@ import { newSecrets, newPairs } from './decks/secrets.mjs'
 import { games } from '../shared/games.mjs'
 import { isFamilyTopic } from '../shared/family.mjs'
 import { promptKey } from '../shared/guestCards.mjs'
-import { flipAdult, questionKey } from '../shared/custom.mjs'
+import { flipAdult, friendGames, questionKey, socialKey } from '../shared/custom.mjs'
 import { stalls } from '../shared/market.mjs'
 import { scenes as mosaicScenes } from '../shared/mosaic.mjs'
 import { pictures } from '../shared/plot.mjs'
@@ -40,7 +40,7 @@ import { belongings } from '../shared/shelf.mjs'
 import { tales } from '../shared/tales.mjs'
 import { polls } from './decks/poll.mjs'
 import { tracks } from './decks/intro.mjs'
-import { photoPrompts } from './decks/photo.mjs'
+import { photoExtras, photoPrompts } from './decks/photo.mjs'
 import { soundPrompts } from './decks/soundbooth.mjs'
 import { scenes as dubScenes } from '../shared/dub.mjs'
 import { rankings } from './rankings.mjs'
@@ -52,7 +52,7 @@ import { spotlight } from './decks/spotlight.mjs'
 import { cities } from './decks/atlas.mjs'
 import { famousCities, obscureCities } from './decks/city-levels.mjs'
 import { isWidelyKnown } from './decks/identity-levels.mjs'
-import { everydayHabits } from './decks/likely-levels.mjs'
+import { socialIndex } from './social.mjs'
 import { jobs } from './decks/jobs.mjs'
 import { trainCases } from './decks/train.mjs'
 import { exhibits } from './decks/museum.mjs'
@@ -91,6 +91,7 @@ import { extraDescribe } from './decks/describe.mjs'
 import { extraSpotted } from './decks/spotted.mjs'
 import { extraTales } from './decks/tales.mjs'
 import { dilemmas, imposterWords, likelyExtra } from './decks/social.mjs'
+import { familyDilemmas, familyLikely, familyReadRoom, newPunchlines, newSync } from './decks/social-night.mjs'
 import { extraTrivia } from './decks/trivia.mjs'
 import { languageQuiz } from './decks/word-quiz.mjs'
 import { screenQuiz } from './decks/screen-quiz.mjs'
@@ -100,7 +101,7 @@ import { travelQuiz } from './decks/travel.mjs'
 import { musicScienceQuiz } from './decks/music-science.mjs'
 import { confessionsExtra, dilemmasExtra, syncExtra } from './decks/party-extra.mjs'
 import { scenes, sync } from './decks/words.mjs'
-import { factsEach } from '../shared/timing.mjs'
+import { factsEach, secondsFor } from '../shared/timing.mjs'
 
 // Reclassify the original identities in place so their saved IDs stay valid.
 function identityCategory({name, category}) {
@@ -126,7 +127,7 @@ const flipTopics = {
 }
 export const decks = {
   quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz, ...partyMore, ...moreHolidayQuiz, ...partyMix]),
-  likely: [...likely, ...likelyExtra, ...holidayLikely],
+  likely: [...likely, ...likelyExtra, ...holidayLikely, ...familyLikely],
   draw: [...words, ...moreWords],
   // Append both modes together to preserve saved indexes in either deck.
   imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs,
@@ -137,10 +138,10 @@ export const decks = {
     ...legendIdentities, ...partyIdentities, ...extraIdentities,
   ],
   estimate: estimates,
-  dilemma: [...dilemmas, ...dilemmasExtra],
+  dilemma: [...dilemmas, ...dilemmasExtra, ...familyDilemmas],
   timeline: milestones,
-  readroom: [...confessions, ...confessionsExtra],
-  punchline: [...oneLiners, ...holidayPunchlines],
+  readroom: [...confessions, ...confessionsExtra, ...familyReadRoom],
+  punchline: [...oneLiners, ...holidayPunchlines, ...newPunchlines],
   mime: [...charades, ...extraMime, ...holidayMime, ...partyMime],
   flip: [
     ...Object.entries(flipTopics).flatMap(([key, category]) => flipDecks[key].map(word => ({ word, category }))),
@@ -150,7 +151,7 @@ export const decks = {
   describe: [...describe, ...extraDescribe, ...holidayDescribe, ...partyDescribe],
   echo: [...describe, ...extraDescribe, ...holidayDescribe, ...partyDescribe].map(([word]) => word),
   frame: frameTitles,
-  sync: [...sync, ...syncExtra],
+  sync: [...sync, ...syncExtra, ...newSync],
   relay: [...scenes, ...relayScenes],
   market: stalls,
   circuit: circuitWords,
@@ -187,7 +188,7 @@ export const decks = {
   rank: [...rankings, ...rankingsExtra],
   poll: polls,
   intro: tracks,
-  photo: [...photoPrompts, ...holidayPhotos],
+  photo: [...photoPrompts, ...holidayPhotos, ...photoExtras],
   soundbooth: soundPrompts,
   dub: dubScenes,
   cross: wordTopics,
@@ -213,6 +214,8 @@ export function shuffle(items) {
 }
 
 const quizKeys = decks.quiz.map(card=>questionKey(card.question))
+const socialKeys = new Map(friendGames.map(game => [game, decks[game].map(card => socialKey(game, card))]))
+const social = new Map(['likely', 'readroom', 'sync', 'dilemma', 'punchline'].map(game => [game, socialIndex(game, decks[game])]))
 const promptTopics = {
   draw: drawingTopics, mime: mimeTopics, describe: describeTopics, relay: relayTopics,
   flip: decks.flip.map(card => card.category),
@@ -254,7 +257,11 @@ for (const name of topical) {
 // These games have a standard mix plus holiday cards, with any newer cards
 // after them. The holiday cards are a topic of their own, and never turn up
 // in the usual mix.
-const newer = { mime: partyMime, describe: partyDescribe, echo: partyDescribe }
+const newer = {
+  likely: familyLikely, punchline: newPunchlines,
+  photo: photoExtras,
+  mime: partyMime, describe: partyDescribe, echo: partyDescribe,
+}
 const seasonal = new Map(Object.entries({
   likely: holidayLikely, punchline: holidayPunchlines, photo: holidayPhotos,
   mime: holidayMime, describe: holidayDescribe, echo: holidayDescribe,
@@ -268,6 +275,18 @@ for (const [name, indexes] of seasonal) {
 
 const defaultPools = Object.fromEntries(Object.entries(decks).map(([game, cards]) =>
   [game, cards.map((_, index) => index).filter(index => !retired(game, index) && !seasonal.get(game)?.has(index))]))
+
+// Share the host's original card IDs across family and standard rooms.
+// Only individually approved what-ifs from the first Most Likely set join
+// the dedicated family prompts. New additions cannot opt themselves in.
+const familyVotes = new Map(Object.entries({
+  likely: new Set(familyLikely), readroom: new Set(familyReadRoom), dilemma: new Set(familyDilemmas),
+}).map(([game, approved]) => {
+  const indexes = defaultPools[game].filter(i => approved.has(decks[game][i]))
+  if (game === 'likely') indexes.push(0,5,6,8,9,12,19,20,21,25,31,34,35,38,40,42,46,49,51,55,
+    60,67,71,74,78,82,88,91,97,98,116,123,124,127,131,144,145,146,151,152)
+  return [game, indexes]
+}))
 
 const sceneStarts = decks.relay.map(scene => scene.toLowerCase().replace(/^(?:an?|the|two|three|tiny|giant) /, '').split(' ')[0])
 
@@ -318,6 +337,22 @@ export function validTopics(game, values) {
     [...values].every(value => available.some(t => t.name === value))
 }
 
+// A turn in a fast game can use many cards. Allow roughly six seconds
+// per guess at the chosen pace. This only guides a random category, never
+// limits the turn or changes a category the host selected.
+function expectedCards(room, rounds) {
+  const { game } = room
+  if (game === 'quiz') return room.quizTurns?.length ?? rounds
+  if (game === 'identity') return rounds * room.players.length
+  if (game === 'relay') return room.players.length
+  if (!stageKeys[game]) return rounds
+  const seconds = secondsFor(game, room.settings?.[game]?.pace, undefined, 0, room.players.length)
+  const perTurn = Math.ceil(seconds / 6)
+  const custom = room.customPacks?.[game]
+  const fromPack = custom?.mode === 'mix' ? Math.min(Math.floor(perTurn / 2), custom.cards.length) : 0
+  return rounds * (perTurn - fromPack)
+}
+
 // Resolve once, after the roster is final. A rematch draws a new category,
 // while reconnects, later rounds and the remote all see the same choice.
 export function chooseCategory(room, rounds) {
@@ -327,9 +362,12 @@ export function chooseCategory(room, rounds) {
   if (!room.settings?.[game]?.randomCategory || room.customPacks?.[game]?.mode === 'only') return
   const available = browseDeck(room).topics.filter(topic => (game !== 'flip' || topic.name !== flipAdult) &&
     (!seasonal.has(game) || topic.name !== holidayTopic))
-  const builtIns = game === 'quiz' ? room.quizTurns?.length ?? rounds : rounds
-  const needed = game === 'identity' ? rounds * room.players.length : game === 'relay' ? room.players.length : builtIns
+  const needed = expectedCards(room, rounds)
   let choices = available.filter(topic => topic.fresh >= needed)
+  if (!choices.length && stageKeys[game]) {
+    const most = Math.max(...available.map(topic => topic.fresh))
+    if (most) choices = available.filter(topic => topic.fresh >= most * .8)
+  }
   if (!choices.length) choices = available.filter(topic => topic.fresh > 0)
   if (!choices.length) choices = available.filter(topic => topic.size >= needed)
   if (!choices.length) choices = available
@@ -341,6 +379,7 @@ export function chooseCategory(room, rounds) {
 }
 
 export function selectedTopics(room) {
+  if (room.family && familyVotes.has(room.game)) return []
   if (room.activeCategory) return [room.activeCategory]
   return room.settings?.[room.game]?.topics ?? (room.game === 'spotted' ? ['At a party'] : [])
 }
@@ -360,7 +399,7 @@ export function browseDeck(room) {
     fresh: indexes.reduce((sum, i) => sum + Number(!hits[i]), 0),
   })
   const groups = groupsFor(room, game)
-  const all = room.family && groups ? groups.flatMap(group => group.indexes) : defaultPools[game]
+  const all = room.family ? familyVotes.get(game) ?? groups?.flatMap(group => group.indexes) ?? defaultPools[game] : defaultPools[game]
   const describe = select => ({
     ...count(select(all)),
     topics: (groups ?? []).map(topic => ({
@@ -383,6 +422,7 @@ function imposterPool(indexes, paired) {
 function pool(room) {
   const selected = selectedTopics(room)
   const key = deckKey(room.game)
+  if (room.family && familyVotes.has(key)) return familyVotes.get(key)
   if (key === 'quiz') {
     if (!room.family && !selected.length && ['mixed','adaptive'].includes(selectedDifficulty(room))) return defaultPools.quiz
     return quiz.pool(room, selected)
@@ -447,6 +487,7 @@ export function cleanHistory(raw) {
 }
 
 function historyLength(game) {
+  if (social.has(game)) return 48
   const rounds = Math.max(12, ...(games[game]?.lengths ?? []))
   // A full story shows two opening pictures and three choices per
   // narrator. Keep all of them blocked, including losing choices.
@@ -498,6 +539,19 @@ export function take(room, count, filter) {
     (!seen?.size || !seen.has(stageKeys[game][i])) &&
     (!authored?.size || !authored.has(stageKeys[game]?.[i] ?? promptKey(cards[i].word ?? cards[i])))
   let choices = filter || played?.size || authored?.size || seen?.size ? selected.filter(eligible) : selected
+  const keys = socialKeys.get(game)
+  if (keys && !room.family && (room.friendCards?.[game] || room.customPacks?.[game])) {
+    // Reserve copies of guest prompts until their turn. In a small seasonal
+    // category an oversized pack can cover the entire deck, so already
+    // played cards and pending guests take precedence over upcoming customs.
+    const blocked = new Set(room.questionsThisGame)
+    for (const {text} of room.friendCards?.[game] ?? []) blocked.add(socialKey(game, text))
+    const candidates = choices.filter(i => !blocked.has(keys[i]))
+    const pack = room.customPacks?.[game]
+    const reserved = new Set(pack?.cards.map(card => socialKey(game, card)))
+    const available = candidates.filter(i => !reserved.has(keys[i]))
+    choices = available.length ? available : candidates
+  }
   if (stageKeys[game] && !choices.length) return []
   const draws = previous.draws.slice()
   const recent = previous.recent.slice()
@@ -621,15 +675,8 @@ export function take(room, count, filter) {
       const tier = order.map(name => leastUsed.filter(i => level(i) === name)).find(found => found.length)
       if (tier) leastUsed = tier
     }
-    if (game === 'likely' && (room.round ?? 1) % 3) {
-      // Open with habits the group can argue about, and make every third
-      // card a what-if.
-      const habits = leastUsed.filter(i => everydayHabits.has(cards[i]))
-      if (habits.length) leastUsed = habits
-    } else if (game === 'likely') {
-      const ideas = leastUsed.filter(i => !everydayHabits.has(cards[i]))
-      if (ideas.length) leastUsed = ideas
-    }
+    const vary = social.get(game)
+    if (vary) leastUsed = vary(leastUsed, recent, room.round ?? 1)
     if (game === 'imposter') {
       // Some pair labels also appear in Classic. Avoid repeating either
       // side after a mode switch without passing over the last unseen card.

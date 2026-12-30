@@ -21,16 +21,29 @@
 .sound-booth .text-button svg.lucide{width:16px}
 .booth-sequence{text-align:left;justify-content:space-between;font-size:14px;padding-left:4px}
 .booth-sequence .icon{min-width:40px;height:40px;flex-shrink:0}
+.booth-sequence .booth-bank{
+  padding:0 8px;gap:4px;font-size:14px;min-height:40px;border-radius:10px;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)
+}
+.booth-sequence .booth-bank svg{width:16px;height:16px}
+.booth-sequence strong{flex:1;font-size:14px;line-height:1.28;font-weight:560;text-wrap:balance}
 .booth-pads,.booth-fx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .booth-pads button,.booth-fx button,.booth-vote{font-size:14px;background:#ffffff0b;min-height:46px;border:1px solid var(--line);border-radius:10px}
 .booth-pads button:active{color:var(--bg);background:var(--accent)}
 .booth-pads button:disabled,.booth-sequence button:disabled{opacity:.52}
-.booth-fx{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.booth-fx{grid-template-columns:1.32fr 1.32fr 1fr .94fr 1fr .9fr;gap:2px}
 .booth-fx button{background:transparent;color:#cacacf;font-size:clamp(12px,4cqw,14px);border:0;min-height:41px;border-radius:8px}
 .booth-fx button[aria-pressed=true]{background:#ffffff13;color:var(--accent)}
 .booth-monitor-play{min-height:46px;gap:9px;font-size:15px}
 .booth-bars{color:var(--accent);height:34px;display:flex;flex:1;align-items:center;gap:2px;max-width:280px;width:100%;min-width:0;overflow:hidden}
 .booth-bars i{display:block;min-width:2px;flex:1;background:currentColor;border-radius:4px}
+@media(prefers-reduced-motion:no-preference){
+  .booth-bars.sweeping{
+    mask:linear-gradient(90deg,#000 50%,#0006 50%) 100% 0 / 200% 100%;
+    animation:booth-sweep linear forwards
+  }
+  @keyframes booth-sweep{to{mask-position:0 0}}
+}
 .booth-deck.live .booth-bars{flex:none;height:60px;margin-block:8px}
 .booth-monitor .booth-bars{margin-left:7px}
 .booth-ballot{margin:auto;max-width:1120px}
@@ -64,6 +77,11 @@
   .booth-transport button{padding-inline:12px}
   .booth-recorder .primary,.booth-start .secondary{min-height:46px}
   .booth-entry{gap:5px}
+}
+@container booth (max-width:360px){
+  .booth-sequence{gap:5px;padding:0}
+  .booth-sequence .booth-bank{padding-inline:5px;font-size:13px;gap:2px}
+  .booth-sequence strong{font-size:13px;line-height:1.22}
 }
 @container booth (min-width:545px){
   .booth-list{grid-template-columns:repeat(2,minmax(0,1fr))}

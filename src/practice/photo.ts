@@ -26,13 +26,13 @@ const friends=['/scenes/reef.webp','/scenes/plaza.webp','/scenes/cosmos.webp']
 export const photo:Example={
   start:{prompt:'A view from a dream',stage:'write',photo:{samples,entries:[]}},
   guide:room=>room.phase==='reveal'?'Names appear after the vote. Each vote earns the photographer 100 points.':
-    room.stage==='write'?'Choose a sample, check the preview and share it. You can also pass.':
+    room.stage==='write'?'Choose a sample. Try Cover to hide a detail before sharing.':
     'Tap a photo to see it full size. Pick a favorite other than your own.',
   move:(room,move)=>{
     if(move.type!=='answer')return
     const {value}=move
     if(room.stage==='write'){
-      if(typeof value!=='string'||(value!=='pass'&&!samples.includes(value)))return
+      if(typeof value!=='string'||(value!=='pass'&&!samples.includes(value)&&!value.startsWith('data:image/jpeg;base64,')))return
       const entries=friends.map(src=>({src}))
       const mine=value==='pass'?undefined:1
       if(mine!==undefined)entries.splice(mine,0,{src:value})

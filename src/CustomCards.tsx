@@ -4,7 +4,7 @@ import {
   ArrowLeft, Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, ClipboardPaste, Download,
   FolderOpen, Layers, Plus, Trash2, Upload, X,
 } from 'lucide-react'
-import {customGames, customLimits as max} from '../shared/custom.mjs'
+import {customGames, customLimits as max, friendGames} from '../shared/custom.mjs'
 import {pastedQuiz,pastedSecrets} from '../shared/paste.mjs'
 import {games} from './games'
 import type {Game} from './protocol'
@@ -131,14 +131,16 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
   const single=game in examples
   const cards=single ? lines(text) : list
   const current=list[index]
-  const target=mode==='mix'?Math.ceil((needed??0)/2):needed??0
+  const target=mode==='mix'?friendGames.includes(game)?0:Math.ceil((needed??0)/2):needed??0
   const help=game==='quiz'?(mode==='mix'?
     'Alternate with built-in questions. If your pack runs out, built-in questions fill the remaining rounds.':
     'Only your questions appear. Play ends after the last unique question.'):
     game==='flip'||game==='mime'?(mode==='mix'?
       'Alternate with built-in cards, then keep playing with built-in cards until time runs out.':
       'Each turn ends when time runs out or the player finishes the pack.'):
-    mode==='mix'?'Your cards alternate with built-in cards.':'Only the cards in this pack will appear.'
+    mode==='mix'?friendGames.includes(game)?
+      'Alternate with built-in cards. When your pack runs out, built-in cards fill the remaining rounds.':
+      'Your cards alternate with built-in cards.':'Only the cards in this pack will appear.'
   const titleText=confirm?.title??(view==='save'?'Save pack':view==='saved'?'Saved packs':view==='paste'?'Paste a list':'Custom pack')
 
   useLayoutEffect(()=>{

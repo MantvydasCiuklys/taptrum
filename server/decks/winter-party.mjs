@@ -1,6 +1,6 @@
-// Winter holiday cards for the games without categories of their own. They
-// sit at the end of each deck and are dealt only when the host asks for them.
-// Append new cards at the end, because saved histories store positions.
+// Winter holiday cards for the games without categories of their own.
+// Some standard cards now follow these blocks. Keep the positions stable
+// when adding future cards so older hosts retain their exact histories.
 export const holidayPunchlines = [
   'The worst thing to hear from inside the chimney',
   'What Santa’s elves complain about at the staff meeting',
@@ -52,6 +52,28 @@ export const holidayPunchlines = [
   'What the neighbors really think of our lights',
   'A New Year’s resolution for the cat',
   'The reason the Three Wise Men were late',
+  'What the photographer said to make the whole family look surprised',
+  'What the ice rink announced right after you took to the ice',
+  'Give this holiday sweater an expensive designer name',
+  'What the last gift bag in the shop knows about you',
+  'A rule for a gift swap that would make the news',
+  'Your inflatable snowman just filed a complaint. What does it say?',
+  'The caption on a box of suspiciously cheap holiday lights',
+  'You’re in charge of the fireworks. Why is there just one?',
+  'The little flag in the holiday pudding says what?',
+  'An unexpected new event at the North Pole winter games',
+  'What the last cookie says to avoid being eaten',
+  'Write a one-line ad for a slightly used New Year’s resolution',
+  'The first thing someone says when the countdown stalls at three',
+  'The announcement that shut down the gingerbread house tour',
+  'A reason to bring a life jacket to the holiday party',
+  'Name a luxury candle inspired by a long trip home in December',
+  'A festive job title for the person who found the missing tape',
+  'Something you’d never expect to hear from a singing greeting card',
+  'Your gift arrived by sleigh in July. Read the apology.',
+  'An invitation from the snow family nobody wants to meet',
+  'What last year’s calendar writes in its farewell note',
+  'A tiny change that makes a holiday parade extremely competitive',
 ]
 
 export const holidayLikely = [
@@ -107,6 +129,26 @@ export const holidayLikely = [
   'Who’s most likely to turn up in a full elf costume?',
   'Who’s most likely to say “no gifts this year” and then bring gifts?',
   'Who’s most likely to keep a resolution for the whole year?',
+  'Who’s most likely to turn a single sheet of wrapping paper into three tiny gifts?',
+  'Who’s most likely to make the best cocoa without ever measuring anything?',
+  'Who’s most likely to spot a familiar face in a crowd at the holiday lights?',
+  'Who’s most likely to use a cookie cutter as a pancake mold?',
+  'Who’s most likely to spend longer decorating a cookie than baking it?',
+  'Who’s most likely to give a gift with more than one box inside?',
+  'Who’s most likely to make a winter playlist long enough to last until spring?',
+  'Who’s most likely to turn a warm scarf into a last-minute costume?',
+  'Who’s most likely to take charge of the countdown when nobody else can agree?',
+  'Who’s most likely to write a short poem on every gift tag?',
+  'Who’s most likely to save a special ornament for the very top of the tree?',
+  'Who’s most likely to spend New Year’s Day trying to remember a new board game?',
+  'Who’s most likely to spot a spelling mistake on a holiday card after mailing it?',
+  'Who’s most likely to declare one very specific mug the only one for hot chocolate?',
+  'Who’s most likely to measure the first snowfall with a kitchen ruler?',
+  'Who’s most likely to make a snow angel and need help getting back up?',
+  'Who’s most likely to deliver a toast that ends exactly at midnight?',
+  'Who’s most likely to turn a row of streetlights into a holiday photo shoot?',
+  'Who’s most likely to start a new tradition by making a very happy mistake?',
+  'Who’s most likely to convince everyone to do a polar bear impression for a photo?',
 ]
 
 export const holidayPhotos = [

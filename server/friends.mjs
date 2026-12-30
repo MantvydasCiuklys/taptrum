@@ -1,5 +1,5 @@
-import { friendCardsEach, friendGames } from '../shared/custom.mjs'
-import { cardKey, cleanCard, controller, dealCustom } from './custom.mjs'
+import { friendCardsEach, friendGames, socialKey } from '../shared/custom.mjs'
+import { cleanCard, controller, dealCustom } from './custom.mjs'
 import { randomInt } from './deal.mjs'
 import { check } from './validation.mjs'
 
@@ -16,7 +16,8 @@ export function addFriendCard(room, player, text) {
   const cards = cardsFor(room)
   check(cards.filter(card => card.by === player.id).length < friendCardsEach, 'You can add up to ' + friendCardsEach + ' cards for each game.')
   const card = cleanCard(room.game, text)
-  check(!cards.some(other => cardKey(other.text) === cardKey(card)), 'Someone already added that one.')
+  const key = socialKey(room.game, card)
+  check(!cards.some(other => socialKey(room.game, other.text) === key), 'Someone already added that one.')
   room.friendCards = { ...room.friendCards, [room.game]: [...cards, { by: player.id, text: card }] }
 }
 
@@ -49,6 +50,7 @@ export function dealFriendCard(room, rounds) {
 }
 
 export function friendView(room, player) {
+  if (room.family) return {}
   if (room.phase !== 'lobby') return room.fromFriend && friendGames.includes(room.game) && ['play', 'reveal'].includes(room.phase) ? { fromFriend: true } : {}
   const cards = cardsFor(room)
   const held = !takesFriendCards(room)

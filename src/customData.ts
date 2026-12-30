@@ -1,4 +1,4 @@
-import {customLimits,questionKey,twoOptions} from '../shared/custom.mjs'
+import {customLimits,friendGames,questionKey,socialKey,twoOptions} from '../shared/custom.mjs'
 import type {Game} from './protocol'
 
 export type QuizCard = {question:string;choices:string[];correct:number}
@@ -51,7 +51,7 @@ export function makePack(game:Game, mode:CustomPack['mode'], input:unknown):Full
       return text
     }
     function unique(text:string){
-      const id=game==='quiz'?questionKey(text):key(text)
+      const id=game==='quiz'?questionKey(text):friendGames.includes(game)?socialKey(game,text):key(text)
       if(seen.has(id)) fail('This card repeats an earlier one.')
       seen.add(id)
     }

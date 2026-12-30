@@ -11,18 +11,20 @@ export function useAlbum(room:Room,socket?:Socket){
   const [attempt,retry]=useState(0)
   useEffect(()=>{
     if(!socket||!count)return
-    let current=true
+    let latest=0
     function request(){
+      const attempt=++latest
       show(undefined)
       socket?.timeout(8000).emit(channel,{instance,round},(error:unknown,clips?:string[])=>{
-        if(!current)return
-        show(!error&&Array.isArray(clips)&&clips.length===count?clips:null)
+        // Ignore an old socket's timeout after a phone has reconnected.
+        if(attempt!==latest)return
+        show(!error&&Array.isArray(clips)&&clips.length===count&&clips.every(c=>typeof c==='string')?clips:null)
       })
     }
     socket.on('connect',request)
     if(socket.connected)request()
     return ()=>{
-      current=false
+      latest++
       socket.off('connect',request)
     }
   },[socket,channel,instance,round,count,attempt])

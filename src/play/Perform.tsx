@@ -1,14 +1,21 @@
-import {useState} from 'react'
-import {Check, EyeOff, Gavel, OctagonX, Flame, MessagesSquare, SkipForward, Sparkles, X} from 'lucide-react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {Check, EyeOff, Gavel, OctagonX, Flame, MessagesSquare, Pencil, SkipForward, Sparkles, X} from 'lucide-react'
+import {Modal,ModalTitle} from '../Dialog'
+import {TeamMark} from '../TeamMark'
+import type {PerformanceMark} from '../protocol'
 import {Face, type Props} from '../players'
-import type {Room} from '../protocol'
 import {Prompt} from './controls'
+import {useDisplayPages} from './useDisplayPages'
 import {play} from '../sound'
 import {dealTwists} from './performTwists'
 import TurnBoard from './TurnBoard'
 import './perform.css'
 
-function Recap({cards,players}:{cards:NonNullable<Room['performance']>;players:Room['players']}){
+function Recap({room,edit}:{room:Props['room'];edit?:(index:number)=>void}){
+  const cards=room.performance??[]
+  const size=room.tvDistance?4:6
+  const {visible,index,pages}=useDisplayPages(room,cards,size,4100)
+  const start=index*size
   let run=0,best=0,end=0
   for(const [index,card] of cards.entries()){
     run=card.solved?run+1:0
@@ -18,30 +25,78 @@ function Recap({cards,players}:{cards:NonNullable<Room['performance']>;players:R
     }
   }
   return <>
-    {best>1&&<div className="act-streak"><Flame/>Best streak · {best} in a row</div>}
-    <div className="act-log">
-      {cards.map((card,i)=><div key={i} className={best>1&&i>=end-best&&i<end?'in-streak':''}>
-        {card.solved?<Check aria-label="Solved"/>:card.foul?<OctagonX className="act-foul" aria-label="Buzzed"/>:<X aria-label="Passed"/>}<span className="act-word">{card.word}</span>
-        {card.foul&&<span className="guessed-by">Slipped up</span>}
-        {card.guesser&&<span className="guessed-by">{players.find(p=>p.id===card.guesser)?.name}</span>}
-      </div>)}
+    {(best>1||pages>1)&&<div className="act-streak">
+      {best>1&&<><Flame/>Best streak · {best} in a row</>}
+      {pages>1&&<span>Page {index+1} / {pages}</span>}
+    </div>}
+    {edit&&cards.some(c=>!c.foul)&&<p className="act-help">Tap a card to correct the score.</p>}
+    <div className="act-log" data-columns={room.display?Math.min(size/2,visible.length):undefined}>
+      {visible.map((card,i)=>{
+        const id=start+i
+        const streak=best>1&&id>=end-best&&id<end?'in-streak':''
+        const content=<>
+          {card.solved?<Check aria-label="Solved"/>:card.foul?<OctagonX className="act-foul" aria-label="Buzzed"/>:<X aria-label="Passed"/>}
+          <span className="act-word">{card.word}</span>
+          {card.foul&&<span className="guessed-by">Slipped up</span>}
+          {card.guesser&&<span className="guessed-by">{room.players.find(p=>p.id===card.guesser)?.name}</span>}
+        </>
+        return edit&&!card.foul?
+          <button key={id} className={streak} onClick={()=>edit(id)}>{content}<Pencil aria-hidden="true"/></button>:
+          <div key={id} className={streak}>{content}</div>
+      })}
     </div>
   </>
 }
 
-function PrivateCard({talk,index,word,avoid}:{talk:boolean;index:number;word?:string;avoid?:string[]}){
-  const [twists]=useState(()=>dealTwists(talk))
-  const [enabled,toggle]=useState(false)
-  const cue=twists[(index-1)%twists.length]
+function CorrectCard({room,busy,action,card,index,close}:Props&{card:PerformanceMark;index:number;close:()=>void}){
+  const guessers=room.players.filter(p=>p.id!==room.performer&&p.id!==card.referee&&!p.left)
+  function choose(guesser:string|null){
+    if(guesser===(card.guesser??null))return close()
+    action({type:'performFix',round:room.round,index,revision:card.revision??0,guesser},()=>{play('tap');close()})
+  }
+  return <Modal className="act-fix" close={close}>
+    <ModalTitle>Who got it?</ModalTitle>
+    <p>{card.word}</p>
+    <div role="group" aria-label="Correct the score">
+      {guessers.map(p=><button className="secondary" key={p.id} disabled={busy}
+        aria-pressed={card.guesser===p.id} onClick={()=>choose(p.id)}>
+        {card.guesser===p.id&&<Check/>}{p.name}{p.team!==undefined&&<TeamMark team={p.team} silent/>}
+      </button>)}
+      <button className="secondary" aria-pressed={!card.solved} disabled={busy} onClick={()=>choose(null)}>
+        <SkipForward/>Passed
+      </button>
+    </div>
+    {room.phase==='play'&&!room.practice&&<small>The clock keeps running.</small>}
+  </Modal>
+}
+
+function PrivateCard({room,edit}:{room:Props['room'];edit?:()=>void}){
+  const {word,avoid,turnIndex:index=1}=room
+  const talk=room.game==='describe'
+  const card=useRef<HTMLDivElement>(null)
+  useLayoutEffect(()=>{
+    // A long roster can require a swipe. Bring each new word back into
+    // view after scoring without moving a player who's already reading it.
+    const prompt=card.current
+    if(prompt&&index>1&&prompt.getBoundingClientRect().top<0){
+      prompt.closest('.match')?.scrollIntoView({block:'start',behavior:'instant'})
+    }
+  },[index])
+  const [twists]=useState(()=>dealTwists(talk,room.practice,room.gameInstance+'.'+room.round))
+  const [enabled,toggle]=useState(twists.enabled)
+  const cue=twists.order[(index-1)%twists.order.length]
+  useEffect(()=>twists.save(enabled,cue),[twists,enabled,cue])
   return <>
     <div className="secret-action">
-      <span><EyeOff/>Keep this hidden</span>
+      {edit?<button className="act-last" aria-label="Correct last card" onClick={edit}><Pencil/>Fix last</button>:
+        <span><EyeOff/><span className="act-private">Keep this hidden</span>
+          <span className="act-instruction">{talk?'Give clues':'Act silently'}</span></span>}
       <button type="button" className="act-toggle" role="switch" aria-checked={enabled}
         title="Try a new style on each card" onClick={()=>toggle(!enabled)}>
         <Sparkles/>Twists<i/>
       </button>
     </div>
-    <div key={index} className="act-card">
+    <div key={index} className="act-card" ref={card} aria-live="polite">
       <span>{talk?'Describe the word':'Act it out without speaking'}</span>
       <h1>{word}</h1>
       {enabled&&<div className="act-twist"><Sparkles/>{cue}</div>}
@@ -54,7 +109,7 @@ function PrivateCard({talk,index,word,avoid}:{talk:boolean;index:number;word?:st
 
 function Referee({room,busy,action,name}:Props&{name:string}){
   return <>
-    <div className="secret-action"><span><Gavel/>You’re the referee</span><span><EyeOff/>Keep this hidden</span></div>
+    <div className="secret-action"><span><Gavel/>You’re the referee</span><span><EyeOff/>Keep hidden</span></div>
     <div key={room.turnIndex} className="act-card">
       <span>{name} can’t say these</span>
       <h1>{room.word}</h1>
@@ -67,10 +122,16 @@ function Referee({room,busy,action,name}:Props&{name:string}){
 }
 
 export default function Perform({room,busy,action}:Props){
+  const [editing,edit]=useState<number>()
   const actor=room.players.find(p=>p.id===room.performer)
   const mine=room.me===room.performer
   const talk=room.game==='describe'
   const reveal=room.phase==='reveal'
+  const lastIndex=(room.turnIndex??1)-2
+  // The referee may skip a card while the score picker is open.
+  useEffect(()=>{
+    if(!reveal&&editing!==undefined&&editing!==lastIndex)edit(undefined)
+  },[editing,lastIndex,reveal])
   if(!actor)return null
   const name=mine||room.practice?'You':actor.name
   const verb=mine||room.practice?'are':'is'
@@ -81,16 +142,24 @@ export default function Perform({room,busy,action}:Props){
     <span><SkipForward/>{room.passed} passed</span>
   </div>
   const referee=room.players.find(p=>p.id===room.referee)
+  const refereeAway=referee&&(referee.left||!referee.connected)
+  const refereeNote=referee&&<p className="act-referee"><Gavel/>{referee.left?'No referee for this card':
+    !referee.connected?'Referee reconnecting · Keep guessing':referee.name+' is listening for banned words'}</p>
   const guessers=room.players.filter(p=>p!==actor&&p!==referee&&!p.left)
   const submit=(solved:boolean,guesser?:string)=>{
     if(!busy && room.turnIndex!==undefined)action({type:'perform',round:room.round,turnIndex:room.turnIndex,solved,guesser},
       ()=>play(solved?'correct':'tap'))
   }
+  const last=room.lastMark??room.performance?.at(-1)
+  const changing=editing===undefined?undefined:reveal?room.performance?.[editing]:editing===lastIndex?last:undefined
+  const correction=mine&&editing!==undefined&&changing&&!changing.foul&&<CorrectCard room={room}
+    busy={busy} action={action} index={editing} card={changing} close={()=>edit(undefined)}/>
 
   if(reveal)return <>
     <Prompt title={name+' got '+room.solved+' right'} caption={room.performanceFinished?'All cards played':'Time’s up'}/>
     {score}
-    {room.performance?.length?<Recap cards={room.performance} players={room.players}/>:<p className="phone-help">No prompts completed.</p>}
+    {room.performance?.length?<Recap room={room} edit={mine?edit:undefined}/>:<p className="phone-help">No prompts completed.</p>}
+    {correction}
   </>
 
   if(!mine&&referee?.id===room.me)return <><Referee room={room} busy={busy} action={action} name={actor.name}/>{score}</>
@@ -98,11 +167,11 @@ export default function Perform({room,busy,action}:Props){
     <div className="performer"><Face player={actor}/></div>
     <Prompt title={heading} caption={'Card '+room.turnIndex+' · '+(talk?'Guess the secret word':'Guess the action')}/>
     <div className="out-loud"><MessagesSquare/>{description}</div>
-    {referee&&<p className="act-referee"><Gavel/>{referee.name} is listening for banned words</p>}
+    {refereeNote}
     {room.me==='host'&&!room.practice?<TurnBoard room={room} scored="solved"/>:score}
   </>
   return <>
-    <PrivateCard talk={talk} index={room.turnIndex??1} word={room.word} avoid={room.avoid}/>
+    <PrivateCard room={room} edit={last&&!last.foul?()=>edit(lastIndex):undefined}/>
     <div className={guessers.length>6?'who-got-it crowd':'who-got-it'} role="group" aria-label="Who got it?">
       <strong><Check/>Who got it?</strong>
       <div>{guessers.map(p=><button className="secondary" key={p.id} disabled={busy}
@@ -110,5 +179,7 @@ export default function Perform({room,busy,action}:Props){
       <button className="secondary pass-card" disabled={busy} onClick={()=>submit(false)}><SkipForward/>Pass</button>
     </div>
     {score}
+    {refereeAway&&refereeNote}
+    {correction}
   </>
 }

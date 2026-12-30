@@ -33,6 +33,13 @@ function perform(talk:boolean):Example{
       (r.solved||r.passed)?'One last card. Pass if the room gets stuck.':
         talk?'Describe the word. Imagine Jo gets it, then tap that name.':'Try a silent performance. Tap a friend’s name when they guess it.',
     move:(r,m)=>{
+      if(m.type==='performFix'&&r.performance){
+        const performance=r.performance.map((card,i)=>i===m.index?
+          {...card,solved:!!m.guesser,guesser:m.guesser??undefined,revision:m.revision+1}:card)
+        const solved=performance.filter(card=>card.solved).length
+        const patch={performance,solved,passed:performance.length-solved}
+        return r.phase==='reveal'?reveal(patch,solved*250):{patch}
+      }
       if(m.type!=='perform')return
       const performance=[...r.performance??[],{word:r.word!,solved:m.solved,guesser:m.guesser}]
       const solved=r.solved!+Number(m.solved)

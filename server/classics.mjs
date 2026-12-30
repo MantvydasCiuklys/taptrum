@@ -37,8 +37,8 @@ function turnTotals({ performance: { performer, solved, marks } }) {
   return { prompt: '', performer, solved, passed: marks.length - solved, turnIndex: marks.length + 1 }
 }
 
-// In a group of four or more, the player whose turn comes next keeps the
-// banned words in sight and calls out slips. Everyone referees once.
+// In groups of four or more, the next player normally keeps the buzzer.
+// Pick once per card so reconnecting never exposes one word to two refs.
 export function refereeFor(room) {
   const { game, order, players, performance, round } = room
   if (game !== 'describe') return
@@ -51,11 +51,12 @@ export function refereeFor(room) {
 
 export function performView(room, seat, reveal) {
   const { card, performance } = room
-  const referee = refereeFor(room)
+  const { referee } = performance
   const totals = { ...turnTotals(room), ...(referee ? { referee } : {}) }
   if (reveal) return { ...totals, performance: performance.marks, performanceFinished: performance.finished }
   if (seat.id !== performance.performer && seat.id !== referee) return totals
-  return { ...totals, word: card.word, ...(card.avoid ? { avoid: card.avoid } : {}) }
+  return { ...totals, word: card.word, ...(card.avoid ? { avoid: card.avoid } : {}),
+    ...(seat.id === performance.performer ? { lastMark: performance.marks.at(-1) } : {}) }
 }
 
 export function flipView(room, seat, reveal) {
@@ -432,7 +433,9 @@ export function museumView(room, seat, reveal) {
 }
 
 export function dubView(room, seat, reveal) {
-  return { dub: room.card.dub, ...entriesView(room, seat, reveal) }
+  const { dub, cueTargets } = room.card
+  const myCue = reveal ? cueTargets?.[seat.id] : undefined
+  return { dub: myCue === undefined ? dub : { ...dub, myCue }, ...entriesView(room, seat, reveal) }
 }
 
 export function entriesSubmit({ card }, player, value) {

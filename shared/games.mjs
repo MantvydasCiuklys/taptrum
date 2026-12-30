@@ -452,14 +452,14 @@ export const games = {
     title:'Sound Booth',min:3,duration:'5 min',seconds:50,rounds:3,lengths:[1,3,5,7],
     tags:['Creative','Social'],color:'#ff9979',
     line:'Make a three-second sound effect. Vote for the best take.',
-    rules:'Make a sound for the scene with your mic or the sound pads. Preview it, then share it with everyone in the room or pass. Listen to the clips and vote for a favorite.',
+    rules:'Record a sound for the scene or mix up to five sound pads. Tap the bank name for more sounds. Try an effect, preview your take and share it with the room or pass. Listen and vote for a favorite.',
     scoring:'Earn 100 points per vote. You can pass and still vote. Names appear after voting. The server discards clips after the round.',
   },
   photo:{
     title:'Photo Finish',min:3,duration:'6 min',seconds:75,rounds:3,lengths:[1,3,5],
     tags:['Creative','Social'],color:'#4de1c1',
     line:'Find a photo for the prompt. Vote for a favorite.',
-    rules:'Pick one photo you have permission to share. Preview it, then share it with the whole room or pass. Vote for your favorite. Owners appear after the vote.',
+    rules:'Pick a photo you have permission to share. Cover private details and check the preview, then share it with the whole room or pass. Swipe through the photos and vote for your favorite. Names appear after voting.',
     scoring:'Each vote earns the owner 100 points. You can pass on sharing and still vote. Photos leave the server after the round.',
   },
   dub:{
