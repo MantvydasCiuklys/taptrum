@@ -95,18 +95,16 @@ export function attachScreens(io, roomState, randomHex, limits) {
     if (tv.room) sync(tv)
   }
 
-  function pair(socket, data, ack) {
-    const { room, seat } = socket.data.session ?? {}
-    check(room && seat === room.host, 'Only the host can connect a TV.')
+  function prepareScreen(socket, code, existingRoom = undefined) {
     // Keep the attempt budget across host reconnects, and across room
     // changes on the same connection.
     const now = Date.now()
-    const tv = pending.get(data?.code)
+    const tv = pending.get(code)
     const available = tv?.socket?.connected && now < tv.expires
     const client = clientKey(socket)
     if (wrongPairings.blocked(client)) throw new TryLater('Too many attempts. Try again in a minute.')
     if (!available) wrongPairings.record(client)
-    for (const key of [socket, room]) {
+    for (const key of existingRoom ? [socket, existingRoom] : [socket]) {
       let budget = attempts.get(key)
       if (!budget || now >= budget.until) {
         budget = { count: 0, until: now + 60_000 }
@@ -116,10 +114,22 @@ export function attachScreens(io, roomState, randomHex, limits) {
       if (!available) budget.count++
     }
     check(available, 'Code invalid or expired. Enter the six digits now on your TV.')
-    clearCode(tv)
-    room.tv?.close('The host switched to another TV.')
-    room.tv = tv
-    tv.room = room
+    // Used synchronously by both paths. A failed room creation leaves the
+    // TV's code available. No host or TV credentials travel in the QR.
+    return room => {
+      clearCode(tv)
+      room.tv?.close('The host switched to another TV.')
+      room.tv = tv
+      tv.room = room
+    }
+  }
+
+  function pair(socket, data, ack) {
+    const { room, seat } = socket.data.session ?? {}
+    check(room && seat === room.host, 'Only the host can connect a TV.')
+    const connect = prepareScreen(socket, data?.code, room)
+    connect(room)
+    const tv = room.tv
     ack({ ok: true })
     updateHost(room)
     sync(tv)
@@ -166,10 +176,11 @@ export function attachScreens(io, roomState, randomHex, limits) {
   })
 
   // Expect a TV that was showing this room before a restart.
-  return (room, { token, client }) => {
+  function adoptScreen(room, { token, client }) {
     const tv = { client, token, room, socket: null, close: reason => release(tv, reason) }
     screens.set(token, tv)
     room.tv = tv
     expectReturn(tv)
   }
+  return { adoptScreen, prepareScreen }
 }

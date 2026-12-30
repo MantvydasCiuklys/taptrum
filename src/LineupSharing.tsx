@@ -73,7 +73,7 @@ function Outgoing({room,ids,includeOption,close}:{room:Room;ids:Game[];includeOp
     <div className="shared-actions">
       <button className="primary" disabled={!url} onClick={()=>share(url)}><Link2/>Get link</button>
     </div>
-    {path&&<ShareLink path={path} close={()=>share(undefined)} title="Share lineup"
+    {path&&<ShareLink path={path} close={()=>share(undefined)} title="Share lineup" card={{kind:'lineup',ids:order}}
       message="Here’s a game night to try on Taptrum."
       help={path.length>1050?'Copy this lineup link to share your games.':'Scan to preview the lineup and start a new room.'}/>}
   </Modal>,document.body)
@@ -142,7 +142,7 @@ export function PlanPreview({initial,title,players,family,busy,launch,close}:Sta
       <button className="secondary" disabled={!path||busy} onClick={()=>start(true)}>Host &amp; play</button>
       <button className="primary" disabled={!path||busy} onClick={()=>start(false)}>Create room</button>
     </div>
-    {sharing&&path&&<ShareLink path={path} close={()=>share(false)} title="Share lineup"
+    {sharing&&path&&<ShareLink path={path} close={()=>share(false)} title="Share lineup" card={{kind:'lineup',ids}}
       message="Here’s a game night to try on Taptrum." help="Scan to preview the lineup and start a new room."/>}
   </Modal>,document.body)
 }

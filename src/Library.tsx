@@ -23,11 +23,10 @@ import {TakeQuizHistory,ImportQuizHistory} from './QuizTransfer'
 import {LineupArrival,SavedOrders} from './LineupSharing'
 import { games,gameIds } from './games'
 import {isFamilyGame,isFamilyTopic} from '../shared/family.mjs'
-import { restore, store } from './preferences'
+import { familyRooms, rememberFamily, restore, store } from './preferences'
 import type { Game } from './protocol'
 
 const Rehearsal=lazy(()=>import('./practice/Rehearsal'))
-let savedFamily=false
 type LibraryProps={
   busy:boolean
   choose:(id:Game,options?:LaunchOptions)=>void
@@ -85,7 +84,7 @@ function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=
 
 export default function Library({busy,choose,openLobby,current,joined=0,wanted=[],cancel,searchSlot,tvPending,family:lockedFamily,picking}:LibraryProps){
   const changing=!!current||!!picking
-  const [familyMode,setFamily]=useState(()=>restore<boolean>('family',savedFamily)===true)
+  const [familyMode,setFamily]=useState(familyRooms)
   const family=changing?!!lockedFamily:familyMode
   const [wide,setWide]=useState(()=>matchMedia('(min-width: 960px)').matches)
   useEffect(()=>{
@@ -282,10 +281,9 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     tune(false)
   }
   function toggleFamily(){
-    savedFamily=!family
-    setFamily(savedFamily)
-    store('family',savedFamily)
-    if(savedFamily&&(tag==='Custom packs'||tag===holidayTopic||tag==='Hidden'&&!hidden.some(isFamilyGame)||
+    setFamily(!family)
+    rememberFamily(!family)
+    if(!family&&(tag==='Custom packs'||tag===holidayTopic||tag==='Hidden'&&!hidden.some(isFamilyGame)||
       (tag==='Recently played'||tag==='Unplayed')&&!recents.some(isFamilyGame)))navigate('Discover')
   }
   function restoreVisible(){

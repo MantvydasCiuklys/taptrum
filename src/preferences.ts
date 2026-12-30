@@ -9,6 +9,15 @@ export function restore<T>(key:string, fallback:T):T {
   } catch {return fallback}
 }
 
+// The TV shortcut can open a lobby before a game is chosen. Keep its
+// Family setting consistent with the library even with storage disabled.
+let family=false
+export const familyRooms=()=>restore('family',family)===true
+export function rememberFamily(value:boolean){
+  family=value
+  store('family',value)
+}
+
 export function store<T>(key:string, data:T) {
   try {
     localStorage.setItem('taptrum-'+key, JSON.stringify(data))

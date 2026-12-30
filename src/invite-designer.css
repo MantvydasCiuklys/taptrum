@@ -1,0 +1,64 @@
+dialog.card-maker{width:min(788px,calc(100vw - 24px));text-align:left}
+.card-maker .dialog-heading{margin-bottom:16px}
+.invite-studio{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:clamp(18px,3vw,34px)}
+.invite-proof{
+  position:relative;display:grid;place-items:center;min-width:0;min-height:260px;
+  background:radial-gradient(ellipse at 56% 110%,#393941,#202024);border-radius:18px;padding:16px
+}
+.invite-proof canvas{
+  display:block;width:auto;height:auto;max-width:100%;max-height:min(530px,60vh);max-height:min(530px,60dvh);
+  box-shadow:0 7px 20px #0003;border-radius:8px
+}
+.invite-proof{cursor:zoom-in}
+.invite-proof span{position:absolute;text-align:center}
+.invite-proof svg.lucide{position:absolute;right:8px;bottom:8px;color:white;padding:7px;border-radius:12px;
+  width:34px;height:34px;background:#111115d9;border:1px solid #ffffff22}
+.invite-studio.expanded{grid-template-columns:1fr}
+.invite-studio.expanded .invite-proof{cursor:zoom-out}
+.invite-studio.expanded .invite-proof canvas{max-height:calc(88vh - 135px);max-height:calc(88dvh - 135px);height:auto}
+.invite-studio.expanded .invite-edit{display:none}
+.invite-edit{display:grid;gap:16px;min-width:0}
+.invite-edit label{font-size:15px;font-weight:600}
+.invite-edit input{display:block;width:100%;font-size:16px;margin-top:8px}
+.invite-edit label span{color:var(--text);font-size:14px;font-weight:450;margin-left:5px}
+.invite-shape{display:flex;gap:5px;border-radius:13px;background:#0e0e11;padding:4px}
+.invite-shape button{flex:1;padding:0 6px;min-height:44px;font-size:15px;font-weight:630;border-radius:10px;color:var(--text)}
+.invite-shape span{font-size:13px;font-weight:450;margin-left:5px;letter-spacing:0}
+.invite-shape [aria-pressed=true]{color:#fff;background:#303037}
+.invite-shape button[aria-pressed=true] span{color:var(--lime)}
+.invite-edit p{margin:0;font-size:14px;line-height:1.42;text-wrap:pretty}
+.invite-edit [role=alert]{color:#ff948d}
+.invite-export{display:flex;align-items:center;gap:10px}
+.invite-export :is(a,button){flex:1;min-height:48px;gap:7px;font-size:15px;padding:0 9px}
+.invite-export a{display:flex;justify-content:center;align-items:center;text-decoration:none}
+.invite-export svg{width:18px}
+@media(max-width:669px) and (orientation:portrait){
+  dialog.card-maker{width:min(420px,calc(100vw - 20px))}
+  .card-maker>.dialog-content{padding-inline:16px;padding-bottom:18px}
+  .card-maker .dialog-heading{margin-bottom:8px}
+  .invite-studio{grid-template-columns:1fr;gap:13px}
+  .invite-proof{min-height:0;padding:10px;border-radius:13px}
+  .invite-proof canvas{height:min(48vh,calc(90vh - 385px));height:clamp(145px,calc(90dvh - 378px),435px);max-width:100%;object-fit:contain}
+  .invite-edit{gap:12px}
+}
+@media(max-width:359px) and (orientation:portrait),(max-height:630px) and (orientation:portrait){
+  .card-maker>.dialog-content{padding-bottom:12px}
+  .card-maker .dialog-heading{padding-top:8px;margin-bottom:2px}
+  .invite-studio{gap:9px}
+  .invite-proof{padding:8px}
+  .invite-edit{gap:8px}
+  .invite-export :is(a,button){padding-inline:5px}
+  .invite-edit input{height:44px;min-height:44px}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .card-maker>.dialog-content{padding-inline:16px;padding-bottom:9px}
+  .card-maker .dialog-heading{margin-bottom:4px;padding-top:8px}
+  .invite-studio{grid-template-columns:4fr 6fr;gap:14px}
+  .invite-proof{min-height:0;padding:8px}
+  .invite-edit{gap:7px}
+  .invite-proof canvas{max-height:61dvh}
+  .invite-edit :is(label,p){font-size:13px}
+  .invite-edit input{height:44px;margin-top:4px}
+  .invite-export :is(a,button){min-height:44px}
+  .invite-shape button,.invite-export :is(a,button){min-height:40px}
+}

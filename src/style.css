@@ -181,7 +181,7 @@ nav .mute{margin-left:5px}
   .size-filter:hover{color:white;background:#2b2b32}
 }
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#333339;box-shadow:0 5px 30px #0005;border-radius:14px;padding:12px 18px;gap:10px;max-width:90vw;width:max-content;z-index:4;font-size:15px}
-.toast .icon,.dismiss{min-width:34px;height:34px}
+.toast .icon{min-width:36px;height:36px}
 .dismiss svg,.toast svg{width:18px;height:18px}
 dialog{background:var(--panel);color:white;overflow:auto;width:min(460px,calc(100vw - 28px));border-radius:23px;border:1px solid var(--line-hi);box-shadow:0 24px 80px #0007;padding:0;max-height:92dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#07070ac2;backdrop-filter:blur(8px)}
@@ -189,7 +189,7 @@ html:has(dialog[open]){overflow:hidden}
 /* Swiping down at the top of a game must not reload the page. */
 html:has(.in-room){overscroll-behavior-y:none}
 .dialog-content{padding:33px 30px 30px}
-.dismiss{position:absolute;top:18px;right:18px;border-radius:100%;background:#ffffff10}
+.dismiss.icon{position:absolute;top:18px;right:18px;min-width:38px;height:38px;border-radius:100%;background:#ffffff10}
 .dialog-content h2{margin-bottom:24px;font-size:28px;padding-right:25px}
 .dialog-content h3{margin:20px 0 6px}
 .dialog-content .game-art{border-radius:13px;aspect-ratio:2.3;height:auto}
@@ -288,7 +288,8 @@ fieldset,legend{border:0;padding:0;min-width:0}
   .dialog-content h2{font-size:25px}
   .avatars{gap:6px}
   .avatars button{padding:2px}
-  .dismiss{top:14px;right:13px}
+  .dialog-content>.dismiss{top:12px;right:11px;min-width:44px;height:44px}
+  .dialog-content>.dismiss+h2{padding-right:40px}
 }
 @media(max-width:620px){
   .search-field{width:100%;height:42px}
@@ -326,7 +327,7 @@ fieldset,legend{border:0;padding:0;min-width:0}
 @media(max-width:379px){
   .topbar,.library.shell{width:93%}
   .brand img{width:24px}
-  nav .icon,.head-help{min-width:32px}
+  nav>.icon,.head-help{min-width:32px}
   .join-button{padding:0 10px;margin-left:4px}
   .size-filter{padding:0 8px}
   .search-field{padding-left:12px}
@@ -334,7 +335,7 @@ fieldset,legend{border:0;padding:0;min-width:0}
 @media(max-width:325px){
   .brand{font-size:20px;gap:4px}
   .join-button{font-size:13px;padding:0 8px}
-  .topbar .icon,.topbar .head-help{min-width:30px}
+  .topbar nav>.icon,.topbar .head-help{min-width:30px}
   .size-filter{font-size:12px}
 }
 .join-form .text-button{margin-top:9px;width:100%;min-height:42px;font-size:15px;color:var(--text)}

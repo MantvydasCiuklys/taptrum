@@ -7,11 +7,19 @@ import {useRoomOrigin} from './useRoomOrigin'
 import type {Room} from './protocol'
 import './cast.css'
 
-type Props={socket:Socket;room:Room|null;notify:(message:string)=>void;onPending:(value:boolean)=>void;music:(on:boolean)=>void}
+type Props={
+  socket:Socket;room:Room|null;notify:(message:string)=>void;onPending:(value:boolean)=>void
+  music:(on:boolean)=>void;create:(code:string,failed:(reason:string)=>void)=>void
+}
 type Reply={ok:boolean;error?:string}
 
 function scanned(){
   return location.hash.match(/^#tv=(\d{6})$/)?.[1]??''
+}
+
+function digits(text:string){
+  // A pasted pairing link may contain digits in its hostname or port.
+  return text.trim().match(/#tv=(\d{6})$/)?.[1]??text.replace(/\D/g,'').slice(0,6)
 }
 
 function TvAddress(){
@@ -30,7 +38,7 @@ function TvAddress(){
   </div>
 }
 
-export default function TvButton({socket,room,notify,onPending,music}:Props){
+export default function TvButton({socket,room,notify,onPending,music,create}:Props){
   const [channel]=useState(tvChannel)
   const [tabCode,fromTab]=useState('')
   const [scan]=useState(scanned)
@@ -110,6 +118,7 @@ export default function TvButton({socket,room,notify,onPending,music}:Props){
   useEffect(()=>{
     if(linked&&!wasConnected.current){
       show(false)
+      wait(false)
       edit('')
       if(room?.phase!=='lobby')notify('TV connected. Control the game here.')
     }else if(!linked&&wasConnected.current&&room){
@@ -164,7 +173,7 @@ export default function TvButton({socket,room,notify,onPending,music}:Props){
         <button className="secondary" disabled={busy} onClick={()=>submit()}><MonitorOff/>Disconnect TV</button>
       </div>:<>
         {prefilled?<>
-          <p>Check that these digits match the ones on your TV. {room?'Your current game will appear there.':'Once you host a game, your friends can scan the TV to join.'}</p>
+          <p>Check that these digits match your TV. {room?'Your current game will appear there.':'Start a room and play on this phone. Friends scan the TV to join.'}</p>
           {code===tabCode&&<p className="cast-existing">Cast the TV tab only. Keep this tab open to run the game.</p>}
           {!room&&scan&&<p className="cast-existing">Already hosting? Enter these digits in your original room.</p>}
         </>:<>
@@ -175,18 +184,26 @@ export default function TvButton({socket,room,notify,onPending,music}:Props){
           event.preventDefault()
           if(busy||code.length!==6)return
           if(room)return submit(code)
-          prepare(code)
-          show(false)
+          prepare('')
+          wait(true)
+          warn('')
+          create(code,reason=>{
+            wait(false)
+            warn(reason)
+            show(true)
+          })
         }}>
           <label htmlFor="tv-code">{prefilled?'TV code':'Enter the 6 digits shown on the TV'}</label>
-          <input id="tv-code" type="text" inputMode="numeric" placeholder="000000" autoComplete="off"
+          <input id="tv-code" type="text" inputMode="numeric" placeholder="000000" autoComplete="off" readOnly={busy}
             aria-invalid={!!error} aria-describedby={error?'cast-error':undefined}
             onFocus={event=>event.currentTarget.select()}
-            value={code} onChange={event=>{edit(event.target.value.replace(/\D/g,'').slice(0,6));warn('')}}/>
+            value={code} onChange={event=>{edit(digits(event.target.value));warn('')}}/>
           {problem||<p className="tv-privacy"><ShieldCheck/>Only the shared game appears on TV.</p>}
           <button className="primary" disabled={busy||code.length!==6}>
-            <Cast/>{busy?'Connecting…':room?'Connect TV':'Choose a game to connect'}
+            <Cast/>{busy?'Connecting…':room?'Connect TV':'Host & play on TV'}
           </button>
+          {!room&&code.length===6&&!error&&<button type="button" className="text-button later-tv" disabled={busy}
+            onClick={()=>{prepare(code);show(false)}}>Choose a game first</button>}
         </form>
         {pending&&<button className="text-button forget-tv" onClick={()=>{prepare('');edit('');show(false)}}>Forget TV code</button>}
         {!prefilled&&<>

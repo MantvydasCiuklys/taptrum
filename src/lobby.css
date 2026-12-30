@@ -63,11 +63,37 @@
 .scan .invite-actions .share-invite{padding-inline:13px}
 .scan .invite-actions .share-invite+.copy-link{width:44px;padding:0;flex:none}
 .scan .invite-actions .lucide{width:18px;height:18px}
-.zoom{width:min(90vw,72vh);overflow:visible;text-align:center}
-.zoom .dialog-content{padding:18px}
+.scan .invite-actions button.room-card-button{width:44px;padding:0;flex:none}
+@media(max-width:450px){
+  .room.lobby .scan .invite-actions .copy-link{padding-inline:8px;gap:5px;font-size:13px}
+  .room.lobby .scan .copy-link:not(:only-child) svg{display:none}
+  .room.lobby .scan .share-invite+.copy-link:not(:only-child) svg{display:block}
+}
+@media(max-width:375px){
+  .room.lobby .scan .share-invite span{display:none}
+  .room.lobby .scan .share-invite{min-width:44px}
+}
+dialog.zoom{width:min(calc(100vw - 38px),64vh);width:min(calc(100vw - 38px),64dvh);overflow:visible;text-align:center}
+.zoom .dialog-content{padding:clamp(14px,2.2vh,28px);display:grid;align-items:center;gap:14px}
 .zoom .dialog-content button:not(.dismiss){display:block;width:100%;cursor:zoom-out}
-.zoom .icon{position:absolute;top:-18px;right:-18px;background:var(--raised);border:1px solid var(--line-hi);color:white;border-radius:32px}
-.zoom .dialog-content h2{margin:14px 0 2px;padding:0;letter-spacing:.085em;font-size:clamp(36px,6.8vh,80px)}
+.zoom .icon.dismiss{
+  position:absolute;top:-11px;right:-11px;background:var(--raised);border:1px solid var(--line-hi);
+  color:white;border-radius:50%;width:44px;height:44px
+}
+.zoom .dialog-content h2{margin:4px auto;padding:0;letter-spacing:.08em;font-size:clamp(36px,6.8vh,90px)}
+.zoom .dialog-content p{overflow-wrap:anywhere;margin:0;font-size:clamp(15px,2.4vh,36px);color:white;line-height:1.33}
+.zoom .dialog-content small{display:block;color:var(--text);font-size:clamp(14px,2.05vh,29px);margin-top:4px}
+@media(max-height:530px){
+  dialog.zoom{width:min(calc(100vw - 38px),calc(92vh - 167px));width:min(calc(100vw - 38px),calc(92dvh - 167px))}
+  .zoom .dialog-content{gap:8px}
+}
+@media(min-aspect-ratio:6/5),(min-aspect-ratio:1/1) and (max-height:530px){
+  dialog.zoom{width:min(92vw,145vh);width:min(92vw,145dvh)}
+  .zoom .dialog-content{grid-template-columns:54% 1fr;gap:3%;padding:clamp(14px,3vh,54px)}
+  .zoom .dialog-content h2{font-size:min(9vw,13vh);letter-spacing:.04em;margin:2vh auto}
+  .zoom .dialog-content p{font-size:clamp(16px,min(2.9vw,3.5vh),84px)}
+  .zoom .dialog-content small{font-size:clamp(14px,2.7vh,60px);margin-top:1vh}
+}
 .roster{display:flex;flex-direction:column;padding:clamp(22px,2.5vw,36px)}
 .roster-head{justify-content:space-between;margin-bottom:12px;white-space:nowrap}
 .roster-head h2{font-size:24px}

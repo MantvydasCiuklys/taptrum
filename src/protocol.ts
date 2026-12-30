@@ -484,7 +484,7 @@ export type Action = {position?:string} & (
  | {type:'table';round:number;op:'offer';to:string}
  | {type:'table';round:number;op:'cancel'|'accept'|'decline';id:number}
  | {type:'table';round:number;op:'stay'}
- | {type:'create'; game:Game;topics?:string[];unpicked?:boolean;options?:LaunchOptions;history?:History;name?:string;avatar?:number;autoAvatar?:boolean}
+ | {type:'create'; game:Game;topics?:string[];unpicked?:boolean;options?:LaunchOptions;history?:History;name?:string;avatar?:number;autoAvatar?:boolean;tvCode?:string}
  | {type:'game'; game:Game;topics?:string[];options?:LaunchOptions}
  | {type:'lock'; locked:boolean}
  | {type:'tvDistance'; enabled:boolean}

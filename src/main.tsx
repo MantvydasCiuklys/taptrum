@@ -22,7 +22,7 @@ import { Join, type Arrival, type Return } from './Home'
 import { games } from './games'
 import {accountsAvailable,chosenGroup,returnToSaving,saver,seatCall,session,wasSaving} from './groups'
 import {syncPreview} from './previewLinks'
-import { rememberGame, rememberQuestion, historyForRoom, savePlayed, restore, store } from './preferences'
+import { familyRooms, rememberGame, rememberQuestion, historyForRoom, savePlayed, restore, store } from './preferences'
 import type { LaunchOptions } from './discovery'
 import { currentSeat, seatMoved, forgetPlayer, forgetSeat, recentSeats, rememberHost, rememberPlayer, saveSeat, finishJoin, joinAttempt } from './seats'
 import { useWakeLock } from './useWakeLock'
@@ -153,8 +153,11 @@ function App(){
     const handle = window.setTimeout(()=>setNotice(''),4200)
     return ()=>window.clearTimeout(handle)
   },[notice])
-  function action(data:Action, done?:(ack:Ack)=>void){
-    if(active.current) return
+  function action(data:Action, done?:(ack:Ack)=>void, report?:(reason:string)=>void){
+    if(active.current){
+      report?.('Wait for the last action to finish, then try again.')
+      return
+    }
     const entering=data.type==='create'||data.type==='join'||data.type==='resume'
     // The library can paint before the first handshake. Socket.IO buffers a
     // single entry request until connected. Allow for the handshake too, or a
@@ -162,7 +165,8 @@ function App(){
     // Never queue gameplay moves or compete with an existing seat's resume.
     const connecting=!socket.connected
     if(connecting&&(!entering||!socket.active||currentSeat())){
-      setNotice('Connecting to Taptrum. Try again in a moment.')
+      const notify=report??setNotice
+      notify('Connecting to Taptrum. Try again in a moment.')
       return
     }
     if(room?.position && !['leave','end','resume','join','create','letBack','passHost','takeHost','music'].includes(data.type)){
@@ -183,7 +187,8 @@ function App(){
       active.current=false
       if(connecting)setNotice('')
       if(err){
-        setNotice('Couldn’t reach the room. Please try again.')
+        const notify=report??setNotice
+        notify('Couldn’t reach the room. Please try again.')
         if(socket.connected) socket.disconnect().connect()
         return
       }
@@ -210,6 +215,7 @@ function App(){
           }else clearRoom(reason)
         }
         else if(data.type==='join'||data.type==='playHere') setError(reason)
+        else if(report)report(reason)
         else setNotice(reason)
         return
       }
@@ -432,20 +438,20 @@ function App(){
       saver.set(true)
     }else if(!room)saver.set(false)
   },[room?.code,room?.canSaveGroup])
-  async function hostGame(game:Game,options?:LaunchOptions,unpicked=false){
+  async function hostGame(game:Game,options?:LaunchOptions,unpicked=false,tv?:{code:string;failed:(reason:string)=>void}){
     const group=chosenGroup.get()
     // The account button leaves with the library, so ask for proof first.
     const token=group&&await session.get()?.().catch(()=>null)
     const saved=restore<number|null>('avatar',null)
     const avatar=saved!==null&&Number.isInteger(saved)&&saved>=0&&saved<12?saved:null
     const profile=options?.playHere?{name:restore('name','Host'),avatar:avatar??0,autoAvatar:avatar===null}:{}
-    action({type:'create',game,options,unpicked,...profile,history:historyForRoom()},()=>{
+    action({type:'create',game,options,unpicked,...profile,history:historyForRoom(),tvCode:tv?.code},()=>{
       if(!group)return
       chosenGroup.set(null)
       void seatCall('open',{group:group.id},token).then(reply=>{
         if(!reply.ok)setNotice('Couldn’t open '+group.name+'. You can add tonight to it from Standings.')
       })
-    })
+    },tv?.failed)
   }
   const expand = async()=>{
     try {
@@ -497,7 +503,8 @@ function App(){
           <Remote key={room.position} room={room} action={action} busy={busy||offline} back={()=>show('lobby')}/>
         </Suspense>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
-          <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending} music={on=>action({type:'music',on})}/>}
+          <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending} music={on=>action({type:'music',on})}
+            create={(code,failed)=>hostGame('quiz',{family:familyRooms(),playHere:true},true,{code,failed})}/>}
         {host&&room&&!room.sharedPhone&&<Suspense fallback={null}><RoomControls room={room} action={action} busy={busy||offline}/></Suspense>}
         <HeaderTools compact={(!seated&&!restoring)||!!host||!!room?.errands}>
           <button className="head-help" onClick={()=>show('help')} aria-label="How to play" title="How to play"><CircleHelp/><span>How to play</span></button>

@@ -1,14 +1,16 @@
 import {lazy, Suspense, useEffect, useState} from 'react'
+import {createPortal} from 'react-dom'
 import {Check, Copy, RefreshCw, ScanLine, MonitorCheck, Share2, Wifi, WifiOff, LockKeyhole} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import {Modal,ModalTitle} from './Dialog'
 import {useRoomOrigin} from './useRoomOrigin'
 import type {Room} from './protocol'
 import {atCapacity} from './players'
+import CardButton from './CardButton'
 
 const NetworkPicker=lazy(()=>import('./Picker').then(module=>({default:module.Picker<string>})))
 
-function InviteLink({url,full,lan}:{url:string;full:boolean;lan:boolean}){
+function InviteLink({url,full,lan,room}:{url:string;full:boolean;lan:boolean;room:Room}){
   const [copy,setCopy]=useState<'ready'|'copied'|'manual'>('ready')
   const [sharing,setSharing]=useState(false)
   const native=typeof navigator.share==='function'
@@ -37,11 +39,12 @@ function InviteLink({url,full,lan}:{url:string;full:boolean;lan:boolean}){
   return <>
     <div className="invite-actions">
       {native&&<button className="secondary share-invite" onClick={share} aria-label={shareLabel}
-        title={shareLabel} disabled={sharing}><Share2/>{full?'Rejoin':'Invite'}</button>}
+        title={shareLabel} disabled={sharing}><Share2/><span>{full?'Rejoin':'Invite'}</span></button>}
       <button className="copy-link secondary" onClick={copyLink} aria-live="polite"
         aria-label={copy==='copied'?'Link copied':copyLabel} title={copyLabel}>
-        {copy==='copied'?<Check className="positive"/>:<Copy/>}{!native&&(copy==='copied'?'Link copied':copyLabel)}
+        {copy==='copied'?<Check className="positive"/>:<Copy/>}{!native&&<span>{copy==='copied'?'Link copied':copyLabel}</span>}
       </button>
+      {!full&&<CardButton url={url} lan={lan} source={{kind:'room',code:room.code,game:room.unpicked?undefined:room.game}}/>}
     </div>
     {copy==='manual'&&<input aria-label="Room link" value={url} readOnly onFocus={e=>e.target.select()}
       onClick={e=>e.currentTarget.select()} autoFocus/>}
@@ -61,14 +64,19 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
     <div className="code">{code}</div>
   </section>
   if(live&&full&&!room.players.some(p=>!p.left&&!p.connected))return null
+  const enlarged=large&&origin&&createPortal(<Modal className="zoom" close={()=>setLarge(false)}>
+    <button onClick={()=>setLarge(false)} aria-label="Shrink QR code">{qr}</button>
+    <div>
+      <p>{full?'Scan to rejoin':'Scan to join'}</p>
+      <ModalTitle>{code}</ModalTitle>
+      <p>{new URL(origin).host}</p>
+      {lan&&<small>Same Wi-Fi</small>}
+    </div>
+  </Modal>,document.body)
   if(live)return origin?<aside className="join-live">
     <button className="qr-link" aria-label="Enlarge QR code" onClick={()=>setLarge(true)}>{qr}</button>
     <b>{full?'Rejoin':'Join in'}</b><span>{code}</span>
-    {large&&<Modal className="zoom" close={()=>setLarge(false)}>
-      <button onClick={()=>setLarge(false)} aria-label="Shrink QR code">{qr}</button>
-      <ModalTitle>{code}</ModalTitle>
-      <p>{new URL(origin).host}</p>
-    </Modal>}
+    {enlarged}
   </aside>:null
   return <section className="scan panel">
     {!compact&&(room.tvConnected&&!full?<h2 className="cast-ready" role="status">{room.tvAway?<><WifiOff/>TV reconnecting…</>:<><MonitorCheck/>TV connected</>}</h2>:
@@ -80,16 +88,12 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
       </>}</div>}
     <p className="join-address">{origin?<>Or go to <b>{new URL(origin).host}</b></>:'Room code'}</p>
     <div className="code">{code}</div>
-    {origin&&<InviteLink key={url} url={url} lan={lan} full={full}/>}
+    {origin&&<InviteLink key={url} url={url} lan={lan} full={full} room={room}/>}
     {lan&&origin&&<div className="network-tip"><Wifi/>Same Wi-Fi
       {addresses.length>1&&<Suspense fallback={null}><NetworkPicker label="Network address for phones" className="network-address" value={origin}
         options={addresses.map(link=>({value:link,label:new URL(link).hostname}))}
         onChange={select}/></Suspense>}
     </div>}
-    {large&&<Modal className="zoom" close={()=>setLarge(false)}>
-      <button onClick={()=>setLarge(false)} aria-label="Shrink QR code">{qr}</button>
-      <ModalTitle>{code}</ModalTitle>
-      <p>{new URL(origin).host}</p>
-    </Modal>}
+    {enlarged}
   </section>
 }

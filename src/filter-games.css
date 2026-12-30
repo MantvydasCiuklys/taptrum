@@ -54,12 +54,6 @@ dialog.filter-games{width:min(520px,94vw)}
 }
 .library .view-excluded{display:flex;margin-inline:auto}
 .preview-options{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.share-preview .dialog-content h2{margin-bottom:13px}
-.share-preview .dialog-actions{margin-top:19px}
-.share-preview .dialog-content>svg{display:block;width:min(100%,330px,38dvh);height:auto;border-radius:16px;margin:20px auto}
-.share-preview p.share-scope{font-size:14px;text-align:center;text-wrap:balance}
-.share-preview input,.preview-network{margin-top:18px}
-.share-preview .dialog-actions:empty{display:none}
 .quiz-transfer{
   display:flex;min-height:36px;color:var(--lime);font-size:14px;gap:7px;
   margin:9px 0 0;font-weight:560;text-align:left
@@ -72,7 +66,6 @@ dialog.filter-games{width:min(520px,94vw)}
   .quiz-import .dialog-actions button{font-size:14px}
   .quiz-transfer{font-size:13px}
 }
-.preview-network .secondary{margin-top:12px}
 @media(max-width:360px){
   .library .preview-options .exclude-game{font-size:13px;gap:5px}
 }

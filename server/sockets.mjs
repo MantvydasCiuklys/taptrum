@@ -84,12 +84,14 @@ function enter(service, socket, action) {
   let room, seat
   if (action.type === 'create') {
     const client = clientKey(socket)
+    const connect = action.tvCode === undefined ? null : service.prepareScreen(socket, action.tvCode)
     check(rooms.size < maxRooms, 'All rooms are busy. Please try again later.')
     makeRoom(service, client)
     do room = createRoom(action.game, action.history, action)
     while (rooms.has(room.code))
     seat = room.host
     rooms.set(room.code, link(service, room, client))
+    connect?.(room)
   } else if (action.type === 'resume') {
     ({ room, seat } = findSeat(service, socket, action))
     cancelAnswerGrace(playingSeat(room, seat))
@@ -256,10 +258,11 @@ export function attachRooms(io, limits = venue, recorded = undefined, narrowed =
   const actionsByClient = windowLimit(limits.actionsPerSecond, 1000)
   // One bad release could break every phone at once. A few reports are enough.
   const breakages = windowLimit(20, 600_000)
+  const { adoptScreen, prepareScreen } = attachScreens(io, socketState, randomHex, limits)
   const service = {
-    rooms, limits, recorded, narrowed, wrongCodes: windowLimit(limits.wrongCodes, 60_000), lostSeats: windowLimit(limits.lostSeats, 60_000),
+    rooms, limits, recorded, narrowed, prepareScreen,
+    wrongCodes: windowLimit(limits.wrongCodes, 60_000), lostSeats: windowLimit(limits.lostSeats, 60_000),
   }
-  const adoptScreen = attachScreens(io, socketState, randomHex, limits)
   io.httpServer?.once('close', () => {
     for (const room of rooms.values()) closeRoom(rooms, room)
   })
