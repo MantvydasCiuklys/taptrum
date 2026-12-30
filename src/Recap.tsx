@@ -1,8 +1,9 @@
 import {awards,times} from './awardText'
 import {games} from './games'
-import {standing} from './finale'
+import type {RecapOptions} from './Album'
 import Avatar from './Avatar'
 import Poster,{png,printFrame} from './play/Poster'
+import {wrap} from './play/posterText'
 import type {Room} from './protocol'
 import './recap.css'
 
@@ -27,45 +28,46 @@ export function Recap({room}:{room:Room}){
         <q>{line.text}</q>
         <small>{people(room,[line.by])[0]?.name} · {games[line.game].title} · {line.votes} votes</small>
       </li>)}</ul></>}
-    {played>1&&<Poster label="Save recap" name="Taptrum-Game-Night" describe="Game night recap" named create={()=>drawRecap(room)}/>}
+    {played>1&&<Poster label="Save recap" name="Taptrum-Game-Night" describe="Game night recap"
+      recap={{lines:!room.family&&lines.length>0}} create={options=>drawRecap(room,options)}/>}
   </>
 }
 
-function wrap(ctx:CanvasRenderingContext2D,text:string,width:number){
-  const rows:string[]=[]
-  let row=''
-  for(const word of text.split(' ')){
-    const next=row?row+' '+word:word
-    if(row&&ctx.measureText(next).width>width){rows.push(row);row=word}
-    else row=next
-  }
-  return [...rows,row]
-}
-
-// One tall picture with the standings, awards and best lines of the night.
-async function drawRecap(room:Room){
+// The private copy uses consistent player numbers for both standings and
+// awards. Only built-in game titles are included without an explicit choice.
+async function drawRecap(room:Room,options?:RecapOptions){
   const {awards:given=[],lines=[],wins,played}=room.night
-  const board=standing(room).filter(p=>wins[p.id]>0).sort((a,b)=>wins[b.id]-wins[a.id])
+  const players=room.players.filter(p=>!p.left)
+  const labels=new Map(players.map((p,i)=>[p.id,options?.names?p.name:'Player '+(i+1)]))
+  const playerName=(id:string)=>labels.get(id)??'Player'
+  const board=players.filter(p=>wins[p.id]>0).sort((a,b)=>wins[b.id]-wins[a.id])
   // Everyone with a win is on it, side by side when there are many.
   const columns=board.length>5?2:1
-  const quotes=lines.slice(0,3)
+  const quotes=options?.lines&&!room.family?lines.slice(0,3):[]
+  const titles=room.night.games.slice().reverse().map(entry=>games[entry.game].title)
+  const counts=new Map<string,number>()
+  for(const title of titles)counts.set(title,(counts.get(title)??0)+1)
+  const list=Array.from(counts,([title,n])=>n>1?title+' ×'+n:title).join(' · ')
   const probe=document.createElement('canvas').getContext('2d')!
   // Naming the text also loads letters such as ė, which come in a separate file.
-  const letters=JSON.stringify([given,quotes,room.players.map(p=>p.name)])
+  const letters=JSON.stringify([list,quotes,Array.from(labels.values())])
   await Promise.all(['800 96px Manrope','700 44px Manrope','600 30px Inter'].map(font=>document.fonts.load(font,letters)))
   probe.font='700 44px Manrope, sans-serif'
-  const wrapped=quotes.map(line=>wrap(probe,'“'+line.text+'”',1240))
+  const wrapped=quotes.map(line=>wrap(probe,('“'+line.text+'”').split(' '),1240))
+  probe.font='600 30px Inter, sans-serif'
+  const gameRows=list?wrap(probe,list.split(' '),1240):[]
+  const gameHeight=gameRows.length?gameRows.length*42+96:0
   probe.font='500 30px Inter, sans-serif'
-  const prompts=quotes.map(line=>wrap(probe,line.prompt,1240))
+  const prompts=quotes.map(line=>wrap(probe,line.prompt.split(' '),1240))
   const gap=70
   const boardHeight=board.length?Math.ceil(board.length/columns)*82+gap:0
   const awardHeight=given.length?Math.ceil(given.length/2)*172+gap:0
   const quoteHeight=quotes.reduce((sum,_,i)=>sum+wrapped[i].length*56+prompts[i].length*42+104,0)
   const leaders=board.filter(p=>wins[p.id]===wins[board[0].id])
-  const title=leaders.length===1?leaders[0].name+' wins the night':leaders.length?'A shared crown':'What a night'
+  const title=leaders.length===1?playerName(leaders[0].id)+' wins the night':leaders.length?'A shared crown':'What a night'
   // After midnight it’s still the same night out.
   const evening=new Date(Date.now()-6*3600_000)
-  const ctx=await printFrame(290+boardHeight+awardHeight+quoteHeight+170,'Game night',title,
+  const ctx=await printFrame(290+gameHeight+boardHeight+awardHeight+quoteHeight+170,'Game night',title,
     played+' games · '+evening.toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'}))
   const text=(value:string,x:number,y:number,font:string,color:string,width?:number)=>{
     ctx.font=font
@@ -79,14 +81,18 @@ async function drawRecap(room:Room){
     ctx.roundRect(x,y,width,height,22)
     ctx.fill()
   }
-  let y=290
+  if(gameRows.length){
+    text(played>titles.length?'Last '+titles.length+' games':'What we played',56,289,'600 28px Inter, sans-serif','#d2ff54')
+    gameRows.forEach((row,i)=>text(row,56,336+i*42,'600 30px Inter, sans-serif','#c9c9d3',1328))
+  }
+  let y=290+gameHeight
   const wide=columns===2?656:1328
   board.forEach((player,i)=>{
     const n=wins[player.id]
     const first=n===wins[board[0].id]
     const x=i%columns?728:56,top=y+Math.floor(i/columns)*82
     panel(x,top,wide,70)
-    text(player.name,x+28,top+47,'700 36px Manrope, sans-serif',first?'#d2ff54':'#fafafd',wide-228)
+    text(playerName(player.id),x+28,top+47,'700 36px Manrope, sans-serif',first?'#d2ff54':'#fafafd',wide-228)
     ctx.textAlign='right'
     text(times(n,'win','wins'),x+wide-28,top+46,'600 30px Inter, sans-serif',first?'#d2ff54':'#c9c9d3')
     ctx.textAlign='left'
@@ -97,7 +103,7 @@ async function drawRecap(room:Room){
     const x=i%2?728:56,top=y+Math.floor(i/2)*172
     panel(x,top,656,156)
     text(name,x+28,top+46,'600 28px Inter, sans-serif','#d2ff54')
-    text(people(room,ids).map(p=>p.name).join(' & '),x+28,top+94,'700 40px Manrope, sans-serif','#fafafd',600)
+    text(ids.map(playerName).join(' & '),x+28,top+94,'700 40px Manrope, sans-serif','#fafafd',600)
     text(detail(count),x+28,top+132,'500 26px Inter, sans-serif','#a9a9b4',600)
   })
   y+=awardHeight
@@ -106,7 +112,7 @@ async function drawRecap(room:Room){
     y+=10
     for(const row of wrapped[i]){y+=56;text(row,56,y,'700 44px Manrope, sans-serif','#fafafd')}
     y+=42
-    text(room.players.find(p=>p.id===line.by)?.name+' · '+games[line.game].title,56,y,'600 28px Inter, sans-serif','#d2ff54')
+    text(playerName(line.by)+' · '+games[line.game].title,56,y,'600 28px Inter, sans-serif','#d2ff54')
     y+=52
   })
   return png(ctx.canvas)

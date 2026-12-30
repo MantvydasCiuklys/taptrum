@@ -38,7 +38,7 @@ export type Crew={
   members:string[];director:string;score:number;title?:string;ideas?:string[]
   target?:number;ready?:boolean;home?:[number,number];away?:[number,number];gain?:number
 }
-export type CloseUp={item:string;center:[number,number];choices:string[];removed:number[];stars?:number;by?:string}
+export type CloseUp={item:string;center:[number,number];choices:string[];removed:number[];stars?:number;by?:string;variation?:'turn'|'shadow'}
 export type ShelfQuestion={
   kind:'locate'|'name'|'missing'|'neighbor'
   space?:number
@@ -187,7 +187,7 @@ export type Room = {
     items:{name:string;icon:string}[];range:number[];copies:number;tip?:[number,number]
     sales?:{value:number;winners:{id:string;bid:number;points:number;split:boolean}[]}[]
   }
-  lift?:{floors:{name:string;limit:number;points:number}[];double:boolean}
+  lift?:{floors:{name:string;limit:number;points:number;deal?:{kind:'crowd'|'solo'|'full';count:number;bonus:number}}[];double:boolean}
   rink?:{
     name:string
     level:number

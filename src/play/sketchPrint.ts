@@ -1,6 +1,7 @@
 import {redraw} from '../Drawing'
 import type {ChainEntry,Stroke} from '../protocol'
 import {png,printFrame} from './Poster'
+import {wrap} from './posterText'
 
 type Pen=CanvasRenderingContext2D
 const ink='#101012',lime='#d2ff54'
@@ -107,41 +108,6 @@ export async function makeSketches(sketches:Stroke[][]){
   })
   sign(ctx)
   return png(ctx.canvas)
-}
-
-// Break a long unspaced word only at complete characters, including joined
-// emoji. Keep the fallback for older WebKit without Intl.Segmenter.
-function clusters(word:string){
-  if(typeof Intl.Segmenter==='function'){
-    const graphemes=new Intl.Segmenter(undefined,{granularity:'grapheme'})
-    return Array.from(graphemes.segment(word),s=>s.segment)
-  }
-  const parts:string[]=[]
-  for(const c of word){
-    if(parts.length&&(/^[\p{M}\p{Emoji_Modifier}\u200d]$/u.test(c)||parts.at(-1)?.endsWith('\u200d')))parts[parts.length-1]+=c
-    else parts.push(c)
-  }
-  return parts
-}
-
-function wrap(ctx:Pen,words:string[],width:number){
-  const lines:string[]=[]
-  let line=''
-  for(const word of words){
-    const candidate=line?line+' '+word:word
-    if(ctx.measureText(candidate).width<=width){line=candidate;continue}
-    if(line)lines.push(line)
-    if(ctx.measureText(word).width<=width){line=word;continue}
-    line=''
-    for(const glyph of clusters(word)){
-      if(line&&ctx.measureText(line+glyph).width>width){
-        lines.push(line)
-        line=''
-      }
-      line+=glyph
-    }
-  }
-  return [...lines,line]
 }
 
 const typeface=(size:number)=>'800 '+size+'px Manrope, Inter, system-ui, sans-serif'

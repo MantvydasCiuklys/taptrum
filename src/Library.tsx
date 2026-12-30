@@ -378,7 +378,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
             <button className="secondary" disabled={busy} onClick={()=>startLobby(true)} aria-label="Host & play" title="Host & play on this device"><UserRoundPlus/><span>Host &amp; play</span></button>
           </section>}
       </div>
-      {!changing&&<GroupStrip/>}
+      {!changing&&<GroupStrip family={family} launch={startPlan} busy={busy}/>}
       <div className="catalog-controls">
         {searchSlot&&wide?createPortal(field,searchSlot):field}
         {searchingGames&&<button className="search-done" onClick={finishSearch}>Done</button>}

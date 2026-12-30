@@ -86,6 +86,7 @@ export function openStore(path) {
     countMembers: 'SELECT count(*) AS total FROM members WHERE group_id = ?',
     addMember: 'INSERT INTO members (id, group_id, name, avatar, created_at) VALUES (?, ?, ?, ?, ?)',
     removeMember: 'DELETE FROM members WHERE id = ?',
+    removeIfEmpty: 'DELETE FROM members WHERE id = ? AND NOT EXISTS (SELECT 1 FROM players WHERE member_id = ?)',
     device: 'SELECT member_id AS id FROM devices WHERE hash = ? AND group_id = ?',
     bind: `INSERT INTO devices (hash, group_id, member_id) VALUES (?, ?, ?)
       ON CONFLICT (hash, group_id) DO UPDATE SET member_id = excluded.member_id`,
@@ -97,10 +98,13 @@ export function openStore(path) {
     addResult: 'INSERT OR IGNORE INTO results (id, night_id, game, played_at) VALUES (?, ?, ?, ?)',
     addPlayer: 'INSERT OR IGNORE INTO players (result_id, member_id, won) VALUES (?, ?, ?)',
     withdrawWin: 'UPDATE players SET won = 0 WHERE result_id = ? AND member_id = ?',
+    removePlay: 'DELETE FROM players WHERE result_id = ? AND member_id = ?',
     movePlays: `INSERT INTO players (result_id, member_id, won) SELECT result_id, ?, won FROM players WHERE member_id = ?
       ON CONFLICT (result_id, member_id) DO UPDATE SET won = max(won, excluded.won)`,
     movePlay: `UPDATE OR IGNORE players SET member_id = ? WHERE result_id = ? AND member_id = ?`,
-    nights: 'SELECT id, started_at AS startedAt FROM nights WHERE group_id = ? ORDER BY last_at DESC LIMIT ?',
+    nights: `SELECT id, started_at AS startedAt FROM nights WHERE group_id = ?
+      AND EXISTS (SELECT 1 FROM results r JOIN players p ON p.result_id = r.id WHERE r.night_id = nights.id)
+      ORDER BY last_at DESC LIMIT ?`,
     nightPlays: `SELECT r.id, r.game, p.member_id AS member, p.won, m.name FROM results r
       JOIN players p ON p.result_id = r.id JOIN members m ON m.id = p.member_id
       WHERE r.night_id = ? ORDER BY r.played_at, r.rowid, m.name COLLATE NOCASE`,
@@ -133,6 +137,7 @@ export function openStore(path) {
       return id
     },
     removeMember: id => { sql.removeMember.run(id) },
+    removeIfEmpty: id => { sql.removeIfEmpty.run(id, id) },
     deviceMember: (device, group) => sql.device.get(hash(device), group)?.id,
     bindDevice: (device, group, member) => { sql.bind.run(hash(device), group, member) },
     forgetDevice: (device, group) => { sql.unbind.run(hash(device), group) },
@@ -160,6 +165,9 @@ export function openStore(path) {
     renameGroup: (id, owner, name) => { sql.renameGroup.run(name, id, owner) },
     reassign: (results, from, into) => transaction(() => {
       for (const id of results) sql.movePlay.run(into, id, from)
+    }),
+    forgetPlays: (results, member) => transaction(() => {
+      for (const id of results) sql.removePlay.run(id, member)
     }),
     nights: (group, limit = nightsShown) => sql.nights.all(group, limit).map(({ id, startedAt }) => {
       const games = new Map(), people = new Map()

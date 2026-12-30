@@ -42,6 +42,7 @@
 .shared-check{gap:12px;background:#ffffff05;border:1px solid var(--line);border-radius:11px;margin-top:12px;padding:12px;
   cursor:pointer;font-size:15px;font-weight:600;line-height:1.36}
 .shared-check small{display:block;color:#b8b8c2;font-size:13px;font-weight:460;margin-top:4px;text-wrap:pretty}
+.shared-check>span{min-width:0;overflow-wrap:anywhere}
 .shared-lineup .keep-order{min-height:44px;font-weight:550;margin-top:7px;padding-inline:3px}
 .shared-lineup .keep-order:disabled{color:var(--text)}
 .shared-lineup svg.lucide{width:17px;height:17px}

@@ -18,7 +18,7 @@ const fares = [
 
 export const trips = venues.flatMap((_,hotel) => fares.map((_,rate) => ({ hotel, rate })))
 
-export function liftTrip({ hotel, rate }, count, double) {
+export function liftTrip({ hotel, rate }, count, double, offer = undefined) {
   const [mid, high] = venues[hotel]
   const [lobby, lower, upper, top] = fares[rate].map(value => double ? value * 2 : value)
   const roof = count >= 10 ? 2 : 1
@@ -30,5 +30,13 @@ export function liftTrip({ hotel, rate }, count, double) {
     floors.push({ name:high, limit:Math.max(2, Math.floor(count * .3)), points:upper })
   }
   floors.push({ name:'Rooftop', limit:roof, points:top })
+  if (offer) {
+    // Only the lobby can promise a crowd bonus. Solo and full-car
+    // offers need a middle stop with more than one place.
+    const i = offer === 'crowd' ? 0 : 1 + (hotel + rate) % (floors.length - 2)
+    const target = offer === 'crowd' ? Math.max(2, Math.ceil(count / 2)) : offer === 'solo' ? 1 : floors[i].limit
+    const bonus = (offer === 'crowd' ? 250 : offer === 'solo' ? 350 : 300) * (double ? 2 : 1)
+    floors[i] = { ...floors[i], deal: { kind: offer, count: target, bonus } }
+  }
   return { hotel, rate, double, floors }
 }

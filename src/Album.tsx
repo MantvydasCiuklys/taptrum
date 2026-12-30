@@ -5,7 +5,11 @@ import type {View} from './PosterViewer'
 
 const PosterViewer=lazy(()=>import('./PosterViewer'))
 
-export type Offer={name:string;describe:string;create:()=>Promise<Blob>;personal?:boolean;named?:boolean}
+export type RecapOptions={names:boolean;lines:boolean}
+export type Offer={
+  name:string;describe:string;create:(options?:RecapOptions)=>Promise<Blob>
+  personal?:boolean;named?:boolean;recap?:{lines:boolean}
+}
 type Album={open:()=>void;preview:(offer:Offer)=>void;available:boolean}
 const Context=createContext<Album|null>(null)
 export const useAlbum=()=>useContext(Context)!

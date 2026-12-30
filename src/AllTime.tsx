@@ -1,7 +1,8 @@
 import {useEffect,useState} from 'react'
 import {ChevronDown,Crown,Ellipsis} from 'lucide-react'
 import Avatar from './Avatar'
-import {seatCall,type PastNight,type Standing} from './groups'
+import {groupSearch,seatCall,type PastNight,type Standing} from './groups'
+import {GroupSearch} from './GroupSearch'
 import {PastNights} from './PastNights'
 import type {Room} from './protocol'
 
@@ -9,11 +10,16 @@ export const plural=(n:number,word:string)=>n+' '+word+(n===1?'':'s')
 
 export function Table({standings,me,pick}:{standings:Standing[];me?:string;pick?:(s:Standing)=>void}){
   const [all,showAll]=useState(false)
+  const [query,search]=useState('')
+  const term=groupSearch(query)
   const most=standings[0]?.wins??0
   // Keep the past nights below in reach. Hiding one or two people saves nothing.
-  const short=!all&&standings.length>7
-  const shown=short?standings.filter((s,i)=>i<5||s.id===me):standings
-  return <div className="night-scores">{shown.map(s=>
+  const short=!term&&!all&&standings.length>7
+  const shown=term?standings.filter(s=>groupSearch(s.name).includes(term)):
+    short?standings.filter((s,i)=>i<5||s.id===me):standings
+  return <>
+    {(query||standings.length>12)&&<GroupSearch query={query} change={search}/>}
+    <div className="night-scores">{shown.map(s=>
     <div key={s.id} className={s.id===me?'mine':''}>
       <span className="face"><Avatar index={s.avatar} size={32}/>
         <span className="all-time-name"><span className="name" title={s.name}>{s.name}</span>
@@ -24,7 +30,9 @@ export function Table({standings,me,pick}:{standings:Standing[];me?:string;pick?
     </div>
   )}
     {short&&<button className="text-button all-people" onClick={()=>showAll(true)}>Show all {standings.length} people<ChevronDown/></button>}
-  </div>
+    {!shown.length&&<p role="status">No matching players.</p>}
+    </div>
+  </>
 }
 
 export function AllTime({room}:{room:Room}){
@@ -39,7 +47,7 @@ export function AllTime({room}:{room:Room}){
       if(reply.ok)setData(reply)
     })
     return ()=>{active=false}
-  },[room.night.played,room.group?.saved,attempt])
+  },[room.night.played,room.group?.saved,room.group?.name,attempt])
   if(error)return <div role="alert"><p>{error}</p><button className="secondary small" onClick={()=>retry(n=>n+1)}>Try again</button></div>
   if(!data)return <p role="status">Loading…</p>
   const {standings,nights,me}=data

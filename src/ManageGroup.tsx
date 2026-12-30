@@ -1,16 +1,19 @@
 import {useEffect,useState} from 'react'
 import {ArrowLeft,Merge,Pencil,Trash2,UserMinus} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
+import Avatar from './Avatar'
 import {Table} from './AllTime'
 import {PastNights} from './PastNights'
+import type {StartPlan} from './LineupSharing'
 import {groupCall,session,type Details,type Group,type Standing} from './groups'
 import './night.css'
 import './groups.css'
 
 type Step={view:'group'|'rename'|'delete'}|{view:'person'|'merge'|'remove';person:Standing}|{view:'confirm';person:Standing;into:Standing}
 
-export default function ManageGroup({group,close,changed}:{group:Group;close:()=>void;changed:(group:Group|null)=>void}){
+export default function ManageGroup({group,close,changed,replay}:{group:Group;close:()=>void;changed:(group:Group|null)=>void;replay:StartPlan}){
   const [data,setData]=useState<Details>()
+  const [history,showHistory]=useState(true)
   const [step,go]=useState<Step>({view:'group'})
   const [name,setName]=useState(group.name)
   const [busy,setBusy]=useState(false)
@@ -28,7 +31,7 @@ export default function ManageGroup({group,close,changed}:{group:Group;close:()=
     if(action==='delete')return changed(null)
     if(!reply.group||!reply.standings||!reply.nights)return
     setData({group:reply.group,standings:reply.standings,nights:reply.nights})
-    if(action==='rename')changed(reply.group)
+    if(reply.group.name!==group.name)changed(reply.group)
     move({view:'group'})
   }
   function move(next:Step){
@@ -39,13 +42,19 @@ export default function ManageGroup({group,close,changed}:{group:Group;close:()=
   const title=data?.group.name??group.name
   const back=<button className="text-button" disabled={busy} onClick={()=>move(step.view==='confirm'||step.view==='merge'||step.view==='remove'?{view:'person',person:step.person}:{view:'group'})}><ArrowLeft/>Back</button>
   const problem=error&&<p role="alert" className="form-error">{error}</p>
-  return <Modal className="night manage-group" close={close}>
+  return <Modal className="night manage-group" pinned close={close}>
     {step.view==='group'&&<>
       <ModalTitle>{title}</ModalTitle>
       {problem}
-      {!data?<p role="status">{error?'':'Loading…'}</p>:<>
-        {data.standings.length?<Table standings={data.standings} pick={person=>move({view:'person',person})}/>:<p>No games saved yet.</p>}
-        <PastNights nights={data.nights}/>
+      {!data?error?<button className="secondary small" disabled={busy} onClick={()=>void call('details')}>Try again</button>:
+        <p role="status">Loading…</p>:<>
+        {data.nights.length>0&&<div className="night-tabs" role="group" aria-label="Group history">
+          <button aria-pressed={history} onClick={()=>showHistory(true)}>Past nights</button>
+          <button aria-pressed={!history} onClick={()=>showHistory(false)}>Players</button>
+        </div>}
+        {history&&data.nights.length>0?<PastNights nights={data.nights} family={replay.family} replay={{...replay,group:data.group}}/>:
+          data.standings.length?<><p>All-time wins · {data.standings.length} {data.standings.length===1?'player':'players'}</p>
+            <Table standings={data.standings} pick={person=>move({view:'person',person})}/></>:<p>No games saved yet.</p>}
         <div className="group-choices">
           <button className="secondary small" onClick={()=>{setName(title);move({view:'rename'})}}><Pencil/>Rename</button>
           <button className="text-button remove" onClick={()=>move({view:'delete'})}><Trash2/>Delete group</button>
@@ -73,10 +82,12 @@ export default function ManageGroup({group,close,changed}:{group:Group;close:()=
       </div>{back}
     </>}
     {step.view==='merge'&&<>
-      <ModalTitle>Who is {step.person.name} really?</ModalTitle>
+      <ModalTitle>Merge {step.person.name} with…</ModalTitle>
       <p>Pick the name to keep. {step.person.name}’s games and wins move to it.</p>
       <div className="group-names">{data?.standings.filter(s=>s.id!==step.person.id).map(s=>
-        <button key={s.id} onClick={()=>move({view:'confirm',person:step.person,into:s})}><span>{s.name}</span></button>)}</div>{back}
+        <button key={s.id} onClick={()=>move({view:'confirm',person:step.person,into:s})}>
+          <Avatar index={s.avatar} size={26}/><span>{s.name}<small>{s.games} {s.games===1?'game':'games'}</small></span>
+        </button>)}</div>{back}
     </>}
     {step.view==='confirm'&&<>
       <ModalTitle>Merge into {step.into.name}?</ModalTitle>

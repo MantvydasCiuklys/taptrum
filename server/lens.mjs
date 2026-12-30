@@ -1,25 +1,55 @@
 import { belongings } from '../shared/shelf.mjs'
-import { randomInt, shuffle, take } from './deal.mjs'
+import { shuffle, take } from './deal.mjs'
 import { lenses } from './lenses.mjs'
 import { check } from './validation.mjs'
 
 const objects = new Set(belongings.map(item => item.id))
 export const lensColumns = room => room.settings?.lens?.columns ?? 4
 
-function closeUp({ id: item }) {
+// Flat discs and boxes can share an outline. Use a silhouette only for
+// objects whose shape stays recognizable without color or surface detail.
+const silhouettes = new Set([
+  'backpack','suitcase','umbrella','binoculars','shades','camera','watch','flashlight','boots','tent',
+  'tennis','guitar','skate','trumpet','cone','dumbbell','pin','headphones','mug','scissors','lamp',
+  'alarm','radio','kettle','plant','key','fan','crown','robot','duck','rocket','balloon','magnet',
+  'trophy','anchor','ship','banana','fries','carrot','bike','scooter','plane','helicopter','kite',
+  'violin','sax','bow','gamepad','puzzle','chair','broom','basket','toothbrush','phone','bulb',
+  'hammer','teddy','pinata','hourglass','telescope','microscope','snowman','saucer','pineapple',
+  'pretzel','cherries','motorbike','firetruck','tractor','rickshaw','sled','satellite','banjo',
+  'iceskate','boomerang','microphone','joystick','wrench','ladder','teapot','bathtub','padlock',
+  'bell','amphora','medal','scroll','pear','eggplant','broccoli','lollipop',
+])
+const objectIndex = new Map(belongings.map(({ id }, i) => [id, i]))
+
+// These pairs work in color but have almost the same outside contour.
+const similarOutlines = {
+  phone:['accordion'], fries:['alarm'], camera:['football','eightball','binoculars'],
+  binoculars:['camera'], padlock:['moneybag'], bell:['moneybag'],
+}
+
+function closeUp({ id: item }, draws, variation) {
   const { centers, decoys } = lenses[item]
-  const center = centers[randomInt(centers.length)]
-  const others = [...new Set(decoys)].filter(id => id !== item && objects.has(id))
+  // The same saved play counts that prevent repeat objects also rotate
+  // their detail anchors when a returning group gets through the deck.
+  const index = objectIndex.get(item)
+  const center = centers[(index + draws[index]) % centers.length]
+  const blocked = variation === 'shadow' ? similarOutlines[item] ?? [] : []
+  const others = [...new Set(decoys)].filter(id => id !== item && objects.has(id) && !blocked.includes(id))
   const choices = shuffle(others).slice(0, 3)
   if (choices.length < 3) {
-    const rest = [...objects].filter(id => id !== item && !choices.includes(id))
+    const rest = [...objects].filter(id => id !== item && !choices.includes(id) && !blocked.includes(id))
     choices.push(...shuffle(rest).slice(0, 3 - choices.length))
   }
-  return { item, center, choices: shuffle([item, ...choices]), removed: [] }
+  return { item, center, choices: shuffle([item, ...choices]), removed: [], ...(variation ? { variation } : {}) }
 }
 
 export function lensDeal(room) {
-  const tiles = take(room, lensColumns(room) ** 2).map(closeUp)
+  const cards = take(room, lensColumns(room) ** 2)
+  const count = Math.round(cards.length / 5)
+  const shadows = new Set(shuffle(cards.filter(c => silhouettes.has(c.id))).slice(0, count))
+  const turns = new Set(shuffle(cards.filter(c => !shadows.has(c))).slice(0, count))
+  const tiles = cards.map(card => closeUp(card, room.history.lens.draws,
+    shadows.has(card) ? 'shadow' : turns.has(card) ? 'turn' : undefined))
   return { lens: { tiles } }
 }
 

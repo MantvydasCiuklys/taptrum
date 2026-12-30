@@ -220,10 +220,11 @@ function Race({room,repeat,again}:{room:Room;repeat:boolean;again:()=>void}){
           </p>}
           <div className={'bank-ranks'+(lanes.length>6?' long':'')} role="group" aria-label="Show a puck’s path">
             {rows.map(s=><button key={s.id} className={s.closest?'closest':undefined} aria-pressed={s===selected} onClick={()=>choose(s.id)}
-              aria-label={'Show '+s.player.name+'’s path, '+s.distance+' cm, '+s.gain+' points'+(s.star==='won'?', star bonus':'')}>
+              aria-label={'Show '+s.player.name+'’s path, '+s.distance+' cm, '+s.gain+' points'+(s.closest?', closest':'')+(s.star==='won'?', star bonus':'')}>
               <Avatar index={s.player.avatar} size={25}/><b>{s.id===room.me?'You':s.player.name}</b>
-              {s.star==='won'&&<Star className="bank-star" aria-hidden="true"/>}
-              {s.closest&&<Crown/>}<strong>{s.distance} cm</strong>
+              {(s.star==='won'||s.closest)&&<span className="bank-awards" aria-hidden="true">
+                {s.star==='won'&&<Star className="bank-star"/>}{s.closest&&<Crown/>}
+              </span>}<strong>{s.distance} cm</strong>
             </button>)}
           </div>
           {!room.display&&<div className="bank-review">

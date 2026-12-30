@@ -19,6 +19,25 @@ function progress(tiles:CloseUp[]){
   }
 }
 
+// Give each phone its own place to start. Solved tiles free up the
+// remaining suggestions, but a player can always choose any open tile.
+function nextSpot(room:Props['room']){
+  if(room.me==='host'||room.practice)return
+  const active=room.players.filter(p=>p.connected&&!p.left)
+  const index=active.findIndex(p=>p.id===room.me)
+  if(index<0||active.length<2)return
+  const spots=new Map<number,number>()
+  const spare:number[]=[]
+  room.lens!.tiles.forEach((tile,i)=>{
+    if(tile.stars!==undefined)return
+    const owner=i%active.length
+    if(spots.has(owner))spare.push(i)
+    else spots.set(owner,i)
+  })
+  for(let i=0;i<active.length&&spare.length;i++)if(!spots.has(i))spots.set(i,spare.shift()!)
+  return spots.get(index)
+}
+
 // Both screens use the same piece of the image, even near its corners.
 function crop(tile:CloseUp,full:boolean){
   const size=full?100:[450,260,155][tile.removed.length]
@@ -30,16 +49,17 @@ function Picture({tile,full,ready}:{tile:CloseUp;full:boolean;ready?:(ok:boolean
   const [failed,error]=useState(false)
   const [attempt,retry]=useState(0)
   const src=itemArt(tile.item)+(attempt?'?retry='+attempt:'')
-  return <span className="lens-photo">
+  const twist=!full&&!failed&&!tile.removed.length?tile.variation:undefined
+  return <span className={'lens-photo'+(twist?' lens-'+twist:'')}>
     {failed?ready?<button className="secondary" onClick={()=>{error(false);retry(attempt+1)}}>
       <RefreshCw/>Retry image
     </button>:<ImageOff aria-label="Image unavailable"/>:
-      <img alt="" src={src} draggable={false} style={crop(tile,full)}
+      <img alt="" src={src} draggable={false} style={crop(tile,full||twist==='shadow')}
         onLoad={()=>ready?.(true)} onError={()=>{error(true);ready?.(false)}}/>}
   </span>
 }
 
-function Grid({room,open,final=false}:View&{open?:(slot:number)=>void;final?:boolean}){
+function Grid({room,open,suggested,final=false}:View&{open?:(slot:number)=>void;suggested?:number;final?:boolean}){
   const {tiles,last}=room.lens!
   const columns=room.columns??Math.sqrt(tiles.length)
   return <div className="lens-grid" style={{'--count':columns} as CSSProperties}
@@ -48,9 +68,10 @@ function Grid({room,open,final=false}:View&{open?:(slot:number)=>void;final?:boo
       const resolved=tile.stars!==undefined
       const full=resolved||final
       const finder=tile.stars?room.players.find(p=>p.id===tile.by):undefined
-      const label='Close-up '+(slot+1)+', '+(full?objectLabel(tile.item)+', ':'')+(final&&finder?'found by '+finder.name+', ':'')+
+      const kind=full||tile.removed.length?'':tile.variation==='shadow'?'shadow, ':tile.variation==='turn'?'sideways, ':''
+      const label='Close-up '+(slot+1)+', '+(suggested===slot?'suggested, ':'')+kind+(full?objectLabel(tile.item)+', ':'')+(final&&finder?'found by '+finder.name+', ':'')+
         (tile.stars!==undefined?stars(tile.stars):final?'still open':stars(3-tile.removed.length)+' available')
-      const classes='lens-tile'+(resolved?tile.stars?' matched':' missed':final?' unfinished':'')
+      const classes='lens-tile'+(resolved?tile.stars?' matched':' missed':final?' unfinished':suggested===slot?' suggested':'')
       const contents=<>
         <Picture tile={tile} full={full}/>
         <b className="lens-number">{slot+1}</b>
@@ -68,19 +89,23 @@ function Grid({room,open,final=false}:View&{open?:(slot:number)=>void;final?:boo
 function Overview({room,open}:View&{open?:(slot:number)=>void}){
   const {tiles}=room.lens!
   const {count,score,total}=progress(tiles)
+  const suggested=nextSpot(room)
+  const varied=tiles.some(t=>t.variation)
   return <div className="lens-overview">
     <header className="lens-intro">
-      <h1>{open?'Pick a close-up':'Match the close-ups'}</h1>
-      <p>{open?'Tap a picture and find the matching object.':
-        'Pick a picture on your phone, then tap the matching object.'}</p>
+      <h1>{open?'Pick a picture':'Match the objects'}</h1>
+      <p className={suggested!==undefined?'lens-suggest':''}>{suggested!==undefined?
+        <>Try <strong>#{suggested+1}</strong> or choose any open picture.</>:open?'Tap a picture and find the matching object.':
+        varied?'Use your phone to match close-ups, shadows and sideways details.':
+          'Pick a picture on your phone, then tap the matching object.'}</p>
       <div className="lens-score" aria-live="polite">
         <strong role="img" aria-label={'Team score, '+score+' of '+total+' stars'}><Star/>{score} <span>/ {total}</span></strong>
         <div className="lens-track" aria-hidden="true"><div style={{width:100*count/tiles.length+'%'}}/></div>
         <span>{count} of {tiles.length} revealed</span>
       </div>
-      <p className="lens-help">Match on the first try for 3 stars. Each miss zooms out and costs one star.</p>
+      <p className="lens-help">Match on the first try for 3 stars. A miss costs a star and reveals a clue.</p>
     </header>
-    <Grid room={room} open={open}/>
+    <Grid room={room} open={open} suggested={suggested}/>
   </div>
 }
 
@@ -104,7 +129,7 @@ function Focus({room,slot,select,action,busy}:FocusProps){
   const correct=tile.by===room.me
   const updated=misses>initial.current
   const next=tiles.findIndex((t,i)=>i>slot&&t.stars===undefined)
-  const another=next>=0?next:tiles.findIndex(t=>t.stars===undefined)
+  const another=nextSpot(room)??(next>=0?next:tiles.findIndex(t=>t.stars===undefined))
   const waiting=busy||checked===misses
 
   function guess(pick:number){
@@ -121,7 +146,10 @@ function Focus({room,slot,select,action,busy}:FocusProps){
     })
   }
 
-  const instruction=!updated?'Which object matches?':checked===misses-1?'Not quite. Try again.':
+  const instruction=!misses&&tile.variation==='turn'?'Quarter turn · Which detail matches?':
+    !misses&&tile.variation==='shadow'?'Shadow · Match the outline.':
+    !updated?'Which object matches?':misses===1&&tile.variation==='shadow'?'Now in color. Take another look.':
+    misses===1&&tile.variation==='turn'?'Now upright. Take another look.':checked===misses-1?'Not quite. Try again.':
     'New clue. Take another look.'
   return <div className="lens-focus">
     <header>

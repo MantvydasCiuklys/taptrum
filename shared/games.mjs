@@ -123,8 +123,8 @@ export const games = {
     title:'Last Lift',min:3,duration:'3 min',seconds:20,rounds:5,lengths:[3,5,7,10],
     tags:['Quick play','Bluffing','Social'],color:'#c3a1ff',
     line:'Pick a floor. Dodge the crowd.',
-    rules:'Everyone secretly picks a floor. The higher you go, the more you can earn. Go over a floor’s rider limit and everyone on it gets zero. The lobby is always safe.',
-    scoring:'If your group fits, each rider gets the full amount shown. The last ride pays double, already included in the prices. The most points wins.',
+    rules:'Secretly pick a floor. Go over its rider limit and everyone there gets zero. The lobby is always safe. After the first ride, look for a bonus for riding alone, filling a floor or packing the lobby.',
+    scoring:'Each rider who fits gets the amount shown, plus any bonus they earned. The last ride pays double, already included in the prices and bonuses. Most points wins.',
   },
   picture: {
     title:'Same Picture?',min:2,duration:'5 min',seconds:50,rounds:0,lengths:[],
@@ -402,8 +402,8 @@ export const games = {
   lens:{ 
     title:'Under Glass',min:1,duration:'Untimed',seconds:0,rounds:1,lengths:[1],
     tags:['Teamwork','Skill','Guessing'],color:'#8aebbc',team:true,
-    line:'Identify tiny details together. Zoom out for a clue.',
-    rules:'Tap a close-up on your phone. Pick the object it belongs to. A miss zooms the picture out and removes that choice for everyone. Join in whenever you like.',
+    line:'Identify close-ups, shadows and sideways objects together.',
+    rules:'Open any picture on your phone and choose the matching object. A miss removes that choice for everyone and gives a new clue. Shadows gain color, sideways pictures turn upright and close-ups zoom out.',
     scoring:'Each picture is worth 3 stars. Every miss costs one. Reveal the whole board together or let the host end the game early.',
   },
   bill:{

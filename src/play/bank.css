@@ -57,8 +57,10 @@
   white-space:normal;line-height:1.12;overflow-wrap:anywhere;text-align:left
 }
 .bank-ranks strong{margin-left:auto;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
-.bank-ranks button>svg{width:16px;color:var(--lime)}
-.bank-ranks button>.bank-star,.bank-shot .bank-star{color:#ffcf62;fill:#ffcf62}
+.bank-awards{display:flex;align-items:center;gap:6px;color:var(--lime)}
+.bank-awards svg{width:16px;height:16px}
+.tv-game .bank-awards{flex-direction:column;gap:2px}
+.bank-shot .bank-star{color:#ffcf62;fill:#ffcf62}
 .bank-info h1 .bank-star{display:inline-flex;align-items:center;gap:7px}
 .bank-info .bank-star svg{width:1em;height:1em;fill:currentColor;vertical-align:-.1em}
 .bank-info>p.bank-analysis[role=status]{display:block;margin-top:5px;color:#e4e9f4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -136,7 +138,7 @@
 .sample-side .bank-review{display:none}
 .sample-side .bank-results .bank-ranks{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
 .sample-side .bank-ranks button{padding-inline:7px;gap:5px}
-.sample-side .bank-ranks button>svg{display:none}
+.sample-side .bank-awards{display:none}
 .sample-side .bank-ranks b,.sample-side .bank-ranks strong{font-size:13px}
 @media(max-height:740px){
   .sample-side .bank-results{gap:10px}

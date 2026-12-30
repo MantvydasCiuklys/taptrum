@@ -6,6 +6,7 @@ import {dismissLink} from './backButton'
 import {GameArt} from './GameArt'
 import {games} from './games'
 import {ShareLink} from './SharePreview'
+import {chosenGroup,type Group} from './groups'
 import {durationText,lengthOf,loadLists,MAX,saveLists,unavailableLists,type Lineup} from './lineups'
 import {fits,type Options} from './filters'
 import {isFamilyGame} from '../shared/family.mjs'
@@ -114,7 +115,7 @@ function KeepOrder({ids,family,preset}:SharedLineup){
   </>
 }
 
-type StartPlan={
+export type StartPlan={
   family:boolean
   busy:boolean
   launch:(id:Game,options:LaunchOptions)=>void
@@ -122,12 +123,15 @@ type StartPlan={
 
 // Discovery and in-room lineups share the same order store. Rearranging
 // a draft never edits the saved version. Only games go in a share link.
-export function PlanPreview({initial,title,players,family,busy,launch,close,preset={},arrival,history}:Omit<StartPlan,'launch'>&{
-  initial:Game[];title?:string;players:number;close:()=>void;preset?:Preset;arrival?:boolean;launch?:StartPlan['launch'];history?:boolean
+export function PlanPreview({initial,title,players,family,busy,launch,close,preset={},arrival,history,replayGroup,omitted=0}:Omit<StartPlan,'launch'>&{
+  initial:Game[];title?:string;players:number;close:()=>void;preset?:Preset;arrival?:boolean;launch?:StartPlan['launch'];history?:boolean;replayGroup?:Group;omitted?:number
 }){
   const [ids,update]=useState(initial)
   const [sharing,share]=useState(false)
   const [settings,include]=useState(true)
+  const selectedGroup=chosenGroup.use()
+  const group=launch&&(replayGroup??selectedGroup)
+  const [withGroup,attach]=useState(()=>!!group&&group.id===selectedGroup?.id)
   const sameFirst=ids[0]===initial[0]
   const selected=settings&&sameFirst?preset:{}
   const path=lineupPath({ids,family,preset:selected})
@@ -136,17 +140,28 @@ export function PlanPreview({initial,title,players,family,busy,launch,close,pres
   function start(playHere:boolean){
     if(!path||busy||!launch)return
     if(arrival)close()
+    // A group belongs to the host. The link and local copy contain no
+    // group name, access token, player or past result.
+    if(group)chosenGroup.set(withGroup?group:null)
     launch(ids[0],{...selected,family,playHere,lineup:ids.slice(1)})
   }
   return createPortal(<Modal pinned close={close} className="shared-lineup plan-preview">
     <ModalTitle>{title||'Your lineup'}</ModalTitle>
-    {history?<p>Keep the game order in Saved for next time. Players, scores, settings and custom content stay out.</p>:
+    {history?<p>{launch?'Start a fresh room or save this order for later.':'Keep the game order in Saved for next time.'} Players, scores, settings and custom content stay out.</p>:
       !launch?<p>You’re already in a room. Save this order or open it in a new tab to host separately.</p>:
       <p>{players>0&&durationText(lengthOf(ids,players),'About ')+' for '+players+(players===1?' player.':' players.')}
         {ids.length>1?' The first game opens in the lobby. The others wait in your queue.':' Change the settings in the lobby.'}</p>}
+    {omitted>0&&<p role="status">Family mode left out {omitted} {omitted===1?'game':'games'} from this night.</p>}
+    {group&&<label className="shared-check">
+      <input type="checkbox" checked={withGroup} onChange={e=>attach(e.currentTarget.checked)}/>
+      <span>Save new results to {group.name}<small>Players can see past games and wins. The group stays out of shared links.</small></span>
+    </label>}
     <GameOrder ids={ids} family={family} update={update}/>
     {excess>0&&<p role="status">A new room fits seven games. Remove {excess===1?'one game':excess+' games'} to save this order.</p>}
-    {excess>0&&<button className="reset-order text-button" onClick={()=>update(ids.slice(0,MAX+1))}>Keep the first seven</button>}
+    {excess>0&&<>
+      <button className="reset-order text-button" onClick={()=>update(ids.slice(0,MAX+1))}>Keep the first seven</button>
+      <button className="reset-order text-button" onClick={()=>update(ids.slice(-MAX-1))}>Keep the last seven</button>
+    </>}
     {changed&&<button className="reset-order text-button" onClick={()=>update(initial)}><RotateCcw/>Reset order</button>}
     {sameFirst?<IncludeSettings preset={preset} value={settings} change={include}/>:
       describePreset(preset)&&<p role="status">{games[initial[0]].title} is no longer first. This order uses default settings.</p>}
@@ -155,7 +170,7 @@ export function PlanPreview({initial,title,players,family,busy,launch,close,pres
       {path&&<button aria-haspopup="dialog" className="share-order" onClick={()=>share(true)}><Share2/>Share lineup</button>}
     </div>
     <div className="shared-actions">
-      {history?<button className="secondary" onClick={close}>Done</button>:
+      {history&&!launch?<button className="secondary" onClick={close}>Done</button>:
         launch?<><button className="secondary" disabled={!path||busy} onClick={()=>start(true)}>Host &amp; play</button>
         <button className="primary" disabled={!path||busy} onClick={()=>start(false)}>Create room</button></>:
         <a className="primary" href={path} target="_blank" rel="noopener noreferrer">Open separately<ExternalLink/></a>}
@@ -167,14 +182,20 @@ export function PlanPreview({initial,title,players,family,busy,launch,close,pres
   </Modal>,document.body)
 }
 
-export function HistoryLineup({ids,family}:{ids:Game[];family:boolean}){
+export type ReplayPlan=StartPlan&{group:Group}
+export function HistoryLineup({ids,family,replay}:{ids:Game[];family:boolean;replay?:ReplayPlan}){
   const [open,show]=useState(false)
   if(!ids.length)return null
   if(ids.some(id=>!Object.hasOwn(games,id)))return <p>This night includes an unavailable game.</p>
-  if(family&&!ids.every(isFamilyGame))return <p>This order includes games outside Family mode.</p>
+  const playable=family?ids.filter(isFamilyGame):ids
+  if(!playable.length)return <p>This order includes only games outside Family mode.</p>
+  const title=replay?'Replay lineup':'Save as a lineup'
+  const removed=ids.length-playable.length
   return <>
-    <button className="history-lineup text-button" aria-haspopup="dialog" onClick={()=>show(true)}><Bookmark/>Save as a lineup</button>
-    {open&&<PlanPreview initial={ids} family={family} title="Save as a lineup" players={0} busy={false} history close={()=>show(false)}/>}
+    {removed>0&&<p>{removed} {removed===1?'game is':'games are'} outside Family mode. Review the family games below.</p>}
+    <button className="history-lineup text-button" aria-haspopup="dialog" onClick={()=>show(true)}>{replay?<RotateCcw/>:<Bookmark/>}{title}</button>
+    {open&&<PlanPreview initial={playable} family={family} title={title} players={0} busy={!!replay?.busy}
+      launch={replay?.launch} replayGroup={replay?.group} omitted={removed} history close={()=>show(false)}/>}
   </>
 }
 

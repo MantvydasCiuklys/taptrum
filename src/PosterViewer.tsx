@@ -1,19 +1,19 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {ArrowLeft,Bookmark,BookmarkCheck,Download,Share2,Trash2,ZoomIn,ZoomOut} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {deletePrint,hasPrint,identify,readAlbum,savePrint,type Print} from './albumStore'
-import type {Offer} from './Album'
+import type {Offer,RecapOptions} from './Album'
 import './play/poster.css'
 
 function useURL(file?:File){
-  const [url,set]=useState<string>()
+  const [link,set]=useState<{file:File;src:string}>()
   useEffect(()=>{
     if(!file)return
     const src=URL.createObjectURL(file)
-    set(src)
+    set({file,src})
     return ()=>URL.revokeObjectURL(src)
   },[file])
-  return url
+  return link?.file===file?link?.src:undefined
 }
 
 function Thumbnail({item,open}:{item:Print;open:()=>void}){
@@ -49,23 +49,37 @@ function Preview({view,close,back,refresh}:{view:View;close:()=>void;back:()=>vo
   const [pending,busy]=useState(false)
   const [ask,confirm]=useState(false)
   const [large,zoom]=useState(false)
+  const [options,include]=useState<RecapOptions>({names:false,lines:false})
+  const latest=useRef(options)
   const url=useURL(item?.file)
+  // A slow font load must never bring a named image back into a preview
+  // after the user has turned names off.
+  function change(next:RecapOptions){
+    latest.current=next
+    set(undefined)
+    keep(false)
+    zoom(false)
+    warn('')
+    include(next)
+  }
   useEffect(()=>{
     if('saved' in view)return
     const {name,describe,create}=view.offer
     let active=true
+    const current=()=>active&&latest.current===options
     async function prepare(){
-      const blob=await create()
+      const blob=await create(options)
+      if(!current())return
       const file=new File([blob],name+'.png',{type:'image/png'})
       const id=await identify(file)
-      if(!active)return
+      if(!current())return
       set({id,title:describe,made:Date.now(),file})
       const saved=await hasPrint(id).catch(()=>false)
-      if(active&&saved)keep(true)
+      if(current()&&saved)keep(true)
     }
-    prepare().catch(()=>{if(active)warn('We couldn’t prepare this picture. Check your connection and try again.')})
+    prepare().catch(()=>{if(current())warn('We couldn’t prepare this picture. Check your connection and try again.')})
     return ()=>{active=false}
-  },[view,attempt])
+  },[view,attempt,options])
 
   async function save(){
     if(!item||pending)return
@@ -88,14 +102,28 @@ function Preview({view,close,back,refresh}:{view:View;close:()=>void;back:()=>vo
     catch(e){if(!(e instanceof Error&&e.name==='AbortError'))warn('Couldn’t open sharing. You can still download a copy.')}
   }
   const allowShare=item&&navigator.canShare?.({files:[item.file]})
-  const {personal,named}=existing?{}:view.offer
+  const {personal,named,recap}=existing?{}:view.offer
   return <Modal close={close} className="poster-preview">
-    <ModalTitle>{existing?<button onClick={back}><ArrowLeft/>My posters</button>:'Your poster'}</ModalTitle>
+    <ModalTitle>{existing?<button onClick={back}><ArrowLeft/>My posters</button>:recap?'Game night recap':'Your poster'}</ModalTitle>
+    {recap&&<div className="poster-privacy" role="group" aria-label="Include in recap">
+      <label><input type="checkbox" checked={options.names} disabled={pending}
+        onChange={e=>change({...options,names:e.currentTarget.checked})}/>Player names</label>
+      {recap.lines&&<label><input type="checkbox" checked={options.lines} disabled={pending}
+        onChange={e=>change({...options,lines:e.currentTarget.checked})}/>Best lines</label>}
+    </div>}
     {item&&url?<><div className="print-view">
       <button type="button" className={'print-zoom'+(large?' large':'')} aria-pressed={large}
         aria-label={large?'Fit poster':'Enlarge poster'} onClick={e=>{
-          e.currentTarget.scrollTop=0
+          const button=e.currentTarget
+          const image=button.querySelector('img')!
+          const bounds=image.getBoundingClientRect()
+          const x=e.detail?(e.clientX-bounds.left)/bounds.width:0
+          const y=e.detail?(e.clientY-bounds.top)/bounds.height:0
           zoom(!large)
+          requestAnimationFrame(()=>{
+            button.scrollLeft=large?0:x*image.offsetWidth-button.clientWidth/2
+            button.scrollTop=large?0:y*image.offsetHeight-button.clientHeight/2
+          })
         }}>
         <img src={url} alt={item.title}/>
       </button>
@@ -103,8 +131,9 @@ function Preview({view,close,back,refresh}:{view:View;close:()=>void;back:()=>vo
     </div>
       <p role="status">{problem||(ask?'Remove this poster from this browser? Downloaded copies will stay on your device.':
         existing?item.title:kept?'Find it in My posters on the home screen.':
+        options.lines?'Check prompts and quotes for personal details before sharing.':
         personal?'Check the artwork for personal details before sharing.':
-        named?'Includes your friends’ names, but no room code.':'Made on this device. No names or room code included.')}</p>
+        named||options.names?'Includes player names. Your room code stays private.':'Made on this device. No names or room code included.')}</p>
       {ask?<div className="dialog-actions">
         <button className="secondary" disabled={pending} onClick={()=>{confirm(false);warn('')}}>Cancel</button>
         <button className="secondary remove-print" disabled={pending} onClick={remove}><Trash2/>Remove</button>

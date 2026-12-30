@@ -58,6 +58,12 @@
 .lens-photo{
   overflow:hidden;-webkit-user-select:none;user-select:none;color:var(--text)
 }
+/* Rotate the cropped window as a unit so its detail stays in frame. */
+.lens-photo.lens-turn{transform:rotate(90deg)}
+.lens-shadow img{filter:brightness(0) invert(.92);transform:scale(.91)}
+.lens-intro .lens-suggest strong{color:var(--accent);font-weight:640}
+.lens-tile.suggested::after{box-shadow:inset 0 0 0 2px var(--accent)}
+.lens-tile.suggested .lens-number{background:var(--accent);color:#15151a}
 .lens-photo img{
   position:absolute;object-fit:fill;max-width:none;pointer-events:none;
   transition-property:width,height,left,top;transition-duration:.36s;
@@ -188,7 +194,7 @@
 .lens-result .lens-grid{margin-top:clamp(14px,4.3cqi,22px)}
 @container lens (max-width:325px){
   .lens-overview{gap:9px}
-  .lens-intro>p:first-of-type{display:none}
+  .lens-intro>p:first-of-type:not(.lens-suggest){display:none}
   .lens-focus .lens-back{gap:4px}
   .lens-found p{gap:4px;font-size:14px}
 }

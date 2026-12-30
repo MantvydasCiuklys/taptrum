@@ -558,6 +558,13 @@ export function take(room, count, filter) {
   if (stageKeys[game] && !choices.length) return []
   const draws = previous.draws.slice()
   const recent = previous.recent.slice()
+  if (game === 'lift' && recent.length) {
+    // Different prices on the same floor still feel like the same ride.
+    const venues = new Set(recent.slice(-9).map(i => cards[i].hotel))
+    const rate = cards[recent.at(-1)].rate
+    const fresh = choices.filter(i => !venues.has(cards[i].hotel) && cards[i].rate !== rate)
+    if (fresh.length) choices = fresh
+  }
   if (game === 'bank') {
     // Start with a normal shot. Every third rink counting back from the
     // finale offers a star route, even when an older host has played all
@@ -717,14 +724,6 @@ export function take(room, count, filter) {
       const fresh = leastUsed.filter(i => !labels(i).some(word => seen.has(word)))
       if (fresh.length) leastUsed = fresh
     }
-    if (game === 'lift' && recent.length) {
-      // A new turn clears room.card before dealing. History also carries
-      // the previous venue and fare across rematches.
-      const last = cards[recent.at(-1)]
-      const varied = leastUsed.filter(i =>
-        cards[i].hotel !== last.hotel && cards[i].rate !== last.rate)
-      if (varied.length) leastUsed = varied
-    }
     if (game === 'intro') {
       // Prefer a new composer, but never let that force a repeated tune.
       const artist = i => cards[i]?.credit.split(' · ')[0]
@@ -785,7 +784,16 @@ export function deal(room) {
   if (room.game === 'lift') {
     const [trip] = take(room, 1)
     const players = room.players.filter(p => p.token !== null).length
-    return liftTrip(trip, players, room.round === (room.lengths?.lift ?? games.lift.rounds))
+    const final = room.round === (room.lengths?.lift ?? games.lift.rounds)
+    if (room.round === 1) return liftTrip(trip, players, final)
+    // Give everyone one plain ride, then shuffle the three incentives
+    // in sets without repeating one across a batch or match boundary.
+    const last = room.liftOffers ?? []
+    const block = last.slice(-Math.max(1, (room.round - 2) % 3))
+    const offers = ['solo', 'full', 'crowd'].filter(kind => !block.includes(kind))
+    const offer = offers[randomInt(offers.length)]
+    room.liftOffers = [...last, offer].slice(-2)
+    return liftTrip(trip, players, final, offer)
   }
 
   const [card] = take(room, 1)

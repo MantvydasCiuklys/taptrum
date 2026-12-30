@@ -10,11 +10,12 @@ export const accountsAvailable = import.meta.env.VITE_ACCOUNTS_ENABLED === 'true
     ? !!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.startsWith(import.meta.env.PROD ? 'pk_live_' : 'pk_test_')
     : location.origin === __CLERK_ORIGIN__)
 
-export type Group={id:string;name:string}
+export type Group={id:string;name:string;usedAt?:number}
 export type Member={id:string;name:string;avatar:number}
 export type Standing=Member&{wins:number;games:number;nights:number}
 export type PastNight={id:string;startedAt:number;people:{name:string;wins:number}[];games:{game:Game;winners:string[]}[]}
 export type Details={group:Group;standings:Standing[];nights:PastNight[]}
+export const groupSearch=(text:string)=>text.trim().normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
 type Reply<T>=({ok:true}&T)|{ok:false;error:string}
 export type GetToken=()=>Promise<string|null>
 

@@ -57,7 +57,7 @@ function saveResults(store, room) {
       if (players.length) store.record(group, { ...result, players })
     })
     // Made from a typed name. Choosing a saved name later replaces it.
-    for (const [seat, member] of added) Object.assign(seat, { member, provisional: true })
+    for (const [seat, member] of added) Object.assign(seat, { member, createdMember: member, provisional: true })
     for (const { seat: id } of result.players) {
       const seat = seats.get(id)
       if (seat?.member) (seat.savedResults ??= []).push(result.id)
@@ -71,7 +71,8 @@ function detach(room) {
   for (const seat of people(room)) {
     delete seat.member
     delete seat.provisional
-    delete seat.unsaved
+    delete seat.createdMember
+    // Opting out lasts for the room, even if its host replaces the group.
     delete seat.savedResults
     delete seat.recheck
   }
@@ -88,7 +89,7 @@ function attach(store, room, group) {
 
 // Decide who a phone belongs to. Without a choice, only an exact match with
 // last time is accepted, because friends often borrow each other's phones.
-function chooseMember(store, room, seat, device, choice) {
+function chooseMember(store, room, seat, device, choice, { resume, usedElsewhere }) {
   const group = room.group.id
   const taken = new Set(people(room).filter(p => p !== seat && p.member).map(p => p.member))
   const saved = store.members(group)
@@ -103,25 +104,40 @@ function chooseMember(store, room, seat, device, choice) {
     choice = match.id
   }
   if (choice === 'none') {
-    const { member, provisional } = seat
+    // A recognized phone can opt out, too. Only remove this seat's results
+    // from this room. Other games may belong to the same person.
+    const { member } = seat
+    store.transaction(() => {
+      if (member) {
+        store.forgetPlays(seat.savedResults ?? [], member)
+        if (member === seat.createdMember && !usedElsewhere) store.removeIfEmpty(member)
+      }
+      if (device) store.forgetDevice(device, group)
+    })
     delete seat.member
+    delete seat.createdMember
     delete seat.provisional
     delete seat.recheck
+    delete seat.savedResults
     seat.unsaved = true
-    if (provisional) store.removeMember(member)
-    if (device) store.forgetDevice(device, group)
     return { bind: false, members: [] }
   }
+  check(!seat.unsaved || resume, 'Saving is off. Choose to save future games first.')
+  check(!seat.member || seat.provisional || choice === seat.member, 'You’re already in this group.')
   if (choice === 'new') {
     if (!seat.provisional) {
-      check(!seat.member, 'You’re already in this group.')
       check(!store.isFull(group), 'This group is full.')
       seat.member = store.addMember(group, seat)
+      seat.createdMember = seat.member
     }
   } else {
     check(typeof choice === 'string' && saved.some(m => m.id === choice), 'Choose a name from the list.')
     check(!taken.has(choice), 'Someone in this room is already using that name.')
-    if (seat.provisional && seat.member !== choice) store.merge(seat.member, choice)
+    if (seat.provisional && seat.member !== choice) store.transaction(() => {
+      store.reassign(seat.savedResults ?? [], seat.member, choice)
+      if (!usedElsewhere) store.removeIfEmpty(seat.member)
+    })
+    if (seat.member !== choice) delete seat.createdMember
     seat.member = choice
   }
   delete seat.provisional
@@ -132,7 +148,8 @@ function chooseMember(store, room, seat, device, choice) {
 
 // Undo a wrong name. Tonight's results leave with the player, and what the
 // saved person did on other nights stays with them.
-function askAgain(store, room, seat) {
+function askAgain(store, room, seat, usedElsewhere) {
+  check(!seat.unsaved, 'This player chose not to save. They can change that on their phone.')
   const group = room.group.id
   store.transaction(() => {
     const old = seat.member
@@ -140,11 +157,12 @@ function askAgain(store, room, seat) {
       check(!store.isFull(group), 'This group is full.')
       const fresh = store.addMember(group, seat)
       store.reassign(seat.savedResults ?? [], old, fresh)
+      if (old === seat.createdMember && !usedElsewhere) store.removeIfEmpty(old)
       seat.member = fresh
+      seat.createdMember = fresh
       seat.provisional = true
     }
   })
-  delete seat.unsaved
   seat.recheck = true
 }
 
@@ -187,6 +205,9 @@ export function groupRoutes({ store, account, rooms, secure = false, limit = 600
     const room = typeof code === 'string' && rooms.get(code)
     const session = room && typeof token === 'string' && members(room).find(p => p.token && p.token === token)
     check(session, 'Your seat is no longer available.')
+    // Spectator displays and people still waiting may have valid room
+    // credentials. Neither should see or change the saved group roster.
+    check(session === room.host || room.players.includes(session), 'Join the game to use saved groups.')
     return { room, session, seat: playingSeat(room, session) }
   }
   function hostRoom(body) {
@@ -208,6 +229,8 @@ export function groupRoutes({ store, account, rooms, secure = false, limit = 600
     return member
   }
   const openRooms = group => [...rooms.values()].filter(room => room.group?.id === group.id)
+  const usingNameElsewhere = (room, seat) => !!seat.member && openRooms(room.group)
+    .some(other => other !== room && people(other).some(p => p.member === seat.member))
   function notPlaying(group, member) {
     check(!openRooms(group).some(room => people(room).some(p => p.member === member.id)),
       member.name + ' is in an open room. Try again when it ends.')
@@ -251,7 +274,7 @@ export function groupRoutes({ store, account, rooms, secure = false, limit = 600
       check(room.group, 'This room has no saved group.')
       const seat = people(room).find(p => p.id === body.player)
       check(seat, 'That player isn’t in the room.')
-      askAgain(store, room, seat)
+      askAgain(store, room, seat, usingNameElsewhere(room, seat))
       publish(room)
       return {}
     },
@@ -304,9 +327,13 @@ export function groupRoutes({ store, account, rooms, secure = false, limit = 600
     async member(req, body, res) {
       const { room, seat } = findSeat(body)
       check(room.group, 'This room has no saved group.')
+      check(body.groupName === undefined || body.groupName === room.group.name, 'The saved group has changed.')
       check(seat !== room.host, 'Join as a player first.')
       let device = deviceOf(req)
-      const { bind, ...reply } = chooseMember(store, room, seat, device, body.choice)
+      const { bind, ...reply } = chooseMember(store, room, seat, device, body.choice, {
+        resume: body.resume === true,
+        usedElsewhere: (seat.provisional || body.choice === 'none') && usingNameElsewhere(room, seat),
+      })
       if (bind) {
         device ??= randomBytes(24).toString('hex')
         store.bindDevice(device, room.group.id, seat.member)

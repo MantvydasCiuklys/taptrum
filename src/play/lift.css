@@ -37,6 +37,11 @@
 .lift-stop-label strong{font-size:clamp(17px,5.1cqi,21px);line-height:1.15;letter-spacing:-.035em;font-weight:700}
 .lift-stop-label>span{font-size:14px;font-weight:500;justify-content:flex-start;line-height:1.3;color:#ceced8}
 .lift-stop-label svg.lucide{width:15px;height:15px}
+.lift-stop-label .lift-offer{
+  font-size:clamp(13px,4cqi,16px);line-height:1.18;letter-spacing:-.018em;
+  color:#ffe292;font-weight:650
+}
+.lift-stop-label .lift-offer.missed{font-weight:500;color:var(--text);text-decoration:line-through}
 .ground .lift-stop-label>span,.crowded .lift-stop-label>span{color:var(--paint)}
 .lift-fare{color:var(--paint);font-size:clamp(18px,5.6cqi,23px);font-weight:720;letter-spacing:-.035em;white-space:nowrap;gap:5px}
 .lift-fare small{font-size:12px;font-weight:550;letter-spacing:-.01em}
@@ -50,6 +55,9 @@
 }
 .lift-rider{font-weight:550;font-size:14px;color:white;min-width:0;max-width:100%}
 .lift-rider>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lift-page{width:100%;text-align:center;color:var(--text);font-size:17px}
+.match.player:has(.lift-game) .my-score .face .name,
+.room.match.host .lift-rider>span:last-child{white-space:normal;line-height:1.12;text-align:left;overflow-wrap:anywhere}
 .player .lift-open .lift-stop.mine{order:-1}
 .player .lift-open .vacant .lift-sign,.sample-side .lift-open .vacant .lift-sign{height:32px}
 .player .lift-open .vacant .lift-riders,.sample-side .lift-open .vacant .lift-riders{display:none}
@@ -78,6 +86,7 @@
   .room.match.host .lift-sign b{font-size:20px}
   .room.match.host .lift-stop-label strong{font-size:clamp(21px,2.41cqi,34px)}
   .room.match.host .lift-stop-label>span{justify-content:center;font-size:clamp(15px,1.6cqi,22px)}
+  .room.match.host .lift-stop-label .lift-offer{font-size:clamp(16px,1.65cqi,21px)}
   .room.match.host .lift-fare{grid-row:4;font-size:clamp(28px,3.38cqi,48px)}
   .room.match.host .lift-fare small{font-size:clamp(14px,1.47cqi,21px)}
   .room.match.host .lift-doors,.room.match.host .lift-riders{
@@ -105,6 +114,10 @@
   .room.match.host .lift-riders{justify-content:center;gap:6px;align-content:center;padding:9px;font-size:18px}
   .room.match.host .lift-rider{font-size:clamp(14px,1.6cqi,20px);background:#ffffff0b;padding:4px 8px 4px 4px;border-radius:30px}
   .room.match.host .lift-rider .avatar{width:1.5em!important;height:1.5em!important}
+  .tv-game .room.match.host .lift-rider{font-size:18px;padding:4px 6px;border-radius:12px}
+  .tv-game .room.match.host .lift-fare small{font-size:18px}
+  .tv-game .room.match.host .lift-riders:has(.lift-page){min-height:157px}
+  .tv-game .room.match.host .lift-rider>span:last-child{letter-spacing:-.025em}
   .room.match.host .lift-riders:has(>:nth-child(5)){
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:7px
   }
