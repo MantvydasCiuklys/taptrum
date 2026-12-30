@@ -12,6 +12,13 @@
 .cup-banner span{color:#ff8a73;white-space:nowrap}
 .cup-banner span+span{color:#79b2ff}
 .cup-banner p{font-size:14px}
+.room .cup-balance.small,.night .cup-balance.small,.night .cup-actions button.small{min-height:44px;white-space:normal;height:auto;padding:8px 12px}
+.cup-confirm .dialog-content{display:grid;gap:14px;text-align:left}
+.planner .cup-confirm .dialog-content{height:auto;min-height:0;padding:26px 20px}
+.cup-confirm .dialog-content h2{margin-bottom:0}
+.cup-confirm .dialog-content p{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.cup-confirm .dialog-content b{color:var(--light)}
+.cup-confirm .dialog-actions{margin:0;flex-wrap:wrap}
 .cup-history{display:block;color:var(--lime);font-size:13px;font-weight:600;margin-top:3px}
 .cup-settings{display:flex;flex-direction:column;align-items:flex-start;gap:13px;width:min(100%,560px);margin:0 auto}
 .night .cup-settings>h3{margin:0}

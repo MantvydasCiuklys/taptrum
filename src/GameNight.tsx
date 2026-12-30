@@ -1,8 +1,9 @@
-import {teamNames as teams} from '../shared/teams.mjs'
+import {relayPlan,teamNames as teams} from '../shared/teams.mjs'
 import {useState} from 'react'
 import {ArrowLeftRight, Pause, Play, RotateCcw, Shuffle, Trophy, Users} from 'lucide-react'
 import type {Action,Room,TournamentReason} from './protocol'
 import type {Props} from './players'
+import {Modal,ModalTitle} from './Dialog'
 import './game-night.css'
 
 const noPoint:Record<TournamentReason,string>={
@@ -17,6 +18,55 @@ function crewLabel(room:Room){
   if(room.game==='bill')return 'Coral plays as Dawn. Blue plays as Dusk.'
   if(room.game==='cross')return 'Your teams play Word Crossing together.'
   return 'Your tournament teams play the relay together.'
+}
+
+// A tournament owns the sides even when ordinary team scoring is off.
+// Only count players who would actually receive a turn if we start now.
+export function tournamentRelay(room:Room){
+  const cup=room.night?.tournament
+  if(!cup?.active||room.phase!=='lobby'||room.game!=='flip'||!room.teamRelay||room.sharedPhone)return
+  const players=room.players.filter(p=>p.connected&&!p.resting&&!p.left)
+    .map(p=>({id:p.id,name:p.name,team:cup.teams.findIndex(ids=>ids.includes(p.id))}))
+  const plan=relayPlan(players)
+  if(!plan)return
+  const counts=teams.map((_,i)=>players.filter(p=>p.team===i).length)
+  return {...plan,players,counts,revision:cup.revision}
+}
+
+function tournamentNote(room:Room){
+  const cup=room.night.tournament!
+  const relay=tournamentRelay(room)
+  if(relay){
+    const ready=relay.counts.join(' vs ')+' ready. '
+    return ready+(relay.moved.length?'Unless the host balances teams, the relay draws new sides and won’t count.':crewLabel(room))
+  }
+  return cup.reason?noPoint[cup.reason]:cup.crews?crewLabel(room):''
+}
+
+export function BalanceRelay({room,busy,action}:Props){
+  const [review,ask]=useState<string>()
+  const plan=tournamentRelay(room)
+  if(!plan?.moved.length||room.display||room.flow||room.me!=='host'&&room.me!==room.remote)return null
+  const lineup=JSON.stringify([plan.revision,plan.players])
+  const names=new Intl.ListFormat('en').format(plan.moved.map(p=>p.name))
+  const close=()=>ask(undefined)
+  return <>
+    <button className="secondary small cup-balance" disabled={busy} aria-haspopup="dialog"
+      onClick={()=>ask(lineup)}><ArrowLeftRight/>Balance tournament teams</button>
+    {review&&<Modal className="cup-confirm" close={close}>
+      <ModalTitle>Balance teams?</ModalTitle>
+      {review!==lineup?<><p role="status">The lineup changed. Check the teams again before moving anyone.</p>
+        <button className="secondary" onClick={close}>Back to teams</button></>:<>
+        <p>Move <b>{names}</b> from {teams[1-plan.target]} to {teams[plan.target]} for a {plan.sides.map(s=>s.length).join(' vs ')} relay?</p>
+        <p>The new tournament teams stay for later games. Offline players and anyone sitting out keep their sides.</p>
+        <div className="dialog-actions">
+          <button className="secondary" onClick={close}>Cancel</button>
+          <button className="primary" disabled={busy} onClick={()=>action({type:'tournament',request:'balance',
+            revision:plan.revision,seats:plan.players.map(p=>p.id)},close)}>Move to {teams[plan.target]}</button>
+        </div>
+      </>}
+    </Modal>}
+  </>
 }
 
 function Score({room}:{room:Room}){
@@ -34,10 +84,11 @@ export function TournamentBanner({room}:{room:Room}){
   const cup=room.night?.tournament
   if(!cup?.active)return null
   const side=cup.teams.findIndex(ids=>ids.includes(room.me))
-  const label=side<0?'Team tournament':'You’re on '+teams[side]
+  const label=side<0?'Team tournament':tournamentRelay(room)?.moved.length?'Tournament · '+teams[side]:'You’re on '+teams[side]
+  const note=tournamentNote(room)
   return <section className="cup-banner">
     <div><Users/><b>{label}</b><span>Coral {cup.wins[0]}</span><span>Blue {cup.wins[1]}</span></div>
-    {cup.reason?<p>{noPoint[cup.reason]}</p>:cup.crews?<p>{crewLabel(room)}</p>:null}
+    {note&&<p>{note}</p>}
   </section>
 }
 
@@ -45,7 +96,7 @@ export function TournamentPanel({room,action,busy}:Props){
   const cup=room.night.tournament
   const control=!room.display&&(room.me==='host'||room.me===room.remote)&&room.phase==='lobby'
   const [reset,ask]=useState(false)
-  function change(request:Extract<Action,{type:'tournament'}>['request'],id?:string) {
+  function change(request:Exclude<Extract<Action,{type:'tournament'}>['request'],'balance'>,id?:string) {
     action({type:'tournament',request,id,revision:cup?.revision??0},()=>ask(false))
   }
   const rules=<p>Keep the same two teams across games. The higher average score earns one win. Tied teams each earn one if both scored. Group games sit out.</p>
@@ -58,7 +109,8 @@ export function TournamentPanel({room,action,busy}:Props){
         <p>The host can start a tournament in the lobby.</p>}
     </>:<>
       <Score room={room}/>
-      <p role="status">{cup.active?cup.games+' '+(cup.games===1?'game':'games')+' counted.':'Tournament paused. Your teams and scores are saved.'} {cup.active&&cup.reason?noPoint[cup.reason]:cup.crews?crewLabel(room):''}</p>
+      <p role="status">{cup.active?cup.games+' '+(cup.games===1?'game':'games')+' counted.':'Tournament paused. Your teams and scores are saved.'} {cup.active&&tournamentNote(room)}</p>
+      {control&&<BalanceRelay room={room} busy={busy} action={action}/>}
       {control&&<div className="cup-actions">
         <button className="secondary small" disabled={busy||room.players.length<2} onClick={()=>change('shuffle')}><Shuffle/>Shuffle</button>
         <button className="secondary small" disabled={busy} onClick={()=>change(cup.active?'pause':'resume')}>

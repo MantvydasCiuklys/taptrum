@@ -1,8 +1,10 @@
 import { isTeam } from '../shared/games.mjs'
+import { relayPlan, teamsFrom } from '../shared/teams.mjs'
 import { shuffle } from './deal.mjs'
 import { check } from './validation.mjs'
 
 const roster = room => room.players.filter(p => p.token !== null)
+const playing = p => !p.resting && (p.socket || p.connected)
 const groups = players => [0,1].map(side => players.filter(p => p.team === side))
 
 // Each player's side travels with the seat, including through a break,
@@ -13,7 +15,7 @@ export function assignClub(room, player) {
   player.team = coral.length <= blue.length ? 0 : 1
 }
 
-export function editTournament(room, { request, revision, id }) {
+export function editTournament(room, { request, revision, id, seats }) {
   check(room.phase === 'lobby' && !room.flow, 'Choose tournament teams in the lobby.')
   const current = room.tournament
   const players = roster(room)
@@ -36,6 +38,18 @@ export function editTournament(room, { request, revision, id }) {
         player.team = 1 - player.team
         break
       }
+      case 'balance': {
+        check(current.active && room.game === 'flip' && room.settings?.flip?.teamRelay && !room.sharedPhone,
+          'Choose a team relay first.')
+        // Disconnects, arrivals and rests don't change the tournament
+        // revision. Never apply a confirmation to a different lineup.
+        const active = players.filter(playing)
+        const plan = relayPlan(active)
+        check(plan?.moved.length && Array.isArray(seats) && seats.length === active.length &&
+          active.every((p, i) => p.id === seats[i]), 'The lineup changed. Check the teams again.')
+        for (const player of plan.moved) player.team = plan.target
+        break
+      }
       case 'shuffle': break
       default: check(false, 'Choose a tournament setting.')
     }
@@ -53,7 +67,7 @@ export function editTournament(room, { request, revision, id }) {
 
 function crewGame(room) {
   return room.game === 'cross' || room.game === 'bill' || (room.game === 'flip' &&
-    (room.phase === 'lobby' ? room.settings?.flip?.teamRelay && roster(room).filter(p => !p.resting).length >= 4 : room.flipTeams))
+    (room.phase === 'lobby' ? room.settings?.flip?.teamRelay && roster(room).filter(playing).length >= teamsFrom : room.flipTeams))
 }
 
 function reason(room, teams) {
@@ -80,7 +94,7 @@ export function tournamentView(room) {
   const teams = groups(players).map(side => side.map(p => p.id))
   const view = { ...tournament, teams }
   if (room.phase === 'lobby' && tournament.active) {
-    const active = players.filter(p => !p.resting && (p.socket || p.connected))
+    const active = players.filter(playing)
     view.reason = reason(room, groups(active))
     if (!view.reason && crewGame(room)) view.crews = true
   }

@@ -1,6 +1,7 @@
 import {Crown,Shuffle,Users} from 'lucide-react'
 import {leadingTeams,relayPlan,takesTeams,teamNames,teamScores,teamsFrom} from '../shared/teams.mjs'
 import {TeamMark} from './TeamMark'
+import {BalanceRelay,tournamentRelay} from './GameNight'
 import {games} from './games'
 import {standing} from './finale'
 import type {Props} from './players'
@@ -59,6 +60,7 @@ function relayLobby(room:Room){
 
 // For whoever runs the lobby.
 export function TeamsControl({room,busy,action}:Props){
+  if(tournamentRelay(room))return <BalanceRelay room={room} busy={busy} action={action}/>
   if(room.teams===undefined)return null
   const relay=relayLobby(room)
   const plan=relay?.plan
@@ -82,6 +84,7 @@ export function TeamsControl({room,busy,action}:Props){
 
 // A guest's own side while they wait.
 export function MyTeam({room,busy,action}:Props){
+  if(tournamentRelay(room))return null
   const team=room.players.find(p=>p.id===room.me)?.team
   const relay=relayLobby(room)
   if(relay&&!relay.plan)return room.me===room.remote?null:<p className="relay-team-auto">Relay teams will be drawn at the start.</p>

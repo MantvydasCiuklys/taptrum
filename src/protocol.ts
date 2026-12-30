@@ -573,6 +573,7 @@ export type Action = {position?:string} & (
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[];topics?:string[]}
  | {type:'tournament';request:'start'|'pause'|'resume'|'shuffle'|'move'|'reset';revision:number;id?:string}
+ | {type:'tournament';request:'balance';revision:number;seats:string[]}
  | {type:'decideTie';request:'start'|'keep'|'reveal'}
  | {type:'tiebreakAnswer';value:number}
  | {type:'nominate'|'skipTonight';game:Game|null}
