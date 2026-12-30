@@ -17,18 +17,23 @@ export function partyScore(id:Game,size:number,played:Game[]){
 
 // Duration and player limits are hard constraints. Mood and sweet spot
 // are preferences, so even one player can get suggestions for any mood.
-export function recommendations(pool:Game[],filters:Options,mood:Mood,played:Game[],shown:Game[]){
+type Selection={wanted?:Game[];kept?:Game[]}
+export function recommendations(pool:Game[],filters:Options,mood:Mood,played:Game[],shown:Game[],{wanted=[],kept=[]}:Selection={}){
   const {size,maxMinutes}=filters
   const available=pool.filter(id=>fits(id,filters))
-  const ranked=available.map(id=>{
+  const picks=kept.filter(id=>available.includes(id))
+  const previous=shown.slice(-3)
+  const ranked=available.filter(id=>!picks.includes(id)).map(id=>{
     const {mood:style}=profiles[id]
     const duration=minutes(id,size)
     const time=maxMinutes?4*duration/maxMinutes:0
     const affinity=style===mood?34:0
-    const repeat=shown.includes(id)?65:0
-    return {id,score:partyScore(id,size,played)+time+affinity-repeat}
+    const request=wanted.includes(id)?10:0
+    // Finish the pool before repeating a suggestion. With only one or
+    // two new games left, fill the gaps from an earlier set of picks.
+    const repeat=previous.includes(id)?160:shown.includes(id)?80:0
+    return {id,score:partyScore(id,size,played)+time+affinity+request-repeat}
   })
-  const picks:Game[]=[]
   const diversity=(id:Game)=>picks.some(p=>games[p].tags[0]===games[id].tags[0]||
     (mood==='Anything'&&profiles[p].mood===profiles[id].mood))?7:0
   while(picks.length<3&&ranked.length){

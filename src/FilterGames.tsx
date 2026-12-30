@@ -10,9 +10,9 @@ const groupSizes=Array.from({length:13},(_,n)=>({
   value:n,label:n===0?'Any group size':n+(n===1?' player':' players'),
 }))
 
-export function PlayerCount({size,change}:{size:number;change:(n:number)=>void}){
+export function PlayerCount({size,change,empty='Players'}:{size:number;change:(n:number)=>void;empty?:string}){
   return <Picker label="Number of players" numbers className="size-filter" icon={<Users/>}
-    value={size} caption={size?undefined:'Players'} options={groupSizes} onChange={change}/>
+    value={size} caption={size?undefined:empty} options={groupSizes} onChange={change}/>
 }
 
 export function ActiveFilters({value,change,count}:{value:Options;change:(v:Options)=>void;count:number}){

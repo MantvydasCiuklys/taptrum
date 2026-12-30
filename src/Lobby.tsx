@@ -189,7 +189,8 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   },[changing,checking])
   if(checking)return <ReadyCheck room={room} busy={busy} action={action}/>
   if(changing && (!me || me===remote)) return <Library busy={busy} current={room.unpicked?undefined:room.game}
-    picking family={!!room.family} joined={count} wanted={room.suggestions.map(s=>s.game)} cancel={()=>setChanging(false)}
+    picking family={!!room.family} joined={count} wanted={room.suggestions.map(s=>s.game)}
+    skipPicks={[...room.queue,...(room.excluded??[])]} cancel={()=>setChanging(false)}
     choose={(id,options)=>action({type:'game',game:id,options},()=>setChanging(false))}/>
 
   if(me&&!room.hosting) return <WaitingRoom room={room} me={me} busy={busy} waves={waving} action={action} change={()=>setChanging(true)}/>

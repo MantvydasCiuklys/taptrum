@@ -550,7 +550,8 @@ export function refreshPresence(room, now = Date.now()) {
   if (room.game === 'imposter' && refreshClueGuide(room)) return true
   if (room.missingPlayer) {
     const missing = room.players.find(p => p.id === room.missingPlayer)
-    if (missing && missing.token !== null && !online(missing)) return false
+    const covered = room.game === 'picture' && essentialPlayer(room) !== room.missingPlayer
+    if (!covered && missing && missing.token !== null && !online(missing)) return false
     unpause(room, now)
     return true
   }

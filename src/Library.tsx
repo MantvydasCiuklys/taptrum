@@ -42,6 +42,7 @@ type LibraryProps={
   current?:Game
   joined?:number
   wanted?:Game[]
+  skipPicks?:Game[]
   cancel?:()=>void
 }
 
@@ -86,7 +87,7 @@ function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=
   </div>
 }
 
-export default function Library({busy,choose,openLobby,current,joined=0,wanted=[],cancel,searchSlot,tvPending,family:lockedFamily,picking}:LibraryProps){
+export default function Library({busy,choose,openLobby,current,joined=0,wanted=[],skipPicks=[],cancel,searchSlot,tvPending,family:lockedFamily,picking}:LibraryProps){
   const changing=!!current||!!picking
   const [familyMode,setFamily]=useState(familyRooms)
   const family=changing?!!lockedFamily:familyMode
@@ -128,7 +129,11 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const [preferences,saveFilters] = useState<Options>(initial?.preferences??blank)
   const remember=useLibraryReturn(!changing,initial,{query,tag,sort,preferences,editing:searchingGames},busy)
   const [finding,find]=useState(false)
-  const [finderSize,setFinderSize]=useState(0)
+  const [found,foundGame]=useState<{size:number;joined:number;options?:LaunchOptions}>()
+  // A headcount change resets the picks. While a preview is open, defer
+  // remounting its parent dialog so the preview remains on top.
+  const finderCount=finding&&looking&&found?found.joined:joined
+  const previewGroup=finding&&found?.joined===joined
   const [tuning,tune] = useState(false)
   const [hidden,setHidden] = useState<Game[]>(hiddenGames)
   const [change,setChange]=useState<LibraryChange>()
@@ -189,15 +194,16 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const apart=options.needs.includes('apart')
   const {ids:matches,settings}=discoveryResults(parsed.text,family)
   const holidayEligible=(id:Game)=>holidayGames.includes(id)&&(!family||isFamilyTopic(id,holidayTopic))
-  const preset=(id:Game)=>finding?undefined:tag===holidayTopic&&holidayEligible(id)?
+  const preset=(id:Game)=>tag===holidayTopic&&holidayEligible(id)?
     {...settings[id],randomCategory:undefined,topics:[holidayTopic]}:settings[id]
+  const selectedPreset=(id:Game)=>finding?found?.options:preset(id)
   // More people can still join. Keep larger games available after the
   // immediately playable ones, unless the host explicitly sets a size.
   const short=(id:Game)=>!size&&joined?Math.max(0,games[id].min-joined):0
   const playableFirst=(ids:Game[])=>ids.slice().sort((a,b)=>Number(short(a)>0)-Number(short(b)>0))
   function launch(id:Game,playHere=false){
     remember()
-    choose(id,{...preset(id),family,playHere})
+    choose(id,{...selectedPreset(id),family,playHere})
   }
   function startLobby(playHere:boolean){
     remember()
@@ -217,7 +223,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     const first=new Set<Game>(['draw','mood','quiz','imposter'])
     library.sort((a,b)=>Number(first.has(b))-Number(first.has(a)))
   }
-  const available=library.filter(id=>id!==current)
+  const available=library.filter(id=>id!==current&&!skipPicks.includes(id))
   const playable=available.filter(id=>!short(id))
   const suggestions=playable.length?playable:available
   const searching=!!query.trim()
@@ -339,6 +345,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const random=<button className="surprise" aria-label="Suggest a game" title="Surprise me"
     disabled={!suggestions.length||tag==='Hidden'} onClick={shuffle}><Shuffle/><span>Surprise me</span></button>
   const hasScope=tag!=='Discover'&&tag!=='All games'
+  const scopeLabel=[hasScope&&tag!=='Hidden'&&tag,parsed.text&&'“'+(query.trim().toLowerCase()===parsed.text?query.trim():parsed.text)+'”']
+    .filter(Boolean).join(' · ')
   const unscopedCount=hasScope?count('All games'):0
   const correction=searching&&!tooMany&&!matches.length?spellingSuggestion(query,family):undefined
   const empty=!library.length
@@ -388,7 +396,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
       <div className="catalog-controls">
         {searchSlot&&wide?createPortal(field,searchSlot):field}
         {searchingGames&&<button className="search-done" onClick={finishSearch}>Done</button>}
-        <button className="find-game" aria-haspopup="dialog" onClick={()=>find(true)}><Sparkles/>Pick for us</button>
+        <button className="find-game" aria-haspopup="dialog" disabled={tooMany} title={tooMany?headline:undefined}
+          onClick={()=>find(true)}><Sparkles/>Pick for us</button>
         <PlayerCount size={size} change={n=>filter({...options,size:n})}/>
         <button className="tune-mode" aria-label="Filter games" aria-haspopup="dialog" title="Filter games"
           onClick={()=>tune(true)}><SlidersHorizontal/><span>Filters</span>{extras>0&&<b>{extras}</b>}</button>
@@ -492,10 +501,12 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     </Modal>}
     {!changing&&!looking&&!blocked&&<ImportQuizHistory preview={()=>setLooking('quiz')}/>}
     {!changing&&!looking&&!blocked&&!preparing&&<LineupArrival family={family} busy={busy} launch={startPlan}/>}
-    {finding&&<GameFinder current={current} initial={{...options,size:size||joined}} played={recents} family={family}
+    <GameFinder key={JSON.stringify([tag,query,family,current,finderCount,options])} open={finding}
+      current={current} initial={{...options,size:size||joined}} played={recents} family={family}
       busy={busy} launch={changing?undefined:startPlan}
-      choices={gameIds.filter(id=>!hidden.includes(id)&&allowed(id))}
-      close={()=>find(false)} preview={(id,n)=>{setFinderSize(n);setLooking(id)}}/>}
+      choices={finding?gameIds.filter(id=>!hidden.includes(id)&&allowed(id)&&!skipPicks.includes(id)):[]}
+      wanted={wanted} scope={scopeLabel?{label:scopeLabel,ids:choices,preset}:undefined}
+      close={()=>find(false)} preview={(id,size,options)=>{foundGame({size,joined,options});setLooking(id)}}/>
     {tuning&&<FilterGames value={options} choices={choices} hidden={visibleHidden.length} category={viewTitle} search={parsed.text}
       seeHidden={()=>clear('Hidden')} apply={value=>{filter(value);tune(false)}} close={()=>tune(false)}/>}
     {looking&&trying?<Modal key="practice" close={()=>rehearse(false)} className="practice-modal">
@@ -510,8 +521,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
         <Bookmark fill={saved.includes(looking)?'currentColor':'none'}/>
       </button></>
     }>
-      <HowTo game={looking} players={finding?finderSize:size||joined} short={finding?0:short(looking)} best={bestWith(looking)}>
-        <PreviewDetails id={looking} settings={preset(looking)}>
+      <HowTo game={looking} players={previewGroup?found.size:size||joined} short={previewGroup?0:short(looking)} best={bestWith(looking)}>
+        <PreviewDetails id={looking} settings={selectedPreset(looking)}>
           <button ref={tryButton} className="try-round" onClick={()=>rehearse(true)} aria-haspopup="dialog"><Play/>Try a round</button>
         </PreviewDetails>
       </HowTo>

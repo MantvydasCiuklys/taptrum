@@ -4,6 +4,8 @@ import {QRCodeSVG} from 'qrcode.react'
 import type {Socket} from 'socket.io-client'
 import {useRoomOrigin} from './useRoomOrigin'
 import {useWakeLock} from './useWakeLock'
+import {DeliveryStatus} from './DeliveryStatus'
+import {receiveRoom} from './roomClock'
 import {sendTvCode} from './presentation'
 import * as sound from './sound'
 import BackgroundMusic from './music/BackgroundMusic'
@@ -66,7 +68,7 @@ export default function TvReceiver({socket}:{socket:Socket}){
       })
     }
     const show=(next:Room)=>{
-      next.receivedAt=Date.now()
+      receiveRoom(socket,next)
       if(next.phase==='lobby'&&next.players.length>(previous?.players.length??0))sound.play('join')
       if(previous&&next.phase!=='lobby'&&(next.phase!==previous.phase||previous.round!==next.round||
           next.tiebreak?.stage!==previous.tiebreak?.stage)){
@@ -138,6 +140,7 @@ export default function TvReceiver({socket}:{socket:Socket}){
         })}><MonitorOff/></button>}
     </nav>
     {room&&<Midnight tv/>}
+    {room&&<DeliveryStatus socket={socket} busy={false} offline={false} hidden/>}
     {room?<Safety socket={socket} step={[room.phase,room.gameInstance,room.round,room.stage].join()}>
       <Suspense fallback={<main className="loading" role="status">Opening room…</main>}>
         <TvStage room={room} socket={socket}/>

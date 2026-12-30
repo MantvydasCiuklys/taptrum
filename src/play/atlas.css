@@ -68,3 +68,48 @@
 .sample-side .atlas .city-credit{font-size:12px}
 .sample-side .map-tools button{width:34px}
 .sample-side .map-tools>span{font-size:13px}
+
+@media(prefers-reduced-motion:no-preference){
+  .my-map-pin svg{animation:map-drop .18s ease-out;transform-origin:50% 100%}
+  @keyframes map-drop{from{transform:translateY(-7px) scale(1.16)}}
+}
+.room .closest-pins .face .name{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
+.tv-game .atlas .pin-board:has(.closest-pins){grid-template-columns:minmax(0,1fr) minmax(312px,35%);align-items:center}
+.tv-game .atlas .closest-pins{gap:6px}
+.tv-game .atlas .closest-pins button{padding:8px 12px;gap:8px}
+.tv-game .atlas .closest-pins button :is(.face,b),.tv-game .atlas .closest-pins button>span:last-child{font-size:clamp(18px,2.45dvh,24px)}
+.tv-game .atlas .map-caption{font-size:clamp(19px,2.8dvh,26px)}
+.tv-game .atlas .city-pin{font-size:18px;min-width:28px;height:28px}
+.pin-page{font-size:18px;line-height:1.4;margin-top:4px;color:var(--text)}
+/* The whole world is a wide strip. Open the taller, detailed view only
+   after the first pin, without large inactive bands above and below it. */
+@media(orientation:portrait){
+  .room.player .atlas .earth-frame.earth-start{aspect-ratio:2.4}
+}
+@media(max-width:550px) and (max-height:685px){
+  .room.match.player:has(.atlas) .gameplay{margin-block:20px 6px}
+  .player .atlas .earth-frame{aspect-ratio:1.58}
+  .player .atlas-title{margin-bottom:10px}
+  .player .atlas-title .map-caption{font-size:14px;margin-top:5px;line-height:1.28}
+  .player .pin-save{margin-top:11px;min-height:46px}
+  .player .atlas .city-credit{margin:7px 0}
+  .player .closest-pins button{padding:8px 11px;gap:7px}
+}
+@media(min-width:540px) and (max-width:960px) and (max-height:500px){
+  .room.match.player:has(.atlas) .gameplay{margin-block:14px 7px}
+  .room.player .atlas{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.64fr);align-items:center;gap:7px 14px
+  }
+  .room.player .atlas .pin-board{
+    --map-height:clamp(134px,calc(100dvh - 172px),275px);
+    grid-column:2;grid-row:1/4;align-self:start;max-width:calc(var(--map-height) * 2.4)
+  }
+  .room.player .atlas-title{margin:0;align-self:end}
+  .room.match.player .atlas-title h1{font-size:22px;margin:0}
+  .room.player .atlas-title h1 span{display:block;margin-top:4px;font-size:16px}
+  .room.player .atlas-title h1 span::before{content:none}
+  .room.player .atlas .map-caption{font-size:14px;line-height:1.32}
+  .room.player .atlas .earth-frame{height:var(--map-height);aspect-ratio:auto}
+  .room.player .atlas .pin-save{margin:0;min-height:44px;font-size:15px;padding-inline:8px}
+  .room.player .atlas .city-credit{margin:0;align-self:start}
+}

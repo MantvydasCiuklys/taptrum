@@ -48,6 +48,8 @@
 .cab-chart b{white-space:nowrap;color:var(--cab-gold);font-weight:680;gap:6px}
 .cab-chart span{color:#eeeeef;min-width:0}
 .cab-chart span svg{width:16px;height:16px;color:#b1b1bd}
+.cab-chart .cab-picked{background:#ffcf6114;box-shadow:0 0 0 5px #ffcf6114}
+.cab-chart .cab-picked span{color:var(--cab-gold);font-weight:650}
 .cab-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .cab-buttons button{
   min-height:84px;font-size:17px;background:#28282f;border:1px solid #ffffff20;
@@ -130,3 +132,34 @@
 }
 
 .match.host .cab-crew small{font-size:16px}
+.cab-crew .cab-page{grid-column:1/-1;justify-self:center;color:var(--text);font-size:18px;line-height:1.4}
+.room.player .cab-crew b{white-space:normal;overflow-wrap:anywhere}
+.tv-game .cab-board .cab-crew b{white-space:normal;overflow-wrap:anywhere;font-size:clamp(19px,2.6dvh,23px)}
+.tv-game .cab-board .cab-crew small,.tv-game .cab-board .cab-flight{font-size:clamp(18px,2.5dvh,21px)}
+.tv-game .cab-board .cab-crew>div{padding:8px 12px}
+@media(max-width:550px) and (max-height:690px){
+  .room.match.player:has(.cab-console) .gameplay{margin-block:19px 6px}
+  .room.player .cab-console .cab-label{margin-bottom:7px;font-size:16px}
+  .room.player .cab-console h1{font-size:22px}
+  .room.player .cab-console p{margin-top:7px}
+  .room.player .cab-console :is(.cab-lock,.cab-flight){margin-top:11px}
+}
+@media(min-width:540px) and (max-width:960px) and (max-height:500px){
+  .room.match.player:has(.cab-console) .gameplay{margin-block:16px 5px}
+  .room.player .cab-console{
+    width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;
+    grid-template-areas:"label chart" "call chart" "hint chart" "lock buttons" "flight buttons";gap:5px 14px
+  }
+  .room.player .cab-console .cab-label{grid-area:label;font-size:14px;margin:0}
+  .room.match.player .cab-console h1{grid-area:call;font-size:19px;margin:0}
+  .room.player .cab-console p{grid-area:hint;margin:0;font-size:14px;line-height:1.28}
+  .room.player .cab-console .cab-lock{grid-area:lock;margin:0;font-size:13px}
+  .room.player .cab-console .cab-chart{grid-area:chart;margin:0;width:100%;padding-inline:11px}
+  .room.player .cab-console .cab-chart>div{font-size:14px;min-height:36px;padding-block:4px;gap:5px}
+  .room.player .cab-console .cab-chart span svg{display:none}
+  .room.player .cab-console .cab-buttons{grid-area:buttons;gap:6px}
+  .room.player .cab-console .cab-buttons button{min-height:58px;font-size:14px}
+  .room.player .cab-console .cab-buttons svg{width:20px;height:20px}
+  .room.player .cab-console .cab-flight{grid-area:flight;margin:0;font-size:13px;justify-content:center}
+  .room.player .cab-console .cab-flight svg,.room.player .cab-console .cab-flight>div{display:none}
+}

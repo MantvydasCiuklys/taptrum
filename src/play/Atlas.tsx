@@ -5,6 +5,7 @@ import World,{type Geo} from './World'
 import {Face,type Props} from '../players'
 import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
+import {useDisplayPages} from './useDisplayPages'
 import type {Room} from '../protocol'
 import './atlas.css'
 
@@ -34,11 +35,12 @@ export default function Atlas({room,action,busy}:Props){
     return point?[{player,point,km:distanceKm(point,target)}]:[]
   }).sort((a,b)=>a.km-b.km):[]
   const marks=hits.map(({player,km,point})=>({id:player.id,point,name:player.name,rank:1+hits.findIndex(h=>h.km===km)}))
-  const active=inspect??(pin?room.me:hits[0]?.player.id)
+  const {visible,pages,index}=useDisplayPages(room,hits.map((h,i)=>({...h,rank:marks[i].rank})),5)
+  const active=inspect??(pin?room.me:visible[0]?.player.id)
   const chosen=hits.find(h=>h.player.id===active)
   const select=([x,y]:Geo)=>save(x.toFixed(3)+','+y.toFixed(3))
   const hint=host?'Tap the map on your phone. The closest pins score the most.':
-    !pin?'Tap to drop a pin. Pinch or use + to zoom.':'Tap again to adjust. Drag to move the map.'
+    !pin?'Tap the map to zoom in and drop a pin.':'Tap again to adjust. Drag to move the map.'
   const comparison=chosen?chosen.player.id===room.me?'Your pin':chosen.player.name+'’s pin':''
   return <section className={'atlas'+(reveal?' landed':'')}>
     <div className="atlas-title">
@@ -49,11 +51,13 @@ export default function Atlas({room,action,busy}:Props){
     </div>
     <div className="pin-board">
       <World pin={pin} choose={!host&&!locked&&!reveal&&!busy?select:undefined} marks={marks}
-        target={target} overview={host} focus={reveal?active:undefined}/>
+        target={target} overview={host&&!inspect} focus={reveal?active:undefined}/>
       {reveal&&hits.length>0&&<div className="closest-pins">
-        {hits.map(({player,km},i)=><button key={player.id} aria-pressed={player.id===active} onClick={()=>focus(player.id)}>
-          <b>{marks[i].rank}</b><Face player={player} small me={room.me}/><span>{asDistance(km)}</span>
+        {visible.map(({player,km,rank})=><button key={player.id} aria-pressed={player.id===active}
+          onClick={()=>focus(host&&inspect===player.id?undefined:player.id)}>
+          <b>{rank}</b><Face player={player} small me={room.me}/><span>{asDistance(km)}</span>
         </button>)}
+        {pages>1&&<span className="pin-page">Pins · {index+1} of {pages}</span>}
       </div>}
     </div>
     {!host&&!locked&&!reveal&&<button className="primary pin-save"

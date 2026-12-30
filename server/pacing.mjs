@@ -1,5 +1,6 @@
 import { games } from '../shared/games.mjs'
 import { check } from './validation.mjs'
+import { activeGuide } from './picture.mjs'
 
 const connected = p => !!p.socket || p.connected === true
 export const canStart = room => room.players.filter(p => !p.resting && connected(p)).length >= games[room.game].min
@@ -70,7 +71,7 @@ export function essentialPlayer(room) {
   const { card, game } = room
   if (room.performance) return room.performance.stealer ?? room.performance.performer
   if (game === 'draw') return room.drawer
-  if (game === 'picture') return card.guide
+  if (game === 'picture') return activeGuide(room)
   if (game === 'potato') return card.holder
   if (game === 'brain' && card.stage === 'solve') return card.guesser
   if (game === 'story' && card.stage === 'compose') return card.writer

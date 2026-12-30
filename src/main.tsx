@@ -29,6 +29,7 @@ import type { LaunchOptions } from './discovery'
 import { currentSeat, seatMoved, forgetPlayer, forgetSeat, recentSeats, rememberHost, rememberPlayer, saveSeat, finishJoin, joinAttempt } from './seats'
 import { useWakeLock } from './useWakeLock'
 import {prepared} from './prepared'
+import {receiveRoom} from './roomClock'
 import {clearSongs} from './music/localClips'
 import { retireDraft } from './play/useDraft'
 import * as sound from './sound'
@@ -323,7 +324,7 @@ function App(){
         setRestoring(false)
         return
       }
-      next.receivedAt=Date.now()
+      receiveRoom(socket,next)
       reserve(null)
       const prev = last.current
       if(next.hosting&&prev&&!prev.hosting&&prev.me!=='host'){
@@ -516,6 +517,7 @@ function App(){
 
   const accent=seated&&!room?.unpicked?games[seated.game].color:'#d2ff54'
   if(room?.watchOnly)return <div style={{'--accent':accent} as React.CSSProperties} className="app in-room tv-receiver">
+    <DeliveryStatus socket={socket} busy={false} offline={offline} hidden/>
     <div className="tv-toolbar display-mode">
       <span>{offline?'Reconnecting…':'Display only'}</span>
       <button className="icon" aria-label="Leave display" onClick={()=>action({type:'leave'})} disabled={busy}><LogOut/></button>
@@ -554,7 +556,7 @@ function App(){
       </nav>
     </div></header>
     {host&&room&&<Midnight/>}
-    {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
+    {seated&&<DeliveryStatus socket={socket} busy={busy} offline={offline} hidden={!!panel}/>}
     {host&&room?.highlight&&<Suspense fallback={null}>
       <Presenter room={room} action={action} busy={busy||offline} offline={offline}/>
     </Suspense>}

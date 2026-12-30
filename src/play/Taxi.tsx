@@ -7,6 +7,8 @@ import {
 } from 'lucide-react'
 import {flightStatus,flightTarget,taxiControls} from '../../shared/taxi.mjs'
 import {addressAsYou,type Props} from '../players'
+import {nudge} from '../haptics'
+import {useDisplayPages} from './useDisplayPages'
 import type {Room} from '../protocol'
 import type {TaxiState} from './taxiTypes'
 import './taxi.css'
@@ -96,8 +98,9 @@ function Flight({team}:{team:Room['team']}){
 
 function Crew({room}:{room:Room}){
   const taxi=room.taxi!
+  const {visible,index,pages}=useDisplayPages(room,taxi.crew,6)
   return <div className="cab-crew">
-    {taxi.crew.map(({id,control})=>{
+    {visible.map(({id,control})=>{
       const member=room.players.find(p=>p.id===id)
       const row=taxi.results?.find(r=>r.id===id)
       const Icon=icons[control]
@@ -112,6 +115,7 @@ function Crew({room}:{room:Room}){
         {done?<Check aria-label={row?'Correct':'Ready'}/>:row?<X aria-label="Missed"/>:null}
       </div>
     })}
+    {pages>1&&<span className="cab-page">Crew · {index+1} of {pages}</span>}
   </div>
 }
 
@@ -162,18 +166,18 @@ function Console({room,action,busy}:Props){
   const name=(index:number)=>room.players.find(p=>p.id===crew[index]?.id)?.name
   const answer=typeof room.answer==='number'?room.answer:undefined
   const selected=answer!==undefined
-  const call=driving?job.stop?'Dispatch says “'+job.stop+'”':name(1)+' will call out the stop':
+  const call=driving?job.stop?'Dispatch says “'+job.stop+'”':name(1)+' calls the stop':
     job.street?'Use '+job.street+' Street':navigator?'Tell '+name(0)+' “'+job.stop+'!”':'Listen to '+name(0)
   return <section className="cab-console">
     <div className="cab-label"><Icon/>{driving?'Driver':navigator?'Navigator · Speed':control.title}</div>
     <h1>{call}</h1>
-    <p>{driving?'Say the matching street out loud, then steer.':
+    <p>{driving?selected?'Keep calling the matching street for your team.':'Say the matching street out loud, then steer.':
       job.street?'Dispatch is covering for your driver. Match your setting.':
       'Match your '+control.title.toLowerCase()+' to the street the driver calls.'}</p>
     <div className="cab-chart">
       {road.map((name,i)=>{
         const Direction=directions[i]
-        return <div key={name}>
+        return <div key={name} className={selected&&answer===job.values[i]?'cab-picked':undefined}>
           <span>{driving?<MapPin/>:null}{job.map?job.map[i]:name+' St'}</span>
           <b>{driving?<><Direction/>{name} St</>:control.buttons[job.values[i]]}{!driving&&control.unit?' '+control.unit:''}</b>
         </div>
@@ -182,7 +186,8 @@ function Console({room,action,busy}:Props){
     <div className="cab-buttons">
       {control.buttons.map((label,i)=>{
         const ButtonIcon=driving?directions[i]:Icon
-        return <button key={i} aria-pressed={i===answer} disabled={selected||busy} onClick={()=>action({type:'answer',value:i,round:room.round})}>
+        return <button key={i} aria-pressed={i===answer} disabled={selected||busy}
+          onClick={()=>action({type:'answer',value:i,round:room.round},ack=>{if(ack.ok)nudge(17)})}>
           <ButtonIcon/>{label}
         </button>
       })}

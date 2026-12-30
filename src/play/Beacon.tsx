@@ -1,9 +1,10 @@
-import {useState} from 'react'
-import {ArrowRightLeft, Star, Sun} from 'lucide-react'
+import {useLayoutEffect,useRef,useState} from 'react'
+import {ArrowRight,ArrowRightLeft, Star, Sun} from 'lucide-react'
 import {traceBeacon} from '../../shared/beacon.mjs'
 import type {Props} from '../players'
 import type {Point,Room} from '../protocol'
 import {play} from '../sound'
+import {nudge} from '../haptics'
 import './beacon.css'
 
 type Puzzle=NonNullable<Room['beacon']>
@@ -87,19 +88,37 @@ function Crew({room}:{room:Room}){
   })}</ul>
 }
 
-function Controls({room,busy,action}:Props){
-  const {angles,owners}=room.beacon!
+function Controls({room,busy,action,current,from}:Props&{current:number;from:Point}){
+  const {angles,owners,board}=room.beacon!
   const slots=owners.flatMap((id,i)=>id===room.me?[i]:[])
-  return <div className="beacon-controls">{slots.map(i=>
-    <div key={i} role="group" aria-label={'Aim mirror '+letter(i)}>
+  const controls=useRef<HTMLDivElement>(null)
+  const assignment=slots.join()
+  useLayoutEffect(()=>{
+    const panel=controls.current
+    const active=panel?.querySelector<HTMLElement>('[aria-current="step"]')
+    if(!panel||!active)return
+    if(active.offsetTop<panel.scrollTop)panel.scrollTop=active.offsetTop
+    else if(active.offsetTop+active.offsetHeight>panel.scrollTop+panel.clientHeight)
+      panel.scrollTop=active.offsetTop+active.offsetHeight-panel.clientHeight
+  },[current,assignment])
+  // Only project the immediate reflection, never the route or next mirror.
+  function turn(angle:number){
+    const [x,y]=board.mirrors[current]
+    const dx=-angle*(y-from[1]),dy=-angle*(x-from[0])
+    return dx>0?0:dy>0?1:dx<0?2:3
+  }
+  return <div className="beacon-controls" ref={controls}>{slots.map(i=>
+    <div key={i} role="group" aria-label={'Aim mirror '+letter(i)} aria-current={i===current?'step':undefined}>
       <b>{letter(i)}</b>
       {[1,-1].map(angle=><button key={angle} aria-label={'Mirror '+letter(i)+', '+diagonal(angle)+' diagonal'}
+        aria-description={i===current?'Sends the beam '+['right','down','left','up'][turn(angle)]:undefined}
         aria-pressed={angles[i]===angle} disabled={busy} onClick={()=>{
           if(angles[i]===angle)return
-          action({type:'aim',slot:i,previous:angles[i],angle,round:room.round},ack=>{if(ack.ok)play('tap')})
+          action({type:'aim',slot:i,previous:angles[i],angle,round:room.round},ack=>{if(ack.ok){play('tap');nudge(14)}})
         }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1={12+angle*8} x2="20" y2={12-angle*8}
           stroke="currentColor" strokeWidth="3.1" strokeLinecap="round"/></svg>
+        {i===current&&<ArrowRight className="beacon-turn" aria-hidden style={{transform:'rotate('+turn(angle)*90+'deg)'}}/>}
       </button>)}
     </div>)}</div>
 }
@@ -110,7 +129,7 @@ export default function Beacon(props:Props){
   const puzzle=room.beacon!
   const {angles,owners,board,solution,aligned,changes,stars}=puzzle
   const screen=room.me==='host'
-  const {hits,stop}=traceBeacon(board,angles)
+  const {hits,stop,points}=traceBeacon(board,angles)
   const next=hits.at(-1)!
   const owner=room.players.find(p=>p.id===owners[next])
   const mine=owner?.id===room.me
@@ -122,7 +141,7 @@ export default function Beacon(props:Props){
     solved?changes?(changes===1?'1 change':changes+' changes'):'No changes needed':
       aligned+' of '+angles.length+' aligned'+(recall?'':' · Dashed tiles changed'):
     missed?'Beam missed. Try the other angle at '+letter(next)+'.':
-      screen?'Aim your mirrors to light the star.':mine?'Send the beam toward the star.':'Aim yours now or wait for the glow.'
+      screen?'Aim your mirrors to light the star.':mine?'Arrows show where the beam will go.':'Aim yours now or wait for the glow.'
   return <section className={'beacon-stage'+(solution?' beacon-report':'')}>
     <Chart puzzle={puzzle} me={room.me} angles={solution&&!recall?solution:angles} mark={!!solution&&!recall}/>
     <div className="beacon-panel">
@@ -139,7 +158,7 @@ export default function Beacon(props:Props){
           <ArrowRightLeft/>{recall?'Show solution':'See your route'}
         </button>}
       </>:<>
-        {screen?<Crew room={room}/>:<Controls {...props}/>}
+        {screen?<Crew room={room}/>:<Controls {...props} current={next} from={points[hits.length-1]}/>}
         <p className="beacon-tally">{angles.filter(Boolean).length} / {angles.length} set
           <span>·</span>{changes} {changes===1?'change':'changes'}</p>
       </>}

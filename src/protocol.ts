@@ -127,7 +127,7 @@ export type Room = {
   postcards?:{offers:Trip[];wall:Postcard[]}
   parcel?:ParcelCase
   collage?:{
-    guide:string;items:string[];columns:number;target?:string
+    guide:string;items:string[];columns:number;target?:string;substitute?:string
     rows?:{id:string;board?:string;hits:number}[]
   }
   beacon?:{

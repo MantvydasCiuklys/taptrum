@@ -9,10 +9,13 @@ import type {Room} from './protocol'
 export function Announcer({room}:{room:Room}){
   const [text,setText]=useState('')
   const paused=!!room.pausedMs
+  const pictureLocked=room.game==='picture'&&room.answer!==undefined
   useEffect(()=>{
     // Let the new screen settle, so its heading is there to read.
     const timer=window.setTimeout(()=>{
       const heading=document.querySelector<HTMLElement>('main h1')?.innerText.replace(/\s+/g,' ').trim()??''
+      const directions=room.game==='picture'&&room.phase==='play'&&!paused?
+        document.querySelector<HTMLElement>('main .picture-hold .picture-directions p')?.innerText:undefined
       const gain=room.players.find(p=>p.id===room.me)?.gain??0
       const scored=room.players.some(p=>p.score>0)&&room.players.some(p=>p.id===room.me)
       const place=hidesStandings(room)?undefined:placeOf(room,room.me)
@@ -23,10 +26,10 @@ export function Announcer({room}:{room:Room}){
         room.phase==='intro'?[heading,'Read the rules']:
         room.phase==='final'?['Final scores',heading]:
         room.phase==='reveal'?['Results',heading,answer&&'The answer is '+answer,gain>0?'+'+gain.toLocaleString()+' points':scored&&'No points for you this round',place]:
-        paused?[heading]:[games[room.game].title,roundLabel(room),heading]
+        paused?[heading]:[games[room.game].title,roundLabel(room),heading,directions]
       setText(parts.filter(Boolean).map(part=>/[.!?…]$/.test(String(part))?part:part+'.').join(' '))
     },400)
     return ()=>window.clearTimeout(timer)
-  },[room.gameInstance,room.phase,room.round,room.stage,paused])
+  },[room.gameInstance,room.phase,room.round,room.stage,paused,room.collage?.substitute,pictureLocked])
   return <p className="announcer" role="status">{text}</p>
 }

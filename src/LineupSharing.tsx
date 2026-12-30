@@ -123,8 +123,9 @@ export type StartPlan={
 
 // Discovery and in-room lineups share the same order store. Rearranging
 // a draft never edits the saved version. Only games go in a share link.
-export function PlanPreview({initial,title,players,family,busy,launch,close,preset={},arrival,history,replayGroup,omitted=0}:Omit<StartPlan,'launch'>&{
+export function PlanPreview({initial,title,players,family,busy,launch,close,preset={},choiceSettings,arrival,history,replayGroup,omitted=0}:Omit<StartPlan,'launch'>&{
   initial:Game[];title?:string;players:number;close:()=>void;preset?:Preset;arrival?:boolean;launch?:StartPlan['launch'];history?:boolean;replayGroup?:Group;omitted?:number
+  choiceSettings?:(id:Game)=>Preset|undefined
 }){
   const [ids,update]=useState(initial)
   const [sharing,share]=useState(false)
@@ -133,7 +134,11 @@ export function PlanPreview({initial,title,players,family,busy,launch,close,pres
   const group=launch&&(replayGroup??selectedGroup)
   const [withGroup,attach]=useState(()=>!!group&&group.id===selectedGroup?.id)
   const sameFirst=ids[0]===initial[0]
-  const selected=settings&&sameFirst?preset:{}
+  // Unlike a saved order, a recommendation can have a different topic
+  // on every card. Reordering must pick up the new opener's own settings.
+  const opener=choiceSettings?choiceSettings(ids[0])??{}:sameFirst?preset:{}
+  const selected=settings?opener:{}
+  const laterSettings=choiceSettings&&ids.slice(1).some(id=>!!choiceSettings(id))
   const path=lineupPath({ids,family,preset:selected})
   const changed=initial.join()!==ids.join()
   const excess=ids.length-MAX-1
@@ -163,7 +168,8 @@ export function PlanPreview({initial,title,players,family,busy,launch,close,pres
       <button className="reset-order text-button" onClick={()=>update(ids.slice(-MAX-1))}>Keep the last seven</button>
     </>}
     {changed&&<button className="reset-order text-button" onClick={()=>update(initial)}><RotateCcw/>Reset order</button>}
-    {sameFirst?<IncludeSettings preset={preset} value={settings} change={include}/>:
+    {laterSettings&&<p role="status">A lineup keeps settings for the first game only. Adjust later games in the lobby.</p>}
+    {choiceSettings||sameFirst?<IncludeSettings preset={opener} value={settings} change={include}/>:
       describePreset(preset)&&<p role="status">{games[initial[0]].title} is no longer first. This order uses default settings.</p>}
     <div className="plan-options">
       <KeepOrder key={path} ids={ids} family={family} preset={selected}/>

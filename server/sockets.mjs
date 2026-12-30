@@ -317,7 +317,7 @@ export function attachRooms(io, limits = venue, recorded = undefined, narrowed =
       reportScreen(data, room)
     }))
     socket.on('pulse', callback => {
-      if (socket.data.session && typeof callback === 'function') callback()
+      if (viewing(socket).room && typeof callback === 'function') callback(Date.now())
     })
     socket.on('sound:cue', request => contain('sound cue', () => {
       tick()

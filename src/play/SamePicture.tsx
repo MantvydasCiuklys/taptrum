@@ -1,4 +1,4 @@
-import {useState,type CSSProperties} from 'react'
+import {useRef,useState,type CSSProperties,type MouseEvent,type PointerEvent} from 'react'
 import {Check,CheckCircle2,ChevronLeft,ChevronRight,Image,Lock,Mic,Plus,Shapes,WifiOff,X} from 'lucide-react'
 import {itemArt,objectLabel} from '../../shared/shelf.mjs'
 import {pictureCells,pictureValid} from '../../shared/picture.mjs'
@@ -6,6 +6,7 @@ import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
+import {nudge} from '../haptics'
 import './picture.css'
 
 type Collage=NonNullable<Room['collage']>
@@ -18,8 +19,8 @@ function Piece({id}:{id:string}){
   </>
 }
 
-function Grid({collage,board='',place,label,compare=false}:{
-  collage:Collage;board?:string;place?:(cell:string)=>void;label:string;compare?:boolean
+function Grid({collage,board='',place,label,compare=false,selected,over}:{
+  collage:Collage;board?:string;place?:(cell:string)=>void;label:string;compare?:boolean;selected?:number;over?:string
 }){
   const {columns,items,target}=collage
   const cells=[...pictureCells(columns)].map((c,i)=>{
@@ -28,14 +29,15 @@ function Grid({collage,board='',place,label,compare=false}:{
     const hit=compare&&id&&target?.[index]===c
     const location='Row '+(Math.floor(i/columns)+1)+', column '+(i%columns+1)
     const description=location+', '+(id?objectLabel(id):'empty')+(compare&&id?(hit?', matched':', misplaced'):'')
-    return {c,id,hit,description}
+    return {c,id,hit,index,description}
   })
   // Static grids become a single description in the paired TV transcript.
   const text=place?label:[label,...cells.filter(cell=>cell.id).map(cell=>cell.description)].join('. ')
   return <div className="picture-grid" role={place?'group':'img'} aria-label={text}>
-    {cells.map(({c,id,hit,description})=>{
+    {cells.map(({c,id,hit,index,description})=>{
       const piece=id?<Piece key={id} id={id}/>:null
-      if(place)return <button key={c} className={'picture-cell'+(id?' occupied':'')}
+      if(place)return <button key={c} className={'picture-cell'+(id?' occupied':'')+(over===c?' picture-drop':'')}
+        data-square={c} data-piece={id?index:undefined} aria-pressed={id?selected===index:undefined}
         aria-label={description} onClick={()=>place(c)}>
         {piece??<Plus aria-hidden="true"/>}
       </button>
@@ -47,44 +49,92 @@ function Grid({collage,board='',place,label,compare=false}:{
   </div>
 }
 
+// A tap still works on every square. A deliberate drag snaps the preview
+// to a cell and commits only on release, never while passing over it.
+function usePieceDrag(place:(cell:string,index:number)=>void){
+  type Drag={pointer:number;piece:number;x:number;y:number;moving:boolean}
+  const held=useRef<Drag|undefined>(undefined)
+  const ignoreTap=useRef(false)
+  const [preview,show]=useState<{piece:number;over?:string}>()
+  function begin(e:PointerEvent){
+    if(!e.isPrimary||e.button!==0)return
+    ignoreTap.current=false
+    const source=(e.target as Element).closest<HTMLElement>('[data-piece]')
+    if(!source)return
+    held.current={pointer:e.pointerId,piece:Number(source.dataset.piece),x:e.clientX,y:e.clientY,moving:false}
+    source.setPointerCapture(e.pointerId)
+  }
+  function square(e:PointerEvent){
+    const cell=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-square]')
+    if(cell&&e.currentTarget.contains(cell))return cell.dataset.square
+  }
+  function move(e:PointerEvent){
+    const item=held.current
+    if(!item||item.pointer!==e.pointerId)return
+    if(!item.moving&&Math.hypot(item.x-e.clientX,item.y-e.clientY)<7)return
+    item.moving=true
+    const over=square(e)
+    if(!preview||preview.over!==over)show({piece:item.piece,over})
+  }
+  function finish(e:PointerEvent){
+    const item=held.current
+    if(!item||item.pointer!==e.pointerId)return
+    held.current=undefined
+    if(!item.moving)return
+    ignoreTap.current=true
+    show(undefined)
+    const target=e.type==='pointerup'&&square(e)
+    if(target)place(target,item.piece)
+  }
+  function suppress(e:MouseEvent){
+    if(ignoreTap.current&&e.detail>0){e.preventDefault();e.stopPropagation()}
+    ignoreTap.current=false
+  }
+  return {preview,events:{onPointerDown:begin,onPointerMove:move,onPointerUp:finish,onPointerCancel:finish,
+    onLostPointerCapture:finish,onClickCapture:suppress}}
+}
+
 function Builder({room,busy,action}:Props){
   const collage=room.collage!
-  const {guide,items,columns}=collage
-  const speaker=room.players.find(p=>p.id===guide)!
+  const {guide,substitute,items,columns}=collage
+  const speaker=room.players.find(p=>p.id===(substitute??guide))!
   const [draft,edit]=useDraft(room)
   const [selection,select]=useState<number>()
   const board=pictureValid(draft,columns,true)?draft:'.'.repeat(items.length)
   const selected=selection??board.indexOf('.')
   const complete=!board.includes('.')
+  const {preview,events}=usePieceDrag(place)
+  const active=preview?.piece??selected
   const lock=()=>{if(complete&&!busy)action({type:'answer',value:board,round:room.round})}
   useLastCall(room,false,()=>{if(!busy&&/[^.]/.test(board))action({type:'answer',value:board,round:room.round})})
   // An empty square accepts the selected piece. On an occupied square,
   // swap two pieces or put the displaced one back in the player's hand.
-  function place(cell:string){
+  function place(cell:string,moving=selected){
+    if(busy)return
     const from=board.indexOf(cell)
-    const next=[...board]
-    if(selected===-1||from===selected){
-      if(from===-1)return
-      next[from]='.'
-    }else{
-      if(from!==-1)next[from]=board[selected]
-      next[selected]=cell
+    if(moving===-1||from===moving){
+      if(from!==-1){select(from===moving?undefined:from);nudge(8)}
+      return
     }
+    const next=[...board]
+    if(from!==-1)next[from]=board[moving]
+    next[moving]=cell
     const displaced=from!==-1&&next[from]==='.'
     select(displaced?from:undefined)
     edit(next.join(''))
+    nudge(14)
   }
-  return <div className="picture-workbench">
+  return <div className="picture-workbench" {...events}>
     <div className="picture-directions">
       <h1>{speaker.connected?'Listen to '+speaker.name:speaker.name+' is offline'}</h1>
-      <p role="status">{selected<0?'Tap a piece to move it.':
-        'Tap a square for the '+objectLabel(items[selected]).toLowerCase()+'.'}</p>
+      <p role="status">{active<0?'Tap or drag a piece to move it.':
+        (preview?'Drop the ':'Tap a square for the ')+objectLabel(items[active]).toLowerCase()+'.'}</p>
     </div>
-    <Grid collage={collage} board={board} label="Your picture" place={place}/>
+    <Grid collage={collage} board={board} label="Your picture" place={place} selected={active} over={preview?.over}/>
     <div className="picture-tray" role="group" aria-label="Choose a piece">
-      {items.map((id,i)=><button key={id} aria-pressed={i===selected}
+      {items.map((id,i)=><button key={id} data-piece={i} aria-pressed={i===active}
         aria-label={objectLabel(id)+(board[i]!=='.'?', placed':'')}
-        onClick={()=>select(i===selected&&complete?undefined:i)}>
+        onClick={()=>{select(i===selected&&complete?undefined:i);nudge(8)}}>
         <Piece id={id}/>
         {board[i]!=='.'&&<Check aria-hidden="true"/>}
       </button>)}
@@ -139,15 +189,16 @@ function Gallery({room}:{room:Room}){
 
 function Speaker({room}:{room:Room}){
   const collage=room.collage!
-  const {target,guide}=collage
+  const {target,guide,substitute}=collage
   const members=room.players.filter(p=>p.id!==guide&&!p.left)
-  const speaker=room.players.find(p=>p.id===guide)!
+  const speaker=room.players.find(p=>p.id===(substitute??guide))!
   const waiting=members.filter(p=>!p.answered&&p.connected).length
   if(room.me==='host')return <div className="picture-stage">
     <div className="picture-lead">
       {speaker.connected?<Mic/>:<WifiOff/>}
       <h1>{speaker.connected?'Listen to '+speaker.name:speaker.name+' is offline'}</h1>
-      <p>{speaker.connected?'Rebuild the hidden picture on your phone. Tap a piece, then a square.':
+      <p>{substitute?'Your stand-in guide is describing the original. Keep building on your phone.':
+        speaker.connected?'Rebuild the hidden picture on your phone. Tap a piece, then a square.':
         'The guide can rejoin. The host can pause the clock or compare pictures now.'}</p>
     </div>
     <div className="picture-roster">
@@ -157,11 +208,12 @@ function Speaker({room}:{room:Room}){
       </div>)}
     </div>
   </div>
-  const guiding=room.me===guide
+  const guiding=room.me===(substitute??guide)
   return <div className="picture-hold">
     <div className="picture-directions">
-      <h1>{guiding?'Describe this picture':'Picture locked in'}</h1>
-      <p>{guiding?'Use colors, shapes and positions. Keep object names secret.':'Keep your picture hidden until the reveal.'}</p>
+      <h1>{guiding?substitute?'You’re the stand-in guide':'Describe this picture':'Picture locked in'}</h1>
+      <p>{guiding?substitute?'Your board is locked. Describe this original without naming the objects.':
+        'Use colors, shapes and positions. Keep object names secret.':'Keep your picture hidden until the reveal.'}</p>
     </div>
     <Grid label={guiding?'Secret picture':'Your picture'} collage={collage} board={guiding?target:String(room.answer)}/>
     <p role="status">{waiting?waiting+(waiting===1?' person is':' people are')+' still building.':
