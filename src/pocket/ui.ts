@@ -58,9 +58,11 @@ stage.addEventListener('click',event=>{
 })
 
 let hide:Run|undefined
+let privateScreen=false
 let escape:Run|undefined
 let cancel:Run|undefined
-let home:Run
+let home:(discard:boolean)=>void
+let leaving=false
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||event.repeat||!escape)return
   event.preventDefault()
@@ -68,21 +70,32 @@ document.addEventListener('keydown',event=>{
 })
 function onLeave(){hide?.()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)onLeave()})
+document.addEventListener('freeze',onLeave)
+window.addEventListener('blur',()=>{if(privateScreen)onLeave()})
 window.addEventListener('pagehide',onLeave)
-window.addEventListener('popstate',()=>home())
-export function setHome(run:Run){home=run}
+window.addEventListener('popstate',()=>{
+  // A phone's Back gesture can be accidental. Mask the question or freeze
+  // the timer before showing the menu, and leave this hand resumable.
+  if(!leaving)onLeave()
+  home(leaving)
+  leaving=false
+})
+export function setHome(run:(discard:boolean)=>void){home=run}
 export function begin(start:Run){
   if(!history.state?.pocket)try{history.pushState({pocket:true},'')}catch{/* Keep in-app navigation. */}
   start()
 }
 export function exit(){
-  if(history.state?.pocket)history.back()
-  else home()
+  if(history.state?.pocket){
+    leaving=true
+    history.back()
+  }else home(true)
 }
-export function show(create:()=>string,opts:{away?:Run;escape?:Run;keepFocus?:boolean}={}){
+export function show(create:()=>string,opts:{away?:Run;escape?:Run;keepFocus?:boolean;private?:boolean}={}){
   cancel?.()
   cancel=undefined
   hide=opts.away
+  privateScreen=!!opts.private
   escape=opts.escape??exit
   handlers.clear()
   const listScroll=opts.keepFocus&&stage.querySelector('.marks')?.scrollTop

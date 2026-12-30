@@ -58,7 +58,12 @@ export type Reservation = {
     count:number
     paused?:boolean
     scores?:Pick<Player,'name'|'score'|'avatar'>[]
-    quiz?:{question:string;choices:string[];correct?:number}
+    quiz?:{
+      question:string;choices:string[];correct?:number;fact?:string
+      years?:number[];period?:string;percentages?:number[]
+      credit?:{source:string;url:string;license?:string;note?:string}
+    }
+    estimate?:{question:string;unit:string;correct?:number;fact?:string}
   }
   resting?:boolean
   nextRound?:boolean // joins before this game ends

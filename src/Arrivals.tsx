@@ -106,16 +106,52 @@ type Live = NonNullable<Reservation['live']>
 
 function TryQuestion({quiz,paused}:{quiz:NonNullable<Live['quiz']>;paused?:boolean}){
   const [pick,select]=useState<number>()
-  const locked=quiz.correct!==undefined
-  const note=paused?'Round paused':locked?pick===quiz.correct?'You got it!':'Answer revealed':
-    pick!==undefined?'Your pick is in. Only you can see it.':'Play along for fun. Your pick is private.'
+  const {correct,credit,percentages,years}=quiz
+  const locked=correct!==undefined
+  const right=(i:number)=>locked&&(i===correct||!!years&&years[i]===years[correct])
+  const note=paused?'Round paused':locked?
+    pick!==undefined&&right(pick)?'You got it!':years?'Earliest year · '+years[correct]:'Answer revealed':
+    pick!==undefined?'Your pick is private. Tap to change it.':'Play along for fun. Your pick is private.'
+  const layout=quiz.choices.some(choice=>/\S{15}/u.test(choice))?'long':
+    quiz.choices.every(choice=>choice.length<=24&&!/\S{12}/u.test(choice))?'short':''
   return <section className="watch-quiz">
+    {quiz.period&&<span className="watch-period">Pick the top response · {quiz.period}</span>}
     <h3>{quiz.question}</h3>
-    <div>{quiz.choices.map((choice,i)=><button disabled={paused||locked} aria-pressed={pick===i} key={i}
-      className={quiz.correct===i?'correct':''} onClick={()=>select(i)}>
-      {quiz.correct===i&&<CheckCircle2 aria-label="Correct"/>}{choice}
+    <div className={'watch-options '+layout}>{quiz.choices.map((choice,i)=><button disabled={paused||locked} aria-pressed={pick===i} key={i}
+      className={right(i)?'correct':''} onClick={()=>select(i)}>
+      <span>{choice}</span>
+      {pick===i&&<i>{locked?'Your pick':<Check aria-hidden/>}</i>}
+      {locked&&<b>
+        {right(i)&&<CheckCircle2 aria-label="Correct"/>}
+        {years?.[i]??(percentages?percentages[i]+'%':null)}
+      </b>}
     </button>)}</div>
     <small role="status">{note}</small>
+    {quiz.fact&&<p>{quiz.fact}</p>}
+    {credit&&<p>{credit.note}<span className="watch-credit">{credit.license&&'Adapted from '}
+      <a href={credit.url} target="_blank" rel="noopener noreferrer">{credit.source}</a>
+      {credit.license&&<> · <a href={credit.license} target="_blank" rel="noopener noreferrer">CC BY 4.0</a></>}
+    </span></p>}
+  </section>
+}
+
+function TryEstimate({card,paused}:{card:NonNullable<Live['estimate']>;paused?:boolean}){
+  const [guess,change]=useState('')
+  const {correct,unit}=card
+  const difference=correct===undefined||!guess?null:Math.abs(Number(guess)-correct)
+  return <section className="watch-quiz">
+    <h3 id="watch-question">{card.question}</h3>
+    {correct===undefined?<label className="watch-estimate">
+      <input aria-labelledby="watch-question watch-unit" type="text" inputMode="numeric"
+        autoComplete="off" enterKeyHint="done" value={guess} disabled={paused}
+        placeholder="Your guess" onChange={e=>change(e.target.value.replace(/\D/g,'').slice(0,6))}
+        onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}}/>
+      <span id="watch-unit">{unit}</span>
+    </label>:<strong className="watch-value">{correct.toLocaleString()} {unit}</strong>}
+    <small role="status">{paused?'Round paused':correct===undefined?'Play along for fun. Your guess is private.':
+      difference===null?'Answer revealed':difference===0?'Exactly right!':
+      'You guessed '+Number(guess).toLocaleString()+'. Off by '+difference.toLocaleString()+'.'}</small>
+    {card.fact&&<p>{card.fact}</p>}
   </section>
 }
 
@@ -127,7 +163,8 @@ function Spectator({live,game}:{live:Live;game:Room['game']}){
       <div><small><Radio/>{label}{live.round>0&&live.total>0&&live.phase!=='final'?' · Round '+live.round+' / '+live.total:''}</small>
         <strong>{games[game].title}</strong></div>
     </div>
-    {live.quiz&&<TryQuestion key={live.quiz.question} quiz={live.quiz} paused={live.paused}/>}
+    {live.quiz&&<TryQuestion key={JSON.stringify([live.round,live.quiz.question,live.quiz.choices])} quiz={live.quiz} paused={live.paused}/>}
+    {live.estimate&&<TryEstimate key={live.round} card={live.estimate} paused={live.paused}/>}
     {live.scores?.length?<ol aria-label="Live scores">
       {live.scores.map(player=><li key={player.name}>
         {!!live.scores![0].score&&<span>{live.scores!.findIndex(p=>p.score===player.score)+1}</span>}
@@ -142,13 +179,13 @@ export function Reserved({seat,leave}:{seat:Reservation;leave:()=>void}){
   const {guest}=seat
   return <main className="room reserved">
     <div className="in-label"><Avatar index={guest.avatar} size={30}/>{guest.name} · Room {seat.code}</div>
-    <h1>{seat.resting?'Your seat is saved':seat.nextRound?'You’re in from the next round':'You’re in for the next game'}</h1>
-    <p>{seat.resting?'You’re sitting this one out. You’ll be back in the lobby automatically when this game ends.':seat.nextRound?'Keep this page open. You’ll join automatically.':'Keep this page open. You’ll join automatically when the host returns to the lobby.'}</p>
+    <h1>{seat.resting?'Your seat is saved':seat.nextRound?'You’ll join next round':'You’ll join next game'}</h1>
+    <p>{seat.resting?'You’re sitting this one out. You’ll be back in the lobby when this game ends.':seat.nextRound?'Keep this page open to join automatically.':'Keep this page open. You’ll join automatically when the host returns to the lobby.'}</p>
     {seat.live?<Spectator live={seat.live} game={seat.game}/>:<div className="running-now">
       <img alt="" src={'/games/720/'+seat.game+'.webp'}/>
       <div><small>Current game</small><strong>{games[seat.game].title}</strong></div>
     </div>}
-    {seat.nextRound&&<p className="running-rules">{games[seat.game].rules}</p>}
+    {seat.nextRound&&<p className="running-rules"><b>When you join</b> {games[seat.game].rules}</p>}
     <button className="text-button" onClick={leave}><LogOut/>Give up my spot</button>
   </main>
 }

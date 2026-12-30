@@ -15,12 +15,38 @@ export function spectatorView(room, total) {
     ...(scored ? {scores:members.map(({name, avatar, score}) => ({name, avatar, score}))
       .sort((a,b) => b.score - a.score)} : {}),
   }
-  // Waiting players can try a built-in trivia question on their own phone.
-  // Their guesses live only on that device and are never submitted for points.
-  if (game === 'quiz' && card?.quizCard != null && phase !== 'final' && room.questionReview?.decision !== 'void') {
+  // Offer a short, private challenge using only public, built-in prompts.
+  // Do not reuse a player's view here. Even an empty seat can receive secret
+  // hints or information about when other players submit their answers.
+  if (!card || (phase !== 'play' && phase !== 'reveal')) return live
+  const reveal = phase === 'reveal'
+  if ((game === 'quiz' || game === 'vault') && card.quizCard != null && room.questionReview?.decision !== 'void') {
     live.quiz = {
       question: card.question, choices: card.choices,
-      ...(phase === 'reveal' ? { correct:card.correct } : {}),
+      ...(reveal ? { correct: card.correct, fact: card.fact } : {}),
+    }
+  } else if (game === 'timeline') {
+    const years = card.map(item => item.year)
+    const first = Math.min(...years)
+    // Two events can be from the same year. Credit either one.
+    live.quiz = {
+      question: 'Which happened first?', choices: card.map(item => item.event),
+      ...(reveal ? { correct: years.indexOf(first), years } : {}),
+    }
+  } else if (game === 'poll') {
+    const { rows, prompt, period, source, url, license, note } = card
+    const percentages = rows.map(([,pct]) => pct)
+    live.quiz = {
+      question: prompt, choices: rows.map(([label]) => label), period,
+      ...(reveal ? {
+        correct: percentages.indexOf(Math.max(...percentages)), percentages,
+        credit: { source, url, license, note },
+      } : {}),
+    }
+  } else if (game === 'estimate') {
+    live.estimate = {
+      question: card.question, unit: card.unit,
+      ...(reveal ? { correct: card.answer, fact: card.fact } : {}),
     }
   }
   return live

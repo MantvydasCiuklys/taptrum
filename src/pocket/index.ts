@@ -1,8 +1,9 @@
 import './pocket.css'
 import {savePack,supported} from './register'
-import {begin,command,icon,setHome,show,title} from './ui'
+import {begin,button,command,icon,setHome,show,title} from './ui'
 import {sceneSprint,nameThree} from './timed'
 import {oddQuestion} from './odd'
+import {endHand,loadHand} from './session'
 
 const direct=location.pathname==='/pocket.html'
 const back=document.querySelector<HTMLButtonElement>('#return')!
@@ -22,7 +23,7 @@ function network(){
   back.disabled=checking
   back.innerHTML=icon(online?'arrow':'again')+
     (checking?'Checking…':!online?'Try again':direct?'All games':'Reconnect')
-  status.textContent=!online?'Live rooms need a connection. These games work here.':
+  status.textContent=!online?'Reconnect to play in live rooms.':
     !direct?'Connection available. Reconnect when you’re ready.':''
   const note=document.querySelector('#available')
   if(note)note.innerHTML=icon('phone')+'One phone'+(saved?' · Saved offline':!online?' · Play offline':' · Play together')
@@ -55,8 +56,17 @@ try{
 }catch{/* Use system preferences. */}
 
 function home(){
+  const hand=loadHand()
+  function resume(){
+    if(hand?.game==='three')nameThree(hand)
+    if(hand?.game==='scene')sceneSprint(hand)
+    if(hand?.game==='odd')oddQuestion(hand)
+  }
+  const game=hand?.game==='three'?'Name Three':hand?.game==='scene'?'Scene Sprint':'Odd Question'
   show(()=>'<section class="menu">'+title('','Pocket games')+
-    '<p id="available"></p><div class="list">'+list.map(item=>
+    '<p id="available"></p>'+
+    (hand?button('Resume '+game,()=>begin(resume),'resume','play'):'')+
+    '<div class="list">'+list.map(item=>
       '<button class="tile" '+command(()=>begin(item.run))+'>'+
       '<img width="144" height="108" alt="" src="/games/256/'+item.cover+'.webp">'+
       '<span><b>'+item.name+'</b><small>'+item.detail+'</small>'+
@@ -64,6 +74,6 @@ function home(){
     {escape:()=>{}})
   network()
 }
-setHome(home)
+setHome(discard=>{endHand(discard);home()})
 home()
 if(supported())void savePack().then(ready=>{saved=ready;network()})

@@ -1,116 +1,149 @@
 import {play} from '../sound'
 import {acts,styles,triples} from './decks'
 import {draw} from './draw'
+import {endHand,saveHand,sceneTimes,threeRounds,threeTimes,type SceneHand,type ThreeHand} from './session'
 import {button,command,frame,icon,meter,options,pauseGame,runClock,setup,show,title} from './ui'
 
-export function nameThree(){
+function cardList(labels:string[],solved:boolean[],change:(i:number)=>void,buzzer=false){
+  const rows=labels.map((label,i)=>
+    '<button '+command(()=>change(i))+' class="mark'+(solved[i]?' yes':'')+'" aria-pressed="'+solved[i]+'">'+
+    '<span>'+(buzzer&&i===labels.length-1?'<small>At the buzzer</small>':'')+label+'</span>'+
+    icon(solved[i]?'check':'minus')+'</button>')
+  // Keep the card in dispute visible, including after a screen rotation.
+  if(buzzer)rows.reverse()
+  return '<div class="marks">'+rows.join('')+'</div>'
+}
+
+export function nameThree(resume?:ThreeHand){
   const name='Name Three'
-  const total=5
-  const seen=new Set<string>()
-  let speed=0
-  const times=[7000,12000,0]
-  let round=0
-  let score=0
-  let prompt=''
+  const hand:ThreeHand=resume??{game:'three',speed:0,cards:[],results:[],remaining:0}
+  const {cards,results}=hand
+  const seen=new Set(cards.map(i=>triples[i]))
   function rules(keepFocus=false){
-    show(()=>setup(name,'potato','Say three things that fit the card. Pass the phone on after each turn. How many of five can you get together?',
-      options('Time per card',['7 sec','12 sec','No timer'],speed,n=>{speed=n;rules(true)}),
-      ()=>{round=score=0;seen.clear();start()},'Show first card'),{keepFocus})
+    show(()=>setup(name,'potato','Say three things that fit each of five cards. Playing together? Pass the phone after each card.',
+      options('Time per card',['7 sec','12 sec','No timer'],hand.speed,n=>{hand.speed=n;rules(true)}),
+      ()=>{cards.length=results.length=0;seen.clear();start()},'Show first card'),{keepFocus})
   }
   function start(){
-    round++
-    prompt=draw('triples',triples,seen)
-    turn(times[speed])
+    cards.push(triples.indexOf(draw('triples',triples,seen)))
+    hand.remaining=threeTimes[hand.speed]
+    turn()
   }
-  function turn(ms:number){
+  function turn(){
+    const ms=hand.remaining
     let remaining=()=>ms
     const pause=()=>{
       const saved=remaining()
-      if(times[speed]&&!saved)return result('time')
-      pauseGame(name,()=>turn(saved))
+      if(ms&&!saved)return mark('time')
+      hand.remaining=saved
+      saveHand(hand)
+      pauseGame(name,turn)
     }
-    show(()=>frame(name,title('Card '+round+' of '+total+' · Name three',prompt)+
-      (ms?meter:'<p>Take your time.</p>'),button('Got three',()=>result('yes'),'main','check')+
-      button('Pass',()=>result('pass'),'secondary'),pause,true),{away:pause,escape:pause})
-    if(ms)remaining=runClock(ms,times[speed],()=>result('time'))
+    function mark(state:'yes'|'pass'|'time'){
+      if(ms&&!remaining())state='time'
+      if(state==='yes')play('correct')
+      results.push(state)
+      if(cards.length===threeRounds)finish()
+      else result()
+    }
+    saveHand(hand)
+    show(()=>frame(name,title('Card '+cards.length+' of '+threeRounds+' · Name three',triples[cards[cards.length-1]])+
+      (ms?meter:'<p>Take your time.</p>'),button('Got three',()=>mark('yes'),'main','check')+
+      button('Pass',()=>mark('pass'),'secondary'),pause,true),{away:pause,escape:pause})
+    if(ms)remaining=runClock(ms,threeTimes[hand.speed],()=>mark('time'))
   }
-  function result(state:'yes'|'pass'|'time'){
-    const got=state==='yes'
-    if(got)play('correct')
-    const newScore=score+(got?1:0)
-    const last=round===total
-    const headline=got?'You got it!':state==='time'?'Time’s up':'Passed'
+  function result(keepFocus=false){
+    const i=results.length-1
+    const got=results[i]==='yes'
+    const headline=got?'You got it!':results[i]==='time'?'Time’s up':'Passed'
+    const score=results.filter(r=>r==='yes').length
+    saveHand(hand)
     show(()=>frame(name,
-      title((last?'Final score':'Card '+round+' of '+total)+' · '+newScore+' / '+(last?total:round),
-        last?(newScore===total?'Clean sweep!':newScore+' out of '+total):headline,
-        (last?headline+' · ':'')+prompt)+
-      button(got?'Change to pass':'We got three',()=>result(got?'pass':'yes'),'text','undo'),
-      (last?button('Play again',()=>rules(),'main','again'):
-        '<p>Pass the phone to the next player.</p>'+button('Show next card',()=>{score=newScore;start()},'main','arrow'))))
+      title('Card '+cards.length+' of '+threeRounds+' · '+score+' correct',headline,triples[cards[i]])+
+      button(got?'Change to pass':'We got three',()=>{results[i]=got?'pass':'yes';result(true)},'text','undo'),
+      '<p>Pass the phone if you’re taking turns.</p>'+button('Show next card',start,'main','arrow')),{keepFocus})
   }
-  rules()
+  function finish(keepFocus=false){
+    endHand()
+    const solved=results.map(r=>r==='yes')
+    const score=solved.filter(Boolean).length
+    show(()=>frame(name,title('Final score',score===threeRounds?'Clean sweep!':score+' out of '+threeRounds,
+      'Tap a card to correct the score.')+
+      cardList(cards.map(i=>triples[i]),solved,i=>{results[i]=solved[i]?'pass':'yes';finish(true)}),
+      button('Play again',()=>rules(),'main','again')),{keepFocus})
+  }
+  if(!resume)rules()
+  else if(results.length===cards.length)result()
+  else turn()
 }
 
-type Card={action:string;style:string}
-type Mark={card:Card;solved:boolean}
-export function sceneSprint(){
+export function sceneSprint(resume?:SceneHand){
   const name='Scene Sprint'
-  let speed=0
-  let twist=0
-  let marks:Mark[]=[]
-  const times=[45000,60000,0]
-  const pending:Card[]=[]
-  const performed=new Set<string>()
-  const score=()=>marks.filter(item=>item.solved).length
+  const hand:SceneHand=resume??{game:'scene',speed:0,twist:0,cards:[],results:[],remaining:0}
+  const {cards,results}=hand
+  const performed=new Set(cards.map(c=>acts[c.action]))
+  const score=()=>results.filter(Boolean).length
   function rules(keepFocus=false){
     const rule='One player acts without speaking. Everyone else guesses the action.'+
-      (twist?' Follow the extra direction. Only the action counts.':' See how many you can get.')
-    show(()=>setup(name,'mime',rule,options('Time per turn',['45 sec','60 sec','No timer'],speed,n=>{speed=n;rules(true)})+
-      options('Acting style',['Classic','With a twist'],twist,n=>{twist=n;rules(true)}),
-      ()=>{marks=[];pending.length=0;performed.clear();deal(times[speed])},'I’m acting · Start'),{keepFocus})
+      (hand.twist?' Follow the extra direction. Only the action counts.':' See how many you can get.')
+    show(()=>setup(name,'mime',rule,options('Time per turn',['45 sec','60 sec','No timer'],hand.speed,n=>{hand.speed=n;rules(true)})+
+      options('Acting style',['Classic','With a twist'],hand.twist,n=>{hand.twist=n;rules(true)}),
+      ()=>{cards.length=results.length=0;performed.clear();act(sceneTimes[hand.speed])},'I’m acting · Start'),{keepFocus})
   }
-  function deal(ms:number){
-    const card=pending.pop()??{action:draw('acts',acts,performed),style:twist?draw('styles',styles):''}
-    act(card,ms)
-  }
-  function act(card:Card,ms:number){
+  function act(ms:number){
+    // Results act as a cursor. Undo backs up without spending another
+    // card or changing the twist, even after a reload.
+    if(cards.length===results.length)cards.push({
+      action:acts.indexOf(draw('acts',acts,performed)),
+      style:hand.twist?styles.indexOf(draw('styles',styles)):-1,
+    })
+    const card=cards[results.length]
     let left=()=>ms
+    function timeout(){
+      results.push(false)
+      finish(true)
+    }
     const pause=()=>{
       const restore=left()
-      if(times[speed]&&!restore)return finish()
-      pauseGame(name,()=>act(card,restore))
+      if(ms&&!restore)return timeout()
+      hand.remaining=restore
+      saveHand(hand)
+      pauseGame(name,()=>act(restore))
     }
     function mark(solved:boolean){
       const time=left()
-      if(times[speed]&&!time)return finish()
+      if(ms&&!time)return timeout()
       if(solved)play('correct')
-      marks.push({card,solved})
-      if(marks.length>=acts.length)return finish()
-      deal(time)
+      results.push(solved)
+      if(results.length>=acts.length)return finish()
+      act(time)
     }
     function previous(){
       const time=left()
-      if(times[speed]&&!time)return finish()
-      const last=marks.pop()
-      if(!last)return
-      pending.push(card)
-      act(last.card,time)
+      if(ms&&!time)return timeout()
+      results.pop()
+      act(time)
     }
+    hand.remaining=ms
+    saveHand(hand)
     show(()=>frame(name,
-      title(score()+' correct · Act it out',card.action)+
-      (card.style?'<p class="twist">'+card.style+'</p>':'')+
+      title(score()+' correct · Act it out',acts[card.action])+
+      (hand.twist?'<p class="twist">'+styles[card.style]+'</p>':'')+
       (ms?meter:''),
       '<div class="split">'+button('Pass',()=>mark(false),'secondary')+button('Got it',()=>mark(true),'main','check')+'</div>'+
-      '<div class="links">'+(marks.length?button('Undo',previous,'text','undo'):'')+button('Finish turn',finish,'text')+'</div>',
+      '<div class="links">'+(results.length?button('Undo',previous,'text','undo'):'')+button('Finish turn',()=>finish(),'text')+'</div>',
       pause,true),{away:pause,escape:pause})
-    if(ms)left=runClock(ms,times[speed],finish)
+    if(ms)left=runClock(ms,sceneTimes[hand.speed],timeout)
   }
-  function finish(keepFocus=false){
-    const tip=marks.length?'Tap a card to correct the score.':'Hand the phone to a new actor.'
+  function finish(buzzer=false,keepFocus=false){
+    endHand()
+    const tip=results.length?'Tap a card to correct the score.':'Hand the phone to a new actor.'
+    const labels=results.map((_,i)=>acts[cards[i].action])
     show(()=>frame(name,
-      title('Turn complete',score()+' correct',tip)+(marks.length?'<div class="marks">'+marks.map(m=>
-        '<button '+command(()=>{m.solved=!m.solved;finish(true)})+' class="mark'+(m.solved?' yes':'')+'" aria-pressed="'+m.solved+'">'+m.card.action+icon(m.solved?'check':'minus')+'</button>').join('')+'</div>':''),
+      title(buzzer?'Time’s up':'Turn complete',score()+' correct',tip)+(results.length?
+        cardList(labels,results,i=>{results[i]=!results[i];finish(buzzer,true)},buzzer):''),
       button('Next actor',()=>rules(),'main','swap')),{keepFocus})
   }
-  rules()
+  if(resume)act(hand.remaining)
+  else rules()
 }
