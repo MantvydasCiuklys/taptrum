@@ -1,14 +1,25 @@
-import { games } from '../shared/games.mjs'
+import { games, hasSpeedBonus } from '../shared/games.mjs'
 import type { Game,Room } from './protocol'
 export { games }
 export const categoryGames:Game[]=['quiz','vault','identity','imposter','intro','mood','draw','flip','mime','describe','relay','brain','auction','potato','receipt']
 export {countsDouble,isTeam,hasSpeedBonus,scoringFor,resultHeading} from '../shared/games.mjs'
 export type Variants=Pick<Room,'closeWords'|'duo'|'lastChance'|'chooseWord'|'accuracyOnly'|'debate'|'playoffs'|'teamRelay'>
+export function variantTitle(room:Pick<Room,'game'>&Variants){
+  if(room.game==='imposter'){
+    const style=room.closeWords?'Close words':room.duo?'Two imposters at 6+':''
+    return [style,room.lastChance===false?'No last guess':''].filter(Boolean).join(' · ')
+  }
+  if(room.game==='dilemma'&&room.debate)return 'Debate'
+  if(room.game==='punchline'&&room.playoffs)return 'Playoffs'
+  if(room.game==='flip'&&room.teamRelay)return 'Team relay'
+  const instant=room.game==='draw'&&room.chooseWord===false
+  return [instant?'Instant word':'',room.accuracyOnly&&hasSpeedBonus(room.game)?'Accuracy only':''].filter(Boolean).join(' · ')
+}
 export function rulesFor(game:Game,input:Variants|boolean={}){
   const options=typeof input==='boolean'?{closeWords:input}:input
   if(game==='flip'&&options.teamRelay)return 'With 4+ players, take turns in two teams. Hold the phone to your forehead, screen facing out. Only teammates give clues. Tilt down for a hit or up to pass, or tap. When time runs out, the other team gets one fresh card to steal a point.'
   if(game==='imposter'){
-    if(options.closeWords)return 'One person gets a slightly different word. Nobody knows who. Give one short clue each without saying your word. Listen for a mismatch, then vote for another player.'+(options.lastChance!==false?' If caught, guess the group’s word for a chance to steal.':'')
+    if(options.closeWords)return 'One of you has a different word. Nobody knows who. Give a clue without saying your word. Vote for the odd one out.'+(options.lastChance!==false?' If caught, guess the group’s word.':'')
     if(options.duo||options.lastChance===false){
       const start=options.duo?'With six or more, two imposters know each other. With fewer, one bluffs alone.':'One imposter bluffs with just the category.'
       return start+' Give one clue each, discuss, then vote for one suspect.'+(options.lastChance!==false?' A caught imposter gets one guess to steal the round.':'')

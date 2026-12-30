@@ -1,6 +1,6 @@
 import { adjustDifficulty, difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
-import { countsDouble, games } from '../shared/games.mjs'
+import { countsDouble, games, hasSpeedBonus } from '../shared/games.mjs'
 import { cheerGap, cheers } from '../shared/cheers.mjs'
 import { activeFlipId, nextFlipCard, offerFlipSteal, startFlipRelay, sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
 import { factsEach, paceOptions, reviewSeconds, secondsFor, turnOptions, usualTurns } from '../shared/timing.mjs'
@@ -85,6 +85,29 @@ export const seatExpired = (room, seat, now) => seat !== room.host && seat.id !=
   (openRoster(room) || isWaiting(room, seat) || isDisplay(seat)) && seat.seenAt != null && now >= seatDeadline(room, seat)
 const online = p => !!p.socket || p.connected === true
 const ready = p => !p.resting && online(p)
+
+// A new category or round length doesn't change how anyone plays. A
+// second ballot or a new scoring rule does, even on a familiar board.
+function rulesKey(room) {
+  const { game } = room
+  const options = room.settings?.[game] ?? {}
+  let key = game
+  if (game === 'imposter') {
+    if (options.closeWords) key += '/close'
+    else if (options.duo && room.players.filter(ready).length >= 6) key += '/two'
+    if (options.lastChance === false) key += '/noGuess'
+  }
+  if (game === 'draw' && options.chooseWord === false) key += '/instant'
+  if (game === 'dilemma' && options.debate) key += '/debate'
+  if (game === 'punchline' && options.playoffs) key += '/playoffs'
+  if (room.accuracyOnly && hasSpeedBonus(game)) key += '/accuracy'
+  return key
+}
+
+function markRulesSeen(room, players) {
+  const key = rulesKey(room)
+  for (const p of players) if (!p.taught?.includes(key)) (p.taught ??= []).push(key)
+}
 export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz' || type === 'freshDraw' || type === 'freshWords' || type === 'openClue' || type === 'dealErrand'
 const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause','begin','autoNext','hold','wrapUp','checkReady','cancelReady','overrideReady','holdAdvance','reviewMatches','tournament','decideTie','reviewQuestion'])
 const toggles = { duo:'imposter', lastChance:'imposter', chooseWord:'draw', debate:'dilemma', playoffs:'punchline', teamRelay:'flip' }
@@ -583,9 +606,9 @@ function seatLatecomers(room) {
   for (const p of arrivals) {
     clearTimeout(p.grace)
     room.players.push(p)
-    p.taught = [...new Set([...p.taught ?? [], room.game])]
     if (rulesFor(room).rotates) room.order.push(p.id)
   }
+  markRulesSeen(room, arrivals)
 }
 
 // Same Picture finds its own guides, and a story picks its next narrator a
@@ -1464,11 +1487,10 @@ function hostAction(room, action, seat) {
           const relay = room.game === 'flip' ? startFlipRelay(room, lap) : undefined
           room.order = relay ?? Array.from({ length: room.turns }, () => lap).flat()
         }
-        // Explain a game before its first clock starts, unless everyone has
-        // already played it in this room. Untimed games and Flip It wait
-        // for the players anyway.
+        // Untimed games and Flip It already wait for the players.
+        const introduction = rulesKey(room)
         if (action.intro === true && !rulesFor(room).untimed && room.game !== 'flip' &&
-            room.players.some(p => !p.taught?.includes(room.game))) {
+            room.players.some(p => !p.taught?.includes(introduction))) {
           resetTurn(room)
           room.phase = 'intro'
         }
@@ -1616,7 +1638,7 @@ const lastCallMs = 3500
 function beginFirstRound(room) {
   check(!tooFewPlayers(room), 'Too many players have left. Go back to the lobby.')
   check(!tooFewOnline(room), 'Someone’s phone is offline. Wait for them to reconnect.')
-  for (const p of room.players) p.taught = [...new Set([...p.taught ?? [], room.game])]
+  markRulesSeen(room, room.players)
   beginRound(room)
 }
 

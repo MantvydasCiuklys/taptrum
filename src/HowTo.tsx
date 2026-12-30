@@ -2,7 +2,7 @@ import { Camera, Handshake, Keyboard, MessageCircle, Mic, PencilLine, Pointer, U
 import { ModalTitle } from './Dialog'
 import { asks, type Ask } from './filters'
 import { Rules } from './Rules'
-import { games, scoringFor, resultHeading, type Variants } from './games'
+import { games, scoringFor, resultHeading, variantTitle, type Variants } from './games'
 import { GameArt, GameMeta } from './GameArt'
 import type { Game } from './protocol'
 
@@ -30,7 +30,7 @@ export default function HowTo({game,players,short,best,children,options={},accur
         {children}
       </div>
       <div>
-        <h3>{closeWords?'Close words':'How to play'}</h3>
+        <h3>{variantTitle({...options,game,closeWords})||'How to play'}</h3>
         <Rules game={game} closeWords={closeWords} options={options}/>
         {game==='imposter'&&closeWords===undefined&&<p className="variant-hint">Try <b>Two imposters</b> with six or more players, or <b>Close words</b> to give one player a slightly different word.</p>}
         <h3>{resultHeading(game)}</h3>

@@ -1,7 +1,7 @@
 import {TeamRules} from './Teams'
 import {ArrowLeft,ArrowRight,Check} from 'lucide-react'
 import {GameArt} from './GameArt'
-import {games,resultHeading,scoringFor} from './games'
+import {games,resultHeading,scoringFor,variantTitle} from './games'
 import {Rules} from './Rules'
 import Avatar from './Avatar'
 import type {Props} from './players'
@@ -22,13 +22,19 @@ export function Briefing({room,busy,action,returnLobby}:Props&{returnLobby:()=>v
   const me=room.players.find(p=>p.id===room.me)
   const board=useFit(host&&!room.display,'intro')
   return <div className="match-frame"><main ref={board} className={'room match briefing '+(host?'host':'player')}>
-    <GameArt id={room.game} priority/>
-    <span className="kicker">How to play</span>
-    <h1>{games[room.game].title}</h1>
-    <Rules game={room.game} closeWords={room.closeWords}/>
-    <h2>{resultHeading(room.game)}</h2>
-    <p>{scoringFor(room.game,room.accuracyOnly)}</p>
-    <TeamRules room={room}/>
+    <div className="briefing-game">
+      <GameArt id={room.game} priority/>
+      <div>
+        <span className="kicker">{variantTitle(room)||'How to play'}</span>
+        <h1>{games[room.game].title}</h1>
+      </div>
+    </div>
+    <div className="briefing-guide">
+      <Rules game={room.game} options={room}/>
+      <h2>{resultHeading(room.game)}</h2>
+      <p>{scoringFor(room.game,room.accuracyOnly,room)}</p>
+      <TeamRules room={room}/>
+    </div>
     {(control||room.display)&&!room.sharedPhone&&crew.length>0&&<div className="briefing-ready" role="status">
       <div aria-hidden="true">{crew.map(p=><span key={p.id} className={p.answered?'ready':''}><Avatar index={p.avatar} size={36}/>{p.answered&&<Check/>}</span>)}</div>
       <span>{ready} / {crew.length} ready{gone.length>0&&' · '+(gone.length>2?gone.length+' phones':gone.map(p=>p.name).join(' and '))+' reconnecting'}</span>

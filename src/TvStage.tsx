@@ -155,30 +155,43 @@ export default function TvStage({room,socket}:{room:Room;socket:Socket}){
   },[upcoming])
   const frame=useRef<HTMLDivElement>(null)
   const board=useRef<HTMLDivElement>(null)
-  // Refit whenever fonts, game content or fullscreen dimensions change.
-  // Read layout sizes before transforms to avoid a resize feedback loop.
+  // Fit new boards before paint. Fonts, artwork and player activity can
+  // change the size later. Batch those changes outside ResizeObserver so
+  // our own padding update never triggers a second pass during delivery.
   useLayoutEffect(()=>{
     const area=frame.current!, panel=board.current!
+    let frameId=0
+    let fitted=''
+    const sizes=()=>[area.clientWidth,area.clientHeight,panel.offsetWidth,panel.offsetHeight].join()
     const fit=()=>{
+      frameId=0
+      if(sizes()===fitted)return
       // A round fills the screen from the top, so its title and clock stay
       // put between steps. Everything else sits in the middle.
-      if(!area.clientWidth||!area.clientHeight)return
+      const width=area.clientWidth,height=area.clientHeight
+      if(!width||!height||!panel.offsetWidth)return
       const round=!panel.matches('.with-invite,.with-rail')&&panel.querySelector('.round-bar~.gameplay:not([hidden])')
       // A short reveal may have the invite as its tallest element. Measure
       // without any padding left over from the previous board or viewport.
-      panel.style.setProperty('--tv-spare','0px')
-      const natural=panel.offsetHeight
-      const spare=round?Math.max(0,Math.floor(panel.offsetWidth*area.clientHeight/area.clientWidth-natural)):0
-      panel.style.setProperty('--tv-spare',spare+'px')
-      const scale=Math.min(area.clientWidth/panel.offsetWidth,area.clientHeight/(natural+spare))
+      if(panel.style.getPropertyValue('--tv-spare'))panel.style.removeProperty('--tv-spare')
+      const natural=panel.offsetHeight,base=panel.offsetWidth
+      const spare=round?Math.max(0,Math.floor(base*height/width-natural)):0
+      if(spare)panel.style.setProperty('--tv-spare',spare+'px')
+      const scale=Math.min(width/base,height/(natural+spare))
       panel.style.transform='scale('+scale+')'
+      fitted=sizes()
     }
     fit()
-    const observer=new ResizeObserver(fit)
+    const observer=new ResizeObserver(()=>{
+      if(!frameId&&sizes()!==fitted)frameId=requestAnimationFrame(fit)
+    })
     observer.observe(area)
     observer.observe(panel)
-    return ()=>observer.disconnect()
-  },[])
+    return ()=>{
+      observer.disconnect()
+      cancelAnimationFrame(frameId)
+    }
+  },[room.game,room.phase,room.round,room.stage,room.pausedMs,room.tvDistance])
   const invite=(room.phase==='reveal'||room.phase==='final')&&!room.locked&&!room.sharedPhone&&!atCapacity(room)
   const sideScores=!!room.tvDistance&&invite&&room.phase==='reveal'&&hasRoundScores(room)&&room.game!=='identity'
   return <div className={'tv-stage'+(room.tvDistance?' tv-distance':'')+(room.unpicked?' tv-unpicked':'')}>
