@@ -25,6 +25,7 @@ const activities=new Map<string,Game[]>([
 function normalize(text:string){
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
 }
+export {normalize as normalizeSearch}
 
 // Only category names belong in the search index. The questions stay on
 // the server, and the 18+ pack requires an explicit lobby selection.

@@ -22,21 +22,33 @@
 .plan-options .share-order{color:var(--light)}
 .shared-lineup .reset-order,.history-lineup.text-button{min-height:44px;gap:7px;color:var(--lime);font-size:14px;margin-right:12px}
 .history-lineup.text-button svg{width:17px;height:17px}
-.saved-orders>p{font-size:14px;color:var(--text);margin-block:10px}
+.saved-orders>p{font-size:14px;color:var(--text);text-wrap:pretty}
 .saved-orders small{overflow-wrap:anywhere}
-.saved-orders{margin-top:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
-.saved-orders h2{font-size:clamp(21px,1.66vw,26px);font-weight:730;margin-bottom:12px}
-.saved-orders>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}
-.saved-orders>div button{justify-content:flex-start;gap:12px;padding:10px;text-align:left;background:var(--panel);border-radius:12px}
-.saved-orders button img.game-art{width:62px;height:50px;border-radius:8px}
-.saved-orders button span{display:grid;gap:4px}
-.saved-orders button small{color:var(--text);font-size:13px;font-weight:490}
-.saved-orders button strong{font:680 16px/1.26 var(--display);letter-spacing:-.03em}
-.saved-orders button>svg{margin-left:auto;color:var(--text)}
-.library .saved-orders+.no-results{min-height:0;margin:22px auto}
-.saved-orders+.no-results>svg{display:none}
+.saved-orders{margin-top:21px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.searching-games .saved-orders{margin-top:8px}
+.saved-orders header,.order-notice,.order-cards>div{display:flex;align-items:center}
+.saved-orders header{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.saved-orders h2{font-size:clamp(20px,1.65vw,25px);font-weight:730}
+.saved-orders .text-button{min-height:44px;gap:5px;font-size:14px;color:var(--lime);font-weight:620}
+.saved-orders svg.lucide{width:17px;height:17px}
+.order-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px;margin-top:9px}
+.order-cards>div{background:var(--panel);border-radius:13px;min-width:0;padding-right:5px;gap:4px}
+.order-cards .icon,.order-notice .icon{width:44px;height:44px;flex:none;color:var(--text)}
+.open-order{justify-content:flex-start;gap:12px;padding:11px 5px 11px 11px;text-align:left;border-radius:12px;flex:1;min-width:0}
+.open-order img.game-art{width:62px;height:50px;border-radius:8px;object-fit:cover;flex:none}
+.open-order span{display:grid;gap:4px;min-width:0}
+.open-order small{color:var(--text);font-size:13px;font-weight:490}
+.open-order strong{font:680 16px/1.26 var(--display);letter-spacing:-.03em}
+.open-order>svg{margin-left:auto;color:var(--text)}
+.order-notice{padding:2px 3px 2px 12px;gap:10px;background:var(--raised);border-radius:11px;margin-block:8px;font-size:14px;scroll-margin-block:calc(var(--header) + 10px) 100px}
+.order-notice .text-button{min-width:44px}
+.order-notice span{margin-right:auto;flex:1;text-wrap:pretty}
+.order-notice [role=alert]{color:var(--red)}
+.library .saved-orders~.no-results{min-height:0;margin:24px auto}
+.saved-orders~.no-results>svg{display:none}
 @media(hover:hover){
-  .saved-orders>div button:hover{background:#242429}
+  .order-cards>div:has(.open-order:hover){background:#242429}
+  .order-cards .icon:hover{background:var(--raised);color:var(--light)}
   .order-tools .icon:not([aria-disabled=true]):hover,.plan-options .share-order:hover{color:var(--lime)}
 }
 .shared-check{gap:12px;background:#ffffff05;border:1px solid var(--line);border-radius:11px;margin-top:12px;padding:12px;
@@ -49,11 +61,15 @@
 .shared-actions{position:sticky;bottom:0;padding:15px 0 20px;gap:9px;margin-top:3px;background:var(--panel)}
 .shared-actions>*{flex:1;padding-inline:5px;font-size:15px;white-space:nowrap}
 .shared-actions a{justify-content:center;gap:10px;font-weight:640;text-decoration:none}
-.night .lineups .night-close .share-lineup{width:auto;min-width:0;padding-inline:13px;flex-shrink:0;font-size:14px}
+.night .lineups .night-close .share-lineup{width:auto;min-width:0;min-height:44px;padding-inline:13px;flex-shrink:0;font-size:14px}
 .night .lineup-actions:has(>:nth-child(3)) .share-lineup{flex:0 0 42px;min-width:42px}
 .night .lineup-actions:has(>:nth-child(3)) .share-lineup span{display:none}
 .night .lineup-actions:has(>:nth-child(3)) .share-lineup svg{display:block}
 @media(max-width:440px){
+  .saved-orders{margin-top:13px;padding-bottom:16px}
+  .order-cards{margin-top:5px}
+  .open-order{gap:9px}
+  .open-order img.game-art{width:53px;height:44px}
   .shared-lineup .dialog-content{padding-inline:15px}
   .shared-actions{padding:9px 0 15px}
   .shared-actions>*,.shared-check,.shared-order li{font-size:14px}
@@ -66,6 +82,10 @@
   .night .lineups .night-close .share-lineup span{display:none}
 }
 @media(max-width:350px){
+  .saved-orders h2{font-size:18px}
+  .saved-orders .text-button{font-size:13px;gap:3px}
+  .open-order>svg{display:none}
+  .open-order small{font-size:12px}
   .shared-actions>*{font-size:13px}
   .shared-order li img.game-art{width:42px;height:32px}
   .plan-preview .shared-order:has(.order-tools) li img.game-art{display:none}

@@ -3,13 +3,13 @@ import {useLayoutEffect,useRef,useState} from 'react'
 import {ArrowLeft,ArrowRight,Bookmark,Check,Clock3,Heart,RefreshCw,Shuffle,Trash2,X} from 'lucide-react'
 import {GameArt} from './GameArt'
 import {Picker} from './Picker'
-import {ShareLineup} from './LineupSharing'
+import {ShareLineup,useSavedLineups} from './LineupSharing'
 import {describePreset,familyCompatible} from './lineupLink'
 import {games} from './games'
 import {suggestion} from './discovery'
 import type {Props} from './players'
 import type {Game,Room} from './protocol'
-import {MAX,alternatives,budgets,connected,lengthOf,loadLists,minutes,mixQueue,saveLists,durationText,styles,type MixStyle} from './lineups'
+import {MAX,alternatives,budgets,connected,lengthOf,changeList,minutes,mixQueue,orderDetail,sameList,suggestedTitle,unavailableLists,durationText,styles,type MixStyle,type Lineup,type ListChange} from './lineups'
 import './lineups.css'
 
 type Kind='mix'|'lists'
@@ -49,17 +49,18 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
   const [budget,value]=useState(20)
   const [style,setStyle]=useState(styles[0])
   const choices=room.family?styles.filter(item=>!item.topics):styles
-  const [collection,remember]=useState(loadLists)
-  const eligible=(item:typeof collection[number])=>!room.family||familyCompatible({ids:item.games,preset:item.preset??{},family:true})
+  const collection=useSavedLineups(kind==='lists')
+  const eligible=(item:Lineup)=>!room.family||familyCompatible({ids:item.games,preset:item.preset??{},family:true})
   const lists=collection.filter(eligible)
   const [title,rename]=useState('')
   const [note,message]=useState('')
-  const [remove,deleting]=useState<number>()
-  const [selected,open]=useState<number>()
+  const [remove,deleting]=useState<Lineup>()
+  const [undo,allowUndo]=useState<ListChange>()
+  const [selected,open]=useState<{index:number;item:Lineup}>()
   const [orderOnly,accept]=useState(false)
   const body=useRef<HTMLDivElement>(null)
   const backButton=useRef<HTMLButtonElement>(null)
-  const previous=useRef<number|undefined>(undefined)
+  const previous=useRef<typeof selected>(undefined)
   useLayoutEffect(()=>{
     // The preview replaces the list inside the same dialog. Start at its
     // title and put keyboard focus back on the saved item on return.
@@ -67,13 +68,15 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
       body.current?.scrollTo(0,0)
       backButton.current?.focus({preventScroll:true})
     }else if(previous.current!==undefined){
-      body.current?.querySelectorAll<HTMLButtonElement>('.open-lineup')[previous.current]?.focus()
+      const prior=previous.current
+      const found=lists.findIndex(item=>sameList(item,prior.item))
+      body.current?.querySelectorAll<HTMLButtonElement>('.open-lineup')[found<0?Math.min(prior.index,lists.length-1):found]?.focus()
     }
     previous.current=selected
   },[selected])
   const [plan,set]=useState<Game[]>(()=>kind==='mix'?mixQueue(room,budget):[])
   const mixing=kind==='mix'
-  const list=selected!==undefined?lists[selected]:null
+  const list=selected?.item
   const count=connected(room)
   const total=lengthOf(plan,count)
   const conflictPlan=plan.some(id=>conflict(room,id))
@@ -88,16 +91,16 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
     setStyle(next)
     change(mixQueue(room,n,n===budget&&style===next?plan:[],next))
   }
-  function save(updated:typeof lists,note:string){
-    const complete=[...updated,...collection.filter(item=>!eligible(item))]
-    if(!saveLists(complete))return message('Couldn’t save on this device. Check browser storage.')
-    remember(complete)
+  function save(edit:ListChange,note:string,clearName=false){
+    const result=changeList(edit)
+    if('error'in result)return message(result.error)
+    allowUndo(edit.after?undefined:result.undo)
     message(note)
     deleting(undefined)
-    rename('')
+    if(clearName)rename('')
   }
   function close(){if(list){open(undefined);change([])}else back()}
-  const suggested=room.queue.length?games[room.queue[0]].title+(room.queue.length>1?' + '+(room.queue.length-1):''):''
+  const suggested=room.queue.length?suggestedTitle(room.queue):''
   const actionText=mixing?'Add to queue':room.queue.length?'Replace queue':'Use lineup'
   const hint=needsFamily?'This lineup needs Family mode. Open it from Saved on the home page to start a new Family room.':
     warning?'A queue holds six games. Remove a game here or start the full lineup from Saved on the home page.':
@@ -129,6 +132,7 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
         {mixing&&<button className="text-button" onClick={()=>generate(budget)}><Shuffle/>Shuffle</button>}
       </div>
       {hint&&<p className="mix-hint" role="status">{hint}</p>}
+      {list&&!lists.some(item=>sameList(list,item))&&<p className="mix-hint" role="status">The saved lineup changed in another tab. This preview keeps your earlier order.</p>}
       {list?.preset&&!needsFamily&&<label className="shared-check queue-settings">
         <input type="checkbox" checked={orderOnly} onChange={e=>accept(e.target.checked)}/>
         <span>Queue the games without saved settings<small>{describePreset(list.preset)} applies only when starting a new room from Saved.</small></span>
@@ -138,29 +142,33 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
       <div className="lineup-save">
       {room.queue.length>0&&!same?<form className="save-mix" onSubmit={e=>{
         e.preventDefault()
-        save([{title:title.trim()||suggested,games:room.queue,...(room.family?{family:true}:{})},...lists],'Lineup saved on this device.')
+        save({after:{title:title.trim()||suggested,games:room.queue,...(room.family?{family:true}:{})}},'Lineup saved on this device.',true)
       }}>
         <label htmlFor="mix-name">Save your queue</label>
         <div><input id="mix-name" value={title} onChange={e=>rename(e.target.value)} placeholder={suggested} maxLength={32}/>
           <button className="primary"><Bookmark/>Save</button></div>
       </form>:same&&!note?<p className="queue-saved"><Check/>This queue is saved on this device.</p>:null}
-      {note&&<p className="mix-hint" role="status">{note}</p>}
+      {note&&<p className="mix-hint" role="status">{note} {undo&&<button className="text-button undo-list"
+        onClick={()=>save(undo,'Lineup restored.')}>Undo</button>}</p>}
       </div>
       <div className="lineup-library">
       <h3>On this device</h3>
+      {!!unavailableLists()&&<p>Some saved lineups use unavailable games or settings. They’re still on this device.</p>}
       {!lists.length&&<p>{room.queue.length?'Save this queue to play it again.':'Add games to the queue, then come back to save them.'}</p>}
-      <div className="saved-lineups">{lists.map((list,i)=>
-        <div key={i}>
-          <button className="open-lineup" disabled={busy} onClick={()=>{open(i);accept(false);change(list.games);deleting(undefined)}}>
+      <div className="saved-lineups">{lists.map((list,i)=>{
+        const detail=orderDetail(lists,list)
+        return <div key={i}>
+          <button className="open-lineup" disabled={busy} onClick={()=>{open({index:i,item:list});accept(false);change(list.games);deleting(undefined);allowUndo(undefined)}}>
             <GameArt id={list.games[0]} size="thumb"/><div><b>{list.title}</b>
               <span>{list.games.length} {list.games.length===1?'game':'games'} · {durationText(lengthOf(list.games,count),'About ')}{list.family?' · Family':''}</span>
+              {detail&&<span>{detail}</span>}
               {list.preset&&<span>{describePreset(list.preset)}</span>}</div>
             <ArrowRight/>
           </button>
-          {remove===i?<button className="text-button confirm-delete" onClick={()=>save(lists.filter((_,j)=>i!==j),'Removed from this device.')}>Delete</button>:
-            <button className="icon" aria-label={'Delete '+list.title} onClick={()=>deleting(i)}><Trash2/></button>}
+          {remove&&sameList(remove,list)?<button className="text-button confirm-delete" onClick={()=>save({before:list},'Removed from this device.')}>Delete</button>:
+            <button className="icon" aria-label={'Delete '+list.title} aria-description={detail} onClick={()=>deleting(list)}><Trash2/></button>}
         </div>
-      )}</div>
+      })}</div>
       </div>
     </>}
     </div>

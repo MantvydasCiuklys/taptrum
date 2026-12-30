@@ -16,11 +16,12 @@ type Props={
   tag:string
   select:(name:string)=>void
   count:(name:string)=>number
+  savedOrders?:number
   hasPlayed:boolean
   hasHidden:boolean
   family?:boolean
 }
-export default function LibraryNav({tag,select,count,hasPlayed,hasHidden,family}:Props){
+export default function LibraryNav({tag,select,count,savedOrders=0,hasPlayed,hasHidden,family}:Props){
   const browse:Destination[]=[['Discover',Compass],['All games',Grid2X2],['Saved',Bookmark]]
   if(hasPlayed)browse.push(['Recently played',Clock3])
   browse.push(['New games',Sparkles])
@@ -33,9 +34,10 @@ export default function LibraryNav({tag,select,count,hasPlayed,hasHidden,family}
   const caption=tag===holidayTopic?'Holidays':tag==='Recently played'?'Recent':tag==='Custom packs'?'Packs':tag
   function link([name,Icon]:Destination){
     const n=count(name)
+    const extra=name==='Saved'?savedOrders:0
     return <button type="button" key={name} className={n||name===tag||name==='Saved'?undefined:'none-here'} onClick={()=>select(name)}
-      aria-label={name} aria-description={name!=='Discover'?n+(n===1?' game':' games'):undefined} aria-pressed={name===tag}>
-      <Icon/><span>{name}</span>{name!=='Discover'&&<small>{n}</small>}
+      aria-label={name} aria-description={name!=='Discover'?n+(n===1?' game':' games')+(extra?', '+extra+(extra===1?' lineup':' lineups'):''):undefined} aria-pressed={name===tag}>
+      <Icon/><span>{name}</span>{name!=='Discover'&&<small>{n+extra}</small>}
     </button>
   }
   return <aside className="catalog-nav" aria-label="Game library">

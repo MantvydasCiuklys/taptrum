@@ -46,8 +46,11 @@
 .open-lineup{padding:10px;flex:1;background:#ffffff09;border-radius:12px;text-align:left;font-size:16px;min-width:0}
 .open-lineup .game-art{width:60px;height:46px;border-radius:8px}
 .open-lineup:hover{background:#ffffff12}
-.open-lineup b{overflow-wrap:anywhere;font-weight:630;letter-spacing:-.02em}
+.open-lineup :is(b,span){overflow-wrap:anywhere}
+.open-lineup b{font-weight:630;letter-spacing:-.02em}
+.lineups .confirm-delete,.saved-lineups .icon{min-width:44px;min-height:44px}
 .lineups .confirm-delete{font-size:14px;color:var(--red)}
+.lineups .undo-list{min-height:44px;color:var(--lime);padding-inline:7px;font-size:14px}
 .lineups .night-close button{width:100%}
 .lineups p svg{vertical-align:middle;color:var(--lime);margin-right:7px}
 .lineups .queue-saved{display:flex;align-items:center}

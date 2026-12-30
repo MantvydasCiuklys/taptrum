@@ -25,7 +25,9 @@ import {syncPreview} from './previewLinks'
 import {linkedPreview,previewSetup} from './previewSetup'
 import SharePreview from './SharePreview'
 import {TakeQuizHistory,ImportQuizHistory} from './QuizTransfer'
-import {LineupArrival,SavedOrders} from './LineupSharing'
+import {LineupArrival,useSavedLineups} from './LineupSharing'
+import SavedOrders from './SavedOrders'
+import {visibleOrders} from './lineups'
 import { games,gameIds } from './games'
 import {isFamilyGame,isFamilyTopic} from '../shared/family.mjs'
 import { familyRooms, rememberFamily, restore, store } from './preferences'
@@ -176,13 +178,14 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const size=options.size
   const extras=options.needs.length+Number(options.maxMinutes>0)
   const [saved, setSaved] = useState(()=>personalList('saved'))
+  const lists=useSavedLineups(!changing)
   const [compact,setCompact]=useState(()=>restore('compact',false))
   const [recents]=useState(()=>personalList('recents'))
   const allowed=(id:Game)=>!family||isFamilyGame(id)
   const visibleHidden=hidden.filter(allowed)
   const search = useRef<HTMLInputElement>(null)
   function focusGames(){
-    const first=document.querySelector<HTMLElement>('.library .game-card .cover,.library .no-results button,.library .pocket-link,.library .ideas-entry')
+    const first=document.querySelector<HTMLElement>('.library .open-order,.library .game-card .cover,.library .no-results button,.library .pocket-link,.library .ideas-entry')
     first?.focus()
   }
   function finishSearch(){
@@ -251,6 +254,10 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const playable=available.filter(id=>!short(id))
   const suggestions=playable.length?playable:available
   const searching=!!query.trim()
+  const browsingSaved=!changing&&tag==='Saved'
+  // Private titles participate in search only inside Saved.
+  const orders=changing||tooMany||searching&&!browsingSaved?[]:visibleOrders(lists,family,hidden,options,parsed.text)
+  const orderChoices=browsingSaved?gameIds.filter(id=>allowed(id)&&!hidden.includes(id)&&fits(id,options)):[]
   const grouped=tag==='Discover'&&!searching&&!extras&&!searchingGames
   const occasions=grouped?nights:searching&&['Discover','All games'].includes(tag)?searchNights(parsed.text):undefined
   const ideas=changing||tvPending?[]:occasions?.filter(idea=>(!idea.pair||!size||size===2)&&
@@ -340,7 +347,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     store('hidden',left)
     clear()
   }
-  const placeholder=wide?'Search games':'Search'
+  const placeholder=wide?browsingSaved?'Search games and lineups':'Search games':'Search'
   const field=<div className="search-field catalog-search">
     <Search/>
     <input ref={search} type="search" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
@@ -352,7 +359,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
         window.scrollTo(0,0)
       }}
       onFocus={e=>{
-        e.target.placeholder=family?'Try “easy science”':'Try “hard NBA trivia”'
+        e.target.placeholder=browsingSaved?'Game or lineup name':family?'Try “easy science”':'Try “hard NBA trivia”'
         if(!wide){edit(true);window.scrollTo(0,0)}
       }}
       onBlur={e=>{e.target.placeholder=placeholder}}
@@ -406,7 +413,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     hiddenMatches?'A matching game is hidden on this device.':
     recovery?'Try changing one filter to find a match.':
     correction?'Did you mean this?':'Try a different game, topic or group size.'
-  const navigation=<LibraryNav tag={tag} select={navigate} count={count} hasPlayed={recents.some(allowed)} hasHidden={!!visibleHidden.length} family={family}/>
+  const navigation=<LibraryNav tag={tag} select={navigate} count={count} savedOrders={orders.length} hasPlayed={recents.some(allowed)} hasHidden={!!visibleHidden.length} family={family}/>
   return <main className="library shell" aria-label="Game library">
     <button className="skip-catalog" onClick={focusGames}>Skip to games</button>
     {wide&&navigation}
@@ -445,11 +452,12 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
       {!wide&&!searchingGames&&navigation}
       {!searchingGames&&<ActiveFilters value={options} change={filter} count={library.length}/>}
       {searchingGames&&<div className="search-summary">
-        {!searching&&<div className="sample-searches" aria-label="Example searches">
+        {!searching&&!browsingSaved&&<div className="sample-searches" aria-label="Example searches">
           {[family?'Easy science':'Hard NBA trivia','No typing','5 min'].map(example=>
             <button key={example} onClick={()=>{setQuery(example);setSort('');search.current?.focus()}}>{example}</button>)}
         </div>}
         <p role="status">{[
+          browsingSaved&&orders.length?orders.length+(orders.length===1?' lineup':' lineups'):'',
           pocket==='install'?'Get Taptrum':pocket&&empty?'3 games for one phone':library.length+(library.length===1?' game':' games'),hasScope?tag:'',size?size+(size===1?' player':' players'):'',
           options.maxMinutes?'Up to '+options.maxMinutes+' min':'',family?'Family mode':'',
         ].filter(Boolean).join(' · ')}</p>
@@ -459,15 +467,16 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
       {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
         <button onClick={restoreVisible}>Restore all</button>
       </div>}
-      {!changing&&!searching&&!searchingGames&&tag==='Saved'&&
-        <SavedOrders family={family} busy={busy} launch={startPlan} hidden={hidden} filters={options}/>}
+      {browsingSaved&&<SavedOrders family={family} busy={busy} launch={startPlan} filters={options}
+        lists={orders} choices={orderChoices} searching={searching||searchingGames} reset={()=>clear('Saved')}
+        filtered={!orders.length&&!!visibleOrders(lists,family,hidden,blank).length}/>}
       {!changing&&!family&&!searching&&!searchingGames&&(tag==='Custom packs'||tag==='Saved')&&
         <button className="prepare-cards" aria-haspopup="dialog" onClick={()=>prepare('choose')}>
           <Layers/><span><strong>My packs</strong><small>Make, edit or import cards before hosting.</small></span><ArrowRight/>
         </button>}
       {pocket&&(pocket==='phone'?<PocketLink/>:<SaveApp search={pocket}/>)}
       {!grouped&&entry}
-      {empty&&pocket?null:empty?
+      {empty&&(pocket||browsingSaved&&orders.length)?null:empty?
         <section className="no-results">
           {noSaved?<Bookmark/>:<SearchX/>}
           <h2><span role="status">{headline}</span></h2>
