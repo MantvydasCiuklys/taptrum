@@ -1,5 +1,5 @@
-import {useCallback,useEffect,useState} from 'react'
-import {Clock3, Users} from 'lucide-react'
+import {useCallback,useEffect,useRef,useState,type ReactNode} from 'react'
+import {Clock3, Pause, Play, RotateCcw, Users} from 'lucide-react'
 import {games} from './games'
 import {minutes} from './filters'
 import {useStillArt} from './device'
@@ -8,8 +8,17 @@ import type {Game} from './protocol'
 declare const __MOTION_CLIPS__: string[]
 const motion=new Set(__MOTION_CLIPS__)
 const posterPath=(id:Game)=>'/games/'+id+'.webp'
-const drawn={tile:'(max-width: 700px) 48vw, (max-width: 959px) 24vw, (max-width: 1330px) 19vw, 340px',thumb:'100px'}
+const drawn={
+  tile:'(max-width: 700px) 48vw, (max-width: 959px) 24vw, (max-width: 1580px) 17.5vw, 282px',
+  thumb:'76px',
+  preview:'(max-width: 460px) calc(100vw - 60px), 400px',
+}
+const connection=()=>(globalThis.navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}})?.connection
+const limited=()=>!!connection()?.saveData||['slow-2g','2g','3g'].includes(connection()?.effectiveType??'')
 function posterSources(id:Game,size?:keyof typeof drawn){
+  // High-density phones can otherwise request a full-size image for a tiny
+  // thumbnail. Keep the larger art for someone who opened the preview.
+  if(size&&limited())return {src:'/games/'+(size==='preview'?720:256)+'/'+id+'.webp'}
   return {
     sizes:size&&drawn[size],
     srcSet:size&&`/games/256/${id}.webp 256w, /games/720/${id}.webp 720w, /games/${id}.webp 1024w`,
@@ -34,7 +43,7 @@ export function CatalogArt({id,priority,paused,size}:{id:Game;priority:boolean;p
       for(const entry of entries){
         if(entry.isIntersecting)pending.get(entry.target)?.()
       }
-    },{rootMargin:'210px 80px'})
+    },{rootMargin:limited()?'60px 24px':'170px 64px'})
     pending.set(image,()=>reveal(true))
     observer.observe(image)
     return ()=>{
@@ -48,19 +57,45 @@ export function CatalogArt({id,priority,paused,size}:{id:Game;priority:boolean;p
 
 type Props={id:Game;size?:keyof typeof drawn;priority?:boolean;animated?:boolean}
 export function GameArt({id,size,priority=false,animated=false}:Props) {
-  const [playing,setPlaying]=useState(false)
-  const still=useStillArt()
-  const network=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection
-  const enabled=!still&&!network?.saveData
-  useEffect(()=>{setPlaying(false)},[enabled,id])
   const poster=<img alt="" className="game-art" {...posterSources(id,size)} loading={priority?'eager':'lazy'}
     draggable={false} style={{backgroundColor:games[id].color}}/>
-  if(!animated)return poster
+  return animated?<MotionArt key={id} id={id}>{poster}</MotionArt>:poster
+}
+
+type Motion='still'|'loading'|'playing'|'paused'|'ended'|'failed'
+
+function MotionArt({id,children}:{id:Game;children:ReactNode}){
+  const video=useRef<HTMLVideoElement>(null)
+  const [state,update]=useState<Motion>('still')
+  const still=useStillArt()
+  const enabled=motion.has(id)&&!still&&!connection()?.saveData&&state!=='failed'
+  // A quick shuffle should only fetch stills. A slower connection waits
+  // for an explicit request before downloading the animation.
+  useEffect(()=>{
+    if(!enabled||state!=='still'||limited())return
+    const timer=setTimeout(()=>{
+      if(!document.hidden&&!limited())update('loading')
+    },600)
+    return ()=>clearTimeout(timer)
+  },[enabled,state])
+  function toggle(){
+    const player=video.current
+    if(!player)update('loading')
+    else if(player.paused)void player.play().catch(()=>update('paused'))
+    else player.pause()
+  }
+  const playing=state==='playing'
+  const label=playing?'Pause cover animation':state==='ended'?'Replay cover animation':'Play cover animation'
   return <div className="animated-art">
-    {poster}
-    {enabled&&motion.has(id)&&<video key={id} autoPlay muted playsInline aria-hidden="true"
-      src={'/motion/'+id+'.webm'} onPlaying={()=>setPlaying(true)} onError={()=>setPlaying(false)}
-      onEnded={()=>setPlaying(false)} className={playing?'active':''}/>}
+    {children}
+    {enabled&&state!=='still'&&<video ref={video} aria-hidden="true" autoPlay muted playsInline
+      className={playing||state==='paused'?'active':''} src={'/motion/'+id+'.webm'}
+      onPlaying={()=>update('playing')} onPause={e=>{if(!e.currentTarget.ended)update('paused')}}
+      onError={()=>update('failed')} onEnded={()=>update('ended')}/>}
+    {enabled&&<button type="button" className="motion-button" aria-label={label} title={label}
+      aria-busy={state==='loading'} onClick={toggle}>
+      {playing?<Pause/>:state==='ended'?<RotateCcw/>:<Play/>}
+    </button>}
   </div>
 }
 

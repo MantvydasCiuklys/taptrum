@@ -24,7 +24,7 @@ export default function HowTo({game,players,short,best,children,options={},accur
     <ModalTitle aria-live="polite">{games[game].title}</ModalTitle>
     <div className="game-sheet">
       <div>
-        <GameArt key={game} id={game} priority animated/>
+        <GameArt key={game} id={game} size="preview" priority animated/>
         <GameMeta id={game} players={players} short={short} best={best}/>
         {players!==undefined&&<GameAsks id={game}/>}
         {children}

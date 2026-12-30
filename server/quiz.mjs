@@ -52,6 +52,7 @@ const rank = card => card.priority || (card.obvious ? -1 : card.familiar ? .5 : 
 // The cache is disposable (a Worker can rebuild it on a cold read).
 export function quizIndex(cards, groups, randomInt) {
   const cells = []
+  const answers = cards.map(c => c.choices[c.correct])
   const cellFor = new Uint16Array(cards.length)
   const byTopic = groups.map(({name,indexes}, topic) => {
     const buckets = []
@@ -61,7 +62,16 @@ export function quizIndex(cards, groups, randomInt) {
         if (!ids.length) continue
         const slot = cells.length
         for (const id of ids) cellFor[id] = slot
-        const cell = {slot, name, topic, level, priority, ids}
+        // Upper bound on any answer's share, even as the live pool shrinks.
+        const counts = new Map()
+        let largest = 1
+        for (const id of ids) {
+          const answer = answers[id]
+          const count = (counts.get(answer) ?? 0) + 1
+          counts.set(answer, count)
+          largest = Math.max(largest, count)
+        }
+        const cell = {slot, name, topic, level, priority, ids, largest}
         buckets.push(cell)
         cells.push(cell)
       }
@@ -268,12 +278,7 @@ export function quizIndex(cards, groups, randomInt) {
     // A streak of “France” or “the 1990s” as the right answer feels like
     // a repeat, even if the questions are different. Prefer other answers
     // within this same category, level and history tier when possible.
-    if (ids.length > 1 && recent.length) {
-      const answer = id => cards[id].choices[cards[id].correct]
-      const used = new Set(recent.slice(-5).map(answer))
-      const different = ids.filter(id => !used.has(answer(id)))
-      if (different.length) ids = different
-    }
+    if (ids.length > 1 && recent.length) ids = spaceAnswers(answers, ids, recent, cellFor, cells[cellFor[ids[0]]])
     const round = (room.round ?? 1) + offset
     const turns = room.game === 'quiz' && room.customPacks?.quiz?.mode === 'mix' && room.quizTurns
     return variedPick(cards, ids, recent, randomInt, turns ? turns.indexOf(round) : round - 1)
@@ -281,8 +286,47 @@ export function quizIndex(cards, groups, randomInt) {
   return {browse, pool, freshPool, widerPool, pick, remember, randomTopics}
 }
 
+// Keep a six-answer gap where the supply allows it. In a specialist pack,
+// one answer can account for over a quarter of the remaining questions.
+// Always postponing that answer would leave a long run of identical answers
+// at the end. Spread the abundant answers over the remaining turns instead.
+function spaceAnswers(answers, ids, recent, cellFor, cell) {
+  const previous = recent.slice(-6).reverse()
+  const used = previous.map(id => answers[id])
+  const size = ids.length
+  if (size >= 3 && cell.largest > 1 && cell.largest * 4 > size &&
+    previous.filter(id => cellFor[id] === cell.slot).length >= 2) {
+    const counts = new Map()
+    for (const id of ids) {
+      const answer = answers[id]
+      counts.set(answer, (counts.get(answer) ?? 0) + 1)
+    }
+    if (counts.size === 1) return ids
+    const due = new Set()
+    for (const [answer, count] of counts) {
+      if (count < 2 || count * 4 <= size) continue
+      const age = used.indexOf(answer)
+      const gap = Math.max(2, Math.ceil(size / count))
+      if (age === -1 || age + 1 >= gap) due.add(answer)
+    }
+    if (due.size) return ids.filter(id => due.has(answers[id]))
+  }
+  // Relax only the oldest exclusion if the pool is very small.
+  let gap = -1
+  let pool = []
+  for (const id of ids) {
+    const age = used.indexOf(answers[id])
+    const distance = age === -1 ? previous.length : age
+    if (distance > gap) {
+      gap = distance
+      pool = [id]
+    } else if (distance === gap) pool.push(id)
+  }
+  return pool
+}
+
 // Final soft preference only. Host and guest history, category, difficulty,
-// editorial priority and the existing five-answer guard are already settled.
+// editorial priority and answer spacing are already settled.
 const phrase = text => text.toLowerCase().replace(/['’]/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const solution = c => phrase(c.choices[c.correct]).replace(/^(a|an|the) /u, '')
 

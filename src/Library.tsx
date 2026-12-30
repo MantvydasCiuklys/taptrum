@@ -1,4 +1,4 @@
-import { lazy, Suspense, startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {createPortal} from 'react-dom'
 import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, Layers, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X, Snowflake, Sparkles, Plus, UserRoundPlus,ShieldCheck,Play } from 'lucide-react'
 import {Picker} from './Picker'
@@ -226,6 +226,9 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const order=sort||standard
   const viewTitle=tag==='Discover'?'All games':tag
   const festive=grouped&&inHolidaySeason()&&library.some(holidayEligible)
+  const holiday=festive&&<button className="season-shelf" onClick={()=>navigate(holidayTopic)}>
+    <Snowflake/><span><b>Winter holiday party</b>{count(holidayTopic)} {count(holidayTopic)===1?'game':'games'} with Christmas and New Year cards</span><ArrowRight/>
+  </button>
   const asked=grouped?[...new Set(wanted.filter(id=>id!==current&&library.includes(id)))]:[]
   const closest=searching&&library.length>0&&!foundAsTyped(parsed.text,library[0],family)
   const groups=grouped?
@@ -298,10 +301,11 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     store('hidden',left)
     clear()
   }
+  const placeholder=wide?'Search games':'Search'
   const field=<div className="search-field catalog-search">
     <Search/>
     <input ref={search} type="search" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
-      enterKeyHint="search" placeholder="Search games" maxLength={150}
+      enterKeyHint="search" placeholder={placeholder} maxLength={150}
       aria-label="Search games" aria-keyshortcuts="/" aria-description="Press the down arrow to move to the first result."
       value={query} onChange={event=>{
         setQuery(event.target.value)
@@ -312,7 +316,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
         e.target.placeholder=family?'Try “easy science”':'Try “hard NBA trivia”'
         if(!wide){edit(true);window.scrollTo(0,0)}
       }}
-      onBlur={e=>{e.target.placeholder='Search games'}}
+      onBlur={e=>{e.target.placeholder=placeholder}}
       onKeyDown={e=>{
         if(e.nativeEvent.isComposing)return
         if(e.key==='Escape'){
@@ -370,7 +374,9 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
         <div>
           <h1 tabIndex={-1}>{current?'Change game':<><span>Pick a game</span><span className="plural-games">Games</span></>}</h1>
           <p role="status" className={tvPending?'cast-ready':undefined}>{changing?'Keep the room and everyone in it.':
-            tvPending?'Host a game to connect your TV.':openLobby?'Friends join by QR. Pick a game now or later.':'Host here. Friends scan a QR code to join.'}</p>
+            tvPending?'Host a game to connect your TV.':!openLobby?'Host here. Friends scan a QR code to join.':
+            wide?'Show the QR code on a shared screen, or host & play from your phone.':
+            'Friends scan to join. Host & play includes you.'}</p>
         </div>
         {changing?<button className="cancel-library secondary" onClick={cancel}><X/>Cancel</button>:openLobby&&
           <section className="instant-room" aria-label="Start a room">
@@ -406,9 +412,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
           options.maxMinutes?'Up to '+options.maxMinutes+' min':'',family?'Family mode':'',
         ].filter(Boolean).join(' · ')}</p>
       </div>}
-      {festive&&<button className="season-shelf" onClick={()=>navigate(holidayTopic)}>
-        <Snowflake/><span><b>Winter holiday party</b>{count(holidayTopic)} {count(holidayTopic)===1?'game':'games'} with Christmas and New Year cards</span><ArrowRight/>
-      </button>}
+      {wide&&holiday}
       {tag===holidayTopic&&<p className="season-note">These games start with holiday cards. You can switch back in the lobby.</p>}
       {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
         <button onClick={restoreVisible}>Restore all</button>
@@ -451,13 +455,13 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
           const featured=grouped&&(title==='Party starters'||index===0&&ids.length===4)
           const cards=searchingGames?'rows':compact?'compact':featured||!grouped?'posters':'rows'
           const arrivals=!compact&&grouped&&index>0&&title==='Just added'&&ids.length>2
-          const tiles=ids.map((id,i)=><GameTile key={id} id={id} players={size||joined} short={short(id)} thumb={!arrivals&&cards!=='posters'} saved={saved.includes(id)} priority={index===0&&i<4}
+          const tiles=ids.map((id,i)=><GameTile key={id} id={id} players={size||joined} short={short(id)} thumb={!arrivals&&cards!=='posters'} saved={saved.includes(id)} priority={index===0&&i<(wide?4:2)}
             paused={!!looking||blocked}
             busy={busy} changing={changing} settings={preset(id)} choose={()=>launch(id)} preview={()=>setLooking(id)} save={()=>toggleSaved(id)}/>)
           if(arrivals)return (
             <NewGames key={title} count={ids.length} all={()=>navigate('New games')}>{tiles}</NewGames>
           )
-          return <section className="shelf" key={title} aria-labelledby={'shelf-'+index}>
+          return <Fragment key={title}><section className="shelf" aria-labelledby={'shelf-'+index}>
             <div className="shelf-heading" hidden={searchingGames}>
               <h2 id={'shelf-'+index}>{title}{!featured&&!extras&&<span aria-live="polite">{ids.length}</span>}</h2>
               {!index&&<div className="catalog-options">
@@ -474,6 +478,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
             </div>
             <div className={'deck '+cards} data-shelf={title}>{tiles}</div>
           </section>
+          {!wide&&index===0&&holiday}
+          </Fragment>
         })}
       {pocketAvailable&&grouped&&allShelves&&<PocketLink/>}
 
@@ -521,8 +527,10 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
         <SharePreview key={looking} id={looking}/>
       </div>
       <div className="launch-from-preview">
-        {!changing&&<button className="secondary join-host" disabled={busy} onClick={()=>launch(looking,true)}>Host &amp; play</button>}
-        <button className="primary" disabled={busy} onClick={()=>launch(looking)}>{changing?'Choose game':'Host game'}<ArrowRight/></button>
+        {!changing&&<button className="secondary join-host" disabled={busy} title="Host and take a seat on this device"
+          onClick={()=>launch(looking,true)}>Host &amp; play</button>}
+        <button className="primary" disabled={busy} title={changing?undefined:'Open the lobby on this screen'}
+          onClick={()=>launch(looking)}>{changing?'Choose game':'Host game'}<ArrowRight/></button>
       </div>
     </Modal>}
     {!changing&&!family&&preparing&&<Suspense fallback={null}>

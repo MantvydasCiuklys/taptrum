@@ -1,7 +1,7 @@
 import {ModalTitle} from './Dialog'
 import {ScanButton} from './ScanButton'
 import {parseScan} from './scanCode'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Check, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
 import type { Action } from './protocol'
 import { restore } from './preferences'
@@ -106,7 +106,8 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
     field?.select()
     alert.current?.scrollIntoView({block:'nearest'})
   },[error,edit])
-  const problem=error&&<div ref={alert} role="alert" className="form-error">{error}</div>
+  const problemId=useId()
+  const problem=error&&<div ref={alert} id={problemId} role="alert" className="form-error">{error}</div>
   if(back?.asking)return <div className="join-form asking-back" role="status">
     {linked?<h1>Waiting for the host</h1>:<ModalTitle>Waiting for the host</ModalTitle>}
     <p>The host can let you back in as <b>{back.name}</b>. You’ll keep your score and your place in the game.</p>
@@ -131,7 +132,7 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
           <input id="join-code" autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()}
             autoCapitalize="characters" spellCheck={false} autoCorrect="off" autoComplete="off" placeholder="ABCD"
             value={code} onChange={e=>enter(e.target.value)} aria-invalid={wrong==='code'||undefined}
-            aria-describedby={wrong==='code'&&problem?undefined:'code-help'}/>
+            aria-describedby={wrong==='code'&&problem?problemId:'code-help'}/>
           <ScanButton kind="room" busy={busy} accept={fillCode}/>
         </div>
         {!(wrong==='code'&&problem)&&<small id="code-help" className="code-help" role="status">
@@ -148,7 +149,11 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
       <button type="button" className="text-button" disabled={busy} onClick={()=>{clearError();setName('');switchPlayer(true)}}>Play as someone else</button>
       {wrong!=='code'&&problem}
     </div>:<>
-    <label>{resume?'Join with another name':'Your name'}<input className="name-input" aria-invalid={wrong==='name'||undefined} autoFocus={alternate||!!initialCode&&!name&&!linked} maxLength={16} placeholder="Enter your name" autoComplete="nickname" value={name} onChange={e=>setName(e.target.value)}/></label>
+    <label>{resume?'Join with another name':'Your name'}
+      <input className="name-input" aria-invalid={wrong==='name'||undefined} aria-describedby={wrong==='name'?problemId:undefined}
+        autoFocus={alternate||!!initialCode&&!name&&!linked} maxLength={16} placeholder="Enter your name"
+        autoComplete="nickname" value={name} onChange={e=>setName(e.target.value)}/>
+    </label>
     {(wrong!=='code'||hosting)&&problem}
     {back&&<div className="come-back">
       <p><b>{back.name}</b> is in this room, but their phone is offline. Is that you?</p>

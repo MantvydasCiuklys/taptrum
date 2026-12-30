@@ -190,6 +190,13 @@
 :is(.rows,.compact) .art .gear-badge{top:5px;left:5px;padding:5px;border-radius:7px}
 :is(.rows,.compact) .gear-badge span{display:none}
 .game-details .dialog-content .animated-art .game-art{aspect-ratio:2.22;max-height:24dvh}
+.animated-art .motion-button{
+  position:absolute;right:8px;bottom:8px;min-width:40px;height:40px;
+  border:1px solid #ffffff26;border-radius:50%;color:white;background:#101012b8
+}
+.motion-button::after{content:'';position:absolute;inset:-3px}
+.animated-art .motion-button svg{width:17px;height:17px}
+.animated-art .motion-button:hover{background:#101012e0}
 .game-details .game-meta{margin:13px 0 10px;gap:10px;flex-wrap:wrap}
 .game-details .game-meta span{white-space:nowrap;gap:5px}
 .preview-badges{display:flex;flex-wrap:wrap;gap:6px}
@@ -373,7 +380,7 @@
   .shelf-heading h2{gap:7px;font-size:21px}
   .shelf-heading h2 span{font-size:14px}
   .catalog-sort{font-size:13px;gap:5px}
-  .catalog-view button{width:36px;height:36px}
+  .catalog-view button{width:40px;height:40px}
 }
 @media(max-width:520px){
   .library-header .topbar,.library.shell{width:92%}
@@ -501,7 +508,7 @@
   .library-header .tool-actions :is(.head-help,.icon)>span{display:inline}
   .library-header .tool-actions :is(.head-help,.icon)>svg{color:#bcbcc5}
 }
-@media(min-width:456px) and (max-width:760px){
+@media(min-width:456px) and (max-width:959px),(min-width:1040px) and (max-width:1130px){
   .library-header .cast-button span{display:inline}
   .library-header .cast-button{padding-inline:9px}
 }
@@ -630,7 +637,72 @@
 .season-shelf span{flex:1;min-width:0}
 .season-shelf b{display:block;color:#e4f5ff;font-size:16px;font-weight:600}
 .season-note{margin:16px 0 -14px;color:var(--text);font-size:15px}
-@media(max-width:959px){.season-shelf,.season-note{margin-bottom:0}}
+@media(max-width:959px){
+  .season-shelf,.season-note{margin-bottom:0}
+  .season-shelf+.shelf{margin-top:23px}
+}
+/* Make the first pair of games actionable without a scroll on small phones. */
+@media(max-width:520px) and (max-height:710px){
+  .library.shell{padding-top:12px}
+  .catalog-controls{margin-top:12px}
+  .catalog-nav{margin-top:5px}
+  .shelf{margin-top:13px}
+  .shelf-heading{margin-bottom:9px}
+  .posters .art{aspect-ratio:1.83}
+}
+/* A short landscape phone has room for one row of filters. Put the cover
+   beside each title so the games are still visible below that row. */
+@media(min-width:540px) and (max-width:959px) and (max-height:480px){
+  .library-header,.library{--header:52px}
+  .library.shell{padding-top:9px}
+  .catalog-intro{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .catalog-intro>div{display:block}
+  .catalog-intro h1{font-size:23px}
+  .catalog-intro p{font-size:13px;margin-top:2px}
+  .catalog:not(.header-search):not(.searching-games) .catalog-controls{display:flex;margin-top:10px;gap:6px}
+  .catalog-controls .catalog-search{padding-inline:10px}
+  .catalog-controls .size-filter,.catalog .catalog-controls .find-game{padding-inline:9px;font-size:13px;gap:5px}
+  .catalog .catalog-controls .family-mode,.family-lock{font-size:13px;gap:6px}
+  .catalog-controls .tune-mode,.catalog-controls .surprise{width:42px;padding-inline:0}
+  .catalog-controls .tune-mode span,.catalog-controls .surprise span{display:none}
+  .catalog-nav{margin-top:3px}
+  .catalog-nav button{height:42px}
+  .shelf{margin-top:10px}
+  .shelf-heading{margin-bottom:8px}
+  .shelf-heading h2{font-size:20px}
+  .deck.posters:not(.arrivals){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .posters:not(.arrivals) .cover{flex-direction:row;align-items:center;gap:10px;padding:9px 49px 9px 9px;min-height:96px}
+  .posters:not(.arrivals) .art{width:24%;height:76px;border-radius:10px}
+  .posters:not(.arrivals) .art:after,.posters:not(.arrivals) .gear-badge span{display:none}
+  .posters:not(.arrivals) .gear-badge{left:4px;top:4px;padding:5px}
+  .posters:not(.arrivals) .card-copy{padding:0;margin:0}
+  .posters:not(.arrivals) .card-copy h3{font-size:17px}
+  .posters:not(.arrivals) .card-copy p{font-size:13px;margin:3px 0 7px}
+  .posters:not(.arrivals) .game-meta{gap:4px;font-size:12px;flex-wrap:wrap}
+  .posters:not(.arrivals) .game-meta em,.posters:not(.arrivals) .game-meta i{display:none}
+  .posters:not(.arrivals) .game-meta span{gap:4px}
+  .posters:not(.arrivals) .bookmark,.posters:not(.arrivals) .host-now{right:8px}
+  .posters:not(.arrivals) .bookmark{top:8px}
+  .posters:not(.arrivals) .host-now{bottom:8px}
+}
+@media(min-width:540px) and (max-width:665px) and (max-height:480px){
+  .catalog-controls .size-filter svg:first-child,.catalog-controls .find-game svg,.instant-room svg.lucide{display:none}
+  .catalog .catalog-controls .family-mode,.family-lock{font-size:12px}
+  .catalog-controls .catalog-search>svg{display:none}
+}
+@media(min-width:540px) and (max-width:959px) and (max-height:375px){
+  .library.shell{padding-top:5px}
+  .catalog:not(.header-search):not(.searching-games) .catalog-controls{margin-top:6px}
+  .catalog-nav{margin-top:1px}
+  .shelf{margin-top:6px}
+  .shelf-heading{margin-bottom:6px}
+  .posters:not(.arrivals) .cover{min-height:58px;padding:5px 91px 5px 5px;gap:8px}
+  .posters:not(.arrivals) .art{width:24%;height:51px}
+  .posters:not(.arrivals) .card-copy h3{font-size:16px;margin-bottom:4px}
+  .posters:not(.arrivals) .card-copy p{display:none}
+  .posters:not(.arrivals) :is(.bookmark,.host-now){top:50%;translate:0 -50%;right:5px}
+  .posters:not(.arrivals) .bookmark{right:49px}
+}
 .topic-note{margin:-6px 0 16px;color:var(--text);font-size:15px}
 
 .game-card .game-meta .needs-more,.game-card .game-meta .needs-more svg{color:#ffcf95}
