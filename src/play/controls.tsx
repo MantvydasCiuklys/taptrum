@@ -65,7 +65,7 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
     {rejected&&<p className={'try-again'+(hint==='close'||hint==='part'?' close-name':'')} role="status">
       {hint==='close'?'Very close. Check the spelling and try again.':
         hint==='part'?'“'+rejected+'” is part of the name. Type all of it.':
-        hint==='shown'?'“'+rejected+'” is a clue. Type the name that goes with it.':
+        hint==='shown'?'You’re close! Try the full name that goes with “'+rejected+'”.':
         '“'+rejected+'” isn’t it. Try again.'}
     </p>}
   </>

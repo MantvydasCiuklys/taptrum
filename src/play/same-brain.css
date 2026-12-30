@@ -45,6 +45,18 @@
 .brain-writers .done svg:not(.avatar svg){position:absolute;bottom:-2px;right:-3px;background:var(--lime);padding:2px;color:var(--bg);stroke-width:3;border-radius:50%}
 .brain-clues,.brain-report{margin-top:clamp(16px,3dvh,36px);gap:clamp(7px,2cqi,14px)}
 .brain-clues{flex-wrap:wrap}
+.brain-call{
+  max-width:420px;margin:22px auto 0;padding:14px;border:1px solid var(--line);
+  border-radius:16px;background:var(--panel)
+}
+.same-brain .brain-call p{font-size:15px;margin:0;line-height:1.4}
+.brain-call>div{display:flex;gap:8px;margin-top:10px}
+.brain-call button{
+  flex:1;min-height:46px;border-radius:12px;background:var(--bg);
+  border:1px solid var(--line-hi);font-size:19px;font-weight:650
+}
+.brain-call button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.same-brain .brain-clues strong.mine{border-color:var(--accent);color:var(--accent)}
 .brain-clues strong,.brain-report>div{
  min-width:0;max-width:100%;border-radius:16px;border:1px solid var(--line);background:var(--panel);
  padding:clamp(10px,2.8cqi,21px) clamp(12px,3.8cqi,28px)

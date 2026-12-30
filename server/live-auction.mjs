@@ -56,6 +56,8 @@ export function scoreAuction({card,players}) {
 export function auctionView({card,family}, seat, reveal) {
   const { price, buyer, bids, passed, tips, value, lot, unit } = card
   const sale = { price, buyer, bids:bids.slice(-4).reverse(), passed, unit, year:lot.year }
+  const mine = bids.findLast(bid => bid.id === seat.id)
+  if (mine) sale.myBid = mine.price
   if (reveal) Object.assign(sale, { value, item:lot.item, source:family ? undefined : lot.source })
   else if (tips[seat.id]) sale.tip = tips[seat.id]
   return { prompt:lot.box ?? lot.item, sale }

@@ -4,8 +4,8 @@ import './getting-started.css'
 
 const steps=[
   {
-    title:'Pick a game to host',Icon:MonitorPlay,
-    text:<>Tap a game to preview it, then choose <b>Host game</b>. To play on the same phone, choose <b>Play on this device</b> in the lobby.</>,
+    title:'Open a room',Icon:MonitorPlay,
+    text:<>Choose <b>Create room</b> for a shared screen or <b>Host &amp; play</b> to join in on this phone. Pick a game now or in the lobby.</>,
     illustration:'The same game selected in the Taptrum library on a monitor or a phone.',
   },
   {
@@ -15,7 +15,7 @@ const steps=[
   },
   {
     title:'Play together',Icon:Smartphone,
-    text:<>Tap <b>Start game</b> and follow the prompts on your phone. Switch games in the same room.</>,
+    text:<>When everyone’s ready, tap <b>Start game</b>. Follow the prompts on your phone. Stay in the room for the next game.</>,
     illustration:'Two phones show different answers to the same question on the shared screen.',
   },
 ]

@@ -43,6 +43,7 @@
 }
 .dinner-top::before,.dinner-top::after{
   content:"";position:absolute;border-radius:inherit;inset:6% 3%;
+  pointer-events:none;
   border:1px solid color-mix(in srgb,var(--accent) 19%,transparent)
 }
 .dinner-top::after{inset:7.25% 3.7%;opacity:.55}
@@ -224,4 +225,15 @@
   .tv-game .dinner .dinner-outcome article strong,.tv-game .dinner .dinner-outcome article p{font-size:20px}
   .tv-game .dinner .dinner-outcome article span{font-size:18px}
   .tv-game .dinner .dinner-board .dinner-name{font-size:17px}
+  .tv-game .dinner:has(.dinner-outcome) .dinner-board:not(.crowded) li{
+    width:min(28%,calc(2 * var(--seat-x)),calc(200% - 2 * var(--seat-x)))
+  }
+  .tv-game .dinner:has(.dinner-outcome) .dinner-board .dinner-name{
+    font-size:18px;line-height:1.08;white-space:normal;text-wrap:balance;overflow-wrap:normal;
+    font-weight:610;letter-spacing:-.035em;padding-inline:2px
+  }
+  .tv-game .dinner:has(.dinner-outcome) .dinner-board{min-height:386px;--chair:46px}
+  .tv-game .dinner:has(.dinner-outcome) .dinner-board.crowded .dinner-name{font-size:17px}
+  .tv-distance .tv-game .dinner:has(.dinner-outcome) .dinner-board .dinner-name{font-size:19px}
+  .tv-distance .tv-game .dinner .dinner-outcome article span{font-size:20px}
 }

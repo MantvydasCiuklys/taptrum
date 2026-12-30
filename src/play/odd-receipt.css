@@ -76,6 +76,14 @@
 .receipt-personal span{color:var(--text);font-size:15px}
 .receipt-real{margin:16px auto 0;font-size:clamp(15px,4cqi,21px);color:var(--text);font-weight:570;text-wrap:balance}
 .receipt-real:has(svg){color:var(--lime)}
+.receipt-bluffs .receipt-fooled{margin-top:6px;font-size:14px;color:var(--accent);line-height:1.3}
+.odd-receipt .receipt-exact{margin-top:10px;font-size:19px;color:var(--accent)}
+.tv-game .odd-receipt.receipt-results .receipt-header h1{font-size:36px}
+.tv-game .odd-receipt .receipt-total p,.tv-game .odd-receipt .receipt-total>span,
+.tv-game .odd-receipt .receipt-real,.tv-game .odd-receipt .receipt-exact{font-size:22px;line-height:1.28}
+.tv-game .odd-receipt .receipt-bluffs>div>span,
+.tv-game .odd-receipt .receipt-bluffs>div>div span{font-size:20px;line-height:1.2}
+.tv-game .odd-receipt .receipt-bluffs b{font-size:23px}
 .receipt-others summary{
  display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
  color:var(--accent);font-weight:570;font-size:15px;cursor:pointer;margin-top:8px

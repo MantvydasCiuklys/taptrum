@@ -65,6 +65,15 @@
 .alibi-reply b{font-weight:590;text-align:right}
 .alibi-reply svg{color:#ffac94}
 .alibi-reply.right svg{color:var(--lime)}
+.tv-game .alibi-report .alibi-reply{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;text-align:left;
+  margin-top:16px;font-size:22px;line-height:1.2
+}
+.tv-game .alibi-report .alibi-reply span{grid-column:1/-1;font-size:20px}
+.tv-game .alibi-report .alibi-reply b{text-align:left}
+.tv-game .alibi-report .alibi-detail :is(small,strong){font-size:23px}
+.tv-game .alibi-report .alibi-detail strong{font-size:27px}
+.tv-game .alibi-report article footer{font-size:20px;line-height:1.3}
 .alibi-report footer{margin-top:12px;color:var(--text);font-size:clamp(13px,3.75cqi,17px)}
 @container alibi (min-width:720px){
  .alibi-clues,.alibi-report{grid-template-columns:repeat(3,minmax(0,1fr))}

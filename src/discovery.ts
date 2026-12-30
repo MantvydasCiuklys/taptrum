@@ -41,7 +41,7 @@ const categories:Partial<Record<Game,string>>={
   atlas:'Africa|Asia|Europe|North America|Oceania|South America',
   spotted:'At a party|At dinner|Family visit|Game night',
   setlist:'Connections|Life|Sound|Titles & words',
-  tales:'Experiences|Favorites|Growing up|Quirks',
+  tales:'Experiences|Favorites|First times|Food stories|Growing up|Hidden skills|On the road|Quirks',
   rank:'Everyday|Showtime|Survival|What if?',
   intro:'Classical · 1700s|Classical · 1800s|Folk & traditional|Holiday favorites|Sing-alongs',
 }

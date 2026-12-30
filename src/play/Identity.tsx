@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react'
 import {CheckCircle2, Lightbulb, Trophy, Users} from 'lucide-react'
 import {clueOffer, unaidedBonus} from '../../shared/hints.mjs'
+import {extensionMs} from '../../shared/timing.mjs'
 import {Face,type Props} from '../players'
 import {Modal,ModalTitle} from '../Dialog'
 import type {Room} from '../protocol'
@@ -29,19 +30,24 @@ const questions:Record<string,string>={
   Myths:'Am I a god?',
 }
 
-function Identities({room}:{room:Room}){
+function Identities({room,helping=false}:{room:Room;helping?:boolean}){
   const [open,show]=useState(false)
   const reveal=room.phase==='reveal'
-  const people=room.players.filter(p=>!p.left&&(reveal||p.id!==room.me))
+  const people=room.players.filter(p=>!p.left&&(reveal||p.id!==room.me)&&(!helping||!p.answered))
   const rows=<div className="identity-list">{people.map(p=><div key={p.id} className={reveal&&p.answered?'winner':''}>
     <Face player={p} small me={room.me}/>
     <b>{room.identities?.[p.id]}{reveal&&!p.answered&&<small className="unsolved">Unsolved</small>}{reveal&&room.unaided?.includes(p.id)&&<small>No clues +{unaidedBonus}</small>}</b>
   </div>)}</div>
+  if(helping)return people.length?<section className="identity-helpers">
+    <h2>Still guessing</h2>
+    <p>Answer their questions with yes or no. Keep the names secret.</p>
+    {rows}
+  </section>:null
   if(reveal&&people.length<=4)return rows
   if(!people.length)return null
   return <>
-    <button className="identity-roster text-button" aria-haspopup="dialog" onClick={()=>show(true)}>
-      <Users/>{reveal?'See all identities':'See friends’ identities'}
+    <button className="identity-roster text-button" aria-haspopup="dialog" aria-label={reveal?undefined:'See friends’ identities'} onClick={()=>show(true)}>
+      <Users/>{reveal?'See all identities':'Friends’ cards'}
     </button>
     {open&&<Modal pinned className="identity-details" close={()=>show(false)}>
       <ModalTitle>{reveal?'All identities':'Friends’ identities'}</ModalTitle>
@@ -70,7 +76,7 @@ function IdentityScores({room}:{room:Room}){
 
 function ClueButton({room,busy,action}:Props){
   const opened=room.clues?.length??0
-  const originalTime=(room.pausedMs??room.endAt-room.serverNow)-room.extensions*30000
+  const originalTime=(room.pausedMs??room.endAt-room.serverNow)-room.extensions*extensionMs
   const [remaining,setRemaining]=useState(originalTime)
   const {cost,wait}=clueOffer(duration(room)*1000,remaining,opened,room.accuracyOnly)
   useEffect(()=>{
@@ -114,17 +120,26 @@ export default function Identity(props:Props){
       </div>)}
     </div>}
   </>
+  if(solved)return <>
+    <GuessForm {...props} names/>
+    {room.first===room.me&&<p className="clue-bonus">First to solve · +300</p>}
+    {!room.accuracyOnly&&!clues.length&&<p className="clue-bonus">No clues · +{unaidedBonus}</p>}
+    {!!room.clueSpent&&<p className="clue-summary">Early clues · −{room.clueSpent} points</p>}
+    <Identities room={room} helping/>
+  </>
   return <>
-    <Prompt title="Who am I?" caption={room.category}/>
-    {!clues.length&&!solved&&<p className="clue-intro">Ask a friend a yes-or-no question. Try “{questions[room.category??'']??'Am I alive?'}”</p>}
+    <div className="identity-controls">
+      <h1>{room.category||'Who am I?'}</h1>
+      <Identities room={room}/>
+    </div>
+    {!clues.length&&<p className="clue-intro">Ask a friend a yes-or-no question. Try “{questions[room.category??'']??'Am I alive?'}”</p>}
     <div className="clue-list">
       {clues.map((text,index)=><div key={index}><b>{index+1}</b>{text}</div>)}
-      {!solved&&clues.length<count&&<ClueButton {...props}/>}
+      {clues.length<count&&<ClueButton {...props}/>}
     </div>
-    {!room.accuracyOnly&&!clues.length&&<p className="clue-bonus">{solved?'No clues · +'+unaidedBonus:'Solve without clues for +'+unaidedBonus+' extra'}</p>}
+    {!room.accuracyOnly&&!clues.length&&<p className="clue-bonus">Solve without clues for +{unaidedBonus} extra</p>}
     {!!room.clueSpent&&<p className="clue-summary">Early clues · −{room.clueSpent} from a correct guess</p>}
     <GuessForm {...props} names/>
-    {clues.length>0&&!solved&&<p className="phone-help">Ask a yes-or-no question out loud for help.</p>}
-    <Identities room={room}/>
+    {clues.length>0&&<p className="phone-help">Ask a yes-or-no question out loud for help.</p>}
   </>
 }

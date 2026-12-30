@@ -65,6 +65,10 @@ export function brainView({card}, seat, reveal) {
   } else {
     // Only the surviving words are public until the guess is in.
     Object.assign(brain, { kept:clues.kept, rescue:clues.rescue, length:target.word.length })
+    // A writer can recognize their own surviving clues on their phone.
+    // Keep every other author and discarded clue private until the reveal.
+    const mine = clues.groups.filter(g => g.authors.includes(seat.id))
+    if (mine.length) brain.mine = mine.filter(g => clues.kept.includes(g.text)).map(g => g.text)
     if (card.hint) brain.first = target.word[0]
   }
   return view

@@ -4,7 +4,7 @@ import {Modal,ModalTitle} from './Dialog'
 import {categoryGames,games} from './games'
 import {flipAdult} from '../shared/custom.mjs'
 import type {Difficulty,Room} from './protocol'
-import {difficultyLabels,topicsAtLevel} from './quizLevels'
+import {difficultyLabels,freshParty,topicsAtLevel} from './quizLevels'
 import {respell} from '../shared/known-games.mjs'
 import {holidayTopic,inHolidaySeason} from './season'
 
@@ -114,6 +114,9 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
     setRandom(false)
   }
   const offer=trivia&&picked.length>0&&totalFresh>fresh
+  const party=freshParty(cards)
+  const specialists=trivia&&picked.length>0&&party<fresh
+  const canMix=offer&&specialists&&freshParty(standard)>party
   const next={topics:picked,randomCategory:random,widen:offer&&widen}
   const compact=['auction','potato','receipt'].includes(game)&&all.length<=6
   return <Modal className={'category-picker'+(game==='flip'?' flip-picker':compact?' compact-picker':'')} close={close}>
@@ -152,13 +155,14 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
     </div>
     {offer&&<label className="category-widen">
       <input type="checkbox" checked={widen} onChange={e=>setWiden(e.target.checked)}/>
-      <span>Use other categories when these run out</span>
+      <span>{canMix?'Mix in other topics before specialist questions':'Use other categories when these run out'}</span>
     </label>}
     <div className="category-footer">
       <div aria-live="polite">
         <strong>{categoryLabel(next,game)}</strong>
         <small>{random?'Chosen at game start':size<needed?'Pick more to avoid repeats':
           fresh<needed&&!(offer&&widen)?(fresh?fresh+' new before repeats':'Reshuffles on replay'):
+          specialists&&party<needed?(canMix&&widen?'Other topics fill in':'Includes specialist questions'):
           fresh.toLocaleString()+' new '+noun}</small>
       </div>
       <button className="primary" disabled={busy} onClick={()=>apply(next)}>{embedded?'Done':'Apply'}</button>

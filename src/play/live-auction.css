@@ -49,6 +49,11 @@
 .auction-feed li span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .auction-feed li b{color:var(--accent);gap:5px}
 .auction-feed li svg{width:.94em;height:.94em}
+.live-auction .auction-last{margin-top:9px;font-size:17px;color:var(--text);font-weight:550}
+.auction-standing span{min-width:0;line-height:1.35;text-wrap:balance}
+.tv-game .auction-feed li{flex-direction:column;gap:8px}
+.tv-game .auction-feed li span{white-space:normal;line-height:1.2;text-wrap:balance}
+.tv-game .auction-feed li b{font-size:24px}
 .auction-feed p{margin:18px 0 0}
 .auction-reveal>div{display:grid;gap:8px;flex:1}
 .auction-reveal>div+div{border-left:1px solid var(--auction-line)}

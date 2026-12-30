@@ -85,6 +85,7 @@ export function alibiView({card}, seat, reveal) {
   else alibi.details = card.facts.map(({topic, question, original},i) => {
     const detail = { topic, question }
     if (suspect && stage === 'memorize' && seat.answer === undefined) detail.remember = original
+    if (stage === 'interview' && !card.solo) detail.selections = card.facts[i].count
     if (suspect && stage === 'interview') detail.options = card.hands[seat.id][i]
     return detail
   })

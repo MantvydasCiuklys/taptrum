@@ -43,9 +43,11 @@
   .break-scores{margin-top:16px}
 }
 .gameplay[hidden]{display:none}
+@media(max-width:760px),(pointer:coarse){
+  .pause-clock{width:44px;height:44px;margin:-5px 0}
+}
 @media(max-width:425px){
   .countdown:has(.pause-clock) [role=timer] svg{display:none}
-  .pause-clock{margin-left:0;width:33px;height:33px}
 }
 .timer-track{position:absolute;height:5px;top:calc(100% + 15px);width:100%;left:0;border-radius:20px;background:#ffffff13;overflow:hidden}
 .timer-track div{background:var(--accent);height:100%;border-radius:inherit;animation:drain linear both}
@@ -288,7 +290,9 @@
  .room.match{padding:26px 0 30px}
  .round-bar{gap:9px;font-size:15px}
  .round-bar>span:first-child{font-size:clamp(14px,4vw,20px)}
- .round-bar>span:nth-child(2){position:static;transform:none;font-size:14px}
+ .round-bar>span:nth-child(2){position:static;transform:none;font-size:14px;line-height:1.28;text-wrap:balance}
+ .round-bar>span{overflow-wrap:normal}
+ .round-bar>strong,.round-bar>.countdown{flex-shrink:0;white-space:nowrap}
  .countdown>span{font-size:17px}
  .timer-track{top:calc(100% + 10px);height:4px}
  .match h1{font-size:clamp(24px,6.6vw,32px);line-height:1.24}
@@ -410,41 +414,47 @@
   :is(.theme-quiz,.theme-vault) .match.player .remote-next{margin-top:5px}
 }
 @media(max-width:760px),(max-width:960px) and (max-height:500px){
-  :is(.theme-quiz,.theme-vault) .match.player{padding:clamp(8px,2vh,18px) 0}
-  :is(.theme-quiz,.theme-vault) .match.player .timer-track{top:calc(100% + 6px)}
-  :is(.theme-quiz,.theme-vault) .match.player .gameplay{margin:clamp(20px,3.4vh,30px) 0 12px}
-  :is(.theme-quiz,.theme-vault) .match.player .question{margin-bottom:clamp(14px,2.4vh,22px)}
-  :is(.theme-quiz,.theme-vault) .match.player h1{font-size:clamp(20px,min(6.6vw,3.4vh),26px);line-height:1.2}
-  :is(.theme-quiz,.theme-vault) .match.player .kicker{font-size:14px;margin-bottom:5px}
-  :is(.theme-quiz,.theme-vault) .match.player .trivia-options{gap:10px}
-  :is(.theme-quiz,.theme-vault) .match.player .choice{
+  :is(.theme-quiz,.theme-vault) .room.match{padding:clamp(8px,2vh,18px) 0}
+  :is(.theme-quiz,.theme-vault) .room.match .timer-track{top:calc(100% + 6px)}
+  :is(.theme-quiz,.theme-vault) .room.match .gameplay{margin:clamp(20px,3.4vh,30px) 0 12px}
+  :is(.theme-quiz,.theme-vault) .room.match .question{margin-bottom:clamp(14px,2.4vh,22px)}
+  :is(.theme-quiz,.theme-vault) .room.match h1{font-size:clamp(20px,min(6.6vw,3.4vh),26px);line-height:1.2}
+  :is(.theme-quiz,.theme-vault) .room.match .kicker{font-size:14px;margin-bottom:5px}
+  :is(.theme-quiz,.theme-vault) .room.match .trivia-options{gap:10px}
+  :is(.theme-quiz,.theme-vault) .room.match .choice{
     --tile-letter:32px;display:flex;flex-wrap:wrap;gap:3px 8px;line-height:1.22;
     min-height:clamp(49px,7.3vh,62px);padding-block:7px
   }
-  :is(.theme-quiz,.theme-vault) .match.player .letter{min-width:var(--tile-letter);height:var(--tile-letter);border-radius:8px}
+  :is(.theme-quiz,.theme-vault) .room.match .letter{min-width:var(--tile-letter);height:var(--tile-letter);border-radius:8px}
   /* Keep the longest word intact and let the tally move to a new line
      when needed. The measured width remains valid across rotation. */
-  :is(.theme-quiz,.theme-vault) .match.player .choice-label{flex-basis:min(calc(var(--answer-word,1) * var(--label-min,16px)),100% - var(--tile-letter) - 8px)}
-  :is(.theme-quiz,.theme-vault) .match.player .choice :is(.votes,.chosen){display:flex;margin-left:auto;gap:4px;font-size:14px}
+  :is(.theme-quiz,.theme-vault) .room.match .choice-label{flex-basis:min(calc(var(--answer-word,1) * var(--label-min,16px)),100% - var(--tile-letter) - 8px)}
+  :is(.theme-quiz,.theme-vault) .room.match .choice :is(.votes,.chosen){display:flex;margin-left:auto;gap:4px;font-size:14px}
   @container answers (max-width:360px){
-    :is(.theme-quiz,.theme-vault) .match.player .choice-label{--label-min:15px}
-    :is(.theme-quiz,.theme-vault) .match.player .choice.winner .votes{gap:2px}
+    :is(.theme-quiz,.theme-vault) .room.match .choice-label{--label-min:15px}
+    :is(.theme-quiz,.theme-vault) .room.match .choice.winner .votes{gap:2px}
   }
-  :is(.theme-quiz,.theme-vault) .match.player .choice:has(.trivia-tally){padding-bottom:13px}
-  :is(.theme-quiz,.theme-vault) .match.player :is(.hint,.fact,.phone-hint){margin-top:12px;font-size:15px;line-height:1.4}
-  :is(.theme-quiz,.theme-vault) .match.player .my-score{padding-block:9px}
-  :is(.theme-quiz,.theme-vault) .match.player .phone-count{margin:-4px auto 10px}
-  :is(.theme-quiz,.theme-vault) .match.player .remote-next{margin:6px auto 0;width:100%;max-width:420px}
+  :is(.theme-quiz,.theme-vault) .room.match .choice:has(.trivia-tally){padding-bottom:13px}
+  :is(.theme-quiz,.theme-vault) .room.match :is(.hint,.fact,.phone-hint){margin-top:12px;font-size:15px;line-height:1.4}
+  :is(.theme-quiz,.theme-vault) .room.match .my-score{padding-block:9px}
+  :is(.theme-quiz,.theme-vault) .room.match .phone-count{margin:-4px auto 10px}
+  :is(.theme-quiz,.theme-vault) .room.match .remote-next{margin:6px auto 0;width:100%;max-width:420px}
 }
 @media(max-height:700px) and (max-width:760px),(max-height:500px) and (max-width:960px){
-  :is(.theme-quiz,.theme-vault):has(.match.player) .topbar{height:50px}
-  :is(.theme-quiz,.theme-vault) .match.player .trivia-options{gap:8px}
-  :is(.theme-quiz,.theme-vault) .match.player .choice{--tile-letter:30px;min-height:48px;padding:6px 9px;border-radius:12px;font-size:17px}
-  :is(.theme-quiz,.theme-vault) .match.player .choice:has(.trivia-tally){padding-bottom:10px}
-  :is(.theme-quiz,.theme-vault) .match.player .trivia-tally{inset:auto 10px 4px;height:3px}
-  :is(.theme-quiz,.theme-vault) .match.player .your-choice{top:-10px;font-size:12px;padding:2px 6px}
-  :is(.theme-quiz,.theme-vault) .match.player .my-score{padding-block:6px}
-  :is(.theme-quiz,.theme-vault) .match.player .remote-next{margin-top:4px}
+  :is(.theme-quiz,.theme-vault):has(.room.match) .topbar{height:50px}
+  :is(.theme-quiz,.theme-vault) .room.match .trivia-options{gap:8px}
+  :is(.theme-quiz,.theme-vault) .room.match .choice{--tile-letter:30px;min-height:48px;padding:6px 9px;border-radius:12px;font-size:17px}
+  :is(.theme-quiz,.theme-vault) .room.match .choice:has(.trivia-tally){padding-bottom:10px}
+  :is(.theme-quiz,.theme-vault) .room.match .trivia-tally{inset:auto 10px 4px;height:3px}
+  :is(.theme-quiz,.theme-vault) .room.match .your-choice{top:-10px;font-size:12px;padding:2px 6px}
+  :is(.theme-quiz,.theme-vault) .room.match .my-score{padding-block:6px}
+  :is(.theme-quiz,.theme-vault) .room.match .remote-next{margin-top:4px}
+  .in-room .match.host .gameplay:has(.trivia-options){margin-block:18px 6px}
+  .in-room .match.host .trivia-options+.hint{margin-top:8px}
+  .in-room .match.host:has(.trivia-options) .answer-faces{display:none}
+  .in-room .match.host:has(.trivia-options) .host-action{padding-top:10px;gap:6px}
+  .in-room .match.host .trivia-options:not(:has(.votes)){gap:5px}
+  .in-room .match.host .trivia-options:not(:has(.votes)) .choice{min-height:43px;padding-block:5px}
   /* Keep the host's next step within reach without covering the explanation. */
   .theme-quiz .match.player:has(>.remote-next){display:flex;flex-direction:column}
   .theme-quiz .match.player:has(>.remote-next) .gameplay{display:contents}
@@ -517,6 +527,7 @@
 }
 
 /* Hosting from a phone: the next step stays in reach over a long result. */
+.host-action .lobby-short{display:none}
 @media(max-width:699px){
   .room.match.host .host-action{
     position:sticky;bottom:0;z-index:3;justify-content:space-between;gap:10px 8px;
@@ -525,6 +536,20 @@
   }
   .room.match.host .host-action .text-button{order:0;width:auto;min-height:44px;font-size:13px}
   .room.match.host .host-action .text-button svg{display:none}
+}
+@media(max-width:430px){
+  .room.match.host .host-action{gap:8px 6px}
+  .room.match.host .host-action .text-button{min-width:44px}
+  .host-action .text-button span:not(.lobby-short),.host-action .extend :is(.lucide-timer-reset,.lucide-fast-forward){display:none}
+  .host-action .text-button .lobby-short{display:inline}
+  .room .host-action .action-buttons{gap:6px;flex:1;min-width:0;justify-content:flex-end}
+  .room .host-action .action-buttons button{min-width:44px;padding-inline:10px}
+  .room .host-action .action-buttons .extend{flex:none;padding-inline:8px}
+  .room .host-action .action-buttons .primary{line-height:1.2;text-wrap:balance}
+  .room .host-action .action-buttons:has(>:nth-child(3)) .primary svg{display:none}
+  .room .host-action .answer-status:has(em) .answer-faces{display:none}
+  .room .host-action .answer-faces{gap:0}
+  .room .host-action .answer-faces>span+span{margin-left:-5px}
 }
 
 /* A big group or a tall poster can push the last step off a laptop screen. */
@@ -695,6 +720,13 @@
 @media(min-width:760px){.room .break-scores .scores{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
 /* Time Warp: who put each event in the right place, at the end of its row. */
 .sequence button .voters{position:static;flex:none;margin:0;padding-left:6px}
+@media(max-width:620px){
+  .sequence .dated:has(.voters){
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px
+  }
+  .sequence .dated:has(.voters) b{grid-row:1 / span 2}
+  .sequence .dated .voters{grid-column:2;flex-wrap:wrap;row-gap:3px}
+}
 .sequence .avatar svg{color:inherit}
 
 /* Close Enough and Hold It: where each guess fell around the answer. */

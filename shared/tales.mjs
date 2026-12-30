@@ -1,4 +1,4 @@
-export const taleTopics = ['Growing up', 'Favorites', 'Experiences', 'Quirks']
+export const taleTopics = ['Growing up', 'Favorites', 'Experiences', 'Quirks', 'First times', 'Food stories', 'On the road', 'Hidden skills']
 
 export const tales = [
   {topic:'Growing up', prompt:'Childhood ambitions'},

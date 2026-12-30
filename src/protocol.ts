@@ -5,7 +5,7 @@ export type History = Partial<Record<Game,{draws:number[];recent:number[];packed
 export type QuizLevel = 'easy'|'medium'|'hard'
 export type Difficulty = QuizLevel|'mixed'|'adaptive'
 export type LaunchOptions={topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;rounds?:number;pace?:number;family?:boolean;playHere?:boolean;lineup?:Game[]}
-type Supply = {size:number;fresh:number}
+type Supply = {size:number;fresh:number;party?:number}
 export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
 export type Stage = 'compose'|'memorize'|'interview'|'debate'|'playoff'|'solve'|'steal'|'chooseWord'|'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
@@ -147,12 +147,12 @@ export type Room = {
   }
   alibi?:{
     place:string;suspects:string[];complete?:boolean;detectives?:number;solo?:boolean
-    details?:{topic:string;question:string;remember?:string;options?:string[]}[]
+    details?:{topic:string;question:string;remember?:string;options?:string[];selections?:number}[]
     report?:{topic:string;question:string;original:string;replies:(string|null)[];both:boolean;predicted:number}[]
   }
   sale?:{
     price:number;buyer?:string;bids:{id:string;price:number}[];passed:string[]
-    tip?:number[];value?:number;item?:string;unit?:number;year?:number;source?:string
+    tip?:number[];value?:number;item?:string;unit?:number;year?:number;source?:string;myBid?:number
   }
   story?:{
     order:string[];step:number;words:{id:string;text:string}[];writer?:string;target?:string
@@ -162,7 +162,7 @@ export type Room = {
   brain?:{
     rescue?:boolean
     guesser:string;category:string;word?:string;aliases?:string[];hint?:boolean
-    kept?:string[];removed?:number;length?:number;first?:string
+    kept?:string[];removed?:number;length?:number;first?:string;mine?:string[]
     guess?:string;hit?:boolean;groups?:{text:string;authors:string[]}[]
   }
   receipt?:{
@@ -172,6 +172,7 @@ export type Room = {
   }
   potato?:{
     holder:string;turn:number;buttons:string[];count:number;misses:number[];last?:{id:string;match:string}
+    run?:number;bestRun?:number
     next?:string;readyAt?:number;correct?:number;passes?:Record<string,number>
   }
   links?:{

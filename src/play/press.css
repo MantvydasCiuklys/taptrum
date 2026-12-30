@@ -144,6 +144,18 @@
 .tv-game .stamp-results .stamp-scores .face,.tv-game .stamp-results .stamp-scores strong{font-size:21px}
 .tv-game .stamp-results .stamp-scores>div:only-child{width:min(700px,100%);grid-column:1/-1;justify-self:center}
 .tv-game .stamp-results .stamp-scores .face .name{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+/* Leave a full row for each player's name when the QR panel takes up
+   one side. Keep the stamp samples equally sized across the two columns. */
+@container stamps (max-width:1120px){
+  .tv-game .stamp-results .stamp-scores>div{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;text-align:left
+  }
+  .tv-game .stamp-results .stamp-scores .stamp-strip{
+    grid-area:2/1/3/3;justify-content:start;max-width:100%;--stamp-gap:8px;--stamp-size:54px
+  }
+  .tv-game .stamp-results .stamp-scores .face .name{overflow-wrap:normal}
+  .tv-game .stamp-results .stamp-scores .face,.tv-game .stamp-results .stamp-scores strong{font-size:23px}
+}
 .tv-game .stamp-results h1{font-size:38px}
 
 @container stamps (max-width:480px){

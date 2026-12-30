@@ -69,7 +69,7 @@
   .dub-vote{font-size:15px;padding:9px;gap:9px}
   .dub-vote b{width:24px;height:26px;font-size:13px}
   .dub-projection h2{font-size:15px;margin-top:10px}
-  .dub-again{width:34px;height:34px;right:6px;top:6px}
+  .dub-again{width:40px;height:40px;right:6px;top:6px}
   .dub-script textarea{font-size:17px}
   .dub-stage .dub-ballot h1{margin-bottom:12px}
   .dub-script .hint{margin-top:14px}
@@ -125,7 +125,8 @@
 }
 .dub-effects button svg.lucide{width:17px;height:17px}
 .dub-effects button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:#bb9cff1a}
-.dub-effect-name{color:#d5d4dd;font-weight:520}
+.dub-caption>span{flex-wrap:wrap;justify-content:center;row-gap:2px}
+.dub-effect-name{color:#d5d4dd;font-weight:520;white-space:nowrap}
 @media(hover:hover){
   .dub-effects button:enabled:hover{border-color:var(--accent)}
 }

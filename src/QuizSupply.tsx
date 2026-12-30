@@ -2,6 +2,7 @@ import {Layers} from 'lucide-react'
 import type {Room} from './protocol'
 import type {CustomPack, QuizCard} from './customData'
 import {questionKey} from '../shared/custom.mjs'
+import {freshParty} from './quizLevels'
 
 // The host and the remote can see the remaining count. Only the editor
 // has the card texts needed to preview how changes affect that count.
@@ -37,12 +38,27 @@ export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?
     if(!change)return null
     return <div className="quiz-supply"><p><Layers/>Play again for {level}questions in a new random category.</p></div>
   }
-  const remaining=topics.length?deck.topics.filter(t=>topics.includes(t.name)).reduce((sum,t)=>sum+t.fresh,0):deck.fresh
-  // Only worth a line once the questions could run out.
-  if(!custom&&remaining>=100)return null
+  const selected=topics.length?deck.topics.filter(t=>topics.includes(t.name)):deck.topics
+  const remaining=selected.reduce((sum,t)=>sum+t.fresh,0)
   const elsewhere=deck.fresh-remaining
   const builtIns=room.total-(custom?Math.min(custom.builtinNext?Math.floor(room.total/2):Math.ceil(room.total/2),left):0)
   const tight=remaining<builtIns
+  const party=freshParty(selected)
+  const specialists=!!topics.length&&!tight&&party<builtIns
+  if(!custom&&remaining>=100&&!specialists)return null
+  if(specialists&&!custom){
+    const more=freshParty(deck.topics)-party
+    const broad=room.widen&&more>0
+    if(!change)return <span className="supply-count">{broad?'Extra topics on':'Specialist questions ahead'}</span>
+    const subject=topics.length===1?topics[0]:'Your topics'
+    if(!broad&&more>0)return <div className="quiz-supply">
+      <label><input type="checkbox" checked={!!widen} onChange={e=>change(e.target.checked)}/>
+        <span>Mix in other topics <small>{subject} · Specialist questions ahead</small></span>
+      </label>
+    </div>
+    return <div className="quiz-supply"><p><Layers/>{broad?'Other topics will fill in before specialist questions.':
+      subject+' · Specialist questions ahead'}</p></div>
+  }
   if(!change)return <span className="supply-count">{custom?left+' custom left':
     fresh(remaining)+(tight&&elsewhere>0&&room.widen?' + other topics':'')}</span>
   const more=tight&&elsewhere>0

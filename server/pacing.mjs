@@ -6,6 +6,23 @@ export const canStart = room => room.players.filter(p => !p.resting && connected
 export const checking = room => room.flow?.kind === 'ready'
 export const newFlow = kind => ({kind, key:crypto.randomUUID()})
 
+// Use the same handoff for previews and actual turns, even if a player
+// drops out while results are on screen. On a relay, let a teammate take
+// their place first so the teams can keep alternating.
+export function nextTurnIndex({ order, round, players, flipTeams }) {
+  const due = order[round]
+  const available = id => players.some(p => p.id === id && p.token !== null && connected(p))
+  if (!due || available(due)) return round
+  const team = flipTeams?.find(ids => ids.includes(due))
+  let fallback
+  for (let i = round + 1; i < order.length; i++) {
+    if (!available(order[i])) continue
+    if (!team || team.includes(order[i])) return i
+    fallback ??= i
+  }
+  return fallback ?? round
+}
+
 export function startCheck(room, player, action, queued = false) {
   check(!room.unpicked && room.phase === 'lobby' && !room.flow,
     'Choose a game in the lobby first.')

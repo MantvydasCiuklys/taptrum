@@ -20,6 +20,17 @@ function bidLabel(value:number,unit?:number){
   return n>=1e6?'$'+n/1e6+'M':n>0?'$'+n/1e3+'K':'$0'
 }
 
+const amount=(n:number,unit?:number)=>unit?String(bidLabel(n,unit)):n+(n===1?' coin':' coins')
+
+// Only use this phone's estimate, never the undisclosed sale price.
+function outlook(price:number,[low,high]:number[],unit?:number){
+  if(price<low)return 'At least '+amount(low-price,unit)+' in profit if you win.'
+  if(price===low)return 'At worst you’ll break even.'
+  if(price===high)return 'At best you’ll break even.'
+  if(price>high)return 'You’re at least '+amount(price-high,unit)+' over the value.'
+  return 'Up to '+amount(high-price,unit)+' profit or '+amount(price-low,unit)+' over.'
+}
+
 function Price({room}:{room:Room}){
   const {price,buyer,tip,unit}=room.sale!
   const won=buyer===room.me
@@ -36,7 +47,7 @@ function Price({room}:{room:Room}){
 }
 
 function BidControls({room,busy,action}:Props){
-  const {price,buyer,passed,unit}=room.sale!
+  const {price,buyer,passed,unit,myBid,tip}=room.sale!
   const bids=availableBids(price)
   const out=passed.includes(room.me)
   const leading=buyer===room.me
@@ -47,10 +58,11 @@ function BidControls({room,busy,action}:Props){
   },[leading,out])
   if(out||leading)return <p className="auction-standing" role="status">
     {out?'You’re out for this lot. If the buyer overpays, you earn 300.':
-      <><Check/>You’re ahead. Watch for a higher bid.</>}
+      <><Check/><span>You’re ahead. {tip?outlook(price,tip,unit):'Watch for a higher bid.'}</span></>}
   </p>
   return <div className="auction-raise">
-    <p>{unit?'Earn 100 pts per '+bidLabel(1,unit)+' of profit':'Raise the bid to'}</p>
+    <p role="status">{myBid?'Outbid · Your last bid was '+amount(myBid,unit):
+      unit?'Earn 100 pts per '+bidLabel(1,unit)+' of profit':'Raise the bid to'}</p>
     <div>{bids.map(amount=>
       <button key={amount} aria-label={'Bid '+(unit?dollars(amount,unit):amount+' coins')} disabled={busy}
         onClick={()=>action({type:'answer',value:amount,round:room.round})}>
@@ -73,12 +85,12 @@ function Feed({room}:{room:Room}){
 }
 
 function Reveal({room}:{room:Room}){
-  const {item,value,buyer,price,unit,source,year}=room.sale!
+  const {item,value,buyer,price,unit,source,year,myBid}=room.sale!
   const difference=value!-price
   const you=buyer===room.me
   const name=buyer?nameOf(room,buyer):''
   const profit=difference>0
-  const bid=unit?bidLabel(price,unit):price+' coins'
+  const bid=amount(price,unit)
   const score=salePoints(buyer,price,buyer,value!)
   return <>
     <span className="auction-label">{unit?<Gavel/>:<PackageOpen/>}{buyer?name+' paid '+bid:'No bids · Unsold'}</span>
@@ -93,6 +105,7 @@ function Reveal({room}:{room:Room}){
     <p className="auction-outcome">{!buyer?'Nobody took the risk.':difference===0?'A fair price. No points this time.':
       profit?name+' earned '+score.toLocaleString()+(score===1?' point.':' points.'):
         you?'Every rival earns 300 points.':name+' overpaid! Every rival earns 300 points.'}</p>
+    {!you&&myBid!==undefined&&<p className="auction-last">Your last bid · {amount(myBid,unit)}</p>}
     {source&&room.me!=='host'&&!room.family&&<a href={source} target="_blank" rel="noopener noreferrer" className="auction-record">Check the record <ExternalLink/></a>}
   </>
 }

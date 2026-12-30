@@ -146,7 +146,11 @@ const clues:Partial<Record<Game,Record<string,string>>>={
   tales:{
     Experiences:'Tell three tales about trips you’ve taken. Make one adventure up.',
     Favorites:'Name three favorite snacks. Can your friends spot the one you secretly dislike?',
+    'First times':'Describe three first attempts at a new hobby. Invent one spectacular failure.',
+    'Food stories':'Name three odd pizza toppings you’ve tried. Which one never made it to your plate?',
     'Growing up':'Tell us about three hobbies you had growing up. Invent one.',
+    'Hidden skills':'Claim three talents that only come out at parties. Make one up.',
+    'On the road':'Describe three surprises from road trips. Can you slip in a made-up detour?',
     Quirks:'Describe three things you do every morning. Make one sound just plausible enough.',
   },
   rank:{

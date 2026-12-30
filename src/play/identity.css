@@ -14,6 +14,11 @@
 .theme-identity .identity-list b{overflow-wrap:anywhere}
 .theme-identity .identity-roster{display:flex;margin:8px auto 0;min-height:44px;gap:8px;font-size:15px;color:var(--accent)}
 .identity-roster svg{width:17px}
+.identity-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.theme-identity .identity-controls h1,.identity-helpers h2{font-size:clamp(18px,4.8vw,22px);text-align:left;line-height:1.2}
+.theme-identity .identity-controls .identity-roster{flex-shrink:0;margin:0;gap:6px;padding:0 10px;border-radius:12px;border:1px solid var(--line-hi)}
+.identity-helpers{margin-top:26px;text-align:left}
+.identity-helpers p{font-size:15px;margin:8px auto 14px}
 dialog.identity-details{padding:0;text-align:left}
 .identity-details p{margin-bottom:14px;font-size:15px;line-height:1.45}
 .identity-details .identity-list{gap:7px}
@@ -55,7 +60,8 @@ dialog.identity-details{padding:0;text-align:left}
   .in-room.theme-identity:has(.match.player) .topbar{height:50px}
   .theme-identity .room.match.player{padding-block:10px 12px}
   .theme-identity .match.player .gameplay{margin-block:24px 12px}
-  .theme-identity .match.player .identity-roster{margin-top:3px}
+  .theme-identity .match.player .identity-controls{margin-bottom:12px}
+  .theme-identity .identity-controls .identity-roster{font-size:14px;padding-inline:8px}
   .theme-identity .match.player .my-score{padding-block:9px}
   .theme-identity .match.player .phone-hint{margin-top:10px}
 }

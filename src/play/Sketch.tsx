@@ -9,7 +9,7 @@ import Drawing,{LocalDrawing,Picture} from '../Drawing'
 import type {Stroke} from '../protocol'
 import Avatar from '../Avatar'
 import {GuessForm,Prompt} from './controls'
-import {duration} from './round'
+import {secondsFor} from '../../shared/timing.mjs'
 import {ChevronDown,PencilLine,Trophy} from 'lucide-react'
 import './wordPicker.css'
 
@@ -57,7 +57,8 @@ export default function Sketch(props:Props & {socket?:Socket;onPracticeDraw?:(pi
   },[id,key])
 
   if(room.stage==='chooseWord'){
-    const seconds=duration({...room,stage:undefined})
+    // The active clock measures picking time. Preview the drawing clock.
+    const seconds=secondsFor('draw',room.pace)
     return <section className="sketch-picker">
       <Prompt title={isArtist?'What will you draw?':artistName+' is choosing a word'} caption={isArtist?'Your turn':'Get ready'}/>
       {isArtist?<><p>{room.practice?'Try a word at your own pace.':'Pick a word, then draw for '+seconds+'s.'}</p>
@@ -66,7 +67,7 @@ export default function Sketch(props:Props & {socket?:Socket;onPracticeDraw?:(pi
           <PencilLine/><span>{word}</span>
         </button>)}</div>
         {!room.practice&&<p className="sketch-random">No pick? We’ll choose for you.</p>}
-      </>:<p>You’ll have {seconds}s to guess the sketch. Type as many guesses as you like on your phone.</p>}
+      </>:<p>When the sketch appears, you’ll have {seconds}s to guess. Keep trying on your phone until you get it.</p>}
     </section>
   }
   if(reveal&&!room.word)return <Prompt title="Turn skipped" caption="The round ended before a word was picked"/>

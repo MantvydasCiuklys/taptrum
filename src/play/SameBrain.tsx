@@ -1,4 +1,4 @@
-import {useId,useRef} from 'react'
+import {useId,useRef,useState} from 'react'
 import {Brain,Check,ChevronDown,Lightbulb,LockKeyhole,Send,Users,X} from 'lucide-react'
 import {brainPair,brainGuess,brainHintPoints,brainLimit} from '../../shared/brain.mjs'
 import Avatar from '../Avatar'
@@ -65,7 +65,9 @@ function GuessEntry({room,action,busy}:Props){
   </form>
 }
 
-function WaitForClues({room}:{room:Room}){
+type Prediction={call?:number;predict:(value?:number)=>void}
+
+function WaitForClues({room,call,predict}:{room:Room}&Prediction){
   const {guesser,category}=room.brain!
   const writers=room.players.filter(p=>p.id!==guesser&&(!p.left||p.answered))
   const count=writers.filter(p=>p.answered).length
@@ -77,13 +79,18 @@ function WaitForClues({room}:{room:Room}){
       <Avatar index={p.avatar} size={46}/>{p.answered&&<Check/>}
     </div>)}</div>
     <p role="status">{count} of {writers.length} writers ready</p>
+    {room.me===guesser&&!room.practice&&<div className="brain-call" role="group" aria-label="Private prediction">
+      <p>Just for fun · How many clues will match?</p>
+      <div>{[0,1,2].map(n=><button key={n} type="button" aria-pressed={call===n}
+        onClick={()=>predict(call===n?undefined:n)}>{n===2&&writers.length>2?'2+':n}</button>)}</div>
+    </div>}
   </>
 }
 
-function Write(props:Props){
+function Write(props:Props&Prediction){
   const {room}=props
   const {word,guesser}=room.brain!
-  if(!word)return <WaitForClues room={room}/>
+  if(!word)return <WaitForClues room={room} call={props.call} predict={props.predict}/>
   return <>
     <span className="brain-tag"><LockKeyhole/>Help {nameOf(room,guesser)} guess</span>
     <h1 className={'brain-word'+(word.length>11?' long':'')}>{word}</h1>
@@ -94,17 +101,21 @@ function Write(props:Props){
   </>
 }
 
-function Solve(props:Props){
+function Solve(props:Props&{call?:number}){
   const {room}=props
-  const {guesser,kept=[],rescue,length,first,category}=room.brain!
+  const {guesser,kept=[],rescue,length,first,category,mine}=room.brain!
   const yourTurn=room.me===guesser
+  const called=yourTurn&&props.call===Math.min(2,rescue?0:kept.length)
+  const contribution=!mine?'':!mine.length?'None of your clues got through. ':
+    rescue?'Your clue slipped through! ':mine.length===2?'Both of your clues matched! ':'One of your clues matched! '
   return <>
     <span className="brain-tag"><Brain/>{category} · {length} letters</span>
     <h1>{yourTurn?'Your turn to guess':nameOf(room,guesser)+' is guessing'}</h1>
-    <p>{rescue?'No matches. One random clue slipped through.':kept.length===1?'One clue matched.':kept.length+' clues matched.'}</p>
-    <div className="brain-clues">{kept.map(text=><strong key={text}>{text}</strong>)}</div>
+    <p>{rescue?'No matches. One random clue slipped through.':kept.length===1?'One clue matched.':kept.length+' clues matched.'}
+      {called&&' You called it!'}</p>
+    <div className="brain-clues">{kept.map(text=><strong key={text} className={mine?.includes(text)?'mine':''}>{text}</strong>)}</div>
     {first&&<p className="brain-letter" role="status">Starts with <strong>{first.toUpperCase()}</strong> · {brainHintPoints} points</p>}
-    {yourTurn?<GuessEntry {...props}/>:<p className="brain-quiet">Stay quiet. No extra hints!</p>}
+    {yourTurn?<GuessEntry {...props}/>:<p className="brain-quiet">{contribution}Stay quiet until the guess is in.</p>}
     {yourTurn&&!first&&<button className="brain-hint" type="button" disabled={props.busy}
       onClick={()=>props.action({type:'answer',round:room.round,value:0})}>
       <Lightbulb/>Show first letter · −{1000-brainHintPoints} pts
@@ -148,7 +159,9 @@ function Report({room}:{room:Room}){
 
 export default function SameBrain(props:Props){
   const {room}=props
+  const [call,predict]=useState<number>()
   return <section className="same-brain">
-    {room.phase==='reveal'?<Report room={room}/>:room.stage==='write'?<Write {...props}/>:<Solve {...props}/>}
+    {room.phase==='reveal'?<Report room={room}/>:room.stage==='write'?
+      <Write {...props} call={call} predict={predict}/>:<Solve {...props} call={call}/>}
   </section>
 }

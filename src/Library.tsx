@@ -11,7 +11,7 @@ import {discover,defaultOrder,ordered,inCollection,personalList} from './catalog
 import {Modal,ModalTitle} from './Dialog'
 import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
 import {apartAdvice,hiddenGames,blank,fits,recoverFilter,type Options} from './filters'
-import {HowTo} from './Home'
+import HowTo from './HowTo'
 import {asksForFamily,discoveryResults,foundAsTyped,parseDiscovery,spellingSuggestion,withoutPhones,type LaunchOptions} from './discovery'
 import {returnView,useLibraryReturn} from './libraryReturn'
 import {suggestNext} from './suggest'

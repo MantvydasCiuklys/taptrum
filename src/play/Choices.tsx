@@ -133,8 +133,9 @@ export default function Choices({room,busy,action}:Props){
             {counts[i]} <Users/>
           </span>}
           {!reveal&&mine&&<Check className="chosen"/>}
-          {quiz&&reveal&&mine&&!winner&&<X className="miss" aria-hidden="true"/>}
-          {mine&&reveal&&<span className="your-choice">Your pick</span>}
+          {mine&&reveal&&<span className="your-choice">
+            {quiz&&!winner&&<X className="miss" aria-hidden="true"/>}Your pick
+          </span>}
         </button>
       })}
     </div>

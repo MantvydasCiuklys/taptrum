@@ -44,6 +44,12 @@
  color:#f3f2f6;text-wrap:balance;touch-action:manipulation
 }
 .potato-buttons button{border-color:var(--heat-line);background:var(--heat);color:#fff}
+.potato-buttons .potato-practice{border-color:var(--line-hi);background:var(--panel);opacity:1}
+.potato-buttons .potato-practice[aria-pressed=true]:not(.missed){
+  color:var(--accent);border-color:var(--accent);background:var(--heat);
+  box-shadow:inset 0 0 0 1px var(--accent)
+}
+.potato-report p.potato-record{font-weight:620;color:var(--accent)}
 .potato-buttons button:disabled{opacity:1}
 .potato-buttons>.missed{background:#ff655513;border-color:#ff655544;color:#ffab97}
 .potato-buttons .missed span{text-decoration:line-through}

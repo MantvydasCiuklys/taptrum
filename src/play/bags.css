@@ -140,3 +140,8 @@ button.belt-case:active .suitcase{transform:scale(.93)}
 }
 .bag-plan strong{display:block;color:var(--accent);margin-bottom:4px}
 .bag-plan ul{margin:0;padding-left:1.1em}
+@media(orientation:landscape){
+ .tv-distance .tv-game .bag-ticket{font-size:23px}
+ .tv-distance .tv-game .belt-help,.tv-distance .tv-game .belt-score{font-size:22px}
+ .tv-distance .tv-game .bag-ticket b{font-size:21px}
+}

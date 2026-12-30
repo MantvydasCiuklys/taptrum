@@ -67,6 +67,7 @@ import { historyIdentities } from './decks/identity-history.mjs'
 import { stageIdentities } from './decks/identity-stage.mjs'
 import { moreIdentities as recognizableIdentities } from './decks/recognizable.mjs'
 import { partyIdentities } from './decks/identity-party.mjs'
+import { extraIdentities } from './decks/identity-extra.mjs'
 import { expandedQuiz } from './decks/expanded.mjs'
 import { nbaExtra } from './decks/nba-extra.mjs'
 import { historyTrivia } from './decks/history-extra.mjs'
@@ -129,7 +130,7 @@ export const decks = {
   identity: [
     ...[...identities, ...moreIdentities].map(card => ({...card, category:identityCategory(card)})),
     ...screenIdentities, ...historyIdentities, ...stageIdentities, ...recognizableIdentities,
-    ...legendIdentities, ...partyIdentities,
+    ...legendIdentities, ...partyIdentities, ...extraIdentities,
   ],
   estimate: estimates,
   dilemma: [...dilemmas, ...dilemmasExtra],
@@ -271,13 +272,15 @@ export function chooseCategory(room, rounds) {
   if (game === 'intro' && room.playlist) return
   if (!room.settings?.[game]?.randomCategory || room.customPacks?.[game]?.mode === 'only') return
   const available = browseDeck(room).topics.filter(topic => game !== 'flip' || topic.name !== flipAdult)
-  const needed = game === 'identity' ? rounds * room.players.length : rounds
+  const builtIns = game === 'quiz' ? room.quizTurns?.length ?? rounds : rounds
+  const needed = game === 'identity' ? rounds * room.players.length : builtIns
   let choices = available.filter(topic => topic.fresh >= needed)
   if (!choices.length) choices = available.filter(topic => topic.fresh > 0)
   if (!choices.length) choices = available.filter(topic => topic.size >= needed)
   if (!choices.length) choices = available
   const previous = room.lastCategory?.[game]
   if (choices.length > 1) choices = choices.filter(topic => topic.name !== previous)
+  if (deckKey(game) === 'quiz') choices = quiz.randomTopics(room, choices, needed)
   room.activeCategory = choices[randomInt(choices.length)].name
   room.lastCategory = {...room.lastCategory, [game]: room.activeCategory}
 }
@@ -422,7 +425,8 @@ export function take(room, count, filter) {
   const game = deckKey(room.game)
   const cards = decks[game]
   const previous = room.history?.[game] ?? freshDeck(cards)
-  const quick = game === 'quiz' && count === 1 && !filter && quiz.freshPool(room, selectedTopics(room), previous)
+  const widen = game === 'quiz' && !room.activeCategory && room.settings?.[room.game]?.widen === true && selectedTopics(room).length > 0
+  const quick = game === 'quiz' && count === 1 && !filter && quiz.freshPool(room, selectedTopics(room), previous, widen)
   const selected = quick || pool(room)
   // A custom question can match a built-in that still looks fresh in the
   // host's history. Exclude it from both pools before checking for repeats.
@@ -443,10 +447,13 @@ export function take(room, count, filter) {
   if (game === 'setlist' && room.card?.cues) {
     choices = choices.filter(i => !room.card.cues.includes(cards[i].prompt))
   }
-  if (game === 'quiz' && !quick && selectedTopics(room).length &&
-    !room.activeCategory && room.settings?.[room.game]?.widen === true && choices.every(index => draws[index])) {
+  if (widen && !quick && choices.every(index => draws[index] || !cards[index].priority)) {
+    // Hosts can opt into a change of subject before the specialist bank.
+    // Once all party cards are gone, finish their original subjects first.
     const unseen = quiz.pool(room, []).filter(index => !draws[index] && eligible(index))
-    if (unseen.length) choices = unseen
+    const party = unseen.filter(index => cards[index].priority)
+    if (party.length) choices = party
+    else if (unseen.length && choices.every(index => draws[index])) choices = unseen
   }
   // Blocking all but one card in a small category forces the same
   // sequence forever. Keep a short cooldown between games, and exclude

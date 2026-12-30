@@ -513,5 +513,14 @@
   .tv-distance .tv-game .host .dub-long .dub-credit,
   .tv-distance .tv-game .host .dub-long .dub-credit .face{font-size:19px}
   .tv-distance .tv-game .dub-caption>span{font-size:21px}
-  .tv-distance .tv-game .curio-tally b{white-space:nowrap}
+  .tv-distance .tv-game .host .shelf-title{font-size:40px}
+  .tv-distance .tv-game .host .shelf-space b{font-size:22px;width:32px}
+  .tv-distance .tv-game .shelf-recap .shelf-team .face{font-size:21px}
+  .tv-distance .tv-game .shelf-recap .shelf-team .name{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+  .tv-distance .tv-game .shelf-recap .shelf-team small{font-size:18px}
+  .tv-distance .tv-game .shelf-recap .shelf-team>div{padding:7px 9px;gap:6px}
+  .tv-distance .tv-game .host .auction.sold .lot-key{flex-wrap:wrap;row-gap:8px}
+  .tv-distance .tv-game .host .auction.sold .lot-value{margin-left:auto}
+  .tv-distance .tv-game .host .auction.sold .lot-name{max-width:calc(100% - 52px)}
+  .tv-distance .tv-game .host .sale-winners b{white-space:normal;overflow-wrap:anywhere}
 }

@@ -202,7 +202,8 @@ svg.lucide.gallery-symbol{width:49px;height:49px;stroke-width:1.55}
 @keyframes result-in{from{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){.room.match.player .my-result{animation:none}}
 .choice.picked.missed{background:#ff6b6b14;border-color:#ff7d7d8c;opacity:1}
-.choice.missed .miss{color:#ff8f8f;flex:none}
+.choice.missed .your-choice{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.choice.missed .miss{color:inherit;flex:none;width:13px;height:13px;stroke-width:3}
 .choice.missed .letter{background:#ff7d7d2e;color:#ffb3b3}
 .choice.missed .your-choice{background:#ffb3b3;color:#2a0d10}
 .choice.missed .trivia-tally i{background:#ff8f8f!important}

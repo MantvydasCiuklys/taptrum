@@ -1,6 +1,6 @@
 import {
   broadcastCanvas, cancelAnswerGrace, cheer, comeBack, createRoom, hostTimeout, ink, isWaiting, joinPlayer, leavePlayer, members,
-  openRoster, playAction, playingSeat, privateAction, publish, randomHex, recoverRoom, revealIfComplete, roomState,
+  inviteStatus, openRoster, playAction, playingSeat, privateAction, publish, randomHex, recoverRoom, revealIfComplete, roomState,
   holdRoom, reopenRoom, scheduleRemoval, seatExpired, socketState, stopClock, unbind, waitForAnswer,
 } from './rooms.mjs'
 import { watchBacklog } from './backlog.mjs'
@@ -165,10 +165,9 @@ function act(service, socket, action, ack) {
     ack({ ok: true, held: seat.socket ? null : { code: room.code, game: room.game, host: seat === room.host } })
     return
   }
-  // An invite link says so at once when its room has closed.
   if (action.type === 'invited') {
-    findRoom(service, socket, action.code)
-    ack({ ok: true })
+    const room = findRoom(service, socket, action.code)
+    ack({ ok: true, arrival: inviteStatus(room) })
     return
   }
   if (['create', 'join', 'resume'].includes(action.type)) {

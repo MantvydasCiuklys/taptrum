@@ -101,4 +101,11 @@
   .tv-game .train-case:has(.case-outcome) .train-ticket{padding:11px 15px;gap:7px}
   .tv-game .train-case .ruled-out{font-size:19px}
   .tv-game .train-case .route-path{font-size:21px}
+  .tv-distance .tv-game .train-case :is(.case-outcome,.case-directions,.line-map span,.route-path,.route-stamp,.ruled-out,.votes){
+    font-size:22px
+  }
+  .tv-distance .tv-game .train-case .passenger{font-size:26px}
+  .tv-distance .tv-game .train-case :is(.line-map,.route-path) b{font-size:21px}
+  .tv-distance .tv-game .train-case .line-map li{--dot:34px}
+  .tv-distance .with-invite .train-ticket .route-path b{display:none}
 }

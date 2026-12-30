@@ -56,6 +56,13 @@ function teamOf(room:Room,id=room.performer){
   return room.flip?.teams?.findIndex(ids=>id&&ids.includes(id))??-1
 }
 
+// A team can drop to one player in the middle of a relay. The phone
+// still needs someone on the other side to read out clues.
+function needsHelp(room:Room){
+  const team=teamOf(room)
+  return team>=0&&!room.players.some(p=>p.id!==room.performer&&p.connected&&!p.left&&teamOf(room,p.id)===team)
+}
+
 function teamScores(room:Room){
   const guessing=teamOf(room)
   const main=room.flip?.stealing?1-guessing:guessing
@@ -71,7 +78,7 @@ function Teams({room,roster=false}:{room:Room;roster?:boolean}){
     <section key={name} className={active?'active':''}>
       <h3>{name}<strong>{score}</strong></h3>
       {roster&&<div>{members.map(p=><span key={p.id} className={p.id===room.performer&&active?'current':''}>
-        {p.name}{p.id===room.me?' (you)':p.left?' (left)':''}
+        {p.name}{p.id===room.me?' (you)':p.left?' (left)':!p.connected?' (offline)':''}
       </span>)}</div>}
     </section>
   )}</div>
@@ -96,7 +103,8 @@ function Scoreboard({room}:Props){
   const live=step==='live'
   const team=teamOf(room)
   const mine=teamOf(room,room.me)
-  const clues=mine<0?'Only '+teamNames[team]+' gives clues.':
+  const clues=needsHelp(room)?'One teammate short. Everyone can give clues.':
+    mine<0?'Only '+teamNames[team]+' gives clues.':
     team===mine?'Give clues without saying the word.':'You’re on '+teamNames[mine]+'. Stay quiet this time.'
   // Scores are committed once, at reveal. Show the provisional total as
   // friends make guesses, without ever sending this device the word.
@@ -105,7 +113,7 @@ function Scoreboard({room}:Props){
     <Avatar index={actor.avatar} size={66}/>
     {teams&&<span className="flip-next" data-club={team}>{teamNames[team]} · {stealing?'One card to steal':'Team relay'}</span>}
     <h1>{room.practice?'You’re guessing':actor.name+(live?' is guessing':' is up')}</h1>
-    <p>{!actor.connected?'Waiting for the guesser to reconnect.':
+    <p>{!actor.connected?'Waiting for the guesser to reconnect. The host can skip this '+(stealing?'steal.':'turn.'):
       teams?(step==='countdown'?seconds+'… ':'')+clues:
       step==='countdown'?'Get ready to give clues in '+seconds+'…':
       live?'Look at the phone. Give clues without saying the word.':'When the phone goes up, start giving clues.'}</p>
@@ -126,6 +134,7 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
   const canEditSteal=!!bonus&&!room.display&&!room.practice&&(room.sharedPhone||room.me===stealer)
   const seconds=useSeconds(room)
   const canHold=!room.display&&(mine||canEditSteal||room.me==='host'||room.me===room.remote)
+  const skipped=!cards.length&&!room.flip?.lastWord&&!room.flip?.finished
   const best=room.flip?.best
   const friends=room.players.filter(p=>p!==actor&&!p.left)
   let longest=0,streak=0
@@ -135,19 +144,24 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
   }
   return <section className="flip-review">
     <span className="kicker" data-club={teamOf(room)}>{teams?teamNames[teamOf(room)]+' · ':''}{room.flip?.finished?'Deck complete':'Turn complete'}</span>
-    <h1>{!room.sharedPhone&&(mine||room.practice)?'You':actor.name} got {room.solved} right</h1>
-    <div className="flip-summary">
+    <h1>{skipped?'Turn skipped':<>{!room.sharedPhone&&(mine||room.practice)?'You':actor.name} got {room.solved} right</>}</h1>
+    {!skipped&&<div className="flip-summary">
       <span>{room.passed} passed</span>
       {longest>1&&<span><Flame/>{longest} in a row</span>}
-    </div>
-    {editable&&!teams&&friends.length>1&&<fieldset className="flip-thanks">
+    </div>}
+    {next&&<div className="flip-handoff">
+      <span className="flip-next" data-club={teamOf(room,next.id)}>{next.id===room.me?'You’re up next':room.sharedPhone?'Pass to '+next.name:'Up next · '+next.name}{!!room.endAt&&' in '+seconds+'s'}</span>
+      {canHold&&!!room.endAt&&<button className="small secondary" disabled={busy}
+        onClick={()=>action({type:'flipHold',round:room.round})}><Pause/>Hold recap</button>}
+    </div>}
+    {!skipped&&editable&&!teams&&friends.length>1&&<fieldset className="flip-thanks">
       <legend>Who gave the best clues? They get 2 points.</legend>
       {friends.map(p=><button key={p.id} aria-pressed={p.id===best} disabled={busy}
         onClick={()=>action({type:'flipBest',round:room.round,id:p.id})}>{p.id===best&&<Check/>}{p.name}</button>)}
     </fieldset>}
     {room.flip?.lastWord&&<p>Last card · <b>{room.flip.lastWord}</b></p>}
     {bonus&&<div className="flip-bonus">
-      <p>{room.me===bonus.id?'You':bonus.name} {stealResult?.solved?'stole a point':'missed the steal'} for {teamNames[teamOf(room,bonus.id)]}</p>
+      <p>{stealResult?<>{room.me===bonus.id?'You':bonus.name} {stealResult.solved?'stole a point':'missed the steal'} for {teamNames[teamOf(room,bonus.id)]}</>:<>Steal skipped · {teamNames[teamOf(room,bonus.id)]}</>}</p>
       {stealResult&&(canEditSteal?
         <button className="small secondary" disabled={busy} aria-pressed={stealResult.solved}
           onClick={()=>action({type:'flipFix',index:0,round:room.round,steal:true,solved:!stealResult.solved})}>
@@ -155,11 +169,6 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
         </button>:<b>{stealResult.word}</b>)}
     </div>}
     {teams&&<Teams room={room}/>}
-    {next&&<div className="flip-handoff">
-      <span className="flip-next" data-club={teamOf(room,next.id)}>{next.id===room.me?'You’re up next':'Up next · '+next.name}{!!room.endAt&&' in '+seconds+'s'}</span>
-      {canHold&&!!room.endAt&&<button className="small secondary" disabled={busy}
-        onClick={()=>action({type:'flipHold',round:room.round})}><Pause/>Hold recap</button>}
-    </div>}
     {best&&!editable&&<p className="flip-best"><Hand/>{room.players.find(p=>p.id===best)?.name} gave the best clues · +2</p>}
     {editable&&cards.length>0&&<p>Tap a card to correct a score.</p>}
     {(!room.display||cards.length<=8)&&cards.length>0&&<div className="flip-log">
@@ -217,8 +226,8 @@ function Guesser({room,busy,action}:Props){
   if(step==='ready')return <section className="flip-ready">
     <Avatar index={actor.avatar} size={62}/>
     {teams&&<span className="flip-next" data-club={team}>{teamNames[team]} · {stealing?'One card to steal':'Team relay'}</span>}
-    <h1>{room.sharedPhone?actor.name+', you’re up':'Your turn to guess'}</h1>
-    <p>Phone to forehead, screen facing out. {teams?'Only '+teamNames[team]+' gives clues.':'Guess from your friends’ clues.'}</p>
+    <h1>{room.sharedPhone?actor.name+', you’re up':stealing?'Steal a point':'Your turn to guess'}</h1>
+    <p>Phone to forehead, screen facing out. {needsHelp(room)?'Everyone can give clues.':teams?'Only '+teamNames[team]+' gives clues.':'Guess from your friends’ clues.'}</p>
     {teams&&<Teams room={room} roster/>}
     {room.topics.includes(flipAdult)&&<span className="flip-next">{flipAdult}</span>}
     <div className="flip-gestures">

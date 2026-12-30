@@ -55,9 +55,9 @@
 }
 @media(max-width:460px){
  .player .earth-frame{aspect-ratio:1.35}
- .map-tools button{width:34px;height:40px}
+ .map-tools button{width:44px;height:44px}
  .map-tools{padding:3px;gap:0}
- .map-tools>span{font-size:13px}
+ .map-tools>span{font-size:13px;min-width:0}
 }
 /* The first tap zooms in, and a tall phone has room to show more around it. */
 @media(max-width:460px) and (min-height:720px){

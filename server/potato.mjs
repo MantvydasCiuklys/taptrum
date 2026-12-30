@@ -19,7 +19,7 @@ function passTo(room, card, holder) {
 
 export function potatoDeal(room) {
   room.order ??= shuffle(room.players.map(p => p.id))
-  const card = { turn:0, passes:{}, count:0 }
+  const card = { turn:0, passes:{}, count:0, run:0, bestRun:0 }
   passTo(room, card, nextInLine(room))
   return card
 }
@@ -43,6 +43,7 @@ export function submitPotato(room, player, value) {
   if (value !== card.correct) {
     card.misses.push(value)
     card.readyAt = now + 900
+    card.run = 0
     return { correct:false }
   }
   const next = nextInLine(room, player.id)
@@ -50,6 +51,8 @@ export function submitPotato(room, player, value) {
   card.last = { id:player.id, match:card.buttons[value] }
   card.passes[player.id] = (card.passes[player.id] ?? 0) + 1
   card.count++
+  if (!card.misses.length) card.run = (card.run ?? 0) + 1
+  card.bestRun = Math.max(card.bestRun ?? 0, card.run ?? 0)
   passTo(room, card, next)
   return { correct:true }
 }
@@ -63,8 +66,8 @@ export function scorePotato({card,players}) {
 
 export function potatoView(room, reveal) {
   const { holder, prompt, turn, buttons, misses, readyAt, count, last, passes, correct } = room.card
-  const potato = { holder, turn, buttons, count, misses, last }
-  if (reveal) Object.assign(potato, { correct, passes })
+  const potato = { holder, turn, buttons, count, misses, last, run:room.card.run }
+  if (reveal) Object.assign(potato, { correct, passes, bestRun:room.card.bestRun })
   else Object.assign(potato, { next:nextInLine(room, holder), readyAt })
   return { prompt, potato }
 }

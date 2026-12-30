@@ -15,12 +15,16 @@ function Case({room}:{room:Room}){
     <span className="alibi-role"><Fingerprint/>{studying?'The mystery':'Separate interviews'}</span>
     <h1>{room.prompt}</h1>
     <p>{suspects.map(id=>nameOf(room,id)).join(' and ')} say they were at {place}.</p>
-    <div className="alibi-clues">{room.alibi!.details?.map(({topic,question})=>
-      <div key={topic}>{studying?<><LockKeyhole/>{topic}</>:question}</div>)}</div>
+    <div className="alibi-clues">{room.alibi!.details?.map(({topic,question,selections})=>
+      <div key={topic}>{studying?<><LockKeyhole/>{topic}</>:<>
+        {selections!==undefined&&<small>{voteLabel(selections)}</small>}{question}
+      </>}</div>)}</div>
     <p>{studying?(room.alibi!.solo?'Detective, choose all three details to test.':'Detectives, pick a detail to test. The top three make the interview.'):
       'Suspects, answer in silence. Will both remember each detail?'}</p>
   </>
 }
+
+const voteLabel=(votes:number)=>votes?votes+(votes===1?' vote':' votes'):'Random pick'
 
 function Memorize({room,busy,action}:Props){
   const {details=[],place,suspects,solo}=room.alibi!
@@ -43,7 +47,7 @@ function Memorize({room,busy,action}:Props){
     <span className="alibi-role">{suspect?<><LockKeyhole/>Suspect</>:<><ScanSearch/>Detective</>}</span>
     <h1>{suspect?'Remember these details':solo?'Pick three details to test':'Which detail should we test?'}</h1>
     <p className="alibi-incident">{room.prompt}</p>
-    <p>{suspect?'You and '+nameOf(room,partner)+' were at '+place+'. Study in silence.':
+    <p>{suspect?'You and '+nameOf(room,partner)+' were at '+place+'. Study in silence. Ready hides the details.':
       suspects.map(id=>nameOf(room,id)).join(' and ')+' say they were at '+place+'.'}</p>
     <div className={'alibi-clues'+(suspect?' private':'')}>
       {details.map(({topic,remember},i)=>suspect?<div key={topic}><small>{topic}</small>{remember}</div>:
@@ -90,7 +94,8 @@ function Interview({room,busy,action}:Props){
         </button>)}
       </div>
       <h1 aria-live="polite">{detail.question}</h1>
-      <p>{suspect?'Choose the detail you saw.':'Will both suspects remember this one?'}</p>
+      <p>{detail.selections!==undefined&&voteLabel(detail.selections)+' · '}
+        {suspect?'Choose the detail you saw.':'Will both suspects remember this one?'}</p>
       <div className="alibi-options" role="group" aria-label={detail.question}>{choices(index).map((text,i)=>
         <button key={i} aria-pressed={value[index]===String(i)} disabled={busy} onClick={()=>select(index,i)}>{text}</button>)}</div>
       <button className="primary alibi-submit" disabled={!complete||busy}
@@ -112,6 +117,8 @@ function Report({room}:{room:Room}){
     <div className="alibi-report">
       {report.map(({topic,original,replies,both,predicted},i)=>{
         const correct=typeof room.answer==='string'&&Number(room.answer[i])===Number(both)
+        const called=both?predicted:detectives-predicted
+        const mine=replies[suspects.indexOf(room.me)]
         return <article key={topic}>
           <div className={'alibi-detail'+(both?' both':'')}>
             <small>{topic}</small><strong>{original}</strong>
@@ -121,9 +128,11 @@ function Report({room}:{room:Room}){
             <b>{reply??'No reply'}</b>
             {reply===original?<Check aria-label="Correct"/>:<X aria-label="Miss"/>}
           </div>)}
-          {!!detectives&&complete&&<footer>
-            {detective&&room.answer!==undefined?(correct?'You called it · +300':'Missed prediction'):
-              predicted+' of '+detectives+' predicted both right'}
+          {complete&&(!detective||!!detectives)&&<footer>
+            {!detective?(both?'Both remembered · +300':mine===original?'You remembered · +100':'You missed this detail'):
+              room.answer!==undefined?(correct?'You called it · +300':'Missed prediction'):
+              detectives===1?(called?'Detective called it':'Detective missed'):
+              called+' of '+detectives+' detectives called it'}
           </footer>}
         </article>
       })}

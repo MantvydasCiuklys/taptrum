@@ -34,6 +34,7 @@ button.host-choice:hover{border-color:var(--line-hi);background:#ffffff0a}
   .in-room .topbar:has(.library-tools){position:relative}
   .in-room .topbar:has(.library-tools) nav{gap:2px}
   .in-room .topbar .tools-button,.in-room .topbar .room-tools{display:inline-flex;min-width:44px;min-height:44px;padding:0}
+  .in-room .topbar .cast-button,.in-room .topbar .invite-button{min-width:44px;min-height:44px;margin-right:0}
   .in-room .topbar .room-tools span{display:none}
   .in-room .topbar .tools-button[aria-expanded=true]{background:var(--raised);color:white}
   .in-room .tool-actions{

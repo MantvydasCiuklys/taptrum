@@ -5,6 +5,7 @@ import { results as shotResults, validShot } from '../shared/bank.mjs'
 import { moodPoints } from '../shared/mood.mjs'
 import { estimatePoints } from '../shared/estimate.mjs'
 import { flipPlayer } from './flip.mjs'
+import { nextTurnIndex } from './pacing.mjs'
 import { canJudge, finishDebate, playoffView, scorePlayoff } from './social-rounds.mjs'
 export { identityView } from './identity.mjs'
 import { dubBallot, setEffect } from './dub.mjs'
@@ -60,7 +61,7 @@ export function performView(room, seat, reveal) {
 export function flipView(room, seat, reveal) {
   const { card, performance } = room
   const { finished, marks } = performance
-  const flip = { step: card.stage ?? 'live', next: room.order[room.round], finished, best: performance.best }
+  const flip = { step: card.stage ?? 'live', next: room.order[nextTurnIndex(room)], finished, best: performance.best }
   const totals = turnTotals(room)
   if (room.flipTeams) flip.teams = room.flipTeams
   if (performance.stealer) {

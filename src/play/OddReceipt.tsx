@@ -74,19 +74,21 @@ function Report({room}:{room:Room}){
   const hit=room.answer===correct
   const voted=typeof room.answer==='number'
   const own=mine===undefined?undefined:ballot[mine]
-  const names=(ids:string[])=>ids.map(id=>id===room.me?'You':room.players.find(p=>p.id===id)?.name).join(' · ')
+  const names=(ids:string[])=>ids.map(id=>id===room.me?'You':room.players.find(p=>p.id===id)?.name??'Guest').join(' · ')
   const real=ballot[correct!]
   const fake=ballot.map((line,i)=>({...line,i})).filter(line=>line.i!==correct)
-    .sort((a,b)=>b.voters.length-a.voters.length)
+    .sort((a,b)=>b.voters.length-a.voters.length||Math.abs(a.amount-real.amount)-Math.abs(b.amount-real.amount))
+  const big=room.me==='host'
   const bluffs=(lines:typeof fake)=><div className="receipt-bluffs">
     {lines.map(({i,authors,voters,amount})=>
       <div key={i} className={mine===i?'owned':''}>
         <div><b>{money(amount,unit)}</b><span><Users aria-label="Votes"/>{voters.length}</span></div>
-        <span>{authors.length?names(authors):'House bluff'}</span>
+        <span>{authors.length?big&&authors.length>3?authors.length+' writers':names(authors):'House bluff'}</span>
+        {!big&&!!voters.length&&mine!==i&&<span className="receipt-fooled">Fooled {names(voters)}</span>}
       </div>)}
   </div>
-  const big=room.me==='host'
-  const top=fake.filter(({voters})=>voters.length).slice(0,big?4:2)
+  // Even a unanimous vote leaves a good story about everyone's guesses.
+  const top=fake.filter(({voters,authors})=>voters.length||authors.length).slice(0,big?4:2)
   const missed=voted&&!hit?ballot[Number(room.answer)]:undefined
   return <>
     <div className="receipt-total">
@@ -98,9 +100,16 @@ function Report({room}:{room:Room}){
     </div>
     {room.me!=='host'&&<div className="receipt-personal">
       <b>{hit?'You found it!':missed?'You picked '+money(missed.amount,unit)+' from '+(missed.authors.length?names(missed.authors):'the house'):'No vote this time'}</b>
-      {exact?<span>Exact price bonus · +500</span>:own?<span>{own.voters.length?'You fooled '+names(own.voters):'Nobody fell for your bluff'}</span>:null}
+      {exact?<span>Exact price bonus · +500</span>:own?<span>{own.voters.length?
+        'Your '+money(own.amount,unit)+' fooled '+names(own.voters)+' · +'+(own.voters.length*250):
+        'Nobody fell for your '+money(own.amount,unit)+' bluff'}</span>:null}
     </div>}
-    <div className="receipt-real">{real.voters.length?<><Check/>{names(real.voters)} guessed right</>:'Nobody picked the real price'}</div>
+    <div className="receipt-real">{real.voters.length?<><Check/>
+      {big&&real.voters.length>4?real.voters.length+' players':names(real.voters)} guessed right
+    </>:'Nobody picked the real price'}</div>
+    {big&&!!real.authors.length&&<p className="receipt-exact">
+      {real.authors.length>3?real.authors.length+' players':names(real.authors)} named the exact price before voting!
+    </p>}
     {!!top.length&&bluffs(top)}
     {top.length<fake.length&&!room.display&&<details className="receipt-others">
       <summary>More prices <ChevronDown/></summary>{bluffs(fake.filter(line=>!top.includes(line)))}

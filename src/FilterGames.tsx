@@ -3,6 +3,7 @@ import {Check,EyeOff,Users,X} from 'lucide-react'
 import {Picker} from './Picker'
 import {Modal,ModalTitle} from './Dialog'
 import {blank,fits,needs,recoverFilter,type Options,type Need} from './filters'
+import './filter-games.css'
 import type {Game} from './protocol'
 
 const groupSizes=Array.from({length:13},(_,n)=>({

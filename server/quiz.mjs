@@ -32,8 +32,12 @@ function targetLevel(room, offset = 0) {
   // Count only built-in turns. Alternating with a custom pack should
   // still give the group the same arc as a shorter built-in game.
   const turns = room.game === 'quiz' && room.customPacks?.quiz?.mode === 'mix' && room.quizTurns
-  const last = (turns ? turns.length : length) - 1
   const turn = turns ? turns.indexOf(index + 1) : index % length
+  return mixedLevel(turn, turns ? turns.length : length)
+}
+
+function mixedLevel(turn, length) {
+  const last = length - 1
   if (turn <= 0) return 'easy'
   if (turn === last) return 'hard'
   if (turn === last - 1) return 'medium'
@@ -87,14 +91,16 @@ export function quizIndex(cards, groups, randomInt) {
     const topics = []
     groups.forEach(({name}, topic) => {
       if (room.family && !isFamilyTopic('quiz', name)) return
-      const levels = {easy:{size:0,fresh:0},medium:{size:0,fresh:0},hard:{size:0,fresh:0}}
-      const summary = {name,size:0,fresh:0,levels}
-      for (const {level,slot,ids} of byTopic[topic]) {
+      const levels = {easy:{size:0,fresh:0,party:0},medium:{size:0,fresh:0,party:0},hard:{size:0,fresh:0,party:0}}
+      const summary = {name,size:0,fresh:0,party:0,levels}
+      for (const {level,slot,ids,priority} of byTopic[topic]) {
         levels[level].size += ids.length
         levels[level].fresh += counts[slot]
+        if (priority >= 1) levels[level].party += counts[slot]
         if (difficulties.includes(difficulty) && difficulty !== level) continue
         summary.size += ids.length
         summary.fresh += counts[slot]
+        if (priority >= 1) summary.party += counts[slot]
       }
       size += summary.size
       fresh += summary.fresh
@@ -139,10 +145,51 @@ export function quizIndex(cards, groups, randomInt) {
     return ids.filter(id => counts[id] === min)
   }
 
-  // First fulfill the requested difficulty, then favor conversational
-  // questions and rotate categories. Never trade away an unseen card for
-  // a repeat. A nearly exhausted mix can use the remaining levels.
+  // A random category lasts for the entire game. Look ahead so a topic
+  // with thousands of reference cards doesn't beat a full party round.
+  // Use the host's normal history to rotate topics even across rooms.
+  function randomTopics(room, choices, rounds) {
+    if (choices.length < 2 || !rounds) return choices
+    const level = selectedDifficulty(room)
+    const counts = supply(room.history?.quiz)
+    const guests = guestCounts(room)
+    const need = {easy:0, medium:0, hard:0}
+    // Adaptive starts easy and moves at most one level on each answer.
+    // Budget for the longest possible streak at each level.
+    if (level === 'adaptive') difficulties.forEach((key, i) => { need[key] = Math.max(0, rounds - i) })
+    else if (level === 'mixed') for (let i=0; i<rounds; i++) need[mixedLevel(i, rounds)]++
+    else need[level] = rounds
+    const available = new Map(choices.map(topic => [topic.name, topic]))
+    let best = Infinity, least = Infinity, result = []
+    groups.forEach(({name}, i) => {
+      const topic = available.get(name)
+      if (!topic) return
+      const stock = {easy:0, medium:0, hard:0}
+      for (const cell of byTopic[i]) {
+        if (cell.priority < 1 || !counts[cell.slot]) continue
+        if (!guests) stock[cell.level] += counts[cell.slot]
+        else for (const id of cell.ids) if (!guests[id] && !room.history?.quiz?.draws[id]) stock[cell.level]++
+      }
+      const short = difficulties.reduce((n, key) => n + Math.max(0, need[key] - stock[key]), 0)
+      const played = Math.floor((topic.size - topic.fresh) / rounds)
+      if (short < best || (short === best && played < least)) {
+        result = []
+        best = short
+        least = played
+      }
+      if (short === best && played === least) result.push(topic)
+    })
+    return result
+  }
+
+  // In a mix it is better to change the pace for a few turns than to
+  // serve encyclopedia entries while authored questions are still fresh.
+  // Fixed levels were filtered by forLevel. Adaptive follows the table.
   function pickCell(options, target, recent, adaptive) {
+    if (!adaptive) {
+      const party = options.filter(cell => cell.priority >= 1)
+      if (party.length) options = party
+    }
     const exact = options.filter(cell => cell.level === target)
     if (exact.length) options = exact
     else if (adaptive) {
@@ -166,11 +213,11 @@ export function quizIndex(cards, groups, randomInt) {
   // Prefer a cell with at least one card nobody has seen. If every
   // host-fresh card overlaps a guest's history, fall back to comparing
   // guest counts across the full pool. Custom packs also need that path.
-  function freshPool(room, names, previous) {
+  function freshPool(room, names, previous, widen) {
     if (room.customPacks?.[room.game]) return
     const counts = supply(previous)
     const choices = matching(forLevel(room), names).filter(cell => counts[cell.slot])
-    if (!choices.length) return
+    if (!choices.length || (widen && !choices.some(cell => cell.priority >= 1))) return
     const guests = guestCounts(room)
     const available = guests ? choices.filter(cell =>
       cell.ids.some(id => !previous.draws[id] && !guests[id])) : choices
@@ -201,7 +248,7 @@ export function quizIndex(cards, groups, randomInt) {
     const turns = room.game === 'quiz' && room.customPacks?.quiz?.mode === 'mix' && room.quizTurns
     return variedPick(cards, ids, recent, randomInt, turns ? turns.indexOf(round) : round - 1)
   }
-  return {browse, pool, freshPool, pick, remember}
+  return {browse, pool, freshPool, pick, remember, randomTopics}
 }
 
 // Final soft preference only. Host and guest history, category, difficulty,

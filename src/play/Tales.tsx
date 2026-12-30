@@ -35,14 +35,24 @@ type NumbersProps={
 function Numbers({lie,pick,counts,choose,busy,voters,hunch,mark,notes}:NumbersProps){
   const editing=!!choose&&lie!==undefined
   const tap=mark??choose
+  if(choose&&notes?.some(note=>note.trim()))return <ol className="tale-cues" aria-label="Vote using your private notes">
+    {statements.map(i=>{
+      const text=notes[i].trim()
+      return <li key={i}>
+        <button className={hunch===i?'marked':''} disabled={busy} onClick={()=>choose(i)}>
+          <b>{i+1}</b><span>{text||'Statement '+(i+1)}</span>
+          {hunch===i&&<small>Hunch</small>}
+        </button>
+      </li>
+    })}
+  </ol>
   return <ol className="tale-numbers" aria-label={editing?'Pick your lie':mark?'Mark a private hunch':'Statements'}>
     {statements.map(i=>{
       const selected=pick===i
       const marked=hunch===i&&pick===undefined
       const active=editing?i===lie:mark?marked:selected
       const kind=lie===undefined?'':i===lie?'Lie':'Truth'
-      const note=notes?.[i]?.trim()
-      const label='Statement '+(i+1)+(kind?', '+kind:'')+(note?', '+note:'')+(marked?', your hunch':'')
+      const label='Statement '+(i+1)+(kind?', '+kind:'')+(marked?', your hunch':'')
       const count=counts?.[i]
       const body=<>
         <Bubble/>
@@ -56,7 +66,6 @@ function Numbers({lie,pick,counts,choose,busy,voters,hunch,mark,notes}:NumbersPr
           aria-label={label} aria-pressed={active}
           onClick={()=>{if(mark||!active)tap(i)}}>{body}</button>:
           <div className="tale-card">{body}</div>}
-        {note&&<span className="tale-cue">{note}</span>}
         {count!==undefined&&<span className="tale-count">{count} {count===1?'vote':'votes'}</span>}
         {voters?.(i)}
       </li>
@@ -159,10 +168,10 @@ function Story({room,busy,action}:Props){
           'Your hunch is #'+(hunch+1)+'. No vote sent yet.'}</p>
         <details className="tale-notes">
           <summary><NotebookPen/>Private notes<ChevronDown/></summary>
-          <p>For this vote only. Saved nowhere else.</p>
+          <p>Only you see these. They disappear after voting.</p>
           {statements.map(i=><label key={i}>
             <span>{i+1}</span>
-            <input type="text" value={notes[i]} maxLength={26} autoComplete="off" spellCheck={false}
+            <input type="text" value={notes[i]} maxLength={26} autoComplete="off" autoCorrect="off" spellCheck={false}
               placeholder="Memory cue" aria-label={'Private note for statement '+(i+1)}
               onChange={e=>setNotes(notes.map((text,n)=>n===i?e.target.value:text))}/>
           </label>)}

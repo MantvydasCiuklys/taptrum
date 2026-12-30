@@ -101,8 +101,8 @@
   border-radius:16px;background:#ffffff04;border:1px dashed var(--line-hi);
   margin-top:14px;padding:clamp(24px,5cqi,57px) 10px
 }
-.buzz-empty>div{gap:0;margin-bottom:13px}
-.buzz-empty .avatar{box-shadow:0 0 0 3px #17171a}
+.buzz-empty>div{width:100%;gap:0;margin-bottom:13px}
+.buzz-empty .avatar{flex-shrink:1;min-width:0;aspect-ratio:1;height:auto!important;box-shadow:0 0 0 3px #17171a}
 .buzz-empty .avatar+.avatar{margin-left:-8px}
 .on-tv .buzz-empty p{color:var(--light);font-weight:580}
 .buzz-empty>span{display:block;margin-top:4px;color:var(--text);font-size:clamp(14px,1.65cqi,18px)}

@@ -52,7 +52,7 @@ import { bankPot } from './vault.mjs'
 import { handHosting, hostAway, hostOffline } from './hosting.mjs'
 import { answerClaim, pendingClaims } from './rejoin.mjs'
 import { spectatorView } from './spectators.mjs'
-import { acknowledge, canStart, checking, essentialPlayer, newFlow, pacingView, readyDelay, startCheck } from './pacing.mjs'
+import { acknowledge, canStart, checking, essentialPlayer, newFlow, nextTurnIndex, pacingView, readyDelay, startCheck } from './pacing.mjs'
 import { postcards, forgetPostcards, makePostcard } from './postcards.mjs'
 import { toggleErrands, changeErrand, errandView } from './errands.mjs'
 export { check, InvalidAction } from './rules.mjs'
@@ -272,7 +272,8 @@ export function roomState(room, seat) {
   // Give the next performer a moment to prepare. Flip It and Plot Twist
   // announce their own turns, and a shared phone passes from hand to hand.
   if (rulesFor(room).rotates && !['flip', 'plot'].includes(game) && (phase === 'play' || phase === 'reveal')) {
-    const next = room.players.find(p => p.id === room.order[round] && p.token !== null)
+    const nextId = room.order[takesTurns(room) ? nextTurnIndex(room) : round]
+    const next = room.players.find(p => p.id === nextId && p.token !== null)
     if (next) base.nextUp = next.id
   }
   if (room.sharedPhone) base.sharedPhone = true
@@ -596,9 +597,11 @@ const takesTurns = room => !!rulesFor(room).rotates && !room.sharedPhone && !['p
 function postponeAbsent(room) {
   if (!takesTurns(room)) return
   const { order, round } = room
-  const here = id => room.players.some(p => p.id === id && p.token !== null && online(p))
-  const next = order.findIndex((id, i) => i >= round && here(id))
-  if (next > round) order.splice(round, 0, ...order.splice(next, 1))
+  const next = nextTurnIndex(room)
+  if (next > round) {
+    if (room.flipTeams) [order[round], order[next]] = [order[next], order[round]]
+    else order.splice(round, 0, ...order.splice(next, 1))
+  }
 }
 
 // Once only people who left without saying so have turns to come, end the
@@ -968,9 +971,21 @@ function selectGame(room, game, options, seat) {
   delete room.unpicked
 }
 
+const reservedSeats = room => [...room.players, ...(room.waiting ?? [])].filter(p => p.token !== null)
+
+// Before a guest joins, share only when they can take a seat. Never expose
+// the roster, game settings or the contents of a round on an invite link.
+export function inviteStatus(room) {
+  if (room.sharedPhone) return 'sharing'
+  if (room.locked) return 'locked'
+  if (reservedSeats(room).length >= 12) return 'full'
+  if (openRoster(room)) return room.phase === 'lobby' ? 'lobby' : 'live'
+  return joinsNextRound(room) ? 'nextRound' : 'nextGame'
+}
+
 export function joinPlayer(room, action) {
   check(!room.sharedPhone, 'This game is sharing one phone. Join when the lobby reopens.')
-  const reserved = [...room.players, ...(room.waiting ?? [])].filter(p => p.token !== null)
+  const reserved = reservedSeats(room)
   const name = cleanText(action.name, 16)
   const retryId = action.type === 'join' && typeof action.attempt === 'string' && /^[a-f0-9]{48}$/.test(action.attempt) ? action.attempt : null
   // A phone may retry after its first reply was lost. Match only the same

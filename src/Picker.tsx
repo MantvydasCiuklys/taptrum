@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react'
 import {Check, ChevronDown} from 'lucide-react'
+import './picker.css'
 import {
   autoUpdate, flip, FloatingFocusManager, FloatingPortal, hide, offset, shift, size,
   useClick, useDismiss, useFloating, useInteractions, useListNavigation, useRole, useTypeahead,

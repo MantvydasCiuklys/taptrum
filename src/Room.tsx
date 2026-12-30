@@ -240,7 +240,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     {room.fromFriend&&!room.pausedMs&&<p className="from-friend"><PenLine/>Written by someone in this room</p>}
     <div className="gameplay" hidden={!!room.pausedMs} inert={!!room.pausedMs}>
       {room.questionReview?.state==='void'?<VoidResult room={room}/>:
-        <Round key={room.gameInstance+'-'+room.round+'-'+(room.game==='tales'?room.me:room.stage)+(room.replacement?'-replacement':'')} {...props}/>}
+        <Round key={room.gameInstance+'-'+room.round+'-'+(room.game==='tales'||room.game==='brain'?room.me:room.stage)+(room.replacement?'-replacement':'')} {...props}/>}
       {reveal&&room.questionReview&&<QuestionReview key={room.position} {...props}/>}
       {untimed&&room.game!=='buzzer'&&host&&!reveal&&<JoinCard room={room} live/>}
     </div>
@@ -251,7 +251,9 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
         :'Too few players remain for another round. You can still see the results.'}
     </p>}
     {room.pausedMs?null:host?<div className="host-action">
-      <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
+      <button className="text-button" aria-label="Back to lobby" onClick={returnLobby}>
+        <ArrowLeft/><span>Back to lobby</span><span className="lobby-short">Lobby</span>
+      </button>
       {step.status&&<span className="answer-status"><AnswerFaces players={eligible}/>
         <span>{answered} / {eligible.length} {step.status}</span>{holdouts.length>0&&<em>Waiting for {holdouts.join(' and ')}</em>}
         {!stuck&&gone.length>0&&<em className="gone"><WifiOff/>{gone.length>2?gone.length+' phones':gone.map(p=>p.name).join(' and ')} reconnecting</em>}</span>}

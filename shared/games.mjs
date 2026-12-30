@@ -53,7 +53,7 @@ export const games = {
     title:'One Word Story',min:3,duration:'4 min',seconds:12,rounds:1,lengths:[1,2,3],
     tags:['Creative','Words','Social'],color:'#98bbff',
     line:'Build a story together. Slip in your secret word without getting caught.',
-    rules:'Take turns adding one word at a time. You get three turns to sneak in your secret word. Then look at another writer’s words and guess their secret. They might have left it out!',
+    rules:'Add one word per turn. You can draft ahead, then send it on your turn. You get three chances to slip in your secret word. At the end, guess another writer’s secret. They might have left it out!',
     scoring:'Using your word earns 400. Earn 300 more if someone guessed and nobody caught you. A correct guess earns another 300.',
   },
   brain: {
@@ -74,7 +74,7 @@ export const games = {
     title:'Hot Potato',min:2,duration:'3 min',seconds:25,rounds:5,lengths:[3,5,7,10],
     tags:['Quick play','Words','Skill'],color:'#ffaa61',
     line:'Tap the matching word to pass the potato before time runs out.',
-    rules:'Only the player holding the potato can tap. Pick the word that fits the category to pass it on. A wrong tap freezes your buttons for a moment. Keep passing until the timer runs out.',
+    rules:'Pick the matching word to pass the potato. A wrong tap freezes your buttons for a moment. Only the holder can pass. While you wait, play along privately for fun. Keep passing until the timer runs out.',
     scoring:'Each pass earns 100 points. Pass at least once and end the round without the potato for 200 more.',
   },
   link: {

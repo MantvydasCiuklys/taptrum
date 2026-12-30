@@ -12,16 +12,13 @@ import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
 import {Safety} from './Safety'
 import {surviveTranslation} from './translated'
-import {Remote} from './Remote'
 import TvButton from './TvButton'
 import HeaderTools from './HeaderTools'
-import RoomControls from './RoomControls'
-import ErrandButton from './Errands'
 import { TakeOver } from './Handoff'
 import Midnight from './Midnight'
 import {Toast} from './Toast'
 import {ComingBack,HostAway,Invite,OpenRoom,PassOn,Reserved} from './Arrivals'
-import { HowTo, Join, type Return } from './Home'
+import { Join, type Arrival, type Return } from './Home'
 import { games } from './games'
 import {accountsAvailable,chosenGroup,returnToSaving,saver,seatCall,session,wasSaving} from './groups'
 import {syncPreview} from './previewLinks'
@@ -40,13 +37,14 @@ import './room.css'
 import './lobby.css'
 import './library.css'
 import './farewell.css'
-// Keep both small control styles in the shell so the browser doesn't have
-// to wait for a second stylesheet request before showing the game shelf.
-import './picker.css'
-import './filter-games.css'
 
 const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : retryQuickly(io({autoConnect:false}))
 const TvReceiver=lazy(()=>import('./TvReceiver'))
+const HowTo=lazy(()=>import('./HowTo'))
+const GettingStarted=lazy(()=>import('./GettingStarted'))
+const Remote=lazy(()=>import('./Remote').then(mod=>({default:mod.Remote})))
+const RoomControls=lazy(()=>import('./RoomControls'))
+const ErrandButton=lazy(()=>import('./Errands'))
 const SharedDisplay=lazy(()=>import('./TvStage'))
 const loadLibrary=()=>import('./Library')
 const television=import.meta.env.VITE_TRANSPORT!=='cloud' && /^\/tv\/?$/.test(location.pathname)
@@ -54,6 +52,20 @@ const loadLobby=()=>import('./Lobby')
 const loadStage=()=>import('./Room')
 const Lobby=lazy(loadLobby)
 const Stage=lazy(loadStage)
+
+// People joining a game in progress may wait through several rounds.
+// Fetch only the next screen while they type, and skip speculative
+// downloads on metered connections or closed invites.
+async function checkInvite(code:string):Promise<Arrival|undefined>{
+  if(import.meta.env.VITE_TRANSPORT==='cloud')return
+  const reply:Ack&{arrival?:Arrival}=await socket.timeout(8_000).emitWithAck('action',{type:'invited',code})
+  if(reply.error?.startsWith('Room not found'))return 'missing'
+  if((reply.arrival==='lobby'||reply.arrival==='live')&&
+    !(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData){
+    void (reply.arrival==='lobby'?loadLobby:loadStage)().catch(()=>{})
+  }
+  return reply.arrival
+}
 const Account = accountsAvailable
   ? lazy<React.ComponentType>(()=>import('./Account').catch(()=>({default:()=>null})))
   : null
@@ -109,20 +121,6 @@ function App(){
 
   // The offer to return ends once this tab has a room of its own.
   useEffect(()=>{if(seated)setHeld(null)},[!!seated])
-  // The rest of the room is a second download. Fetch it while a guest types
-  // their name, so a slow connection doesn't hold them up after they join.
-  useEffect(()=>{
-    if(panel==='join'&&joinCode)void loadLobby().then(loadStage).catch(()=>{})
-  },[panel])
-  // Say that an invite is out of date before its guest fills in a name.
-  useEffect(()=>{
-    if(panel!=='join'||joinCode.length!==4||seated)return
-    let current=true
-    void socket.timeout(20_000).emitWithAck('action',{type:'invited',code:joinCode}).then((reply:Ack)=>{
-      if(current&&reply.error?.startsWith('Room not found'))setError('Room not found. It may have closed. Ask the host for the new code.')
-    }).catch(()=>{})
-    return ()=>{current=false}
-  },[panel])
   // Keep asking until the host answers. The server remembers this connection.
   useEffect(()=>{
     if(!back?.asking)return
@@ -470,7 +468,7 @@ function App(){
       <button className="icon" onClick={goHome} aria-label="Close"><X/></button>
     </div></header>
     <main className="invite-sheet">
-      <Join linked back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>
+      <Join linked checkInvite={checkInvite} back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
     </main>
   </div>
@@ -493,13 +491,15 @@ function App(){
       {!seated&&!restoring&&<div className="search-slot" ref={setSearchSlot}/>}
       <nav aria-label="Game controls">
         {host&&room&&!room.locked&&!room.sharedPhone&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room} action={action} busy={busy||offline}/>}
-        {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy||offline} back={()=>show('lobby')}/>}
+        {room&&room.me===room.remote&&(room.phase==='play'||room.phase==='reveal')&&<Suspense fallback={null}>
+          <Remote key={room.position} room={room} action={action} busy={busy||offline} back={()=>show('lobby')}/>
+        </Suspense>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
           <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending} music={on=>action({type:'music',on})}/>}
-        {host&&room&&!room.sharedPhone&&<RoomControls room={room} action={action} busy={busy||offline}/>}
+        {host&&room&&!room.sharedPhone&&<Suspense fallback={null}><RoomControls room={room} action={action} busy={busy||offline}/></Suspense>}
         <HeaderTools compact={(!seated&&!restoring)||!!host||!!room?.errands}>
           <button className="head-help" onClick={()=>show('help')} aria-label="How to play" title="How to play"><CircleHelp/><span>How to play</span></button>
-          {room?.errands&&<ErrandButton compact room={room} action={action} busy={busy||offline}/>}
+          {room?.errands&&<Suspense fallback={null}><ErrandButton compact room={room} action={action} busy={busy||offline}/></Suspense>}
           <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}<span>{sfx?'Mute sound':'Enable sound'}</span></button>
           {room?.me==='host'&&!room.tvConnected&&!room.sharedPhone&&<BackgroundMusic room={room}/>}
           {document.fullscreenEnabled&&<button className="icon expand" onClick={expand} aria-label={full?'Exit fullscreen':'Enter fullscreen'} title={full?'Exit fullscreen':'Enter fullscreen'}>{full?<Minimize/>:<Maximize/>}<span>{full?'Exit fullscreen':'Enter fullscreen'}</span></button>}
@@ -545,8 +545,10 @@ function App(){
           <button className="secondary" onClick={()=>show(null)}>Stay in {seated.code}</button>
         </div>
       </>}
-      {panel==='help'&&<HowTo game={room?.unpicked?undefined:room?.game} options={room??undefined}/>}
-      {panel==='join'&&<Join back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>}
+      {panel==='help'&&<Suspense fallback={<ModalTitle>How to play</ModalTitle>}>
+        {room&&!room.unpicked?<HowTo game={room.game} options={room}/>:<><ModalTitle>How to play</ModalTitle><GettingStarted/></>}
+      </Suspense>}
+      {panel==='join'&&<Join checkInvite={checkInvite} back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>}
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>

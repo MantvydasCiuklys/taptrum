@@ -22,8 +22,15 @@ function Holder({room,id,current=false}:{room:Room;id?:string;current?:boolean})
 }
 
 function Live({room,action,busy}:Props){
-  const {holder,next,buttons,turn,count,misses,last,readyAt=0}=room.potato!
+  const {holder,next,buttons,turn,count,misses,last,readyAt=0,run=0}=room.potato!
   const mine=holder===room.me
+  const watching=!mine&&room.me!=='host'&&!room.practice&&!!next
+  // A spectator's pick stays on this phone. The answer comes from the
+  // public pass record only after the holder finds the match.
+  const [pick,predict]=useState<{holder:string;turn:number;text:string}>()
+  const picked=pick?.turn===turn
+  const previous=pick?.turn===turn-1&&pick.holder===last?.id
+  const called=previous&&pick.text===last?.match
   const [unlocked,setUnlocked]=useState(0)
   const frozen=readyAt>room.serverNow&&unlocked!==readyAt
   useEffect(()=>{
@@ -36,7 +43,8 @@ function Live({room,action,busy}:Props){
   },[mine,turn,room.practice])
   const status=!next?'Waiting for another player to reconnect.':
     frozen?mine?'Miss! Try again in a moment.':nameOf(room,holder)+' missed.':
-      mine?'Your turn. Tap to pass!':next===room.me?'Get ready. You’re next!':nameOf(room,holder)+' has the potato.'
+      mine?'Your turn. Tap to pass!':next===room.me?'Get ready. You’re next!':
+        watching?(picked?'Your private pick':'Play along for fun'):nameOf(room,holder)+' has the potato.'
   return <div className={'potato-live'+(mine?' active':'')+(frozen?' frozen':'')}>
     <div className="potato-rail">
       <Holder room={room} id={holder} current/>
@@ -54,18 +62,23 @@ function Live({room,action,busy}:Props){
         return mine?<button key={i} className={miss?'missed':''} disabled={busy||miss||frozen||!next}
           onClick={()=>action({type:'answer',round:room.round,value:i},ack=>{
             if(ack.ok)play(ack.correct?'correct':'wrong')
-          })}>{content}</button>:<div key={i} className={miss?'missed':''}>{content}</div>
+          })}>{content}</button>:watching?
+          <button key={i} className={'potato-practice'+(miss?' missed':'')} disabled={picked||miss}
+            aria-label={'Play along with '+word} aria-pressed={picked&&word===pick.text}
+            onClick={()=>predict({turn,holder,text:word})}>{content}</button>:
+          <div key={i} className={miss?'missed':''}>{content}</div>
       })}
     </div>
     <div className="potato-feed">
-      <span>{last?<>{nameOf(room,last.id)} passed with <b>{last.match}</b></>:'One clock for everyone'}</span>
-      <strong>{count} {count===1?'pass':'passes'}</strong>
+      <span>{last?<>{called?'You called it! ':previous?'It was ':nameOf(room,last.id)+' passed with '}<b>{last.match}</b></>:
+        watching?'Only the holder scores':'One clock for everyone'}</span>
+      <strong>{run>2?run+' in a row':count+(count===1?' pass':' passes')}</strong>
     </div>
   </div>
 }
 
 function Report({room}:{room:Room}){
-  const {holder,buttons,correct,passes={},count}=room.potato!
+  const {holder,buttons,correct,passes={},count,bestRun=0}=room.potato!
   const mine=room.me===holder
   const name=nameOf(room,holder)
   const own=passes[room.me]??0
@@ -73,6 +86,7 @@ function Report({room}:{room:Room}){
     <span><Flame/>Time’s up · {count} {count===1?'pass':'passes'}</span>
     <h1>{mine?'You got caught!':name+' got caught!'}</h1>
     <div className="potato-last"><span>{room.prompt}</span><strong>{buttons[correct!]}</strong></div>
+    {bestRun>1&&<p className="potato-record">Best run · {bestRun} clean passes in a row</p>}
     {room.me!=='host'&&<p>{own?own+(own===1?' pass':' passes')+' · +'+(own*100)+(mine?'':' and +200 for escaping'):
       mine?'Pass it faster next time.':'No passes for you this round.'}</p>}
   </div>

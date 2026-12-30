@@ -1,15 +1,19 @@
 import {useEffect,useState} from 'react'
 import type {Room} from '../protocol'
+import {circuits} from '../../shared/story.mjs'
 
 // Keep a single unfinished entry in this tab, never in the shared room or
 // in long-term preferences. Pausing the clock doesn't change the entry.
 const storage='taptrum-entry'
-// An on-deck writer can type a word before their turn. Keep it across
-// the handoff and a reload, but never into their next lap or the vote.
-function storyTurn(room:Room){
+// Draft for the next turn assigned to this seat, even while several
+// friends are writing. A skipped turn mustn't carry into another lap.
+export function storyTurn(room:Room){
   if(room.stage!=='compose'||!room.story)return
   const {step,order}=room.story
-  return step+Number(order[(step+1)%order.length]===room.me)
+  const seat=order.indexOf(room.me)
+  if(seat<0)return
+  const turn=step+(seat+order.length-step%order.length)%order.length
+  return turn<order.length*circuits?turn:undefined
 }
 const entryKey=(room:Room)=>[room.code,room.me,room.gameInstance,room.round,storyTurn(room)??room.stage??room.shop?.pick,room.frame?.step].join('.')+
   (room.replacement?'.replacement':'')

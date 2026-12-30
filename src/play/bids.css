@@ -176,4 +176,5 @@
  .sample-side .auction.bidding .auction-actions{grid-column:1/-1}
 }
 
+.lot-value{flex:none;white-space:nowrap}
 .lot-value small{font-size:.68em;font-weight:600;color:var(--text)}
