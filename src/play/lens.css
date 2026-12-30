@@ -61,6 +61,9 @@
 /* Rotate the cropped window as a unit so its detail stays in frame. */
 .lens-photo.lens-turn{transform:rotate(90deg)}
 .lens-shadow img{filter:brightness(0) invert(.92);transform:scale(.91)}
+/* Switch straight to the color detail. A zoom from the full silhouette
+   would briefly show the entire answer before the first hint. */
+.lens-photo.lens-color-hint img{transition:none}
 .lens-intro .lens-suggest strong{color:var(--accent);font-weight:640}
 .lens-tile.suggested::after{box-shadow:inset 0 0 0 2px var(--accent)}
 .lens-tile.suggested .lens-number{background:var(--accent);color:#15151a}

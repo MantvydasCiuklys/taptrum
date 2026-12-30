@@ -50,7 +50,8 @@ function Picture({tile,full,ready}:{tile:CloseUp;full:boolean;ready?:(ok:boolean
   const [attempt,retry]=useState(0)
   const src=itemArt(tile.item)+(attempt?'?retry='+attempt:'')
   const twist=!full&&!failed&&!tile.removed.length?tile.variation:undefined
-  return <span className={'lens-photo'+(twist?' lens-'+twist:'')}>
+  const detail=!full&&tile.variation==='shadow'&&tile.removed.length===1
+  return <span className={'lens-photo'+(twist?' lens-'+twist:detail?' lens-color-hint':'')}>
     {failed?ready?<button className="secondary" onClick={()=>{error(false);retry(attempt+1)}}>
       <RefreshCw/>Retry image
     </button>:<ImageOff aria-label="Image unavailable"/>:
