@@ -78,6 +78,7 @@ dialog.photo-cover{width:min(564px,94vw);text-align:left}
 .photo-label{font-size:15px;min-height:42px;width:100%;padding:6px 10px}
 .photo-label>b,.photo-label>.face{min-width:0;margin-right:auto;font-size:inherit;font-weight:610}
 .photo-label .face{gap:7px;flex-shrink:1}
+.photo-label .face .name{white-space:normal;overflow-wrap:anywhere;line-height:1.16}
 .photo-label .face .avatar{width:26px!important;height:26px!important}
 .photo-label>strong{flex-shrink:0;gap:4px;font-weight:600}
 .photo-label>strong svg.lucide{width:16px;height:16px;color:#b5b5bf}

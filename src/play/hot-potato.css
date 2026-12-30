@@ -21,7 +21,7 @@
 .potato-holder>div{flex:1;min-width:0;display:grid;gap:2px}
 .potato-holder small{font-size:clamp(13px,3.8cqi,18px);font-weight:550}
 .potato-holder b{
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;
+ overflow-wrap:anywhere;color:#fff;
  font:660 clamp(16px,4.65cqi,26px)/1.16 var(--display);letter-spacing:-.02em
 }
 .potato-holder.me{border-color:var(--accent)}

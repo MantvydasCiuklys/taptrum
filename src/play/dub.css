@@ -27,6 +27,8 @@
 .dub-projection .dub-audio{display:flex;align-items:center;gap:6px;justify-content:center;margin:10px auto 0}
 .dub-audio svg.lucide{width:15px;height:15px}
 .dub-stage .dub-ballot h1{font-size:clamp(20px,2.3cqi,30px);margin:0 0 16px}
+.dub-stage .dub-ballot h1:has(.dub-page){display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.dub-page{font:620 clamp(17px,2cqi,24px)/1.2 var(--body);letter-spacing:-.015em;color:var(--accent)}
 .dub-takes{display:grid;grid-template-columns:1fr;gap:8px}
 .dub-take{display:flex;align-items:stretch;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:13px}
 .dub-vote{flex:1;align-items:center;justify-content:flex-start;padding:11px 12px;gap:12px;text-align:left;line-height:1.35;min-height:53px;min-width:0;font-size:clamp(16px,1.55cqi,22px);font-weight:540;border-radius:12px}
@@ -40,6 +42,7 @@
 .dub-won .dub-credit>span:last-child{color:var(--lime)}
 .dub-credit{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;color:#ceceda;font-size:13px;margin-top:6px}
 .dub-credit .face{min-width:0;gap:6px;max-width:100%}
+.dub-credit .face .name{white-space:normal;line-height:1.15;overflow-wrap:anywhere}
 .dub-credit .face .avatar{width:20px!important;height:20px!important}
 .dub-credit>span:last-child{display:flex;align-items:center;gap:5px}
 .dub-replay{border-left:1px solid var(--line);color:#d8d8e4;width:43px;flex-shrink:0;border-radius:0 12px 12px 0}
@@ -52,11 +55,12 @@
   .host .dub-long{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:28px}
   .host .dub-long .dub-takes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .host .dub-long .dub-vote{font-size:clamp(15px,1.4cqi,19px);padding:10px;gap:8px}
-  /* On a full reel, keep the author alongside the line to leave room
-     for the scoreboard without scaling the whole screen down. */
-  .host .dub-credits .dub-vote>span{display:grid;grid-template-columns:minmax(0,1fr) clamp(78px,7.4cqi,108px);gap:8px;align-items:center}
-  .host .dub-credits .dub-vote .dub-credit{display:grid;grid-template-columns:1fr;gap:3px;margin:0;min-width:0}
-  .host .dub-credits .dub-vote .dub-credit .face{font-size:18px;gap:3px}
+  /* Put the full credit beneath the line, with votes on the right. */
+  .host .dub-credits{grid-template-columns:minmax(0,.74fr) minmax(0,1.26fr);gap:22px}
+  .host .dub-credits .dub-vote{line-height:1.22;padding:5px 9px}
+  .host .dub-credits .dub-replay{width:48px}
+  .host .dub-credits .dub-vote .dub-credit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:3px}
+  .host .dub-credits .dub-vote .dub-credit .face{font-size:16px;gap:3px;justify-content:start}
   .host .dub-credits .dub-vote .dub-credit .face .avatar{display:none}
   .host .dub-credits .dub-credit>span:last-child{font-size:17px;white-space:nowrap}
   .host .dub-credits .dub-credit .lucide-trophy{display:none}

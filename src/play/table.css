@@ -78,6 +78,7 @@
 }
 .dinner-board .mine .dinner-chair{box-shadow:0 0 0 2px var(--accent)}
 .dinner-board .mine .dinner-name{color:var(--accent)}
+.dinner-short{display:none}
 .dinner-board .settled .avatar,.dinner-board .away .avatar{opacity:.63}
 .dinner-board .picked .dinner-chair,.dinner-board .negotiating .dinner-chair{
   box-shadow:0 0 0 2px var(--lime),0 0 0 7px #d2ff5416
@@ -132,7 +133,8 @@
   .dinner-board button{gap:3px}
   .dinner-chair{border-width:2px}
   .dinner-name{padding:2px 4px}
-  .dinner-board:not(.seat-list) .dinner-surname{display:none}
+  .dinner-board:not(.seat-list) .dinner-full{display:none}
+  .dinner-board:not(.seat-list) .dinner-short{display:inline}
   .dinner-top svg.lucide{margin-bottom:2px}
   .dinner-secret,.dinner-requests{padding:11px 13px}
   .dinner-controls button{font-size:15px}
@@ -236,7 +238,7 @@
     width:min(28%,calc(2 * var(--seat-x)),calc(200% - 2 * var(--seat-x)))
   }
   .tv-game .dinner:has(.dinner-outcome) .dinner-board .dinner-name{
-    font-size:18px;line-height:1.08;white-space:normal;text-wrap:balance;overflow-wrap:normal;
+    font-size:18px;line-height:1.08;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;
     font-weight:610;letter-spacing:-.035em;padding-inline:2px
   }
   .tv-game .dinner:has(.dinner-outcome) .dinner-board{min-height:386px;--chair:46px}

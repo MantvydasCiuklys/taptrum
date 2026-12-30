@@ -12,14 +12,24 @@ function name(room:Room,id:string){
   return room.players.find(p=>p.id===id)?.name??'Guest'
 }
 
-// The narrow rim can use first names, provided they identify one seat.
-// The list, request and accessible label always use the full name.
+// Avoid two indistinguishable “Alex…” seats on a small screen. The list,
+// request and accessible label always use the full name.
 function rimName(room:Room,player:Player){
   if(player.id===room.me)return 'You'
-  const first=player.name.split(' ')[0]
-  if(first===player.name||room.players.some(p=>p.id!==player.id&&
-    p.name.split(' ')[0].toLowerCase()===first.toLowerCase()))return player.name
-  return <>{first}<span className="dinner-surname">{player.name.slice(first.length)}</span></>
+  const full=player.name
+  const short=(name:string)=>{
+    const [first,...rest]=name.split(' ')
+    return rest.length?Array.from(first).slice(0,4).join('')+' '+Array.from(rest.at(-1)!)[0]+'.':first
+  }
+  const peers=room.players.filter(p=>p.id!==player.id&&p.name.slice(0,4).toLowerCase()===full.slice(0,4).toLowerCase())
+  const first=full.split(' ')[0]
+  let label=peers.length?short(full):first
+  if(peers.length&&(label.length>8||peers.some(p=>short(p.name).toLowerCase()===label.toLowerCase()))){
+    const letters=Array.from(full)
+    label=letters.slice(0,3).join('')+'…'+letters.slice(-3).join('')
+  }
+  if(label===full)return full
+  return <><span className="dinner-full">{full}</span><span className="dinner-short">{label}</span></>
 }
 
 function objective(room:Room,goal:TableGoal){

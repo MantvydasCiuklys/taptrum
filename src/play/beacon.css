@@ -48,7 +48,7 @@
   .beacon-controls button[aria-pressed=false]:enabled:hover{border-color:var(--aqua);color:var(--aqua)}
 }
 .beacon-crew li{justify-content:space-between;gap:9px;padding:.47em .65em;font-size:clamp(14px,1.8cqi,22px);font-weight:640}
-.beacon-crew li>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.beacon-crew li>span{overflow-wrap:anywhere;line-height:1.12;text-align:left}
 .beacon-crew li>span.long{font-size:.875em}
 .beacon-crew li:only-child{grid-column:1/-1}
 .beacon-crew li:has(b:nth-child(4)){flex-wrap:wrap}
@@ -134,7 +134,7 @@
   .room.match.player .beacon-stage:has(.beacon-controls>:nth-child(3)) .beacon-panel{gap:7px}
 }
 .tv-game .beacon-stage .beacon-crew li{font-size:clamp(18px,1.9cqi,23px)}
-.tv-game .beacon-stage .beacon-crew span.long{font-size:1em}
+.tv-game .beacon-stage .beacon-crew span.long{font-size:.96em;letter-spacing:-.025em}
 @media(max-height:490px) and (orientation:landscape){
  .room.match.player:has(.beacon-stage){padding-block:4px;max-width:850px;width:94%}
  .room.match.player:has(.beacon-stage) .gameplay{margin-block:19px 6px}

@@ -59,6 +59,7 @@
 .booth-listen{flex:1;min-width:0;justify-content:start;padding:5px 2px;min-height:46px;border-radius:7px}
 .booth-listen>svg.lucide{width:17px}
 .booth-listen .face{min-width:0}
+.booth-listen .face .name{white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.16}
 .booth-listen .booth-bars{max-width:none;height:30px;gap:1px;color:#8f8f99}
 .booth-listen .booth-bars i{min-width:1px}
 .listening .booth-listen .booth-bars,.listening .booth-listen>svg,.booth-own{color:var(--accent)}

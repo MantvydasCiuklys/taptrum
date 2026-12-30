@@ -97,9 +97,12 @@ const sentHome:Record<string,string>={
 const Farewell=lazy(()=>import('./Farewell'))
 const SaveGroup=lazy(()=>import('./SaveGroup'))
 
-const joinShortcut=location.pathname==='/'&&location.search==='?action=join'
+// Never silently shorten a broken invite to a different, valid room.
+const invites=new URLSearchParams(location.search).getAll('join')
+const invalidInvite=invites.length>0&&(invites.length!==1||!/^[A-Za-z]{4}$/.test(invites[0])||location.hash.startsWith('#tv='))
+const joinShortcut=invalidInvite||(location.pathname==='/'&&location.search==='?action=join')
 if(joinShortcut)history.replaceState(history.state,'','/')
-let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
+let joinCode=invalidInvite?'':invites[0]?.toUpperCase()??''
 type Panel = 'join'|'otherRoom'|'playHere'|'help'|'device'|'exit'|'lobby'|'recap'|null
 
 const Browse=lazy(loadLibrary)
@@ -116,6 +119,7 @@ function OfflineNotice(){
 function App(){
   const [searchSlot,setSearchSlot]=useState<HTMLDivElement|null>(null)
   const [tvPending,setTvPending]=useState(false)
+  const [prefill,transfer]=useState<{room?:string;tv?:string}>({})
   const [homeVersion,resetHome]=useState(0)
   const [room,setRoom] = useState<Room|null>(null)
   const [reservation,reserve]=useState<Reservation|null>(null)
@@ -124,7 +128,7 @@ function App(){
   const [full,setFull] = useState(false)
   const [offline,setOffline] = useState(false)
   const [busy,setBusy] = useState(false)
-  const [error,setError] = useState('')
+  const [error,setError] = useState(invalidInvite&&!currentSeat()?'Check the room link. Enter 4 letters or scan the room code.':'')
   const [notice,setNotice] = useState('')
   const [held,setHeld] = useState<Held&{token:string}|null>(null)
   const [back,setBack] = useState<Return&{join:Extract<Action,{type:'join'}>}|null>(null)
@@ -160,6 +164,7 @@ function App(){
   // Deciding whether to stop shouldn't cost the players time on the clock.
   const onHold=useRef(false)
   function show(next:Panel){
+    if(next!=='join')transfer({})
     if((next==='lobby'||next==='exit')&&host&&room?.phase==='play'&&room.canPause&&!room.pausedMs&&room.endAt>0){
       onHold.current=true
       action({type:'pause'})
@@ -503,6 +508,10 @@ function App(){
   const clearError=()=>{setError('');setBack(null)}
   const askBack=()=>{if(back)action({...back.join,back:true})}
   const exitText = host?'End room':'Leave room'
+  const openTv=import.meta.env.VITE_TRANSPORT!=='cloud'&&!seated?(pin:string)=>{
+    show(null)
+    transfer({tv:pin})
+  }:undefined
 
   if(panel==='join'&&joinCode&&!seated)return <div className="app invite-entry">
     <header className="site-header"><div className="shell topbar">
@@ -510,7 +519,7 @@ function App(){
       <button className="icon" onClick={goHome} aria-label="Close"><X/></button>
     </div></header>
     <main className="invite-sheet">
-      <Join linked checkInvite={checkInvite} back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>
+      <Join linked openTv={openTv} checkInvite={checkInvite} back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
     </main>
   </div>
@@ -539,6 +548,7 @@ function App(){
         </Suspense>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
           <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending} music={on=>action({type:'music',on})}
+            incoming={prefill.tv} received={()=>transfer({})} join={code=>{transfer({room:code});show('join')}}
             changing={busy||offline} invite={(enabled,failed)=>action({type:'tvInvite',enabled},undefined,failed)}
             create={(code,failed)=>hostGame('quiz',{family:familyRooms(),playHere:true},true,{code,failed})}/>}
         {host&&room&&!room.sharedPhone&&<Suspense fallback={null}><RoomControls room={room} action={action} busy={busy||offline}/></Suspense>}
@@ -601,7 +611,7 @@ function App(){
       {panel==='help'&&<Suspense fallback={<ModalTitle>How to play</ModalTitle>}>
         {room&&!room.unpicked?<HowTo game={room.game} options={room}/>:<><ModalTitle>How to play</ModalTitle><GettingStarted/></>}
       </Suspense>}
-      {panel==='join'&&<Join checkInvite={checkInvite} back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>}
+      {panel==='join'&&<Join openTv={openTv} checkInvite={checkInvite} back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={prefill.room??joinCode} busy={busy} onSubmit={action}/>}
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>

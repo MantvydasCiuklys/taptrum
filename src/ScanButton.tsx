@@ -5,7 +5,7 @@ import {Modal,ModalTitle} from './Dialog'
 import type {CodeKind} from './scanCode'
 
 const Reader=lazy(()=>import('./QRReader'))
-export function ScanButton({kind,accept,busy}:{kind:CodeKind;accept:(code:string)=>void;busy:boolean}){
+export function ScanButton({kind,accept,busy,switchTo}:{kind:CodeKind;accept:(code:string)=>void;busy:boolean;switchTo?:(code:string)=>void}){
   const [open,setOpen]=useState(false)
   const title=kind==='tv'?'Scan TV code':'Scan room code'
   return <>
@@ -14,7 +14,8 @@ export function ScanButton({kind,accept,busy}:{kind:CodeKind;accept:(code:string
     {open&&createPortal(<Modal className="qr-reader" pinned close={()=>setOpen(false)}>
       <ModalTitle>{title}</ModalTitle>
       <Suspense fallback={<p role="status">Opening scanner…</p>}>
-        <Reader kind={kind} accept={value=>{setOpen(false);accept(value)}} close={()=>setOpen(false)}/>
+        <Reader kind={kind} accept={value=>{setOpen(false);accept(value)}} close={()=>setOpen(false)}
+          switchTo={switchTo&&((value)=>{if(!busy){setOpen(false);switchTo(value)}})}/>
       </Suspense>
     </Modal>,document.body)}
   </>

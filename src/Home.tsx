@@ -1,6 +1,6 @@
 import {ModalTitle} from './Dialog'
 import {ScanButton} from './ScanButton'
-import {parseScan} from './scanCode'
+import {codeEntry,roomCode,tvCode} from './scanCode'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Check, ChevronDown, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
 import type { Action } from './protocol'
@@ -46,7 +46,7 @@ type CheckInvite=(code:string)=>Promise<Arrival|undefined>
 function useArrival(code:string,linked:boolean,check?:CheckInvite){
   const [last,report]=useState<{code:string;status:Arrival}>()
   useEffect(()=>{
-    if(!check||code.length!==4)return
+    if(!check||!roomCode(code))return
     let current=true
     let pending=false
     let timer:number
@@ -71,9 +71,9 @@ function useArrival(code:string,linked:boolean,check?:CheckInvite){
 }
 
 type JoinProps={initialCode:string;onSubmit:(a:Action)=>void;busy:boolean;error:string;clearError:()=>void;hosting?:boolean;linked?:boolean;
-  back?:Return|null;askBack?:()=>void;giveUp?:()=>void;checkInvite?:CheckInvite}
+  back?:Return|null;askBack?:()=>void;giveUp?:()=>void;checkInvite?:CheckInvite;openTv?:(pin:string)=>void}
 
-export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,back,askBack,giveUp,checkInvite}:JoinProps) {
+export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,back,askBack,giveUp,checkInvite,openTv}:JoinProps) {
   const [name,setName] = useState(()=>{const saved=restore('name','');return typeof saved==='string'?saved.slice(0,16):''})
   const [code,setCode] = useState(initialCode)
   const [avatar,select] = useState<number|null>(()=>{
@@ -88,14 +88,9 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
     if(error||back)clearError()
   }
   function enter(value:string){
-    if(/:\/\/|[?]join=/.test(value)){
-      const parsed=parseScan(value,'room')
-      if(parsed.value)fillCode(parsed.value)
-      else{setCode('');tell(parsed.problem??'Check your room link.')}
-      return
-    }
-    setCode(value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))
-    tell(/[0-9]/.test(value)?'Room codes have letters only.':'')
+    const parsed=codeEntry(value,'room')
+    fillCode(parsed.value)
+    tell(parsed.problem)
   }
   const [edit,editCode]=useState(!linked||initialCode.length!==4)
   const [alternate,switchPlayer]=useState(false)
@@ -107,7 +102,7 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
   },[arrival,edit])
   const alert=useRef<HTMLDivElement>(null)
   // Show what went wrong at the field that caused it, ready to be typed over.
-  const wrong=error.startsWith('Room not found')?'code':/name is taken/.test(error)?'name':undefined
+  const wrong=/^(Room not found|Check the room link)/.test(error)?'code':/name is taken/.test(error)?'name':undefined
   const form=useRef<HTMLFormElement>(null)
   useEffect(()=>{
     if(!error)return
@@ -126,7 +121,7 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
   </div>
   return <form ref={form} className="join-form" onInput={()=>{if(error||back)clearError()}} onSubmit={(event)=>{
     event.preventDefault()
-    if(busy||code.length!==4||!name.trim())return
+    if(busy||!roomCode(code)||!name.trim())return
     if(resume?.player===name.trim())onSubmit({type:'resume',code,token:resume.token})
     else {
       const data={name:name.trim(),avatar:avatar??Math.floor(Math.random()*12),autoAvatar:avatar===null}
@@ -143,7 +138,7 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
           <input id="join-code" autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()}
             enterKeyHint={!name.trim()?'next':'go'}
             onKeyDown={event=>{
-              if(event.key==='Enter'&&code.length===4&&!name.trim()&&!event.nativeEvent.isComposing){
+              if(event.key==='Enter'&&roomCode(code)&&!name.trim()&&!event.nativeEvent.isComposing){
                 event.preventDefault()
                 form.current?.querySelector<HTMLInputElement>('.name-input')?.focus()
               }
@@ -151,10 +146,11 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
             autoCapitalize="characters" spellCheck={false} autoCorrect="off" autoComplete="off" placeholder="ABCD"
             value={code} onChange={e=>enter(e.target.value)} aria-invalid={wrong==='code'||undefined}
             aria-describedby={wrong==='code'&&problem?problemId:'code-help'}/>
-          <ScanButton kind="room" busy={busy} accept={fillCode}/>
+          <ScanButton kind="room" busy={busy} accept={fillCode} switchTo={openTv}/>
         </div>
         {!(wrong==='code'&&problem)&&<small id="code-help" className="code-help" role="status">
-          {codeNote||hint||'4 letters, shown on the host’s screen'}
+          {openTv&&tvCode(code)?<>That’s a TV code. <button type="button" className="code-switch"
+            disabled={busy} onClick={()=>openTv(code)}>Play on TV</button></>:codeNote||hint||'4 letters, shown on the host’s screen'}
         </small>}
       </div>}
     {wrong==='code'&&!hosting&&edit&&problem}
@@ -176,7 +172,7 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
       <button type="button" className="secondary" disabled={busy} onClick={askBack}><RotateCcw/>Yes, let me back in</button>
     </div>}
     <IconPicker avatar={avatar} optional select={i=>select(avatar===i?null:i)}/>
-    <button type="submit" className="primary" disabled={busy||code.length!==4||!name.trim()||resume?.player===name.trim()}>{busy?'Joining…':hosting?'Join as host':'Join game'}</button>
+    <button type="submit" className="primary" disabled={busy||!roomCode(code)||!name.trim()||resume?.player===name.trim()}>{busy?'Joining…':hosting?'Join as host':'Join game'}</button>
     {resume&&<button type="button" className="text-button" onClick={()=>{clearError();switchPlayer(false)}}>Back to {resume.player}’s spot</button>}
     </>}
     {hosting&&<a className="open-player" href={'/?join='+code} target="_blank" rel="noopener noreferrer">Join in a new tab<ExternalLink/></a>}

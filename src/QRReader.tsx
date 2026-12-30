@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react'
-import {Camera,Image,Keyboard,Lock,ScanLine} from 'lucide-react'
+import {Camera,Cast,Image,Keyboard,Lock,ScanLine,Users} from 'lucide-react'
 import {createLens} from './qrLens'
 import {parseScan,type CodeKind} from './scanCode'
 import './qr-reader.css'
 
 type State='ready'|'starting'|'live'|'file'
-type Props={kind:CodeKind;accept:(code:string)=>void;close:()=>void}
+type Props={kind:CodeKind;accept:(code:string)=>void;close:()=>void;switchTo?:(code:string)=>void}
 
 function cameraHelp(error:unknown){
   const reason=error instanceof DOMException?error.name:''
@@ -16,8 +16,9 @@ function cameraHelp(error:unknown){
   return 'Couldn’t start the camera. Try a photo or enter the code.'
 }
 
-export default function QRReader({kind,accept,close}:Props){
+export default function QRReader({kind,accept,close,switchTo}:Props){
   const [state,setState]=useState<State>('ready')
+  const [other,offer]=useState('')
   const [note,tell]=useState('')
   const [extra,advise]=useState(false)
   const video=useRef<HTMLVideoElement>(null)
@@ -52,6 +53,11 @@ export default function QRReader({kind,accept,close}:Props){
   function done(raw:string){
     const result=parseScan(raw,kind)
     if(!result.value){
+      if(result.other&&switchTo){
+        reset(result.problem)
+        offer(result.other)
+        return true
+      }
       tell(result.problem??'Try a different QR code.')
       return false
     }
@@ -61,11 +67,13 @@ export default function QRReader({kind,accept,close}:Props){
   }
   function reset(message=''){
     stop()
+    offer('')
     advise(false)
     setState('ready')
     tell(message)
   }
   async function camera(){
+    offer('')
     reset()
     const id=current.current
     setState('starting')
@@ -162,10 +170,14 @@ export default function QRReader({kind,accept,close}:Props){
       available?'Scan '+target+' or choose a screenshot.':'Choose a photo of '+target+' or enter the code by hand.'
     )}</p>
     <div className="scan-options">
-      {available&&(active?<button type="button" className="secondary" onClick={()=>reset()}>Stop camera</button>:
+      {other&&switchTo?<button type="button" className="primary" onClick={()=>switchTo(other)}>
+        {kind==='room'?<><Cast/>Play on TV · {other}</>:<><Users/>Open Join room · {other}</>}
+      </button>:null}
+      {other?<button type="button" className="secondary" onClick={()=>reset()}>Scan a different code</button>:
+        available&&(active?<button type="button" className="secondary" onClick={()=>reset()}>Stop camera</button>:
         <button type="button" className="primary" disabled={state==='file'} onClick={camera}><Camera/>Use camera</button>)}
-      <button type="button" className={available?'secondary':'primary'} disabled={state==='file'}
-        onClick={()=>{reset();file.current?.click()}}><Image/>Choose photo</button>
+      {!other&&<button type="button" className={available?'secondary':'primary'} disabled={state==='file'}
+        onClick={()=>{reset();file.current?.click()}}><Image/>Choose photo</button>}
       <input type="file" ref={file} accept="image/png,image/jpeg,image/webp,image/heic,image/heif,image/avif" hidden
         onChange={e=>{const source=e.currentTarget.files?.[0];e.currentTarget.value='';if(source)void photo(source)}}/>
       <button type="button" className="text-button" onClick={close}><Keyboard/>Type code instead</button>

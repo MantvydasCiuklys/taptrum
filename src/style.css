@@ -477,6 +477,8 @@ fieldset,legend{border:0;padding:0;min-width:0}
 .join-form .code-row{margin:7px 0 18px}
 .join-form .code-row input{margin:0;flex:1}
 .join-form .code-field+.form-error{margin:-6px 0 16px}
+.code-switch{color:var(--lime);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.join-form .code-help:has(.code-switch){margin-block:-14px 6px}
 .code-row.tv-entry{margin:10px 0 14px}
 .code-row.tv-entry #tv-code{margin:0;flex:1}
 @media(hover:hover){.code-row .scan-button:enabled:hover{border-color:var(--lime);color:white}}

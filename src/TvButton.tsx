@@ -6,22 +6,19 @@ import {displayRequest,tvChannel,type DisplayConnection} from './presentation'
 import {useRoomOrigin} from './useRoomOrigin'
 import type {Room} from './protocol'
 import {ScanButton} from './ScanButton'
+import {codeEntry,roomCode,tvCode} from './scanCode'
 import './cast.css'
 
 type Props={
   socket:Socket;room:Room|null;notify:(message:string)=>void;onPending:(value:boolean)=>void
   music:(on:boolean)=>void;create:(code:string,failed:(reason:string)=>void)=>void
   changing:boolean;invite:(enabled:boolean,failed:(reason:string)=>void)=>void
+  incoming?:string;received:()=>void;join:(code:string)=>void
 }
 type Reply={ok:boolean;error?:string}
 
 function scanned(){
   return location.hash.match(/^#tv=(\d{6})$/)?.[1]??''
-}
-
-function digits(text:string){
-  // A pasted pairing link may contain digits in its hostname or port.
-  return text.trim().match(/#tv=(\d{6})$/)?.[1]??text.replace(/\D/g,'').slice(0,6)
 }
 
 function TvAddress(){
@@ -40,7 +37,7 @@ function TvAddress(){
   </div>
 }
 
-export default function TvButton({socket,room,notify,onPending,music,create,changing,invite}:Props){
+export default function TvButton({socket,room,notify,onPending,music,create,changing,invite,incoming,received,join}:Props){
   const [channel]=useState(tvChannel)
   const [tabCode,fromTab]=useState('')
   const [scan,setScan]=useState(scanned)
@@ -57,6 +54,22 @@ export default function TvButton({socket,room,notify,onPending,music,create,chan
   const connected=linked&&!away
   const wasConnected=useRef(linked)
   const alert=useRef<HTMLParagraphElement>(null)
+  const openRoom=room?undefined:(value:string)=>{
+    prepare('')
+    edit('')
+    warn('')
+    show(false)
+    join(value)
+  }
+  useEffect(()=>{
+    if(!incoming)return
+    prepare('')
+    setScan(incoming)
+    edit(incoming)
+    warn('')
+    show(true)
+    received()
+  },[incoming,received])
   useEffect(()=>{
     onPending(!!pending)
     return ()=>onPending(false)
@@ -188,7 +201,7 @@ export default function TvButton({socket,room,notify,onPending,music,create,chan
         </>}
         <form onSubmit={event=>{
           event.preventDefault()
-          if(busy||code.length!==6)return
+          if(busy||!tvCode(code))return
           if(room)return submit(code)
           prepare('')
           wait(true)
@@ -204,14 +217,20 @@ export default function TvButton({socket,room,notify,onPending,music,create,chan
           <input id="tv-code" type="text" inputMode="numeric" placeholder="000000" autoComplete="off" readOnly={busy}
             aria-invalid={!!error} aria-describedby={error?'cast-error':undefined}
             onFocus={event=>event.currentTarget.select()}
-            value={code} onChange={event=>{edit(digits(event.target.value));warn('')}}/>
-          <ScanButton kind="tv" busy={busy} accept={value=>{setScan(value);edit(value);warn('')}}/>
+            value={code} onChange={event=>{
+              const result=codeEntry(event.target.value,'tv')
+              edit(result.value)
+              warn(result.problem)
+            }}/>
+          <ScanButton kind="tv" busy={busy} switchTo={openRoom} accept={value=>{setScan(value);edit(value);warn('')}}/>
           </div>
-          {problem||<p className="tv-privacy"><ShieldCheck/>Only the shared game appears on TV.</p>}
-          <button className="primary" disabled={busy||code.length!==6}>
+          {openRoom&&roomCode(code)?<p ref={alert} id="cast-error" role="status" className="form-error">
+            That’s a room code. <button className="code-switch" type="button" disabled={busy} onClick={()=>openRoom(code)}>Open Join room</button>
+          </p>:problem||<p className="tv-privacy"><ShieldCheck/>Only the shared game appears on TV.</p>}
+          <button className="primary" disabled={busy||!tvCode(code)}>
             <Cast/>{busy?'Connecting…':room?'Connect TV':'Host & play on TV'}
           </button>
-          {!room&&code.length===6&&!error&&<button type="button" className="text-button later-tv" disabled={busy}
+          {!room&&tvCode(code)&&!error&&<button type="button" className="text-button later-tv" disabled={busy}
             onClick={()=>{prepare(code);show(false)}}>Choose a game first</button>}
         </form>
         {pending&&<button className="text-button forget-tv" onClick={()=>{prepare('');edit('');show(false)}}>Forget TV code</button>}

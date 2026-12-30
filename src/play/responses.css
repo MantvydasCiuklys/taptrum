@@ -5,6 +5,11 @@
 .response-list svg.lucide-circle-check-big{color:var(--lime)}
 .response-list>div:not(.done) .avatar{opacity:.62}
 .response-list>div:not(.done) .name{color:var(--text)}
+.response-list .face .name{white-space:normal;overflow-wrap:anywhere;text-align:left;line-height:1.16;letter-spacing:-.02em}
+@media(min-width:761px){
+  .response-list>div{padding-inline:10px;gap:7px}
+  .response-list .face{gap:7px}
+}
 /* Three dots, as in a chat, while someone is still writing. */
 .response-list i{height:6px;width:26px;flex:none;background:radial-gradient(circle at 3px 3px,var(--accent) 2.6px,transparent 3px) 0 0/10px 6px repeat-x}
 @media(prefers-reduced-motion:no-preference){

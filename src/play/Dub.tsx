@@ -10,6 +10,7 @@ import {playEffect,soundBank} from './DubEffects'
 import {useDraft} from './useDraft'
 import {returnCloses} from './returnKey'
 import {useLastCall} from './useLastCall'
+import {useDisplayPages} from './useDisplayPages'
 import {takeMs,useScreenCue} from './useScreenCue'
 import {synth as engine,localVoices,useLocalVoice} from './localVoices'
 import './dub.css'
@@ -156,6 +157,10 @@ function Reel({room,busy,action,socket}:LiveProps){
   const [origin]=useState(()=>Date.now()-Math.max(0,room.serverNow-(scene.startedAt??room.serverNow)))
   const [cursor,seek]=useState(()=>reveal?best:Math.floor((Date.now()-origin)/takeMs))
   const {selection:manual,show}=useScreenCue(room,socket,n)
+  // The live queue stays intact while people vote. Only the TV credits
+  // rotate, with the same take numbers as every phone and the host.
+  const size=reveal&&n>6?Math.ceil(n/2):Math.max(n,1)
+  const {visible,pages}=useDisplayPages(room,choices.map((_,i)=>i),size,room.flow||room.autoNext?4800:3000)
   const projection=useRef<HTMLDivElement>(null)
   useEffect(()=>{
     if(reveal||cursor>=n)return
@@ -181,14 +186,15 @@ function Reel({room,busy,action,socket}:LiveProps){
     if(film&&film.getBoundingClientRect().top<0)film.scrollIntoView({block:'nearest'})
   }
   const heading=reveal?!high?'No votes this time':ties>1?'Tied for first':'Best line':locked?'Vote locked in':alone?'Waiting for votes':'Pick the funniest take'
-  return <section className={'dub-stage dub-reel'+(n>6?' dub-long':'')+(reveal&&n>8?' dub-credits':'')}>
+  return <section className={'dub-stage dub-reel'+(n>6?' dub-long':'')+(reveal&&n>8&&pages===1?' dub-credits':'')}>
     <div className="dub-projection" ref={projection}>
       <h2>{room.prompt}</h2>
       <div className="dub-screen">
         <DubFilm scene={scene} key={[index,manual?.repeat].join('.')} speaking={voice.speaking}
           subtitled={rolling&&(!audible||!voice.ready||voice.unavailable)}/>
         <div className="dub-caption" aria-live="polite">
-          <span>{reveal&&high&&counts[index]===high?'Crowd favorite'+(writer?' · '+writer.name:''):'Take '+(index+1)+' / '+n}
+          <span>{reveal&&high&&counts[index]===high?'Crowd favorite'+(writer?' · '+writer.name:''):
+            reveal&&writer?'Take '+(index+1)+' · '+writer.name:'Take '+(index+1)+' / '+n}
             {effects[effect-1]&&<span className="dub-effect-name">[{effects[effect-1]}]</span>}
           </span>
           <strong>{line}</strong>
@@ -200,9 +206,10 @@ function Reel({room,busy,action,socket}:LiveProps){
           voice.ready?<><Volume2/>Local voice playback</>:<>Read it out loud!</>}</p>}
     </div>
     <div className="dub-ballot">
-      <h1>{heading}</h1>
+      <h1>{heading}{pages>1&&<span className="dub-page">Takes {visible[0]+1}–{visible.at(-1)!+1} of {n}</span>}</h1>
       <div className="dub-takes">
-        {choices.map((text,i)=>{
+        {visible.map(i=>{
+          const text=choices[i]
           const mine=i===room.mine
           const picked=i===room.answer
           const winner=reveal&&counts[i]===high&&high>0

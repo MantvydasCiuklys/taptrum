@@ -78,6 +78,7 @@
   margin:clamp(14px,2.4cqi,32px) 0;text-wrap:pretty
 }
 .bill-roster .face{justify-content:flex-start;font-size:clamp(14px,3.92cqi,18px);gap:clamp(6px,1.75cqi,11px)}
+.bill-roster .face .name{white-space:normal;overflow-wrap:anywhere;line-height:1.15}
 .bill-roster .avatar{width:clamp(23px,6.55cqi,31px)!important;height:auto!important;aspect-ratio:1}
 .bill-roster .face>svg.lucide{width:15px;height:15px}
 .bill-director{
