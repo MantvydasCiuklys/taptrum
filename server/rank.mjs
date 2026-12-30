@@ -50,6 +50,8 @@ export function rankView({ card, recap }, seat, reveal) {
   }
   if (reveal) {
     Object.assign(review, card.result)
+    // Players compare their own order with the group's, changed or not.
+    if (Object.hasOwn(card.initial ?? {}, seat.id)) review.previous = card.initial[seat.id]
     view.recap = recap
   }
   return view

@@ -35,8 +35,8 @@
 .flip-review p b{color:var(--light);font-weight:620}
 .flip-menu .dialog-content>button:not(.dismiss){margin-top:12px;width:100%}
 .flip-teams{width:min(100%,660px);margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
-.flip-teams section{--club:#ffca76;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px 14px}
-.flip-teams section+section{--club:#8ed1ff}
+.flip-teams section{--club:#ff8a73;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px 14px}
+.flip-teams section+section{--club:#79b2ff}
 .flip-teams .active{border-color:var(--club)}
 .flip-teams h3{display:flex;align-items:center;justify-content:space-between;font-size:clamp(16px,1.8vw,22px);font-weight:680;line-height:1;color:var(--club)}
 .flip-teams strong{font:740 clamp(22px,2.4vw,36px)/1 var(--display);color:white}
@@ -48,8 +48,8 @@
 .flip-bonus button{height:auto;min-height:44px;padding-block:8px;white-space:normal;flex-wrap:wrap}
 .flip-bonus button span{font-weight:570;color:var(--accent)}
 .flip-ready>.flip-next,.flip-ready>.flip-teams{grid-column:1/-1}
-.theme-flip span[data-club="0"]{color:#ffca76}
-.theme-flip span[data-club="1"]{color:#8ed1ff}
+.theme-flip span[data-club="0"]{color:#ff8a73}
+.theme-flip span[data-club="1"]{color:#79b2ff}
 
 /* Only the guesser's handset goes edge to edge. Pausing restores the
    room controls, and a paired display keeps its normal scoreboard. */
@@ -137,3 +137,15 @@
  .theme-flip .flip-ready .primary{margin-top:4px;min-height:48px}
  .theme-flip .gameplay:has(.flip-ready){margin:16px 0 10px}
 }
+.flip-thanks{border:0;padding:0;margin:20px auto 0;max-width:860px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.flip-thanks legend{margin:0 auto 10px;font-size:17px;font-weight:600}
+.flip-thanks button{min-height:46px;padding:0 15px;gap:6px;font-size:16px;border-radius:12px;background:var(--panel);border:1px solid var(--line-hi)}
+.flip-thanks button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+.flip-thanks svg{width:17px}
+.flip-best{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--lime)}
+@media(min-width:761px){
+  .host .flip-log{display:flex;flex-wrap:wrap;justify-content:center;margin-inline:auto}
+  .host .flip-log>*{flex:0 1 208px}
+}
+
+.flip-board .steal-time{font:740 clamp(38px,8vmin,82px)/1 var(--display);font-variant-numeric:tabular-nums;color:var(--lime)}

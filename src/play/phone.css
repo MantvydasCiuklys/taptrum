@@ -34,14 +34,8 @@ svg.lucide.gallery-symbol{width:49px;height:49px;stroke-width:1.55}
   .match.player .vault-recap details>div>.face,.match.player .final-answer .expert>.face{flex:none;max-width:100%}
 }
 @media(max-width:420px){
-  .match.player .my-score:has(.earned){
-    display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 8px
-  }
   .match.player .my-score .face{gap:6px;font-size:15px;max-width:100%}
   .match.player .my-score .view-scores{min-height:44px}
-  .match.player .my-score:has(.earned) :is(.face,.view-scores){grid-row:1/3}
-  .match.player .my-score:has(.earned) strong{grid-column:2;text-align:right}
-  .match.player .my-score .earned{font-size:14px;grid-row:2}
   .phone-standings .player-points{flex-direction:column-reverse;align-items:flex-end;gap:2px}
   .phone-standings .player-points .earned{font-size:max(12px,.84em)}
   .phone-standings .face{gap:5px;font-size:14px}
@@ -98,10 +92,17 @@ svg.lucide.gallery-symbol{width:49px;height:49px;stroke-width:1.55}
   .match.player .setlist-action{margin-top:12px}
   .match.player .setlist-action .setlist-know{min-height:50px}
 }
+@media(max-width:480px) and (max-height:650px),(max-width:960px) and (max-height:500px){
+  /* Trivia Rush, Bank It and Flip It have a fit of their own, as
+     does any game that sets its own space around .gameplay. */
+  .in-room:not(.theme-quiz):not(.theme-vault):not(.theme-flip):has(.match.player) .topbar{height:50px}
+  .in-room:not(.theme-quiz):not(.theme-vault):not(.theme-flip) .match.player{padding-block:10px 16px}
+  .match.player .gameplay{margin-block:26px 12px}
+  .theme-flip .match.player .gameplay:has(.flip-screen){margin:0}
+  .theme-flip .match.player .gameplay:has(.flip-ready){margin:16px 0 10px}
+  .in-room .match.player:has(.setlist-live,.curio-form) .gameplay{margin-block:24px 12px}
+}
 @media(max-width:480px) and (max-height:650px){
-  .in-room:has(.match.player :is(.setlist-live,.market,.sequence,.spotlight,.story-edit,.rank-stage,.relay-entry,.atlas,.bill-ballot,.curio-form,.stamp-console,.circuit,.predict-grid)) .topbar{height:50px}
-  .in-room .match.player:has(.setlist-live,.market,.sequence,.spotlight,.story-edit,.relay-entry,.atlas,.curio-form,.stamp-console,.circuit,.predict-grid){padding-block:10px 16px}
-  .in-room .match.player:has(.setlist-live,.market,.sequence,.spotlight,.story-edit,.relay-entry,.atlas,.curio-form,.stamp-console,.circuit,.predict-grid) .gameplay{margin-block:24px 12px}
   .match.player .market-grid button{min-height:53px;font-size:12px;gap:3px}
   .match.player .market-grid{gap:5px}
   .match.player .market-commit{margin-top:10px}
@@ -132,4 +133,126 @@ svg.lucide.gallery-symbol{width:49px;height:49px;stroke-width:1.55}
   .match.player .rank-votes strong{grid-column:1/-1}
   .match.player .rank-stage:has(.rank-revise) .rank-subject{gap:3px}
   .match.player .rank-stage:has(.rank-revise) .rank-subject .rank-art{width:36px}
+}
+
+/* A long ballot runs past the screen. Keep the clock in view while people
+   scroll, and tighten the rows so there is less to scroll. */
+@media(max-width:760px){
+  .match.player:has(:is(.reply-grid,.curio-labels,.photo-grid,.dub-takes,.poll-grid)>:nth-child(6)) .round-bar{
+    position:sticky;top:0;z-index:5;margin-inline:-8px;padding:8px 8px 12px;background:var(--bg)
+  }
+  .match.player:has(:is(.reply-grid,.curio-labels,.photo-grid,.dub-takes,.poll-grid)>:nth-child(6)) .timer-track{top:calc(100% - 4px)}
+  .match.player:has(:is(.reply-grid,.curio-labels,.photo-grid,.dub-takes,.poll-grid)>:nth-child(6)) .gameplay{margin-top:20px}
+  .match.player .reply-grid:has(>:nth-child(6)){gap:7px}
+  .match.player .reply-grid:has(>:nth-child(6)) .vote.reply{min-height:48px;padding:8px 13px;gap:5px;font-size:16px;line-height:1.28}
+  .match.player .curio-labels:has(>:nth-child(7)){gap:7px}
+  .match.player .curio-labels:has(>:nth-child(7)) .curio-label{min-height:48px;padding:8px 11px;line-height:1.27}
+  .match.player .dub-takes:has(>:nth-child(7)){gap:6px}
+  .match.player .story-line sup{font-size:max(12px,.43em)}
+  .match.player .route-path b{font-size:max(12px,.75em)}
+}
+
+/* Keep the icon beside the first word when a centered note wraps. */
+.hint.positive,p.privacy{display:block;text-align:center;text-wrap:balance}
+:is(.hint.positive,p.privacy)>svg{display:inline-block;vertical-align:-.2em;margin-right:8px}
+
+/* Folding phones, and phones set to show everything larger. */
+.countdown [role=timer],.shop-receipt header small{white-space:nowrap}
+@media(max-width:330px){
+  .number-entry label{padding-inline:10px;font-size:16px}
+  .number-entry input{min-width:84px}
+  .sequence-controls button{white-space:nowrap}
+  .sequence-controls button:first-child svg{display:none}
+  .who-got-it>div:not(:has(>:nth-child(5))){grid-template-columns:minmax(0,1fr)}
+  .who-got-it>div:not(:has(>:nth-child(5))) button{min-height:48px}
+  .who-got-it>div:has(>:nth-child(5)) .face{font-size:14px;gap:5px}
+  .who-got-it>div:has(>:nth-child(5)) .avatar{width:24px!important;height:24px!important}
+}
+
+/* Held sideways, two columns bring more of a ballot into view. */
+@media(min-width:540px) and (max-width:960px) and (max-height:500px){
+  .match.player{max-width:820px}
+  .match.player .timer-track{top:calc(100% + 4px);height:4px}
+  .match.player .gameplay{margin-top:26px}
+  .match.player :is(.poll-grid,.reply-grid,.quiz-grid:not(.trivia-options),.edit-votes,.edit-options){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch
+  }
+  .match.player :is(.poll-grid .vote,.quiz-grid:not(.trivia-options) .choice){min-height:50px}
+}
+
+/* Your own result opens every reveal. */
+.room.match.player .my-result{
+  display:flex;align-items:center;justify-content:space-between;gap:6px 12px;margin:12px 0 0;padding:10px 12px 10px 16px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;animation:result-in .35s ease-out both
+}
+.my-result.gained{background:#d2ff5414;border-color:#d2ff5452}
+.my-gain,.my-total{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.2}
+.my-gain small{font-size:14px;font-weight:600;color:var(--text)}
+.my-score.my-result .my-gain strong{font:760 23px/1.15 var(--display);letter-spacing:-.03em;color:#fff}
+.my-score.my-result.gained .my-gain strong{color:var(--lime);font-size:27px}
+.my-total{flex-direction:row;align-items:center;gap:10px;margin-left:auto}
+.my-total b{font-size:15px;font-weight:620;color:var(--text);font-variant-numeric:tabular-nums}
+@media(max-width:359px){
+  .room.match.player .my-result{padding:8px 8px 8px 12px;gap:6px}
+  .my-total{gap:6px}
+  .my-total b{font-size:14px}
+  .my-score.my-result.gained .my-gain strong{font-size:23px}
+  .my-score.my-result .my-gain strong{font-size:18px}
+}
+@keyframes result-in{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.room.match.player .my-result{animation:none}}
+.choice.picked.missed{background:#ff6b6b14;border-color:#ff7d7d8c;opacity:1}
+.choice.missed .miss{color:#ff8f8f;flex:none}
+.choice.missed .letter{background:#ff7d7d2e;color:#ffb3b3}
+.choice.missed .your-choice{background:#ffb3b3;color:#2a0d10}
+.choice.missed .trivia-tally i{background:#ff8f8f!important}
+
+/* Seven people or more would fill two screens with roomy rows. Set them as
+   one tight table, so most of the group is in view at once. */
+@media(max-width:600px){
+  .match.player :is(.identity-list,.timing-results,.signal-results,.recall-results):has(>:nth-child(7)){gap:3px}
+  .match.player :is(.identity-list,.timing-results,.signal-results,.recall-results):has(>:nth-child(7))>div{
+    min-height:42px;padding:4px 10px;border-radius:9px
+  }
+  .theme-identity .match.player .identity-list:has(>:nth-child(7))>div{gap:0 12px}
+  .match.player :is(.identity-list,.timing-results,.signal-results,.recall-results):has(>:nth-child(7)) .avatar{width:25px!important;height:25px!important}
+  .match.player .pair-groups section>div:has(>:nth-child(7)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+  .match.player .pair-groups section>div:has(>:nth-child(7)) .face{justify-content:flex-start;gap:7px;font-size:14px;text-align:left}
+  .match.player .pair-groups section>div:has(>:nth-child(7)) .name{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+  .match.player .pair-groups section>div:has(>:nth-child(7)) .avatar{width:25px!important;height:25px!important}
+}
+
+/* Nine or more people: every name in two even columns beats a longer list. */
+@media(max-width:540px){
+  .match.player .poll-grid:has(>:nth-child(9)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .match.player .poll-grid:has(>:nth-child(9)) .vote{min-width:0;min-height:46px;padding:5px 8px}
+  .match.player .poll-grid:has(>:nth-child(9)) .vote .face{min-width:0;font-size:14px}
+  .match.player .poll-grid:has(>:nth-child(9)) .avatar{width:24px!important;height:24px!important}
+}
+@media(max-width:480px) and (max-height:650px){
+  .match.player .dub-label,.match.player .council-help{display:none}
+  .match.player .dub-script .dub-caption{min-height:52px;padding:8px 10px}
+  .match.player .dub-script .hint{margin-top:8px}
+  .match.player .train-case .train-ticket{padding-block:5px;gap:2px}
+  .match.player .train-case .ticket-stack{gap:4px}
+  .match.player .train-case .evidence{padding:6px 10px}
+  .match.player .who-got-it>div:has(>:nth-child(7)) button{font-size:14px;min-height:50px}
+  .match.player:has(.who-got-it>div>:nth-child(7)) .act-card{min-height:120px;padding-block:8px}
+}
+@media(max-width:540px){.who-got-it>div:has(>:nth-child(7)) .face{font-size:13.5px;letter-spacing:-.01em}}
+/* Faces sit under the description on a phone instead of over it. */
+@media(max-width:760px){
+  .match.player .instrument-list button .voters{position:static;flex-wrap:wrap;justify-content:center;gap:3px 0;padding-left:6px;max-width:100%}
+  .match.player .instrument-list button .voters .avatar{width:19px!important;height:19px!important}
+}
+/* The whole table and the swap buttons fit a short phone together. */
+@media(max-width:480px) and (max-height:700px){
+  .match.player .dinner-board.crowded{height:326px;margin-block:4px;--chair:33px}
+  .match.player .dinner-controls{padding-top:5px}
+  .match.player .dinner-controls p{margin-bottom:6px;font-size:14px}
+  .match.player .dinner-controls button{min-height:44px}
+}
+
+@media(max-width:540px) and (min-height:600px){
+  .match.player .dinner-controls{position:sticky;bottom:0;z-index:3;padding:9px 0 max(9px,env(safe-area-inset-bottom));background:var(--bg)}
 }

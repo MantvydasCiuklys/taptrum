@@ -1,9 +1,13 @@
 import {secondsFor} from '../../shared/timing.mjs'
 import type {Room} from '../protocol'
+import {countsDouble} from '../games'
+import {hidesStandings} from '../finale'
 
 export function duration(room:Room){
   if(room.flip?.stealing)return secondsFor('flip',room.pace,'steal')
-  return secondsFor(room.game,room.pace,room.stage,room.booth?.entries.length??room.choices?.length)
+  if(room.clock)return room.clock
+  const entries=room.photo?.entries.length??room.booth?.entries.length??room.choices?.length
+  return secondsFor(room.game,room.pace,room.stage,entries,Math.ceil(room.total/(room.turns??1)))
 }
 
 export function remaining(room:Room) {
@@ -27,11 +31,12 @@ export function nextStep(room:Room){
       case 'write':return 'submitted'
       case 'vote':return 'voted'
       case 'predict':return 'predicted'
+      case 'solve':return 'guessed'
       case 'clues':return ''
     }
     if(room.performer)return ''
     if(room.game==='setlist')return ''
-    if(room.game==='table')return 'seated'
+    if(room.game==='table')return room.me==='host'?'':'seated'
     if(room.game==='draw'||room.game==='identity')return 'solved'
     if(room.game==='atlas'||room.game==='mood')return 'pinned'
     if(room.game==='likely'||room.game==='dilemma')return 'voted'
@@ -42,13 +47,20 @@ export function nextStep(room:Room){
   if(room.flip?.stealing)return {action:'reveal' as const,label:room.flip.step==='ready'?'Skip steal':'End steal',status:''}
   if(room.flip?.step==='ready'&&room.phase==='play')return {action:'reveal' as const,label:'Skip turn',status:''}
   if(room.flip?.teams&&room.phase==='play'&&room.flip.step==='live')return {action:'reveal' as const,label:'End turn',status:''}
+  const next=!last&&room.players.find(p=>p.id===room.nextUp)
   if(room.phase==='reveal')return {
     action:'next' as const,
-    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':'Next round',
+    label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?hidesStandings(room)?'Reveal the winner':'See results':next?'Next: '+next.name:room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':room.game==='frame'?'Next drawing':room.performer||room.game==='callback'?'Next turn':'Next round',
   }
+  if(room.game==='frame'&&room.stage!=='vote')return room.stage==='sketch'?
+    {action:'reveal' as const,label:'Start bluffing',status:'drawn'}:
+    {action:'vote' as const,label:'Open gallery',status:'finished'}
+  if(room.stage==='steal')return {action:'reveal' as const,label:'Skip guess',status:''}
+  if(room.game==='echo')return room.stage==='write'?
+    {action:'vote' as const,label:'Check for echoes',status:'written'}:
+    {action:'reveal' as const,label:'Reveal the word',status:'guessed'}
   if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
   if(room.stage==='chooseWord')return {action:'reveal' as const,label:'Pick at random',status:''}
-  if(room.stage==='steal')return {action:'reveal' as const,label:'End last guess',status:''}
   if(room.stage==='debate')return {action:'reveal' as const,label:'End debate',status:'decided'}
   if(room.debate)return {action:'reveal' as const,label:'Count votes',status:'voted'}
   if(room.stage==='playoff')return {action:'reveal' as const,label:'End playoff',status:''}
@@ -112,7 +124,7 @@ export function nextStep(room:Room){
     if(room.game==='market')return 'Show meeting point'
     if(room.game==='atlas'||room.game==='mood')return 'Show all pins'
     if(room.game==='circuit')return 'Show paths'
-    if(room.game==='recall')return 'Show sequence'
+    if(room.game==='recall')return 'End round'
     if(room.game==='relay')return last?'Open gallery':'Pass it on'
     if(room.game==='sync')return 'Show matches'
     if(room.game==='timeline')return 'Show order'
@@ -132,7 +144,7 @@ export function roundLabel(room:Room) {
   if(room.game==='wake')return 'Leg '+room.round+' / '+room.total
   if(room.game==='bank')return 'Rink '+room.round+' / '+room.total
   if(room.game==='taxi')return 'Junction '+room.round+' / '+room.total
-  if(room.game==='shop')return 'Round '+room.round+'/'+room.total+(room.phase==='play'?' · Pick '+room.shop?.pick+'/3':'')
+  if(room.game==='shop')return 'Round '+room.round+' / '+room.total+(room.phase==='play'?' · Pick '+room.shop?.pick+' / 3':'')
   if(room.game==='cross')return 'Turn '+room.round+' / 14'
   if(room.game==='buzzer')return 'Question '+(room.buzzer?.number??1)
   if(room.game==='plot')return 'Chapter '+room.round+' / '+room.total
@@ -140,6 +152,11 @@ export function roundLabel(room:Room) {
   if(room.game==='lens')return (room.lens?.tiles.length??16)+' close-ups'
   if(room.game==='mosaic')return (room.mosaic?.tiles.length??24)+' pieces'
   if(room.game==='whosaid'&&room.stage==='write')return 'Write a fact'
+  if(room.game==='frame')return room.stage==='vote'?'Drawing '+room.round+' / '+room.total:room.stage==='sketch'?'Draw':'Bluff'
   if(room.game==='relay'&&room.phase==='reveal')return 'Story '+((room.chainIndex??0)+1)+' / '+room.chainCount
+  if(countsDouble(room.game,room.round,room.total))return 'Final round · Double points'
   return (room.performer?'Turn ':'Round ')+room.round+' / '+room.total
 }
+
+// “Tom K.” already ends in a period, so a sentence that ends with it needs no other.
+export const lastWord=(name:string)=>name.replace(/\.$/,'')

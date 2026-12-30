@@ -1,6 +1,6 @@
-import {useId,useState} from 'react'
+import {useId,useState,type ReactNode} from 'react'
 import {ArrowRight,CheckCircle2,Lightbulb,LockKeyhole,RefreshCw} from 'lucide-react'
-import {Face,type Props} from '../players'
+import {Face,Voters,type Props} from '../players'
 import './tales.css'
 
 const statements=[0,1,2]
@@ -26,9 +26,10 @@ type NumbersProps={
   counts?:number[]
   choose?:(i:number)=>void
   busy?:boolean
+  voters?:(i:number)=>ReactNode
 }
 
-function Numbers({lie,pick,counts,choose,busy}:NumbersProps){
+function Numbers({lie,pick,counts,choose,busy,voters}:NumbersProps){
   const editing=!!choose&&lie!==undefined
   return <ol className="tale-numbers" aria-label={editing?'Pick your lie':'Statements'}>
     {statements.map(i=>{
@@ -49,6 +50,7 @@ function Numbers({lie,pick,counts,choose,busy}:NumbersProps){
           onClick={()=>{if(!active)choose(i)}}>{body}</button>:
           <div className="tale-card">{body}</div>}
         {count!==undefined&&<span className="tale-count">{count} {count===1?'vote':'votes'}</span>}
+        {voters?.(i)}
       </li>
     })}
   </ol>
@@ -96,7 +98,8 @@ function Reveal({room,lie}:Pick<Props,'room'>&{lie:number}){
     right+' of '+total+' voters spotted it.'
   return <>
     <h1>Statement {lie+1} was the lie</h1>
-    <Numbers lie={lie} pick={typeof pick==='number'?pick:undefined} counts={counts}/>
+    <Numbers lie={lie} pick={typeof pick==='number'?pick:undefined} counts={counts}
+      voters={i=><Voters room={room} value={i} except={speaker}/>}/>
     <p className="tale-guide" role="status">
       {pick===lie&&<strong><CheckCircle2/>You got it!</strong>}
       {recap}

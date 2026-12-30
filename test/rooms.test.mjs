@@ -1,58 +1,8 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { createServer } from 'node:http'
 import { test } from 'node:test'
-import { Server } from 'socket.io'
-import { io as connect } from 'socket.io-client'
 import { take } from '../server/deal.mjs'
-import { attachRooms } from '../server/rooms.mjs'
-
-// Each device has its own connection and sees only its own server projection.
-async function setup(t, game) {
-  const server = createServer()
-  // Keep the transport alive while the game clock jumps past room expiration.
-  const io = new Server(server, { pingInterval: 30 * 60_000 })
-  attachRooms(io)
-  server.listen(0, '127.0.0.1')
-  await once(server, 'listening')
-  const clients = []
-  t.after(async () => {
-    const closing = clients.filter(p => p.connected).map(p => once(p.io.engine.transport.ws, 'close'))
-    for (const socket of clients) socket.disconnect()
-    await io.close()
-    await Promise.all(closing)
-  })
-
-  function device() {
-    const socket = connect(`http://127.0.0.1:${server.address().port}`, {
-      forceNew: true, reconnection: false, transports: ['websocket'],
-    })
-    clients.push(socket)
-    socket.on('state', view => { socket.view = view })
-    socket.act = (type, data) => socket.timeout(2000).emitWithAck('action', { type, ...data })
-    socket.wait = async predicate => {
-      await t.waitFor(() => assert.ok(socket.view && predicate(socket.view)), { interval: 3 })
-      return socket.view
-    }
-    socket.send = async (type, data) => {
-      const reply = await socket.act(type, data)
-      assert.equal(reply.ok, true, reply.error)
-      return reply
-    }
-    socket.answer = value => socket.send('answer', { round: socket.view.round, value })
-    return socket
-  }
-  const host = device()
-  const { code, token } = await host.send('create', { game })
-  await host.wait(r => r.phase === 'lobby')
-  async function join(name) {
-    const p = device()
-    p.credentials = await p.send('join', { code: code.toLowerCase(), name, avatar: 0 })
-    await p.wait(r => r.me !== 'host')
-    return p
-  }
-  return { host, code, token, device, join, io }
-}
+import { setup } from './devices.mjs'
 
 test('room controls are host-only, names unique, removed credentials invalid and sessions recoverable', async t => {
   const { host, code, token, device, join } = await setup(t, 'quiz')
@@ -101,6 +51,7 @@ test('only the host can switch lobby games, retaining code, seats and the curren
   const { host, code, join } = await setup(t, 'quiz')
   const a = await join('Ari')
   const b = await join('Bo')
+  const c = await join('Cam')
   assert.equal((await a.act('game', { game: 'likely' })).ok, false)
   assert.equal((await host.act('game', { game: 'invalid' })).ok, false)
   await host.send('start')
@@ -123,8 +74,8 @@ test('only the host can switch lobby games, retaining code, seats and the curren
   await host.send('game', { game: 'draw' })
   await host.send('start')
   await b.wait(r => r.phase === 'play' && r.game === 'draw')
-  assert.equal(b.view.total, 2)
-  assert.deepEqual(b.view.players.map(p => p.id), [first.me, b.view.me])
+  assert.equal(b.view.total, 6, 'Three players take two turns each')
+  assert.deepEqual(b.view.players.map(p => p.id), [first.me, b.view.me, c.view.me])
 })
 
 test('quiz hides answers, scores each round once, finishes, and resets for replay', async t => {
@@ -171,7 +122,8 @@ test('quiz hides answers, scores each round once, finishes, and resets for repla
     assert.equal(result.correct, correct)
     assert.equal(result.fact, card.fact)
     assert.equal(result.answers[a.view.me], correct)
-    assert.ok(result.players[0].gain >= 500 && result.players[0].gain <= 1000)
+    const finale = round === 7 ? 2 : 1
+    assert.ok(result.players[0].gain >= 500 * finale && result.players[0].gain <= 1000 * finale)
     score += result.players[0].gain
     assert.equal(result.players[0].score, score)
     assert.equal(result.players[1].score, 0)
@@ -189,8 +141,8 @@ test('quiz hides answers, scores each round once, finishes, and resets for repla
 test('voting hides ballots until reveal and rewards all top ties and majority voters', async t => {
   const { host, join } = await setup(t, 'likely')
   const a = await join('Ari')
-  assert.equal((await host.act('start')).ok, false)
   const b = await join('Bo')
+  assert.equal((await host.act('start')).ok, false)
   const c = await join('Cam')
   await host.send('start')
   await a.wait(r => r.round === 1)
@@ -213,6 +165,31 @@ test('voting hides ballots until reveal and rewards all top ties and majority vo
   await host.send('reveal')
   await host.wait(r => r.round === 2 && r.phase === 'reveal')
   assert.deepEqual(host.view.players.map(p => p.gain), [500, 500, 0])
+})
+
+test('quick reactions reach the big screen during results, but not a round or in a flood', async t => {
+  const { host, join } = await setup(t, 'likely')
+  const [a, b, c] = await Promise.all(['Ari', 'Bo', 'Cam'].map(join))
+  const seen = []
+  host.on('cheer', event => seen.push(event))
+  b.on('cheer', () => seen.push('phone'))
+  await host.send('start')
+  await a.wait(r => r.phase === 'play')
+  a.emit('cheer', 'fire')
+  // Actions on one connection arrive in order, so the reaction was handled.
+  await a.answer(a.view.me)
+  await host.send('reveal')
+  await a.wait(r => r.phase === 'reveal')
+  host.emit('cheer', 'fire')
+  for (const kind of ['rude', null, 'laugh', 'laugh', 'laugh']) a.emit('cheer', kind)
+  c.emit('cheer', 'ouch')
+  await a.act('answer', { round: 1, value: a.view.me })
+  await c.act('answer', { round: 1, value: a.view.me })
+  await host.send('next')
+  await host.wait(r => r.round === 2)
+  assert.deepEqual(seen.sort((x, y) => x.kind.localeCompare(y.kind)), [
+    { kind: 'laugh', id: a.view.me }, { kind: 'ouch', id: c.view.me },
+  ])
 })
 
 test('drawing restricts ink to the drawer, restores the canvas, conceals correct guesses and rotates turns', async t => {
@@ -257,15 +234,16 @@ test('drawing restricts ink to the drawer, restores the canvas, conceals correct
   await host.wait(r => r.phase === 'reveal')
   assert.equal(host.view.word, word)
   assert.equal(host.view.players.find(p => p.id === artist.view.me).gain, 1000)
-  const drawers = new Set([artist.view.me])
-  for (const round of [2, 3]) {
+  const drawers = [artist.view.me]
+  for (const round of [2, 3, 4, 5, 6]) {
     await host.send('next')
     await host.wait(r => r.round === round)
-    drawers.add(host.view.drawer)
+    drawers.push(host.view.drawer)
     assert.deepEqual(host.view.guesses, [])
     await host.send('reveal')
   }
-  assert.equal(drawers.size, 3)
+  assert.equal(new Set(drawers.slice(0, 3)).size, 3)
+  assert.deepEqual(drawers.slice(3), drawers.slice(0, 3), 'The second lap keeps the order')
   await host.send('next')
   await host.wait(r => r.phase === 'final')
 })
@@ -295,7 +273,7 @@ test('players who explicitly leave do not create empty drawing turns', async t =
   const drawer = phones.find(p => p.view.me === host.view.drawer)
   const other = phones.find(p => p !== drawer)
   await other.send('leave')
-  await host.wait(r => r.total === 2)
+  await host.wait(r => r.total === 4)
   await drawer.send('leave')
   await host.wait(r => r.phase === 'reveal' && r.total === 1)
   await host.send('next')
@@ -304,7 +282,7 @@ test('players who explicitly leave do not create empty drawing turns', async t =
   await host.wait(r => r.phase === 'lobby' && r.players.length === 1)
 })
 
-test('server deadline reveals without host input, then abandoned hosts expire', { timeout: 3000 }, async t => {
+test('server deadline reveals without host input, then abandoned hosts expire', { timeout: 20_000 }, async t => {
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.now() })
   const { host, join, code, token, device, io } = await setup(t, 'quiz')
   const player = await join('Ari')

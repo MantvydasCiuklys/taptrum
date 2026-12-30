@@ -94,7 +94,7 @@ export const charades = [
   'painting a wall',
   'hanging a picture',
   'moving a heavy sofa',
-  'fixing a leaky tap',
+  'fixing a leaky faucet',
   'watering plants',
   'mowing the lawn',
   'raking leaves',

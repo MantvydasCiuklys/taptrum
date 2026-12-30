@@ -5,6 +5,7 @@ import {pictureCells,pictureValid} from '../../shared/picture.mjs'
 import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './picture.css'
 
 type Collage=NonNullable<Room['collage']>
@@ -55,6 +56,8 @@ function Builder({room,busy,action}:Props){
   const board=pictureValid(draft,columns,true)?draft:'.'.repeat(items.length)
   const selected=selection??board.indexOf('.')
   const complete=!board.includes('.')
+  const lock=()=>{if(complete&&!busy)action({type:'answer',value:board,round:room.round})}
+  useLastCall(room,false,()=>{if(!busy&&/[^.]/.test(board))action({type:'answer',value:board,round:room.round})})
   // An empty square accepts the selected piece. On an occupied square,
   // swap two pieces or put the displaced one back in the player's hand.
   function place(cell:string){
@@ -87,8 +90,8 @@ function Builder({room,busy,action}:Props){
       </button>)}
     </div>
     <button className="primary" disabled={!complete||busy}
-      onClick={()=>action({type:'answer',value:board,round:room.round})}>
-      <Lock/>Lock picture
+      onClick={lock}>
+      <Lock/>Lock in picture
     </button>
   </div>
 }
@@ -116,7 +119,7 @@ function Gallery({room}:{room:Room}){
   }
   return <div className="picture-gallery">
     <h1>{heading}</h1>
-    {!!total&&<p>{solved||mine&&mine===showing?'As a team, you matched '+hits+' of '+total+' pieces.':hits?'Green squares match the original.':'Compare the positions with the original.'}</p>}
+    {!!total&&<p>{solved||mine&&mine===showing?'As a team, you matched '+hits+' of '+total+' pieces.':hits?'Squares with a check match the original.':'Compare the positions with the original.'}</p>}
     <div className="picture-wall">
       <article className="picture-original">
         <h2><Image aria-hidden="true"/>Original</h2>
@@ -149,15 +152,15 @@ function Speaker({room}:{room:Room}){
     </div>
     <div className="picture-roster">
       {members.map(p=><div key={p.id} className={p.answered?'is-ready':''}>
-        <Face player={p} small/>
-        {p.answered?<CheckCircle2 aria-label="Picture locked"/>:<i aria-label="Waiting"/>}
+        <Face player={p} small me={room.me}/>
+        {p.answered?<CheckCircle2 aria-label="Picture locked"/>:<i role="img" aria-label="Waiting"/>}
       </div>)}
     </div>
   </div>
   const guiding=room.me===guide
   return <div className="picture-hold">
     <div className="picture-directions">
-      <h1>{guiding?'Describe this picture':'Picture locked'}</h1>
+      <h1>{guiding?'Describe this picture':'Picture locked in'}</h1>
       <p>{guiding?'Use colors, shapes and positions. Keep object names secret.':'Keep your picture hidden until the reveal.'}</p>
     </div>
     <Grid label={guiding?'Secret picture':'Your picture'} collage={collage} board={guiding?target:String(room.answer)}/>

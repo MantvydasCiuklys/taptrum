@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {createPortal} from 'react-dom'
-import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X, Sparkles, Plus, UserRoundPlus,ShieldCheck,Play } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X, Snowflake, Sparkles, Plus, UserRoundPlus,ShieldCheck,Play } from 'lucide-react'
 import {Picker} from './Picker'
 import {GameTile,PreviewDetails} from './GameTile'
 import {bestWith} from './gameProfiles'
@@ -12,15 +12,17 @@ import {Modal,ModalTitle} from './Dialog'
 import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
 import {apartAdvice,hiddenGames,blank,fits,recoverFilter,type Options} from './filters'
 import {HowTo} from './Home'
-import {asksForFamily,discoveryResults,parseDiscovery,spellingSuggestion,withoutPhones,type LaunchOptions} from './discovery'
+import {asksForFamily,discoveryResults,foundAsTyped,parseDiscovery,spellingSuggestion,withoutPhones,type LaunchOptions} from './discovery'
 import {returnView,useLibraryReturn} from './libraryReturn'
 import {suggestNext} from './suggest'
+import {GroupStrip} from './GroupStrip'
+import {holidayGames,holidayTopic,inHolidaySeason} from './season'
 import {linkedGame,syncPreview} from './previewLinks'
 import SharePreview from './SharePreview'
 import {TakeQuizHistory,ImportQuizHistory} from './QuizTransfer'
 import {LineupArrival,SavedOrders} from './LineupSharing'
 import { games,gameIds } from './games'
-import {isFamilyGame} from '../shared/family.mjs'
+import {isFamilyGame,isFamilyTopic} from '../shared/family.mjs'
 import { restore, store } from './preferences'
 import type { Game } from './protocol'
 
@@ -36,6 +38,7 @@ type LibraryProps={
   tvPending?:boolean
   current?:Game
   joined?:number
+  wanted?:Game[]
   cancel?:()=>void
 }
 
@@ -80,7 +83,7 @@ function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=
   </div>
 }
 
-export default function Library({busy,choose,openLobby,current,joined=0,cancel,searchSlot,tvPending,family:lockedFamily,picking}:LibraryProps){
+export default function Library({busy,choose,openLobby,current,joined=0,wanted=[],cancel,searchSlot,tvPending,family:lockedFamily,picking}:LibraryProps){
   const changing=!!current||!!picking
   const [familyMode,setFamily]=useState(()=>restore<boolean>('family',savedFamily)===true)
   const family=changing?!!lockedFamily:familyMode
@@ -109,7 +112,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
   const searchingGames=!wide&&editing
   const [tag, setTag] = useState(family&&initial?.tag==='Custom packs'?'Discover':initial?.tag??'Discover')
   const [sort,setSort]=useState(initial?.sort??'')
-  const [preferences,saveFilters] = useState<Options>(initial?.preferences??{...blank,size:joined===1&&picking&&!current?0:joined})
+  const [preferences,saveFilters] = useState<Options>(initial?.preferences??blank)
   const remember=useLibraryReturn(!changing,initial,{query,tag,sort,preferences,editing:searchingGames},busy)
   const [finding,find]=useState(false)
   const [finderSize,setFinderSize]=useState(0)
@@ -156,9 +159,29 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
     window.addEventListener('keydown',shortcut)
     return ()=>window.removeEventListener('keydown',shortcut)
   },[])
+  // Escape goes back to the room, as it closes the dialogs. A menu, a dialog
+  // or a typed search gets the key first.
+  const leave=useRef(cancel)
+  leave.current=cancel
+  useEffect(()=>{
+    if(!changing)return
+    function escape(e:KeyboardEvent){
+      if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||document.querySelector('dialog[open]'))return
+      if((e.target as HTMLElement).closest('input')?.value)return
+      leave.current?.()
+    }
+    window.addEventListener('keydown',escape)
+    return ()=>window.removeEventListener('keydown',escape)
+  },[changing])
   const apart=options.needs.includes('apart')
   const {ids:matches,settings}=discoveryResults(parsed.text,family)
-  const preset=(id:Game)=>finding?undefined:settings[id]
+  const holidayEligible=(id:Game)=>holidayGames.includes(id)&&(!family||isFamilyTopic(id,holidayTopic))
+  const preset=(id:Game)=>finding?undefined:tag===holidayTopic&&holidayEligible(id)?
+    {...settings[id],topics:[holidayTopic]}:settings[id]
+  // More people can still join. Keep larger games available after the
+  // immediately playable ones, unless the host explicitly sets a size.
+  const short=(id:Game)=>!size&&joined?Math.max(0,games[id].min-joined):0
+  const playableFirst=(ids:Game[])=>ids.slice().sort((a,b)=>Number(short(a)>0)-Number(short(b)>0))
   function launch(id:Game,playHere=false){
     remember()
     choose(id,{...preset(id),family,playHere})
@@ -172,7 +195,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
     choose(id,options)
   }
   const eligible=tooMany?[]:matches.filter(id=>fits(id,options))
-  const belongs=(category:string,id:Game)=>!(family&&category==='Custom packs')&&inCollection(category,id,saved,recents,hidden)
+  const belongs=(category:string,id:Game)=>!(family&&category==='Custom packs')&&
+    (category!==holidayTopic||holidayEligible(id))&&inCollection(category,id,saved,recents,hidden)
   const count=(category:string)=>eligible.filter(id=>belongs(category,id)).length
   const choices=matches.filter(id=>belongs(tag,id))
   const library=eligible.filter(id=>belongs(tag,id))
@@ -180,15 +204,25 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
     const first=new Set<Game>(['draw','mood','quiz','imposter'])
     library.sort((a,b)=>Number(first.has(b))-Number(first.has(a)))
   }
-  const suggestions=library.filter(id=>id!==current)
+  const available=library.filter(id=>id!==current)
+  const playable=available.filter(id=>!short(id))
+  const suggestions=playable.length?playable:available
   const searching=!!query.trim()
   const grouped=tag==='Discover'&&!searching&&!extras&&!searchingGames
   const standard=defaultOrder(tag,parsed.text)
   const order=sort||standard
   const viewTitle=tag==='Discover'?'All games':tag
-  const groups=grouped?discover(library,recents,current,size):[
-    {title:searching?'Search results':viewTitle,ids:ordered(library,order,size,saved,recents)},
-  ]
+  const festive=grouped&&inHolidaySeason()&&library.some(holidayEligible)
+  const asked=grouped?[...new Set(wanted.filter(id=>id!==current&&library.includes(id)))]:[]
+  const closest=searching&&library.length>0&&!foundAsTyped(parsed.text,library[0],family)
+  const groups=grouped?
+    discover(library.filter(id=>!asked.includes(id)),recents,current,size||joined)
+      .map(group=>({...group,ids:playableFirst(group.ids)})):[
+      {title:searching?closest?'Closest games':'Search results':viewTitle,
+        ids:searching||sort?ordered(library,order,size||joined,saved,recents):
+          playableFirst(ordered(library,order,size||joined,saved,recents))},
+    ]
+  if(asked.length)groups.unshift({title:'Your friends want',ids:playableFirst(asked)})
   function navigate(name:string){
     edit(false)
     setTag(name)
@@ -242,7 +276,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
     savedFamily=!family
     setFamily(savedFamily)
     store('family',savedFamily)
-    if(savedFamily&&(tag==='Custom packs'||tag==='Hidden'&&!hidden.some(isFamilyGame)||
+    if(savedFamily&&(tag==='Custom packs'||tag===holidayTopic||tag==='Hidden'&&!hidden.some(isFamilyGame)||
       (tag==='Recently played'||tag==='Unplayed')&&!recents.some(isFamilyGame)))navigate('Discover')
   }
   function restoreVisible(){
@@ -330,6 +364,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
             <button className="secondary" disabled={busy} onClick={()=>startLobby(true)} aria-label="Host & play" title="Host & play on this device"><UserRoundPlus/><span>Host &amp; play</span></button>
           </section>}
       </div>
+      {!changing&&<GroupStrip/>}
       <div className="catalog-controls">
         {searchSlot&&wide?createPortal(field,searchSlot):field}
         {searchingGames&&<button className="search-done" onClick={finishSearch}>Done</button>}
@@ -357,6 +392,10 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
           options.maxMinutes?'Up to '+options.maxMinutes+' min':'',family?'Family mode':'',
         ].filter(Boolean).join(' · ')}</p>
       </div>}
+      {festive&&<button className="season-shelf" onClick={()=>navigate(holidayTopic)}>
+        <Snowflake/><span><b>Winter holiday party</b>{count(holidayTopic)} {count(holidayTopic)===1?'game':'games'} with Christmas and New Year cards</span><ArrowRight/>
+      </button>}
+      {tag===holidayTopic&&<p className="season-note">These games start with holiday cards. You can switch back in the lobby.</p>}
       {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
         <button onClick={restoreVisible}>Restore all</button>
       </div>}
@@ -390,14 +429,15 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
           {visibleHidden.length>0&&tag!=='Hidden'&&<button className="view-excluded" onClick={()=>hiddenMatches?navigate('Hidden'):clear('Hidden')}><EyeOff/>View hidden games ({visibleHidden.length})</button>}
         </section>:
         groups.map(({title,ids},index)=>{
-          const featured=grouped&&index===0&&ids.length===4
-          const tiles=ids.map((id,i)=><GameTile key={id} id={id} players={size} saved={saved.includes(id)} priority={index===0&&i<4}
+          const featured=grouped&&(title==='Party starters'||index===0&&ids.length===4)
+          const cards=searchingGames?'rows':compact?'compact':featured||!grouped?'posters':'rows'
+          const arrivals=!compact&&grouped&&index>0&&title==='Just added'&&ids.length>2
+          const tiles=ids.map((id,i)=><GameTile key={id} id={id} players={size||joined} short={short(id)} thumb={!arrivals&&cards!=='posters'} saved={saved.includes(id)} priority={index===0&&i<4}
             paused={!!looking||blocked}
             busy={busy} changing={changing} settings={preset(id)} choose={()=>launch(id)} preview={()=>setLooking(id)} save={()=>toggleSaved(id)}/>)
-          if(!compact&&grouped&&index>0&&title==='Just added'&&ids.length>2)return (
+          if(arrivals)return (
             <NewGames key={title} count={ids.length} all={()=>navigate('New games')}>{tiles}</NewGames>
           )
-          const cards=searchingGames?'rows':compact?'compact':featured||!grouped?'posters':'rows'
           return <section className="shelf" key={title} aria-labelledby={'shelf-'+index}>
             <div className="shelf-heading" hidden={searchingGames}>
               <h2 id={'shelf-'+index}>{title}{!featured&&!extras&&<span aria-live="polite">{ids.length}</span>}</h2>
@@ -413,7 +453,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
                 </div>
               </div>}
             </div>
-            <div className={'deck '+cards}>{tiles}</div>
+            <div className={'deck '+cards} data-shelf={title}>{tiles}</div>
           </section>
         })}
       {change&&!looking&&!tuning&&!finding?<UndoChange change={change} finish={finishChange}/>:<BackToTop/>}
@@ -425,7 +465,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
     </Modal>}
     {!changing&&!looking&&!blocked&&<ImportQuizHistory preview={()=>setLooking('quiz')}/>}
     {!changing&&!looking&&!blocked&&<LineupArrival family={family} busy={busy} launch={startPlan}/>}
-    {finding&&<GameFinder current={current} initial={options} played={recents} family={family}
+    {finding&&<GameFinder current={current} initial={{...options,size:size||joined}} played={recents} family={family}
       busy={busy} launch={changing?undefined:startPlan}
       choices={gameIds.filter(id=>!hidden.includes(id)&&allowed(id))}
       close={()=>find(false)} preview={(id,n)=>{setFinderSize(n);setLooking(id)}}/>}
@@ -443,7 +483,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
         <Bookmark fill={saved.includes(looking)?'currentColor':'none'}/>
       </button></>
     }>
-      <HowTo game={looking} players={finding?finderSize:size} best={bestWith(looking)}>
+      <HowTo game={looking} players={finding?finderSize:size||joined} short={finding?0:short(looking)} best={bestWith(looking)}>
         <PreviewDetails id={looking} settings={preset(looking)}>
           <button ref={tryButton} className="try-round" onClick={()=>rehearse(true)} aria-haspopup="dialog"><Play/>Try a round</button>
         </PreviewDetails>

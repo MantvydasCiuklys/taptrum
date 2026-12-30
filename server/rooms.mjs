@@ -1,66 +1,56 @@
 import { adjustDifficulty, difficulties, selectedDifficulty } from './quiz.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
-import { answerHost, handoffView, hostDeck, inviteHost, isDisplay } from './handoff.mjs'
-import { games } from '../shared/games.mjs'
-import { isFamilyTopic, roomAllows } from '../shared/family.mjs'
-import { activeFlipId, correctFlip, flipPlayer, nextFlipCard, offerFlipSteal, sharedPlayers, startFlipRelay } from './flip.mjs'
-import { paceOptions, secondsFor } from '../shared/timing.mjs'
+import { countsDouble, games } from '../shared/games.mjs'
+import { cheerGap, cheers } from '../shared/cheers.mjs'
+import { activeFlipId, nextFlipCard, offerFlipSteal, startFlipRelay, sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
+import { factsEach, paceOptions, reviewSeconds, secondsFor, turnOptions, usualTurns } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics, validWordIds } from './deal.mjs'
+import { answerHost, handoffView, hostDeck, inviteHost, isDisplay } from './handoff.mjs'
+import { isFamilyTopic, roomAllows } from '../shared/family.mjs'
 import { setWordHints, wordHintView } from './replayHints.mjs'
 import { challengeQuestion, decideReview, prepareReview, questionPending, reviewView } from './questionReview.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
+import { refereeFor } from './classics.mjs'
+import { rulesFor } from './registry.mjs'
+import { tableMove, tableSettled } from './table.mjs'
+import { mosaicColumns, mosaicMove } from './mosaic.mjs'
+import { lensColumns, uncover } from './lens.mjs'
+import { archiveSpotted, spottedJoin, spottedMove } from './spotted.mjs'
+import { songMove } from './setlist.mjs'
+import { finishChapter, storyMove } from './plot.mjs'
+import { buzzerMove, removeBuzz } from './buzzer.mjs'
+import { shouldRetry } from './market.mjs'
+import { taleLie } from './tales.mjs'
+import { billMove, emptyCrew } from './bill.mjs'
+import { clearMedia, withdrawMedia } from './media.mjs'
+import { setCameo } from './dub.mjs'
+import { setPlaylist } from './intro.mjs'
+import { aimBeacon } from './beacon.mjs'
+import { tagBag } from './bags.mjs'
+import { crossMove, customGrid, refreshCrossRoles } from './cross.mjs'
+import { beginQuiz, configureCustom, customView, keepPacks, quizSpent, takeCustom } from './custom.mjs'
+import { addFriendCard, dealFriendCard, dropAuthor, friendView, removeFriendCards } from './friends.mjs'
+import { changeTeams, seatTeams, teamsPlaying, teamsView } from './teams.mjs'
 import { assignClub, editTournament } from './tournament.mjs'
 import { finishTiebreak, keepTie, startTiebreak, submitTiebreak, tiebreakPending } from './tiebreak.mjs'
-import { arcadeDeal } from './arcade.mjs'
-import { marketDeal, shouldRetry } from './market.mjs'
-import { circuitDeal } from './circuit.mjs'
-import { editDeal } from './edit.mjs'
-import { pressDeal } from './press.mjs'
-import { trainDeal } from './train.mjs'
-import { tableDeal, tableMove, tableSettled } from './table.mjs'
-import { vaultDeal } from './vault.mjs'
-import { mosaicColumns, mosaicDeal, mosaicMove } from './mosaic.mjs'
-import { lensColumns, lensDeal, uncover } from './lens.mjs'
-import { archiveSpotted, spottedDeal, spottedJoin, spottedMove } from './spotted.mjs'
-import { setlistDeal, songMove } from './setlist.mjs'
-import { finishChapter, plotDeal, storyMove } from './plot.mjs'
-import { buzzerDeal, buzzerMove, removeBuzz } from './buzzer.mjs'
-import { wakeDeal } from './wake.mjs'
-import { pictureDeal } from './picture.mjs'
-import { shelfDeal } from './shelf.mjs'
-import { taleLie, talesDeal } from './tales.mjs'
-import { callbackDeal } from './callback.mjs'
-import { linkDeal } from './links.mjs'
-import { brainDeal } from './brain.mjs'
-import { receiptDeal } from './receipt.mjs'
-import { potatoDeal, replaceHolder } from './potato.mjs'
-import { alibiDeal } from './alibi.mjs'
-import { auctionDeal, sold } from './live-auction.mjs'
-import { storyDeal } from './story.mjs'
-import { billDeal, billMove, emptyCrew } from './bill.mjs'
-import { clearMedia, mediaAlbum, withdrawMedia } from './media.mjs'
-import { taxiDeal } from './taxi.mjs'
-import { pollDeal } from './poll.mjs'
-import { dubDeal, setCameo } from './dub.mjs'
-import { introDeal, setPlaylist } from './intro.mjs'
-import { rankDeal } from './rank.mjs'
-import { retrySky, skyDeal } from './sky.mjs'
-import { nextShift, parcelDeal } from './parcel.mjs'
-import { aimBeacon, beaconDeal } from './beacon.mjs'
-import { bagsDeal, tagBag } from './bags.mjs'
-import { nextShopPick, shopDeal } from './shop.mjs'
-import { crossDeal, crossMove, customGrid, nextCrossTurn, refreshCrossRoles } from './cross.mjs'
-import { beginQuiz, configureCustom, customView, takeCustom } from './custom.mjs'
+import { replaceHolder } from './potato.mjs'
+import { sold } from './live-auction.mjs'
 import { finishGuestCards, forgetGuestCards, guestView, setGuestMode, submitGuestCards, takeGuestPrompt, validateGuestMode } from './guestCards.mjs'
 import { chooseSketch, sketchDeal } from './sketch.mjs'
 import { openClue } from './identity.mjs'
-import { reviewMatches, startDebate, startPlayoff } from './social-rounds.mjs'
+import { reviewMatches } from './social-rounds.mjs'
 import { questionKey } from '../shared/custom.mjs'
-import { beginRelayLeg, contribute, relayView, selectPrint, showChain } from './relay.mjs'
-import { check, cleanText, finishScoring, InvalidAction, offerSteal, stealWord, submit, turnView } from './rules.mjs'
+import { submitSketch } from './frame.mjs'
+import { contribute, relayView, selectPrint, showChain } from './relay.mjs'
+import { check, cleanText, finishScoring, InvalidAction, submit, turnView } from './rules.mjs'
 import { eligible, extensionMs, isOpeningStage, openBallot } from './stages.mjs'
 import { validBrush, validPoints } from './strokes.mjs'
-import { attachScreens, screenSeat } from './screens.mjs'
+import { screenSeat, tvAway } from './screens.mjs'
+import { guard, report } from './contain.mjs'
+import { noteFeat, noteRound } from './recap.mjs'
+import { bankPot } from './vault.mjs'
+import { handHosting, hostAway, hostOffline } from './hosting.mjs'
+import { answerClaim, pendingClaims } from './rejoin.mjs'
 import { spectatorView } from './spectators.mjs'
 import { acknowledge, canStart, checking, essentialPlayer, newFlow, pacingView, readyDelay, startCheck } from './pacing.mjs'
 import { postcards, forgetPostcards, makePostcard } from './postcards.mjs'
@@ -68,7 +58,7 @@ import { toggleErrands, changeErrand, errandView } from './errands.mjs'
 export { check, InvalidAction } from './rules.mjs'
 
 const letters = 'BCDFGHJKMNPQRSTVWXYZ'
-const randomHex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), byte => byte.toString(16).padStart(2, '0')).join('')
+export const randomHex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), byte => byte.toString(16).padStart(2, '0')).join('')
 // Keep one session per device. The host's optional player owns a place in
 // the roster, while credentials, socket, heartbeat and admin rights all
 // stay on room.host. Only a null token marks a player who explicitly left.
@@ -82,9 +72,7 @@ export function playingSeat(room, seat) {
 export const isWaiting = (room, seat) => room.waiting?.includes(seat) ?? false
 // Untimed games can accept new players throughout play. Spotted also
 // lets everyone put their phones away, including a host playing along.
-const untimedDeals = { mosaic: mosaicDeal, lens: lensDeal, spotted: spottedDeal, buzzer: buzzerDeal }
-const untimed = game => Object.hasOwn(untimedDeals, game)
-const openRoster = room => room.phase === 'lobby' || (room.phase === 'play' && untimed(room.game))
+export const openRoster = room => room.phase === 'lobby' || (room.phase === 'play' && !!rulesFor(room).untimed)
 const liveSpotted = room => room.game === 'spotted' && room.phase === 'play'
 const sleepGrace = 45 * 60_000
 const lobbyGrace = 90_000
@@ -98,20 +86,16 @@ export const seatExpired = (room, seat, now) => seat !== room.host && seat.id !=
 const online = p => !!p.socket || p.connected === true
 const ready = p => !p.resting && online(p)
 export const privateAction = type => type === 'selectPrint' || type === 'freshQuiz' || type === 'freshDraw' || type === 'freshWords' || type === 'openClue' || type === 'dealErrand'
-const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause',
-  'checkReady','cancelReady','overrideReady','holdAdvance','reviewMatches','tournament','decideTie','reviewQuestion'])
+const controls = new Set(['queue','nextGame','game','configure','start','lobby','vote','extend','next','reveal','showChain','pause','unpause','begin','autoNext','hold','wrapUp','checkReady','cancelReady','overrideReady','holdAdvance','reviewMatches','tournament','decideTie','reviewQuestion'])
 const toggles = { duo:'imposter', lastChance:'imposter', chooseWord:'draw', debate:'dilemma', playoffs:'punchline', teamRelay:'flip' }
-const canPause = ({ game, card }) => !untimed(game) && !['interval', 'recall', 'mix', 'setlist', 'intro', 'dub'].includes(game) &&
-  (game !== 'flip' || !card.stage)
-const rotates = game => ['draw','flip','mime','describe','edit','spotlight','mood','picture','jobs','plot','tales','brain'].includes(game)
-// A new deal needs a full set of roles. A brief disconnect can be
-// recovered on the result screen without forcing the game to end.
-const needsCrew = new Set(['imposter', 'signal', 'setlist', 'taxi', 'table', 'picture', 'sky', 'shop', 'photo', 'soundbooth', 'dub', 'readroom', 'lift', 'bank', 'wake', 'parcel', 'beacon', 'bags', 'bid', 'link', 'callback', 'brain', 'receipt', 'potato', 'alibi', 'auction', 'story'])
+const canPause = room => !rulesFor(room).untimed && !rulesFor(room).unpausable && (room.game !== 'flip' || !room.card?.stage)
 
 function crewShortage(room) {
-  if (!needsCrew.has(room.game) || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
+  // A new deal needs a full set of roles. A brief disconnect can be
+  // recovered on the result screen without forcing the game to end.
+  if (!rulesFor(room).crew || room.phase !== 'reveal' || room.round >= plannedRounds(room)) return
   if (tooFewPlayers(room)) return 'left'
-  if (room.players.filter(ready).length < games[room.game].min) return 'offline'
+  if (tooFewOnline(room)) return 'offline'
   if (room.game === 'picture' && !room.order.slice(room.round).some(id =>
     room.players.some(p => p.id === id && ready(p)))) return 'offline'
 }
@@ -138,18 +122,30 @@ function position(room) {
 
 function total(room) {
   if (room.phase === 'final') return room.round
-  if (crewShortage(room) || (room.phase === 'play' && needsCrew.has(room.game) && tooFewPlayers(room))) return room.round
+  if (crewShortage(room) || (room.phase === 'play' && rulesFor(room).crew && tooFewPlayers(room))) return room.round
   if (room.game === 'bill' && emptyCrew(room)) return room.round
   return plannedRounds(room)
 }
 
+// How many turns each player takes. It is settled when the game starts.
+function turnsEach(room) {
+  if (room.phase !== 'lobby' && room.order) return room.turns ?? 1
+  const count = Math.max(games[room.game].min, room.players.filter(ready).length)
+  const turns = room.settings?.[room.game]?.turns ?? usualTurns(count)
+  // A story longer than twelve pictures no longer fits on its poster.
+  return room.game === 'plot' ? Math.max(1, Math.min(turns, Math.floor(12 / count))) : turns
+}
+
 function plannedRounds(room) {
-  if (room.phase === 'lobby' && (rotates(room.game) || room.game === 'whosaid')) {
-    const seats = Math.max(games[room.game].min, room.players.filter(ready).length)
-    return room.game === 'flip' && room.settings?.flip?.teamRelay && seats >= 4 ? seats + seats % 2 : seats
+  const { rounds } = rulesFor(room)
+  if (rounds) return rounds(room, Math.max(games[room.game].min, room.players.filter(ready).length))
+  if (room.phase === 'lobby' && (rulesFor(room).rotates || room.game === 'whosaid')) {
+    const count = Math.max(games[room.game].min, room.players.filter(ready).length)
+    const seats = room.game === 'flip' && room.settings?.flip?.teamRelay && count >= 4 ? count + count % 2 : count
+    return seats * (rulesFor(room).rotates ? turnsEach(room) : factsEach(count))
   }
-  if (rotates(room.game)) return room.order.length
-  if (room.game === 'whosaid') return room.facts ? Math.max(1, room.facts.length) : Math.max(games.whosaid.min, room.players.length)
+  if (rulesFor(room).rotates) return room.order.length
+  if (room.game === 'whosaid') return room.facts ? Math.max(1, room.facts.length) : Math.max(games.whosaid.min, room.players.length) * (room.card?.factsEach ?? 1)
   const length = room.lengths?.[room.game] ?? games[room.game].rounds
   if (room.game === 'intro' && room.playlist && room.phase !== 'lobby') return Math.min(length, room.playlist.titles.length)
   const pack = room.customPacks?.quiz
@@ -202,20 +198,23 @@ function setFreshDraw(room, seat, { seen, recent = [] }) {
 
 // Project a separate view for each device. Never serialize private seats, the
 // deck, or results-in-progress (including gains, which would give answers away).
+/** @returns {Record<string, any>} */
 export function roomState(room, seat) {
   const { code, game, phase, round, endAt } = room
   if (isDisplay(seat)) return {...roomState(room, screenSeat), display:true, watchOnly:true}
   if (isWaiting(room, seat)) {
     const { id, name, avatar } = seat
     return { code, game, me: id, waiting: true, guest: { id, name, avatar }, serverNow: Date.now(),
-      phase: 'waiting', live: spectatorView(room, total(room)), ...(seat.resting ? { resting: true } : {}) }
+      phase: 'waiting', live: spectatorView(room, total(room)), ...(seat.resting ? { resting: true } : joinsNextRound(room) ? { nextRound: true } : {}) }
   }
   const reveal = phase === 'reveal' || phase === 'final'
   const player = playingSeat(room, seat)
   // Relay assigns a private prompt to every non-host during play. Use its
   // shared view then, and only the revealed steps of the gallery afterward.
+  const teams = teamsPlaying(room)
   const viewer = seat === screenSeat && (game === 'lens' || (game === 'relay' && phase === 'play'))
     ? room.host : player
+  /** @type {Record<string, any>} */
   const base = {
     code, game, phase, round, total: total(room), endAt, extensions: room.extensions ?? 0, serverNow: Date.now(),
     ...(room.unpicked ? { unpicked: true } : {}),
@@ -224,6 +223,7 @@ export function roomState(room, seat) {
     ...pacingView(room),
     pace: room.settings?.[game]?.pace ?? 1, topics: selectedTopics(room),
     accuracyOnly: !!room.accuracyOnly,
+    ...(room.autoNext ? { autoNext: true } : {}),
     widen: !room.activeCategory && room.settings?.[game]?.widen === true,
     randomCategory: !!room.settings?.[game]?.randomCategory,
     ...(game === 'imposter' ? {
@@ -241,10 +241,11 @@ export function roomState(room, seat) {
       id: p.id, name: p.name, avatar: p.avatar, connected: online(p), left: p.token === null,
       ...(phase === 'lobby' && !p.resting && online(p) && p.waveUntil > Date.now() ? {waveUntil:p.waveUntil} : {}),
       ...(p.resting ? { resting: true } : {}),
+      ...(teams && p.team !== undefined ? { team: p.team } : {}),
       // Finalist authors sit out the playoff. Giving other phones a list
       // of eligible or waiting voters would identify the two writers.
       eligible: !p.resting && (phase !== 'play' || room.card?.stage === 'playoff' || eligible(room,p)),
-      answered: p.answer !== undefined && (reveal || !['steal', 'playoff'].includes(room.card?.stage)),
+      answered: phase === 'intro' ? p.readRules === room.gameInstance : p.answer !== undefined && (reveal || !['steal', 'playoff'].includes(room.card?.stage)),
       score: p.score, gain: reveal ? p.gain : 0,
     })),
   }
@@ -258,14 +259,30 @@ export function roomState(room, seat) {
   }
   if (game === 'intro' && room.playlist) {
     base.playlist = { count: room.playlist.titles.length }
-    if (seat === room.host && phase === 'lobby') base.playlist.titles = room.playlist.titles
+    if (seat === room.host && !room.playlist.sealed && phase === 'lobby') base.playlist.titles = room.playlist.titles
     base.topics = []
     base.randomCategory = false
   }
+  Object.assign(base, friendView(room, player), teamsView(room))
   if (room.host.playerId) base.phoneMode = true
+  if (seat !== room.host && hostOffline(room)) base.hostOffline = true
+  if (seat !== room.host && seat !== screenSeat && hostAway(room)) base.hostAway = room.host.playerId || room.tv ? 'phone' : 'screen'
+  if (rulesFor(room).rotates) base.turns = turnsEach(room)
+  if (phase === 'lobby' && base.turns && room.settings?.[game]?.turns) base.setTurns = room.settings[game].turns
+  // Give the next performer a moment to prepare. Flip It and Plot Twist
+  // announce their own turns, and a shared phone passes from hand to hand.
+  if (rulesFor(room).rotates && !['flip', 'plot'].includes(game) && (phase === 'play' || phase === 'reveal')) {
+    const next = room.players.find(p => p.id === room.order[round] && p.token !== null)
+    if (next) base.nextUp = next.id
+  }
   if (room.sharedPhone) base.sharedPhone = true
   if (game === 'flip' && room.customPacks?.flip?.mode === 'only') base.topics = []
-  if (seat === room.host && room.tv) base.tvConnected = true
+  if (seat === room.host && room.tv) {
+    base.tvConnected = true
+    if (tvAway(room.tv)) base.tvAway = true
+    base.music = !!room.music
+  }
+  if (seat === screenSeat && room.music !== undefined) base.music = room.music
   const invitation = handoffView(room, seat)
   if (invitation) base.hostOffer = invitation
   if ((seat === screenSeat || seat === room.host) && room.tvDistance) base.tvDistance = true
@@ -288,6 +305,7 @@ export function roomState(room, seat) {
   }
   if (phase === 'play') {
     base.canPause = canPause(room)
+    if (endAt) base.clock = room.clock
     if (room.pausedAt != null) {
       base.pausedMs = endAt - room.pausedAt
       base.endAt = 0
@@ -296,15 +314,20 @@ export function roomState(room, seat) {
   // Personal nominations follow the player. A private pack belongs to
   // the same controller across switches between hosting and playing.
   if (phase === 'lobby' || phase === 'final') Object.assign(base, nightView(room, player), customView(room, seat))
+  if (seat === room.host && room.savable && !room.group && !room.sharedPhone && (phase === 'final' || room.night)) {
+    base.canSaveGroup = true
+  }
   if (seat === room.host || seat.id === room.remote) {
     base.waitingCount = room.waiting?.length ?? 0
+    if (canWrapUp(room)) base.canWrapUp = true
+    if (joinsNextRound(room) || (phase === 'lobby' && rulesFor(room).lateJoin && !room.sharedPhone)) base.lateJoin = true
+    const returning = pendingClaims(room)
+    if (returning.length) base.returning = returning
     if (phase === 'lobby' || (phase === 'final' && deckKey(game) === 'quiz')) base.deck = browseDeck(room)
   }
   // History indexes may reveal private trays, ideas or missing objects.
-  const hideHistory = room.tiebreak?.stage === 'answer' || phase === 'play' && (game === 'draw' || game === 'imposter' || game === 'identity' || game === 'tales' || game === 'shop' ||
-    game === 'brain' || game === 'receipt' || game === 'potato' ||
-    game === 'alibi' || game === 'auction' || game === 'story' ||
-    (game === 'flip' && !room.sharedPhone) || (game === 'shelf' && room.card?.stage === 'vote'))
+  const { secret, dealsAhead } = rulesFor(room)
+  const hideHistory = room.tiebreak?.stage === 'answer' || (phase === 'play' || (phase === 'reveal' && dealsAhead)) && secret?.(room)
   if (seat === room.host && !hideHistory) {
     const key = deckKey(game)
     const played = room.history?.[key] && hostDeck(room, key)
@@ -326,7 +349,7 @@ export function roomState(room, seat) {
 // Replay history is an optional update for the host's browser. Each deal
 // replaces its deck, so an ordered socket needs each version only once.
 // A resume creates a fresh session. Worker polls still use full roomState.
-function socketState(room, seat) {
+export function socketState(room, seat) {
   const state = roomState(room, seat)
   const session = seat.socket?.data?.session
   if (session?.spectating) delete session.spectating
@@ -341,7 +364,7 @@ function socketState(room, seat) {
   return state
 }
 
-function publish(room) {
+export function publish(room) {
   refreshPresence(room)
   for (const seat of participants(room)) seat.socket?.emit('state', socketState(room, seat))
   room.tv?.socket?.emit('state', roomState(room, screenSeat))
@@ -358,7 +381,7 @@ function publish(room) {
   }
 }
 
-function cancelAnswerGrace(player) {
+export function cancelAnswerGrace(player) {
   if (!player.answerGrace) return
   clearTimeout(player.answerGrace)
   delete player.answerGrace
@@ -366,7 +389,7 @@ function cancelAnswerGrace(player) {
 
 // Leave an extension on the same clock, but drop pending reconnects
 // whenever play stops, pauses or moves to a different stage.
-function stopClock(room) {
+export function stopClock(room) {
   clearTimeout(room.timer)
   room.players.forEach(cancelAnswerGrace)
 }
@@ -416,13 +439,13 @@ function setDeadline(room, endAt) {
         waitForAnswer(room, p, session.seenAt)
       }
     }
-    const timer = room.timer = setTimeout(() => {
+    const timer = room.timer = setTimeout(() => guard('deadline', room, () => {
       if (timer !== room.timer) return
       const strokes = room.strokes
       advanceClock(room, endAt)
       publish(room)
       if (room.game === 'draw' && room.strokes !== strokes) broadcastCanvas(room)
-    }, Math.max(0, endAt - Date.now())).unref()
+    }), Math.max(0, endAt - Date.now())).unref()
   }
 }
 
@@ -530,11 +553,67 @@ function advanceFlow(room, now) {
 }
 
 function duration(room) {
-  if (room.performance?.stealer) return secondsFor('flip', room.settings?.flip?.pace, 'steal') * 1000
-  return secondsFor(room.game, room.settings?.[room.game]?.pace, room.card.stage, room.card.entries?.length) * 1000
+  const { game, card, settings } = room
+  if (room.performance?.stealer) return secondsFor('flip', settings?.flip?.pace, 'steal') * 1000
+  const turns = rulesFor(room).rotates ? Math.ceil(total(room) / turnsEach(room)) : total(room)
+  return secondsFor(game, settings?.[game]?.pace, card.stage, card.factsEach ?? card.entries?.length, turns) * 1000
+}
+
+// Remember the full length for the countdown bar. Someone leaving can
+// change what the next turn gets, but not the one already running.
+function startClock(room, from = Date.now()) {
+  const length = duration(room)
+  room.clock = length / 1000
+  setDeadline(room, from + length)
+}
+
+// Whether somebody arriving now gets to play before this game ends.
+const joinsNextRound = room => !!rulesFor(room).lateJoin && !room.sharedPhone &&
+  (room.phase === 'intro' || ((room.phase === 'play' || room.phase === 'reveal') && room.round < total(room)))
+
+// Give anyone who arrived during the last round a place in this one. In
+// games with turns, theirs comes after everyone else's.
+function seatLatecomers(room) {
+  if (!rulesFor(room).lateJoin || !room.waiting?.length) return
+  for (const p of room.waiting) if (p.missedStart && online(p)) comeBack(p)
+  const arrivals = room.waiting.filter(p => !p.resting && p.token !== null && online(p))
+  if (!arrivals.length) return
+  room.waiting = room.waiting.filter(p => !arrivals.includes(p))
+  for (const p of arrivals) {
+    clearTimeout(p.grace)
+    room.players.push(p)
+    p.taught = [...new Set([...p.taught ?? [], room.game])]
+    if (rulesFor(room).rotates) room.order.push(p.id)
+  }
+}
+
+// Same Picture finds its own guides, and a story picks its next narrator a
+// chapter ahead.
+const takesTurns = room => !!rulesFor(room).rotates && !room.sharedPhone && !['picture', 'plot'].includes(room.game)
+
+// A turn is no fun if the performer's phone is offline. Let the next person
+// who is here go first, and keep the missing player's turn for later.
+function postponeAbsent(room) {
+  if (!takesTurns(room)) return
+  const { order, round } = room
+  const here = id => room.players.some(p => p.id === id && p.token !== null && online(p))
+  const next = order.findIndex((id, i) => i >= round && here(id))
+  if (next > round) order.splice(round, 0, ...order.splice(next, 1))
+}
+
+// Once only people who left without saying so have turns to come, end the
+// game rather than wait through a minute of silence for each of them.
+const longGone = 45_000
+function endWithoutAbsent(room, now) {
+  postponeAbsent(room)
+  if (!takesTurns(room)) return
+  const gone = id => room.players.some(p => p.id === id && p.token !== null && !online(p) && now - p.seenAt > longGone)
+  if (room.order.slice(room.round).every(gone)) room.order.length = room.round
 }
 
 function beginRound(room, startAt = Date.now(), replacement = false) {
+  if (!replacement) seatLatecomers(room)
+  postponeAbsent(room)
   resetTurn(room)
   room.phase = 'play'
   if (replacement) room.replacement = true
@@ -546,49 +625,12 @@ function beginRound(room, startAt = Date.now(), replacement = false) {
     room.performance = { performer: room.order[room.round - 1], solved: 0, marks: [] }
     return
   }
-  if (untimed(room.game)) {
-    room.card = untimedDeals[room.game](room)
-    return
-  }
-  if (room.game === 'relay') room.card = beginRelayLeg(room)
-  else if (room.game === 'market') room.card = marketDeal(room)
-  else if (room.game === 'circuit') room.card = circuitDeal(room)
-  else if (room.game === 'edit') room.card = editDeal(room)
-  else if (room.game === 'press') room.card = pressDeal(room)
-  else if (room.game === 'train') room.card = trainDeal(room)
-  else if (room.game === 'table') room.card = tableDeal(room)
-  else if (room.game === 'vault') room.card = vaultDeal(room)
-  else if (room.game === 'quiz' && replacement) room.card = deal(room)
-  else if (room.game === 'setlist') room.card = setlistDeal(room)
-  else if (room.game === 'plot') room.card = plotDeal(room)
-  else if (room.game === 'wake') room.card = wakeDeal(room)
-  else if (room.game === 'picture') room.card = pictureDeal(room)
-  else if (room.game === 'shelf') room.card = shelfDeal(room)
-  else if (room.game === 'tales') room.card = talesDeal(room)
-  else if (room.game === 'callback') room.card = callbackDeal(room)
-  else if (room.game === 'link') room.card = linkDeal(room)
-  else if (room.game === 'brain') room.card = brainDeal(room)
-  else if (room.game === 'receipt') room.card = receiptDeal(room)
-  else if (room.game === 'potato') room.card = potatoDeal(room)
-  else if (room.game === 'alibi') room.card = alibiDeal(room)
-  else if (room.game === 'auction') room.card = auctionDeal(room)
-  else if (room.game === 'story') room.card = storyDeal(room)
-  else if (room.game === 'bill') room.card = billDeal(room)
-  else if (room.game === 'dub') room.card = dubDeal(room)
-  else if (room.game === 'taxi') room.card = taxiDeal(room)
-  else if (room.game === 'poll') room.card = pollDeal(room)
-  else if (room.game === 'intro') room.card = introDeal(room)
-  else if (room.game === 'rank') room.card = rankDeal(room)
-  else if (room.game === 'sky') room.card = skyDeal(room)
-  else if (room.game === 'parcel') room.card = parcelDeal(room)
-  else if (room.game === 'beacon') room.card = beaconDeal(room)
-  else if (room.game === 'bags') room.card = bagsDeal(room)
-  else if (room.game === 'shop') room.card = shopDeal(room)
-  else if (room.game === 'cross') room.card = crossDeal(room)
-  else if (['signal', 'interval', 'recall'].includes(room.game)) room.card = arcadeDeal(room)
+  const { deal: dealRound, untimed } = rulesFor(room)
+  if (room.game === 'quiz' && replacement) room.card = deal(room)
+  else if (dealRound) room.card = dealRound(room)
   else if (room.game === 'draw') sketchDeal(room)
   else if (room.game === 'mime') room.card = takeGuestPrompt(room, room.order[room.round - 1]) ?? takeCustom(room) ?? deal(room)
-  else room.card = takeCustom(room) ?? deal(room)
+  else room.card = dealFriendCard(room, plannedRounds(room)) ?? takeCustom(room) ?? deal(room)
   if (room.game === 'quiz' || room.game === 'vault') {
     (room.questionsThisGame ??= []).push(questionKey(room.card.question))
   }
@@ -597,13 +639,13 @@ function beginRound(room, startAt = Date.now(), replacement = false) {
     if (room.game === 'draw') room.drawer = performer
     else room.performance = { performer, solved: 0, marks: [] }
   }
-  setDeadline(room, startAt + duration(room))
+  if (!untimed) startClock(room, startAt)
 }
 
 function startVote(room, now) {
   check(room.phase === 'play' && isOpeningStage(room), 'Voting isn’t available.')
   stopClock(room)
-  if (openBallot(room)) setDeadline(room, now + duration(room))
+  if (openBallot(room)) startClock(room, now)
   else revealRound(room)
 }
 
@@ -630,6 +672,12 @@ export function advanceClock(room, now) {
     if (room.round < total(room)) beginRound(room)
     return true
   }
+  if (room.phase === 'reveal') {
+    room.endAt = 0
+    // Wait for a missing crew instead of ending the game early.
+    if (crewShortage(room) !== 'offline') nextRound(room)
+    return true
+  }
   if (room.phase !== 'play') return false
   while (room.phase === 'play' && room.endAt && now >= room.endAt) {
     if (room.game === 'flip' && room.card.stage === 'countdown') {
@@ -639,7 +687,7 @@ export function advanceClock(room, now) {
         revealRound(room, room.endAt)
       } else {
         room.card = card
-        setDeadline(room, room.endAt + duration(room))
+        startClock(room, room.endAt)
       }
     }
     else if (isOpeningStage(room)) startVote(room, room.endAt)
@@ -654,24 +702,17 @@ export function revealRound(room, now = Date.now()) {
   if ((room.game === 'relay' || room.game === 'plot') && room.round < total(room)) return beginRound(room, now)
   stopClock(room)
   if (room.game === 'flip' && offerFlipSteal(room)) return
-  // A late cloud poll anchors a new turn or retry at the last deadline.
   if (room.game === 'draw' && room.card?.stage === 'chooseWord') {
     if (!tooFewPlayers(room) && room.players.some(p => p.id === room.drawer && p.token !== null)) {
       chooseSketch(room)
-      setDeadline(room, now + duration(room))
+      startClock(room, now)
       return
     }
-    // Never reveal any unchosen words if the artist leaves before picking.
     room.card = ''
   }
-  if ((room.game === 'imposter' && offerSteal(room)) ||
-      (room.game === 'dilemma' && startDebate(room)) ||
-      (room.game === 'punchline' && startPlayoff(room)) ||
-      (room.game === 'sky' && retrySky(room)) ||
-      (room.game === 'parcel' && nextShift(room)) ||
-      (room.game === 'shop' && nextShopPick(room)) ||
-      (room.game === 'cross' && nextCrossTurn(room, total(room)))) {
-    setDeadline(room, now + duration(room))
+  // A late cloud poll anchors a new turn or retry at the last deadline.
+  if (rulesFor(room).again?.(room, total(room))) {
+    startClock(room, now)
     return
   }
   room.phase = 'reveal'
@@ -682,23 +723,57 @@ export function revealRound(room, now = Date.now()) {
     delete room.pendingDraw
   }
   room.endAt = 0
+  endWithoutAbsent(room, now)
   prepareReview(room, total(room))
-  finishScoring(room)
+  finishScoring(room, countsDouble(room.game, room.round, total(room)))
   adjustDifficulty(room)
+  noteRound(room)
   // Rotate automatically to the next player's untimed ready screen.
   // The host or guesser can hold the recap for a longer review.
-  if (room.game === 'flip' && room.round < total(room)) setDeadline(room, now + 12_000)
+  if (room.game === 'flip' && !room.autoSeconds && room.round < total(room)) setDeadline(room, now + 12_000)
   // A finished board or story goes straight to the final screen.
-  if (untimed(room.game) || room.game === 'plot' || room.game === 'cross') {
-    recordGame(room)
-    room.phase = 'final'
+  if (rulesFor(room).untimed || rulesFor(room).oneBoard) {
+    finishGame(room)
   }
-  queueAdvance(room, now)
+  else timeResults(room, now)
+}
+
+// Flip It always rotates by itself, and the group steps through the relay
+// gallery at its own speed.
+const advances = room => room.phase === 'reveal' && room.game !== 'flip' && room.game !== 'relay'
+
+function timeResults(room, now) {
+  if (room.autoSeconds) queueAdvance(room, now)
+  else if (room.autoNext && advances(room) && !questionPending(room)) setDeadline(room, now + reviewSeconds(room.game, room.players.length) * 1000)
+}
+
+function nextRound(room) {
+  if (room.round < total(room)) return beginRound(room)
+  finishGame(room)
+}
+
+// Ends a game with the scores so far. Stories, galleries and boards need
+// their last step, and a first round has nothing to show yet.
+const canWrapUp = room => !rulesFor(room).untimed && !rulesFor(room).oneBoard && !room.sharedPhone &&
+  !['relay', 'plot', 'cross', 'callback', 'bill'].includes(room.game) &&
+  (room.phase === 'play' && room.round > 1 || room.phase === 'reveal' && room.round < total(room))
+
+function finishGame(room) {
+  stopClock(room)
+  room.endAt = 0
+  // The rules promise that the last pot goes to the bank.
+  if (room.vault) bankPot(room.vault)
+  recordGame(room)
+  clearMedia(room)
+  finishGuestCards(room)
+  delete room.flow
+  room.phase = 'final'
+  queueAdvance(room)
 }
 
 function completesOnAnswers(room) {
-  return room.phase === 'play' && room.pausedAt == null && !room.performance && !['clues', 'steal', 'chooseWord'].includes(room.card?.stage) &&
-    !untimed(room.game) && !['setlist', 'plot', 'table', 'cross', 'beacon', 'potato'].includes(room.game)
+  return room.phase === 'play' && room.pausedAt == null && !room.performance && !['clues', 'chooseWord'].includes(room.card?.stage) &&
+    !rulesFor(room).untimed && !rulesFor(room).ownPace
 }
 
 const writingTitles = room => room.game === 'bill' && room.card?.stage === 'write'
@@ -706,19 +781,22 @@ const writingTitles = room => room.game === 'bill' && room.card?.stage === 'writ
 // Socket.IO reports a page reload as a disconnect. Keep the missing
 // answer pending briefly without claiming the player is still online.
 // Cloud rooms already have a heartbeat grace period.
-function waitForAnswer(room, player, droppedAt = Date.now()) {
-  const remaining = droppedAt + 5500 - Date.now()
+export function waitForAnswer(room, player, droppedAt = Date.now()) {
+  if (room.phase === 'intro') return waitForReader(room, player)
+  // Choosing a photo can mean a trip to the camera, which puts the page to sleep.
+  const grace = room.game === 'photo' && room.card?.stage === 'write' ? 25_000 : 5500
+  const remaining = droppedAt + grace - Date.now()
   const trading = room.game === 'table' && room.phase === 'play' && room.pausedAt == null
   if (remaining <= 0 || (!completesOnAnswers(room) && !trading) || writingTitles(room) || room.endAt <= Date.now() ||
     player.answer !== undefined || !eligible(room, player)) return
   const turn = position(room)
-  const timer = setTimeout(() => {
+  const timer = setTimeout(() => guard('answer grace', room, () => {
     if (player.answerGrace !== timer) return
     delete player.answerGrace
     if (online(player) || position(room) !== turn || room.endAt <= Date.now()) return
     revealIfComplete(room)
     if (position(room) !== turn) publish(room)
-  }, remaining).unref()
+  }), remaining).unref()
   player.answerGrace = timer
 }
 
@@ -760,6 +838,7 @@ export function revealIfComplete(room) {
     return
   }
   if (!completesOnAnswers(room)) return
+  if (rulesFor(room).stranded?.(room)) return revealRound(room)
   if (room.game === 'rank' && room.card.stage === 'revise' && !room.players.some(p => eligible(room, p))) {
     return revealRound(room)
   }
@@ -769,14 +848,14 @@ export function revealIfComplete(room) {
   const active = room.players.filter(p => (waitForDirectors || online(p) || p.answerGrace) && eligible(room, p))
   if ((!active.length && !waitForDirectors) || active.some(p => p.answer === undefined)) return
   if (room.game === 'market' && shouldRetry(room)) {
-    setDeadline(room,Date.now()+duration(room))
+    startClock(room)
     return
   }
   if (isOpeningStage(room)) startVote(room, Date.now())
   else revealRound(room)
 }
 
-function broadcastCanvas(room) {
+export function broadcastCanvas(room) {
   for (const seat of participants(room)) seat.socket?.emit('canvas', room.strokes)
   room.tv?.socket?.emit('canvas', room.strokes)
 }
@@ -816,7 +895,27 @@ export function ink({ room, seat }, event) {
   return true
 }
 
-function unbind(seat, reason) {
+/**
+ * Pass a quick reaction to the shared screen while people look at a result.
+ * It never changes the room, so a lost one doesn't matter.
+ */
+export function cheer(room, seat, kind) {
+  const player = playingSeat(room, seat)
+  if (!['reveal', 'final'].includes(room.phase) || room.pausedAt != null || !cheers.includes(kind)) return
+  if (!room.players.includes(player) || Date.now() - (player.cheeredAt ?? 0) < cheerGap) return
+  player.cheeredAt = Date.now()
+  noteFeat(player, 'fan')
+  const event = { kind, id: player.id }
+  // Without a shared screen, everyone watches on their own phone. Skip a
+  // device that is behind, so reactions can't fill up its connection.
+  for (const other of room.host.playerId ? participants(room) : [room.host]) {
+    if (other !== seat) other.socket?.volatile.emit('cheer', event)
+  }
+  room.tv?.socket?.volatile.emit('cheer', event)
+  return true
+}
+
+export function unbind(seat, reason) {
   clearTimeout(seat.grace)
   if (seat.socket) {
     seat.socket.data.session = null
@@ -825,24 +924,16 @@ function unbind(seat, reason) {
   }
 }
 
-function closeRoom(rooms, room, reason) {
-  clearMedia(room)
-  rooms.delete(room.code)
-  room.tv?.close(reason)
-  stopClock(room)
-  clearTimeout(room.expiry)
-  for (const seat of members(room)) unbind(seat, reason)
+// The holiday shelf and the holiday mix pick games together with their cards.
+function dealFrom(room, topics, game = room.game) {
+  if (topics === undefined || room.customPacks?.[game]) return
+  check(validTopics(game, topics) && (!room.family || topics.every(name => isFamilyTopic(game, name))), 'Select available topics.')
+  room.settings = { ...room.settings, [game]: { ...room.settings?.[game], topics: [...new Set(topics)], randomCategory: false } }
 }
 
-function refreshExpiry(rooms, room) {
-  clearTimeout(room.expiry)
-  const delay = room.host.socket ? 3 * 60 * 60_000 : hostTimeout(room)
-  room.expiry = setTimeout(() => closeRoom(rooms, room, 'This room expired.'), delay).unref()
-}
-
-export function createRoom(game, history, action = {}) {
-  // An unpicked room still has a valid game key for older clients, but
-  // can't be started until the host explicitly chooses a game.
+export function createRoom(game, history, options) {
+  check(options === undefined || (options && typeof options === 'object'), 'Select available topics.')
+  const action = Array.isArray(options) ? {topics:options} : options ?? {}
   if (action.unpicked === true) game = 'quiz'
   checkGame(game)
   const code = Array.from({ length: 4 }, () => letters[randomInt(letters.length)]).join('')
@@ -851,7 +942,7 @@ export function createRoom(game, history, action = {}) {
   resetTurn(room)
   if (action.options?.family === true) room.family = true
   if (action.unpicked === true) room.unpicked = true
-  else selectGame(room, game, action.options, host)
+  else selectGame(room, game, action.options ?? {topics:action.topics}, host)
   if (action.options?.playHere === true) {
     hostAction(room, { type: 'playHere', name: cleanText(action.name, 16) || 'Host',
       avatar: action.avatar ?? 0, autoAvatar: action.autoAvatar === true }, host)
@@ -895,7 +986,7 @@ export function joinPlayer(room, action) {
     }
   }
   check(!room.locked || action.type === 'playHere', 'This room is locked. Ask the host to unlock it, then try again.')
-  check(reserved.length < 12, 'This room is full.')
+  check(reserved.length < 12, 'This room is full. Up to 12 people can play, so team up with a friend and share a phone.')
   const { avatar } = action
   check(name, 'Enter a name of up to 16 characters.')
   check(!reserved.some(p => p.name.toLowerCase() === name.toLowerCase()), 'That name is taken. Try another.')
@@ -910,47 +1001,17 @@ export function joinPlayer(room, action) {
   assignClub(room, seat)
   if (openRoster(room)) room.players.push(seat)
   else (room.waiting ??= []).push(seat)
+  seatTeams(room)
   return seat
 }
 
-function enter(rooms, socket, action) {
-  check(!socket.data.tvOnly, 'The TV is display only.')
-  check(!socket.data.session, 'Leave the current room first.')
-  let room, seat
-  if (action.type === 'create') {
-    check(rooms.size < 1000, 'All rooms are busy. Please try again later.')
-    do room = createRoom(action.game, action.history, action)
-    while (rooms.has(room.code))
-    seat = room.host
-    rooms.set(room.code, room)
-  } else {
-    room = rooms.get(cleanText(action.code, 4).toUpperCase())
-    check(room, 'Room not found. Check the code and try again.')
-    if (action.type === 'resume') {
-      seat = members(room).find(p => p.token && p.token === action.token)
-      check(seat && !seatExpired(room, seat, Date.now()), 'Your seat is no longer available.')
-      cancelAnswerGrace(playingSeat(room, seat))
-      unbind(seat, 'This seat opened on another device.')
-    } else {
-      seat = joinPlayer(room, action)
-    }
-  }
-  seat.socket = socket
-  delete seat.seenAt
-  if (seat === room.host && seat.playerId) playingSeat(room, seat).connected = true
-  socket.data.session = { room, seat }
-  if (room.host.socket) refreshExpiry(rooms, room)
-  return { room, seat }
-}
-
-function removePlayer(room, seat) {
-  forgetGuestCards(room, seat)
-  if (room.offer?.id === seat.id) delete room.offer
+export function removePlayer(room, seat) {
   if (isDisplay(seat)) {
     room.displays = room.displays.filter(viewer => viewer !== seat)
     clearTimeout(seat.grace)
     return
   }
+  forgetGuestCards(room, seat)
   forgetPostcards(room, seat)
   if (liveSpotted(room)) archiveSpotted(room, seat)
   delete seat.seenQuiz
@@ -965,17 +1026,24 @@ function removePlayer(room, seat) {
 
 // Workers check seenAt on every request. Socket.IO needs a timer, including
 // when an offline seat returns from a match with some grace remaining.
-function scheduleRemoval(room, seat) {
+export function scheduleRemoval(room, seat) {
   if (!Object.hasOwn(room.host, 'socket') || seat.id === room.host.playerId) return
   clearTimeout(seat.grace)
-  seat.grace = setTimeout(() => {
+  seat.grace = setTimeout(() => guard('seat grace', room, () => {
     if (online(seat) || (!openRoster(room) && !isWaiting(room, seat) && !isDisplay(seat))) return
     removePlayer(room, seat)
     publish(room)
-  }, Math.max(0, seatDeadline(room, seat) - Date.now())).unref()
+  }), Math.max(0, seatDeadline(room, seat) - Date.now())).unref()
+}
+
+// Back after missing the start: a seat from the next round, not a rest.
+export function comeBack(player) {
+  delete player.missedStart
+  delete player.resting
 }
 
 function returnFromRest(player, now) {
+  delete player.missedStart
   delete player.resting
   // Give a sleeping guest a full lobby grace period. Keep the real
   // heartbeat so a cloud poll won't count the absent player as online.
@@ -1019,7 +1087,9 @@ function prepareRoster(room, starting) {
     }
     // Don't deal a role to a disconnected phone, or discard its place
     // and game-night wins. Drop-in games can accept it immediately.
-    if (starting && !online(p) && !untimed(room.game)) {
+    if (starting && !online(p) && !rulesFor(room).untimed) {
+      // Not their choice, so they can still drop in once they're back.
+      if (!p.resting && rulesFor(room).lateJoin && !room.sharedPhone) p.missedStart = true
       p.resting = true
       if (room.remote === p.id) room.remote = undefined
     }
@@ -1042,8 +1112,13 @@ function tooFewPlayers(room) {
   return room.players.filter(p => p.token !== null).length < games[room.game].min
 }
 
+// Some deals need their full crew at the table, not just in the room.
+function tooFewOnline(room) {
+  return !!rulesFor(room).crew && room.players.filter(p => p.token !== null && ready(p)).length < games[room.game].min
+}
+
 function checkPerformer(room) {
-  if (!rotates(room.game) || room.phase !== 'play' || room.pausedAt != null) return
+  if (!rulesFor(room).rotates || room.phase !== 'play' || room.pausedAt != null) return
   const performer = room.performance?.stealer ?? room.order[room.round - 1]
   const tooFew = tooFewPlayers(room)
   if (!tooFew && room.players.some(p => p.id === performer && p.token !== null)) return
@@ -1073,40 +1148,18 @@ export function leavePlayer(room, seat) {
   if (openRoster(room) || isWaiting(room, seat)) removePlayer(room, seat)
   // A temporarily disconnected artist or performer keeps their place in the
   // rotation. Only an explicit departure removes a future turn.
-  else if (rotates(room.game)) {
+  else if (rulesFor(room).rotates) {
     if (tooFewPlayers(room)) room.order.length = room.round
     else room.order = room.order.filter((id, i) => i < room.round || id !== seat.id)
     checkPerformer(room)
   }
+  // The rest of the group may have been waiting for this person to read the rules.
+  beginOnceRead(room)
 }
 
-function depart(rooms, { room, seat }, leaving) {
-  unbind(seat, leaving ? 'You left the room.' : undefined)
-  if (seat === room.host) {
-    if (leaving) closeRoom(rooms, room, 'The host ended the room.')
-    else {
-      refreshExpiry(rooms, room)
-      if (seat.playerId) {
-        const player = playingSeat(room, seat)
-        seat.seenAt = Date.now()
-        player.connected = false
-        waitForAnswer(room, player)
-        revealIfComplete(room)
-        publish(room)
-      }
-    }
-    return
-  }
-  const waiting = isWaiting(room, seat)
-  if (leaving) leavePlayer(room, seat)
-  else {
-    seat.seenAt = Date.now()
-    if (openRoster(room) || waiting || isDisplay(seat)) scheduleRemoval(room, seat)
-    else waitForAnswer(room, seat)
-  }
-  if (!waiting) revealIfComplete(room)
-  publish(room)
-}
+// So does a pack with no questions left. A song list needs checking first, and a new crew may want to pick teams.
+const canRunOn = room => !room.sharedPhone && !room.teams && room.game !== 'setlist' && !rulesFor(room).untimed && !(room.game === 'quiz' && quizSpent(room)) &&
+  [...room.players, ...(room.waiting ?? [])].filter(p => p.token !== null && online(p)).length >= games[room.game].min
 
 function hostAction(room, action, seat) {
   if (room.tiebreak?.stage === 'answer' && ['start','nextGame','game'].includes(action.type)) {
@@ -1147,6 +1200,8 @@ function hostAction(room, action, seat) {
       break
     case 'autoAdvance':
       check([0,6,10,15].includes(action.seconds), 'Choose a delay between rounds.')
+      if (room.autoNext && room.phase === 'reveal') setDeadline(room, 0)
+      room.autoNext = false
       room.autoSeconds = action.seconds
       queueAdvance(room)
       break
@@ -1154,7 +1209,7 @@ function hostAction(room, action, seat) {
       const resume = !room.flow?.held || room.questionReview?.resume || action.resume === true
       decideReview(room, action.decision)
       if (action.decision === 'replace') beginRound(room, Date.now(), true)
-      else if (resume) queueAdvance(room)
+      else if (resume) timeResults(room, Date.now())
       break
     }
     case 'reviewMatches':
@@ -1204,10 +1259,16 @@ function hostAction(room, action, seat) {
     }
     case 'pause': return pause(room)
     case 'unpause': return unpause(room)
-    case 'queue':
-      editQueue(room, action)
+    case 'queue': {
+      const added = Array.isArray(action.games) ? action.games.filter(game => !room.queue?.includes(game)) : []
+      const candidate = {...room}
+      editQueue(candidate, action)
+      for (const game of added) dealFrom(candidate, action.topics, game)
+      room.queue = candidate.queue
+      room.settings = candidate.settings
       if (room.phase === 'final') queueAdvance(room)
-      break
+      return
+    }
     case 'remote': {
       check(room.phase === 'lobby', 'Return to the lobby to hand over the remote.')
       check(!room.host.playerId, 'Switch to screen only before handing over the remote.')
@@ -1219,28 +1280,28 @@ function hostAction(room, action, seat) {
     }
     case 'game': {
       check(room.phase === 'lobby', 'Return to the lobby to change games.')
-      return selectGame(room, action.game, action.options, seat)
+      return selectGame(room, action.game, action.options ?? {topics:action.topics}, seat)
     }
     case 'configure': {
       check(room.phase === 'lobby', 'Return to the lobby to change game settings.')
       validateGuestMode(room, action)
       const { game } = room
-      const { rounds, pace, topics, accuracyOnly, widen, columns, randomCategory, difficulty } = action
+      const { rounds, turns, pace, topics, accuracyOnly, widen, columns, randomCategory, difficulty } = action
       if (difficulty !== undefined) {
         check(deckKey(game) === 'quiz' && (difficulty === 'mixed' || difficulty === 'adaptive' || difficulties.includes(difficulty)),
           'Choose Easy, Medium, Hard or Mixed.')
       }
       if (randomCategory !== undefined) {
-        check(['quiz','vault','identity','imposter','intro','mood','draw','flip','brain','auction','potato','receipt'].includes(game) && typeof randomCategory === 'boolean' &&
+        check(rulesFor(room).surprise && typeof randomCategory === 'boolean' &&
           (!randomCategory || !topics?.length), 'Choose either random or specific categories.')
       }
       if (columns !== undefined) {
-        const sizes = game === 'mosaic' ? [6, 9, 12] : game === 'lens' ? [3, 4, 5] : game === 'picture' ? [3, 4] : []
-        check(sizes.includes(columns), 'Choose a puzzle size.')
+        check(rulesFor(room).columns?.includes(columns), 'Choose a puzzle size.')
       }
       if (widen !== undefined) check(typeof widen === 'boolean', 'Choose a question preference.')
       if (accuracyOnly !== undefined) check(typeof accuracyOnly === 'boolean', 'Choose a scoring mode.')
       if (rounds !== undefined) check(games[game].lengths.includes(rounds), 'Choose one of the available lengths.')
+      if (turns !== undefined) check(rulesFor(room).rotates && turnOptions.includes(turns), 'Choose how many turns each player gets.')
       if (pace !== undefined) check(paceOptions.some(option => option.value === pace), 'Choose a timer.')
       if (topics !== undefined) check(validTopics(game, topics) &&
         (!room.family || topics.every(name => isFamilyTopic(game, name))), 'Select available topics.')
@@ -1278,6 +1339,7 @@ function hostAction(room, action, seat) {
       if (widen !== undefined) settings.widen = widen
       if (difficulty !== undefined) settings.difficulty = difficulty
       if (pace !== undefined) settings.pace = pace
+      if (turns !== undefined) settings.turns = turns
       if (randomCategory !== undefined) settings.randomCategory = randomCategory
       if (randomCategory) settings.topics = []
       if (topics?.length) settings.randomCategory = false
@@ -1288,19 +1350,30 @@ function hostAction(room, action, seat) {
     }
     case 'kick': {
       const player = room.players.find(p => p.id === action.id)
-      check(room.phase === 'lobby' && player, 'That player isn’t in the lobby.')
+      check(player && player.token !== null && !room.sharedPhone, 'That player isn’t in the room.')
       check(player.id !== room.host.playerId, 'Switch to screen only to stop playing.')
+      cancelAnswerGrace(player)
       unbind(player, 'The host removed you from the room.')
-      removePlayer(room, player)
+      delete player.connected
+      if (room.phase === 'lobby') removePlayer(room, player)
+      else leavePlayer(room, player)
+      dropAuthor(room, player.id)
+      revealIfComplete(room)
       break
     }
     case 'nextGame':
     case 'lobby':
     case 'start': {
       if (action.type === 'nextGame') {
-        room.game = nextGame(room)
+        room.game = nextGame(room, action.game)
         delete room.unpicked
         clearNominations(room)
+        // With everyone here, the queue goes straight on to the next rules.
+        // The lobby is one tap away from there.
+        if (action.begin === true && canRunOn(room)) {
+          prepareRoster(room, false)
+          return hostAction(room, { type: 'start', intro: true }, seat)
+        }
       }
       if (action.type === 'start') {
         check(!room.unpicked, 'Choose a game first.')
@@ -1340,6 +1413,8 @@ function hostAction(room, action, seat) {
       room.partners = undefined
       room.flipTeams = undefined
       room.relay = undefined
+      room.frame = undefined
+      room.echo = undefined
       room.usedTargets = undefined
       room.lastRules = undefined
       room.questionsThisGame = undefined
@@ -1361,15 +1436,30 @@ function hostAction(room, action, seat) {
         for (const p of room.players) if (p.nomination === room.game) delete p.nomination
         chooseCategory(room, total(room))
         room.gameInstance = randomHex(12)
-        if (rotates(room.game)) {
+        if (rulesFor(room).rotates) {
           const ids = room.players.map(p => p.id)
-          room.order = room.sharedPhone ? ids : shuffle(ids)
+          const lap = room.sharedPhone ? ids : shuffle(ids)
+          room.turns = turnsEach(room)
+          room.order = lap
           if (room.game === 'flip') startFlipRelay(room)
+          room.order = Array.from({ length: room.turns }, () => room.order).flat()
         }
-        beginRound(room)
+        // Explain a game before its first clock starts, unless everyone has
+        // already played it in this room. Untimed games and Flip It wait
+        // for the players anyway.
+        if (action.intro === true && !rulesFor(room).untimed && room.game !== 'flip' &&
+            room.players.some(p => !p.taught?.includes(room.game))) {
+          resetTurn(room)
+          room.phase = 'intro'
+        }
+        else beginRound(room)
       }
       break
     }
+    case 'begin':
+      check(room.phase === 'intro', 'This game has already started.')
+      beginFirstRound(room)
+      break
     case 'extend':
       check(room.phase === 'play' && room.endAt > Date.now(), 'There’s no active timer.')
       check(!room.performance?.stealer, 'Steals have a fixed timer.')
@@ -1379,6 +1469,11 @@ function hostAction(room, action, seat) {
       setDeadline(room, room.endAt + extensionMs)
       break
     case 'vote':
+      // A skip gives unfinished drafts a moment to arrive. Pressing again goes at once.
+      if (action.soon === true && room.phase === 'play' && room.pausedAt == null && isOpeningStage(room) && room.endAt - Date.now() > lastCallMs + 1000) {
+        setDeadline(room, Date.now() + lastCallMs)
+        break
+      }
       startVote(room, Date.now())
       break
     case 'reveal':
@@ -1392,40 +1487,64 @@ function hostAction(room, action, seat) {
     case 'next':
       check(room.phase === 'reveal', 'Reveal the results first.')
       check(!questionPending(room), 'Review the challenged answer first.')
-      if (room.round === total(room)) {
-        stopClock(room)
-        room.endAt = 0
-        delete room.questionReview
-        delete room.challenges
-        recordGame(room)
-        clearMedia(room)
-        finishGuestCards(room)
-        room.phase = 'final'
-        queueAdvance(room)
+      nextRound(room)
+      break
+    case 'wrapUp':
+      check(canWrapUp(room), 'This game can’t be finished early.')
+      // An unfinished round has no scores yet, so it doesn't count.
+      if (room.phase === 'play') {
+        resetTurn(room)
+        room.round--
       }
-      else beginRound(room)
+      finishGame(room)
+      break
+    case 'autoNext':
+      check(typeof action.on === 'boolean', 'Choose whether rounds start by themselves.')
+      room.autoSeconds = 0
+      if (!checking(room)) clearFlow(room)
+      room.autoNext = action.on
+      if (!advances(room)) break
+      stopClock(room)
+      room.endAt = 0
+      timeResults(room, Date.now())
+      break
+    case 'hold':
+      check(advances(room) && room.endAt > 0, 'The results aren’t on a timer.')
+      if (room.flow) room.flow.held = true
+      stopClock(room)
+      room.endAt = 0
       break
     default:
       throw new InvalidAction('Unknown action.')
   }
 }
 
-function perform(room, seat, { round, turnIndex, solved }) {
+function perform(room, seat, { type, round, turnIndex, solved, guesser }) {
   const turn = room.performance
   check(room.phase === 'play' && room.round === round && room.endAt > Date.now(), 'This turn has ended.')
   const player = room.game === 'flip' ? flipPlayer(room, seat) : seat
-  check(turn && player && (turn.stealer ?? turn.performer) === player.id, 'Only the current performer can mark a card.')
+  const foul = type === 'foul'
+  if (foul) check(turn && seat.id === refereeFor(room), 'Only the referee can call a slip.')
+  else check(turn && player && (turn.stealer ?? turn.performer) === player.id, 'Only the current performer can mark a card.')
   check(room.game !== 'flip' || !room.card.stage, 'Wait for the first word.')
   check(turnIndex === turn.marks.length + (turn.stealer ? 2 : 1), 'That card has already been marked.')
+  if (foul) solved = false
   check(typeof solved === 'boolean', 'Choose solved or pass.')
   if (turn.stealer) {
     turn.stealResult = { word: room.card.word, solved }
     return revealRound(room)
   }
-  turn.marks.push({ word: room.card.word, solved })
+  // The performer names whoever called out the answer, and both of them
+  // score. In Flip It the performer is the one guessing.
+  const friend = room.game === 'flip' || !solved ? undefined :
+    room.players.find(p => p.id === guesser && p !== player && p.token !== null)
+  check(room.game === 'flip' || !solved || friend, 'Choose who guessed it.')
+  check(!friend || friend.id !== refereeFor(room), 'The referee can’t score this turn.')
+  turn.marks.push({ word: room.card.word, solved, ...(friend ? { guesser: friend.id } : {}), ...(foul ? { foul } : {}) })
   if (solved) {
     turn.solved++
     player.gain += room.game === 'flip' ? 1 : 250
+    if (friend) friend.gain += 250
   }
   // Deal the next prompt without restarting the shared, extendable timer.
   const next = room.game === 'flip' ? nextFlipCard(room, player.id) : takeGuestPrompt(room, player.id) ?? takeCustom(room) ?? deal(room)
@@ -1451,9 +1570,68 @@ function setPosterConsent(room, player, allow) {
   else delete permissions[player.id]
 }
 
+// Start as soon as everyone here has read the rules.
+function beginOnceRead(room) {
+  if (room.phase !== 'intro' || tooFewPlayers(room) || tooFewOnline(room)) return
+  const here = room.players.filter(p => p.token !== null && ready(p))
+  if (here.length && here.every(p => p.readRules === room.gameInstance)) beginFirstRound(room)
+}
+
+// Checking a message shouldn't cost anyone the rules, so give a phone that
+// drops out a moment to come back before the others start without it.
+function waitForReader(room, player) {
+  const { gameInstance } = room
+  setTimeout(() => guard('reader grace', room, () => {
+    if (online(player) || room.gameInstance !== gameInstance) return
+    beginOnceRead(room)
+    if (room.phase === 'play') publish(room)
+  }), 8000).unref()
+}
+
+// Long enough for phones to send what's half written.
+const lastCallMs = 3500
+
+function beginFirstRound(room) {
+  check(!tooFewPlayers(room), 'Too many players have left. Go back to the lobby.')
+  check(!tooFewOnline(room), 'Someone’s phone is offline. Wait for them to reconnect.')
+  for (const p of room.players) p.taught = [...new Set([...p.taught ?? [], room.game])]
+  beginRound(room)
+}
+
+function changeHost(room, seat, { type, id, resume }) {
+  if (type === 'takeHost') check(hostAway(room), 'The host is back.')
+  else check(seat === room.host, 'Only the host can hand over.')
+  const heir = type === 'takeHost' ? seat : room.players.find(p => p.id === id)
+  if (heir) cancelAnswerGrace(heir)
+  const screen = seat === room.host && !seat.playerId ? seat.socket : undefined
+  const former = handHosting(room, heir)
+  keepPacks(room, former?.id ?? 'left', heir.id)
+  if (type === 'passHost' && resume === true && room.phase === 'play' && room.pausedAt != null) unpause(room)
+  // A shared screen has no seat to go back to.
+  if (screen) {
+    screen.data.session = null
+    screen.emit('closed', heir.name + ' is hosting now. The game carries on without this screen.')
+  }
+  if (former && !online(former) && openRoster(room)) scheduleRemoval(room, former)
+  revealIfComplete(room)
+}
+
 export function playAction(room, seat, action) {
   check(!isDisplay(seat), 'This screen is display only.')
   check(!isWaiting(room, seat), 'Wait for the host to open the lobby.')
+  // Someone with a new phone may need an answer at any moment, even in a pause.
+  if (action.type === 'letBack') {
+    check(seat === room.host || seat.id === room.remote, 'Only the host can do that.')
+    return answerClaim(room, action)
+  }
+  // The TV has no controls within reach, so the host's device works its music.
+  if (action.type === 'music') {
+    check(seat === room.host, 'Only the host can do that.')
+    check(typeof action.on === 'boolean', 'Choose whether to play music.')
+    room.music = action.on
+    return
+  }
+  if (action.type === 'passHost' || action.type === 'takeHost') return changeHost(room, seat, action)
   // Phone and TV can advance at the same moment. Ignore stale button presses.
   if (action.position != null || action.type === 'cross' || action.type === 'aim' || action.type === 'tagBag' ||
       action.type === 'challengeQuestion' || action.type === 'reviewQuestion' ||
@@ -1465,7 +1643,7 @@ export function playAction(room, seat, action) {
     check(action.position === position(room), 'The game has moved on.')
   }
   if (room.pausedAt != null) {
-    check(['unpause','lobby','lock','tvDistance','offerHost','answerHost'].includes(action.type), 'The game is paused.')
+    check(['unpause','lobby','wrapUp','lock','tvDistance','offerHost','answerHost'].includes(action.type), 'The game is paused.')
   }
   const player = playingSeat(room, seat)
   if (checking(room)) {
@@ -1483,9 +1661,9 @@ export function playAction(room, seat, action) {
   if (action.type === 'answerHost') return answerHost(room, seat, action)
   if (action.type === 'challengeQuestion') {
     challengeQuestion(room, seat)
-    if (room.flow?.kind === 'next' && room.endAt) {
+    if ((room.flow?.kind === 'next' || room.autoNext) && room.endAt) {
       room.questionReview.resume = true
-      room.flow.held = true
+      if (room.flow) room.flow.held = true
       setDeadline(room, 0)
     }
     return
@@ -1513,17 +1691,13 @@ export function playAction(room, seat, action) {
     return
   }
   if (action.type === 'openClue') return openClue(room, player, action)
-  if (action.type === 'steal') {
-    stealWord(room, player, action)
-    return revealRound(room)
-  }
   if (action.type === 'chooseWord') {
     check(room.game === 'draw' && room.phase === 'play' && room.card?.stage === 'chooseWord' &&
       room.round === action.round && room.endAt > Date.now(), 'The artist has a word already.')
     check(room.drawer === player.id && player.token !== null, 'Only the artist can choose a word.')
     check(Number.isInteger(action.index), 'Pick one of your words.')
     chooseSketch(room, action.index)
-    setDeadline(room, Date.now() + duration(room))
+    startClock(room)
     return
   }
   if (action.type === 'cameo') return setCameo(room, player, action.allow)
@@ -1540,9 +1714,15 @@ export function playAction(room, seat, action) {
     return
   }
   if (action.type === 'rest') return setResting(room, seat, action)
+  if (action.type === 'teams') return changeTeams(room, seat, player, action)
+  if (action.type === 'addCard') {
+    check(!room.family, 'Family mode uses the included cards.')
+    return addFriendCard(room, player, action.text)
+  }
+  if (action.type === 'dropCards') return removeFriendCards(room, seat, player, action.text)
   if (action.type === 'nominate') return nominate(room, player, action.game)
   if (action.type === 'skipTonight') return skipTonight(room, player, action.game)
-  if (action.type === 'perform') return perform(room, player, action)
+  if (action.type === 'perform' || action.type === 'foul') return perform(room, player, action)
   if (action.type === 'flipFix' || action.type === 'flipHold') {
     check(room.game === 'flip' && room.phase === 'reveal' && action.round === room.round, 'This turn is closed.')
     if (action.type === 'flipFix') correctFlip(room, player, action)
@@ -1553,11 +1733,23 @@ export function playAction(room, seat, action) {
     room.endAt = 0
     return
   }
+  if (action.type === 'flipBest') {
+    check(room.game === 'flip' && room.phase === 'reveal' && action.round === room.round, 'This turn is closed.')
+    return thankClueGiver(room, player, action)
+  }
   if (action.type === 'flipReady') {
     check(room.game === 'flip' && room.phase === 'play' && room.round === action.round &&
       room.card.stage === 'ready' && flipPlayer(room, player), 'Wait for your turn.')
     room.card.stage = 'countdown'
+    room.clock = 3
     setDeadline(room, Date.now() + 3000)
+    return
+  }
+  if (action.type === 'gotIt') {
+    // The last tap can land just after the host has started the round.
+    if (room.phase !== 'intro') return
+    player.readRules = room.gameInstance
+    beginOnceRead(room)
     return
   }
   if (action.type === 'taleLie') return taleLie(room, player, action)
@@ -1575,7 +1767,7 @@ export function playAction(room, seat, action) {
   if (action.type === 'buzz') return buzzerMove(room, player, action)
   if (action.type === 'cross') {
     if (crossMove(room, player, action)) revealRound(room)
-    else setDeadline(room, Date.now() + duration(room))
+    else startClock(room)
     return
   }
   if (action.type === 'title' || action.type === 'matchPosters') {
@@ -1608,6 +1800,11 @@ export function playAction(room, seat, action) {
     revealIfComplete(room)
     return
   }
+  if (action.type === 'sketch') {
+    submitSketch(room, player, action)
+    revealIfComplete(room)
+    return
+  }
   if (action.type === 'answer') {
     check(player !== room.host, 'Join on a phone to play.')
     const result = submit(room, player, action)
@@ -1623,97 +1820,51 @@ export function playAction(room, seat, action) {
   hostAction(room, action, seat)
 }
 
-function act(rooms, socket, action, ack) {
-  check(action && typeof action.type === 'string', 'Invalid action.')
-  if (['create', 'join', 'resume'].includes(action.type)) {
-    const { room, seat } = enter(rooms, socket, action)
-    ack({ ok: true, code: room.code, token: seat.token })
-    publish(room)
-    if (!isWaiting(room, seat) && room.game === 'draw') socket.emit('canvas', room.strokes)
-    return
-  }
-  check(socket.data.session, 'Join a room first.')
-  const { room, seat } = socket.data.session
-  if (action.type === 'leave' || action.type === 'end') {
-    check(action.type === 'leave' || seat === room.host, 'Only the host can end the room.')
-    ack({ ok: true })
-    depart(rooms, { room, seat }, true)
-    return
-  }
-  const timeout = hostTimeout(room)
-  const result = playAction(room, seat, action)
-  ack({ ok: true, ...result })
-  if (room.host.socket || timeout !== hostTimeout(room)) refreshExpiry(rooms, room)
-  if (action.type === 'swap' && !result.correct) return
-  if (privateAction(action.type)) {
-    socket.emit('state', socketState(room, seat))
-    return
-  }
-  publish(room)
-  if (room.game === 'draw' && ['start', 'next', 'lobby'].includes(action.type)) broadcastCanvas(room)
+// Closing a stage stops its clock first. Restart it if that didn't finish,
+// or a round everybody has answered would never end.
+function resumeClock(room) {
+  if (room.pausedAt == null && room.endAt > Date.now()) setDeadline(room, room.endAt)
 }
 
-export function attachRooms(io) {
-  const rooms = new Map()
-  attachScreens(io, socketState, randomHex)
-  io.httpServer?.once('close', () => {
-    for (const room of rooms.values()) closeRoom(rooms, room)
-  })
-  io.on('connection', socket => {
-    let since = Date.now(), actions = 0, strokes = 0, syncs = 0
-    function tick() {
-      if (Date.now() - since >= 1000) {
-        since = Date.now()
-        actions = strokes = syncs = 0
-      }
+// The server is about to restart. Stop a running clock so nobody loses time
+// while their screen reconnects. The host resumes it like any other break.
+export function holdRoom(room) {
+  if (room.phase === 'play' && room.pausedAt == null && room.endAt > Date.now() && canPause(room)) pause(room)
+}
+
+// Continue a room that was saved before a restart. Every seat starts out
+// disconnected and has the usual time to come back.
+export function reopenRoom(room, savedAt) {
+  const now = Date.now()
+  room.host.socket = null
+  for (const seat of new Set([...members(room), ...room.players])) {
+    if (seat.token === null) continue
+    if (seat !== room.host) seat.connected = false
+    if (seat.token) seat.seenAt = now
+  }
+  // Neither pictures nor voice clips leave memory. Reopen their lobby.
+  if (['photo','soundbooth'].includes(room.game) && ['play', 'reveal'].includes(room.phase)) hostAction(room, { type: 'lobby' }, room.host)
+  else if (room.endAt && room.pausedAt == null) setDeadline(room, Math.max(room.endAt + now - savedAt, now + 8000))
+  for (const seat of members(room)) {
+    if (seat !== room.host && seat.token && (openRoster(room) || isWaiting(room, seat) || isDisplay(seat))) scheduleRemoval(room, seat)
+  }
+}
+
+// An unexpected error can leave a round half finished. Carry on if every
+// screen can still show it and its clock is running. Otherwise return the
+// group to the lobby, and close the room only if that fails too.
+export function recoverRoom(room) {
+  const stalled = () => room.phase === 'play' && (!room.card ||
+    (room.pausedAt == null && room.endAt > 0 && room.endAt <= Date.now()))
+  for (const repair of [() => resumeClock(room), () => hostAction(room, { type: 'lobby' }, room.host)]) {
+    try {
+      repair()
+      if (stalled()) continue
+      publish(room)
+      return
+    } catch (error) {
+      report(error, 'recovery', room)
     }
-    socket.on('action', (action, callback) => {
-      const ack = typeof callback === 'function' ? callback : () => {}
-      try {
-        tick()
-        check(++actions <= 30, 'Please slow down and try again.')
-        act(rooms, socket, action, ack)
-      } catch (error) {
-        if (!(error instanceof InvalidAction)) throw error
-        ack({ ok: false, error: error.message })
-      }
-    })
-    socket.on('ink', data => {
-      tick()
-      if (socket.data.session && ++strokes <= 240) ink(socket.data.session, data)
-    })
-    socket.on('pulse', callback => {
-      if (socket.data.session && typeof callback === 'function') callback()
-    })
-    // Mirror the host's playhead, never a command to play audio on other devices.
-    socket.on('sound:cue', request => {
-      tick()
-      const {room,seat} = socket.data.session ?? {}
-      if (!room || seat !== room.host || room.game !== 'soundbooth' || room.card?.stage !== 'vote' ||
-          room.pausedAt != null || !['play','reveal'].includes(room.phase) || ++actions > 30 ||
-          request?.instance !== room.gameInstance || request.round !== room.round) return
-      const {index,instance,round} = request
-      if (index !== -1 && (!Number.isInteger(index) || !room.card.entries[index])) return
-      for (const viewer of participants(room)) {
-        if (viewer !== seat) viewer.socket?.volatile.emit('sound:cue',{index,instance,round})
-      }
-      room.tv?.socket?.volatile.emit('sound:cue',{index,instance,round})
-    })
-    for (const [channel,game] of [['photo:read','photo'],['sound:read','soundbooth']]) {
-      socket.on(channel, (request, callback) => {
-        if (typeof callback !== 'function') return
-        tick()
-        const { room, seat } = socket.data.session ?? socket.data.tv ?? {}
-        callback(room?.game === game && !isWaiting(room, seat) && ++syncs <= 5 ? mediaAlbum(room, request) : null)
-      })
-    }
-    socket.on('sync', () => {
-      tick()
-      const { room, seat } = socket.data.session ?? socket.data.tv ?? {}
-      if (room?.game === 'draw' && !isWaiting(room, seat) && ++syncs <= 5) socket.emit('canvas', room.strokes)
-    })
-    socket.on('disconnect', () => {
-      if (socket.data.session) depart(rooms, socket.data.session, false)
-    })
-  })
+  }
+  room.close?.('Something went wrong. Please open a new room.')
 }

@@ -1,6 +1,6 @@
 import {use,type ComponentType} from 'react'
 import type {Socket} from 'socket.io-client'
-import type {Game,Room,Stroke} from '../protocol'
+import type {Game,Stroke} from '../protocol'
 import type {Props} from '../players'
 import './phone.css'
 import './arcade.css'
@@ -23,6 +23,8 @@ const choices=()=>import('./Choices')
 const perform=()=>import('./Perform')
 const party=()=>import('./Party')
 const views:Record<Game,()=>Promise<View>>={
+  echo:()=>import('./NoEcho'),
+  frame:()=>import('./FrameJob'),
   quiz:choices,
   likely:choices,
   imposter:()=>import('./Imposter'),

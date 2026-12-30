@@ -4,7 +4,7 @@ import {clipAt,clipPoints,clipWindows,introClips,introLeadIn} from '../../shared
 import {introKeys} from '../music/introKeys'
 import {localClip,playClip,type Clip} from '../music/localClips'
 import * as sound from '../sound'
-import type {Props} from '../players'
+import {Voters,type Props} from '../players'
 import './intro.css'
 
 function Playback({clip,seconds,waiting,auto}:{clip:Clip;seconds:number;waiting:boolean;auto:boolean}){
@@ -29,8 +29,9 @@ function Playback({clip,seconds,waiting,auto}:{clip:Clip;seconds:number;waiting:
       ctx.addEventListener('statechange',resume)
       return ()=>ctx.removeEventListener('statechange',resume)
     }
+    const quieten=sound.playAloud()
     const source=playClip(ctx,clip,seconds)
-    source.onended=()=>{setPlaying(false);source.disconnect()}
+    source.onended=()=>{setPlaying(false);quieten();source.disconnect()}
     setPlaying(true)
     lock(false)
     const hide=()=>{if(document.hidden)stop(true)}
@@ -40,6 +41,7 @@ function Playback({clip,seconds,waiting,auto}:{clip:Clip;seconds:number;waiting:
       source.onended=null
       source.stop()
       source.disconnect()
+      quieten()
       setPlaying(false)
     }
   },[waiting,auto,attempt,enabled,clip,seconds,stopped])
@@ -60,6 +62,13 @@ function Playback({clip,seconds,waiting,auto}:{clip:Clip;seconds:number;waiting:
   </button>
 }
 
+// The bar fills by itself between renders.
+function Filling({elapsed,length}:{elapsed:number;length:number}){
+  const [start]=useState(elapsed)
+  const done=Math.min(100,Math.max(0,100*elapsed/length))
+  return <b className="filling" style={{transform:'translateX('+(done-100)+'%)',animationDuration:length+'ms',animationDelay:-start+'ms'}}/>
+}
+
 export default function Intro({room,action,busy}:Props){
   const reveal=room.phase==='reveal'
   const host=room.me==='host'
@@ -77,9 +86,11 @@ export default function Intro({room,action,busy}:Props){
   const next=clipWindows(room.pace)[level+1]
   useEffect(()=>{
     if(reveal||level===2)return
-    const timer=window.setInterval(()=>tick(Date.now()-epoch),100)
-    return ()=>window.clearInterval(timer)
-  },[epoch,level,reveal])
+    // Wake up only when the caption changes: at the start, then every second.
+    const wait=elapsed<0?-elapsed:(next-elapsed)%1000||1000
+    const timer=window.setTimeout(()=>tick(Date.now()-epoch),wait+10)
+    return ()=>window.clearTimeout(timer)
+  },[epoch,elapsed,level,next,reveal])
   const picked=room.answer!==undefined
   const right=picked&&room.answer===room.correct
   const points=(i:number)=>clipPoints(i,room.accuracyOnly)
@@ -91,12 +102,11 @@ export default function Intro({room,action,busy}:Props){
       <div className="intro-genre"><Disc3/>{room.category}</div>
       <h1>{reveal?room.choices![room.correct!]:room.prompt}</h1>
       {reveal?<p className="intro-credit">{credit}</p>:
-        <div className="intro-bars" aria-label="Listening windows">
+        <div className="intro-bars" role="group" aria-label="Listening windows">
           {introClips.map((clip,i)=><div key={clip} className={level===i?'live':level>i?'past':''}>
             <strong>{clip}s</strong>
             <span>{points(i).toLocaleString()} pts</span>
-            <i>{i<=level&&<b style={{width:level>i||i===2?'100%':
-              Math.max(0,100-100*(next-elapsed)/(next-clipWindows(room.pace)[i]))+'%'}}/>}</i>
+            <i>{i<level||i===2&&level===2?<b/>:i===level&&<Filling elapsed={elapsed-clipWindows(room.pace)[i]} length={next-clipWindows(room.pace)[i]}/>}</i>
           </div>)}
         </div>}
       <div className="intro-controls">
@@ -117,10 +127,11 @@ export default function Intro({room,action,busy}:Props){
           <b>{winner?<Check aria-label="Correct"/>:'ABCD'[i]}</b><span>{title}</span>
           {mine&&!reveal&&<Check aria-label="Your pick"/>}
           {reveal&&<small>{votes} {votes===1?'vote':'votes'}</small>}
+          <Voters room={room} value={i}/>
           {mine&&reveal&&<em>Your pick</em>}
         </button>
       })}
-      <p role="status">{reveal?host?found+' of '+answers.length+' guesses correct':
+      <p role="status">{reveal?host?answers.length?found+' of '+answers.length+' guesses correct':'No guesses this time':
         !picked?'Time’s up':right?'You got it!':'Better luck on the next tune.':
         picked?'Guess locked in · '+bid?.toLocaleString()+' pts if correct':
         missing?'':host?'One guess per player':'Pick a title or wait for a longer clip.'}</p>

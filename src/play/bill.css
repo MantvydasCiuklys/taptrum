@@ -23,7 +23,7 @@
 }
 .bill-team svg.lucide{width:1.1em;height:1.1em;stroke-width:2.2}
 .bill-team small{
-  font:570 max(.65em,11px)/1.36 var(--body);letter-spacing:-.021em;
+  font:570 max(.65em,12px)/1.36 var(--body);letter-spacing:-.021em;
   background:color-mix(in srgb,var(--crew) 13%,transparent);border-radius:5px;padding:1px 5px
 }
 .bill-team b{margin-left:auto;font-weight:760;letter-spacing:-.024em}

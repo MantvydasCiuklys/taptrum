@@ -33,9 +33,9 @@ function Identities({room}:{room:Room}){
   const [open,show]=useState(false)
   const reveal=room.phase==='reveal'
   const people=room.players.filter(p=>!p.left&&(reveal||p.id!==room.me))
-  const rows=<div className="identity-list">{people.map(p=><div key={p.id}>
-    <Face player={p} small/>
-    <b>{room.identities?.[p.id]}{reveal&&room.unaided?.includes(p.id)&&<small>No clues +{unaidedBonus}</small>}</b>
+  const rows=<div className="identity-list">{people.map(p=><div key={p.id} className={reveal&&p.answered?'winner':''}>
+    <Face player={p} small me={room.me}/>
+    <b>{room.identities?.[p.id]}{reveal&&!p.answered&&<small className="unsolved">Unsolved</small>}{reveal&&room.unaided?.includes(p.id)&&<small>No clues +{unaidedBonus}</small>}</b>
   </div>)}</div>
   if(reveal&&people.length<=4)return rows
   if(!people.length)return null
@@ -57,7 +57,7 @@ function IdentityScores({room}:{room:Room}){
   return <>
     <div className="identity-scores">
       {visible.map(p=><div key={p.id}>
-        <Face player={p} small/>
+        <Face player={p} small me={room.me}/>
         <strong>{p.score.toLocaleString()}</strong>
         <b>{room.identities?.[p.id]}</b>
         <small className={p.answered?'earned-round':''}>{p.answered?'+'+p.gain.toLocaleString():'Unsolved'}</small>
@@ -109,7 +109,7 @@ export default function Identity(props:Props){
     {reveal&&!host&&room.unaided?.includes(room.me)&&<p className="clue-bonus">No clues · +{unaidedBonus}</p>}
     {reveal?host?<IdentityScores room={room}/>:<Identities room={room}/>:<div className="identity-list">
       {room.players.filter(p=>!p.left).map(p=><div key={p.id}>
-        <Face player={p} small/>
+        <Face player={p} small me={room.me}/>
         {p.answered?<CheckCircle2 aria-label="Solved"/>:<span>Guessing</span>}
       </div>)}
     </div>}

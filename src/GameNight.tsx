@@ -1,10 +1,10 @@
+import {teamNames as teams} from '../shared/teams.mjs'
 import {useState} from 'react'
-import {ArrowLeftRight, Award, Brain, Drama, Glasses, Laugh, Palette, Pause, Play, RotateCcw, Shuffle, Star, TrendingUp, Trophy, Users} from 'lucide-react'
+import {ArrowLeftRight, Pause, Play, RotateCcw, Shuffle, Trophy, Users} from 'lucide-react'
 import type {Action,Room,TournamentReason} from './protocol'
 import type {Props} from './players'
 import './game-night.css'
 
-const teams=['Gold','Blue']
 const noPoint:Record<TournamentReason,string>={
   missing:'Both teams need a player in this game.',
   group:'This is a group game. The tournament score stays the same.',
@@ -14,8 +14,8 @@ const noPoint:Record<TournamentReason,string>={
 }
 
 function crewLabel(room:Room){
-  if(room.game==='bill')return 'Gold plays as Dawn. Blue plays as Dusk.'
-  if(room.game==='cross')return 'Gold plays as Coral. Blue stays Blue.'
+  if(room.game==='bill')return 'Coral plays as Dawn. Blue plays as Dusk.'
+  if(room.game==='cross')return 'Your teams play Word Crossing together.'
   return 'Your tournament teams play the relay together.'
 }
 
@@ -36,7 +36,7 @@ export function TournamentBanner({room}:{room:Room}){
   const side=cup.teams.findIndex(ids=>ids.includes(room.me))
   const label=side<0?'Team tournament':'You’re on '+teams[side]
   return <section className="cup-banner">
-    <div><Users/><b>{label}</b><span>Gold {cup.wins[0]}</span><span>Blue {cup.wins[1]}</span></div>
+    <div><Users/><b>{label}</b><span>Coral {cup.wins[0]}</span><span>Blue {cup.wins[1]}</span></div>
     {cup.reason?<p>{noPoint[cup.reason]}</p>:cup.crews?<p>{crewLabel(room)}</p>:null}
   </section>
 }
@@ -104,36 +104,5 @@ export function TournamentResult({room}:{room:Room}){
       </p>)}
     <Score room={room}/>
     <small>Tournament wins across {cup.games} {cup.games===1?'game':'games'}</small>
-  </section>
-}
-
-const awardTypes={
-  wins:[Trophy,'Most wins','game won','games won'],
-  funny:[Laugh,'Funniest','vote for a reply','votes for replies'],
-  comeback:[TrendingUp,'Biggest comeback','place gained to reach first','places gained to reach first'],
-  detective:[Glasses,'Detective','imposter identified','imposters identified'],
-  trivia:[Brain,'Quiz master','correct answer','correct answers'],
-  artist:[Palette,'Best illustrator','correct guess on a sketch','correct guesses on sketches'],
-  identity:[Drama,'Identity expert','identity solved','identities solved'],
-  flip:[Star,'Fast thinker','Flip It card solved','Flip It cards solved'],
-} as const
-
-export function Awards({room}:{room:Room}){
-  const awards=room.night.awards
-  if(!awards?.length)return null
-  return <section className="night-awards">
-    <h3><Award/>Tonight’s awards</h3>
-    {awards.map(({kind,count,winners})=>{
-      const [Icon,title,single,many]=awardTypes[kind]
-      const names=winners.map(id=>room.players.find(p=>p.id===id)?.name).filter(Boolean)
-      return <article key={kind}>
-        <Icon/>
-        <div>
-          <small>{title}</small>
-          <b>{names.join(', ')}</b>
-          <p>{count} {count===1?single:many}</p>
-        </div>
-      </article>
-    })}
   </section>
 }

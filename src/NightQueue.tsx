@@ -13,7 +13,7 @@ export type Pane='queue'|'standings'|'teams'|'skips'|'lists'|'mix'
 export default function Queue({room,busy,action,view,open}:Props&{view:Pane;open:(p:Pane)=>void}){
   const {queue,nomination}=room
   const skip=view==='skips'
-  const control=(room.me==='host'||room.me===room.remote)&&!skip
+  const control=(room.me==='host'||room.me===room.remote||room.hosting)&&!skip
   const [query,search]=useState('')
   const field=useRef<HTMLInputElement>(null)
   const results=useRef<HTMLDivElement>(null)
@@ -57,7 +57,9 @@ export default function Queue({room,busy,action,view,open}:Props&{view:Pane;open
     updated[i]=queue[j]; updated[j]=queue[i]
     update(updated,j,j<i?'up':'down')
   }
-  const options=skip?ids:ids.slice().sort((a,b)=>votes(b)-votes(a))
+  // Games this group can play now come first, unless someone searched by name.
+  const later=(id:Game)=>Number(!query&&count>0&&games[id].min>count)
+  const options=skip?ids:ids.slice().sort((a,b)=>later(a)-later(b)||votes(b)-votes(a))
   return <div className="night-queue">
     <section className="queue-overview">
     {skip?<div className="skip-intro">
@@ -67,12 +69,12 @@ export default function Queue({room,busy,action,view,open}:Props&{view:Pane;open
     </div>:<>
     <div className="queue-title">
       <h3>Up next <span>{queue.length}/{MAX}{queue.length?' · '+durationText(lengthOf(queue,count),'~'):''}</span></h3>
-      {control&&!full&&<button className="text-button" disabled={busy} onClick={()=>open('mix')}><Shuffle/>Quick mix</button>}
+      {control&&!full&&queue.length>0&&<button className="text-button" disabled={busy} onClick={()=>open('mix')}><Shuffle/>Quick mix</button>}
     </div>
     {queue.length?<div ref={lineup} className="queue-list" aria-live="polite">
       {queue.map((id,i)=><div key={i} tabIndex={-1}>
         <strong className="order">{i+1}</strong>
-        <GameArt id={id}/><b>{games[id].title}
+        <GameArt id={id} size="thumb"/><b>{games[id].title}
           {control&&room.excluded?.includes(id)&&<small className="queue-skip">Skipped tonight</small>}
         </b>
         {control&&<>
@@ -81,7 +83,10 @@ export default function Queue({room,busy,action,view,open}:Props&{view:Pane;open
           <button className="icon" data-move="remove" aria-label={'Remove '+games[id].title} disabled={busy} onClick={()=>update(queue.filter((_,index)=>index!==i),i,'remove')}><X/></button>
         </>}
       </div>)}
-    </div>:<p>{control?'Pick up to six games or use Quick mix.':'The host hasn’t added any games yet.'}</p>}
+    </div>:control?<div className="queue-blank">
+      <p>Pick up to six games, or let Quick mix plan the night.</p>
+      <button className="secondary" disabled={busy} onClick={()=>open('mix')}><Shuffle/>Quick mix</button>
+    </div>:<p>The host hasn’t added any games yet.</p>}
     <div className="lineup-actions">
       {control&&<button className="secondary small" onClick={()=>open('lists')}><Bookmark/>Saved lineups</button>}
       {control&&<ShareLineup room={room} ids={queue} includeOption/>}
@@ -112,8 +117,8 @@ export default function Queue({room,busy,action,view,open}:Props&{view:Pane;open
             else if(control)update([...queue,id],queue.length)
             else action({type:'nominate',game:suggested?null:id})
           }}>
-          <GameArt id={id}/>
-          <div><b>{g.title}</b><span className={short||excluded?'short':''}>{excluded?'Skipped tonight':g.min+'–12 players · '+durationText(minutes(id,count))}</span></div>
+          <GameArt id={id} size="thumb"/>
+          <div><b>{g.title}</b><span className={short||excluded?'short':''}>{excluded?'Skipped tonight':(short?'Needs '+g.min+' players · ':g.min+'–12 players · ')+durationText(minutes(id,count))}</span></div>
           {!skip&&votes(id)>0&&<span className="suggestions"><Heart/>{votes(id)}</span>}
           {control?<Plus/>:suggested?<Check/>:skip?<MinusCircle/>:<Heart/>}
         </button>

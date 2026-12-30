@@ -2,9 +2,15 @@ import { createServer } from 'node:http'
 import { stat } from 'node:fs/promises'
 import { networkInterfaces } from 'node:os'
 import { libraryHints, serveAsset } from './assets.mjs'
+import { answerLost } from './lost.mjs'
 import { fileURLToPath } from 'node:url'
 import { Server } from 'socket.io'
-import { attachRooms } from './rooms.mjs'
+import { attachRooms } from './sockets.mjs'
+import { venue } from './clients.mjs'
+import { accountCheck } from './accounts.mjs'
+import { groupRoutes, noteResult } from './groups.mjs'
+import { dataFolder, openGroups } from './storage.mjs'
+import { bridgeRestarts } from './handover.mjs'
 
 const viteDev = process.argv.includes('--dev')
 const port = Number(process.env.PORT ?? 3000)
@@ -33,6 +39,8 @@ const hints = viteDev ? '' : await libraryHints(dist)
 const server = createServer(async (req,res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'same-origin')
+  // Another site can't show the app in a frame and trick a signed-in host into tapping it.
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN')
   if (req.url === '/healthz') {
     res.writeHead(200, {'Content-Type':'application/json', 'Cache-Control':'no-store'})
     return res.end('{"ok":true}')
@@ -48,18 +56,24 @@ const server = createServer(async (req,res) => {
     res.setHeader('Cache-Control','no-store')
     return res.end(JSON.stringify({origin, origins:configured ? [origin] : origins}))
   }
+  if (req.url?.startsWith('/api/groups/')) return groups(req,res)
   if (vite) return vite.middlewares(req,res)
   try {
     await serveAsset(req, res, dist, hints)
   } catch {
-    res.writeHead(404).end('Not found')
+    if (res.headersSent) res.end()
+    else answerLost(req, res)
   }
 })
 const vite = viteDev && await (await import('vite')).createServer({
   server:{middlewareMode:true, hmr:{server}, allowedHosts:['.preview.chatgpt.site']}
 })
 const io = new Server(server,{serveClient:false,maxHttpBufferSize:100_000})
-attachRooms(io)
+const account = accountCheck(process.env)
+const store = account && openGroups(process.env)
+const live = attachRooms(io, venue, store && account ? (room, result) => noteResult(store, room, result) : undefined)
+bridgeRestarts(live, dataFolder(process.env))
+const groups = groupRoutes({store, rooms:live.rooms, account, secure:railway})
 server.listen(port,'0.0.0.0',()=>{
   if (railway) {
     console.log('Taptrum is listening on port '+port)

@@ -1,87 +1,19 @@
 import {games, gameIds} from './games'
-import {gameLines} from './gameLines'
+import {gameInfo} from './gameInfo'
+import {holidayGames,holidayTopic} from './season'
+import {knownNames,respell,similarTo} from '../shared/known-games.mjs'
+import {searchedSubjects,searchedTopic} from '../shared/search-topics.mjs'
 import {fits, needs, type Need, type Options} from './filters'
 import {customGames} from '../shared/custom.mjs'
 import {isFamilyGame,isFamilyTopic} from '../shared/family.mjs'
-import type { Difficulty,Game } from './protocol'
+import type { Difficulty,Game,LaunchOptions } from './protocol'
+export type {LaunchOptions} from './protocol'
 
-export type LaunchOptions={topics?:string[];difficulty?:Difficulty;rounds?:number;pace?:number;family?:boolean;playHere?:boolean;lineup?:Game[]}
-
-// Use the words a group might actually say while picking a game.
-const synonyms:Record<Game,string>={
-  brain:'same brain one word hints clues cancel duplicates decode cooperative together guess mind',
-  receipt:'odd receipt real price guess cost estimation shopping numbers fake bids bluff funny facts',
-  soundbooth:'sound effects mouth noises recording microphone voice dubbing audio sounds vote funny',
-  alibi:'two suspects detective interrogation stories crime secret roles lie friends questions match bluff social deduction',
-  auction:'auction bid bidding mystery box items clues hidden value coins strategy secret price',
-  potato:'hot potato bomb tap category quick pass speed elimination timed reaction handoff',
-  story:'one word story storytelling improv chain hidden goals creative objectives secret funny',
-  flip:'forehead heads up headups headsup charades reverse guess clues tilt one phone pass and play accents voices impressions movies celebrities animals sports',
-  callback:'charades act acting memory gestures recall animal guessing scene describe improv mime fishbowl celebrity party two passes',
-  link:'link the pair secret clue writing ideas connect match association words hints pairs locations places riddle guessing',
-  wake:'wake race racing boats regatta speed sailing speedboat catch up boost strategy drafting cards simultaneous prediction',
-  picture:'same picture match layout tiles grid icons shapes describe listen voice build recreate teamwork puzzle co op communication pictures drawing',
-  bid:'sealed bids hidden secret auction bidding gavel coins buy items strategy shopping value profit bluff',
-  beacon:'cooperative visual team puzzle angle light mirrors reflect laser beam star logic escape room quiet strategy together',
-  bags:'baggage check suitcases airport luggage travel conveyor belt visual puzzle coordination all together teamwork fast observation co-op spotting',
-  parcel:'social deduction hidden roles spy detective werewolf mafia sabotage traitor mystery liar rogue inspector parcel thief stolen route alibi night',
-  bank:'puck aim mini golf air hockey slide target curling shuffleboard ricochet bank shot bounce pool trick shots physics angle power',
-  lift:'risk bluff capacity crowd push your luck elevator greed betting secret simultaneous choose strategy jackpot chances',
-  mood:'friendship predict rate vibe mood pin map where would friends guess opinion preferences spectrum scale wavelength couples date night',
-  taxi:'cab driving car racing co op cooperative team driver steering navigator road city directions',
-  poll:'guess rank sort popularity real survey polls opinions answers percent statistics crowd family feud',
-  photo:'pictures photos camera roll gallery competition challenge photo contest anonymous voting',
-  dub:'someone say something sounds sound effects dubbing movie film animation video clip voice captions voiceover jokes writing funny lines',
-  intro:'playlist local hits decades mp3 music guess song musical instruments sound audio melody tunes genre classical eras notes listening',
-  quiz: 'family kids children junior odd but true weird facts fun surprising strange unusual nba basketball football soccer olympics formula 1 f1 books movies geography capitals technology animals quizzes quiz questions general knowledge multiple choice history sports sport music food drink world travel movie cinema television puzzles science language speed',
-  imposter:'impostor undercover who is the imposter secret traitor spy lie lying hidden roles deception social deduction odd one out',
-  draw:'family kids children junior silly scenes animals doodle draw drawing pictures art sketching artist guess the drawing',
-  identity:'nba historical figures movie celebrities tv stars scientists famous celebrity people person characters guess who name clues film directors olympians bands duos musicians jobs occupations animals',
-  likely:'who most likely to whos nomination friends vote voting icebreaker',
-  estimate:'how much many price numbers closest numerical facts',
-  dilemma:'would you rather either or preferences choices this or that 50 50 voting poll',
-  timeline:'history dates years order events chronological',
-  readroom:'never have i ever secrets confessions done preferences',
-  punchline:'funny jokes comedy writing witty one liners fill in blank captions anonymous',
-  whosaid:'anonymous facts about me stories friends icebreaker',
-  mime:'charades acting mime silently actions',
-  describe:'clues banned forbidden words wordplay describing speaking',
-  sync:'matching minds think alike word association categories same answer mind reading',
-  relay:'drawing draw telephone whispers chain story captions sketches doodle art',
-  signal:'communication teamwork co op coop cooperative group symbols listening',
-  interval:'timing reaction timer stopwatch hold release reflex concentration speed',
-  recall:'memory remember sequence tiles lights order pattern speed',
-  market:'market puzzle co-op cooperative coop pair partner two players map deduction team mystery',
-  circuit:'race letters word chain connect spelling path logic tiles puzzle solo',
-  tales:'two truths and a lie 2 truths 1 lie two lies truth lying stories icebreaker ice breaker get to know personal friends bluff speaking spoken story guess',
-  edit:'lying fib fake fact spot lies bluff story trick friends detective',
-  mix:'music tunes rhythm audio sound original songs instrument drums bass piano synth listening beat ear',
-  spotlight:'friendship quiz who knows me best know friends bff couples date night hot seat predictions preferences would',
-  atlas:'geography cities capital capital city capitals cities world map countries geoguess guessing places atlas travel globetrotter pin',
-  jobs:'improv pitch sell object items presentation public speaking icebreaker advertisement sales product performance',
-  press:'double stamp pairs duo shared sharing same one phone shape pattern match puzzle partner colors colours timing controller gamepad',
-  train:'whodunit detective mystery suspects evidence deduction social investigation puzzle logic cooperative co op coop train station clue solve escape room',
-  table:'secret role hidden roles allies seat swap trade negotiate negotiation deal dinner bluff talk strategy',
-  vault:'family kids children junior odd but true weird facts fun surprising strange unusual nba basketball history science team quiz trivia trust questions wager bank vote gamble risk reward pot streak cooperative specialist knowledge',
-  mosaic:'collaborative puzzle jigsaw landscape tile match group cozy slow relaxed drop in background family kids quiet',
-  museum:'obscure odd object invent fake definitions meanings dictionary word uses trick funny facts museum lie bluff believable',
-  spotted:'family party bingo three in a row 3 grid line background dinner drop in ambient observation notice listen conversation slow cozy reunion',
-  shop:'draft drafting item tray shop market store prices card pass trading gifts strategy collection sets match pair objects visual',
-  cross:'word grid letters alphabet 2 teams two teams versus team vs team spoken categories any language custom topics tic tac toe noughts crosses lines initials',
-  sky:'silent cards quiet cooperative team puzzle classic numbers higher highest card game logic symbol group co-op teamwork strategy playing cards',
-  rank:'ranking debate arguing discussion tier list order opinions convincing persuasion vote anonymous scenario objects change mind',
-  bill:'movie title film posters cinema captains pictures clues association 2 teams two teams versus team vs team compete groups guess',
-  lens:'photo quiz picture pictures close up closeup zoom in out warmup warm up arrivals detail eyes hidden observation objects drop in early cooperative kids family quiet',
-  shelf:'visual memory pictures tray disappearing objects missing thing attention details remember shelf photo items observation teamwork puzzle cooperative',
-  buzzer:'buzzer buzz button fastest finger first custom quiz host trivia master score keeper scoreboard teams your questions live game show general knowledge speed',
-  plot:'storytelling any language picture game story chain tell stories make believe role play improv characters twist illustrate vote pictures family creative',
-  setlist:'singing karaoke sing name that tune hum humming music songs international any language listening challenge melody',
-}
 // Short, ambiguous searches should lead with the actual activity. For
 // instance "talking" also appears in instructions to play in silence.
 const activities=new Map<string,Game[]>([
   ['charades',['mime','callback','flip']],
-  ['drawing',['draw','relay']],
+  ['drawing',['draw','relay','frame']],
   ['talking',['tales','rank','edit','table','imposter','jobs','describe','plot']],
   ['two teams',['cross','bill','buzzer']],
   ['office party',['quiz','draw','dilemma','mosaic','interval','intro','estimate']],
@@ -114,6 +46,7 @@ const categories:Partial<Record<Game,string>>={
   intro:'Classical · 1700s|Classical · 1800s|Folk & traditional|Holiday favorites|Sing-alongs',
 }
 const topicAliases:Record<string,string[]>={
+  [holidayTopic]:['christmas','xmas','holidays','holiday','winter','festive','new year','new years','new years eve'],
   'Real auctions':['real sales','real items'],'Mystery boxes':['mystery box','mystery items'],
   'Sports cards':['trading cards'],'Web addresses':['domain names','domains'],'Tech launches':['tech prices'],
   NBA:['basketball','n b a'], Football:['soccer'],'Formula 1':['f1','formula one'],Sport:['sports'],
@@ -131,11 +64,15 @@ const levelAliases:Record<string,Difficulty>={
   easy:'easy',beginner:'easy',simple:'easy',medium:'medium',normal:'medium',intermediate:'medium',mixed:'mixed',
 }
 export function publicTopics(id:Game){
-  return categories[id==='vault'?'quiz':id]?.split('|')??[]
+  const names=categories[id==='vault'?'quiz':id]?.split('|')??[]
+  if(holidayGames.includes(id))names.push(holidayTopic)
+  return names
 }
 function topicNames(id:Game){
-  return publicTopics(id).flatMap(name=>{
-    const variants=[normalize(name),normalize(name.replace(/&/g,' and ')),...topicAliases[name]??[]]
+  const names=publicTopics(id)
+  return names.flatMap(name=>{
+    const aliases=searchedSubjects.filter(word=>!names.some(topic=>normalize(topic)===word)&&searchedTopic(id,word)===name)
+    const variants=[normalize(name),normalize(name.replace(/&/g,' and ')),...topicAliases[name]??[],...aliases]
     return [...new Set(variants)].map(text=>({name,text}))
   }).sort((a,b)=>b.text.length-a.text.length)
 }
@@ -171,7 +108,10 @@ export function parseDiscovery(query:string):Options & {text:string}{
     size=quantity(n)
     return ' '
   }
-  let text=normalize(query)
+  // A number on its own can only be the size of the group.
+  const typed=normalize(query.replace(/\b18\s*\+/g,'adult')).replace(/^(?:for )?(\d{1,2})$/,'$1 players').replace(/\b(\d{1,2}) of us\b/g,'$1 players')
+    .replace(/\b(kids|family|adults|teens) (\d{1,2})$/,'$1 $2 players').replace(/^(?:short|very short|fast)$/,'under 5 minutes')
+  let text=typed
     .replace(/\b(?:for )?me and (\d{1,2}) (?:friends|players|guests)\b/g,(_,n:string)=>Number(n)+1+' players')
     .replace(/\b(?:2|two) teams\b/g,'two teams')
     .replace(timeLimit,(_,n:string)=>{maxMinutes=quantity(n);return ' '})
@@ -202,13 +142,15 @@ export function parseDiscovery(query:string):Options & {text:string}{
 const index=gameIds.map(id=>{
   const game=games[id]
   const title=normalize(game.title)
-  const aliases=[synonyms[id],!game.seconds?'untimed':'',game.min===1?'solo':'',
-    customGames.includes(id)?'custom packs own prompts':''].join(' ')
-  const fields=[title,game.tags.join(' '),aliases,game.line+' '+gameLines[id],game.rules].map(field=>normalize(field).split(' '))
+  const aliases=[gameInfo[id].search,!game.seconds?'untimed':'',game.min===1?'solo':'',
+    customGames.includes(id)?'custom packs own prompts':'',
+    holidayGames.includes(id)?'christmas xmas new year holidays winter hanukkah festive':''].join(' ')
+  const fields=[title,game.tags.join(' '),aliases,game.line+' '+gameInfo[id].line,game.rules].map(field=>normalize(field).split(' '))
   return {id,title,fields,topics:topicNames(id),tags:game.tags.map(normalize)}
 })
 
-const skip=new Set(['the','is','a','an','game','games','with','for','and'])
+const skip=new Set(['the','is','a','an','game','games','with','for','and',
+  'fun','good','best','party','popular','teens','teenagers','adults'])
 function relevance(fields:string[][],term:string){
   const variant=term.endsWith('s')?term.slice(0,-1):term+'s'
   const exact=fields.findIndex(words=>words.includes(term)||(term.length>2&&words.includes(variant)))
@@ -221,7 +163,7 @@ function relevance(fields:string[][],term:string){
 export const asksForFamily=(text:string)=>/^(?:family|kids?|child|children) friendly$/.test(text)
 export const withoutPhones=(text:string)=>/\b(?:no|zero|without) (?:a )?(?:phones?|devices?)\b/.test(text)
 
-export function discoveryResults(keywords:string,family=false){
+function literalResults(keywords:string,family:boolean){
   const text=keywords
     .replace(/\b(?:(?:no|without)(?: a)? (?:timer|time limit|clock)|timer free)\b/g,'untimed')
     .replace(/\bsingle player\b/g,'solo')
@@ -236,7 +178,7 @@ export function discoveryResults(keywords:string,family=false){
   const difficulty=level?levelAliases[level[1]]:undefined
   const singlePhone=/\bone phone\b/.test(text)
   const base=(level?text.replace(level[0],' '):text).replace(/\b(?:on |using )?one phone(?: only)?\b/g,' ')
-  const results:{id:Game;score:number}[]=[]
+  const results:{id:Game;score:number;passing:boolean}[]=[]
   for(const {id,title,fields,topics,tags} of index){
     if(family&&!isFamilyGame(id))continue
     if(singlePhone&&id!=='flip'&&id!=='press')continue
@@ -264,9 +206,33 @@ export function discoveryResults(keywords:string,family=false){
       ...(difficulty?{difficulty}:{}),...(selection.size?{topics:selected}:{}),
     }
     const bonus=(title===text?100:title.startsWith(text)?15:0)+(selection.size?9:0)+(tags.includes(text)?12:0)
-    results.push({id,score:scores.reduce((sum,value)=>sum+value,bonus)})
+    results.push({id,score:scores.reduce((sum,value)=>sum+value,bonus),passing:scores.includes(2)})
   }
-  return {ids:results.sort((a,b)=>b.score-a.score).map(item=>item.id),settings}
+  const strong=results.filter(item=>!item.passing)
+  return {ids:(strong.length?strong:results).sort((a,b)=>b.score-a.score).map(item=>item.id),settings}
+}
+
+// Familiar game names are directions to the closest available titles.
+// Keep exact deck matches ahead of rules-only hits and never recommend
+// an adult pack, or a game unavailable on this deployment.
+function namedResults(text:string,family:boolean){
+  const literal=literalResults(text,family)
+  const similar=similarTo(text)
+  if(!similar||family&&/^(?:adult|18|dirty|nsfw|spicy|after dark)$/.test(text))return literal
+  const closest=(similar.games as Game[]).filter(id=>gameIds.includes(id)&&(!family||isFamilyGame(id)))
+  if((similar.exact||!literal.ids.length)&&closest.length)return {
+    ids:[...new Set([...closest,...literal.ids])],settings:literal.settings,
+  }
+  return literal
+}
+export function discoveryResults(keywords:string,family=false){
+  const found=namedResults(keywords,family)
+  if(found.ids.length||!keywords)return found
+  const corrected=respell(keywords,knownNames)
+  return corrected&&corrected!==keywords?namedResults(corrected,family):found
+}
+export function foundAsTyped(text:string,id:Game,family=false){
+  return literalResults(text,family).ids.includes(id)
 }
 
 export function matchGames(keywords:string){
@@ -299,6 +265,14 @@ export function spellingSuggestion(query:string,family:boolean){
   for(let i=0;i<words.length;i++){
     const word=words[i]
     if(word.length<4||searchWords.has(word))continue
+    const close=respell(word,searchWords)
+    if(close){
+      const next=words.slice()
+      next[i]=close
+      const suggestion=next.join(' ')
+      const options=parseDiscovery(suggestion)
+      if(discoveryResults(options.text,family).ids.some(id=>fits(id,options)))return suggestion
+    }
     for(const candidate of searchWords){
       if(candidate.length<4||!nearMatch(word,candidate))continue
       const next=words.slice()

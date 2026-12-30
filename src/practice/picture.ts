@@ -6,7 +6,7 @@ const target='4761'
 
 export const picture:Example={
   start:{collage},
-  guide:room=>room.phase==='reveal'?'Green squares match. Take turns describing the next picture.':
+  guide:room=>room.phase==='reveal'?'Squares with a check match. Take turns describing the next picture.':
     'Needle in the center. Brown pair below it. Orange triangle bottom left. Beam of light top center.',
   move:(_,move)=>{
     if(move.type!=='answer'||typeof move.value!=='string'||!pictureValid(move.value,3))return

@@ -1,17 +1,24 @@
 import type {Example} from './model'
-import {brainClue,brainGuess,brainHintPoints,brainHit,mergeClues} from '../../shared/brain.mjs'
+import {brainPair,brainGuess,brainHintPoints,brainHit,mergeClues} from '../../shared/brain.mjs'
 
 const first={guesser:'maya',category:'Wild things',word:'penguin'}
 const second={guesser:'you',category:'In your bag',word:'pencil'}
-const guessClues=[{id:'maya',text:'Graphite'},{id:'jo',text:'Eraser'},{id:'finn',text:'Sharpener'}]
+const guessClues=[
+  {id:'maya',text:'Graphite'},{id:'maya',text:'Eraser'},
+  {id:'jo',text:'Eraser'},{id:'jo',text:'Wood'},
+  {id:'finn',text:'Sharpener'},{id:'finn',text:'graphite'},
+]
 
 export const brain:Example={
   start:{stage:'write',brain:first},
   guide:room=>{
-    if(room.phase==='reveal')return room.brain!.hit?'In a live game everyone gets one turn as guesser.':'Only one guess per turn. Try again with a fresh clue.'
-    if(room.stage==='write')return 'Try “waddle” for penguin, or send “ice” to see a match disappear.'
-    if(room.brain!.guesser==='you')return 'Use the clues to guess a six-letter word. You might use it to draw.'
-    return room.brain!.removed===3?'All three matched! Maya gets the first letter.':'Two players said “ice”. Only your clue gets through.'
+    const {hit,rescue,guesser,kept}=room.brain!
+    if(room.phase==='reveal')return hit?'Take turns guessing. Each matching clue earns its writers 500 points when the guess is right.':
+      'Only one guess per turn. Try again with a fresh clue.'
+    if(room.stage==='write')return 'Try “waddle” and “ice” for penguin. Using the same clues as your friends helps Maya.'
+    if(guesser==='you')return 'Use the shared clues to guess a six-letter word. You might use it to draw.'
+    return rescue?'No one matched, so Maya gets one random clue.':
+      kept?.length===2?'Both clues matched! Maya gets to see them together.':'Only one of your clues matched. Can Maya work it out?'
   },
   advance:room=>room.stage==='write'?'Try guessing instead':room.brain!.guesser==='maya'?'Let Maya guess':undefined,
   move:(room,m)=>{
@@ -19,16 +26,21 @@ export const brain:Example={
       if(m.type==='continue')return {patch:{stage:'solve',brain:{guesser:'you',category:second.category,
         ...mergeClues(guessClues),length:second.word.length}}}
       if(m.type!=='answer')return
-      const {text}=brainClue(m.value,first.word)
-      if(!text)return
-      const clues=mergeClues([{id:'jo',text:'Ice'},{id:'finn',text:'ice'},{id:'you',text}])
+      const {texts}=brainPair(m.value,m.second,first.word)
+      if(!texts)return
+      const clues=mergeClues([
+        {id:'jo',text:'Waddle'},{id:'jo',text:'Tuxedo'},
+        {id:'finn',text:'Ice'},{id:'finn',text:'Antarctica'},
+        ...texts.map(text=>({id:'you',text})),
+      ])
       return {patch:{stage:'solve',brain:{guesser:first.guesser,category:first.category,
-        ...clues,length:first.word.length,first:clues.kept.length?undefined:'p'}}}
+        ...clues,length:first.word.length}}}
     }
     const brain=room.brain!
     if(m.type==='continue'&&brain.guesser==='maya'){
-      const hit=!!brain.kept?.length
-      return {patch:{phase:'reveal',brain:{...brain,word:first.word,guess:hit?first.word:'parrot',hit}},gain:hit?500:0}
+      const hit=!brain.rescue
+      return {patch:{phase:'reveal',brain:{...brain,word:first.word,guess:hit?first.word:'duck',hit}},
+        gain:hit?(brain.kept?.length??0)*500:0}
     }
     if(m.type!=='answer')return
     if(m.value===0)return {patch:{brain:{...brain,first:second.word[0],hint:true}}}

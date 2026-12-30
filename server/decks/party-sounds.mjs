@@ -171,7 +171,7 @@ Which of these places is famous for lending books to the public for free?|Librar
 `),
   ...cards('Books', 'medium', `
 Where would you usually look for a book’s blurb when deciding whether to buy a paperback?|Back cover|Page 42|Last chapter|Footnotes|Humorist Gelett Burgess helped popularize “blurb” with a fake endorsement in 1907.
-What do you call a printed book whose pages are in the right order but still have joined edges?|Uncut|Abridged|Illustrated|Out of print|Some older books needed a paper knife before their owners could read every page.
+What do you call a printed book whose pages are in the right order but still have joined edges?|Unopened|Abridged|Illustrated|Out of print|Some older books needed a paper knife before their owners could read every page.
 A publisher asks for a new ISBN. What does the S in those initials stand for?|Standard|Sales|Series|Stock|An International Standard Book Number can identify a particular edition and format.
 A ghostwriter helped with a celebrity memoir. What did that person do?|Wrote in their voice|Designed the cover|Read it onstage|Printed the pages|A ghostwriter can contribute entire chapters without appearing on the cover.
 A library labels a book 641.5 in the Dewey Decimal System. What’s probably inside?|Recipes|Poetry|Travel maps|Ghost stories|The broader 640 section deals with home and family management.
@@ -357,7 +357,7 @@ Which American rock group was named after a term pilots used for mysterious ligh
 What did Pink Floyd members Roger Waters, Nick Mason and Richard Wright all study in London?|Architecture|Fashion|Medicine|Philosophy|The three future rock stars met at Regent Street Polytechnic.
 Depeche Mode took its name from a French magazine. What did that magazine cover?|Fashion|Motoring|Cooking|Football|Vocalist Dave Gahan spotted the title and suggested it as a new band name.
 Which rock band began with an advertisement placed by teenage drummer Larry Mullen Jr. at his school?|U2|The Smiths|Oasis|The Cure|The first rehearsal took place at the Mullen family home in Dublin.
-What facial feature did both guitarists sport that ZZ Top’s drummer Frank Beard famously lacked?|A long beard|A pointed goatee|A pencil moustache|A pierced eyebrow|Drummer Frank Beard usually wore a moustache alongside his very bearded bandmates.
+What facial feature did both guitarists sport that ZZ Top’s drummer Frank Beard famously lacked?|A long beard|A pointed goatee|A pencil moustache|A pierced eyebrow|Drummer Frank Beard usually wore a mustache alongside his very bearded bandmates.
 What did Joey Santiago reportedly consult to pick the name of the Pixies?|A dictionary|A cookbook|An atlas|A phone book|He liked the way the word looked and the idea of mischievous little creatures.
 Which band included two members who went on to make music videos as the duo Godley & Creme?|10cc|Roxy Music|Duran Duran|The Human League|They directed the music video for the Police’s “Every Breath You Take”.
 What did Black Sabbath guitarist Tony Iommi fashion from a melted plastic bottle after a factory accident?|Fingertip caps|Picks|Tuning pegs|A guitar strap|He also used lighter strings to make fretting notes easier.

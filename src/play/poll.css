@@ -102,3 +102,4 @@
   .bp-stat b{grid-row:span 2}
   .bp-stat strong{margin-left:0}
 }
+.bp-locked{display:inline-flex;align-items:center;gap:8px}

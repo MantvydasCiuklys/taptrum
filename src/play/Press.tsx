@@ -6,15 +6,19 @@ import type {Room} from '../protocol'
 import {play} from '../sound'
 import {remaining} from './round'
 import {useDraft} from './useDraft'
+import {useDisplayPages} from './useDisplayPages'
 import './press.css'
 
 // Each mark has a distinct silhouette and a single upright orientation.
+// Marks are drawn one at a time, never as a list.
+/* oxlint-disable react/jsx-key */
 const marks=[
   <path d="M4 25 32 3l28 22-9 11-19-15-19 15Zm0 24 28-22 28 22-9 11-19-15-19 15Z"/>,
   <path d="M32 61C12 58 1 41 4 17c9 1 16 6 19 13C19 16 25 7 32 3c7 4 13 13 9 27 3-7 10-12 19-13 3 24-8 41-28 44Z"/>,
   <><circle cx="32" cy="15" r="12"/><path d="M3 25h12a17 17 0 0 0 34 0h12a29 29 0 0 1-58 0Z"/><rect x="20" y="57" width="24" height="6" rx="3"/></>,
   <path d="M5 59V32a27 27 0 1 1 54 0v27H44V32a12 12 0 0 0-24 0v27Zm21 0V36a6 6 0 0 1 12 0v23Z"/>,
 ]
+/* oxlint-enable react/jsx-key */
 
 function Mark({shape,turn=0}:{shape:number;turn?:number}){
   return <svg className="stamp-mark" viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
@@ -55,8 +59,8 @@ function change(d:Desk,move:Move,length:number):Desk{
   return {...d,[field]:next,ready:d.ready===side?undefined:d.ready}
 }
 
-function Strip({pattern,line,preview,check=false,label}:{
-  pattern:string;line:string;preview?:Desk;check?:boolean;label:string
+function Strip({pattern,line,preview,check=false,active,label}:{
+  pattern:string;line:string;preview?:Desk;check?:boolean;active?:number;label:string
 }){
   const printed=validPrint(pattern,line)?stamps(line):[]
   return <div className="stamp-strip" role="group" aria-label={label}>
@@ -69,6 +73,7 @@ function Strip({pattern,line,preview,check=false,label}:{
       const match=target===code
       const description=[ink!=null&&inks[ink].name,shape!=null&&forms[shape],turn!=null&&directions[turn]].filter(Boolean).join(' ')
       return <div key={i} role="img" aria-label={`${i+1}. ${description||'Blank'}${check?match?', correct':', missed':''}`}
+        aria-current={active===i?'step':undefined}
         className={'stamp-tile'+(current?' current':'')+(code?' filled':'')+(check?match?' hit':' miss':'')}
         style={{color:ink!=null?inks[ink].color:undefined}}>
         {shape!=null?<Mark shape={shape} turn={turn}/>:<span className="stamp-slot">{i+1}</span>}
@@ -95,18 +100,47 @@ function Target({room}:{room:Room}){
   </section>
 }
 
+function PrintNotes({room,pattern,line,gain}:{room:Room;pattern:string;line:string;gain:number}){
+  if(!line)return <p>Choose shape, ink and arrow. Tap both Ready buttons to print a stamp.</p>
+  const printed=stamps(line)
+  const notes=printed.flatMap((stamp,i)=>{
+    const target=pattern.slice(i*3,i*3+3)
+    const missing=[
+      target[0]!==stamp[0]&&forms[Number(target[0])],
+      target[1]!==stamp[1]&&directions[Number(target[1])].toLowerCase()+' arrow',
+      target[2]!==stamp[2]&&inks[Number(target[2])].name.toLowerCase()+' ink',
+    ].filter(Boolean)
+    return missing.length?['Stamp '+(i+1)+' needed '+missing.join(', ')+'.']:[]
+  })
+  const blank=pattern.length/3-printed.length
+  if(blank)notes.push(blank===1?'One stamp was left blank.':blank+' stamps were left blank.')
+  if(!notes.length){
+    const earned=printed.length*200
+    const bonus=gain-earned
+    return <p>{earned} points for matches{bonus>0?' + '+bonus+(room.accuracyOnly?' for a perfect row':' for speed'):'.'}</p>
+  }
+  return <div className="stamp-notes">
+    <p>{notes[0]}</p>
+    {notes.length>1&&<details>
+      <summary>Review the rest ({notes.length-1})</summary>
+      {notes.slice(1).map(text=><p key={text}>{text}</p>)}
+    </details>}
+  </div>
+}
+
 function Results({room}:{room:Room}){
   const pattern=room.pattern!
   const host=room.me==='host'
   const players=room.players.filter(p=>host||p.id===room.me).sort((a,b)=>b.gain-a.gain)
   const lineFor=(id:string)=>String(room.answers?.[id]??(room.me===id?room.answer:'')??'')
   const perfect=players.filter(p=>lineFor(p.id)===pattern).length
+  const {visible,pages,index}=useDisplayPages(room,players,room.tvDistance?4:6,3900)
   const title=host?(perfect===0?'The target':perfect===1?'One perfect row':perfect+' perfect rows'):
-    perfect?'Perfect row!':'Compare your stamps'
+    perfect?'Perfect row!':lineFor(room.me)?'Compare your stamps':'No stamps printed'
   return <section className="stamp-results">
-    <h1>{title}</h1>
+    <h1>{title}{pages>1&&<span className="stamp-page">Rows · {index+1} / {pages}</span>}</h1>
     <Strip pattern={pattern} line={pattern} label="Target"/>
-    <div className="stamp-scores">{players.map(p=>{
+    <div className="stamp-scores">{visible.map(p=>{
       const line=lineFor(p.id)
       return <div key={p.id}>
         {host&&<Face player={p} small/>}
@@ -114,7 +148,8 @@ function Results({room}:{room:Room}){
         <strong>{pressMatches(pattern,line)} / {pattern.length/3}</strong>
       </div>
     })}</div>
-    <p>200 points per match. {room.accuracyOnly?'A perfect row earns 500 more.':'A perfect row earns up to 500 more for speed.'}</p>
+    {host?<p>200 points per match. {room.accuracyOnly?'A perfect row earns 500 more.':'A perfect row earns up to 500 more for speed.'}</p>:
+      <PrintNotes room={room} line={lineFor(room.me)} pattern={pattern} gain={players[0]?.gain??0}/>}
   </section>
 }
 
@@ -202,6 +237,17 @@ function usePad(active:boolean,flipped:boolean,move:(m:Move)=>void,send:()=>void
   return present
 }
 
+function nextMove(desk:Desk){
+  const missing=[
+    desk.shape===undefined&&'shape',
+    desk.ink===undefined&&'ink',
+    desk.turn===undefined&&'arrow',
+  ].filter(Boolean)
+  if(missing.length===3)return 'Pick shape, ink & arrow'
+  if(missing.length)return 'Pick '+missing.join(' & ')
+  return desk.ready==='shape'?'Tap Ready for ink':desk.ready==='ink'?'Tap Ready for shape':'Tap both Ready buttons'
+}
+
 function Console({room,action,busy}:Props){
   const pattern=room.pattern!
   const [stored,save]=useDraft(room)
@@ -232,16 +278,14 @@ function Console({room,action,busy}:Props){
     return ()=>window.clearTimeout(timeout)
   },[room.endAt,room.pausedMs,room.practice,submitted])
   const sides:Side[]=flipped?['ink','shape']:['shape','ink']
-  const hint=desk.ready==='shape'?(complete(desk,'ink')?'Tap Ready for ink':'Set ink and direction'):
-    desk.ready==='ink'?(complete(desk,'shape')?'Tap Ready for shape':'Set the shape'):
-    !complete(desk,'shape')&&!complete(desk,'ink')?'Copy the next stamp':'Tap both Ready buttons'
+  const next=full||submitted?undefined:line.length/3
   return <section className={'stamp-console'+(submitted?' submitted':'')}>
     <div className="stamp-layout">
       <div className="stamp-board">
-        <div className="stamp-line-title"><span>Target</span>
+        <div className="stamp-line-title"><span>{next==null?'Target':'Copy stamp '+(next+1)}</span>
           <span aria-live="polite">{line.length/3} / {pattern.length/3} printed</span>
         </div>
-        <Strip pattern={pattern} line={pattern} label="Target"/>
+        <Strip pattern={pattern} line={pattern} active={next} label="Target"/>
         <Strip pattern={pattern} line={line} preview={!submitted&&!full?desk:undefined} label="Your row"/>
         <div className="stamp-status">
           {submitted?<strong><Check/>Row locked in</strong>:<>
@@ -249,7 +293,7 @@ function Console({room,action,busy}:Props){
               <Undo2/>Undo
             </button>
             {full?<button className="primary" disabled={busy} onClick={send}>Lock in<Send/></button>:
-              <span role="status">{hint}</span>}
+              <span role="status">{nextMove(desk)}</span>}
           </>}
         </div>
       </div>

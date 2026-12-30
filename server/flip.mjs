@@ -21,9 +21,9 @@ export function startFlipRelay(room) {
   const existing = tournamentCrews(room)
   if (existing) {
     room.flipTeams = existing
-    const [gold, blue] = existing
-    room.order = Array.from({length:Math.max(gold.length,blue.length)}, (_, i) =>
-      [gold[i % gold.length], blue[i % blue.length]]).flat()
+    const [coral, blue] = existing
+    room.order = Array.from({length:Math.max(coral.length,blue.length)}, (_, i) =>
+      [coral[i % coral.length], blue[i % blue.length]]).flat()
     return
   }
   const teams = [[], []]
@@ -78,9 +78,32 @@ function teammates(room, id) {
 }
 
 export function scoreFlipRelay(room) {
+  if (!room.flipTeams) return
   const { performer, solved, stealer, stealResult } = room.performance
   for (const p of teammates(room, performer)) p.gain = solved
   if (stealer) for (const p of teammates(room, stealer)) p.gain = stealResult?.solved ? 1 : 0
+}
+
+export const clueBonus = 2
+
+// The guesser thanks one friend after each turn. Choosing someone else
+// moves the bonus, and choosing the same friend again takes it back.
+export function thankClueGiver(room, seat, { id }) {
+  check(!room.flipTeams, 'Relay teams share each hit instead of a clue bonus.')
+  const player = flipPlayer(room, seat)
+  check(player, 'Only the guesser can choose the best clue giver.')
+  const friend = room.players.find(p => p.id === id)
+  check(friend && friend !== player && friend.token !== null && room.players.length > 2, 'Choose a friend who gave clues.')
+  const turn = room.performance
+  const previous = room.players.find(p => p.id === turn.best)
+  if (previous) {
+    previous.gain -= clueBonus
+    previous.score -= clueBonus
+  }
+  turn.best = previous === friend ? undefined : friend.id
+  if (!turn.best) return
+  friend.gain += clueBonus
+  friend.score += clueBonus
 }
 
 export function correctFlip(room, seat, { index, solved, steal }) {
@@ -93,7 +116,10 @@ export function correctFlip(room, seat, { index, solved, steal }) {
   if (mark.solved === solved) return
   mark.solved = solved
   const change = solved ? 1 : -1
-  if (!steal) turn.solved += change
+  if (!steal) {
+    turn.solved += change
+    if (!room.flipTeams && player.matchStats) player.matchStats.flip = turn.solved
+  }
   for (const p of teammates(room, player.id)) {
     p.gain += change
     p.score += change

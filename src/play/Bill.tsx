@@ -4,6 +4,8 @@ import {pictureName} from '../../shared/plot.mjs'
 import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {returnSends} from './returnKey'
+import {useLastCall} from './useLastCall'
 import {useVisibleAction} from './controls'
 import './bill.css'
 
@@ -21,7 +23,7 @@ function Team({room,side}:View&{side:number}){
   return <span className={'bill-team '+theme(side)}>
     <Mark aria-hidden="true"/>{names[side]}
     {crew.members.includes(room.me)&&<small>You</small>}
-    <b aria-label={crew.score+(crew.score===1?' point':' points')}>
+    <b role="img" aria-label={crew.score+(crew.score===1?' point':' points')}>
       {crew.score}<span>{crew.score===1?' pt':' pts'}</span>
     </b>
   </span>
@@ -104,6 +106,8 @@ function Direct({room,action,busy,side}:Props&{side:number}){
   const {target,ideas=[],ready,title}=crews[side]
   const [draft,write]=useDraft(room)
   const text=draft.trim()
+  const send=()=>{if(text&&!busy&&!ready)action({type:'title',text,round:room.round})}
+  useLastCall(room,target===undefined||!!ready,send)
   if(target===undefined)return <Marquee room={room}/>
   return <div className={'bill-write '+theme(side)}>
     <div className="bill-scores">{sides.map(i=><Team room={room} side={i} key={i}/>)}</div>
@@ -114,7 +118,7 @@ function Direct({room,action,busy,side}:Props&{side:number}){
       <p>Next you’ll guess the poster for {names[1-side]}’s title.</p>
     </div>:<form onSubmit={e=>{
       e.preventDefault()
-      if(text&&!busy)action({type:'title',text,round:room.round})
+      send()
     }}>
       <div className="bill-secret">
         <div className="bill-poster"><Artwork n={target} picture={pictures[target]}/></div>
@@ -125,7 +129,7 @@ function Direct({room,action,busy,side}:Props&{side:number}){
         </div>
       </div>
       <div className="bill-input">
-        <textarea value={draft} maxLength={48} aria-label="Film title" placeholder="Type a film title"
+        <textarea {...returnSends} value={draft} maxLength={48} aria-label="Film title" placeholder="Type a film title"
           dir="auto" disabled={busy} rows={2} onChange={e=>write(e.target.value.replace(/[\r\n]+/g,' '))}/>
         <span>{draft.length}/48</span>
       </div>
@@ -157,6 +161,8 @@ function Ballot({room,action,busy,director}:Props&{director:number}){
   }
   const complete=sides.every(i=>i===director||picks[i]>=0)&&matches[0]!==matches[1]
   const submit=useVisibleAction<HTMLDivElement>(complete&&!locked)
+  const lock=()=>{if(complete&&!locked&&!busy)action({type:'matchPosters',round:room.round,picks})}
+  useLastCall(room,locked,lock)
   const store=(pair:Pair)=>save(pair.map(n=>n<0?'-':String(n)).join(''))
   function pick(n:number){
     const other=1-active
@@ -195,7 +201,7 @@ function Ballot({room,action,busy,director}:Props&{director:number}){
       {complete&&!directing&&<button className="secondary" disabled={busy}
         onClick={()=>store([picks[1],picks[0]])}><ArrowLeftRight/>Swap</button>}
       <button className="primary" disabled={!complete||busy}
-        onClick={()=>action({type:'matchPosters',round:room.round,picks})}>
+        onClick={lock}>
         {directing?'Lock in pick':'Lock in picks'}<Check/>
       </button>
     </div>}
@@ -204,7 +210,7 @@ function Ballot({room,action,busy,director}:Props&{director:number}){
 
 function Votes({votes:[correct,total]}:{votes:Pair}){
   const passed=total>0&&correct*2>=total
-  return <td><span className={passed?'hit':''} aria-label={correct+' of '+total+' matched'}>
+  return <td><span className={passed?'hit':''} role="img" aria-label={correct+' of '+total+' matched'}>
     {correct}/{total}{passed?<Check/>:<X/>}
   </span></td>
 }

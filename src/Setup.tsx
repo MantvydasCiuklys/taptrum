@@ -1,6 +1,6 @@
 import {useState} from 'react'
-import {Check, ChevronDown, ChevronRight, LayoutGrid, SlidersHorizontal} from 'lucide-react'
-import {secondsFor,paceOptions} from '../shared/timing.mjs'
+import {Check, ChevronDown, ChevronRight, Clock3, LayoutGrid, SlidersHorizontal, Snowflake} from 'lucide-react'
+import {secondsFor,paceOptions,sizesBallot,turnOptions,usualTurns} from '../shared/timing.mjs'
 import {flipAdult} from '../shared/custom.mjs'
 import {guestLength} from '../shared/guestCards.mjs'
 import {Modal,ModalTitle} from './Dialog'
@@ -9,9 +9,11 @@ import {topicsAtLevel} from './quizLevels'
 import CrossingBuilder from './CrossingBuilder'
 import CustomCards from './CustomCards'
 import Categories,{categoryLabel,currentSelection,hasCategories} from './Categories'
+import {holidayTopic,inHolidaySeason} from './season'
 import {leftInPack,QuizSupply} from './QuizSupply'
 import {TakeQuizHistory} from './QuizTransfer'
-import type {FullPack} from './customData'
+import {dropDraft,type FullPack} from './customData'
+import {gameLength} from './filters'
 import {games,hasSpeedBonus,scoringFor} from './games'
 import type {Props} from './players'
 import type {Room} from './protocol'
@@ -22,11 +24,16 @@ function showTime(seconds:number){
   return Math.floor(seconds/60)+'m'+(seconds%60?' '+seconds%60+'s':'')
 }
 
+// The only topic these games have is the holidays, beside their usual mix.
+function seasonal(room:Room){
+  return room.deck?.topics.length===1&&room.deck.topics[0].name===holidayTopic
+}
+
 function topicLabel(room:Room){
   if(room.playlist)return 'Host playlist'
   if(room.custom)return room.custom.mode==='mix'?'Mixed pack':'Custom only'
   if(!room.deck?.topics.length)return ''
-  if(!room.topics.length)return room.game==='atlas'?'All regions':'All topics'
+  if(!room.topics.length)return seasonal(room)?'':room.game==='atlas'?'All regions':'All topics'
   return room.topics.length===1 ? room.topics[0] : room.topics.length+(room.game==='atlas'?' regions':' topics')
 }
 
@@ -92,6 +99,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const available=room.playlist?[]:topicsAtLevel(deck?.topics??[],difficulty)
   const fixed=!meta.lengths.length
   const [rounds,pick]=useState(room.total)
+  const [turns,setTurns]=useState(room.turns)
   const [columns,setColumns]=useState(room.columns??3)
   const [pace,setPace]=useState(room.pace??1)
   const [accuracyOnly,setAccuracy]=useState(!!room.accuracyOnly)
@@ -110,19 +118,20 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const count=subset.reduce((total,t)=>total+t.size,0)
   const newCards=subset.reduce((total,t)=>total+t.fresh,0)
   const players=Math.max(meta.min,room.players.filter(p=>p.connected&&!p.resting).length)
-  const needed=game==='tales'?players*3:game==='identity'?rounds*players:['relay','draw','brain'].includes(game)?players:rounds
+  const needed=game==='tales'?players*3*(turns??1):game==='identity'?rounds*players:turns?players*turns:game==='relay'||game==='frame'?players:rounds
   const trivia=game==='quiz'||game==='vault'
   const noun=game==='auction'?'lots':game==='receipt'?'prices':game==='potato'?'cards':
-    game==='intro'?'tunes':game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':'words'
-  const vote=['soundbooth','photo','punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales'].includes(game)
-  const detail=game==='edit'?'dispute':game==='relay'?'caption':vote?'vote':null
+    game==='intro'?'tunes':game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':seasonal(room)?'cards':'words'
+  const vote=['soundbooth','photo','punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales','frame'].includes(game)
+  const detail=game==='edit'?'dispute':game==='echo'?'solve':game==='relay'?'caption':vote?'vote':null
+  const length=gameLength(game,{rounds:Math.min(rounds,room.playlist?.count??rounds,game==='quiz'&&pack?.mode==='only'?usable:rounds),turns,pace,players})
   function toggle(topic:string){
     const value=topics.includes(topic)?topics.filter(t=>t!==topic):[...topics,topic]
-    choose({...selection,topics:value.length===available.length?[]:value})
+    choose({...selection,topics:value.length===available.length&&!seasonal(room)?[]:value})
   }
   function apply(){
     const custom=selected===null?{mode:'off' as const}:selected
-    action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,pace,topics:room.playlist?undefined:topics,custom,widen:trivia?widen:undefined,
+    action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,turns:turns===room.turns?undefined:turns,pace,topics:room.playlist?undefined:topics,custom,widen:trivia?widen:undefined,
       difficulty:trivia?difficulty:undefined, randomCategory:categories?randomCategory:undefined,
       guestCards:canCollect?collect:undefined,
       columns:game==='picture'?columns:undefined,
@@ -133,10 +142,23 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       debate:game==='dilemma'?debate:undefined,
       playoffs:game==='punchline'?playoffs:undefined,
       teamRelay:game==='flip'?teamRelay:undefined,
-      accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},close)
+      accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},()=>{dropDraft(game);close()})
   }
+  // A stray tap outside shouldn't throw away a pack someone just picked.
+  const now=JSON.stringify([rounds,turns,columns,pace,accuracyOnly,difficulty,closeWords,selection,selected,reshuffle,
+    duo,lastChance,chooseWord,collect,debate,playoffs,teamRelay])
+  const [before]=useState(now)
+  const [leaving,leave]=useState(false)
+  if(leaving)return <Modal close={()=>leave(false)} className="setup-leave">
+    <ModalTitle>Apply your changes?</ModalTitle>
+    <p>{selected?'Your custom cards and new settings aren’t in the game yet.':'The new settings aren’t in the game yet.'}</p>
+    <div className="dialog-actions">
+      <button className="secondary" onClick={close}>Discard</button>
+      <button className="primary" disabled={busy||missingPairs} onClick={apply}>Apply</button>
+    </div>
+  </Modal>
   return <>
-  <Modal pinned close={close} className="setup">
+  <Modal pinned close={()=>now===before?close():leave(true)} className="setup">
     <ModalTitle>Game settings</ModalTitle>
     <div className="setup-body">
       {game==='picture'&&<fieldset>
@@ -155,11 +177,11 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
           <button aria-pressed={closeWords} onClick={()=>pair(true)}>Close words</button>
         </div>
         <p aria-live="polite">{closeWords?'One person gets a similar word. Nobody knows who it is, even the imposter.':'The imposter sees only the category and has to bluff.'}</p>
-        {!closeWords&&<>
-          <label className="fresh-switch">
+        <label className="fresh-switch">
             <input type="checkbox" checked={lastChance} onChange={event=>setLastChance(event.target.checked)}/>
             <span><b>Last guess</b> · A caught imposter gets {showTime(secondsFor(game,pace,'steal'))} to guess the word and steal the round.</span>
-          </label>
+        </label>
+        {!closeWords&&<>
           <label className="fresh-switch">
             <input type="checkbox" checked={duo} onChange={event=>setDuo(event.target.checked)}/>
             <span><b>Two imposters</b> · With 6+ players, partners know each other. Catch either one to beat both.</span>
@@ -210,10 +232,14 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       {trivia&&pack?.mode!=='only'&&
         <DifficultyControl value={difficulty} onChange={setDifficulty} custom={!!pack} details/>}
       <fieldset>
-        <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':game==='wake'?'Race legs':'Rounds'}</legend>
-        {fixed?<p>{teamRelay?'Everyone guesses once. With uneven teams, the first guesser on the smaller team takes one extra turn.':'One turn for every player.'}</p>:<div className="segmented">
+        <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':game==='wake'?'Race legs':turns?'Turns each':'Rounds'}</legend>
+        {turns?<div className="segmented">
+          {turnOptions.filter(n=>n===1||game!=='plot'||n*players<=12).map(n=><button key={n} aria-pressed={turns===n} onClick={()=>setTurns(n)}>{n}</button>)}
+        </div>:fixed?<p>{game==='frame'?'One drawing from every player.':game==='echo'?'Everyone guesses once, in pairs with eight or more players.':players<=4?'Up to two facts from every player.':'One fact from every player.'}</p>:<div className="segmented">
           {meta.lengths.map(n=><button key={n} aria-pressed={rounds===n} onClick={()=>pick(n)}>{n}</button>)}
         </div>}
+        {game==='flip'&&teamRelay&&<p>With uneven teams, the first guesser on the smaller team takes one extra turn per rotation.</p>}
+        {game==='brain'&&<p>Everyone guesses {turns===1?'once':turns===2?'twice':(turns??1)+' times'}. Other players write two clues each. Matching clues survive. If none match, one clue gets through.</p>}
         {game==='callback'&&<p>{rounds/2} scenes to describe, then the same {rounds/2} to mime in a different order. {players>rounds?'Choose '+(Math.ceil(players/2)*2)+' rounds to give everyone a turn.':'Everyone gets a turn to give a clue.'}</p>}
         {room.playlist&&room.playlist.count<rounds&&<p className="fresh-cards">This game will end after {room.playlist.count} songs to avoid repeats.</p>}
         {game==='quiz'&&pack?.mode==='only'&&usable<rounds&&
@@ -223,13 +249,14 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         <legend>Timer</legend>
         <div className="segmented timer-options">
           {paceOptions.map(({label,value})=><button key={value} aria-pressed={value===pace} onClick={()=>setPace(value)}>
-            {showTime(secondsFor(game,value))}<span>{label}</span>
+            {showTime(secondsFor(game,value,undefined,0,players))}<span>{label}</span>
           </button>)}
         </div>
-        {game==='dub'?<p>Voting time adjusts to fit the number of submitted lines.</p>:
+        {game==='brain'?<p>Writers get {showTime(secondsFor(game,pace,undefined,0,players))} to write two clues. The guesser then has {showTime(secondsFor(game,pace,'solve'))} to solve it.</p>:
+          sizesBallot(game)?<p>Voting time grows with the number of entries.</p>:
+          secondsFor(game,1,undefined,0,players)<meta.seconds?<p>Turns get shorter in a big group, so everyone gets a go sooner.</p>:
           game==='intro'?<p>The host plays three clips, each longer than the last.</p>:
           game==='link'?<p>Write your clue in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'vote'))} to find the pairs.</p>:
-          game==='brain'?<p>Everyone gets {showTime(secondsFor(game,pace))} to write a clue. The guesser then has {showTime(secondsFor(game,pace,'solve'))} to solve it.</p>:
           game==='receipt'?<p>Invent a price in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'vote'))} to find the real one.</p>:
           game==='potato'?<p>One timer for the whole table. A longer round gives more players time to pass the potato.</p>:
           game==='alibi'?<p>Study the alibi or pick questions in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'interview'))} for the interview.</p>:
@@ -240,7 +267,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
           game==='sky'?<p>Each attempt lasts {showTime(secondsFor(game,pace))}. If you miss, try the same cards again with a clue.</p>:
           game==='rank'?<p>Rank the objects in {showTime(secondsFor(game,pace))}, then take {showTime(secondsFor(game,pace,'revise'))} to talk it over and vote again.</p>:
           game==='bill'?<p>Directors get {showTime(secondsFor(game,pace))} to name a film. Everyone has {showTime(secondsFor(game,pace,'vote'))} to match the posters.</p>:
-          game==='shelf'?<p>Study the shelf for {showTime(secondsFor(game,pace))}, then answer in {showTime(secondsFor(game,pace,'vote'))}.</p>:detail?<p>Each {detail==='caption'?'caption':game==='readroom'?'prediction':'vote'} gets {showTime(secondsFor(game,pace,detail))}.</p>:
+          game==='shelf'?<p>Study the shelf for {showTime(secondsFor(game,pace))}, then answer in {showTime(secondsFor(game,pace,'vote'))}.</p>:detail?<p>Each {detail==='caption'?'caption':detail==='solve'?'guess':game==='readroom'?'prediction':'vote'} gets {showTime(secondsFor(game,pace,detail))}.</p>:
           <p>Need longer? Add 30 seconds during play.</p>}
       </fieldset>
       {hasSpeedBonus(game)&&<fieldset>
@@ -276,16 +303,16 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       {!categories&&available.length>0&&pack?.mode!=='only'&&<fieldset>
         <legend>{game==='atlas'?'Regions':'Topics'}</legend>
         <div className="topic-options">
-          <button aria-pressed={!topics.length} onClick={()=>choose({...selection,topics:[]})}>{game==='atlas'?'All regions':'All topics'}</button>
+          <button aria-pressed={!topics.length} onClick={()=>choose({...selection,topics:[]})}>{game==='atlas'?'All regions':seasonal(room)?'Usual mix':'All topics'}</button>
           {available.map(t=><button key={t.name} aria-pressed={topics.includes(t.name)}
             onClick={()=>toggle(t.name)}>{topics.includes(t.name)&&<Check/>}{t.name}</button>)}
         </div>
-        <p aria-live="polite" className="fresh-cards">
+        {(!seasonal(room)||topics.length>0)&&<p aria-live="polite" className="fresh-cards">
           {count<needed?(game==='tales'?'Choose more topics to give every speaker three fresh ideas.':'Choose more topics to avoid repeats in this game.'):
             newCards===count?count.toLocaleString()+' '+noun+' ready to play.':
               newCards.toLocaleString()+' of '+count.toLocaleString()+' '+noun+' are new to the host.'}
           {newCards<needed&&count>=needed?' Once you’ve seen them all, the deck reshuffles.':''}
-        </p>
+        </p>}
       </fieldset>}
       {(game==='poll'||game==='intro')&&<p className="history-note">
         {game==='poll'?'The poll answers come from published surveys. ':'Built-in tunes are arranged for Taptrum. '}
@@ -299,11 +326,12 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
     <div className="setup-actions">
       {missingPairs&&<p role="status">Add a second word to each custom card, remove the pack or choose Classic.</p>}
       <button className="text-button" onClick={()=>{
-        pick(meta.rounds);setColumns(3);pair(false);setLastChance(true);setDuo(false);setChooseWord(true)
+        pick(meta.rounds);setTurns(turns&&usualTurns(players));setColumns(3);pair(false);setLastChance(true);setDuo(false);setChooseWord(true)
         setDebate(false);setPlayoffs(false);setTeamRelay(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false})
-        setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false);setCollect(false)
+        setPace(1);setAccuracy(false);setReshuffle(false);setCollect(false)
       }}>Reset</button>
-      <button className="primary" onClick={apply} disabled={busy||missingPairs}>Apply settings</button>
+      {length&&<span className="setup-length" aria-live="polite"><Clock3/>About {length} min</span>}
+      <button className="primary" aria-label="Apply settings" onClick={apply} disabled={busy||missingPairs}>Apply <i>settings</i></button>
     </div>
   </Modal>
   {picking&&<Categories room={{...room,deck,closeWords}} value={selection} difficulty={difficulty} rounds={rounds} mixed={!!pack}
@@ -311,15 +339,21 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   </>
 }
 
-export default function GameSettings(props:Props){
-  const {room}=props
+export default function GameSettings(props:Props&{sharing?:number}){
+  const {room,sharing}=props
   const [open,setOpen]=useState(false)
   const [picking,setPicking]=useState(false)
   const categories=hasCategories(room)&&room.custom?.mode!=='only'
   const value=currentSelection(room)
+  const festive=!room.family&&!room.custom&&!value.topics.length&&!value.randomCategory&&inHolidaySeason()&&
+    !!room.deck?.topics.some(topic=>topic.name===holidayTopic)
   const fixed=!games[room.game].lengths.length
   const puzzle=room.game==='mosaic'
   const total=room.playlist?Math.min(room.total,room.playlist.count):room.game==='quiz'&&room.custom?.mode==='only'?Math.min(room.total,room.custom.remaining||room.custom.count):room.total
+  // Names passed around on one phone never join the room.
+  const players=sharing??room.players.filter(p=>p.connected&&!p.resting).length
+  const turns=sharing&&room.turns?room.setTurns??usualTurns(sharing):room.turns
+  const length=gameLength(room.game,{rounds:total,turns,pace:room.pace??1,players})
   const Panel=room.game==='cross'?CrossingBuilder:puzzle||room.game==='lens'?PuzzleBuilder:room.game==='spotted'?MomentBuilder:Builder
   if(room.game==='buzzer')return <div className="lobby-setting">
     <div className="settings-summary"><span>Untimed</span><span>Host asks the questions</span></div>
@@ -332,13 +366,14 @@ export default function GameSettings(props:Props){
           {room.game==='picture'&&<span>{room.columns} × {room.columns}</span>}
           {room.closeWords&&<span>Close words</span>}
           {room.game==='imposter'&&!room.closeWords&&room.duo&&<span>Two imposters at 6+</span>}
-          {room.game==='imposter'&&!room.closeWords&&room.lastChance&&<span>Last guess</span>}
+          {room.game==='imposter'&&room.lastChance&&<span>Last guess</span>}
           {room.game==='draw'&&<span>{room.chooseWord?'Artist picks':'Instant word'}</span>}
           {room.debate&&<span>Debate</span>}
           {room.playoffs&&<span>Playoffs</span>}
           {room.teamRelay&&<span>Team relay at 4+</span>}
-          {room.game!=='flip'&&<span>{fixed?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>}
-          <span>{showTime(secondsFor(room.game,room.pace))}{room.game==='flip'?' each':''}</span>
+          <span>{turns?turns===1?'1 turn each':turns+' turns each':fixed&&room.game!=='echo'?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>
+          <span>{showTime(secondsFor(room.game,room.pace,undefined,0,Math.ceil(total/(room.turns??1))))}{room.game==='flip'?' each':''}</span>
+          {length&&<span aria-label={'About '+length+' minutes'}>~{length} min</span>}
         </>}
         {(!categories||room.custom)&&topicLabel(room)&&<span>{topicLabel(room)}</span>}
         <QuizSupply room={room}/>
@@ -350,6 +385,14 @@ export default function GameSettings(props:Props){
       </button>}
       {!(room.game==='cross'&&room.family)&&<button className="small secondary" onClick={()=>setOpen(true)}><SlidersHorizontal/>Settings</button>}
     </div>
+    {festive&&<button className="season-offer" disabled={props.busy}
+      onClick={()=>props.action({type:'configure',topics:[holidayTopic],randomCategory:categories?false:undefined})}>
+      <Snowflake/>{room.game==='quiz'||room.game==='vault'?'Play winter holiday questions':'Play winter holiday cards'}
+    </button>}
+    {!room.family&&seasonal(room)&&!room.custom&&room.topics.length>0&&<button className="season-offer" disabled={props.busy}
+      onClick={()=>props.action({type:'configure',topics:[]})}>
+      <Snowflake/>Back to the usual mix
+    </button>}
     {categories&&room.difficulty&&<DifficultyControl value={room.difficulty} custom={!!room.custom}
       busy={props.busy} onChange={difficulty=>props.action({type:'configure',difficulty})}/>}
     {picking&&categories&&<Categories room={room} value={value} rounds={total} mixed={!!room.custom}

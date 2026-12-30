@@ -94,7 +94,7 @@
   }
   .plot-ballot-copy{text-align:left}
   .plot-ballot-copy p{text-wrap:pretty}
-  .plot-options{grid-template-columns:repeat(3,min(15cqi,15dvh,157px));margin:0}
+  .plot-options{grid-template-columns:repeat(3,min(15cqi,15dvh,157px));margin:0;max-width:none}
   .plot-options>div{font-size:clamp(15px,1.7cqi,18px)}
 }
 @container plot (max-width:460px){

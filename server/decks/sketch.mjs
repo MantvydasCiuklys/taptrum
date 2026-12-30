@@ -121,6 +121,16 @@ const packs = [
     'clown car', 'chicken crossing the road', 'treasure map', 'upside down house', 'rocket boots',
     'balloon dog', 'raining frogs', 'bee sting',
   ]],
+  ['Winter holidays', [], [
+    'Christmas tree', 'Santa Claus', 'reindeer', 'sleigh', 'Christmas stocking', 'wreath', 'mistletoe',
+    'holly', 'Christmas lights', 'ornament', 'snow globe', 'nutcracker', 'gingerbread house',
+    'jingle bells', 'chimney', 'sack of presents', 'wrapping paper', 'ugly sweater',
+    'menorah', 'dreidel', 'Advent calendar', 'party popper', 'champagne', 'countdown', 'roast turkey',
+    'North Pole', 'letter to Santa', 'lump of coal', 'mittens', 'earmuffs', 'snowball',
+    'ski lift', 'tree topper', 'carol singers', 'yule log', 'the Grinch', 'Santa hat',
+    'milk and cookies', 'kiss at midnight', 'cat in a Christmas tree', 'Santa stuck in a chimney',
+    'dog in a sweater', 'sleeping Santa',
+  ]],
 ]
 
 export const wordTopics = Array(300)
@@ -134,8 +144,16 @@ for (const [topic, originalIds, additions] of packs) {
 }
 
 // Keys and accepted spellings follow the same normalization as guessWord.
-// Each variant below belongs to just one prompt across all twelve categories.
+// Each variant below belongs to just one prompt across all thirteen categories.
 export const drawAliases = {
+  oven: ['cooker', 'stove'], moose: ['elk'], ring: ['diamondring', 'weddingring', 'engagementring'], bread: ['loaf', 'loafofbread'],
+  island: ['desertisland'], chicken: ['hen'], horse: ['pony'], sheep: ['lamb'], pig: ['piglet'], monkey: ['chimp', 'chimpanzee', 'ape'],
+  snake: ['serpent'], worm: ['earthworm'], seal: ['sealion'], donkey: ['mule'], coral: ['coralreef'], rain: ['raindrops', 'raincloud'],
+  nest: ['birdnest', 'birdsnest'], comet: ['shootingstar', 'meteor'], toolbox: ['toolkit'], mouth: ['lips'], dress: ['gown'],
+  wizard: ['sorcerer'], alien: ['extraterrestrial', 'martian'], stopwatch: ['timer'], umbrella: ['parasol'], canoe: ['kayak'],
+  radio: ['boombox', 'stereo'], lamp: ['tablelamp', 'desklamp'], soap: ['barofsoap'], fountain: ['waterfountain'], bus: ['schoolbus'],
+  slide: ['playgroundslide', 'waterslide'], spotlight: ['stagelight'], hotairballoon: ['airballoon'], mittens: ['mitts'], moon: ['crescentmoon', 'halfmoon'],
+  accordion: ['concertina'], door: ['frontdoor'], mountain: ['mountains', 'mountaintop'],
   cat: ['kitten', 'kitty'],
   dog: ['puppy', 'doggy', 'doggie'],
   penguin: ['penguins'],
@@ -598,6 +616,38 @@ export const drawAliases = {
     'rainoffrogs', 'frograin', 'fallingfrogs', 'frogsfallingfromthesky', 'frogsraining',
     'itsrainingfrogs',
   ],
+  christmastree: ['xmastree', 'decoratedtree', 'treewithlights'],
+  santaclaus: ['santa', 'fatherchristmas', 'saintnick', 'saintnicholas'],
+  sleigh: ['santassleigh', 'santasleigh'],
+  christmasstocking: ['stocking', 'christmassock', 'xmasstocking', 'santassock'],
+  wreath: ['christmaswreath', 'xmaswreath', 'holidaywreath'],
+  christmaslights: ['fairylights', 'stringlights', 'xmaslights', 'stringoflights', 'holidaylights'],
+  ornament: ['bauble', 'christmasball', 'christmasornament', 'treeornament', 'christmasbauble'],
+  jinglebells: ['jinglebell', 'sleighbells', 'christmasbells'],
+  sackofpresents: ['bagofpresents', 'santassack', 'sackofgifts', 'bagofgifts', 'santasbag', 'santasack'],
+  wrappingpaper: ['giftwrap', 'giftwrapping', 'wrapping'],
+  uglysweater: ['christmassweater', 'uglychristmassweater', 'christmasjumper', 'xmassweater'],
+  menorah: ['hanukkahmenorah', 'hanukkiah'],
+  partypopper: ['confettipopper', 'confettipoppers', 'partypoppers', 'confetticannon'],
+  champagne: ['champagnebottle', 'bottleofchampagne', 'prosecco', 'sparklingwine'],
+  roastturkey: ['turkeydinner', 'cookedturkey', 'christmasturkey', 'roastedturkey'],
+  lettertosanta: ['santaletter', 'santasletter', 'letterforsanta', 'wishlist'],
+  lumpofcoal: ['coal', 'pieceofcoal'],
+  treetopper: ['starontree', 'treestar', 'christmasstar', 'starontopofthetree', 'christmastreestar'],
+  carolsingers: ['carolers', 'carollers', 'caroling', 'christmascarol', 'christmascarols', 'carolsinging'],
+  grinch: ['mrgrinch'],
+  santahat: ['santashat', 'christmashat', 'xmashat'],
+  milkandcookies: ['cookiesandmilk', 'cookiesforsanta', 'milkcookies'],
+  kissatmidnight: ['midnightkiss', 'newyearskiss', 'newyearkiss', 'newyearseve'],
+  catinachristmastree: [
+    'catinthechristmastree', 'catinatree', 'catclimbingachristmastree', 'christmascat', 'catintree',
+  ],
+  santastuckinachimney: [
+    'santainachimney', 'santainthechimney', 'santastuckinthechimney', 'santastuckinchimney',
+    'santaclausstuckinachimney',
+  ],
+  doginasweater: ['dogwearingasweater', 'dogwithasweater', 'doginajumper', 'dogwearingsweater', 'doginsweater'],
+  sleepingsanta: ['santasleeping', 'sleepysanta', 'santaasleep', 'santaclaussleeping'],
   beesting: [
     'beestinging', 'stungbyabee', 'beestinger', 'beebite', 'beestingattack', 'beestings', 'stingingbee',
   ],

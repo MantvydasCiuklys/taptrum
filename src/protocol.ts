@@ -4,12 +4,13 @@ export type WordGame = 'identity'|'imposter'|'flip'
 export type History = Partial<Record<Game,{draws:number[];recent:number[];packed?:string} | number[]>>
 export type QuizLevel = 'easy'|'medium'|'hard'
 export type Difficulty = QuizLevel|'mixed'|'adaptive'
+export type LaunchOptions={topics?:string[];difficulty?:Difficulty;rounds?:number;pace?:number;family?:boolean;playHere?:boolean;lineup?:Game[]}
 type Supply = {size:number;fresh:number}
 export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
 export type Stage = 'compose'|'memorize'|'interview'|'debate'|'playoff'|'solve'|'steal'|'chooseWord'|'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
-export type Phase = 'lobby' | 'play' | 'reveal' | 'final'
-export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; waveUntil?:number; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
+export type Phase = 'lobby' | 'intro' | 'play' | 'reveal' | 'final'
+export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; waveUntil?:number; resting?:boolean; team?:number; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
 export type Point = [number, number] // x 0-800, y 0-500
 export type Stroke = { color:string; size:number; points:Point[] } // hex #rrggbb, 1..50
 export type Ink = {position?:string} & ({op:'start'; stroke:Stroke} | {op:'add'; points:Point[]} | {op:'undo'|'clear'})
@@ -59,6 +60,7 @@ export type Reservation = {
     quiz?:{question:string;choices:string[];correct?:number}
   }
   resting?:boolean
+  nextRound?:boolean // joins before this game ends
   waiting:true
   me:string
   game:Game
@@ -89,6 +91,9 @@ export type ParcelCase={
 export type Trip = {id:number;place:string;from:string}
 export type Postcard = Trip & {item:string;by:string}
 export type CallbackScene={animal:string;item:string;action:string}
+export type Clue={text:string;by?:string}
+export type Award={kind:'comedian'|'bluffer'|'performer'|'guesser'|'brains'|'reader'|'hands'|'fan'|'wins'|'comeback'|'detective'|'trivia'|'artist'|'identity'|'flip';ids:string[];count:number}
+export type BestLine={game:Game;prompt:string;text:string;by:string;votes:number}
 export type Room = {
   unpicked?: boolean
   family?: boolean
@@ -104,6 +109,15 @@ export type Room = {
   missingPlayer?:string
   watchOnly?:boolean
   hostOffer?:{id:string;key:string;until:number}
+  // Seconds the running turn started with, before any extensions.
+  clock?:number
+  // Frame Job: one drawing at a time, and which of the player's own titles comes next.
+  frame?:{artist?:string;strokes?:Stroke[];step?:number;count?:number}
+  // No Echo: surviving clues, and at the reveal who wrote what and who solved it.
+  echo?:{
+    guessers:string[];clues:Clue[];lost:number;echoed?:boolean
+    echoes?:{text:string;by:string[]}[];solved?:string[]
+  }
   postcards?:{offers:Trip[];wall:Postcard[]}
   parcel?:ParcelCase
   collage?:{
@@ -144,6 +158,7 @@ export type Room = {
     report?:{author:string;target:string;played:boolean;hidden:boolean;readers:{id:string;pick:string|null;hit:boolean}[]}[]
   }
   brain?:{
+    rescue?:boolean
     guesser:string;category:string;word?:string;aliases?:string[];hint?:boolean
     kept?:string[];removed?:number;length?:number;first?:string
     guess?:string;hit?:boolean;groups?:{text:string;authors:string[]}[]
@@ -175,6 +190,9 @@ export type Room = {
     ranking?:{id:string;distance:number;closest:boolean;gain:number}[]
   }
   display?:boolean
+  turns?:number // turns for each player, in games where everyone takes one
+  setTurns?:number // in the lobby, when the host chose the turns
+  nextUp?:string // whose turn follows, in games where everyone takes one
   taxi?:import('./play/taxiTypes').TaxiState
   poll?:import('./play/pollTypes').PollState
   dub?:import('./play/dubTypes').DubState
@@ -182,12 +200,15 @@ export type Room = {
   booth?:{entries:{author?:string;votes?:number}[];mine?:number;samples?:string[]}
   photo?:import('./play/photoTypes').PhotoState
   tvConnected?:boolean
+  tvAway?:boolean // the linked TV dropped and may still come back
+  music?:boolean // what the host chose for a connected TV
   tale?:{speaker:string;ideas?:string[];lie?:number;passed?:boolean}
   shelf?:{
     items?:string[]
     question?:ShelfQuestion
     hits?:number
     count?:number
+    team?:{id:string;item:string;right:boolean;picked?:string|number}[]
   }
   buzzer?:{
     number:number
@@ -263,7 +284,10 @@ export type Room = {
   practice?:boolean
   hosting?:boolean
   phoneMode?:boolean
+  hostAway?:'phone'|'screen'
+  hostOffline?:boolean // dropped a moment ago, too soon to take over
   accuracyOnly?:boolean
+  autoNext?:boolean // results move on by themselves
   widen?:boolean
   quizCard?:number
   freshQuiz?:boolean
@@ -276,15 +300,26 @@ export type Room = {
   guestCards?:{count:number;revision:number;mine?:string[]}
   place?:{country:string;labels:Record<string,string>;coordinates?:[number,number]}
   canPause?:boolean
+  // Whether the scores so far can close the game early.
+  canWrapUp?:boolean
   pausedMs?:number
   waitingCount?:number
+  returning?:{id:string;name:string;avatar:number}[]
+  lateJoin?:boolean // new players get in from the next round
   featured?:string
   axes?:[string,string,string,string]
   prediction?:number
   mutual?:[string,string][]
   custom?:import('./customData').CustomPack
+  // Cards guests added for the next game, and whether this round is one.
+  friendCards?:{count:number;mine:string[];held?:boolean} // held: the host's pack leaves no room for them
+  fromFriend?:boolean
+  // False while the host could still turn teams on.
+  teams?:boolean
   // Available between games.
   queue: Game[]
+  canSaveGroup?: boolean
+  group?: {name:string;saved?:'yes'|'no'|'ask'}
   night: {
     played:number
     wins:Record<string,number>
@@ -294,7 +329,7 @@ export type Room = {
       reason?:TournamentReason
       last?:{number:number;reason:TournamentReason}|{number:number;winner:number;crews:boolean;totals:number[];counts:number[]}
     }
-    awards?:{kind:'wins'|'funny'|'comeback'|'detective'|'trivia'|'artist'|'identity'|'flip';count:number;winners:string[]}[]
+    awards?:Award[];lines?:BestLine[]
   }
   tiebreak?:{
     stage:'offer'|'answer'|'tied'|'done'
@@ -312,6 +347,7 @@ export type Room = {
     stops:string[]
     tickets:{from:number;to:number;stamp:string}[]
     clues:string[]
+    ruledOut?:(string|null)[]
     suspicion?:number
     extra?:string
   }
@@ -360,25 +396,24 @@ export type Room = {
   lastChance?: boolean
   partner?: string // only on the two bluffers’ phones
   accomplice?: string // reveal only
-  accused?: string // caught player, during the last guess
-  lastGuess?: string
-  stolen?: boolean
   oddWord?: string // reveal only
   caught?: boolean // reveal only
+  lastGuess?: {id:string;text?:string;right?:boolean} // once caught, with the outcome at reveal
   role?: 'imposter'|'insider' // phone only
   stage?: Stage
   extensions: number
   performer?: string
   sharedPhone?: boolean
   teamRelay?:boolean
-  flip?: {step:'ready'|'countdown'|'live';next?:string;finished?:boolean;lastWord?:string
+  flip?: {step:'ready'|'countdown'|'live';next?:string;finished?:boolean;lastWord?:string;best?:string
     teams?:string[][];stealing?:boolean;stealer?:string;stealResult?:{word:string;solved:boolean}}
   solved?: number
   passed?: number
   turnIndex?: number
   avoid?: string[]
-  performance?: {word:string;solved:boolean}[]
-  matches?: {text:string;ids:string[];variants?:string[]}[]
+  performance?: {word:string;solved:boolean;guesser?:string;foul?:boolean}[]
+  referee?: string // Off Limits with four or more players
+  matches?: {text:string;also?:string[];ids:string[]}[]
   matchRevision?:number
   canUndoMatch?:boolean
   debate?:boolean
@@ -390,6 +425,7 @@ export type Room = {
   authors?: string[] // reveal only, aligned with the shuffled replies
   mine?: number // index of a player's own reply
   author?: string // fact author at reveal
+  secondFact?: boolean // small groups may write two
   isAuthor?: boolean // for the decoy voter only
   speakers?: string[] // player ids in clue order
   clues?: string[] // personal identity clues rendered in sequence on phone
@@ -425,6 +461,9 @@ export type Action = {position?:string} & (
  | {type:'aim';round:number;slot:number;angle:number;previous:number}
  | {type:'tagBag';round:number;slot:number;take:boolean}
  | {type:'wave'}
+ | {type:'teams';op:'on'|'off'|'shuffle'|'switch';id?:string}
+ | {type:'addCard';text:string}
+ | {type:'dropCards';text?:string}
  | {type:'postcard';kind:'offer';place:string}
  | {type:'postcard';kind:'post';id:number;item:string}
  | {type:'postcard';kind:'cancel'}
@@ -440,8 +479,8 @@ export type Action = {position?:string} & (
  | {type:'table';round:number;op:'offer';to:string}
  | {type:'table';round:number;op:'cancel'|'accept'|'decline';id:number}
  | {type:'table';round:number;op:'stay'}
- | {type:'create'; game:Game;unpicked?:boolean;options?:import('./discovery').LaunchOptions;history?:History;name?:string;avatar?:number;autoAvatar?:boolean}
- | {type:'game'; game:Game;options?:import('./discovery').LaunchOptions}
+ | {type:'create'; game:Game;topics?:string[];unpicked?:boolean;options?:LaunchOptions;history?:History;name?:string;avatar?:number;autoAvatar?:boolean}
+ | {type:'game'; game:Game;topics?:string[];options?:LaunchOptions}
  | {type:'lock'; locked:boolean}
  | {type:'tvDistance'; enabled:boolean}
  | {type:'errands'; enabled:boolean}
@@ -454,21 +493,26 @@ export type Action = {position?:string} & (
  | {type:'cancelReady'|'overrideReady'}
  | {type:'offerHost';id:string|null}
  | {type:'answerHost';accept:boolean;key:string}
- | {type:'join'; code:string; name:string; avatar:number;autoAvatar?:boolean;attempt?:string}
+ | {type:'join'; code:string; name:string; avatar:number;autoAvatar?:boolean;attempt?:string;back?:boolean}
  | {type:'playHere'; name:string; avatar:number;autoAvatar?:boolean}
  | {type:'profile'; name:string; avatar:number}
  | {type:'screenOnly'}
  | {type:'resume'; code:string; token:string}
- | {type:'vote'|'extend'|'pause'|'unpause'}
- | {type:'perform';round:number;turnIndex:number;solved:boolean}
+ | {type:'autoNext';on:boolean}
+ | {type:'wrapUp'}
+ | {type:'hold'}
+ | {type:'vote'|'extend'|'pause'|'unpause'|'begin'|'gotIt'}
+ | {type:'perform';round:number;turnIndex:number;solved:boolean;guesser?:string}
+ | {type:'foul';round:number;turnIndex:number}
  | {type:'flipReady'|'flipHold';round:number}
+ | {type:'flipBest';round:number;id:string}
  | {type:'flipFix';round:number;index:number;solved:boolean;steal?:boolean}
  | {type:'selectPrint';index:number}
  | {type:'posterOK';allow:boolean}
  | {type:'cameo';allow:boolean}
  | {type:'playlist';titles:string[]}
  | {type:'taleLie';round:number;value:number}
- | {type:'relay';round:number;strokes:Stroke[]}
+ | {type:'relay'|'sketch';round:number;strokes:Stroke[]}
  | {type:'showChain';index:number;step?:number}
  | {type:'cross';round:number;op:'pick'|'pass'|'accept';slot?:number}
  | {type:'freshQuiz';seen:number[]|string|null}
@@ -477,26 +521,34 @@ export type Action = {position?:string} & (
  | {type:'freshDraw';seen:number[]|null;recent?:number[]}
  | {type:'freshWords';game:WordGame;seen:number[]|null;recent?:number[]}
  | {type:'guestCards';revision:number;words:string[]}
- | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty
+ | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;turns?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty
     guestCards?:boolean
     closeWords?:boolean;duo?:boolean;lastChance?:boolean;chooseWord?:boolean;debate?:boolean;playoffs?:boolean;teamRelay?:boolean
     custom?:import('./customData').FullPack|{mode:'off'}}
- | {type:'start';widen?:boolean;restartPack?:boolean;sharedNames?:string[];chooseWord?:boolean}
+ | {type:'start';intro?:boolean;widen?:boolean;restartPack?:boolean;sharedNames?:string[];chooseWord?:boolean}
  | {type:'openClue';round:number;index:number;cost:number}
- | {type:'steal';round:number;value:string}
  | {type:'chooseWord';round:number;index:number}
  | {type:'reviewMatches';round:number;revision:number;groups?:number[];undo?:boolean}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
- | {type:'queue';games:Game[]}
+ | {type:'queue';games:Game[];topics?:string[]}
  | {type:'tournament';request:'start'|'pause'|'resume'|'shuffle'|'move'|'reset';revision:number;id?:string}
  | {type:'decideTie';request:'start'|'keep'|'reveal'}
  | {type:'tiebreakAnswer';value:number}
  | {type:'nominate'|'skipTonight';game:Game|null}
- | {type:'nextGame'}
+ | {type:'nextGame';game?:Game;begin?:boolean}
  | {type:'remote';id:string|null}
  | {type:'kick';id:string}
- | {type:'answer';round:number;stage?:Stage; value:number|string;effect?:number;replacement?:string;prediction?:number;bank?:boolean} //index or player id or text guess
+ | {type:'passHost';id:string;resume?:boolean}
+ | {type:'takeHost'}
+ | {type:'music';on:boolean}
+ | {type:'letBack';id:string;allow:boolean}
+ | {type:'answer';round:number;stage?:Stage; value:number|string;effect?:number;replacement?:string;second?:string;prediction?:number;bank?:boolean} //index or player id or text guess
 )
-export type Ack = {ok:boolean;error?:string; code?:string;token?:string; correct?:boolean;close?:boolean}
+// retry means a refusal is temporary, so keep any saved seat.
+export type Held = {code:string;game:Game;host:boolean}
+// away means the name belongs to someone whose phone is gone, and asking that
+// the host has been asked to let them back in.
+export type Ack = {ok:boolean;error?:string;retry?:boolean;away?:boolean;asking?:boolean;held?:Held|null; code?:string;token?:string; correct?:boolean;close?:boolean;shown?:boolean;part?:boolean}
+// Both ways: "cheer", a quick reaction. Phones send its kind. Screens receive {kind,id}.
 // client to server "action"(Action, ack: (Ack)=>void), "ink"(Ink) incremental, "sync"() request canvas.
 // server to client "state"(Room), "closed"(string reason), "ink"(Ink) incremental (to everyone except drawer), "canvas"(Stroke[]) on join/resume/round change or sync

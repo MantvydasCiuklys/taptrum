@@ -1,8 +1,8 @@
 import {Bookmark,Captions,Clock3,Mic,Play,Smartphone,Users,Volume2} from 'lucide-react'
 import {CatalogArt} from './GameArt'
 import {games} from './games'
-import {gameLines} from './gameLines'
-import {minutes} from './filters'
+import {gameInfo} from './gameInfo'
+import {asks,minutes} from './filters'
 import {profiles,bestWith} from './gameProfiles'
 import {challengeFor} from './previewChallenges'
 import {presetLabel,type LaunchOptions} from './discovery'
@@ -17,6 +17,8 @@ type Props={
   changing:boolean
   priority:boolean
   paused:boolean
+  short?:number
+  thumb?:boolean
   settings?:LaunchOptions
   preview:()=>void
   choose:()=>void
@@ -33,7 +35,8 @@ function EquipmentBadge({id}:{id:Game}){
 export function PreviewDetails({id,settings,children}:{id:Game;settings?:LaunchOptions;children?:ReactNode}){
   const label=presetLabel(settings,true)
   return <>
-    {profiles[id].equipment&&<div className="preview-badges"><EquipmentBadge id={id}/></div>}
+    {profiles[id].equipment&&!(profiles[id].equipment==='Sound on'&&asks(id).includes('Sound on'))&&
+      <div className="preview-badges"><EquipmentBadge id={id}/></div>}
     {label&&<p className="matched-preset">Starts with <b>{label}</b></p>}
     <div className="sample-challenge">
       <div><strong>Example<span> challenge</span></strong>{children}</div>
@@ -42,21 +45,23 @@ export function PreviewDetails({id,settings,children}:{id:Game;settings?:LaunchO
   </>
 }
 
-export function GameTile({id,saved,players,busy,changing,priority,paused,preview,choose,save,settings}:Props){
+export function GameTile({id,saved,players,busy,changing,priority,paused,short=0,thumb,preview,choose,save,settings}:Props){
   const game=games[id]
   const action=(changing?'Choose ':'Host ')+game.title
   const preset=presetLabel(settings)
   return <article className="game-card" data-game={id} style={{'--art-color':game.color} as CSSProperties}>
     <button className="cover" title="Preview rules and try a round" aria-label={'Preview '+game.title} aria-haspopup="dialog" onClick={preview}
       aria-describedby={'game-'+id+'-summary game-'+id+'-meta'}>
-      <div className="art"><CatalogArt id={id} priority={priority} paused={paused}/><EquipmentBadge id={id}/></div>
+      <div className="art"><CatalogArt id={id} priority={priority} paused={paused} size={thumb?'thumb':'tile'}/><EquipmentBadge id={id}/></div>
       <div className="card-copy">
         <h3>{game.title}</h3>
-        <p id={'game-'+id+'-summary'}>{gameLines[id]}</p>
+        <p id={'game-'+id+'-summary'}>{gameInfo[id].line}</p>
         <div id={'game-'+id+'-meta'}>
           {preset&&<span className="tile-preset">{preset}</span>}
           <div className="game-meta">
-            <span title={game.min+'–12 players'}><Users/><span>Best<em> with</em> {bestWith(id)}</span></span>
+            <span className={short?'needs-more':undefined} title={game.min+'–12 players'}><Users/><span>
+              {short?'Needs '+short+' more':<>Best<em> with</em> {bestWith(id)}</>}
+            </span></span>
             <i/><span><Clock3/>{players&&game.seconds?minutes(id,players)+' min':game.duration}</span>
             <span className="card-accessibility">{game.min}–12 players. {profiles[id].equipment}</span>
           </div>

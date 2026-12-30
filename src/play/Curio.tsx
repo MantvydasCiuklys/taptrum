@@ -2,9 +2,11 @@ import {useState} from 'react'
 import {Check,CheckCircle2,Landmark,LockKeyhole,Send,List} from 'lucide-react'
 import {Modal,ModalTitle} from '../Dialog'
 import Avatar from '../Avatar'
-import type {Props} from '../players'
+import {Voters,type Props} from '../players'
 import {Responses} from './Responses'
 import {useDraft} from './useDraft'
+import {returnSends} from './returnKey'
+import {useLastCall} from './useLastCall'
 import './curio.css'
 
 const letter=(index:number)=>String.fromCharCode(65+index)
@@ -15,14 +17,16 @@ function Write({room,busy,action}:Props){
   const host=room.me==='host'
   const submitted=room.answer!==undefined
   const text=draft.trim()
+  const send=()=>{if(!busy&&!submitted&&text)action({type:'answer',round:room.round,value:text})}
+  useLastCall(room,submitted,send)
   return <section className="curio curio-write">
     <header>
       <span className="curio-kicker"><Landmark/>Exhibit {String(room.round).padStart(2,'0')}</span>
       <h1>{room.prompt}</h1>
-      {(host||!submitted)&&<p>Invent a believable fake use for this object.{host?' Write your label on your phone.':''}</p>}
+      {(host||!submitted)&&<p>Invent a believable fake use for this object.{host?' Write your label on your phone.':' If time runs out, we send what you have.'}</p>}
     </header>
     {!host&&submitted?<div className="curio-sent" role="status">
-      <strong><CheckCircle2/>Label submitted</strong>
+      <strong><CheckCircle2/>Label sent</strong>
       <p>Keep it secret. Next, everyone votes for the real label.</p>
     </div>:<>
       <div className="curio-example">
@@ -31,22 +35,26 @@ function Write({room,busy,action}:Props){
       </div>
       {host?<Responses room={room}/>:<form className="curio-form" onSubmit={e=>{
         e.preventDefault()
-        if(!busy&&text)action({type:'answer',round:room.round,value:text})
+        send()
       }}>
         <label>Your fake label
-          <textarea rows={3} maxLength={limit} autoComplete="off" value={draft}
+          <textarea {...returnSends} rows={3} maxLength={limit} autoComplete="off" value={draft}
             placeholder="What might it do?" onChange={e=>edit(e.target.value.replace(/[\r\n]+/g,' '))}/>
         </label>
         <div>
           <span>{draft.length} / {limit}</span>
-          <button className="primary" disabled={busy||!text}>Submit label<Send/></button>
+          <button className="primary" disabled={busy||!text}>Send label<Send/></button>
         </div>
       </form>}
     </>}
   </section>
 }
 
-function Labels({room,busy,action,highlights=false}:Props&{highlights?:boolean}){
+const heading=(noun:string)=>noun[0].toUpperCase()+noun.slice(1)
+
+type LabelsProps=Props&{highlights?:boolean;noun?:'label'|'title';locked?:boolean}
+// Also used for the titles in Frame Job, where an artist's own ballot is locked.
+export function Labels({room,busy,action,highlights=false,noun='label',locked=false}:LabelsProps){
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
   const chosen=host?undefined:room.answer
@@ -54,9 +62,9 @@ function Labels({room,busy,action,highlights=false}:Props&{highlights?:boolean})
   const votes=Object.values(room.answers??{})
   const entries=choices.map((label,i)=>({label,i,count:votes.filter(v=>v===i).length}))
   const shown=highlights?entries.filter(({i,count})=>i!==room.correct&&count>0)
-    .sort((a,b)=>b.count-a.count).slice(0,2):entries
+    .sort((a,b)=>b.count-a.count).slice(0,4):entries
   if(!shown.length)return null
-  return <div className={'curio-labels'+(highlights?' curio-highlights':'')} role="group" aria-label="Exhibit labels">
+  return <div className={'curio-labels'+(highlights?' curio-highlights':'')} role="group" aria-label={heading(noun)+'s'}>
     {shown.map(({label,i,count})=>{
       const real=reveal&&room.correct===i
       const authorId=reveal?room.authors?.[i]:undefined
@@ -68,19 +76,19 @@ function Labels({room,busy,action,highlights=false}:Props&{highlights?:boolean})
         <span className="curio-letter">{letter(i)}</span>
         <span className="curio-copy">{label}
           {picked&&<small><Check/>Your pick</small>}
-          {mine&&!reveal&&<small><LockKeyhole/>Your label</small>}
+          {mine&&!reveal&&<small><LockKeyhole/>Your {noun}</small>}
         </span>
         {reveal&&<span className="curio-credit">
-          <span>{real?<><CheckCircle2/>Real label</>:author?
-            <><Avatar index={author.avatar} size={23}/>{mine?'Your label':author.name}</>:
+          <span>{real?<><CheckCircle2/>Real {noun}</>:author?
+            <><Avatar index={author.avatar} size={23}/>{mine?'Your '+noun:author.name}</>:
             authorId?'Former guest':<><Landmark/>House bluff</>}
           </span>
-          <b>{count} {count===1?'vote':'votes'}</b>
+          <span className="curio-tally"><Voters room={room} value={i}/><b>{count} {count===1?'vote':'votes'}</b></span>
         </span>}
       </>
       return host||reveal?<article key={i} className={style}>{contents}</article>:
         <button key={i} className={style} aria-pressed={picked}
-          disabled={busy||chosen!==undefined||mine}
+          disabled={busy||chosen!==undefined||mine||locked}
           onClick={()=>action({type:'answer',round:room.round,value:i})}>{contents}</button>
     })}
   </div>
@@ -100,6 +108,7 @@ export default function Curio(props:Props){
       <div>
         <span className="curio-kicker"><CheckCircle2/>Real label {room.correct!==undefined&&'· '+letter(room.correct)}
           {summary&&<span>· {right} {right===1?'vote':'votes'}</span>}
+          {summary&&<Voters room={room} value={room.correct!}/>}
         </span>
         <h1>{room.prompt}</h1>
         {room.correct!==undefined&&<strong>{room.choices?.[room.correct]}</strong>}

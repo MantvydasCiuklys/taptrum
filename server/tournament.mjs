@@ -3,14 +3,14 @@ import { shuffle } from './deal.mjs'
 import { check } from './validation.mjs'
 
 const roster = room => room.players.filter(p => p.token !== null)
-const groups = players => [0,1].map(side => players.filter(p => p.club === side))
+const groups = players => [0,1].map(side => players.filter(p => p.team === side))
 
 // Each player's side travels with the seat, including through a break,
 // a host transfer or a lost connection. No separate list of names to keep.
 export function assignClub(room, player) {
-  if (!room.tournament || player.club != null) return
-  const [gold, blue] = groups([...roster(room), ...(room.waiting ?? [])])
-  player.club = gold.length <= blue.length ? 0 : 1
+  if (!room.tournament || player.team != null) return
+  const [coral, blue] = groups([...roster(room), ...(room.waiting ?? [])].filter(p => !p.resting))
+  player.team = coral.length <= blue.length ? 0 : 1
 }
 
 export function editTournament(room, { request, revision, id }) {
@@ -33,7 +33,7 @@ export function editTournament(room, { request, revision, id }) {
       case 'move': {
         const player = players.find(p => p.id === id)
         check(player, 'That player left the room.')
-        player.club = 1 - player.club
+        player.team = 1 - player.team
         break
       }
       case 'shuffle': break
@@ -42,7 +42,12 @@ export function editTournament(room, { request, revision, id }) {
     current.revision++
   }
   if (request === 'start' || request === 'shuffle') {
-    shuffle(players).forEach((p,i) => { p.club = i % 2 })
+    if (request === 'start' && groups(players).every(side => side.length)) {
+      for (const player of players) assignClub(room, player)
+    } else {
+      shuffle(players.filter(p => !p.resting)).forEach((p,i) => { p.team = i % 2 })
+    }
+    for (const player of [...players, ...(room.waiting ?? [])]) assignClub(room, player)
   }
 }
 
@@ -60,7 +65,8 @@ function reason(room, teams) {
 }
 
 export function tournamentCrews(room) {
-  if (!room.tournament?.active || room.sharedPhone) return
+  const inRelay = room.game === 'flip' && room.teams
+  if ((!room.tournament?.active && !inRelay) || room.sharedPhone) return
   const sides = groups(room.players)
   if (sides.some(side => side.length < (room.game === 'cross' ? 1 : 2))) return
   if (room.game === 'flip' && Math.abs(sides[0].length - sides[1].length) > 1) return
@@ -84,9 +90,9 @@ export function tournamentView(room) {
 export function recordTournament(room, entry) {
   const tournament = room.tournament
   if (!tournament?.active) return
-  // Compare exact averages, not rounded scores. A seat leaving during
-  // the match cannot remove a low score to change the result.
-  const teams = groups(room.players)
+  // Match the in-game team board, including its treatment of departures.
+  // Crew games keep their own shared score until the end of the game.
+  const teams = groups(crewGame(room) ? room.players : roster(room))
   const why = reason(room, teams)
   if (why) {
     tournament.last = { number: entry.number, reason: why }

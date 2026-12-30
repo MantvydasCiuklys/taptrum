@@ -1,11 +1,8 @@
 @import './social-phone.css';
-.reply>div,.privacy,.write-entry>div,.binary,.predict-grid,.tally-pips{display:flex;align-items:center;justify-content:center;gap:12px}
+.reply>div,.privacy,.write-entry>div,.binary,.tally-pips{display:flex;align-items:center;justify-content:center;gap:12px}
 .privacy{margin:18px auto;color:var(--text);font-size:17px}
 .privacy svg{width:17px}
 .binary button{flex:1;font-size:19px;min-height:84px;padding:0 12px}
-.predict-grid{flex-wrap:wrap;width:min(100%,430px);margin:23px auto;gap:9px}
-.predict-grid button{width:64px;height:64px;padding-inline:0;white-space:nowrap;border-radius:15px;font-size:24px}
-.predict-grid button.picked{color:var(--lime);border-color:currentColor;background:#d2ff5410}
 .tally{font:680 clamp(22px,3vw,34px) var(--display);letter-spacing:-.04em}
 .tally strong{color:var(--accent)}
 .tally-pips{margin:15px auto 28px;width:min(100%,440px);gap:5px}
@@ -52,7 +49,20 @@
 @media(max-width:760px){
   .privacy{font-size:15px;line-height:1.4;gap:7px}
   .binary button{font-size:16px;min-height:72px}
-  .predict-grid button{width:55px;height:55px;font-size:20px}
   .vote.reply{font-size:17px;min-height:58px}
   .host .reply-grid,.host .reply-grid:has(>:nth-child(7)){grid-template-columns:1fr;gap:10px}
 }
+
+.reply-grid>.sole{grid-column:1/-1}
+.match.host .reply-grid>.sole>span:first-child{font-size:1.25em}
+
+.reply>div .voters{position:static;margin-left:auto}
+.reply>div .voters+.votes{margin-left:0}
+.number-note{flex-basis:100%;width:100%;margin-top:10px;text-align:center;color:#ffb677;font-size:15px}
+/* With the keyboard open, the text and its button come first. */
+@media(max-width:760px) and (max-height:560px){
+  .player .write-entry>p{display:none}
+  .player .write-entry textarea{height:4.2em;min-height:0}
+}
+.answer-status .gone{display:inline-flex;align-items:center;gap:6px}
+.answer-status .gone svg{width:16px;height:16px}

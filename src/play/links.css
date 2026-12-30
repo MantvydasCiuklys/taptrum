@@ -5,7 +5,7 @@
 .link-stage .place-1{--place:#ffe08a}
 .link-stage .place-2{--place:#b6e79e}
 .link-stage .place-3{--place:#ffafde}
-.match .link-stage h1{font:750 clamp(22px,6.2cqi,44px)/1.15 var(--display);letter-spacing:-.04em;margin:0;text-wrap:balance}
+.match .link-stage h1{font:750 clamp(22px,6.2cqi,44px)/1.15 var(--display);letter-spacing:-.04em;margin:0 auto;text-wrap:balance}
 .match .link-stage h2{font:700 clamp(17px,5.2cqi,26px)/1.2 var(--display);margin:0;letter-spacing:-.024em;text-wrap:pretty;overflow-wrap:anywhere}
 .link-stage p{color:var(--text);font-size:clamp(14px,4cqi,22px);margin-top:12px;text-wrap:balance;line-height:1.36}
 .link-stage svg{flex:none}
@@ -30,7 +30,7 @@
  width:100%;text-wrap:balance;font:720 clamp(17px,4.76cqi,25px)/1.15 var(--display);
  letter-spacing:-.03em
 }
-.location-pair>span{min-width:0;color:var(--place)}
+.location-pair>span{min-width:0;color:var(--place);overflow-wrap:normal}
 .location-pair svg{width:1.05em;height:1.05em;color:#babac3}
 .link-write>h2{margin:15px 0}
 .link-write .location-pair{margin-block:clamp(15px,3.65dvh,30px);gap:clamp(5px,2cqi,14px)}
@@ -84,11 +84,16 @@
  .link-board:has(.link-clues) .link-places>div{padding:16px 8px;flex-direction:row;font-size:clamp(18px,2.4cqi,25px)}
  .link-clues,.link-results{grid-template-columns:repeat(2,minmax(0,1fr))}
  .link-clues:has(>:nth-child(5)),.link-results:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .link-clues:has(>:nth-child(7):last-child),.link-clues:has(>:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
  .link-clues:has(>:nth-child(10)),.link-results:has(>:nth-child(10)){grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
  .link-results:has(>:nth-child(7)) .link-line{padding:10px 12px;gap:6px}
  .link-results:has(>:nth-child(7)) .link-line h2{font-size:21px}
  .link-results:has(>:nth-child(7)) .link-line>div{font-size:16px}
  .link-results:has(>:nth-child(7)) .location-pair{font-size:17px;gap:6px}
+}
+/* A tablet held upright. */
+@container links (min-width:650px) and (max-width:880px){
+ .link-results:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(hover:hover){.place-options button:enabled:hover{border-color:var(--place)}}
 @media(max-height:720px){
@@ -126,3 +131,4 @@
  .player .link-write form input,.player .link-write form button{height:44px}
  .player .link-write form label{font-size:14px}
 }
+.link-write form p>span{flex:none;white-space:nowrap}

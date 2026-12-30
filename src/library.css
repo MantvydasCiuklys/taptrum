@@ -42,6 +42,7 @@
 }
 .catalog-nav button svg{width:18px;height:18px;stroke-width:1.75;color:#a6a6af}
 .catalog-nav button small{margin-left:auto;font-size:12px;color:#94949e;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums}
+.catalog-nav .none-here:not(:hover){opacity:.5}
 .catalog-nav .nav-more{display:none}
 .catalog-nav button[aria-pressed=true],.catalog-nav button.active{background:#d2ff5415;color:var(--lime);font-weight:630}
 .catalog-nav button[aria-pressed=true] :is(svg,small),.catalog-nav button.active svg{color:inherit}
@@ -82,7 +83,7 @@
 .catalog:not(.header-search) .tune-mode{grid-area:1/4}
 .catalog:not(.header-search) .surprise{justify-self:start}
 .catalog:not(.header-search) :is(.family-mode,.family-lock){grid-area:2/3/3/5}
-.catalog.searching-games :is(.catalog-intro,.shelf-heading),
+.catalog.searching-games :is(.catalog-intro,.shelf-heading,.group-strip),
 .catalog.searching-games .catalog-controls>:not(.catalog-search,.search-done){display:none}
 .catalog.searching-games .catalog-controls{
   display:flex;align-items:center;margin-top:0;gap:12px;position:sticky;top:calc(var(--header) - 1px);
@@ -215,11 +216,11 @@
 }
 .game-card .bookmark,.game-card .host-now{
   position:absolute;right:13px;top:13px;width:35px;height:35px;z-index:1;
-  background:#16151f8c;backdrop-filter:blur(14px);border-radius:50%;color:white
+  background:#16151f8c;border-radius:50%;color:white
 }
 .game-card .bookmark svg{width:17px;height:17px;stroke-width:2}
 .game-card .bookmark[aria-pressed=true]{color:var(--lime);background:#19191ff2}
-.game-card .host-now{top:auto;bottom:13px;background:#ffffff20;backdrop-filter:none}
+.game-card .host-now{top:auto;bottom:13px;background:#ffffff20}
 .game-card .host-now svg{width:15px;height:15px;transform:translateX(1px)}
 /* Extend the hit area without covering more of the illustration. */
 .game-card :is(.bookmark,.host-now)::after{
@@ -276,7 +277,8 @@
 .compact .cover{padding:10px 91px 10px 0;background:none;box-shadow:none;border-radius:8px}
 .compact .art{width:66px;aspect-ratio:1.28;border-radius:9px}
 .compact .card-copy h3{font-size:17px;margin-bottom:6px}
-.compact .card-copy p{display:none}
+.compact .card-copy p{margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compact .card-copy h3{margin-bottom:3px}
 .compact .bookmark,.compact .host-now{top:50%;translate:0 -50%;right:5px}
 .compact .bookmark{right:46px}
 @media(hover:hover){
@@ -338,6 +340,19 @@
 }
 @media(max-width:800px){
   .rows,.compact{grid-template-columns:1fr}
+  /* A shelf shows three games and swipes sideways for the rest, so every
+     shelf is a short scroll away. */
+  .catalog:not(.searching-games) .deck.rows:has(>:nth-child(4)){
+    --edge:3.5vw;grid-template:repeat(3,auto) / none;grid-auto-flow:column;grid-auto-columns:min(88%,430px);
+    gap:10px;margin:-5px calc(-1*var(--edge));padding:5px var(--edge);scroll-padding-inline:var(--edge);
+    overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory
+  }
+  .deck.rows>*{scroll-snap-align:start}
+  /* A mouse in a narrow window still needs the bar. */
+  @media(hover:none){
+    .deck.rows{scrollbar-width:none}
+    .deck.rows::-webkit-scrollbar{display:none}
+  }
   .rows .art{max-width:122px}
   .catalog-nav button small{display:none}
 }
@@ -397,7 +412,7 @@
   .posters .card-copy{padding:0 11px 18px}
   .posters .card-copy h3{font-size:18px}
   .posters .card-copy p{font-size:12.5px;line-height:1.35}
-  .posters .game-meta{font-size:11.5px;gap:8px}
+  .posters .game-meta{font-size:12px;gap:7px}
   .posters .game-meta i{display:none}
   .posters .game-meta span{gap:4px}
   .posters .game-meta svg{width:13px;height:13px}
@@ -591,3 +606,24 @@
   .searching-games .rows .card-copy p{display:none}
   .searching-games .rows .card-copy h3{margin-bottom:5px}
 }
+/* Folding phones, and phones set to show everything larger. */
+@media(max-width:310px){
+  .library-header .brand{font-size:0;gap:0}
+  .library-header .brand img{width:26px}
+  .new-games .shelf-heading h2{white-space:nowrap;font-size:18px}
+  .new-games .shelf-heading h2 span,.shelf-nav .see-new{white-space:nowrap}
+  .new-games .shelf-nav .icon{display:none}
+}
+.season-shelf{
+  display:flex;align-items:center;gap:13px;width:100%;margin:18px 0 -14px;padding:12px 16px;text-align:left;
+  border:1px solid #8fd6ff40;border-radius:14px;background:#8fd6ff12;color:#b9d3e2;font-size:15px;line-height:1.4
+}
+.season-shelf:hover{background:#8fd6ff20}
+.season-shelf svg{flex-shrink:0;width:20px;height:20px;color:#8fd6ff}
+.season-shelf span{flex:1;min-width:0}
+.season-shelf b{display:block;color:#e4f5ff;font-size:16px;font-weight:600}
+.season-note{margin:16px 0 -14px;color:var(--text);font-size:15px}
+@media(max-width:959px){.season-shelf,.season-note{margin-bottom:0}}
+.topic-note{margin:-6px 0 16px;color:var(--text);font-size:15px}
+
+.game-card .game-meta .needs-more,.game-card .game-meta .needs-more svg{color:#ffcf95}

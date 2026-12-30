@@ -3,6 +3,7 @@ import {
   check, createRoom, ink, InvalidAction, joinPlayer, leavePlayer, playAction,
   advanceClock, revealIfComplete, roomState, members, isWaiting, seatExpired, playingSeat, hostTimeout, privateAction,
 } from './rooms.mjs'
+import { report } from './contain.mjs'
 
 const heartbeat = 10_000
 const offlineAfter = 22_000
@@ -196,6 +197,7 @@ export default {
     } catch (reason) {
       if (reason instanceof InvalidAction) return json({ ack: error(reason.message) })
       if (reason instanceof SyntaxError) return json({ ack: error('Invalid request.') }, 400)
+      report(reason, 'cloud request')
       return json({ ack: error('Couldn’t reach the room. Please try again.') }, 503)
     }
   },

@@ -32,7 +32,7 @@ function Draft({room,ids,change,budget,style}:Pick<Props,'room'>&{ids:Game[];bud
       const conflictText=conflict(room,id)
       const swaps=budget?options.filter(next=>minutes(next,n)+lengthOf(ids,n)-minutes(id,n)<=budget):options
       return <div key={i}>
-        <GameArt id={id}/>
+        <GameArt id={id} size="thumb"/>
         <div><b>{title}</b><span className={conflictText?'mix-warning':''}>
           {conflictText||games[id].tags[0]+' · '+durationText(minutes(id,n))}
         </span></div>
@@ -48,6 +48,7 @@ function Draft({room,ids,change,budget,style}:Pick<Props,'room'>&{ids:Game[];bud
 export default function Lineups({room,busy,action,kind,back}:Screen){
   const [budget,value]=useState(20)
   const [style,setStyle]=useState(styles[0])
+  const choices=room.family?styles.filter(item=>!item.topics):styles
   const [collection,remember]=useState(loadLists)
   const eligible=(item:typeof collection[number])=>item.games.every(id=>roomAllows(room,id))
   const lists=collection.filter(eligible)
@@ -99,6 +100,7 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
     !plan.length?mixing?'Try more time or another play style.':'Go back to choose another lineup.':
     conflictPlan?'Swap or remove the highlighted games to fit your group.':
     mixing&&total>budget?'The group size changed. Shuffle again to fit your time.':
+    mixing&&room.queue.length+plan.length>=6&&total<=budget-8?'A queue holds up to six games.':
     list?'Changes here won’t affect your saved lineup.':''
   return <div className="lineups">
     <div className="lineup-heading">
@@ -112,9 +114,9 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
         <button key={n} aria-pressed={n===budget} onClick={()=>generate(n)}>{n} min</button>)}</div>
       <label className="mix-choose">
         Play style
-        <Picker label="Play style" className="mix-style" value={styles.indexOf(style)}
-          options={styles.map((item,i)=>({value:i,label:item.name}))}
-          onChange={i=>generate(budget,styles[i])}/>
+        <Picker label="Play style" className="mix-style" value={choices.indexOf(style)}
+          options={choices.map((item,i)=>({value:i,label:item.name}))}
+          onChange={i=>generate(budget,choices[i])}/>
       </label>
     </div>}
     {mixing||list?<div className="current-mix">
@@ -142,7 +144,7 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
       <div className="saved-lineups">{lists.map((list,i)=>
         <div key={i}>
           <button className="open-lineup" disabled={busy} onClick={()=>{open(i);change(list.games);deleting(undefined)}}>
-            <GameArt id={list.games[0]}/><div><b>{list.title}</b>
+            <GameArt id={list.games[0]} size="thumb"/><div><b>{list.title}</b>
               <span>{list.games.length} {list.games.length===1?'game':'games'} · {durationText(lengthOf(list.games,count),'About ')}</span></div>
             <ArrowRight/>
           </button>
@@ -156,7 +158,7 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
     <div className="night-close">
       {(mixing||list)&&<ShareLineup room={room} ids={plan}/>}
       {mixing||list?<button className="primary" disabled={busy||!plan.length||conflictPlan||warning}
-        onClick={()=>action({type:'queue',games:[...current,...plan]},back)}>{actionText}<ArrowRight/></button>:
+        onClick={()=>action({type:'queue',games:[...current,...plan],topics:mixing?style.topics:undefined},back)}>{actionText}<ArrowRight/></button>:
         <button className="secondary" onClick={back}>Back to queue</button>}
     </div>
   </div>

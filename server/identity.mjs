@@ -1,6 +1,6 @@
 import { clueOffer, clueScore } from '../shared/hints.mjs'
 import { secondsFor } from '../shared/timing.mjs'
-import { extensionMs } from './stages.mjs'
+import { extensionMs } from '../shared/timing.mjs'
 import { check } from './validation.mjs'
 
 function progress(card, id) {

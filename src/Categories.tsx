@@ -5,6 +5,8 @@ import {games} from './games'
 import {flipAdult} from '../shared/custom.mjs'
 import type {Difficulty,Room} from './protocol'
 import {difficultyLabels,topicsAtLevel} from './quizLevels'
+import {respell} from '../shared/known-games.mjs'
+import {holidayTopic,inHolidaySeason} from './season'
 
 export type Selection={topics:string[];randomCategory:boolean;widen:boolean}
 
@@ -29,8 +31,9 @@ export function categoryLabel({topics,randomCategory}:Selection,game?:Room['game
 const keywords:Record<string,string>={
   Family:'junior children kids easy family friendly', Junior:'children kids easy family friendly',
   'Odd but true':'weird facts fun facts strange unusual surprising curious oddities quirky bizarre party trivia',
+  [holidayTopic]:'christmas xmas santa new year hanukkah festive seasonal december party',
   'Silly scenes':'funny actions jokes phrases',
-  'NBA':'basketball sports', Football:'soccer world cup sports', 'Formula 1':'f1 racing sports',
+  'NBA':'basketball sports', Football:'soccer world cup sports', 'Formula 1':'f1 racing cars sports',
   'Movie Celebrities':'actors actresses film stars screen', 'TV Stars':'television actors',
   'Historical Figures':'history', 'Scientists & Inventors':'science', 'Famous people':'celebrities',
   Jobs:'work professions occupations careers', Animals:'wildlife creatures pets',
@@ -39,10 +42,13 @@ const keywords:Record<string,string>={
   'Chart hits':'music songs pop', Albums:'music recordings', Bands:'music groups',
   Directors:'movies film', Movies:'cinema film actors', Oscars:'academy awards movies film',
   'TV shows':'television series', 'World cities':'geography', Capitals:'geography countries',
-  'World travel':'geography countries', Islands:'geography', Landmarks:'geography architecture',
+  'World travel':'geography countries', Islands:'geography', Landmarks:'geography architecture buildings',
   'Human body':'biology anatomy science', 'Born the same year':'history birthdays',
-  'Video games':'gaming', 'Word meanings':'language dictionary', 'Nobel Prizes':'history science',
-  Literature:'books novels', Olympics:'sports', 'US cities':'geography america',
+  'Video games':'gaming', 'Word meanings':'words language dictionary', 'Nobel Prizes':'history science',
+  Science:'space astronomy physics technology', Sport:'tennis', World:'countries flags geography',
+  Food:'cooking drinks', 'World food':'cooking dishes cuisine', Puzzles:'logic riddles math', Culture:'art',
+  Vocabulary:'words language', 'Internet domains':'computers websites', 'Everyday objects':'inventions',
+  Literature:'books novels', Olympics:'sports tennis', 'US cities':'geography america',
 }
 
 type Props={
@@ -81,12 +87,18 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   const needed=game==='identity'?rounds*players:mixed?Math.floor(turns/2):turns
   const term=query.trim().toLowerCase()
   const lead=game==='flip'?['Celebrities','Movies','Animals','Sports','Voices & accents','Actions','Objects',flipAdult]:
-    trivia?['General knowledge','Family','Odd but true','NBA','Science','History','Movies','Music']:
+    trivia?['General knowledge','Family','Odd but true','Movies','TV shows','Music','Science','History','Animals','Food','Football','NBA','Video games','Famous people']:
     game==='draw'?['Junior','Silly scenes','Animals','Food & drink']:
     game==='identity'?['Celebrities','Movie Celebrities','Historical Figures','Animals','Jobs']:[]
+  if(inHolidaySeason())lead.unshift(holidayTopic)
   const priority=(name:string)=>lead.includes(name)?lead.indexOf(name):lead.length
-  const results=review?cards:all.filter(t=>
-    t.name.toLowerCase().includes(term)||(keywords[t.name]??'').includes(term))
+  const described=(name:string)=>' '+name.toLowerCase()+' '+(keywords[name]??'')
+  // Match the start of a word, so "cars" doesn't find Oscars.
+  const matching=(text:string)=>all.filter(t=>described(t.name).includes(' '+text))
+  const typed=matching(term)
+  // Forgive a slip such as "sceince" before saying nothing matches.
+  const meant=typed.length?undefined:respell(term,all.flatMap(t=>described(t.name).split(' ')))
+  const results=review?cards:(meant?matching(meant):[...typed])
     .sort((a,b)=>priority(a.name)-priority(b.name))
   function automatic(randomCategory:boolean){
     choose([])

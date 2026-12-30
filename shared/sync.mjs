@@ -5,7 +5,7 @@ export function combineMatches(groups, indexes) {
   const combined = {
     text: selected[0].text,
     ids: selected.flatMap(group => group.ids),
-    variants: selected.flatMap(group => group.variants ?? [group.text]),
+    also: selected.flatMap(group => [group.text, ...(group.also ?? [])]).slice(1),
   }
   return [...groups.filter((_, i) => !indexes.includes(i)), combined]
     .sort((a, b) => b.ids.length - a.ids.length)

@@ -1,40 +1,51 @@
+import './olderBrowsers'
+import {helpOlderBrowser} from './compat'
 import { cloudSocket } from './cloud'
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
-import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Volume2, VolumeX, X } from 'lucide-react'
-import {Recovery} from './Recovery'
+import {retryQuickly} from './reconnect'
+import {markSending} from './sending'
+import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
+import {Safety} from './Safety'
+import {surviveTranslation} from './translated'
 import {Remote} from './Remote'
 import TvButton from './TvButton'
 import HeaderTools from './HeaderTools'
 import RoomControls from './RoomControls'
 import ErrandButton from './Errands'
 import { TakeOver } from './Handoff'
-import {Invite,Reserved} from './Arrivals'
-import { HowTo, Join } from './Home'
+import Midnight from './Midnight'
+import {Toast} from './Toast'
+import {ComingBack,HostAway,Invite,OpenRoom,PassOn,Reserved} from './Arrivals'
+import { HowTo, Join, type Return } from './Home'
 import { games } from './games'
+import {accountsAvailable,chosenGroup,returnToSaving,saver,seatCall,session,wasSaving} from './groups'
 import {syncPreview} from './previewLinks'
 import { rememberGame, rememberQuestion, historyForRoom, savePlayed, restore, store } from './preferences'
 import type { LaunchOptions } from './discovery'
-import { currentSeat, seatMoved, forgetPlayer, forgetSeat, rememberPlayer, saveSeat, finishJoin, joinAttempt } from './seats'
+import { currentSeat, seatMoved, forgetPlayer, forgetSeat, recentSeats, rememberHost, rememberPlayer, saveSeat, finishJoin, joinAttempt } from './seats'
 import { useWakeLock } from './useWakeLock'
 import {clearSongs} from './music/localClips'
 import { retireDraft } from './play/useDraft'
 import * as sound from './sound'
-import type { Action, Room, Ack, Reservation } from './protocol'
+import BackgroundMusic from './music/BackgroundMusic'
+import {playFinal} from './finale'
+import type { Action, Game, Room, Ack, Held, Reservation } from './protocol'
 import './style.css'
 import './room.css'
 import './lobby.css'
 import './library.css'
+import './farewell.css'
 // Keep both small control styles in the shell so the browser doesn't have
 // to wait for a second stylesheet request before showing the game shelf.
 import './picker.css'
 import './filter-games.css'
 
-const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : io({autoConnect:false})
+const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : retryQuickly(io({autoConnect:false}))
 const TvReceiver=lazy(()=>import('./TvReceiver'))
 const SharedDisplay=lazy(()=>import('./TvStage'))
 const loadLibrary=()=>import('./Library')
@@ -43,18 +54,21 @@ const loadLobby=()=>import('./Lobby')
 const loadStage=()=>import('./Room')
 const Lobby=lazy(loadLobby)
 const Stage=lazy(loadStage)
-// The build validates the key against the selected environment. Never mount
-// Clerk on another host, including a LAN address used to join a local game.
-declare const __CLERK_ORIGIN__: string | null
-const Account = import.meta.env.VITE_ACCOUNTS_ENABLED === 'true'
-  && (__CLERK_ORIGIN__ === null
-    ? import.meta.env.VITE_CLERK_PUBLISHABLE_KEY?.startsWith(import.meta.env.PROD ? 'pk_live_' : 'pk_test_')
-    : location.origin === __CLERK_ORIGIN__)
+const Account = accountsAvailable
   ? lazy<React.ComponentType>(()=>import('./Account').catch(()=>({default:()=>null})))
   : null
+const Tonight=lazy(()=>import('./Night').then(mod=>({default:mod.Tonight})))
+// Rooms that close on a guest without a game night to look back on.
+const sentHome:Record<string,string>={
+  'The host ended the room.':'The host ended the room',
+  'The host removed you from the room.':'The host removed you from the room',
+  'This room expired.':'This room has closed',
+}
+const Farewell=lazy(()=>import('./Farewell'))
+const SaveGroup=lazy(()=>import('./SaveGroup'))
 
 let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
-type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|null
+type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|'recap'|null
 
 const Browse=lazy(loadLibrary)
 
@@ -71,13 +85,20 @@ function App(){
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [notice,setNotice] = useState('')
+  const [held,setHeld] = useState<Held&{token:string}|null>(null)
+  const [back,setBack] = useState<Return&{join:Extract<Action,{type:'join'}>}|null>(null)
+  const saving=saver.use()
   const [restoring,setRestoring] = useState(!!currentSeat())
   const last = useRef<Room|null>(null)
+  // The latest view with the night's results, kept for after the room closes.
+  const results = useRef<Room|null>(null)
+  const [farewell,setFarewell]=useState<Room|null>(null)
+  const [closed,setClosed]=useState('')
   const active = useRef(false)
   const host = !room?.watchOnly&&(room?.me==='host'||room?.hosting)
   const seated=room??reservation
   const betweenSightings=room?.game==='spotted'&&room.phase==='play'&&room.me!=='host'
-  useWakeLock((!!reservation&&!reservation.resting)||!!room&&!betweenSightings&&(host||room.watchOnly||room.phase==='play'||room.phase==='reveal'||room.remote===room.me))
+  useWakeLock((!!reservation&&!reservation.resting)||!!room&&!betweenSightings&&(host||room.watchOnly||room.phase==='intro'||room.phase==='play'||room.phase==='reveal'||room.remote===room.me))
   // Prepare the selected board while people join. At the end of a game
   // prepare the next one in the queue, including hands-free transitions.
   const upcoming=room?.phase==='lobby'&&!room.unpicked?room.game:
@@ -86,8 +107,41 @@ function App(){
     if(upcoming)void loadStage().then(stage=>stage.prepareGame(upcoming)).catch(()=>{})
   },[upcoming])
 
+  // The offer to return ends once this tab has a room of its own.
+  useEffect(()=>{if(seated)setHeld(null)},[!!seated])
+  // The rest of the room is a second download. Fetch it while a guest types
+  // their name, so a slow connection doesn't hold them up after they join.
+  useEffect(()=>{
+    if(panel==='join'&&joinCode)void loadLobby().then(loadStage).catch(()=>{})
+  },[panel])
+  // Say that an invite is out of date before its guest fills in a name.
+  useEffect(()=>{
+    if(panel!=='join'||joinCode.length!==4||seated)return
+    let current=true
+    void socket.timeout(20_000).emitWithAck('action',{type:'invited',code:joinCode}).then((reply:Ack)=>{
+      if(current&&reply.error?.startsWith('Room not found'))setError('Room not found. It may have closed. Ask the host for the new code.')
+    }).catch(()=>{})
+    return ()=>{current=false}
+  },[panel])
+  // Keep asking until the host answers. The server remembers this connection.
+  useEffect(()=>{
+    if(!back?.asking)return
+    const timer=window.setInterval(()=>action({...back.join,back:true}),2000)
+    return ()=>window.clearInterval(timer)
+  },[back])
+
+  // Deciding whether to stop shouldn't cost the players time on the clock.
+  const onHold=useRef(false)
   function show(next:Panel){
+    if((next==='lobby'||next==='exit')&&host&&room?.phase==='play'&&room.canPause&&!room.pausedMs&&room.endAt>0){
+      onHold.current=true
+      action({type:'pause'})
+    }else if(!next&&onHold.current){
+      onHold.current=false
+      if(room?.pausedMs)action({type:'unpause'})
+    }
     setError('')
+    if(back)stopAsking()
     setPanel(next)
     if(!next && joinCode) {
       history.replaceState(null,'','/')
@@ -103,14 +157,15 @@ function App(){
     if(active.current) return
     const entering=data.type==='create'||data.type==='join'||data.type==='resume'
     // The library can paint before the first handshake. Socket.IO buffers a
-    // single entry request until connected, with the same 8s expiry below.
+    // single entry request until connected. Allow for the handshake too, or a
+    // slow network gives up just as the connection is ready.
     // Never queue gameplay moves or compete with an existing seat's resume.
     const connecting=!socket.connected
     if(connecting&&(!entering||!socket.active||currentSeat())){
       setNotice('Connecting to Taptrum. Try again in a moment.')
       return
     }
-    if(room?.position && !['leave','end','resume','join','create'].includes(data.type)){
+    if(room?.position && !['leave','end','resume','join','create','letBack','passHost','takeHost','music'].includes(data.type)){
       data={...data,position:room.position}
     }
     if(data.type==='answer' && room?.stage) data={...data,stage:room.stage}
@@ -120,8 +175,10 @@ function App(){
     active.current=true
     setBusy(true)
     setError('')
+    const sent=markSending()
     setNotice(connecting?'Connecting to Taptrum…':'')
-    socket.timeout(8000).emit('action',data,(err:Error|null,result:Ack)=>{
+    socket.timeout(connecting?25_000:8000).emit('action',data,(err:Error|null,result:Ack)=>{
+      sent()
       setBusy(false)
       active.current=false
       if(connecting)setNotice('')
@@ -130,10 +187,19 @@ function App(){
         if(socket.connected) socket.disconnect().connect()
         return
       }
-      if(data.type==='join')finishJoin()
+      if(data.type==='join'&&!result.away&&!result.asking)finishJoin()
+      if(data.type==='join')setBack(result.away||result.asking?{name:data.name,asking:!!result.asking,join:data}:null)
+      if(result.asking||result.away)return
       if(!result.ok){
         const reason = result.error??'Couldn’t complete that action.'
-        if(data.type==='resume'){
+        if(data.type==='resume'&&result.retry){
+          // The server couldn't settle this yet. Keep the seat and ask again.
+          if(currentSeat()){
+            setNotice(reason)
+            window.setTimeout(()=>{if(currentSeat()&&socket.connected)socket.disconnect().connect()},5000)
+          }else setError(reason)
+        }
+        else if(data.type==='resume'){
           forgetPlayer(data.token)
           if(offerRejoin(reason,data.code))return
           if(!currentSeat()||(!last.current&&joinCode)){
@@ -160,9 +226,17 @@ function App(){
       // Reconnect this tab first. A different invitation must never discard
       // the only credentials that can control a live room.
       if(otherInvite)show('otherRoom')
-      else if(data.type!=='answer')show(null)
+      else if(data.type!=='answer'&&data.type!=='pause'){
+        onHold.current=false
+        show(null)
+      }
       done?.(result)
     })
+  }
+  function stopAsking(){
+    // A new connection withdraws the question from the host's screen.
+    if(back?.asking)socket.disconnect().connect()
+    setBack(null)
   }
   function offerRejoin(reason:string,code?:string){
     if(!code||reason!=='Your seat is no longer available.'||(joinCode&&joinCode!==code))return false
@@ -249,7 +323,8 @@ function App(){
         if(next.phase==='reveal' && next.me!=='host' && next.game!=='bank'){
           const player=next.players.find(p=>p.id===next.me)
           sound.play(player?.gain?'correct':'reveal')
-        }else if(next.phase!=='lobby') sound.play(next.phase)
+        }else if(next.phase==='final')playFinal(next)
+        else if(next.phase!=='lobby') sound.play(next.phase==='intro'?'ready':next.phase)
       }
       if(next.phase==='lobby' && next.players.length>(prev?.players.length??0)){
         const ready=!next.unpicked&&next.players.filter(p=>p.connected&&!p.resting).length===games[next.game].min
@@ -262,20 +337,45 @@ function App(){
         window.scrollTo(0,0)
         sound.play('ready')
       }
-      if(next.phase==='play'&&next.gameInstance!==prev?.gameInstance)rememberGame(next.game)
+      if(prev&&(newStep||prev.phase!==next.phase||prev.round!==next.round))void import('./haptics').then(m=>m.nudgeForTurn(next)).catch(()=>{})
+      if(next.phase==='play'&&(next.gameInstance!==prev?.gameInstance||prev?.phase==='intro'))rememberGame(next.game)
       if(next.me==='host'||next.hosting){
+        rememberHost()
         savePlayed(next.history)
       }else{
         rememberPlayer(next)
         rememberQuestion(next)
       }
+      if(prev&&prev.code===next.code&&next.hosting&&!prev.hosting&&prev.me!=='host')setNotice('You’re the host now. Your phone runs the game.')
+      if(prev&&prev.code===next.code&&prev.hosting&&!next.hosting&&next.me!=='host')setNotice('Someone else is hosting now. You’re still playing, with your score.')
       last.current=next
+      if(results.current?.code!==next.code)results.current=null
+      if(next.night?.played)results.current=next
+      setFarewell(null)
+      setClosed('')
       setRoom(next)
       setRestoring(false)
     }
     socket.on('connect',onConnect).on('disconnect',onDisconnect).on('connect_error',onDisconnect)
       .on('state',onState).on('closed',(reason:string)=>{
-        if(!offerRejoin(reason,currentSeat()?.code))clearRoom(reason)
+        if(offerRejoin(reason,currentSeat()?.code))return
+        const night=results.current
+        const guest=last.current&&last.current.me!=='host'&&!last.current.hosting
+        const wasHost=night?.me==='host'||!!night?.hosting
+        results.current=null
+        clearRoom(reason)
+        // A host has seen the results already, so one game isn't worth a stop.
+        const ended=reason==='The host ended the room.'||wasHost&&reason==='You left the room.'
+        if(ended&&night&&!night.sharedPhone&&night.night.played>(wasHost?1:0)){
+          setNotice('')
+          setFarewell(night)
+          window.scrollTo(0,0)
+        }else if(guest&&sentHome[reason]){
+          // Without this, a guest lands among the games with no idea why.
+          setNotice('')
+          setClosed(reason)
+          window.scrollTo(0,0)
+        }
       })
     socket.connect()
     document.addEventListener('fullscreenchange',onFull)
@@ -306,6 +406,45 @@ function App(){
       socket.removeAllListeners().disconnect()
     }
   },[])
+  // A closed tab leaves its room open for a while. Offer the way back.
+  useEffect(()=>{
+    if(currentSeat()||joinCode||import.meta.env.VITE_TRANSPORT==='cloud')return
+    let active=true
+    void (async()=>{
+      for(const {code,token} of recentSeats()){
+        const reply:Ack=await socket.timeout(20_000).emitWithAck('action',{type:'held',code,token}).catch(()=>({ok:false,retry:true}))
+        if(!active)return
+        if(reply.held)return setHeld({...reply.held,token})
+        if(!reply.ok&&!reply.retry)forgetPlayer(token)
+      }
+    })()
+    return ()=>{active=false}
+  },[])
+  // Pick up where a sign-in that left the page began.
+  // The recap closes when the next game starts, so nobody misses it.
+  const nightOver=panel==='recap'&&!room?.night
+  useEffect(()=>{if(nightOver)show(null)},[nightOver])
+  useEffect(()=>{
+    if(room?.canSaveGroup&&wasSaving(room.code)){
+      returnToSaving(null)
+      saver.set(true)
+    }else if(!room)saver.set(false)
+  },[room?.code,room?.canSaveGroup])
+  async function hostGame(game:Game,options?:LaunchOptions,unpicked=false){
+    const group=chosenGroup.get()
+    // The account button leaves with the library, so ask for proof first.
+    const token=group&&await session.get()?.().catch(()=>null)
+    const saved=restore<number|null>('avatar',null)
+    const avatar=saved!==null&&Number.isInteger(saved)&&saved>=0&&saved<12?saved:null
+    const profile=options?.playHere?{name:restore('name','Host'),avatar:avatar??0,autoAvatar:avatar===null}:{}
+    action({type:'create',game,options,unpicked,...profile,history:historyForRoom()},()=>{
+      if(!group)return
+      chosenGroup.set(null)
+      void seatCall('open',{group:group.id},token).then(reply=>{
+        if(!reply.ok)setNotice('Couldn’t open '+group.name+'. You can add tonight to it from Standings.')
+      })
+    })
+  }
   const expand = async()=>{
     try {
       if(document.fullscreenElement) await document.exitFullscreen()
@@ -314,9 +453,13 @@ function App(){
   }
   const goHome = ()=>{
     if(seated)return show('exit')
+    setFarewell(null)
+    setClosed('')
     show(null)
     if(!panel){resetHome(v=>v+1);window.scrollTo(0,0)}
   }
+  const clearError=()=>{setError('');setBack(null)}
+  const askBack=()=>{if(back)action({...back.join,back:true})}
   const exitText = host?'End room':'Leave room'
 
   if(panel==='join'&&joinCode&&!seated)return <div className="app invite-entry">
@@ -325,26 +468,20 @@ function App(){
       <button className="icon" onClick={goHome} aria-label="Close"><X/></button>
     </div></header>
     <main className="invite-sheet">
-      <Join linked error={error} clearError={()=>setError('')} initialCode={joinCode} busy={busy} onSubmit={action}/>
+      <Join linked back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
     </main>
   </div>
 
-  function create(game:Room['game'],options?:LaunchOptions,unpicked=false){
-    const saved=restore<number|null>('avatar',null)
-    const avatar=saved!==null&&Number.isInteger(saved)&&saved>=0&&saved<12?saved:null
-    const profile=options?.playHere?{name:restore('name','Host'),avatar:avatar??0,autoAvatar:avatar===null}:{}
-    action({type:'create',game,options,unpicked,...profile,history:historyForRoom()})
-  }
   const accent=seated&&!room?.unpicked?games[seated.game].color:'#d2ff54'
   if(room?.watchOnly)return <div style={{'--accent':accent} as React.CSSProperties} className="app in-room tv-receiver">
     <div className="tv-toolbar display-mode">
       <span>{offline?'Reconnecting…':'Display only'}</span>
       <button className="icon" aria-label="Leave display" onClick={()=>action({type:'leave'})} disabled={busy}><LogOut/></button>
     </div>
-    <Recovery label="the display"><Suspense fallback={<main className="loading">Opening display…</main>}>
+    <Safety socket={socket} step={room.position}><Suspense fallback={<main className="loading">Opening display…</main>}>
       <SharedDisplay room={room} socket={socket}/>
-    </Suspense></Recovery>
+    </Suspense></Safety>
   </div>
   return <div style={{'--accent':accent} as React.CSSProperties} className={'app '+(seated?'in-room theme-'+seated.game:'')} onClickCapture={e=>{
     if((e.target as HTMLElement).closest('button:not(.mute)')) {sound.unlock();sound.play('tap')}
@@ -353,15 +490,16 @@ function App(){
       <button className="brand" aria-label="Taptrum home" onClick={goHome}><img alt="" src="/taptrum.svg"/>Taptrum</button>
       {!seated&&!restoring&&<div className="search-slot" ref={setSearchSlot}/>}
       <nav aria-label="Game controls">
-        {host&&room&&!room.locked&&!room.sharedPhone&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
+        {host&&room&&!room.locked&&!room.sharedPhone&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room} action={action} busy={busy||offline}/>}
         {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy||offline} back={()=>show('lobby')}/>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
-          <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending}/>}
+          <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending} music={on=>action({type:'music',on})}/>}
         {host&&room&&!room.sharedPhone&&<RoomControls room={room} action={action} busy={busy||offline}/>}
         <HeaderTools compact={(!seated&&!restoring)||!!host||!!room?.errands}>
           <button className="head-help" onClick={()=>show('help')} aria-label="How to play" title="How to play"><CircleHelp/><span>How to play</span></button>
           {room?.errands&&<ErrandButton compact room={room} action={action} busy={busy||offline}/>}
           <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}<span>{sfx?'Mute sound':'Enable sound'}</span></button>
+          {room?.me==='host'&&!room.tvConnected&&!room.sharedPhone&&<BackgroundMusic room={room}/>}
           {document.fullscreenEnabled&&<button className="icon expand" onClick={expand} aria-label={full?'Exit fullscreen':'Enter fullscreen'} title={full?'Exit fullscreen':'Enter fullscreen'}>{full?<Minimize/>:<Maximize/>}<span>{full?'Exit fullscreen':'Enter fullscreen'}</span></button>}
           {!seated&&<MyPosters/>}
           {Account&&!seated&&!restoring&&<Suspense fallback={null}><Account/></Suspense>}
@@ -370,20 +508,32 @@ function App(){
         {seated&&<button className="head-exit" onClick={goHome} aria-label={exitText}><LogOut/><span>{exitText}</span></button>}
       </nav>
     </div></header>
+    {host&&room&&<Midnight/>}
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
     {room?.hostOffer&&!host&&<TakeOver room={room} busy={busy||offline} action={action}/>}
-    <Recovery label={seated?'the room':'the games'} key={room?room.code+(room.phase==='lobby'?'lobby':room.gameInstance):'browse'}>
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
-      <Suspense fallback={<main className="loading" role="status">Loading games…</main>}>
+      farewell ? <Suspense fallback={<main className="loading" role="status">Loading…</main>}><Farewell room={farewell} close={goHome}/></Suspense> :
+      closed ? <main className="farewell sent-home">
+        <span className="farewell-badge"><LogOut/></span>
+        <h1 role="status">{sentHome[closed]}</h1>
+        <p className="farewell-note">Got another code? You can jump straight in.</p>
+        <button className="primary farewell-done" onClick={()=>show('join')}><ScanLine/>Join another room</button>
+        <button className="text-button" onClick={goHome}>Browse games</button>
+      </main> :
+      <Safety socket={socket}><Suspense fallback={<main className="loading" role="status">Loading games…</main>}>
         <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy}
-        choose={create} openLobby={options=>create('quiz',options,true)}/>
-      </Suspense> :
+          choose={hostGame} openLobby={options=>hostGame('quiz',options,true)}/>
+      </Suspense></Safety> :
+      <Safety socket={socket} step={[room.phase,room.gameInstance,room.round,room.stage].join()} returnLobby={host&&room.phase!=='lobby'?()=>show('lobby'):undefined}>
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy||offline} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy||offline} returnLobby={()=>show('lobby')}/>}
-      </Suspense>}
-    </Recovery>
-    {panel&&(panel!=='otherRoom'||seated)&&<Modal close={()=>show(null)}>
+      </Suspense></Safety>}
+    {panel==='recap'&&room?.night&&<Modal className="night recap-night" close={()=>show('exit')} pinned>
+      <ModalTitle>Tonight’s recap</ModalTitle>
+      <Suspense fallback={<p role="status">Loading…</p>}><Tonight room={room}/></Suspense>
+    </Modal>}
+    {panel&&panel!=='recap'&&(panel!=='otherRoom'||seated)&&<Modal close={()=>show(null)}>
       {panel==='otherRoom'&&seated&&<>
         <ModalTitle>Join room {joinCode}?</ModalTitle>
         <p>You’re {host?'hosting':'in'} room {seated.code} in this tab. Open the invite in a new tab to keep both rooms connected.</p>
@@ -394,19 +544,32 @@ function App(){
         </div>
       </>}
       {panel==='help'&&<HowTo game={room?.unpicked?undefined:room?.game} options={room??undefined}/>}
-      {panel==='join'&&<Join error={error} clearError={()=>setError('')} initialCode={joinCode} busy={busy} onSubmit={action}/>}
+      {panel==='join'&&<Join back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={joinCode} busy={busy} onSubmit={action}/>}
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
-        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?'This closes the room for all players and clears the scores.':room?.unpicked?'You’ll give up your spot in this room.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
-        <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className="primary" disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
+        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This game’s scores won’t count. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':room?.night&&room.night.played>0?'This closes the room. Everyone gets to see how the night went.':'This closes the room for all players.':(room&&room.players.some(p=>p.id===room.me&&(p.score>0||room.night?.wins[p.id]>0))?'You’ll give up your seat and your points.':'You’ll give up your seat.')+' To come back, use code '+seated.code+'.'}</p>
+        {panel==='exit'&&room&&(room.phase==='lobby'||room.phase==='final')&&room.night.played>1&&
+          <button className="text-button exit-recap" onClick={()=>show('recap')}><Trophy/>See tonight’s recap first</button>}
+        {panel==='exit'&&room&&(room.hosting||host&&!room.sharedPhone&&!room.practice)&&<PassOn room={room} busy={busy||offline} action={action} held={onHold.current}/>}
+        {room?.canWrapUp&&<button className="secondary wrap-up" disabled={busy} onClick={()=>action({type:'wrapUp'},()=>show(null))}><Trophy/>Finish now and show the winner</button>}
+        <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className={panel!=="lobby"&&host?"primary danger":"primary"} disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
+        {panel==='exit'&&room?.canSaveGroup&&room.night?.played>0&&<button className="text-button save-night" onClick={()=>{show(null);saver.set(true)}}>
+          <Users/>Save this group and its wins first</button>}
       </>}
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}
     </Modal>}
-    {!panel && (offline?!seated:notice)&& <div className="toast" role="status">{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</div>}
+    {held&&!seated&&!restoring&&!panel&&<OpenRoom room={held} busy={busy} dismiss={()=>{forgetPlayer(held.token);setHeld(null)}}
+      open={()=>{setHeld(null);action({type:'resume',code:held.code,token:held.token})}}/>}
+    {room?.hostAway&&!panel&&<HostAway room={room} action={action} busy={busy||offline}/>}
+    {room?.returning&&!panel&&<ComingBack room={room} action={action} busy={busy||offline}/>}
+    {saving&&room?.canSaveGroup&&!panel&&<Suspense fallback={null}><SaveGroup room={room}/></Suspense>}
+    {!panel && (offline?!seated:notice)&& <Toast key={offline?'offline':notice}>{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</Toast>}
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(<Recovery label="Taptrum"><AlbumProvider>
+surviveTranslation()
+helpOlderBrowser()
+createRoot(document.getElementById('root')!).render(<Safety><AlbumProvider>
   {television?<Suspense fallback={<main className="loading">Opening TV…</main>}><TvReceiver socket={socket}/></Suspense>:<App/>}
-</AlbumProvider></Recovery>)
+</AlbumProvider></Safety>)

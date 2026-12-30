@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { CheckCircle2, Send } from 'lucide-react'
+import { CheckCircle2, Send, Smartphone } from 'lucide-react'
 import type { Props } from '../players'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import * as sound from '../sound'
 
 // A tap near the top of a long board can enable an unseen button below it.
@@ -24,31 +25,35 @@ export function Prompt({title,caption}:{title:string;caption?:string}){
 }
 
 export function Hint({label,positive}:{label:string;positive?:boolean}){
-  return <div className={'hint'+(positive?' positive':'')} role="status">{positive&&<CheckCircle2/>}<span>{label}</span></div>
+  return <div className={'hint'+(positive?' positive':'')} role="status">{positive?<CheckCircle2/>:/\bon your phones?\b/.test(label)&&<Smartphone/>}<span>{label}</span></div>
 }
 
 export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean}){
   const [guess,setGuess]=useDraft(room)
   const [rejected,setRejected]=useState('')
-  const [close,setClose]=useState(false)
+  const [hint,setHint]=useState<'close'|'shown'|'part'|''>('')
   const field=useRef<HTMLInputElement>(null)
   const solved=room.players.find(p=>p.id===room.me)?.answered
+  function send(){
+    const answer=guess.trim()
+    if(!answer||busy||solved||names&&!/[\p{L}\p{N}]/u.test(answer))return
+    action({type:'answer',round:room.round,value:answer},ack=>{
+      if(ack.correct) sound.play('correct')
+      else {
+        sound.play(ack.close||ack.part?'ready':'wrong')
+        setRejected(answer)
+        setHint(ack.close?'close':ack.shown?'shown':ack.part?'part':'')
+      }
+      if(!ack.close&&!ack.part)setGuess(value=>value.trim()===answer?'':value)
+    })
+  }
+  useLastCall(room,!!solved,send)
   if(solved)return <Hint label={(names&&room.first===room.me?'You got it first!':'You got it!')+(names?' You’re '+room.identities?.[room.me]+'.':'')} positive/>
   return <>
     <form className="guess" onSubmit={e=>{
       e.preventDefault()
-      const answer=guess.trim()
-      if(!answer||busy)return
+      send()
       field.current?.focus()
-      action({type:'answer',round:room.round,value:answer},ack=>{
-        if(ack.correct) sound.play('correct')
-        else {
-          sound.play(ack.close?'ready':'wrong')
-          setRejected(answer)
-          setClose(!!ack.close)
-        }
-        if(!ack.close)setGuess(value=>value.trim()===answer?'':value)
-      })
     }}>
       <input ref={field} maxLength={60} placeholder={names?'Guess your identity':'Type your guess'} aria-label="Your guess"
         autoComplete="off" autoCorrect="off" enterKeyHint="send" value={guess} onChange={e=>{
@@ -57,6 +62,11 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
         }}/>
       <button className="primary" aria-label="Submit guess" disabled={busy||!guess.trim()||(names&&!/[\p{L}\p{N}]/u.test(guess))}><Send/></button>
     </form>
-    {rejected&&<p className={'try-again'+(close?' close-name':'')} role="status">{close?'Very close. Check the spelling and try again.':'“'+rejected+'” isn’t it. Try again.'}</p>}
+    {rejected&&<p className={'try-again'+(hint==='close'||hint==='part'?' close-name':'')} role="status">
+      {hint==='close'?'Very close. Check the spelling and try again.':
+        hint==='part'?'“'+rejected+'” is part of the name. Type all of it.':
+        hint==='shown'?'“'+rejected+'” is a clue. Type the name that goes with it.':
+        '“'+rejected+'” isn’t it. Try again.'}
+    </p>}
   </>
 }

@@ -18,10 +18,7 @@ export function trackRound(room) {
     if (game === 'quiz' && p.gain > 0) stats.trivia = (stats.trivia ?? 0) + 1
     if (game === 'draw' && room.drawer === p.id && p.gain > 0) stats.artist = p.gain / 500
     if (game === 'identity' && p.gain > 0) stats.identity = (stats.identity ?? 0) + 1
-    if (game === 'soundbooth') {
-      const clip = card.entries?.find(entry => entry.author === p.id)
-      if (clip?.votes) stats.funny = (stats.funny ?? 0) + clip.votes
-    }
+    if (game === 'flip' && room.performance?.performer === p.id) stats.flip = room.performance.solved
   }
 }
 
@@ -29,24 +26,10 @@ export function recordAwards(room, players) {
   const high = Math.max(0, ...players.map(p => p.score))
   for (const p of players) {
     const { behind, ...scores } = p.matchStats ?? {}
-    const awards = p.awards ??= {}
-    if (behind && p.score === high && high > 0) awards.comeback = Math.max(awards.comeback ?? 0, behind)
-    if (room.game === 'punchline') scores.funny = p.score / 500
-    if (room.game === 'flip' && !room.flipTeams) scores.flip = p.score
+    const feats = p.feats ??= {}
+    if (behind && p.score === high && high > 0) feats.comeback = Math.max(feats.comeback ?? 0, behind)
     for (const [kind,value] of Object.entries(scores)) {
-      if (value > 0) awards[kind] = (awards[kind] ?? 0) + value
+      if (value > 0) feats[kind] = (feats[kind] ?? 0) + value
     }
   }
-}
-
-export function awardsView(players) {
-  const awards = []
-  for (const kind of ['wins','funny','comeback','detective','artist','trivia','identity','flip']) {
-    const score = p => (kind === 'wins' ? p.wins : p.awards?.[kind]) ?? 0
-    const count = Math.max(0, ...players.map(score))
-    if (count < (kind === 'wins' ? 2 : 1)) continue
-    const winners = players.filter(p => score(p) === count).map(p => p.id)
-    awards.push({ kind, count, winners })
-  }
-  return awards
 }

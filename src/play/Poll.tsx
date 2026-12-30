@@ -1,7 +1,9 @@
+import {startOver} from './startOver'
 import {ArrowUpRight, Check, CheckCircle2, RotateCcw, Smartphone} from 'lucide-react'
 import type {Props} from '../players'
 import type {PollState} from './pollTypes'
 import {useDraft} from './useDraft'
+import {fillLast,useLastCall} from './useLastCall'
 import './poll.css'
 
 const steps = ['Tap the most popular first', 'Now tap second place', 'Tap third place', 'Tap the last choice', 'Tap a choice to remove it']
@@ -12,10 +14,15 @@ function Ballot({room,busy,action}:Props){
   const order=submitted||(/^[0-3]{0,4}$/.test(draft)&&new Set(draft).size===draft.length?draft:'')
   const host=room.me==='host'
   const items=room.poll!.items
+  const lock=()=>{if(order.length===4&&!submitted&&!busy)action({type:'answer',round:room.round,value:order})}
+  useLastCall(room,!!submitted,()=>{
+    const full=fillLast(order)
+    if(full.length===4&&!submitted&&!busy)action({type:'answer',round:room.round,value:full})
+  })
   const indices=submitted?Array.from(submitted,Number):items.map((_,i)=>i)
   return <>
     <p className="bp-guide" role="status">{host?<><Smartphone/>Rank on your phone, most popular first</>:
-      submitted?<><CheckCircle2/>Your order is locked in</>:steps[order.length]}</p>
+      submitted?<span className="positive bp-locked"><CheckCircle2/>Order locked in</span>:steps[order.length]}</p>
     <div className="bp-options">
       {indices.map(i=>{
         const key=String(i)
@@ -29,9 +36,9 @@ function Ballot({room,busy,action}:Props){
       })}
     </div>
     {!host&&!submitted&&<div className="bp-controls">
-      <button className="secondary" disabled={busy||!order} onClick={()=>save('')}><RotateCcw/>Reset</button>
+      <button className="secondary" disabled={busy||!order} onClick={e=>{save('');startOver(e)}}><RotateCcw/>Reset</button>
       <button className="primary" disabled={busy||order.length!==4}
-        onClick={()=>action({type:'answer',round:room.round,value:order})}>
+        onClick={lock}>
         {order.length===4?<>Lock in order<Check/></>:order.length+' of 4 ranked'}
       </button>
     </div>}
@@ -66,7 +73,7 @@ function Results({poll,order,gain}:{poll:PollState;order:string;gain:number}){
                 <div className="bp-stat"><b>{rank}</b><span>{poll.items[i]}</span><strong>{percentages[i]}%</strong></div>
                 <div className="bp-track"><div style={{width:percentages[i]+'%'}}/></div>
               </th>
-              {!!ranks.length&&<td><b className={ranks[i]===rank?'bp-hit':''}>{ranks[i]}</b></td>}
+              {!!ranks.length&&<td><b className={ranks[i]===rank?'bp-hit':''}>#{ranks[i]}</b></td>}
               {order&&<td><b className={guess===rank?'bp-hit':''}>{guess}</b></td>}
             </tr>
           })}</tbody>

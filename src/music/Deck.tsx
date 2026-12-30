@@ -54,6 +54,7 @@ export default function Deck({room}:{room:Room}){
     const ctx=sound.getContext()
     if(!ctx){setLocked(true);return}
     let disposed=false
+    let quieten=()=>{}
     const sources:AudioBufferSourceNode[]=[]
     let frame=0
     let last=-1
@@ -64,6 +65,7 @@ export default function Deck({room}:{room:Room}){
         await context.resume()
         if(disposed||sound.getContext()?.state!=='running')return
       }
+      quieten=sound.playAloud()
       const bus=context.createGain()
       bus.gain.value=.78
       bus.connect(context.destination)
@@ -87,7 +89,7 @@ export default function Deck({room}:{room:Room}){
           elapsedAt(Math.min(total,elapsed))
         }
         if(elapsed<total)frame=requestAnimationFrame(step)
-        else {elapsedAt(total);setPlaying(false);bus.disconnect()}
+        else {elapsedAt(total);setPlaying(false);bus.disconnect();quieten()}
       }
       frame=requestAnimationFrame(step)
     }
@@ -99,6 +101,7 @@ export default function Deck({room}:{room:Room}){
       document.removeEventListener('visibilitychange',stopWhenHidden)
       cancelAnimationFrame(frame)
       for(const source of sources){source.stop();source.disconnect()}
+      quieten()
     }
   },[tracks,sampleRate,intent,enabled,length,total])
   function replay(mode:Part){

@@ -1,5 +1,6 @@
 import { randomInt, shuffle } from './deal.mjs'
 import { check } from './validation.mjs'
+import { tableMet } from '../shared/table.mjs'
 
 const present = p => p && p.token !== null && (p.connected || p.socket)
 const available = p => present(p) && p.answer === undefined
@@ -10,17 +11,7 @@ function swap(seats, i, j) {
   seats[j] = other
 }
 
-function achieved(seats, { pair, together }) {
-  const gap = Math.abs(seats.indexOf(pair[0]) - seats.indexOf(pair[1]))
-  return (gap === 1 || gap === seats.length - 1) === together
-}
-
-export function tableDeal(room) {
-  // An empty chair can block a whole alliance's goal. Deal to connected
-  // guests, then preserve that arrangement for the rest of the round.
-  const seats = shuffle(room.players.filter(present).map(p => p.id))
-  check(seats.length >= 4, 'You need at least four players.')
-
+function plan(seats) {
   // Start with a solution reachable through disjoint swaps. Exchanging
   // chairs 1 and 2, 3 and 4, etc. breaks every original 0–1, 2–3, ...
   // neighbor pair and creates new ones in those same slots. Each wish
@@ -39,6 +30,42 @@ export function tableDeal(room) {
   for (const goal of goals) goal.allies.push(partners.pop())
   if (partners.length) goals[randomInt(goals.length)].allies.push(partners.pop())
   for (const goal of goals) goal.allies = shuffle(goal.allies)
+  return goals
+}
+
+// Keep rematches social. Prefer new allies first, then different guests to
+// negotiate over. Every candidate has a solution even for odd-sized groups.
+const pairKey = (a,b) => JSON.stringify([a,b].sort())
+function signature(goals) {
+  const allies = goals.flatMap(goal => goal.allies.flatMap((id, i, ids) =>
+    ids.slice(i+1).map(other => pairKey(id, other))))
+  return { allies, wishes:goals.map(goal => pairKey(goal.pair[0],goal.pair[1])) }
+}
+
+export function tableDeal(room) {
+  const ids = room.players.filter(present).map(p => p.id)
+  check(ids.length >= 4, 'You need at least four players.')
+  const recent = room.recentTables ??= []
+  let seats, goals, chosen
+  let best = Infinity
+  for (let i=0; i<36 && best>0; i++) {
+    const order = shuffle(ids)
+    const candidate = plan(order)
+    const current = signature(candidate)
+    const cost = recent.reduce((sum, prior, age) => {
+      const repeats = current.allies.filter(key => prior.allies.includes(key)).length
+      const wishes = current.wishes.filter(key => prior.wishes.includes(key)).length
+      return sum + (repeats*4 + wishes)*(age+1)
+    },0)
+    if (cost < best) {
+      best = cost
+      chosen = current
+      seats = order
+      goals = candidate
+    }
+  }
+  recent.push(chosen)
+  if (recent.length > 3) recent.shift()
   // Rotate the diagram so the first displayed chair has no special role.
   const start = randomInt(seats.length)
   return {
@@ -50,7 +77,7 @@ export function tableDeal(room) {
 export function tableView(room, seat, reveal) {
   const { seats, goals, swaps, offers } = room.card
   const table = { seats, swaps }
-  const visible = goal => ({ ...goal, met: achieved(seats, goal) })
+  const visible = goal => ({ ...goal, met: tableMet(seats, goal) })
   const mine = goals.find(goal => goal.allies.includes(seat.id))
   if (mine) table.goal = visible(mine)
   if (reveal) table.goals = goals.map(visible)
@@ -109,7 +136,7 @@ export function tableScore(room) {
   const { seats, goals } = room.card
   room.card.offers = []
   for (const goal of goals) {
-    if (!achieved(seats, goal)) continue
+    if (!tableMet(seats, goal)) continue
     for (const player of room.players) {
       if (player.token !== null && goal.allies.includes(player.id)) player.gain = 1000
     }

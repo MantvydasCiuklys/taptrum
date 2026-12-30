@@ -13,7 +13,7 @@
   display:flex;align-items:center;gap:8px
 }
 .dinner-secret button{
-  width:100%;min-height:38px;margin:-7px 0;color:var(--accent);font-size:14px;font-weight:630
+  width:100%;min-height:44px;margin:-9px 0;color:var(--accent);font-size:14px;font-weight:630
 }
 .dinner-secret button span{margin-left:auto;color:var(--text);font-weight:520}
 .dinner-secret svg.lucide,.dinner-controls svg.lucide,.dinner-done svg.lucide{width:17px;height:17px}
@@ -56,7 +56,7 @@
   transform:translate(-50%,-50%);transition:left .5s cubic-bezier(.36,0,.25,1),top .5s cubic-bezier(.36,0,.25,1)
 }
 .dinner-board.crowded li{width:15.75%}
-.dinner-board button{flex-direction:column;width:100%;gap:4px;border-radius:15px}
+.dinner-board li button{flex-direction:column;width:100%;gap:4px;border-radius:15px}
 .dinner-chair{
   position:relative;display:grid;place-items:center;border-radius:50%;
   width:var(--chair);height:var(--chair);background:var(--bg);
@@ -96,8 +96,8 @@
 .dinner-requests>div{max-height:166px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .dinner-requests>div>div{min-height:53px;line-height:1.2}
 .dinner-requests>div>div+div{border-top:1px solid var(--line)}
-.dinner-requests strong{margin-right:auto;font-weight:620}
-.dinner-requests button{min-height:42px;font-size:14px;padding:0 12px;border-radius:10px}
+.dinner-requests strong{margin-right:auto;font-weight:620;min-width:0;overflow-wrap:anywhere}
+.dinner-requests button{min-height:44px;font-size:14px;padding:0 12px;border-radius:10px}
 .dinner-controls>div{justify-content:center;gap:10px}
 .dinner-controls p{margin-bottom:12px}
 .dinner-controls button{padding:7px 14px;min-height:49px}
@@ -116,7 +116,7 @@
 .dinner-outcome article svg.lucide{width:17px;height:17px}
 .dinner-outcome article p{margin:5px 0 0;font-size:clamp(15px,1.6cqi,19px);line-height:1.35}
 .dinner-outcome details{margin-top:14px}
-.dinner-outcome summary{cursor:pointer;color:var(--accent);font-size:15px}
+.dinner-outcome summary{cursor:pointer;color:var(--accent);font-size:15px;min-height:44px;padding:11px 0}
 .dinner-outcome details p{justify-content:center;margin-top:6px}
 
 @container dinner (max-width:565px){
@@ -136,6 +136,8 @@
   .dinner-controls button{font-size:15px}
 }
 @container dinner (max-width:340px){
+  .dinner-board:not(.crowded) li{width:23%}
+  .dinner-name{padding-inline:2px}
   .dinner-requests>div>div{gap:5px}
   .dinner-requests button{padding:0 8px;font-size:13px}
   .dinner-requests .avatar{display:none}
@@ -168,4 +170,49 @@
   .dinner-requests strong{grid-column:1/-1;font-size:15px}
   .dinner-requests button{min-height:44px;font-size:14px}
   .dinner-outcome details p{flex-wrap:wrap}
+}
+.dinner-preview{display:block;color:var(--light);margin-top:4px}
+.dinner-preview b{display:inline-flex;align-items:center;gap:4px;font-weight:620;font-size:15px;margin-top:3px}
+.dinner-preview b.risk{color:var(--red)}
+.dinner-preview svg.lucide{width:16px;height:16px}
+.dinner-requests .dinner-preview b{font-size:14px}
+.dinner-requests .dinner-preview{margin:0}
+.dinner-requests>div>div{padding-block:6px}
+.dinner-top .dinner-toggle{
+  min-height:44px;gap:6px;font-size:14px;border:1px solid var(--line-hi);border-radius:13px;
+  padding:0 12px;background:var(--panel);margin-top:5px;color:var(--light)
+}
+.dinner-top .dinner-toggle svg.lucide{width:16px;height:16px;margin:0}
+.dinner-board.seat-list{height:auto;--chair:38px}
+.dinner-board.seat-list .dinner-top{position:static;background:none;box-shadow:none;border:0;display:block;margin-bottom:8px}
+.dinner-board.seat-list .dinner-top::before,.dinner-board.seat-list .dinner-top::after{display:none}
+.dinner-board.seat-list .dinner-top>div{display:flex;align-items:center;gap:6px}
+.dinner-board.seat-list .dinner-top b{font-size:17px}
+.dinner-board.seat-list .dinner-toggle{margin:0 0 0 auto}
+.dinner-board.seat-list ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:7px}
+.dinner-board.seat-list li{position:static;width:auto;transform:none;transition:none;min-width:0}
+.dinner-board.seat-list li button{
+  flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;text-align:left;
+  padding:9px 10px;border:1px solid var(--line);background:var(--panel);height:100%
+}
+.dinner-board.seat-list li button.picked{border-color:var(--lime)}
+.dinner-board.seat-list .dinner-chair{flex:none}
+.dinner-board.seat-list .dinner-name{white-space:normal;overflow-wrap:anywhere;background:none;font-size:16px}
+.dinner-name small{display:block;color:var(--text);font:500 14px/1.3 var(--body);margin-top:3px}
+.dinner-others article{margin-top:7px}
+.dinner-outcome .dinner-others article p{display:block}
+.dinner-outcome .dinner-others+details{margin-top:0}
+.dinner-page{font-size:20px;margin-bottom:10px;color:var(--accent)}
+@container dinner (max-width:395px){
+  .dinner-requests strong{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .dinner-requests .dinner-preview b{margin:0}
+  .dinner-pending .dinner-preview b{font-size:14px}
+}
+@media(orientation:landscape){
+  .tv-game .room.host .dinner:has(.dinner-outcome){grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+  .tv-game .dinner .dinner-outcome>div{grid-template-columns:minmax(0,1fr)}
+  .tv-game .dinner .dinner-outcome article{padding:9px 13px}
+  .tv-game .dinner .dinner-outcome article strong,.tv-game .dinner .dinner-outcome article p{font-size:20px}
+  .tv-game .dinner .dinner-outcome article span{font-size:18px}
+  .tv-game .dinner .dinner-board .dinner-name{font-size:17px}
 }

@@ -35,7 +35,7 @@ const labels={
 }
 type Kind=keyof typeof labels
 
-function Choice({room,action,busy,game,enabled}:Props&{game:Kind;enabled:boolean}){
+function Choice({action,busy,game,enabled}:Props&{game:Kind;enabled:boolean}){
   const [history]=useState(()=>game==='quiz'?{seen:previousTriviaIds()}:previousWordHints(game))
   const n=history.seen.length
   if(!enabled&&!n)return null

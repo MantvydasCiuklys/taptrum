@@ -1,32 +1,67 @@
+import {useId,useRef} from 'react'
 import {Brain,Check,ChevronDown,Lightbulb,LockKeyhole,Send,Users,X} from 'lucide-react'
-import {brainClue,brainGuess,brainHintPoints,brainLimit} from '../../shared/brain.mjs'
+import {brainPair,brainGuess,brainHintPoints,brainLimit} from '../../shared/brain.mjs'
 import Avatar from '../Avatar'
 import type {Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useDisplayPages} from './useDisplayPages'
+import {useLastCall} from './useLastCall'
 import './same-brain.css'
 
 const nameOf=(room:Room,id:string)=>room.players.find(p=>p.id===id)?.name??'Guest'
 
-function WordEntry({room,action,busy}:Props){
+function PairEntry({room,action,busy}:Props){
   const [draft,setDraft]=useDraft(room)
-  const clue=room.stage==='write'
+  const [left='',right='']=draft.split('\n')
   const {word,aliases}=room.brain!
-  const {text,error}=clue?brainClue(draft,word,aliases):{text:brainGuess(draft),error:undefined}
-  const bad=draft.trim()&&!text
-  const label=clue?'Send clue':'Lock guess'
+  const {texts,field,error}=brainPair(left,right,word,aliases)
+  const invalid=(field===1?left:right).trim()?field:undefined
+  const next=useRef<HTMLInputElement>(null)
+  const help=useId()
+  function send(){
+    if(texts&&!busy)action({type:'answer',round:room.round,value:texts[0],second:texts[1]})
+  }
+  useLastCall(room,false,send)
+  return <form className="brain-form brain-pair" onSubmit={event=>{event.preventDefault();send()}}>
+    <fieldset>
+      <legend>Write two one-word clues</legend>
+      <p>Think alike. Only clues that match someone else’s get through.</p>
+      <div>
+        <input aria-label="First clue" aria-invalid={invalid===1} aria-describedby={help} placeholder="First clue"
+          value={left} onChange={event=>setDraft(event.currentTarget.value+'\n'+right)}
+          autoComplete="off" autoCorrect="off" enterKeyHint="next" maxLength={brainLimit}
+          onKeyDown={event=>{
+            if(event.key==='Enter'&&!event.nativeEvent.isComposing){event.preventDefault();next.current?.focus()}
+          }}/>
+        <input ref={next} aria-label="Second clue" aria-invalid={invalid===2} aria-describedby={help} placeholder="Second clue"
+          value={right} onChange={event=>setDraft(left+'\n'+event.currentTarget.value)}
+          autoComplete="off" autoCorrect="off" enterKeyHint="send" maxLength={brainLimit}/>
+      </div>
+    </fieldset>
+    <p id={help} aria-live="polite" className={invalid?'brain-error':''}>
+      {invalid?error:'Two valid clues send automatically when time runs out.'}
+    </p>
+    <button className="primary" disabled={!texts||busy}>Send clues <Send/></button>
+  </form>
+}
+
+function GuessEntry({room,action,busy}:Props){
+  const [draft,setDraft]=useDraft(room)
+  const text=brainGuess(draft)
+  const bad=!!draft.trim()&&!text
+  const help=useId()
   return <form className="brain-form" onSubmit={event=>{
     event.preventDefault()
     if(text&&!busy)action({type:'answer',round:room.round,value:text})
   }}>
-    <label htmlFor="brain-entry">{clue?'Give a one-word clue':'What’s the word?'}</label>
-    <div><input id="brain-entry" aria-invalid={!!bad} aria-describedby="brain-help" placeholder={clue?'Your clue':'Your guess'}
+    <label htmlFor="brain-guess">What’s the word?</label>
+    <div><input id="brain-guess" aria-invalid={bad} aria-describedby={help} placeholder="Your guess"
       value={draft} onChange={event=>setDraft(event.currentTarget.value)}
       autoComplete="off" autoCorrect="off" enterKeyHint="send" maxLength={brainLimit}/>
-      <button className="primary" aria-label={label} title={label} disabled={!text||busy}><Send/></button>
+      <button className="primary" aria-label="Lock guess" title="Lock guess" disabled={!text||busy}><Send/></button>
     </div>
-    <p id="brain-help" aria-live="polite" className={bad?'brain-error':''}>{bad?error??'Type a word to guess.':
-      clue?'Keep it secret. Matching clues vanish.':'You only get one guess.'}</p>
+    <p id={help} aria-live="polite" className={bad?'brain-error':''}>{bad?'Type a word to guess.':'You only get one guess.'}</p>
   </form>
 }
 
@@ -37,11 +72,11 @@ function WaitForClues({room}:{room:Room}){
   return <>
     <span className="brain-tag"><Brain/>{category}</span>
     <h1>{room.me===guesser?'You’re guessing':nameOf(room,guesser)+' is guessing'}</h1>
-    <p>{room.me===guesser?'Your friends are sending clues. You’ll get one guess.':'Send one word on your phone. Matching clues disappear.'}</p>
-    <div className="brain-writers">{writers.map(p=><div key={p.id} title={p.name+(p.answered?' sent a clue':' is writing')} className={p.answered?'done':''}>
+    <p>{room.me===guesser?'You’ll see the clues your friends have in common. You get one guess.':'Send two one-word clues. Matching clues get through.'}</p>
+    <div className="brain-writers">{writers.map(p=><div key={p.id} title={p.name+(p.answered?' sent clues':' is writing')} className={p.answered?'done':''}>
       <Avatar index={p.avatar} size={46}/>{p.answered&&<Check/>}
     </div>)}</div>
-    <p role="status">{count} of {writers.length} clues in</p>
+    <p role="status">{count} of {writers.length} writers ready</p>
   </>
 }
 
@@ -53,24 +88,23 @@ function Write(props:Props){
     <span className="brain-tag"><LockKeyhole/>Help {nameOf(room,guesser)} guess</span>
     <h1 className={'brain-word'+(word.length>11?' long':'')}>{word}</h1>
     {room.answer!==undefined?<div className="brain-locked" role="status">
-      <b><Check/>You sent “{room.answer}”</b>
-      <p>Keep quiet until the guess is in.</p>
-    </div>:<WordEntry {...props}/>}
+      <b><Check/>{room.answer}</b>
+      <p>Clues sent. Keep quiet until the guess is in.</p>
+    </div>:<PairEntry {...props}/>}
   </>
 }
 
 function Solve(props:Props){
   const {room}=props
-  const {guesser,kept=[],removed,length,first,category}=room.brain!
+  const {guesser,kept=[],rescue,length,first,category}=room.brain!
   const yourTurn=room.me===guesser
   return <>
     <span className="brain-tag"><Brain/>{category} · {length} letters</span>
     <h1>{yourTurn?'Your turn to guess':nameOf(room,guesser)+' is guessing'}</h1>
-    {kept.length?<div className="brain-clues">{kept.map(text=><strong key={text}>{text}</strong>)}</div>:
-      <div className="brain-rescue"><b>Every clue matched!</b> First letter <strong>{first?.toUpperCase()}</strong></div>}
-    {kept.length>0&&(first?<p className="brain-letter" role="status">Starts with <strong>{first.toUpperCase()}</strong> · {brainHintPoints} points</p>:
-      <p>{removed?removed+' matching clues vanished.':'Every clue survived.'}</p>)}
-    {yourTurn?<WordEntry {...props}/>:<p className="brain-quiet">Stay quiet. No extra hints!</p>}
+    <p>{rescue?'No matches. One random clue slipped through.':kept.length===1?'One clue matched.':kept.length+' clues matched.'}</p>
+    <div className="brain-clues">{kept.map(text=><strong key={text}>{text}</strong>)}</div>
+    {first&&<p className="brain-letter" role="status">Starts with <strong>{first.toUpperCase()}</strong> · {brainHintPoints} points</p>}
+    {yourTurn?<GuessEntry {...props}/>:<p className="brain-quiet">Stay quiet. No extra hints!</p>}
     {yourTurn&&!first&&<button className="brain-hint" type="button" disabled={props.busy}
       onClick={()=>props.action({type:'answer',round:room.round,value:0})}>
       <Lightbulb/>Show first letter · −{1000-brainHintPoints} pts
@@ -79,26 +113,35 @@ function Solve(props:Props){
 }
 
 function Report({room}:{room:Room}){
-  const {word,guess,groups=[],guesser,hit,hint}=room.brain!
+  const {word,guess,groups=[],guesser,hit,hint,rescue,kept}=room.brain!
   const person=room.me===guesser?'You':nameOf(room,guesser)
-  const removed=groups.filter(g=>g.authors.length>1).reduce((sum,g)=>sum+g.authors.length,0)
-  const ordered=room.me==='host'?groups:[...groups].sort((a,b)=>
+  const matches=groups.filter(g=>g.authors.length>1).length
+  const ordered=[...groups].sort((a,b)=>
     Number(b.authors.includes(room.me))-Number(a.authors.includes(room.me))||b.authors.length-a.authors.length)
-  const shown=room.me==='host'?ordered.length:4
-  const report=(lines:typeof groups)=><div className="brain-report">{lines.map(({text,authors})=><div key={authors[0]}
-    className={(authors.length>1?'gone ':'')+(authors.includes(room.me)?'mine ':'')+(text.length>=13?'wide':'')}>
-    <strong>{authors.length>1?<><Users/><s>{text}</s></>:text}</strong>
-    <span>{authors.map(id=>id===room.me?'You':nameOf(room,id)).join(' · ')}</span>
-  </div>)}</div>
+  const {visible,index,pages}=useDisplayPages(room,ordered,room.tvDistance?4:6,3200)
+  const shown=room.me==='host'?visible.length:4
+  const report=(lines:typeof groups)=><div className="brain-report">{lines.map(({text,authors})=>{
+    const names=authors.map(id=>id===room.me?'You':nameOf(room,id)).join(' · ')
+    const matched=authors.length>1
+    const saved=rescue&&kept?.[0]===text
+    return <div key={text}
+      className={(matched?'paired ':'')+(authors.includes(room.me)?'mine ':'')+(text.length>=13?'wide':'')}>
+      <strong>{matched?<Users aria-label="Matched"/>:saved?<Lightbulb aria-label="Random clue"/>:null}{text}</strong>
+      <span title={names}>{room.display&&authors.length>3?authors.length+' writers':names}</span>
+    </div>
+  })}</div>
   return <>
     <span className={'brain-tag'+(hit?' brain-hit':'')}>{hit?<Check/>:<X/>}
       {hit?person+(hint?' got it with a hint!':' got it!'):guess?person+' guessed “'+guess+'”':groups.length?'No guess this time':'No clues this time'}
     </span>
     <h1 className={'brain-word'+(word!.length>11?' long':'')}>{word}</h1>
-    {removed>0&&<p>{removed} matching clues vanished</p>}
-    {!!ordered.length&&report(ordered.slice(0,shown))}
-    {ordered.length>shown&&<details className="brain-others">
-      <summary>More clues <ChevronDown/></summary>{report(ordered.slice(shown))}
+    {!!groups.length&&<p>
+      {rescue?'Random clue · '+kept?.[0]:matches+(matches===1?' matching clue':' matching clues')+(hit?' · +500 per match':'')}
+      {pages>1&&' · '+(index+1)+' / '+pages}
+    </p>}
+    {!!visible.length&&report(visible.slice(0,shown))}
+    {visible.length>shown&&<details className="brain-others">
+      <summary>More clues <ChevronDown/></summary>{report(visible.slice(shown))}
     </details>}
   </>
 }

@@ -4,6 +4,7 @@ import {distanceKm,positionOf} from '../../shared/geography.mjs'
 import World,{type Geo} from './World'
 import {Face,type Props} from '../players'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import type {Room} from '../protocol'
 import './atlas.css'
 
@@ -26,6 +27,8 @@ export default function Atlas({room,action,busy}:Props){
   const target=room.place!.coordinates
   const locked=room.answer!=null
   const pin=positionOf(room.answer??draft)
+  const lock=()=>{if(pin&&!locked&&!busy)action({type:'answer',round:room.round,value:draft})}
+  useLastCall(room,locked,lock)
   const hits=target?room.players.flatMap(player=>{
     const point=positionOf(room.answers?.[player.id])
     return point?[{player,point,km:distanceKm(point,target)}]:[]
@@ -46,15 +49,15 @@ export default function Atlas({room,action,busy}:Props){
     </div>
     <div className="pin-board">
       <World pin={pin} choose={!host&&!locked&&!reveal&&!busy?select:undefined} marks={marks}
-        target={target} overview={room.display} focus={reveal?active:undefined}/>
+        target={target} overview={host} focus={reveal?active:undefined}/>
       {reveal&&hits.length>0&&<div className="closest-pins">
         {hits.map(({player,km},i)=><button key={player.id} aria-pressed={player.id===active} onClick={()=>focus(player.id)}>
-          <b>{marks[i].rank}</b><Face player={player} small/><span>{asDistance(km)}</span>
+          <b>{marks[i].rank}</b><Face player={player} small me={room.me}/><span>{asDistance(km)}</span>
         </button>)}
       </div>}
     </div>
     {!host&&!locked&&!reveal&&<button className="primary pin-save"
-      disabled={busy||!pin} onClick={()=>action({type:'answer',round:room.round,value:draft})}>
+      disabled={busy||!pin} onClick={lock}>
       <MapPin/>{pin?'Lock in pin':'Place a pin first'}
     </button>}
     <p className="city-credit">Map and city data from Natural Earth</p>

@@ -10,7 +10,9 @@ const attempts = (room, seat) => Math.max(0, limit - (room.challenges?.[seat.id]
 export function prepareReview(room, total) {
   if (room.game !== 'quiz' && room.game !== 'vault') return
   const before = {
-    players: room.players.map(({ id, score, matchStats }) => ({ id, score, stats: matchStats && { ...matchStats } })),
+    players: room.players.map(({ id, score, matchStats, feats }) => ({
+      id, score, stats: matchStats && { ...matchStats }, brains: feats?.brains,
+    })),
     adaptive: room.adaptive,
   }
   if (room.game === 'vault') {
@@ -62,6 +64,10 @@ export function decideReview(room, decision) {
       p.score = old.score
       p.gain = 0
       p.matchStats = old.stats
+      if (p.feats) {
+        if (old.brains === undefined) delete p.feats.brains
+        else p.feats.brains = old.brains
+      }
     }
     room.adaptive = before.adaptive
     if (before.vault) {

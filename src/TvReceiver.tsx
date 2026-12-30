@@ -6,8 +6,11 @@ import {useRoomOrigin} from './useRoomOrigin'
 import {useWakeLock} from './useWakeLock'
 import {sendTvCode} from './presentation'
 import * as sound from './sound'
+import BackgroundMusic from './music/BackgroundMusic'
 import {games} from './games'
-import {Recovery} from './Recovery'
+import {playFinal} from './finale'
+import Midnight from './Midnight'
+import {Safety} from './Safety'
 import type {Room} from './protocol'
 import './tv-receiver.css'
 
@@ -28,9 +31,9 @@ function PairScreen({code}:{code:string}){
       <h1>Play on TV</h1>
       <p>Scan with your phone to host a game.</p>
       <p>Already hosting? Tap <strong><Cast/> Play on TV</strong> in your room and enter these digits.</p>
-      <div className="pair-digits" aria-label="TV code">{code.slice(0,3)} {code.slice(3)}</div>
+      <div className="pair-digits" role="group" aria-label="TV code">{code.slice(0,3)} {code.slice(3)}</div>
     </div>
-    {origin&&<QRCodeSVG value={origin+'/#tv='+code} marginSize={4} size={600} level="M" fgColor="#101012" aria-label="Scan to host on this TV"/>}
+    {origin&&<QRCodeSVG value={origin+'/#tv='+code} marginSize={4} size={600} level="M" fgColor="#101012" title="Scan to host on this TV"/>}
   </main>
 }
 
@@ -63,7 +66,10 @@ export default function TvReceiver({socket}:{socket:Socket}){
     }
     const show=(next:Room)=>{
       if(next.phase==='lobby'&&next.players.length>(previous?.players.length??0))sound.play('join')
-      if(previous&&next.phase!=='lobby'&&(next.phase!==previous.phase||previous.round!==next.round))sound.play(next.phase)
+      if(previous&&next.phase!=='lobby'&&(next.phase!==previous.phase||previous.round!==next.round)){
+        if(next.phase==='final')playFinal(next)
+        else sound.play(next.phase==='intro'?'ready':next.phase)
+      }
       previous=next
       warn('')
       view(next)
@@ -80,11 +86,15 @@ export default function TvReceiver({socket}:{socket:Socket}){
     socket.on('connect',pair).on('connect_error',offline).on('disconnect',offline)
       .on('state',show).on('closed',reset).on('tv:code',setCode)
     socket.connect()
+    // Most TVs allow sound right away. Browsers that don't wait for a key or a tap.
+    sound.unlock()
     document.addEventListener('pointerdown',sound.unlock)
+    document.addEventListener('keydown',sound.unlock)
     const expanded=()=>setFull(!!document.fullscreenElement)
     document.addEventListener('fullscreenchange',expanded)
     return ()=>{
       document.removeEventListener('pointerdown',sound.unlock)
+      document.removeEventListener('keydown',sound.unlock)
       document.removeEventListener('fullscreenchange',expanded)
       socket.removeAllListeners().disconnect()
     }
@@ -116,6 +126,7 @@ export default function TvReceiver({socket}:{socket:Socket}){
     style={{'--accent':room?games[room.game].color:'#d2ff54'} as React.CSSProperties}>
     <nav aria-label="TV controls" className={'tv-toolbar'+(room&&!visible?' fade':'')}>
       <button className="icon" aria-label={enabled?'Mute sound':'Enable sound'} onClick={()=>sound.toggle()}>{enabled?<Volume2/>:<VolumeX/>}</button>
+      {room&&<BackgroundMusic room={room}/>}
       {document.fullscreenEnabled&&<button className="icon" aria-label={full?'Exit fullscreen':'Enter fullscreen'}
         onClick={fullscreen}>{full?<Minimize/>:<Maximize/>}</button>}
       {room&&<button className="icon" aria-label="Disconnect TV" title="Disconnect TV"
@@ -123,11 +134,12 @@ export default function TvReceiver({socket}:{socket:Socket}){
           if(err||!reply?.ok)warn('Couldn’t disconnect. Try again.')
         })}><MonitorOff/></button>}
     </nav>
-    {room?<Recovery label="the board" key={room.code+(room.phase==='lobby'?'lobby':room.gameInstance)}>
+    {room&&<Midnight tv/>}
+    {room?<Safety socket={socket} step={[room.phase,room.gameInstance,room.round,room.stage].join()}>
       <Suspense fallback={<main className="loading" role="status">Opening room…</main>}>
         <TvStage room={room} socket={socket}/>
       </Suspense>
-    </Recovery>:code?<PairScreen code={code}/>:!error&&<main className="loading">Opening TV…</main>}
+    </Safety>:code?<PairScreen code={code}/>:!error&&<main className="loading">Opening TV…</main>}
     {error&&<div className="toast" role="status">{error}</div>}
   </div>
 }

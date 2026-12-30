@@ -4,6 +4,7 @@ import {pressScore} from '../../shared/press.mjs'
 import {shopValue,shopBonus} from '../../shared/shop.mjs'
 import {skyTops,skyHits,skyClue,validSkyOrder} from '../../shared/sky.mjs'
 import {completed} from '../../shared/spotted.mjs'
+import {timingPoints} from '../../shared/estimate.mjs'
 
 const practiceHands=[
   [{number:12,symbol:2},{number:8,symbol:0},{number:10,symbol:0}],
@@ -51,7 +52,7 @@ const clues=[
 // Three food loops meet at S, so the last tile of each loop is a fork.
 const foods=['icing','salsa','eggs','greens','pickle','adobo','salami','olives','syrup']
 function links(path:string){
-  return [...path.slice(1)].map((_,i)=>path.slice(i,i+2))
+  return Array.from(path.slice(1),(_,i)=>path.slice(i,i+2))
 }
 
 const traders=['you','maya','finn','jo']
@@ -219,7 +220,7 @@ export const skill:Examples={
   },
   press:{
     start:{pattern:'000121312'},
-    guide:r=>r.phase==='play'?'Try both controls. Start with coral peaks pointing up, then confirm on both sides.':
+    guide:r=>r.phase==='play'?'Copy the highlighted stamp. Start with coral peaks pointing up. Tap both Ready buttons to print.':
       'Exact matches earn 200 points. In a live game, a fast perfect row gets a bonus.',
     move:(r,m)=>{
       if(m.type!=='answer'||typeof m.value!=='string')return
@@ -277,7 +278,7 @@ export const skill:Examples={
       const answers={you:move.value,maya:3482,finn:2984,jo:3641}
       const distance=(ms:number)=>Math.abs(ms-room.targetMs!)
       const best=Math.min(...Object.values(answers).map(distance))
-      return reveal(room,answers,ms=>distance(ms)===best?1000:0)
+      return reveal(room,answers,ms=>timingPoints(distance(ms),best))
     },
   },
 

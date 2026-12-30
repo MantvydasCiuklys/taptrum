@@ -1,9 +1,12 @@
 import { games, isTeam } from '../shared/games.mjs'
 import { roomAllows } from '../shared/family.mjs'
+import { leadingTeams } from '../shared/teams.mjs'
+import { recapView } from './recap.mjs'
+import { teamsPlaying } from './teams.mjs'
 import { check } from './validation.mjs'
 import { recordTournament, tournamentView } from './tournament.mjs'
-import { awardsView, recordAwards } from './awards.mjs'
-import { offerTiebreak, tiebreakView } from './tiebreak.mjs'
+import { recordAwards } from './awards.mjs'
+import { offerTiebreak, saveOutcome, tiebreakView } from './tiebreak.mjs'
 
 const current = room => room.players.filter(player => player.token !== null)
 const online = player => !!player.socket || player.connected === true
@@ -23,8 +26,14 @@ export function editQueue(room, action) {
   room.queue = [...action.games]
 }
 
-export function nextGame(room) {
+// The host can also pick any game straight from the results, which leaves
+// the queue as it is.
+export function nextGame(room, picked) {
   betweenGames(room)
+  if (picked !== undefined) {
+    check(availableGame(room)(picked), 'Choose an available game.')
+    return picked
+  }
   const [game, ...rest] = queueFor(room)
   check(game, 'The queue is empty.')
   room.queue = rest
@@ -71,30 +80,46 @@ export function recordGame(room) {
   const entry = { game, number, instance: gameInstance, winnerCount: 0 }
   night.games.unshift(entry)
   if (night.games.length > 12) night.games.pop()
-
   recordTournament(room, entry)
-  if (isTeam(game) || game === 'relay') return
-  if (game === 'cross' && room.card.cross.winner === -1) return
+  const winners = awardWins(room, entry)
+  // Only live matches can open another round. Scores recorded directly
+  // in the lobby have no running game to return to.
+  if (room.phase !== 'lobby' && winners.length > 1 && !teamsPlaying(room)) offerTiebreak(room, winners)
+  if (!room.tiebreak) saveOutcome(room)
+}
+
+function awardWins(room, entry) {
+  const { game } = room
+  const { number } = entry
+  const winners = []
+  if (isTeam(game) || game === 'relay') return winners
+  // Beating nobody isn't a win for the standings.
+  if (room.players.length < 2) return winners
+  if (game === 'cross' && room.card.cross.winner === -1) return winners
   const players = current(room)
   recordAwards(room, players)
+  const best = teamsPlaying(room) ? leadingTeams(players) : undefined
   // If an entire crew leaves, its opponent still has to match or beat
   // its score. Only guests still in the room can receive a win.
   const scores = game === 'bill' || game === 'cross' || (game === 'flip' && room.flipTeams) ? room.players : players
   const high = Math.max(0, ...scores.map(p => p.score))
-  if (high <= 0) return
+  if (high <= 0) return winners
   for (const player of players) {
-    if (player.score !== high) continue
+    if (best ? !best.includes(player.team) : player.score !== high) continue
+    winners.push(player)
     entry.winnerCount++
     player.wins = (player.wins ?? 0) + 1
     player.recentWins = [number, ...(player.recentWins ?? []).filter(n => n > number - 12)]
   }
-  if (entry.winnerCount > 1) offerTiebreak(room, players.filter(p => p.score === high))
+  return winners
 }
 
 export function nightView(room, seat) {
   const players = current(room)
   const night = {
     played: room.night?.played ?? 0,
+    ...(room.tournament ? { tournament: tournamentView(room) } : {}),
+    ...recapView(room, players),
     wins: Object.fromEntries(players.filter(p => p.wins > 0).map(p => [p.id, p.wins])),
     games: (room.night?.games ?? []).map(({ game, number, winnerCount, clubWinner }) => {
       const winners = players.filter(p => p.recentWins?.includes(number)).map(p => p.id)
@@ -113,10 +138,11 @@ export function nightView(room, seat) {
   const suggestions = Array.from(tally, ([game, votes]) => ({ game, votes }))
     .sort((a, b) => b.votes - a.votes || games[a.game].title.localeCompare(games[b.game].title, 'en'))
   const view = { queue: queueFor(room), night, suggestions }
-  if (room.tournament) night.tournament = tournamentView(room)
   if (room.tiebreak) view.tiebreak = tiebreakView(room, seat)
-  const awards = awardsView(players)
-  if (awards.length) night.awards = awards
+  if (room.group) {
+    view.group = { name: room.group.name }
+    if (players.includes(seat)) view.group.saved = seat.unsaved ? 'no' : seat.member && !seat.provisional ? 'yes' : 'ask'
+  }
   if (players.includes(seat)) {
     if (availableGame(room)(seat.nomination)) view.nomination = seat.nomination
     view.skipped = (seat.skipped ?? []).filter(availableGame(room))

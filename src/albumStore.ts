@@ -6,6 +6,8 @@ export type Print = {
   title:string
   file:File
 }
+// Older albums hold the File itself.
+type Row=Omit<Print,'file'>&{name:string;bytes:ArrayBuffer}
 
 const table='posters'
 function access<T>(operation:(store:IDBObjectStore)=>IDBRequest<T>,write=false):Promise<T>{
@@ -45,9 +47,15 @@ export async function identify(file:File){
 
 export const printCount=()=>access(store=>store.count())
 export const hasPrint=async(id:string)=>!!await access(store=>store.count(id))
-export const savePrint=(item:Print)=>access(store=>store.put(item),true)
+// Safari refuses to keep a File in a private window, but takes its bytes.
+export async function savePrint({id,made,title,file}:Print){
+  const row:Row={id,made,title,name:file.name,bytes:await file.arrayBuffer()}
+  await access(store=>store.put(row),true)
+}
 export const deletePrint=(id:string)=>access(store=>store.delete(id),true)
 export async function readAlbum(){
-  const items:Print[]=await access(store=>store.getAll())
-  return items.sort((a,b)=>b.made-a.made)
+  const rows:(Row|Print)[]=await access(store=>store.getAll())
+  return rows.map((row):Print=>'file' in row?row:
+    {id:row.id,made:row.made,title:row.title,file:new File([row.bytes],row.name,{type:'image/png'})})
+    .sort((a,b)=>b.made-a.made)
 }

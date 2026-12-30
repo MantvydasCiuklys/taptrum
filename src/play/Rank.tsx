@@ -1,9 +1,11 @@
+import {startOver} from './startOver'
 import {useLayoutEffect,useRef} from 'react'
 import {ArrowDown,ArrowRight,ArrowUp,Check,CheckCircle2,ChevronDown,ChevronUp,MessagesSquare,RotateCcw,Smartphone,Sparkles,TrendingUp} from 'lucide-react'
 import {itemArt,objectLabel} from '../../shared/shelf.mjs'
 import type {Props} from '../players'
 import type {Ranking,Review,Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {fillLast,useLastCall} from './useLastCall'
 import './rank.css'
 
 const places=['1st','2nd','3rd','4th']
@@ -40,12 +42,14 @@ function Grid({items,order='',rows,pick,busy}:GridProps){
     {(rows?.map(row=>row.item)??items).map((item,i)=>{
       const row=rows?.[i]
       const place=row?.after??order.indexOf(String(i))+1
+      const mine=row?order.indexOf(String(items.indexOf(item)))+1:0
       const name=objectLabel(item)
       const tile=<>
         {place>0&&<b className="rank-badge">{places[place-1]}</b>}
         {row&&<Shift row={row}/>}
         <Art item={item}/>
         <strong>{name}</strong>
+        {row&&mine>0&&<small className={'rank-own'+(mine===place?' same':'')}>You: {places[mine-1]}</small>}
       </>
       return pick?<button key={item} className="rank-tile" disabled={busy} aria-pressed={!!place}
         aria-label={name+(place?', '+places[place-1]+', tap to remove':'')}
@@ -59,6 +63,11 @@ function FirstVote({room,busy,action}:Props){
   const [draft,save]=useDraft(room)
   const order=validOrder(draft)?draft:''
   const full=order.length===4
+  const lock=()=>{if(full&&!busy)action({type:'answer',round:room.round,value:order})}
+  useLastCall(room,false,()=>{
+    const whole=fillLast(order)
+    if(whole.length===4&&!busy)action({type:'answer',round:room.round,value:whole})
+  })
   function pick(key:string){
     save(order.includes(key)?order.replace(key,''):order+key)
   }
@@ -66,9 +75,9 @@ function FirstVote({room,busy,action}:Props){
     <p className="rank-guide" role="status">{steps[order.length]}</p>
     <Grid items={room.review!.items} order={order} pick={pick} busy={busy}/>
     <div className="rank-actions">
-      <button className="secondary" disabled={busy||!order} onClick={()=>save('')}><RotateCcw/>Reset</button>
+      <button className="secondary" disabled={busy||!order} onClick={e=>{save('');startOver(e)}}><RotateCcw/>Reset</button>
       <button className="primary" disabled={busy||!full}
-        onClick={()=>action({type:'answer',round:room.round,value:order})}>
+        onClick={lock}>
         {full?<>Lock in order<Check/></>:order.length+' of 4 ranked'}
       </button>
     </div>
@@ -139,32 +148,34 @@ function Order({items,order,busy,edit}:OrderProps){
 function Revise({room,busy,action}:Props){
   const [draft,save]=useDraft(room)
   const {items,previous}=room.review!
-  if(!previous)return null
   const order=draft.length===4&&validOrder(draft)?draft:previous
   const changed=order!==previous
+  const lock=()=>{if(order&&!busy)action({type:'answer',round:room.round,value:order})}
+  useLastCall(room,!changed,lock)
+  if(!previous||!order)return null
   return <>
     <div className="rank-revise">
       <strong>{changed?'Your new order':'Your first order'}</strong>
-      <button disabled={busy||!changed} onClick={()=>save('')}><RotateCcw/>Reset</button>
+      <button disabled={busy||!changed} onClick={e=>{save('');startOver(e)}}><RotateCcw/>Reset</button>
     </div>
     <Order items={items} order={order} busy={busy} edit={save}/>
     <div className="rank-actions">
       <button className="primary" disabled={busy}
-        onClick={()=>action({type:'answer',round:room.round,value:order})}>
+        onClick={lock}>
         {changed?'Lock in changes':'Keep my order'}<Check/>
       </button>
     </div>
   </>
 }
 
-function Reveal({review:{ballots,rows,agreed,changed=0,items}}:{review:Review}){
+function Reveal({own,review:{ballots,rows,agreed,changed=0,items}}:{own:string;review:Review}){
   if(!ballots||!rows?.length)return <>
     <p className="rank-guide">No rankings this round</p>
     <Grid items={items}/>
   </>
   return <>
     <p className="rank-guide">{agreed?<><Sparkles/>Unanimous ranking!</>:'Group ranking'}</p>
-    <Grid rows={rows} items={items}/>
+    <Grid rows={rows} items={items} order={own}/>
     <p className="rank-summary" role="status">
       {!changed?'No one changed their mind':changed+' of '+ballots+' changed their '+(changed===1?'mind':'minds')}
     </p>
@@ -175,8 +186,8 @@ export function RankResult({room}:{room:Room}){
   const {changed,ballots,agreed,best}=room.recap!
   return <section className="rank-result">
     <MessagesSquare className="trophy"/>
-    <h1>{changed} {changed===1?'change':'changes'} of mind</h1>
-    <p>{ballots?Math.round(changed/ballots*100)+'% of '+ballots+' '+(ballots===1?'ranking':'rankings')+' changed':'No rankings submitted'}
+    <h1>{ballots&&!changed?agreed===room.total?'You agreed on everything':'Nobody budged':changed+' '+(changed===1?'change':'changes')+' of mind'}</h1>
+    <p>{ballots&&!changed?ballots+(ballots===1?' ranking':' rankings')+', not one changed':ballots?Math.round(changed/ballots*100)+'% of '+ballots+' '+(ballots===1?'ranking':'rankings')+' changed':'No rankings submitted'}
       {' · '}{agreed} unanimous {agreed===1?'round':'rounds'}</p>
     {best&&<div className="rank-best">
       <Art item={best.item}/>
@@ -199,7 +210,7 @@ export default function Rank(props:Props){
   const submitted=typeof room.answer==='string'?room.answer:''
   return <section className="rank-stage">
     <h1>{room.prompt}</h1>
-    {room.phase==='reveal'?<Reveal review={review}/>:<>
+    {room.phase==='reveal'?<Reveal review={review} own={host?'':submitted||review.previous||''}/>:<>
       {revise&&<>
         <p className="rank-guide"><MessagesSquare/>Make a case for or against it.</p>
         <Debate review={review}/>

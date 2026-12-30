@@ -48,7 +48,7 @@ function selectGuest(players, guesses) {
   return result
 }
 
-function bankPot(vault) {
+export function bankPot(vault) {
   vault.bank += vault.pot
   vault.pot = 0
 }

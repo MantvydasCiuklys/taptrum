@@ -30,7 +30,7 @@ const courses=[
   ['Last Resort',2,[206,58],[87,76],[114,142,17],[230,142,17],[171,197,26],[69,236,15]],
 ]
 
-export const rinks=courses.flatMap(([name,level,a,b,...posts])=>
+export const rinks=courses.flatMap((/** @type {any[]} */ [name,level,a,b,...posts])=>
   [a,b].flatMap(([tx,ty])=>[false,true].map(mirror=>{
     const x=n=>mirror?340-n:n
     return {name,level,target:{x:x(tx),y:ty},bumpers:posts.map(([cx,y,r])=>({x:x(cx),y,r}))}

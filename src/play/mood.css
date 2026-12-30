@@ -55,7 +55,6 @@
 }
 .mood-field .pin-surface:active{transform:none}
 .pin-surface::after{content:"";position:absolute;inset:-11%}
-.mood-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .pin-crosshair,.mood-point,.mood-ring,.guess-dot{position:absolute;translate:-50% -50%;pointer-events:none}
 .pin-crosshair{
   z-index:2;width:11px;height:11px;border:2px solid white;
@@ -72,7 +71,7 @@
   display:grid;place-items:center;z-index:2;border:1px solid #fff8;border-radius:50%;
   background:#242535;color:white;line-height:1;aspect-ratio:1;font-weight:700;letter-spacing:-.03em
 }
-.guess-dot{width:clamp(18px,7cqw,30px);font-size:clamp(11px,3.8cqw,16px);box-shadow:0 2px 6px #0005}
+.guess-dot{width:clamp(18px,7cqw,30px);font-size:clamp(12px,3.8cqw,16px);box-shadow:0 2px 6px #0005}
 .guess-dot.selected,.mood-guesses [aria-pressed=true] b{color:#16190d;background:var(--lime);border-color:var(--lime)}
 .mood-submit,.mood-guesses{width:min(100%,var(--map-size))}
 .mood-submit .primary{width:100%}
@@ -145,3 +144,9 @@
   .mood-guesses b{width:19px;font-size:11px}
   .mood-guesses strong{font-size:12px}
 }
+
+/* Faces say who guessed where without a number to look up. */
+.guess-dot{width:clamp(22px,8cqw,34px);border:2px solid #fff;overflow:hidden}
+.guess-dot .avatar{width:100%!important;height:100%!important}
+.guess-dot.selected{border-color:var(--lime);background:var(--lime)}
+.mood-guesses button strong.positive{color:var(--lime)}

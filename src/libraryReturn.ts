@@ -5,7 +5,7 @@ import {needs,type Options} from './filters'
 // different view and must never overwrite where the host was browsing.
 const key='taptrum-library-return'
 type View={query:string;tag:string;sort:string;preferences:Options;editing?:boolean}
-type Snapshot=View & {top:number;left:number}
+type Snapshot=View & {top:number;left:number;shelves?:Record<string,number>}
 let fallback:Snapshot|undefined
 
 export function returnView(){
@@ -29,12 +29,22 @@ export function useLibraryReturn(home:boolean,initial:Snapshot|undefined,view:Vi
     try{sessionStorage.removeItem(key)}catch{/* No persistent storage. */}
     const row=document.querySelector('.library .arrivals')
     if(row)row.scrollLeft=initial.left||0
+    // On small screens each shelf can be swiped independently. Shelves
+    // move as recently played games change, so remember them by name.
+    for(const shelf of document.querySelectorAll<HTMLElement>('.library .deck[data-shelf]')){
+      const left=initial.shelves?.[shelf.dataset.shelf!]
+      if(typeof left==='number'&&Number.isFinite(left))shelf.scrollLeft=left
+    }
     window.scrollTo({top:initial.top||0,behavior:'instant'})
   },[initial])
 
   function remember(){
     if(!home)return
-    fallback={...view,top:window.scrollY,left:document.querySelector('.library .arrivals')?.scrollLeft??0}
+    const shelves:Record<string,number>={}
+    for(const shelf of document.querySelectorAll<HTMLElement>('.library .deck[data-shelf]')){
+      if(shelf.scrollLeft)shelves[shelf.dataset.shelf!]=shelf.scrollLeft
+    }
+    fallback={...view,top:window.scrollY,left:document.querySelector('.library .arrivals')?.scrollLeft??0,shelves}
     try{sessionStorage.setItem(key,JSON.stringify(fallback))}catch{/* In-memory fallback. */}
   }
   useLayoutEffect(()=>{

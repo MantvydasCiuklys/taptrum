@@ -1,11 +1,16 @@
-import {useDraft} from './useDraft'
 import {useDisplayPages} from './useDisplayPages'
+import {useDraft} from './useDraft'
+import {returnMovesOn,returnSends} from './returnKey'
+import {useLastCall} from './useLastCall'
 import {Check, CheckCircle2, LockKeyhole, Send, Users} from 'lucide-react'
-import {Face, type Props} from '../players'
+import {Face, Voters, type Props} from '../players'
 import {Prompt, Hint} from './controls'
-import {Responses} from './Responses'
+import NumberPad from './NumberPad'
 import './party.css'
+
 import './answer-details.css'
+import {Responses} from './Responses'
+export {Responses}
 
 function ReadRoom({room,busy,action}:Props){
   const host=room.me==='host'
@@ -14,61 +19,80 @@ function ReadRoom({room,busy,action}:Props){
   const submitted=room.answer!==undefined
   const responses=room.respondents??0
   const total=room.correct??0
+  const miss=(id:string)=>{
+    const guess=room.answers?.[id]
+    return typeof guess==='number'?Math.abs(guess-total):Infinity
+  }
+  // Questions from a custom pack can start any way they like.
+  const have=/^have you\b/i.test(room.prompt)
   const send=(value:number)=>action({type:'answer',value,round:room.round})
   return <>
-    <Prompt title={room.prompt} caption={reveal?'The result':raise?'Answer privately':'Make a prediction'}/>
+    <Prompt title={reveal||raise?room.prompt:'How many of the '+responses+' said yes?'}
+      caption={reveal?'The result':raise?'Answer privately':'Make a prediction'}/>
     {reveal?room.correct!==undefined?<div className="split-reveal">
       <div className="tally"><strong>{total}</strong> of {responses} said yes</div>
       <div className="tally-pips">{Array.from({length:responses},(_,i)=><i key={i} className={i<total?'raised':''}/>)}</div>
       <p>Predictions</p>
-      <div className="identity-list">{room.players.map(p=>
-        <div key={p.id} className={room.answers?.[p.id]===total?'winner':''}>
-          <Face player={p} small/>
-          <b>{room.answers?.[p.id]??'–'}</b>
+      <div className="identity-list">{room.players.slice().sort((a,b)=>miss(a.id)-miss(b.id)).map(p=>
+        <div key={p.id} className={miss(p.id)===0?'winner':miss(p.id)===1?'near':''}>
+          <Face player={p} small me={room.me}/>
+          <b>{room.answers?.[p.id]??'–'}{miss(p.id)<2&&<small>{miss(p.id)?'Close':'Exact'}</small>}</b>
         </div>)}</div>
     </div>:<Hint label="Round skipped. We need at least 3 answers to show a total."/>:raise?<>
       {!host&&!submitted&&<div className="binary">
-        <button className="secondary" disabled={busy} onClick={()=>send(1)}>Yes, I have</button>
-        <button className="secondary" disabled={busy} onClick={()=>send(0)}>No, I haven’t</button>
+        <button className="secondary" disabled={busy} onClick={()=>send(1)}>{have?'Yes, I have':'Yes'}</button>
+        <button className="secondary" disabled={busy} onClick={()=>send(0)}>{have?'No, I haven’t':'No'}</button>
       </div>}
-      {submitted?<Hint label="Answer saved privately" positive/>:
+      {submitted?<Hint label="Answer locked in" positive/>:
         <p className="privacy"><LockKeyhole/>{host?'Answer on your phone. ':''}Only the total is shown, after 3 or more answers.</p>}
       {host&&<Responses room={room}/>}
       <p className="phone-help">Next, guess how many people said yes.</p>
     </>:<>
-      <h2>How many of the {responses} said yes?</h2>
+      <h2>{room.prompt}</h2>
       <p className="phone-help">Count your own answer too.</p>
       {host?<Responses room={room}/>:<>
-        <div className="predict-grid">{Array.from({length:responses+1},(_,i)=>
-          <button key={i} className={'secondary'+(room.answer===i?' picked':'')} disabled={busy||submitted} onClick={()=>send(i)}>{i}</button>)}</div>
-        <Hint positive={submitted} label={submitted?'Prediction saved':'Tap a number to predict'}/>
+        <NumberPad count={responses+1} picked={room.answer} disabled={busy||submitted} choose={send}/>
+        <Hint positive={submitted} label={submitted?'Prediction locked in':'Tap a number to predict'}/>
       </>}
     </>}
   </>
 }
 
 function Write({room,action,busy}:Props){
-  const [text,setText]=useDraft(room)
+  const [draft,setDraft]=useDraft(room)
+  // A second fact shares the saved draft, after a line break.
+  const [text,second='']=draft.split('\n')
+  const pair=!!room.secondFact
+  const setText=(value:string)=>setDraft(value+(second&&'\n'+second))
+  const setSecond=(value:string)=>setDraft(text+(value&&'\n'+value))
   const host=room.me==='host'
   const fact=room.game==='whosaid'
   const max=fact?100:80
   const caption=fact?'Share a fact':'Write a one-liner'
+  const answered=room.answer!==undefined
+  const send=()=>{
+    if(!busy&&!answered&&text.trim())action({type:'answer',round:room.round,value:text.trim(),second:second.trim()||undefined})
+  }
+  // A half-written fact is personal, so it stays on the phone.
+  useLastCall(room,fact||answered,send)
   const help=fact?'Choose something you’re happy to share. Leave out your name.':'Make it funny. The group will vote for their favorite reply.'
   return <>
     <Prompt title={room.prompt} caption={caption}/>
     {host?<><p className="lead">Write on your phone. {help}</p><Responses room={room}/></>:
-    room.answer!==undefined?<><Hint label={fact?'Fact submitted':'Reply submitted'} positive/><p className="phone-help">Waiting for the others. Get ready to vote.</p></>:
+    room.answer!==undefined?<><Hint label={fact?'Fact sent':'Reply sent'} positive/><p className="phone-help">Next, everyone votes.</p></>:
     <form className="write-entry" onSubmit={e=>{
       e.preventDefault()
-      if(!busy&&text.trim())action({type:'answer',round:room.round,value:text.trim()})
+      send()
     }}>
-      <p>{help}</p>
-      <textarea value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
+      <p>{help}{fact?' It’s only sent when you tap the button.':' If time runs out, we send what you have.'}</p>
+      <textarea {...pair?returnMovesOn:returnSends} value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
         aria-label={fact?'Your fact':'Your reply'} maxLength={max} autoComplete="off"
         placeholder={fact?'I once…':'Your reply'}/>
+      {pair&&<textarea {...returnSends} value={second} onChange={e=>setSecond(e.target.value.replace(/\n+/g,' '))} rows={2}
+        aria-label="A second fact" maxLength={max} autoComplete="off" placeholder="Add another (optional)"/>}
       <div>
-        <span>{text.length} / {max}</span>
-        <button className="primary" disabled={busy||!text.trim()}>Submit {fact?'fact':'reply'}<Send/></button>
+        <span>{pair?'':text.length+' / '+max}</span>
+        <button className="primary" disabled={busy||!text.trim()}>Send {pair&&second.trim()?'facts':fact?'fact':'reply'}<Send/></button>
       </div>
     </form>}
   </>
@@ -84,6 +108,7 @@ function Punchline({room,action,busy}:Props){
   const finalist=playoff&&room.mine!==undefined
   const ranked=room.playoff&&!counts.some(Boolean)?room.playoff.qualified:counts
   const top=Math.max(...ranked)
+  const sole=reveal&&top>0&&ranked.filter(n=>n===top).length===1
   const noVote=choices.length===1 && room.mine===0
   const indexes=choices.map((_,i)=>i)
   // Keep the entire anonymous ballot on each phone. A distant TV can
@@ -105,16 +130,18 @@ function Punchline({room,action,busy}:Props){
         const author=room.players.find(p=>p.id===room.authors?.[i])
         const qualified=room.playoff?.qualified[i]??0
         const inFinal=room.playoff?.finalists.includes(i)
-        if(reveal)return <section key={i} className={'vote reply'+(winner?' winner':'')}>
+        if(reveal)return <section key={i} className={'vote reply'+(winner?' winner'+(sole&&!playoff?' sole':''):'')+(picked?' picked':'')}>
           <span>{line}</span>
-          {author&&<div><Face player={author} small/>
+          {picked&&<span className="your-choice">Your pick</span>}
+          {author&&<div><Face player={author} small me={room.me}/>
+            <Voters room={room} value={i} label={playoff?'Playoff vote by':'Picked by'}/>
             <span className="votes">{winner&&<CheckCircle2 aria-label="Winning reply"/>}{counts[i]+qualified}<Users aria-label="votes"/></span></div>}
           <small className="playoff-total">
             {inFinal?qualified+' first + '+counts[i]+' playoff · ':mine?'Your reply · ':''}{((counts[i]+qualified)*500).toLocaleString()} pts
           </small>
         </section>
         return <button key={i} className={'vote reply'+(picked?' picked':'')+(mine?' own':'')}
-          disabled={host||submitted||busy||mine||finalist}
+          disabled={host||picked||busy||mine||finalist||playoff&&submitted}
           onClick={()=>action({type:'answer',round:room.round,value:i})}>
           <span>{choices.length>4&&<b className="reply-index">{i+1}</b>}{line}</span>
           {picked&&<Check className="chosen"/>}
@@ -134,7 +161,7 @@ function Punchline({room,action,busy}:Props){
       !reveal&&playoff?<Hint positive={submitted||finalist} label={finalist?'Your line made the final! The other players decide.':
         submitted?'Playoff vote locked in':host?'Playoff votes · '+room.jury?.voted+' of '+room.jury?.total+' in':'Pick one finalist. Each vote adds 500 points.'}/>:
       !choices.length?<Hint label="No replies this round."/>:!reveal&&
-      <Hint positive={submitted} label={noVote?'Yours was the only reply. Wait for the others to vote.':submitted?'Vote locked in':host?'Vote on your phone':'Tap a reply to vote'}/>}
+      <Hint positive={submitted} label={noVote?'Yours was the only reply. Wait for the others to vote.':submitted?'You voted. You can still change it.':host?'Vote on your phone':'Tap a reply to vote'}/>}
   </>
 }
 
@@ -143,23 +170,29 @@ function WhoSaid({room,action,busy}:Props){
   const reveal=room.phase==='reveal'
   const submitted=room.answer!==undefined
   const author=room.players.find(p=>p.id===room.author)
+  const voters=Object.entries(room.answers??{}).filter(([id])=>id!==room.author)
+  const caught=voters.filter(([,vote])=>vote===room.author).length
   if(!room.prompt)return <Prompt title="No facts submitted" caption="Round complete"/>
   return <>
     <Prompt title={'“'+room.prompt+'”'} caption={reveal?'Written by '+author?.name:'Who wrote this?'}/>
     {room.isAuthor&&!reveal&&!submitted&&<p className="lead">This one’s yours. Tap any name to keep your cover. Your vote won’t count.</p>}
+    {room.isAuthor&&reveal&&<p className="lead">{!voters.length?'Nobody else voted.':
+      !caught?'You fooled everyone!':caught+' of '+voters.length+' guessed you.'}</p>}
     <div className="poll-grid">{room.players.map(p=>{
       const winner=room.author===p.id
       const picked=room.answer===p.id
       const votes=Object.values(room.answers??{}).filter(value=>value===p.id).length
       return <button key={p.id}
-        className={'vote'+(winner?' winner':'')+(picked?' picked':'')}
-        disabled={host||reveal||submitted||busy}
+        className={'vote'+(winner?' winner':reveal&&!picked?' faded':'')+(picked?' picked':'')}
+        disabled={host||reveal||picked||busy}
         onClick={()=>action({type:'answer',round:room.round,value:p.id})}>
         <Face player={p} small/>
+        <Voters room={room} value={p.id}/>
+        {picked&&reveal&&<span className="your-choice">Your pick</span>}
         {reveal?<span className="votes">{winner&&<CheckCircle2/>}{votes}<Users/></span>:picked&&<Check className="chosen"/>}
       </button>
     })}</div>
-    {!reveal&&<Hint positive={submitted} label={submitted?'Vote locked in':host?'Everyone votes, including the author':'Tap a name to vote'}/>}
+    {!reveal&&<Hint positive={submitted} label={submitted?'You voted. You can still change it.':host?'Vote on your phone. The author votes too.':'Tap a name to vote'}/>}
   </>
 }
 

@@ -1,9 +1,9 @@
 import { games } from '../shared/games.mjs'
-import { customGames, customLimits, questionKey } from '../shared/custom.mjs'
+import { customGames, customLimits, questionKey, twoOptions } from '../shared/custom.mjs'
 import { imposterDeal, randomInt, shuffle, take } from './deal.mjs'
 import { check, cleanText } from './validation.mjs'
 
-function controller(room, seat) {
+export function controller(room, seat) {
   return seat && (seat === room.host || (seat.id === room.remote && room.players.includes(seat)))
 }
 
@@ -15,8 +15,8 @@ function text(value, limit, field) {
 
 // Rebuild each card from just the fields the game uses. Never persist client
 // metadata, authors' names, answer histories or an uploaded object verbatim.
-function cleanCard(game, input, index) {
-  const field = 'Card ' + (index + 1)
+export function cleanCard(game, input, index) {
+  const field = index === undefined ? 'Your card' : 'Card ' + (index + 1)
   const limit = customLimits[game]
   if (game === 'quiz') {
     const question = text(input?.question, limit, field + ' question')
@@ -39,10 +39,11 @@ function cleanCard(game, input, index) {
   }
   const prompt = text(input, limit, field)
   if (game === 'draw') check(/[\p{L}\p{N}]/u.test(prompt), field + ' needs a letter or number to guess.')
+  if (game === 'dilemma') check(twoOptions(prompt), field + ' needs two different options.')
   return prompt
 }
 
-const key = card => typeof card === 'string' ? card.toLowerCase() :
+export const cardKey = card => typeof card === 'string' ? card.toLowerCase() :
   card.question !== undefined ? questionKey(card.question) : card.word.toLowerCase()
 
 export function configureCustom(room, action, seat = room.host, paired = room.settings?.imposter?.closeWords) {
@@ -56,18 +57,19 @@ export function configureCustom(room, action, seat = room.host, paired = room.se
   check(action.mode === 'only' || action.mode === 'mix', 'Choose custom cards only or mix them in.')
   check(Array.isArray(action.cards) && action.cards.length >= 1 && action.cards.length <= customLimits.cards,
     `Add between 1 and ${customLimits.cards} cards.`)
+  /** @type {any[]} */
   const cards = Array.from(action.cards, (card, i) => cleanCard(game, card, i))
   if (game === 'imposter' && paired) {
     check(cards.every(card => card.other), 'Add a second word to every card or choose Classic.')
   }
-  const keys = cards.map(key)
+  const keys = cards.map(cardKey)
   check(new Set(keys).size === cards.length, 'Give every card a different prompt.')
 
   // Editing or reordering a pack preserves its unfinished cycle. A different
   // controller replacing the pack starts with a clean slate.
   const old = room.customPacks?.[game]
   const own = old?.owner === seat.id ? old : undefined
-  const used = (own?.used ?? []).map(i => keys.indexOf(key(own.cards[i]))).filter(i => i >= 0)
+  const used = (own?.used ?? []).map(i => keys.indexOf(cardKey(own.cards[i]))).filter(i => i >= 0)
   room.customPacks ??= {}
   room.customPacks[game] = {
     owner: seat.id, mode: action.mode, cards, used,
@@ -94,6 +96,18 @@ export function customView(room, seat) {
 // Choose the length before the first deal. A custom-only rematch can
 // finish the last few questions without quietly recycling older ones.
 // Mixed packs switch to the built-in deck once every custom card is used.
+// A Custom only pack whose questions have all been asked.
+export const quizSpent = ({ customPacks }) => customPacks?.quiz?.mode === 'only' && customPacks.quiz.used.length >= customPacks.quiz.cards.length
+
+// The host's seat goes by the same id whoever sits in it, and packs can hold
+// answers. Leave them with the person who wrote them.
+export function keepPacks(room, former, heir) {
+  for (const pack of Object.values(room.customPacks ?? {})) {
+    pack.owner = pack.owner === room.host.id ? former : pack.owner === heir ? room.host.id : pack.owner
+  }
+  if (room.playlist) room.playlist.sealed = true
+}
+
 export function beginQuiz(room, restart) {
   const pack = room.customPacks?.quiz
   room.quizTurns = undefined
@@ -122,7 +136,7 @@ function draw(pack, batch, exclude) {
   }
   const previous = pack.used.at(-1)
   if (pack.used.length === pack.cards.length) pack.used = []
-  const unused = pack.cards.map((_, i) => i).filter(i => !pack.used.includes(i) && !exclude?.has(key(pack.cards[i])))
+  const unused = pack.cards.map((_, i) => i).filter(i => !pack.used.includes(i) && !exclude?.has(cardKey(pack.cards[i])))
   if(!unused.length)return
   const fresh = unused.filter(i => i !== previous && !batch?.has(i))
   const choices = fresh.length ? fresh : unused.filter(i => i !== previous)
@@ -141,11 +155,15 @@ export function takeCustom(room) {
   if (room.game === 'flip') {
     const marks = room.performance?.marks ?? []
     if (pack.mode === 'only' && marks.length >= pack.cards.length) return
-    exclude = new Set(marks.map(mark => key(mark.word)))
-    if (room.performance?.lastWord) exclude.add(key(room.performance.lastWord))
+    exclude = new Set(marks.map(mark => cardKey(mark.word)))
+    if (room.performance?.lastWord) exclude.add(cardKey(room.performance.lastWord))
   }
   const card = draw(pack, undefined, exclude)
-  if (card === undefined) return
+  if (card !== undefined) return dealCustom(room, card)
+}
+
+// Turn a written card into the round its game expects.
+export function dealCustom(room, card) {
   switch (room.game) {
     case 'quiz': {
       const order = shuffle([0, 1, 2, 3])
@@ -156,6 +174,9 @@ export function takeCustom(room) {
     }
     case 'imposter': return imposterDeal(room, card)
     case 'sync': return { prompt: card, matches: [] }
+    case 'readroom': return { stage: 'raise', prompt: card }
+    case 'dilemma': return twoOptions(card)
+    case 'photo':
     case 'punchline': return { prompt: card, stage: 'write' }
     case 'mime': return { word: card }
     case 'flip': return { word: card, category: 'Custom' }

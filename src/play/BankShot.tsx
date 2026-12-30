@@ -6,6 +6,7 @@ import {play} from '../sound'
 import type {Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './bank.css'
 
 type Rink=NonNullable<Room['rink']>
@@ -93,6 +94,9 @@ function Setup({room,busy,action}:Props){
   const locked=typeof room.answer==='number'
   const editing=!host&&!locked
   const shot=locked?Number(room.answer):validShot(Number(draft))?Number(draft):packShot(0,50)
+  const lock=()=>{if(!locked&&!busy)action({type:'answer',value:shot,round:room.round})}
+  // Only an aimed shot counts, never the starting position.
+  useLastCall(room,locked||!draft,lock)
   const {angle,power}=readShot(shot)
   const guide=shoot(rink,shot)!
   // Only preview the start of a shot. Aiming helps with the first rail
@@ -104,8 +108,8 @@ function Setup({room,busy,action}:Props){
       <g transform={'translate('+start.x+' '+start.y+')'}><Puck avatar={me?.avatar}/></g>
     </RinkView>
     <div className="bank-info">
-      <h1>{host?rink.name:locked?'Shot locked':'Aim for the target'}</h1>
-      {host?<><p>Tap the rink to aim, choose your power and lock in. Bounce off the red bumpers or the rails.</p>
+      <h1>{host?rink.name:locked?'Shot locked in':'Aim for the target'}</h1>
+      {host?<><p>Tap the rink to aim, choose your power and lock in. Bounce off the round bumpers or the rails.</p>
         <p className="bank-bonus"><Target/>Closest puck gets 250 extra points</p>
       </>:locked?<><p role="status"><Lock/>{angleText(angle)} · {power}% power</p><p>Everyone shoots together.</p></>:<>
         <p>Tap or drag to aim. Bounce off the rails and bumpers.</p>
@@ -115,7 +119,7 @@ function Setup({room,busy,action}:Props){
             onChange={e=>setDraft(String(packShot(angle,Number(e.target.value))))}/>
         </label>
         <button className="primary bank-lock" disabled={busy}
-          onClick={()=>action({type:'answer',value:shot,round:room.round})}><Check/>Lock shot</button>
+          onClick={lock}><Check/>Lock in shot</button>
       </>}
     </div>
   </div>
@@ -186,7 +190,7 @@ function Race({room,repeat,again}:{room:Room;repeat:boolean;again:()=>void}){
         {lanes.map(s=>{
           const {x,y}=moving?start:s.frames[s.frames.length-1]
           return <g key={s.id} data-puck="" transform={'translate('+x+' '+y+')'}
-            opacity={(moving&&!host&&own&&s!==own)||(!moving&&s!==selected) ? .48 : 1}>
+            opacity={(moving&&!host&&own&&s!==own)||(!moving&&s!==selected&&!s.closest) ? .48 : 1}>
             <Puck avatar={s.player.avatar}/>
           </g>
         })}
@@ -200,9 +204,9 @@ function Race({room,repeat,again}:{room:Room;repeat:boolean;again:()=>void}){
       <h1 aria-live="polite">{heading}</h1>
       {!top?<p>Lock your shot before time runs out.</p>:moving?
         <p>{rink.name} · {lanes.length} {lanes.length===1?'puck':'pucks'}</p>:<>
-          <p>{!host&&!own?'You missed this shot. ':''}{top.distance} cm from centre · +250 bonus</p>
+          <p>{!host&&!own?'You missed this shot. ':''}{top.distance} cm from center · +250 bonus</p>
           <div className={'bank-ranks'+(lanes.length>6?' long':'')} role="group" aria-label="Show a puck’s path">
-            {rows.map(s=><button key={s.id} aria-pressed={s===selected} onClick={()=>choose(s.id)}
+            {rows.map(s=><button key={s.id} className={s.closest?'closest':undefined} aria-pressed={s===selected} onClick={()=>choose(s.id)}
               aria-label={'Show '+s.player.name+'’s path, '+s.distance+' cm, '+s.gain+' points'}>
               <Avatar index={s.player.avatar} size={25}/><b>{s.id===room.me?'You':s.player.name}</b>
               {s.closest&&<Crown/>}<strong>{s.distance} cm</strong>

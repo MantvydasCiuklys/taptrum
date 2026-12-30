@@ -2,6 +2,17 @@ import { take } from './deal.mjs'
 import { check } from './validation.mjs'
 import { secondsFor } from '../shared/timing.mjs'
 
+// Saved groups get one settled result. A provisional tie may shrink several
+// times before the host shares the win or one leader wins outright.
+export function saveOutcome(room) {
+  const entry = room.night?.games[0]
+  if (!room.recorded || !entry || entry.saved || entry.instance !== room.gameInstance) return
+  const players = room.players.filter(p => p.token !== null && room.finishers.includes(p.id))
+  const winners = players.filter(p => p.recentWins?.includes(entry.number))
+  room.recorded({ game: entry.game, instance: entry.instance, players, winners })
+  entry.saved = true
+}
+
 export function offerTiebreak(room, leaders) {
   if (leaders.length < 2 || room.sharedPhone || room.flipTeams || ['bill','cross'].includes(room.game)) return
   room.tiebreak = { stage: 'offer', attempt: 0, leaders: leaders.map(p => p.id) }
@@ -41,9 +52,9 @@ export function submitTiebreak(room, player, value) {
 export function finishTiebreak(room) {
   const tie = room.tiebreak
   check(room.phase === 'final' && tie?.stage === 'answer', 'This tiebreaker is closed.')
-  const distances = Object.entries(tie.guesses).map(([id,value]) => [id, Math.abs(value - tie.card.answer)])
-  const best = Math.min(...distances.map(([,distance]) => distance))
-  const closest = distances.filter(([,distance]) => distance === best).map(([id]) => id)
+  const distances = Object.entries(tie.guesses).map(([id, value]) => ({ id, distance: Math.abs(Number(value) - tie.card.answer) }))
+  const best = Math.min(...distances.map(entry => entry.distance))
+  const closest = distances.filter(entry => entry.distance === best).map(entry => entry.id)
   if (closest.length) {
     // recordGame already granted each tied player exactly one win.
     // Remove only eliminated players' credit for this specific match.
@@ -58,11 +69,13 @@ export function finishTiebreak(room) {
     tie.leaders = closest
   }
   tie.stage = tie.leaders.length === 1 ? 'done' : 'tied'
+  if (tie.stage === 'done') saveOutcome(room)
 }
 
 export function keepTie(room) {
   check(tiebreakPending(room) && room.tiebreak.stage !== 'answer', 'This tiebreaker is closed.')
   room.tiebreak.stage = 'done'
+  saveOutcome(room)
 }
 
 export function tiebreakView(room, seat) {

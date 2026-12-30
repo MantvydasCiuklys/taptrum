@@ -2,11 +2,12 @@
 .cab-map{display:block;width:100%;height:auto;border-radius:22px;overflow:hidden;background:#272937}
 .cab-board{display:grid;grid-template-columns:1.26fr 1fr;align-items:center;text-align:left;gap:clamp(20px,3vw,54px)}
 .cab-board>div{min-width:0}
-.cab-crew,.cab-crew>div,.cab-leads,.cab-leads span,.cab-label,.cab-chart>div,.cab-chart :is(b,span),.cab-lock{
+.cab-crew,.cab-crew>div,.cab-label,.cab-chart>div,.cab-chart :is(b,span),.cab-lock{
   display:flex;align-items:center;gap:9px
 }
-.cab-leads{margin-top:16px;justify-content:center;gap:12px 24px;flex-wrap:wrap;font-size:16px}
-.cab-leads span{min-width:0;overflow-wrap:anywhere}
+.cab-leads{list-style:none;display:grid;gap:11px;margin:18px 0 0;padding:0;font-size:18px;font-weight:560;color:#e4e4ea}
+.cab-leads li{display:flex;align-items:center;gap:10px;min-width:0;overflow-wrap:anywhere}
+.cab-leads svg{flex:none}
 .cab-flight{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
   margin:16px auto 0;max-width:430px;color:#c6c6d0;font-size:16px;font-weight:560
@@ -61,8 +62,8 @@
 .cab-lock{font-size:14px;color:var(--text);margin-top:18px}
 .cab-lock svg{width:17px;height:17px}
 .cab-car{transform:translate(330px,341px)}
-.cab-left{transform:translate(236px,200px) rotate(-90deg)}
-.cab-right{transform:translate(424px,200px) rotate(90deg)}
+.cab-left{transform:translate(268px,200px) rotate(-90deg)}
+.cab-right{transform:translate(392px,200px) rotate(90deg)}
 .cab-ahead{transform:translate(330px,122px)}
 @media(prefers-reduced-motion:no-preference){
  .cab-wait{animation:cab-arrive 1s ease-out both}
@@ -77,7 +78,7 @@
    37%{transform:translate(330px,278px);animation-timing-function:linear}
    49%{transform:translate(calc(330px + 6px * var(--side)),248px) rotate(calc(23deg * var(--side)));animation-timing-function:linear}
    61%{transform:translate(calc(330px + 23px * var(--side)),223px) rotate(calc(45deg * var(--side)));animation-timing-function:linear}
-   73%{transform:translate(calc(330px + 48px * var(--side)),206px) rotate(calc(68deg * var(--side)));animation-timing-function:ease-out}
+   73%{transform:translate(calc(330px + 42px * var(--side)),206px) rotate(calc(68deg * var(--side)));animation-timing-function:ease-out}
  }
 }
 .sample-side.host .cab-board,.player .cab-board{display:block}
@@ -127,3 +128,5 @@
  .cab-console .cab-chart>div{min-height:42px}
  .cab-console .cab-buttons button{min-height:65px;gap:4px}
 }
+
+.match.host .cab-crew small{font-size:16px}

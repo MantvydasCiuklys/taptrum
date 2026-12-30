@@ -1,7 +1,9 @@
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import {ArrowRight, Check, PenLine, PencilLine} from 'lucide-react'
-import {Face,type Props} from '../players'
+import {Face,Voters,type Props} from '../players'
 import {Hint,useVisibleAction} from './controls'
+import {returnCloses} from './returnKey'
 import './edit.css'
 
 function Story({template,details,focus,original}:{
@@ -30,6 +32,10 @@ export default function OneEdit({room,busy,action}:Props){
   const host=room.me==='host'
   const answered=room.answer!==undefined
   const choices=room.choices!
+  const replacement=invent?value.trim():undefined
+  const ready=picked!==undefined&&(!invent||!!replacement&&replacement.toLowerCase()!==choices[picked].toLowerCase())
+  const share=()=>{if(ready&&!busy)action({type:'answer',value:picked,replacement,round:room.round})}
+  useLastCall(room,!editing||!mine||answered,share)
   if(editing&&!mine)return <div className="story-wait">
     <PenLine className="story-symbol"/>
     <span className="kicker">The storyteller</span>
@@ -38,8 +44,6 @@ export default function OneEdit({room,busy,action}:Props){
   </div>
   if(editing) {
     const decoys=room.decoys!
-    const replacement=invent?value.trim():undefined
-    const ready=picked!==undefined&&(!invent||!!replacement&&replacement.toLowerCase()!==choices[picked].toLowerCase())
     return <section className="story-edit">
       <span className="kicker">Your true story · Choose one change</span>
       <Story template={room.prompt} details={choices} focus={picked}/>
@@ -50,11 +54,11 @@ export default function OneEdit({room,busy,action}:Props){
         </button>)}
       </div>
       {picked!==undefined&&(invent?<label className="edit-custom">Replace “{choices[picked]}” with
-        <input autoFocus maxLength={36} placeholder="Your version" value={value} onChange={e=>saveEdit(picked+'+'+e.target.value)}/>
+        <input {...returnCloses} autoFocus maxLength={36} placeholder="Your version" value={value} onChange={e=>saveEdit(picked+'+'+e.target.value)}/>
         <button className="text-button" onClick={()=>saveEdit(picked+'-'+value)}>Use suggestion</button>
       </label>:<button className="text-button" onClick={()=>saveEdit(picked+'+'+value)}><PencilLine/>Write your own instead</button>)}
       <button ref={submit} className="primary share-story" disabled={busy||!ready}
-        onClick={()=>{if(picked!==undefined)action({type:'answer',value:picked,replacement,round:room.round})}}>
+        onClick={share}>
         Show edited story<ArrowRight/>
       </button>
     </section>
@@ -66,6 +70,7 @@ export default function OneEdit({room,busy,action}:Props){
     <span className="kicker">{reveal?'The true story':story+' · One detail is false'}</span>
     <Story template={room.prompt} details={choices} focus={reveal||mine?room.correct:undefined} original={room.original}/>
     {reveal&&<p className="fact">{room.fact}</p>}
+    {host&&!reveal&&!room.automatic&&!room.practice&&<p className="read-aloud">{editor.name}, read your story out loud.</p>}
     {mine&&!reveal?<Hint label={room.automatic?'Taptrum picked a change. The others are voting.':'Read your version out loud. Defend the highlighted detail.'} positive/>:<>
       {!reveal&&<p className="edit-instruction">{answered?'Vote locked in':'Which part was changed?'}</p>}
       <div className="edit-votes">{choices.map((detail,i)=>{
@@ -76,12 +81,14 @@ export default function OneEdit({room,busy,action}:Props){
           disabled={host||reveal||busy||answered||mine} onClick={()=>action({type:'answer',value:i,round:room.round})}>
           <span>{'ABC'[i]}</span><b>{correct?<s>{detail}</s>:detail}</b>
           {picked&&<Check aria-label="Your pick"/>}
+          <Voters room={room} value={i}/>
           {reveal&&<small>{votes} {votes===1?'vote':'votes'}</small>}
         </button>
       })}</div>
     </>}
     {reveal&&<div className="edit-final">{!room.automatic&&<Face player={editor} small/>}
-      <span>{found} of {tally.length} spotted the edit</span>
+      <span>{room.automatic||!tally.length?found+' of '+tally.length+' spotted the edit':
+        found===tally.length?'fooled nobody':<>fooled {tally.length-found} of {tally.length}{!!editor.gain&&<b className="positive"> +{editor.gain.toLocaleString()}</b>}</>}</span>
     </div>}
   </section>
 }

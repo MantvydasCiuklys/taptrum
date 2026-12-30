@@ -47,6 +47,17 @@ export function brainClue(raw, word, aliases = []) {
   return { text }
 }
 
+// Validate the pair together, including spelling and plural variants. One
+// player can contribute to two matches but can never manufacture their own.
+export function brainPair(first, second, word, aliases = []) {
+  const left = brainClue(first, word, aliases)
+  const right = brainClue(second, word, aliases)
+  if (!left.text) return { field:1, error:left.error }
+  if (!right.text) return { field:2, error:right.error }
+  if (key(left.text) === key(right.text)) return { field:2, error:'Choose two different clues.' }
+  return { texts:[left.text,right.text] }
+}
+
 export function brainGuess(raw) {
   const text = cleanText(raw, brainLimit)
   return text && letters(text) ? text : ''
@@ -62,9 +73,14 @@ export function mergeClues(entries) {
   for (const { id, text } of entries) {
     const code = key(text)
     if (!clues.has(code)) clues.set(code, { text, authors:[] })
-    clues.get(code).authors.push(id)
+    const { authors } = clues.get(code)
+    if (!authors.includes(id)) authors.push(id)
   }
   const groups = [...clues.values()]
-  const kept = groups.filter(group => group.authors.length === 1).map(group => group.text)
-  return { kept, groups, removed:entries.length - kept.length }
+  const matches = groups.filter(group => group.authors.length > 1)
+  // The server shuffles individual entries before grouping. If no pair
+  // matched, the first is a random lifeline. It earns no matching bonus.
+  const rescue = groups.length > 0 && !matches.length
+  const kept = (rescue ? [groups[0]] : matches).map(group => group.text)
+  return { kept, groups, rescue, removed:groups.length - kept.length }
 }

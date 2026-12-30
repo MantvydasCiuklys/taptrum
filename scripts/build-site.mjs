@@ -21,7 +21,8 @@ const files={}
 for(const path of await readdir(htmlDir,{recursive:true})){
   const mime=types[extname(path)]
   if(!mime)continue
-  files['/'+path]=[mime,(await readFile(htmlDir+'/'+path)).toString('base64')]
+  // Windows lists nested files with backslashes, but the shell requests URLs.
+  files['/'+path.replaceAll('\\','/')]=[mime,(await readFile(htmlDir+'/'+path)).toString('base64')]
 }
 if(!files['/index.html']) throw Error('Missing HTML shell')
 const moduleText = worker.code.replace(/export\s*\{\s*(\w+)\s+as\s+default\s*\};?/,'const api = $1;')

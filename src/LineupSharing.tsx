@@ -28,7 +28,7 @@ function GameOrder({ids,family,update}:{ids:Game[];family:boolean;update?:(ids:G
       {family&&<span><ShieldCheck/>Family mode</span>}
     </div>
     <ol className="shared-order" aria-live={update?'polite':undefined}>{ids.map((id,i)=><li key={i}>
-      <span>{i+1}</span><GameArt id={id}/><strong>{games[id].title}</strong>
+      <span>{i+1}</span><GameArt id={id} size="thumb"/><strong>{games[id].title}</strong>
       {update&&ids.length>1&&<div className="order-tools">
         <button className="icon" aria-disabled={!i} aria-label={'Move '+games[id].title+' earlier'}
           title="Move earlier" onClick={()=>earlier(i)}><ArrowUp/></button>
@@ -164,7 +164,7 @@ export function SavedOrders({family,busy,launch,hidden,filters}:StartPlan&{hidde
   return <section className="saved-orders">
     <h2>Saved lineups</h2>
     <div>{eligible.map((item,i)=><button key={i} aria-haspopup="dialog" onClick={()=>select(item)}>
-      <GameArt id={item.games[0]}/>
+      <GameArt id={item.games[0]} size="thumb"/>
       <span><strong>{item.title}</strong><small>{item.games.length} {item.games.length===1?'game':'games'} · {Math.max(...item.games.map(id=>games[id].min))}–12 players</small></span>
       <ChevronRight/>
     </button>)}</div>

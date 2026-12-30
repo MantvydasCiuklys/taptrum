@@ -1,4 +1,5 @@
-import {ArrowRight,AudioLines,Check,CheckCheck,Mic,Plus,SkipForward,Trophy} from 'lucide-react'
+import {useEffect,useState} from 'react'
+import {ArrowRight,AudioLines,Check,CheckCheck,Mic,Plus,SkipForward,Trophy,X} from 'lucide-react'
 import {Face,type Props} from '../players'
 import type {Crossing,Room} from '../protocol'
 import './cross.css'
@@ -30,7 +31,7 @@ function Team({room,side,final=false}:View&{side:number;final?:boolean}){
     <h2>
       <Mark side={side}/>{names[side]}
       {ids.includes(room.me)&&<small>You</small>}
-      <b aria-label={squares(count)}>{count}</b>
+      <b role="img" aria-label={squares(count)}>{count}</b>
     </h2>
     <div className="cross-members">
       {ids.map(id=>{
@@ -39,7 +40,7 @@ function Team({room,side,final=false}:View&{side:number;final?:boolean}){
         const speaking=!final&&game.speaker===id
         const judging=!final&&game.judge===id
         return <div key={id}>
-          <Face player={player} small/>
+          <Face player={player} small me={room.me}/>
           {speaking&&<Mic aria-label="Speaker"/>}
           {judging&&<CheckCheck aria-label="Judge"/>}
         </div>
@@ -142,15 +143,27 @@ function Controls({room,busy,action}:Props){
   const game=room.cross!
   const {speaker,judge}=game
   const host=room.me==='host'
-  const pass=<button className="secondary" disabled={busy}
+  // The judge often speaks next, and a second tap on "Yes" would land here.
+  const [fresh,settle]=useState(true)
+  useEffect(()=>{
+    settle(true)
+    const timer=window.setTimeout(()=>settle(false),900)
+    return ()=>window.clearTimeout(timer)
+  },[room.round,room.stage])
+  const pass=<button className="secondary" disabled={busy||fresh}
     onClick={()=>action({type:'cross',round:room.round,op:'pass',slot:game.slot})}><SkipForward/>Pass</button>
   if(room.stage==='pick')return <div className="cross-foot">
     <Previous game={game}/>
     {room.me===speaker&&pass}
   </div>
-  const accept=<button className={host?'secondary':'primary'} disabled={busy}
+  const accept=<button className="secondary" disabled={busy}
     onClick={()=>action({type:'cross',round:room.round,op:'accept',slot:game.slot})}><Check/>Accept word</button>
-  if(room.me===judge)return <div className="cross-foot"><div className="cross-choice">{pass}{accept}</div></div>
+  if(room.me===judge)return <div className="cross-foot"><div className="cross-choice">
+    <button className="secondary" disabled={busy}
+      onClick={()=>action({type:'cross',round:room.round,op:'pass',slot:game.slot})}><X/>No, next team</button>
+    <button className="primary" disabled={busy}
+      onClick={()=>action({type:'cross',round:room.round,op:'accept',slot:game.slot})}><Check/>Yes, it fits</button>
+  </div></div>
   return <div className="cross-foot">
     <p><Person room={room} id={judge}/> checks the word.</p>
     {host&&!room.practice&&accept}

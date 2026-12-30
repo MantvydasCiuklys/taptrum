@@ -1,3 +1,4 @@
+import {GuessLine} from './GuessLine'
 import {useEffect,useRef,useState} from 'react'
 import {Fingerprint,Timer,Trophy} from 'lucide-react'
 import {Face,type Props} from '../players'
@@ -7,6 +8,7 @@ import {Responses} from './Responses'
 export default function Interval({room,action,busy}:Props){
   const start=useRef<{time:number;source:number|string}|null>(null)
   const [pressed,hold]=useState(false)
+  const [slipped,slip]=useState(false)
   const target=room.targetMs??0
   const time=(target/1000).toFixed(1)+' seconds'
   useEffect(()=>{
@@ -24,12 +26,14 @@ export default function Interval({room,action,busy}:Props){
     }).sort((a,b)=>a.diff-b.diff)
     return <>
       <Prompt title={time} caption="Target"/>
+      {room.me==='host'&&<GuessLine answer={target} ends={['Too short','Too long']}
+        scores={result.flatMap(({player,ms})=>typeof ms==='number'?[{p:player,n:ms}]:[])}/>}
       <div className="timing-results">{result.map(({player,ms,diff})=>
-        <div key={player.id} className={player.gain?'winner':''}>
-          <Face player={player} small/>
+        <div key={player.id} className={player.gain>=1000?'winner':''}>
+          <Face player={player} small me={room.me}/>
           {typeof ms==='number'?<>
             <span>{(ms/1000).toFixed(3)}s</span>
-            <strong>{diff===0?'Exact':diff+' ms off'}{!!player.gain&&<Trophy/>}</strong>
+            <strong>{diff===0?'Exact':(diff/1000).toFixed(diff<10?3:2)+' s off'}{player.gain>=1000&&<Trophy/>}</strong>
           </>:<span>Missed</span>}
         </div>)}</div>
     </>
@@ -51,7 +55,11 @@ export default function Interval({room,action,busy}:Props){
     const since=start.current.time
     start.current=null
     hold(false)
-    if(time!==undefined)action({type:'answer',round:room.round,value:Math.max(0,Math.round(time-since))})
+    if(time===undefined)return
+    // A tap is a slip, not a guess. Every target is far longer.
+    const brief=time-since<400
+    slip(brief)
+    if(!brief)action({type:'answer',round:room.round,value:Math.max(0,Math.round(time-since))})
   }
   return <div className="hold-game">
     <Prompt title={time} caption="Hold for"/>
@@ -82,7 +90,8 @@ export default function Interval({room,action,busy}:Props){
         }}>
         <Fingerprint/>{pressed?'Release to stop':'Hold here'}
       </button>
-      <p className="phone-help">One try. Release when the time feels right.</p>
+      {slipped&&!pressed?<p className="phone-help too-short" role="alert">Too short. Press and hold the button.</p>:
+        <p className="phone-help">One try. Release when the time feels right.</p>}
     </>}
   </div>
 }

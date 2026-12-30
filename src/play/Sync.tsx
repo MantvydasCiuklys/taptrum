@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {useLastCall} from './useLastCall'
 import {useDraft} from './useDraft'
 import {Check,Merge,Send,Undo2} from 'lucide-react'
 import {Modal,ModalTitle} from '../Dialog'
@@ -41,7 +42,7 @@ function Review({room,busy,action}:Props){
       <div className="review-answers">
         {groups.map((group,i)=><button key={group.ids[0]} className="secondary" disabled={busy} aria-pressed={indexes.includes(i)} onClick={()=>toggle(i)}>
           <span>{indexes.includes(i)&&<Check/>}</span>
-          <b>{group.variants?.join(' / ')??group.text}</b>
+          <b>{[group.text,...group.also??[]].join(' · ')}</b>
           <small>{group.ids.length===1?'1 player':group.ids.length+' players'}</small>
         </button>)}
       </div>
@@ -62,6 +63,11 @@ export default function Sync({room,busy,action}:Props){
   const [value,setValue]=useDraft(room)
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
+  const locked=room.answer!==undefined
+  const send=()=>{
+    if(value.trim()&&!busy&&!locked)action({type:'answer',round:room.round,value:value.trim()})
+  }
+  useLastCall(room,locked,send)
   const groups=room.matches??[]
   const biggest=groups[0]?.ids.length??0
   const all=biggest>1&&biggest===room.players.length
@@ -71,12 +77,12 @@ export default function Sync({room,busy,action}:Props){
   const {visible,index,pages}=useDisplayPages(room,shown,room.tvDistance?4:6,3900)
   const results=(items:typeof groups)=><div className="pair-groups">{items.map(group=>
     <section key={group.ids[0]} className={group.ids.length>1?'matched':''}>
-      <h3>{room.display&&group.variants&&group.variants.join(' / ').length>72?
-        group.text+' + '+(group.variants.length-1)+' more':group.variants?.join(' / ')??group.text}</h3>
+      <h3>{room.display&&group.also&&[group.text,...group.also].join(' · ').length>72?
+        group.text+' + '+group.also.length+' more':[group.text,...group.also??[]].join(' · ')}</h3>
       <div>{room.players.filter(p=>group.ids.includes(p.id)).map(p=>
-        <Face key={p.id} player={p} small/>
+        <Face key={p.id} player={p} small me={room.me}/>
       )}</div>
-      {group.ids.length>1&&<b>+{(group.ids.length-1)*250} each</b>}
+      {group.ids.length>1&&<b>+{((group.ids.length-1)*250).toLocaleString()} each</b>}
     </section>
   )}</div>
   const caption=reveal?(all?'Everyone matched!':biggest>1?'The matches':biggest?'No matches this time':'No answers this time'):'Think alike'
@@ -90,14 +96,14 @@ export default function Sync({room,busy,action}:Props){
         {results(more)}
       </details>}
     </>:host?<><p className="lead">{intro}</p><Responses room={room}/></>:
-    room.answer!==undefined?<><Hint label="Answer locked in" positive/>
+    locked?<><Hint label="Answer locked in" positive/>
       <p className="phone-help">Waiting to see who matched…</p></>:
     <form className="sync-entry" onSubmit={e=>{
       e.preventDefault()
-      if(value.trim()&&!busy)action({type:'answer',round:room.round,value:value.trim()})
+      send()
     }}>
-      <p>{intro}</p>
-      <input placeholder="One short answer" aria-label="Your answer" maxLength={36} autoComplete="off"
+      <p>{intro} If time runs out, we send what you have.</p>
+      <input placeholder="One short answer" aria-label="Your answer" maxLength={36} autoComplete="off" enterKeyHint="send"
         value={value} onChange={e=>setValue(e.target.value)}/>
       <button className="primary" disabled={busy||!value.trim()}>Lock in<Send/></button>
     </form>}

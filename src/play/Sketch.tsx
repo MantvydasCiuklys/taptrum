@@ -52,6 +52,11 @@ export default function Sketch(props:Props & {socket?:Socket;onPracticeDraw?:(pi
   }
   if(reveal&&!room.word)return <Prompt title="Turn skipped" caption="The round ended before a word was picked"/>
 
+  // Afterwards, the order people got it in matters more than the last misses.
+  const latest=room.guesses?.slice(isHost?-6:-3).reverse()??[]
+  const solvers=room.guesses?.filter(g=>g.correct)??[]
+  const shown=reveal&&solvers.length?solvers:latest
+
   return <>
     <h1 className="draw-title">{reveal?<>The word was <b>{room.word}</b></>:isArtist?<>Draw <b data-word>{room.word}</b></>:artistName+' is drawing'}</h1>
     <div className="draw-grid">
@@ -61,12 +66,12 @@ export default function Sketch(props:Props & {socket?:Socket;onPracticeDraw?:(pi
       <div className="guess-side">
         {!isArtist&&!isHost&&!reveal&&<GuessForm {...props}/>}
         {isArtist&&!reveal&&<p className="artist-hint">No letters or numbers.</p>}
-        {isHost&&<h3>Live guesses</h3>}
+        {isHost&&<h3>{room.phase==='reveal'?'Guesses':'Live guesses'}</h3>}
         <div className="guesses" aria-live="polite">
           {!room.guesses?.length&&isHost&&<p>{reveal?'No guesses this round.':'Waiting for guesses…'}</p>}
-          {room.guesses?.slice(isHost?-6:-3).reverse().map((g,i)=>{
+          {shown.map((g,i)=>{
             const player=room.players.find(p=>p.id===g.id)!
-            return <div key={i}><Avatar index={player.avatar} size={29}/><span><strong>{player.name}</strong> {g.correct?<b className="correct-guess">got it!</b>:<span>{g.text||'tried a guess'}</span>}</span></div>
+            return <div key={i}><Avatar index={player.avatar} size={29}/><span><strong>{player.name}</strong> {g.correct?<b className="correct-guess">{reveal?i===0?'got it first!':'got it':'got it!'}</b>:<span>{g.text||'tried a guess'}</span>}</span></div>
           })}
         </div>
         {reveal&&canvas&&(isArtist||room.posterOK)&&<div className="drawing-poster">

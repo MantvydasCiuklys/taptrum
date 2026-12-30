@@ -1,8 +1,10 @@
+import {useState} from 'react'
 import {Check, Link2, MapPin, Send, X} from 'lucide-react'
 import {clueLimit,linkClue,linkGuess} from '../../shared/links.mjs'
 import type {Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import {Hint} from './controls'
 import './links.css'
 
@@ -22,20 +24,25 @@ function WriteLink({room,busy,action}:Props){
   const [draft,edit]=useDraft(room)
   const {text,error}=linkClue(draft,places)
   const locked=room.answer!==undefined
+  const [sent,mark]=useState('')
+  // The message about a clue someone else used fades, so keep the reason here.
+  const taken=!!text&&sent===text&&!busy&&!locked
+  const send=()=>{if(text&&!busy&&!locked){mark(text);action({type:'answer',value:text,round:room.round},()=>mark(''))}}
+  useLastCall(room,locked,send)
   return <div className="link-write">
     <h1>Your secret pair</h1>
     <Pair pair={pair!} places={places}/>
     {locked?<><h2>{room.answer}</h2><Hint label="Clue sent" positive/></>:
       <form onSubmit={e=>{
         e.preventDefault()
-        if(text&&!busy)action({type:'answer',value:text,round:room.round})
+        send()
       }}>
         <label htmlFor="connect-clue">What connects both places?</label>
         <div><input id="connect-clue" placeholder="Write a short clue" value={draft} maxLength={clueLimit}
           autoComplete="off" enterKeyHint="send" onChange={e=>edit(e.target.value)}/>
           <button className="primary" aria-label="Send clue" disabled={!text||busy}><Send/></button></div>
-        <p aria-live="polite" className={error&&draft.trim()?'link-error':''}>
-          {draft.trim()&&error?error:'Leave the place names out.'}<span>{draft.length}/{clueLimit}</span>
+        <p aria-live="polite" className={taken||error&&draft.trim()?'link-error':''}>
+          {taken?'That clue didn’t go in. Someone may have used it, so try another.':draft.trim()&&error?error:'Leave the place names out.'}<span>{draft.length}/{clueLimit}</span>
         </p>
       </form>}
     <p className="other-places">The other places</p>
@@ -49,7 +56,12 @@ function Decode({room,busy,action}:Props){
   const locked=room.answer!==undefined
   const picks=String(locked?room.answer:draft).split(',')
   const value=picks.map(pair=>[...pair].sort().join('')).join(',')
-  const valid=linkGuess(value,clues.length)
+  const valid=!!linkGuess(value,clues.length)?.every(Boolean)
+  const lock=()=>{if(valid&&!busy&&!locked)action({type:'answer',round:room.round,value})}
+  useLastCall(room,locked,()=>{
+    const done=clues.map((_,i)=>value.split(',')[i]??'').map(pair=>pair.length===2?pair:'').join(',')
+    if(linkGuess(done,clues.length)&&!busy&&!locked)action({type:'answer',round:room.round,value:done})
+  })
   function toggle(j:number,i:number){
     const digit=String(i)
     const next=clues.map((_,index)=>picks[index]??'')
@@ -58,10 +70,10 @@ function Decode({room,busy,action}:Props){
     edit(next.join(','))
   }
   return <div className="link-solve">
-    <h1>{locked?'Pairs locked':'Pick two places per clue'}</h1>
+    <h1>{locked?'Pairs locked in':'Pick two places per clue'}</h1>
     {clues.map((clue,j)=><div key={j} className="clue-choice" role="group" aria-label={clue}>
       <h2>{clue}</h2>
-      {locked?<Pair places={places} pair={picks[j]}/>:<div className="place-options">
+      {locked?picks[j]?<Pair places={places} pair={picks[j]}/>:<p>No guess</p>:<div className="place-options">
         {places.map((place,i)=>{
           const picked=picks[j]?.includes(String(i))??false
           return <button key={i} className={'place-'+i} aria-pressed={picked} disabled={busy} onClick={()=>toggle(j,i)}>
@@ -71,8 +83,8 @@ function Decode({room,busy,action}:Props){
       </div>}
     </div>)}
     {!locked?<button className="primary" disabled={!valid||busy}
-      onClick={()=>action({type:'answer',round:room.round,value})}><Link2/>{clues.length===1?'Lock pair':'Lock pairs'}</button>:
-      <p>Waiting for the other guesses.</p>}
+      onClick={lock}><Link2/>{clues.length===1?'Lock in pair':'Lock in pairs'}</button>:
+      null}
   </div>
 }
 
@@ -90,7 +102,7 @@ function Report({room}:{room:Room}){
       <div><span>{personal?'Your clue':names.get(item.id)}</span>
         {choice?<b className={got?'hit':'missed'}>{got?<><Check/>+500</>:<><X/>Missed</>}</b>:
         personal&&item.solves>0?<b className="hit"><Check/>+500</b>:
-        <b>{item.attempts?item.solves+'/'+item.attempts+' solved':'No guesses'}</b>}</div>
+        <b className={item.solves?'hit':undefined}>{item.attempts?item.solves+'/'+item.attempts+' solved'+(item.solves?' · +500':''):'No guesses'}</b>}</div>
       <h2>{item.text}</h2>
       <Pair places={places} pair={item.pair}/>
       {choice&&!got&&<small>You picked {places[Number(choice[0])]} and {places[Number(choice[1])]}.</small>}
@@ -117,8 +129,8 @@ export default function LinkPair(props:Props){
         <p>{writing?'Write a clue on your phone. For example, salt could link a kitchen and a beach.':
           clues?'You sent the only clue. See if someone solves it.':'Match each clue on your phone to two places.'}</p>
         <div className="link-places">{places.map((place,i)=>
-          <div key={i} className={'place-'+i}><MapPin/>{place}</div>)}</div>
-        {!!board?.length&&<div className="link-clues">{board.map((clue,i)=><span key={i}>{clue}</span>)}</div>}
+          <div key={i} className={'place-'+i}><MapPin/><span>{place}</span></div>)}</div>
+        {!!board?.length&&<div className="link-clues">{board.map((clue,i)=><span key={i}><span>{clue}</span></span>)}</div>}
       </div>}
   </section>
 }

@@ -1,23 +1,21 @@
-import {useEffect, useRef, useState} from 'react'
+import {useRef, useState} from 'react'
 import {ArrowRight, ChevronLeft, ChevronRight, FastForward, Images, Send, SkipBack} from 'lucide-react'
 import {LocalDrawing,Picture} from '../Drawing'
 import {Face,type Props} from '../players'
 import type {ChainEntry,Stroke} from '../protocol'
 import {Responses} from './Responses'
 import {Hint,Prompt} from './controls'
-import {remaining} from './round'
 import {useDraft} from './useDraft'
+import {returnSends} from './returnKey'
+import {useLastCall} from './useLastCall'
 import {StoryPrint} from './SketchPosters'
 import './relay.css'
 
-// A late draft should still get to the next phone when someone is focused on
-// drawing. Give slower networks a moment to transfer before the server moves on.
 function RelayEntry({room,action,busy}:Props){
   const key=[room.code,room.me,room.gameInstance,room.round].join('.')
   const strokes=useRef<Stroke[]>([])
   const [ink,setInk]=useState(false)
   const [text,setText]=useDraft(room)
-  const snapshot=useRef(()=>{})
   const sketch=room.stage==='sketch'
   const answered=room.players.some(p=>p.id===room.me&&p.answered)
   function send(){
@@ -25,12 +23,7 @@ function RelayEntry({room,action,busy}:Props){
     if(sketch && strokes.current.length)action({type:'relay',round:room.round,strokes:strokes.current})
     else if(!sketch && text.trim())action({type:'answer',round:room.round,value:text.trim()})
   }
-  snapshot.current=send
-  useEffect(()=>{
-    if(answered||room.pausedMs||room.practice)return
-    const handle=window.setTimeout(()=>snapshot.current(),Math.max(0,remaining(room)-1400))
-    return ()=>window.clearTimeout(handle)
-  },[room.endAt,answered])
+  useLastCall(room,answered,send)
   if(answered)return <>
     <Hint positive label={sketch?'Sketch sent':'Caption sent'}/>
     <p className="phone-help">Keep it a secret! Wait for everyone to finish.</p>
@@ -45,7 +38,7 @@ function RelayEntry({room,action,busy}:Props){
     </>:<>
       {room.picture?.length?<><Prompt title="What’s happening here?"/><Picture strokes={room.picture}/></>:
         <><Prompt title={room.prompt} caption="No sketch arrived"/><p className="phone-help">Give this scene a twist for the next artist.</p></>}
-      <textarea rows={2} placeholder="Write a short caption" aria-label="Your caption" maxLength={80}
+      <textarea {...returnSends} rows={2} placeholder="Write a short caption" aria-label="Your caption" maxLength={80}
         value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))}/>
     </>}
     <button className="primary" disabled={busy||(sketch?!ink:!text.trim())}>

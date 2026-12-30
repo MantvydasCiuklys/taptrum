@@ -16,8 +16,11 @@ export default defineConfig(({mode,command})=>{
   const clips=readdirSync('public/motion').filter(file=>file.endsWith('.webm')).map(file=>file.slice(0,-5))
   return {
     plugins:[react()],
+    // Smart TVs from 2022 to 2024 have browsers built on Chrome 85 to 108. Name
+    // the oldest one, or the build removes the fallbacks written for it. iPhones that
+    // stopped at iOS 15 need the same.
     build:{
-      manifest:true,
+      manifest:true,target:['chrome85','edge111','firefox114','safari15.4','ios15.4'],
       // Avoid a separate HTTP request for each tiny icon shared between
       // a few games, without pulling the whole catalog into the entry.
       rolldownOptions:{output:{codeSplitting:{

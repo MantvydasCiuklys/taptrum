@@ -1,4 +1,4 @@
-import {customLimits,questionKey} from '../shared/custom.mjs'
+import {customLimits,questionKey,twoOptions} from '../shared/custom.mjs'
 import type {Game} from './protocol'
 
 export type QuizCard = {question:string;choices:string[];correct:number}
@@ -16,6 +16,9 @@ export const examples = {
   likely: ['Questions', 'Who’s most likely to bring a tent to a sleepover?\nWho’s most likely to get a pet llama?'],
   punchline: ['Prompts', 'The worst thing to hear on a first date\nA surprising use for a single sock'],
   sync: ['Categories', 'A midnight snack\nSomething in your glove box\nA rainy day activity'],
+  readroom: ['Yes-or-no questions', 'Have you ever missed a flight?\nHave you ever sung in public?'],
+  dilemma: ['Choices', 'Fly | Be invisible\nBeach holiday | City break'],
+  photo: ['Photo prompts', 'The best meal of the year\nProof that you were really there'],
 } satisfies Partial<Record<Game,string[]>>
 
 export function blankCard(game:Game):QuizCard | SecretCard {
@@ -75,6 +78,7 @@ export function makePack(game:Game, mode:CustomPack['mode'], input:unknown):Full
     }
     const prompt=field(item,customLimits[game as keyof typeof examples],'a prompt')
     if(game==='draw' && !/[\p{L}\p{N}]/u.test(prompt)) fail('Include a letter or number in the word.')
+    if(game==='dilemma' && !twoOptions(prompt)) fail('Write two different options with | between them.')
     unique(prompt)
     return prompt
   })
@@ -122,4 +126,23 @@ export async function importPack(game:Game,file:File):Promise<FullPack> {
   catch {throw new Error('Choose a Taptrum pack saved as a JSON file.')}
   if(data?.game!==game) throw new Error('Choose a pack for this game.')
   return makePack(game,data.mode,data.cards)
+}
+
+// Phones often reload a tab after a trip to another app, and a pack only counts once the settings
+// are applied. Until then, keep the cards for this tab.
+type Draft={mode:FullPack['mode'];list:CustomCard[];text:string;index:number}
+const draftKey=(game:Game)=>'taptrum-pack-draft-'+game
+
+export function readDraft(game:Game):Draft|undefined {
+  try {
+    const draft=JSON.parse(sessionStorage.getItem(draftKey(game))??'null') as Draft|null
+    if(draft&&Array.isArray(draft.list)&&draft.list[draft.index]!==undefined&&typeof draft.text==='string')return draft
+  } catch {/* Start from the pack in the room. */}
+}
+export function keepDraft(game:Game,draft:Draft){
+  try {sessionStorage.setItem(draftKey(game),JSON.stringify(draft))}
+  catch {/* Storage can be full or blocked. The editor still works. */}
+}
+export function dropDraft(game:Game){
+  try {sessionStorage.removeItem(draftKey(game))} catch {/* Nothing was kept. */}
 }

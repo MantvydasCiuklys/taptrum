@@ -2,6 +2,7 @@ import { quizIndex, selectedDifficulty } from './quiz.mjs'
 import { wordRanks } from './replayHints.mjs'
 import { promptGames, wordHistoryLength } from '../shared/replayHints.mjs'
 import { gradedQuiz } from './decks/graded-quiz.mjs'
+import { partyMore } from './decks/party-more.mjs'
 import { partyTrivia } from './decks/party-trivia.mjs'
 import { partyNight } from './decks/party-night.mjs'
 import { family } from './decks/family.mjs'
@@ -41,15 +42,20 @@ import { photoPrompts } from './decks/photo.mjs'
 import { soundPrompts } from './decks/soundbooth.mjs'
 import { scenes as dubScenes } from '../shared/dub.mjs'
 import { rankings } from './rankings.mjs'
+import { rankingsExtra } from './decks/rank-extra.mjs'
 import { wordTopics } from './crosswords.mjs'
 import { circuitWords } from './decks/circuit.mjs'
 import { edits } from './decks/edits.mjs'
 import { spotlight } from './decks/spotlight.mjs'
 import { cities } from './decks/atlas.mjs'
+import { famousCities, obscureCities } from './decks/city-levels.mjs'
+import { isWidelyKnown } from './decks/identity-levels.mjs'
+import { everydayHabits } from './decks/likely-levels.mjs'
 import { jobs } from './decks/jobs.mjs'
 import { trainCases } from './decks/train.mjs'
 import { exhibits } from './decks/museum.mjs'
 import { moments } from './decks/moments.mjs'
+import { partyDescribe, partyMime } from './decks/party-cards.mjs'
 import { setlist } from './decks/setlist.mjs'
 import {mixes,mixSeconds,pause} from '../shared/music.mjs'
 import { likely, trivia, words } from './content.mjs'
@@ -65,11 +71,15 @@ import { historyTrivia } from './decks/history-extra.mjs'
 import { scienceTrivia } from './decks/science-extra.mjs'
 import { nbaTrivia } from './decks/nba.mjs'
 import { moreIdentities } from './decks/identities-more.mjs'
+import { legendIdentities } from './decks/identities-legends.mjs'
 import { estimates, milestones } from './decks/numbers.mjs'
 import { confessions, oneLiners } from './decks/party.mjs'
 import { charades, describe } from './decks/perform.mjs'
 import { extraMime } from './decks/mime.mjs'
+import { frameTitles } from './decks/frame.mjs'
 import { flipDecks } from './decks/flip.mjs'
+import { holidayFlip, holidayPairs, holidayQuiz, holidayTopic, holidayWords, moreHolidayQuiz } from './decks/winter-holidays.mjs'
+import { holidayDescribe, holidayLikely, holidayMime, holidayPhotos, holidayPunchlines } from './decks/winter-party.mjs'
 import { extraDescribe } from './decks/describe.mjs'
 import { extraSpotted } from './decks/spotted.mjs'
 import { extraTales } from './decks/tales.mjs'
@@ -81,7 +91,9 @@ import { puzzleQuiz } from './decks/puzzle-quiz.mjs'
 import { worldFoodQuiz } from './decks/worldfood.mjs'
 import { travelQuiz } from './decks/travel.mjs'
 import { musicScienceQuiz } from './decks/music-science.mjs'
+import { confessionsExtra, dilemmasExtra, syncExtra } from './decks/party-extra.mjs'
 import { scenes, sync } from './decks/words.mjs'
+import { factsEach } from '../shared/timing.mjs'
 
 // Reclassify the original identities in place so their saved IDs stay valid.
 function identityCategory({name, category}) {
@@ -105,25 +117,31 @@ const flipTopics = {
   celebrities: 'Celebrities', movies: 'Movies', animals: 'Animals', sports: 'Sports',
   voices: 'Voices & accents', actions: 'Actions', things: 'Objects', afterdark: flipAdult,
 }
-const decks = {
-  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue]),
-  likely: [...likely, ...likelyExtra],
+export const decks = {
+  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz, ...partyMore, ...moreHolidayQuiz]),
+  likely: [...likely, ...likelyExtra, ...holidayLikely],
   draw: [...words, ...moreWords],
   // Append both modes together to preserve saved indexes in either deck.
-  imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs],
+  imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs, ...holidayWords, ...holidayPairs],
   identity: [
     ...[...identities, ...moreIdentities].map(card => ({...card, category:identityCategory(card)})),
-    ...screenIdentities, ...historyIdentities, ...stageIdentities, ...recognizableIdentities, ...partyIdentities,
+    ...screenIdentities, ...historyIdentities, ...stageIdentities, ...recognizableIdentities,
+    ...legendIdentities, ...partyIdentities,
   ],
   estimate: estimates,
-  dilemma: dilemmas,
+  dilemma: [...dilemmas, ...dilemmasExtra],
   timeline: milestones,
-  readroom: confessions,
-  punchline: oneLiners,
-  mime: [...charades, ...extraMime],
-  flip: Object.entries(flipTopics).flatMap(([key, category]) => flipDecks[key].map(word => ({ word, category }))),
-  describe: [...describe, ...extraDescribe],
-  sync,
+  readroom: [...confessions, ...confessionsExtra],
+  punchline: [...oneLiners, ...holidayPunchlines],
+  mime: [...charades, ...extraMime, ...holidayMime, ...partyMime],
+  flip: [
+    ...Object.entries(flipTopics).flatMap(([key, category]) => flipDecks[key].map(word => ({ word, category }))),
+    ...holidayFlip.map(word => ({ word, category: holidayTopic })),
+  ],
+  describe: [...describe, ...extraDescribe, ...holidayDescribe, ...partyDescribe],
+  echo: [...describe, ...extraDescribe, ...holidayDescribe, ...partyDescribe].map(([word]) => word),
+  frame: frameTitles,
+  sync: [...sync, ...syncExtra],
   relay: scenes,
   market: stalls,
   circuit: circuitWords,
@@ -157,10 +175,10 @@ const decks = {
   lens: belongings,
   shop: belongings,
   tales: [...tales, ...extraTales],
-  rank: rankings,
+  rank: [...rankings, ...rankingsExtra],
   poll: polls,
   intro: tracks,
-  photo: photoPrompts,
+  photo: [...photoPrompts, ...holidayPhotos],
   soundbooth: soundPrompts,
   dub: dubScenes,
   cross: wordTopics,
@@ -199,8 +217,23 @@ for (const name of topical) {
   topics.set(name, [...groups.keys()].sort().map(topic => ({name: topic, indexes: groups.get(topic)})))
 }
 
+// These games have one mixed deck plus holiday cards, with any newer cards
+// after them. The holiday cards are a topic of their own, and never turn up
+// in the usual mix.
+const newer = { mime: partyMime, describe: partyDescribe, echo: partyDescribe }
+const seasonal = new Map(Object.entries({
+  likely: holidayLikely, punchline: holidayPunchlines, photo: holidayPhotos,
+  mime: holidayMime, describe: holidayDescribe, echo: holidayDescribe,
+}).map(([name, cards]) => {
+  const end = decks[name].length - (newer[name]?.length ?? 0)
+  return [name, new Set(cards.map((_, i) => end - cards.length + i))]
+}))
+for (const [name, indexes] of seasonal) {
+  topics.set(name, [{ name: holidayTopic, indexes: [...indexes] }])
+}
+
 const defaultPools = Object.fromEntries(Object.entries(decks).map(([game, cards]) =>
-  [game, cards.map((_, index) => index)]))
+  [game, cards.map((_, index) => index).filter(index => !seasonal.get(game)?.has(index))]))
 
 // Trivia Rush and Bank It share a question history, while each title
 // keeps its own category preferences, pace and round count.
@@ -281,7 +314,9 @@ export function browseDeck(room) {
 }
 
 function imposterPool(indexes, paired) {
-  return indexes.filter(index => !!decks.imposter[index].other === paired)
+  /** @type {{ word: string, other?: string }[]} */
+  const cards = decks.imposter
+  return indexes.filter(index => !!cards[index].other === paired)
 }
 
 function pool(room) {
@@ -413,7 +448,8 @@ export function take(room, count, filter) {
   // Blocking all but one card in a small category forces the same
   // sequence forever. Keep a short cooldown between games, and exclude
   // the current match separately so a reshuffle cannot repeat a round.
-  const flexible = game === 'quiz' || game === 'intro' || game === 'flip' || game === 'potato' || game === 'identity'
+  const flexible = game === 'quiz' || game === 'intro' || game === 'flip' || game === 'potato' || game === 'identity' ||
+    (seasonal.has(game) && selectedTopics(room).length > 0)
   // Picture uses up to 60 distinct pieces in one game. Preserve every
   // current piece, but only half the pool between games to vary the order.
   // An Odd Receipt category can be as short as a single match. Let the
@@ -501,6 +537,27 @@ export function take(room, count, filter) {
       const tier = leastUsed.filter(i => cards[i].level === level)
       if (tier.length) leastUsed = tier
     }
+    if (game === 'identity' && !selectedTopics(room).length) {
+      const known = leastUsed.filter(i => isWidelyKnown(cards[i]))
+      if (known.length) leastUsed = known
+    }
+    if (game === 'atlas') {
+      // Mostly deal cities that people can roughly place, with a harder
+      // one every third round. The rest wait until those run out.
+      const level = i => famousCities.has(cards[i].name) ? 'famous' : obscureCities.has(cards[i].name) ? 'obscure' : 'known'
+      const order = (room.round ?? 1) % 3 ? ['famous', 'known'] : ['known', 'famous']
+      const tier = order.map(name => leastUsed.filter(i => level(i) === name)).find(found => found.length)
+      if (tier) leastUsed = tier
+    }
+    if (game === 'likely' && (room.round ?? 1) % 3) {
+      // Open with habits the group can argue about, and make every third
+      // card a what-if.
+      const habits = leastUsed.filter(i => everydayHabits.has(cards[i]))
+      if (habits.length) leastUsed = habits
+    } else if (game === 'likely') {
+      const ideas = leastUsed.filter(i => !everydayHabits.has(cards[i]))
+      if (ideas.length) leastUsed = ideas
+    }
     if (game === 'imposter') {
       // Some pair labels also appear in Classic. Avoid repeating either
       // side after a mode switch without passing over the last unseen card.
@@ -552,7 +609,11 @@ export function deal(room) {
     return take(room, 1, card => !seen.has(card.word.toLowerCase()))[0]
   }
   // Everyone contributes one fact at the start; each fact becomes one turn.
-  if (room.game === 'whosaid') return { stage: room.round === 1 ? 'write' : 'vote' }
+  if (room.game === 'whosaid') {
+    if (room.round > 1) return { stage: 'vote' }
+    const writers = room.players.filter(p => p.token !== null).length
+    return { stage: 'write', factsEach: factsEach(writers), seconds: {} }
+  }
   if (room.game === 'identity') {
     const active = room.players.filter(p => p.token !== null)
     const cards = take(room, active.length)

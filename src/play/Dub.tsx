@@ -7,6 +7,8 @@ import {Hint} from './controls'
 import {DubFilm} from './DubFilm'
 import {effects,playEffect} from './DubEffects'
 import {useDraft} from './useDraft'
+import {returnCloses} from './returnKey'
+import {useLastCall} from './useLastCall'
 import './dub.css'
 
 const takeMs=5000
@@ -105,6 +107,11 @@ function Write({room,action,busy}:Props){
   const scene=room.dub!
   const line=cleanText(text,length)
   const filled=/[^\p{Cf}\p{Mn}\s]/u.test(line)
+  const sent=room.answer!==undefined
+  const send=()=>{
+    if(!busy&&!sent&&filled)action({type:'answer',stage:'write',value:line,effect,round:room.round})
+  }
+  useLastCall(room,sent,send)
   return <section className="dub-stage dub-write">
     <div className="dub-screen">
       <DubFilm key={run} scene={scene} speaking={false}/>
@@ -115,19 +122,19 @@ function Write({room,action,busy}:Props){
       <span className="dub-label"><Clapperboard/>{scene.drawing?.length?'From your group’s sketchbook':'Missing dialogue'}</span>
       <h2>What does the {scene.role} say?</h2>
       {host?<p>Write one line on your phone. Add a sound effect for someone else’s line, then vote for the funniest take.</p>:
-        room.answer!==undefined?<Hint positive label="Line submitted. Get ready to vote."/>:
+        room.answer!==undefined?<Hint positive label="Line sent. Next, everyone votes."/>:
         <form onSubmit={e=>{
           e.preventDefault()
-          if(!busy&&filled)action({type:'answer',stage:'write',value:line,effect,round:room.round})
+          send()
         }}>
-          <textarea aria-label="Your line" placeholder="Give them a line…" rows={2}
+          <textarea {...returnCloses} aria-label="Your line" placeholder="Give them a line…" rows={2}
             autoComplete="off" maxLength={length} value={text}
             onChange={e=>edit(e.target.value.replace(/\n+/g,' '))}/>
           <Effects value={effect} choose={setEffect}/>
           <div><small>{text.length} / {length}</small>
             <button type="submit" className="primary" disabled={!filled||busy}>Send line<Send/></button>
           </div>
-          <p>Lines may be read aloud. Keep yours anonymous.</p>
+          <p>Lines may be read aloud. Keep yours anonymous. If time runs out, we send what you have.</p>
         </form>}
     </div>
   </section>
@@ -169,6 +176,7 @@ function Reel({room,busy,action}:Props){
   const index=manual?.index??(cursor<n?cursor:n-1)
   const rolling=!!manual||cursor<n
   const line=choices[index]
+  const writer=room.players.find(p=>p.id===room.authors?.[index])
   const audible=enabled&&(speaker||!!manual)
   const effect=scene.effects?.[index]??0
   const voice=usePlayback(rolling?line:'',index,audible,manual?.repeat??0,effect)
@@ -180,21 +188,21 @@ function Reel({room,busy,action}:Props){
   const heading=reveal?!high?'No votes this time':ties>1?'Tied for first':'Best line':locked?'Vote locked in':alone?'Waiting for votes':'Pick the funniest take'
   return <section className={'dub-stage dub-reel'+(n>6?' dub-long':'')}>
     <div className="dub-projection">
+      <h2>{room.prompt}</h2>
       <div className="dub-screen">
         <DubFilm scene={scene} key={[index,manual?.repeat].join('.')} speaking={voice.speaking}
           subtitled={rolling&&(!audible||!voice.ready||voice.unavailable)}/>
         <div className="dub-caption" aria-live="polite">
-          <span>{reveal&&high&&counts[index]===high?'Crowd favorite':'Take '+(index+1)+' / '+n}
+          <span>{reveal&&high&&counts[index]===high?'Crowd favorite'+(writer?' · '+writer.name:''):'Take '+(index+1)+' / '+n}
             {effects[effect-1]&&<span className="dub-effect-name">[{effects[effect-1]}]</span>}
           </span>
           <strong>{line}</strong>
         </div>
       </div>
-      <h2>{room.prompt}</h2>
       {(speaker||!!manual)&&!room.display&&
         <p className="dub-audio">{!enabled?<><VolumeX/>Muted · captions only</>:
           voice.unavailable?<><VolumeX/>Tap play to retry the voice</>:
-          voice.ready?<><Volume2/>Local voice playback</>:<>No local voice · read along</>}</p>}
+          voice.ready?<><Volume2/>Local voice playback</>:<>Read it out loud!</>}</p>}
     </div>
     <div className="dub-ballot">
       <h1>{heading}</h1>

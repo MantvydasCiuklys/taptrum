@@ -182,7 +182,7 @@ export function challengeFor(id:Game,settings?:LaunchOptions){
     const clue=clues[id]?.[topic]
     if(clue){
       if(id==='draw')return 'Sketch “'+clue+'” without letters or numbers. Who will guess first?'
-      if(id==='brain')return 'Think of a one-word clue for “'+clue+'” that nobody else will use.'
+      if(id==='brain')return 'Pick two one-word clues for “'+clue+'” that other players might use too.'
       if(id==='mood')return clue+' Where will your friend put their pin?'
       if(id==='atlas')return 'Drop your pin on '+clue+'. How close can you get without looking it up?'
       if(id==='imposter')return 'The word is “'+clue+'.” Give a clue that convinces the others without giving it away.'

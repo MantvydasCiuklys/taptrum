@@ -3,6 +3,7 @@ import {
   ArrowLeft, ArrowRight, ArrowUp, CarTaxiFront, Check, CloudRain, Cog, Fan, Gauge,
   Lightbulb, MapPin, Megaphone, Music, PanelTop, PlaneTakeoff, Route, SteeringWheel, Thermometer,
   Ticket, Volume2, X,
+  Smartphone,
 } from 'lucide-react'
 import {flightStatus,flightTarget,taxiControls} from '../../shared/taxi.mjs'
 import {addressAsYou,type Props} from '../players'
@@ -103,8 +104,9 @@ function Crew({room}:{room:Room}){
       const done=row?row.answer===row.correct:member?.answered
       return <div key={id} className={done?'cab-ok':row?'cab-error':''}>
         <Icon aria-hidden/>
-        <span><b>{member?.name}</b>
-          <small>{row?taxiControls[control].title+' · '+taxiControls[control].buttons[row.correct]:
+        <span><b>{id===room.me?'You':member?.name}</b>
+          <small>{row?done?taxiControls[control].title+' · '+taxiControls[control].buttons[row.correct]:
+            (row.answer===undefined?'No tap':taxiControls[control].buttons[row.answer])+' · Needed '+taxiControls[control].buttons[row.correct]:
             !member?.connected?'Offline':control===0?'Driver':control===1?'Navigator':taxiControls[control].title}</small>
         </span>
         {done?<Check aria-label={row?'Correct':'Ready'}/>:row?<X aria-label="Missed"/>:null}
@@ -128,10 +130,6 @@ function Board({room}:{room:Room}){
   return <section className="cab-board">
     <div>
       <Junction taxi={taxi}/>
-      {!results&&<div className="cab-leads">
-        {caller(0)&&<span><MapPin/>{call(1)} the stop</span>}
-        <span><SteeringWheel/>{call(0)} the street</span>
-      </div>}
       <Flight team={room.team}/>
     </div>
     <div>
@@ -143,7 +141,11 @@ function Board({room}:{room:Room}){
         </p>}
       </div>:<>
         <h1>{room.round===room.total?'Which terminal?':'Which way?'}</h1>
-        <p>Listen for the street, then match the controls on your phone.</p>
+        <ol className="cab-leads">
+          {caller(0)&&<li><MapPin/>{call(1)} the stop</li>}
+          <li><SteeringWheel/>{call(0)} the street</li>
+          <li><Smartphone/>Everyone sets their control</li>
+        </ol>
       </>}
       <Crew room={room}/>
     </div>

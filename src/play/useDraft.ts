@@ -11,7 +11,7 @@ function storyTurn(room:Room){
   const {step,order}=room.story
   return step+Number(order[(step+1)%order.length]===room.me)
 }
-const entryKey=(room:Room)=>[room.code,room.me,room.gameInstance,room.round,storyTurn(room)??room.stage??room.shop?.pick].join('.')+
+const entryKey=(room:Room)=>[room.code,room.me,room.gameInstance,room.round,storyTurn(room)??room.stage??room.shop?.pick,room.frame?.step].join('.')+
   (room.replacement?'.replacement':'')
 const editing=(room:Room)=>!room.practice&&room.phase==='play'&&room.me!=='host'&&room.players.some(p=>p.id===room.me&&!p.answered)
 

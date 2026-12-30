@@ -5,12 +5,13 @@ import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import {Hint} from './controls'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import {usePeek} from './usePeek'
 import './parcel.css'
 
 const routes=['Air','Rail','Sea']
 const marks=[Plane,TrainFront,Ship]
-const roles={rogue:'Rogue',inspector:'Inspector',sorter:'Sorter'}
+const roles={rogue:'You’re the rogue',inspector:'You’re the inspector',sorter:'You’re a sorter'}
 const name=(room:Room,id:string)=>room.players.find(p=>p.id===id)?.name??'Unknown'
 const names=(room:Room,ids:string[])=>ids.map(id=>name(room,id)).join(', ')
 
@@ -24,7 +25,7 @@ function PrivateFile({room,close}:{room:Room;close:()=>void}){
     role==='inspector'?'You see everyone on your route. Check who was there when a parcel vanished.':
     'You spot one other person on your route, if anyone is there. Listen for a story that doesn’t fit.'
   return <Modal className="parcel-file" close={close} pinned>
-    <ModalTitle>{roles[role]}</ModalTitle>
+    <ModalTitle>{partner?'You’re a rogue':roles[role]}</ModalTitle>
     <p>{job}</p>
     {partner&&<p className="parcel-partner">Your partner · {name(room,partner)}</p>}
     {clues.map(({lane,auto,seen},i)=><div key={i} className="parcel-note">
@@ -33,14 +34,14 @@ function PrivateFile({room,close}:{room:Room;close:()=>void}){
       <b>{seen.length?'You saw '+names(room,seen):'You were alone.'}</b>
     </div>)}
     <small>Private · Hides after 15 seconds</small>
-    <button className="primary" onClick={close}><EyeOff/>Hide file</button>
+    <button className="primary" onClick={close}><EyeOff/>Hide my role</button>
   </Modal>
 }
 
 function Reports({room}:{room:Room}){
   const {missing,items}=room.parcel!
   if(!missing.length)return null
-  return <div className="missing-pieces" aria-label="Missing parcels">
+  return <><p className="missing-title">Stolen{room.stage==='accuse'?'':' so far'}</p><div className="missing-pieces" role="group" aria-label="Missing parcels">
     {missing.map((route,i)=>{
       const Mark=marks[route]
       return <div key={i}>
@@ -48,7 +49,7 @@ function Reports({room}:{room:Room}){
         <strong>{items[i]}</strong>
       </div>
     })}
-  </div>
+  </div></>
 }
 
 function Play({room,busy,action}:Props){
@@ -67,12 +68,13 @@ function Play({room,busy,action}:Props){
     if(busy||locked||!ready)return
     action({type:'answer',round:room.round,stage:room.stage,value})
   }
+  useLastCall(room,locked,lock)
   if(!file)return <Hint label={'Roles were dealt while you were away. '+(room.round<room.total?'Join the next case.':'Watch the final case.')}/>
   return <div className="parcel-controls">
     <button className={'secondary parcel-peek'+(first&&!checked?' unread':'')}
       onClick={()=>{show(true);mark(true)}}><Fingerprint/>{first?'Check my role':'Role & clues'}</button>
     {open&&<PrivateFile room={room} close={()=>show(false)}/>}
-    {locked?<Hint positive label={voting?'Vote locked':'Route locked'}/>:
+    {locked?<Hint positive label={voting?'Vote locked in':'Route locked in'}/>:
       <>
         {voting?<div className="parcel-vote">
           {room.players.filter(p=>p.id!==room.me&&crew.includes(p.id)).map(p=>
@@ -85,7 +87,7 @@ function Play({room,busy,action}:Props){
           </button>)}
         </div>}
         <button className="primary parcel-lock" disabled={busy||!ready} onClick={lock}>
-          {ready&&<Check/>}{voting?target?'Vote for '+target.name:'Vote for a rogue':first&&!checked?'Check your role first':'Lock route'}
+          {ready&&<Check/>}{voting?target?'Vote for '+target.name:'Vote for a rogue':first&&!checked?'Check your role first':'Lock in route'}
         </button>
       </>}
   </div>
@@ -108,7 +110,7 @@ function Outcome({room}:{room:Room}){
           {rogues.length>1&&<strong>{name(room,rogue)}</strong>}</div>
       })}
     </div>
-    <details open={room.display||undefined}>
+    <details open={room.display||(room.me==='host'&&!room.practice&&matchMedia('(min-width:1000px)').matches)||undefined}>
       <summary><ScanSearch/>Routes & votes</summary>
       <div className="parcel-row"><b>Player</b><span>1</span><span>2</span><span>3</span><b>Votes</b></div>
       {room.players.filter(p=>Object.hasOwn(votes,p.id)).sort((a,b)=>votes[b.id]-votes[a.id]).map(p=>
@@ -134,14 +136,14 @@ export default function AfterHours(props:Props){
     {result?<Outcome room={room}/>:<>
       <div className="parcel-brief">
         <strong className="kicker">{voting?'Final vote':'Shift '+shift+' / 3'} · {task}</strong>
-        <h1>{voting?'Who stole the parcels?':items[shift-1]}</h1>
+        <h1>{voting?'Who stole the parcels?':'Send the '+(items[shift-1].startsWith('Olympic')?'O':items[shift-1][0].toLowerCase())+items[shift-1].slice(1)}</h1>
         <p>{voting?'Compare clues. Agree on one suspect.':big?'Pick a route on your phone.':missing.length?'Pick a route. Check what went missing.':'Choose your route in secret.'}</p>
         <Reports room={room}/>
       </div>
       {big?<div className="parcel-lead">
         {voting?<ScanSearch/>:<PackageOpen/>}
-        <span>{voting?'Who kept turning up on those routes? A tie lets the thief escape.':
-          !missing.length?'The thief steals on their own route. Check your role before you choose.':
+        <span>{voting?'Who kept turning up on those routes? A tie lets the rogue escape.':
+          !missing.length?'The rogue steals from the route they pick. Check your role before you choose.':
           'Compare stories. Ask who else took the '+routes[missing.at(-1)!]+' route.'}</span>
       </div>:<Play {...props}/>}
     </>}

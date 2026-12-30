@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import {usePeek} from './usePeek'
-import {useDraft} from './useDraft'
-import { Eye, EyeOff, Fingerprint, ScanSearch, Sparkles } from 'lucide-react'
+import { Eye, EyeOff, Fingerprint, KeyRound, ScanSearch, Send, Sparkles } from 'lucide-react'
 import { Face,type Props } from '../players'
-import { Prompt } from './controls'
+import { Hint, Prompt } from './controls'
+import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import Choices,{speakersFor} from './Choices'
 import {clueOrder,clueTwist,verdict} from './imposterRound'
+import {lastWord} from './round'
 import './imposter.css'
 
 function RoleCard({room,reminder=false}:Pick<Props,'room'>&{reminder?:boolean}){
@@ -16,28 +18,10 @@ function RoleCard({room,reminder=false}:Pick<Props,'room'>&{reminder?:boolean}){
     {visible?<><EyeOff/>{bluffing?'Imposter · '+room.category+(ally?' · With '+ally.name:''):room.word}</>:<><Eye/>{room.closeWords?'Peek at my word':'Peek at my role'}</>}
   </button>
   return <button className={'role-card'+(visible?' showing':'')} onClick={()=>show(!visible)} aria-pressed={visible}>
-    {visible?<><span>{ally?'You and '+ally.name+' are the imposters':bluffing?'You’re the imposter':room.closeWords?room.category:'Your secret word'}</span><b>{bluffing?room.category:room.word}</b>
-      <span>{ally?'Cover for each other. Invent a clue.':bluffing?'Blend in. Invent a clue that fits the category.':room.closeWords?'Your word might be the odd one out.':'Describe it without saying the word.'}</span>
+    {visible?<><span>{ally?'Your partner is '+ally.name:bluffing?'You don’t know the word':room.closeWords?room.category:'Your secret word'}</span><b>{ally?'You’re both imposters':bluffing?'You’re the imposter':room.word}</b>
+      <span>{bluffing?'The category is '+room.category+'. '+(ally?'Cover for each other.':'Bluff a clue that fits.'):room.closeWords?'Your word might be the odd one out.':'Describe it without saying the word.'}</span>
       <span><EyeOff/>Tap to hide · Auto-hides in 10s</span></>:<><Fingerprint/><b>{room.closeWords?'Reveal your word':'Reveal your role'}</b><span><Eye/>Tap when nobody’s looking</span></>}
   </button>
-}
-
-function LastGuess({room,busy,action}:Props){
-  const [guess,setGuess]=useDraft(room)
-  const mine=room.accused===room.me
-  const name=room.practice?'The imposter':room.players.find(p=>p.id===room.accused)?.name
-  return <section className="imposter-steal">
-    <Prompt title={mine?'Guess the secret word':name+' gets one last guess'} caption={'Caught · '+room.category}/>
-    {mine?<><p>Think back to the clues. Get it right to steal the round{room.duo?' for both of you':''}.</p>
-      <form className="guess" onSubmit={event=>{
-        event.preventDefault()
-        if(!busy&&guess.trim())action({type:'steal',round:room.round,value:guess.trim()})
-      }}>
-        <input aria-label="Secret word" placeholder="Your only guess" value={guess} onChange={event=>setGuess(event.target.value)}
-          autoComplete="off" autoCorrect="off" enterKeyHint="send" maxLength={60}/>
-        <button className="primary" disabled={busy||!guess.trim()}>Steal</button>
-      </form></>:<p>Keep quiet! A correct guess {room.duo?'wins the round for both imposters.':'steals the round for the imposter.'}</p>}
-  </section>
 }
 
 // A hunch is a bookmark, never a vote. Keep one opaque ID on this phone
@@ -65,10 +49,47 @@ function useHunch(room:Props['room']){
   return {suspect,mark}
 }
 
+// A caught imposter has one last chance, on their own phone.
+function LastGuess(props:Props){
+  const {room,busy,action}=props
+  const [draft,edit]=useDraft(room)
+  const text=draft.trim()
+  const mine=room.lastGuess?.id===room.me
+  const send=()=>{if(mine&&text&&!busy)action({type:'answer',round:room.round,value:text})}
+  useLastCall(room,!mine||room.answer!==undefined,send)
+  const player=room.players.find(p=>p.id===room.lastGuess?.id)
+  if(!player)return null
+  const target=room.closeWords?'the group’s word':'the secret word'
+  if(!mine)return <div className="last-guess">
+    <Face player={player}/>
+    <Prompt title={player.name+' was caught!'} caption="One last guess"/>
+    <p className="lead">If {player.name} names {target}, {room.duo?'both imposters take 500 each':'the imposter takes 500 points'} and each insider gets 250. Give nothing away!</p>
+  </div>
+  return <div className="last-guess">
+    <Prompt title="They caught you!" caption={'One last guess · '+room.category}/>
+    {room.answer!==undefined?<Hint positive label={'Your guess: '+room.answer}/>:<>
+      <p className="phone-help">{room.closeWords?'You had the odd word, '+room.word+'. What did everyone else have?':room.duo?'Name the secret word to win 500 points for each imposter.':'Name the secret word to take 500 points.'}</p>
+      <form className="guess" onSubmit={e=>{e.preventDefault();send()}}>
+        <input value={draft} maxLength={40} placeholder="The word was…" aria-label="Your guess" autoComplete="off" enterKeyHint="send" autoCorrect="off"
+          onChange={e=>edit(e.target.value)}/>
+        <button className="primary" aria-label="Submit guess" disabled={busy||!text}><Send/></button>
+      </form>
+    </>}
+  </div>
+}
+
+function guessResult(room:Props['room']){
+  const {id,text,right}=room.lastGuess!
+  const name=id===room.me?'You':room.players.find(p=>p.id===id)?.name??'The imposter'
+  const attempt=text?name+' guessed “'+text+'”. ':''
+  if(right)return attempt+(room.duo?'Both imposters get 500. Insiders get 250 each.':name+' stole 500 points!')
+  return attempt+'No steal. Insiders get 500 each.'
+}
+
 function hunchResult(room:Props['room'],suspect:string,name:string){
-  if(suspect===room.imposter||suspect===room.accomplice)return room.answer===suspect?'You spotted '+name+' before the vote.':'Your first instinct was right about '+name+'.'
+  if(suspect===room.imposter||suspect===room.accomplice)return room.answer===suspect?'You spotted '+name+' before the vote.':'Your first instinct was right about '+lastWord(name)+'.'
   if(room.answer===room.imposter||room.answer===room.accomplice)return 'Good switch! You ruled out '+name+' and found an imposter.'
-  return 'Your hunch was '+name+'. They were an insider.'
+  return 'Your hunch was '+lastWord(name)+'. They were an insider.'
 }
 
 export default function Imposter(props:Props){
@@ -96,6 +117,7 @@ export default function Imposter(props:Props){
     {canMark&&room.phase==='play'&&room.answer===undefined&&<RoleCard room={room} reminder/>}
     {room.phase==='reveal'&&<div className="clue-verdict" role="status">
       <strong>{verdict(room)}</strong>
+      {room.lastGuess&&<p className={'steal-result'+(room.lastGuess.right?' stolen':'')}><KeyRound/>{guessResult(room)}</p>}
       {hunch&&room.me!==room.imposter&&room.me!==room.accomplice&&room.answer&&<p>{hunchResult(room,suspect,hunch.name)}</p>}
       {omitted>0&&<button className="text-button imposter-tallies" aria-expanded={allVotes} onClick={()=>showAll(v=>!v)}>
         {allVotes?'Hide players with no votes':'Show '+omitted+(omitted===1?' player':' players')+' with no votes'}
@@ -126,7 +148,7 @@ export default function Imposter(props:Props){
     <div className="speaker-order" role="list" aria-label="Clue order">
       {speakers.map((p,i)=>{
         const mine=p.id===room.me
-        const face=<><b>{i+1}</b><Face player={p} small/></>
+        const face=<><b>{i+1}</b><Face player={p} small/>{mine&&<small className="speaker-you">You</small>}</>
         return <div key={p.id} role="listitem" className={mine?'mine':''}>
           {canMark&&!mine?<button onClick={()=>mark(p.id)} aria-pressed={p.id===suspect} aria-label={'Mark '+p.name+' as your hunch'}>
             {face}{p.id===suspect&&<ScanSearch/>}

@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {Cast,Check,Copy,ExternalLink,MonitorCheck,MonitorOff,ScreenShare,ShieldCheck,Tv} from 'lucide-react'
+import {Cast,Check,Copy,ExternalLink,MonitorCheck,MonitorOff,Music,ScreenShare,ShieldCheck,Tv} from 'lucide-react'
 import type {Socket} from 'socket.io-client'
 import {Modal,ModalTitle} from './Dialog'
 import {displayRequest,tvChannel,type DisplayConnection} from './presentation'
@@ -7,7 +7,7 @@ import {useRoomOrigin} from './useRoomOrigin'
 import type {Room} from './protocol'
 import './cast.css'
 
-type Props={socket:Socket;room:Room|null;notify:(message:string)=>void;onPending:(value:boolean)=>void}
+type Props={socket:Socket;room:Room|null;notify:(message:string)=>void;onPending:(value:boolean)=>void;music:(on:boolean)=>void}
 type Reply={ok:boolean;error?:string}
 
 function scanned(){
@@ -30,7 +30,7 @@ function TvAddress(){
   </div>
 }
 
-export default function TvButton({socket,room,notify,onPending}:Props){
+export default function TvButton({socket,room,notify,onPending,music}:Props){
   const [channel]=useState(tvChannel)
   const [tabCode,fromTab]=useState('')
   const [scan]=useState(scanned)
@@ -42,8 +42,10 @@ export default function TvButton({socket,room,notify,onPending}:Props){
   const [request]=useState(()=>location.protocol==='https:'?displayRequest():undefined)
   const [available,offer]=useState(false)
   const [display,setDisplay]=useState<DisplayConnection>()
-  const connected=!!room?.tvConnected
-  const wasConnected=useRef(connected)
+  const linked=!!room?.tvConnected
+  const away=linked&&!!room?.tvAway
+  const connected=linked&&!away
+  const wasConnected=useRef(linked)
   const alert=useRef<HTMLParagraphElement>(null)
   useEffect(()=>{
     onPending(!!pending)
@@ -106,15 +108,15 @@ export default function TvButton({socket,room,notify,onPending}:Props){
     }
   },[display])
   useEffect(()=>{
-    if(connected&&!wasConnected.current){
+    if(linked&&!wasConnected.current){
       show(false)
       edit('')
       if(room?.phase!=='lobby')notify('TV connected. Control the game here.')
-    }else if(!connected&&wasConnected.current&&room){
+    }else if(!linked&&wasConnected.current&&room){
       notify('TV disconnected. Your room is still open.')
     }
-    wasConnected.current=connected
-  },[connected,room,notify])
+    wasConnected.current=linked
+  },[linked,room,notify])
   function submit(pin?:string){
     warn('')
     wait(true)
@@ -142,20 +144,23 @@ export default function TvButton({socket,room,notify,onPending}:Props){
     return ()=>window.clearTimeout(expiry)
   },[pending,notify])
   const prefilled=!!code&&(code===scan||code===tabCode||!!display)&&!error
-  const title=connected?'TV connected':pending?'TV code saved':'Play on TV'
+  const title=connected?'TV connected':away?'TV reconnecting…':pending?'TV code saved':'Play on TV'
   const problem=error&&<p ref={alert} id="cast-error" role="alert" className="form-error">{error}</p>
   return <>
-    <button className={'icon cast-button'+(connected||pending?' active':'')} aria-haspopup="dialog"
+    <button className={'icon cast-button'+(connected||pending?' active':away?' away':'')} aria-haspopup="dialog"
       aria-label={title} title={title} onClick={()=>{warn('');show(true)}}>
       {connected?<MonitorCheck/>:<Cast/>}<span>{title}</span>
     </button>
     {open&&<Modal close={()=>show(false)} className="cast-dialog">
-      <ModalTitle>{connected?'TV connected':'Play on TV'}</ModalTitle>
+      <ModalTitle>{connected?'TV connected':away?'TV reconnecting…':'Play on TV'}</ModalTitle>
+      {away&&<p className="cast-away" role="status">Your TV went quiet. It comes back by itself if its page is still open, or you can connect it again here.</p>}
       {connected?<div className="linked-tv">
         <MonitorCheck/>
         <strong>Room {room?.code}</strong>
         <p>Everyone can see the game and scores. Your controls and private cards stay here.</p>
         {problem}
+        <button className="secondary tv-music" onClick={()=>music(!room?.music)}>
+          <Music/>{room?.music?'Turn off background music':'Play background music'}</button>
         <button className="secondary" disabled={busy} onClick={()=>submit()}><MonitorOff/>Disconnect TV</button>
       </div>:<>
         {prefilled?<>

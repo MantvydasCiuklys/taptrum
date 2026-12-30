@@ -65,7 +65,7 @@ export function answerHost(room, seat, action) {
   const original = room.host
   const linked = room.players.find(p => p.id === original.playerId)
   const active = connected(seat)
-  const {token, socket, seenAt, last, grace, answerGrace, joinReceipt, ...profile} = seat
+  const {token, socket, seenAt, last, grace, answerGrace, joinReceipt:_receipt, ...profile} = seat
   clearTimeout(grace)
   clearTimeout(answerGrace)
   profile.connected = active

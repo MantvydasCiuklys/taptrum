@@ -1,9 +1,11 @@
 import {useState,type CSSProperties} from 'react'
-import {ArrowLeftRight,Check,CheckCircle2,Eye,EyeOff,LockKeyhole,Send,Utensils,WifiOff,X} from 'lucide-react'
+import {ArrowLeftRight,Check,CheckCircle2,Eye,EyeOff,List,LockKeyhole,Send,Utensils,WifiOff,X} from 'lucide-react'
+import {swappedSeats,tableMet} from '../../shared/table.mjs'
 import Avatar from '../Avatar'
 import type {Props} from '../players'
 import type {Player,Room,TableGoal} from '../protocol'
 import {useVisibleAction} from './controls'
+import {useDisplayPages} from './useDisplayPages'
 import './table.css'
 
 function name(room:Room,id:string){
@@ -15,8 +17,7 @@ function objective(room:Room,goal:TableGoal){
   return a+' and '+b+(goal.together?' must sit together.':' must sit apart.')
 }
 
-function Secret({room,goal}:{room:Room;goal:TableGoal}){
-  const [hidden,hide]=useState(false)
+function Secret({room,goal,hidden,hide}:{room:Room;goal:TableGoal;hidden:boolean;hide:(value:boolean)=>void}){
   const allies=goal.allies.filter(id=>id!==room.me)
   return <div className="dinner-secret">
     <button onClick={()=>hide(!hidden)} aria-expanded={!hidden} aria-label={hidden?'Show private goal':'Hide private goal'}>
@@ -31,6 +32,23 @@ function Secret({room,goal}:{room:Room;goal:TableGoal}){
       </div>
     </>}
   </div>
+}
+
+function SwapPreview({room,id,hidden,short=false}:{room:Room;id:string;hidden:boolean;short?:boolean}){
+  const {seats,goal}=room.table!
+  const after=swappedSeats(seats,room.me,id)
+  const position=after.indexOf(room.me)
+  const before=name(room,after[(position+after.length-1)%after.length])
+  const next=name(room,after[(position+1)%after.length])
+  const met=goal&&tableMet(after,goal)
+  const status=met?(goal?.met?'Keeps your goal':'Meets your goal'):(goal?.met?'Breaks your goal':'Goal still unmet')
+  if(short&&hidden)return null
+  return <span className="dinner-preview">
+    {!short&&<span>You’d sit between {before} and {next}.</span>}
+    {!hidden&&goal&&<b className={met?'met':goal.met?'risk':''}>
+      {met&&<CheckCircle2/>}{status}
+    </b>}
+  </span>
 }
 
 // Lay out the long edges separately so adjacent guests never bunch up at
@@ -60,8 +78,10 @@ type SeatProps={
 
 function Seats({room,selected,busy,available,choose}:SeatProps){
   const {seats,goals=[],swaps}=room.table!
+  const [list,setList]=useState(false)
   const reveal=room.phase==='reveal'
   const guest=room.me!=='host'&&!reveal
+  const rows=list&&guest
   const requests=guest?room.table!.incoming??[]:[]
   const asked=guest?room.table!.outgoing?.to:undefined
   const settled=room.players.filter(p=>seats.includes(p.id)&&p.answered).length
@@ -69,12 +89,16 @@ function Seats({room,selected,busy,available,choose}:SeatProps){
   const of=reveal?goals.length:seats.length
   const last=swaps.at(-1)
   return <>
-    <div className={'dinner-board'+(seats.length>8?' crowded':'')}>
+    <div className={'dinner-board'+(seats.length>8?' crowded':'')+(rows?' seat-list':'')}>
       <div className="dinner-top">
         <div aria-live="polite">
-          <Utensils aria-hidden="true"/>
+          {!guest&&<Utensils aria-hidden="true"/>}
           <b>{count} / {of}</b>
           <span>{reveal?'goals met':'locked'}</span>
+          {guest&&<button className="dinner-toggle" onClick={()=>setList(!list)}
+            aria-label={rows?'Show seating diagram':'Show full guest list'}>
+            {rows?<><Utensils/>Table</>:<><List/>List</>}
+          </button>}
         </div>
       </div>
       <ol aria-label="Guests in clockwise order">
@@ -100,7 +124,9 @@ function Seats({room,selected,busy,available,choose}:SeatProps){
                 <Avatar index={p.avatar}/>
                 {Badge&&<span className="dinner-badge"><Badge/></span>}
               </span>
-              <span className="dinner-name">{mine?'You':p.name}</span>
+              <span className="dinner-name">{mine?'You':p.name}
+                {rows&&<small>Between {before} and {after}</small>}
+              </span>
             </button>
           </li>
         })}
@@ -112,7 +138,7 @@ function Seats({room,selected,busy,available,choose}:SeatProps){
   </>
 }
 
-function Requests({room,busy,action}:Props){
+function Requests({room,busy,action,hidden}:Props&{hidden:boolean}){
   const incoming=room.table!.incoming??[]
   if(!incoming.length)return null
   return <section className="dinner-requests" aria-label="Incoming offers">
@@ -122,7 +148,7 @@ function Requests({room,busy,action}:Props){
       if(!player)return null
       return <div key={id}>
         <Avatar index={player.avatar} size={30}/>
-        <strong>{player.name}</strong>
+        <strong>{player.name}<SwapPreview room={room} id={from} hidden={hidden} short/></strong>
         <button disabled={busy} aria-label={'Decline swap with '+player.name} className="secondary"
           onClick={()=>action({type:'table',op:'decline',round:room.round,id})}>Decline</button>
         <button disabled={busy} aria-label={'Accept swap with '+player.name} className="primary"
@@ -136,17 +162,26 @@ function Outcome({room}:{room:Room}){
   const {goals=[],swaps}=room.table!
   const title=swaps.length===1?'One seat swap':swaps.length+' seat swaps'
   const mine=(g:TableGoal)=>g.allies.includes(room.me)
-  return <div className="dinner-outcome">
-    <div>{[...goals].sort((a,b)=>Number(mine(b))-Number(mine(a))).map(goal=>
+  const sorted=[...goals].sort((a,b)=>Number(mine(b))-Number(mine(a)))
+  const {visible,index,pages}=useDisplayPages(room,sorted,3,4800)
+  const collapse=room.me!=='host'&&visible.length>2&&mine(visible[0])
+  const list=(items:TableGoal[])=>items.map(goal=>
       <article key={goal.allies.join('-')} className={mine(goal)?'personal':''}>
         <div><strong>{mine(goal)?'Your group · ':''}{goal.allies.map(id=>name(room,id)).join(' & ')}</strong>
           <span className={goal.met?'met':''}>{goal.met?<CheckCircle2/>:<X/>}{goal.met?'Met':'Missed'}</span>
         </div>
         <p>{objective(room,goal)}</p>
       </article>
-    )}</div>
+    )
+  return <div className="dinner-outcome">
+    {pages>1&&<p className="dinner-page">Goals · {index+1} / {pages}</p>}
+    <div>{list(collapse?visible.slice(0,1):visible)}</div>
+    {collapse&&<details className="dinner-others">
+      <summary>Other goals ({visible.length-1})</summary>
+      {list(visible.slice(1))}
+    </details>}
     {swaps.length>0&&(room.display?
-      <p className="swap-count">{title} · See swaps on your phone</p>:
+      <p className="swap-count">{swaps.length>3?title+' · See swaps on your phone':swaps.map(([a,b])=>name(room,a)+' ⇄ '+name(room,b)).join(' · ')}</p>:
       <details>
         <summary>{title}</summary>
         {swaps.map(([a,b])=><p key={a}>{name(room,a)} <ArrowLeftRight aria-label="swapped with"/> {name(room,b)}</p>)}
@@ -160,6 +195,7 @@ export default function Table(props:Props){
   const {goal,incoming=[],outgoing,seats}=room.table!
   const [selection,select]=useState<string>()
   const [staying,stay]=useState(false)
+  const [hidden,hide]=useState(false)
   const host=room.me==='host'
   const watching=!host&&!seats.includes(room.me)
   const reveal=room.phase==='reveal'
@@ -182,8 +218,8 @@ export default function Table(props:Props){
     </header>:host?<header>
       <h1>Who wants to swap?</h1>
       <p>Make a deal out loud. Accept one swap or keep your seat to lock it in.</p>
-    </header>:goal&&<Secret room={room} goal={goal}/>}
-    {playing&&<Requests {...props}/>}
+    </header>:goal&&<Secret room={room} goal={goal} hidden={hidden} hide={hide}/>}
+    {playing&&<Requests {...props} hidden={hidden}/>}
     <Seats room={room} busy={busy} selected={choice?.id} available={available} choose={choose}/>
     {reveal?<Outcome room={room}/>:host||watching?null:locked?
       <div className="dinner-done" role="status">
@@ -192,7 +228,9 @@ export default function Table(props:Props){
       </div>:
       <div ref={controls} className="dinner-controls">
         {outgoing?<div className="dinner-pending">
-          <span role="status">Waiting for {name(room,outgoing.to)}</span>
+          <span role="status">Waiting for {name(room,outgoing.to)}
+            <SwapPreview room={room} id={outgoing.to} hidden={hidden} short/>
+          </span>
           <button className="secondary" disabled={busy}
             onClick={()=>action({type:'table',round,op:'cancel',id:outgoing.id})}>Cancel offer</button>
         </div>:staying?<>
@@ -203,7 +241,9 @@ export default function Table(props:Props){
               onClick={()=>action({type:'table',round,op:'stay'})}><LockKeyhole/>Keep seat</button>
           </div>
         </>:<>
-          <p role="status">{choice?'A swap locks both seats if '+choice.name+' accepts.':
+          <p role="status">{choice?<>{choice.name} can accept to lock both seats.
+            <SwapPreview room={room} id={choice.id} hidden={hidden}/>
+          </>:
             hasChoice?'Tap a guest to offer a swap, or keep your seat.':
             incoming.length?'Reply to a request or keep your seat.':'No one is available to swap.'}</p>
           <div>

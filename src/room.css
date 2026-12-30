@@ -32,13 +32,24 @@
 .take-break>p{margin-top:12px}
 .take-break .primary{margin:28px 0 14px;min-width:214px}
 .take-break .text-button{color:var(--text)}
+.take-break:has(.break-scores){margin-top:clamp(18px,5vh,60px)}
+.break-scores{width:min(100%,900px);margin-top:30px;text-align:center}
+.break-scores h2{font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--text);margin-bottom:12px}
+.take-break .break-invite{margin-top:24px;color:var(--text);font-size:17px}
+.break-invite b{color:var(--lime);letter-spacing:.06em;margin-left:4px}
+@media(max-height:760px){
+  .take-break:has(.break-scores)>span{display:none}
+  .take-break:has(.break-scores) .primary{margin:18px 0 8px}
+  .break-scores{margin-top:16px}
+}
 .gameplay[hidden]{display:none}
 @media(max-width:425px){
   .countdown:has(.pause-clock) [role=timer] svg{display:none}
   .pause-clock{margin-left:0;width:33px;height:33px}
 }
 .timer-track{position:absolute;height:5px;top:calc(100% + 15px);width:100%;left:0;border-radius:20px;background:#ffffff13;overflow:hidden}
-.timer-track div{background:var(--accent);height:100%;border-radius:inherit;transition:width .12s linear}
+.timer-track div{background:var(--accent);height:100%;border-radius:inherit;animation:drain linear both}
+@keyframes drain{from{transform:var(--from)}to{transform:translateX(-100%)}}
 .hurry>span{color:var(--red)}
 .hurry .timer-track div{background:var(--red)}
 .gameplay{margin:clamp(46px,6.6vh,90px) 0 clamp(25px,4vh,58px)}
@@ -112,7 +123,11 @@
 .choice.picked,.vote.picked{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
 .choice.winner,.vote.winner,.identity-list .winner{border-color:var(--lime);color:#fff;background:#d2ff5415}
 .theme-imposter .vote.winner{border-color:var(--red);background:#ff997c10}
-.hidden-badge{font-size:13px;font-weight:600;color:var(--red)}
+.hidden-badge{font-size:13px;font-weight:600;color:var(--red);white-space:nowrap}
+@media(min-width:700px) and (max-width:1000px){
+  .host .votes:has(.hidden-badge){display:grid;grid-template-columns:1fr auto;gap:2px 5px;flex:none;text-align:right}
+  .host .votes .hidden-badge{grid-column:1/-1}
+}
 .faded{opacity:.55}
 .your-choice{position:absolute;top:-11px;right:9px;background:var(--accent);color:#111;border-radius:16px;font-size:12px;font-weight:670;padding:3px 8px;letter-spacing:0}
 .phone-hint,.fact,.hint,.lead{font-size:18px;margin:24px auto 0;color:var(--text);text-wrap:balance;max-width:850px;line-height:1.5}
@@ -120,9 +135,31 @@
 .positive,.first-place{color:var(--lime)}
 .lead{margin:-12px auto 27px;max-width:700px}
 .host-action span,.my-score{color:var(--text)}
+.host-action em{font-style:normal;color:var(--light);margin-left:-3px}
+.host-action em::before{content:'·';margin-right:7px;color:var(--text)}
 .host-action .text-button{font-size:16px;font-weight:500;color:var(--text)}
 .host-action .text-button:hover{color:white}
 .host-action svg{width:18px}
+@media(min-width:700px){
+  /* Keep the next step in reach on a page that scrolls. */
+  .room.match.host .host-action{
+    position:sticky;bottom:0;z-index:3;padding-block:12px;margin-block:-12px;
+    background:linear-gradient(#10101200,var(--bg) 12px)
+  }
+}
+/* Fit the round and its scores above the next step (see useFit). A round
+   that is still too tall scrolls behind the buttons. */
+.room.match.fitted:not(.briefing){display:flex;flex-direction:column}
+.match-frame{width:100%;display:flow-root}
+.fitted{zoom:var(--grow,1)}
+/* A pop-up covers the whole screen, so it keeps its own size. */
+.fitted dialog{zoom:calc(1/var(--grow,1))}
+.room:is(.results,.briefing).fitted{zoom:calc(var(--grow,1)*var(--fit,1))}
+.room.match.fitted>:is(.gameplay,.crew-shortage,.scores){zoom:var(--fit,1);width:100%;max-width:var(--fit-width,none);margin-inline:auto}
+.room.match.fitted>.gameplay[hidden]{display:none}
+.room.match.fitted:not(.briefing)>.host-action{order:1;margin-block:calc(6px + var(--spare,0px)*.55) 0}
+.room.match.fitted:not(.briefing)>.round-bar{margin-bottom:calc(var(--spare,0px)*.45)}
+.room:is(.match,.results).fitted{padding-block:clamp(4px,2vh,24px) 0;margin-top:12px}
 .my-score{padding:15px 0;border-top:1px solid var(--line);gap:10px;font-size:16px;white-space:nowrap}
 .my-score .face{margin-right:auto}
 .my-score strong:last-of-type{color:#fff;font-weight:600}
@@ -137,8 +174,8 @@
 .phone-standings .scores>div{background:#ffffff08;padding:10px 12px;gap:8px}
 .phone-standings button.secondary{width:100%}
 @media(max-width:359px){
-  .view-scores{min-width:43px}
-  .view-scores span,.view-scores svg:last-child{display:none}
+  .view-scores{min-width:43px;font-size:13px;padding-inline:7px}
+  .view-scores svg:last-child{display:none}
   .phone-standings .scores>div{font-size:14px;padding:9px;gap:6px}
 }
 .scores{margin:26px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,244px),1fr));gap:9px}
@@ -146,7 +183,7 @@
 .scores .face{margin-right:auto;gap:8px}
 .scores>div{container-type:inline-size}
 .player-points{display:flex;flex-shrink:0;gap:10px;white-space:nowrap;line-height:1.16;font-variant-numeric:tabular-nums}
-@container(max-width:252px){
+@container(max-width:285px){
   .player-points{flex-direction:column-reverse;align-items:flex-end;gap:2px}
   .player-points .earned{font-size:.84em}
 }
@@ -155,7 +192,8 @@
 .scores b,.earned{font-weight:650}
 .earned,.correct-guess{color:var(--lime)}
 .scores .mine{outline:2px solid var(--accent)}
-.draw-title b{color:var(--accent);font-weight:inherit;text-transform:capitalize}
+.draw-title b{color:var(--accent);font-weight:inherit;display:inline-block}
+.draw-title b::first-letter{text-transform:uppercase}
 .draw-grid{margin-top:24px}
 .host .draw-grid{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:20px}
 .host .sketch-board{max-width:min(100%,76vh);margin:auto}
@@ -181,6 +219,13 @@
 .confetti i{position:absolute;top:-20px;width:7px;height:15px;background:var(--lime);animation:rain 3s ease-in both}
 .confetti i:nth-child(2n){background:#ffffff59;animation-duration:4s}
 .confetti i:nth-child(3n){background:var(--accent);animation-duration:3.6s}
+@media(prefers-reduced-motion:no-preference){
+  .finale .final-scores>div{animation:place-in .42s cubic-bezier(.2,.9,.3,1.2) both}
+  .finale .trophy{animation:place-in .5s cubic-bezier(.2,.9,.3,1.4) var(--winner) both}
+  .finale h1{animation:winner-in .5s cubic-bezier(.2,.9,.3,1.3) var(--winner) both}
+  @keyframes place-in{from{opacity:0;transform:translateY(14px)}}
+  @keyframes winner-in{from{opacity:0;transform:scale(.8)}}
+}
 @keyframes rain{to{transform:translate(70px,115vh) rotate(840deg)}}
 .secret-reveal{gap:24px;flex-wrap:wrap;font-size:19px;color:var(--text);margin-bottom:24px}
 .secret-reveal b{color:var(--accent);font-weight:630}
@@ -195,7 +240,6 @@
 .speaker-order{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,242px),1fr));gap:10px}
 .speaker-order>div,.identity-list>div,.clue-list>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:17px;font-weight:520;text-align:left;padding:14px 16px;justify-content:flex-start}
 .speaker-order b{color:var(--text);min-width:1.5em}
-.speaker-order .mine{border-color:var(--accent)}
 .first-place{margin:0 auto 22px}
 .first-place span{font-weight:660}
 .identity-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,318px),1fr));gap:12px;text-align:left}
@@ -253,13 +297,13 @@
  .choice,.vote{min-height:63px;padding:12px;border-radius:14px;gap:10px;font-size:18px}
  .vote{padding:11px 13px;min-height:60px;gap:9px}
  .poll-grid,.host .poll-grid:has(>:nth-child(5)){grid-template-columns:1fr;gap:11px}
- .poll-grid:has(>:nth-child(6)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .poll-grid:has(>:nth-child(6)),.host .poll-grid:has(>:nth-child(6)){grid-template-columns:repeat(2,minmax(0,1fr))}
  .poll-grid:has(>:nth-child(6)) .vote{padding:10px;gap:6px;flex-wrap:wrap}
  .poll-grid:has(>:nth-child(6)) .vote .face{flex:1}
  .poll-grid:has(>:nth-child(6)) .vote:has(.votes) .face{flex-basis:100%}
  .poll-grid:has(>:nth-child(6)) .votes{margin:0 0 0 39px;font-size:13px;font-weight:550;color:var(--text)}
  .poll-grid:has(>:nth-child(6)) .votes svg{width:14px;height:14px;margin:0}
- .poll-grid:has(>:nth-child(6)) .votes .hidden-badge{font-size:11px}
+ .poll-grid:has(>:nth-child(6)) .votes .hidden-badge{font-size:12px}
  .poll-grid:has(>:nth-child(6)) .votes:has(.hidden-badge){margin-left:0}
  .vote .face{font-size:16px;gap:7px}
  .votes{font-size:15px;gap:5px}
@@ -321,8 +365,15 @@
   .results .up-next{padding-block:8px}
   .results .up-next img{height:45px}
 }
+@media(min-width:761px) and (max-height:760px){
+  .results:has(.next-picks){padding:14px 0}
+  .results:has(.next-picks) .trophy{width:34px;height:34px;margin-bottom:7px}
+  .results:has(.next-picks) .final-scores{margin:12px auto}
+  .results:has(.next-picks) .final-scores:has(>:nth-child(4)):not(:has(>:nth-child(9))){grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}
+  .results:has(.next-picks) .quiz-supply{margin-top:6px}
+}
 @media(min-width:1100px){
-  .results:has(.final-scores>:nth-child(9)){max-width:1120px}
+  .results:has(.podium+.final-scores>:nth-child(5)),.results:has(.final-scores>:nth-child(9)){max-width:1120px}
   .results .final-scores:has(>:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:760px){
@@ -391,7 +442,7 @@
   :is(.theme-quiz,.theme-vault) .match.player .choice{--tile-letter:30px;min-height:48px;padding:6px 9px;border-radius:12px;font-size:17px}
   :is(.theme-quiz,.theme-vault) .match.player .choice:has(.trivia-tally){padding-bottom:10px}
   :is(.theme-quiz,.theme-vault) .match.player .trivia-tally{inset:auto 10px 4px;height:3px}
-  :is(.theme-quiz,.theme-vault) .match.player .your-choice{top:-10px;font-size:11px;padding:2px 6px}
+  :is(.theme-quiz,.theme-vault) .match.player .your-choice{top:-10px;font-size:12px;padding:2px 6px}
   :is(.theme-quiz,.theme-vault) .match.player .my-score{padding-block:6px}
   :is(.theme-quiz,.theme-vault) .match.player .remote-next{margin-top:4px}
   /* Keep the host's next step within reach without covering the explanation. */
@@ -424,3 +475,255 @@
   .theme-quiz .match.player :is(.remote-next,.phone-hint){grid-area:3/1/5/2;min-width:0;margin-block:8px}
   .theme-quiz .match.player :is(.fact,.my-score){grid-column:1/-1;margin-top:12px}
 }
+
+.auto-rounds[aria-pressed=true]{color:var(--lime);border-color:#d2ff5466;background:#d2ff540f}
+.primary .next-in{color:inherit;opacity:.72;font-variant-numeric:tabular-nums;min-width:1.9em}
+@media(min-width:900px) and (max-height:760px){
+  .room.results:not(:has(.final-scores)){padding:12px 0}
+  .results .plot-collage.long{--limit:clamp(78px,12dvh,100px)}
+  .results .plot-outro{margin-top:14px}
+  .results .plot-credits img{width:72px}
+}
+.room .round-bar>span.double-round{color:var(--lime);font-weight:650}
+
+.turn-next{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px;padding:11px 14px;border-radius:13px;background:#d2ff5412;color:var(--text);font-size:15px;line-height:1.35}
+.turn-next b{font-weight:640;color:var(--lime);margin-right:3px}
+.turn-next svg{width:17px;height:17px;flex:none;color:var(--lime)}
+.my-score .my-place{font-size:.93em;font-weight:540}
+.my-place+strong{padding-left:10px;border-left:1px solid var(--line-hi)}
+
+/* Five players sit as three and two, not four and a leftover. */
+@media(min-width:761px){
+  .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores,.identity-list,.spot-guests):has(>:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+  .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores,.identity-list,.spot-guests):has(>:nth-child(5):last-child)>*{grid-column:span 2}
+  .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores,.identity-list,.spot-guests):has(>:nth-child(5):last-child)>:nth-child(4){grid-column:2/span 2}
+}
+
+/* And six as two rows of three. */
+@media(min-width:761px){
+  .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.scores,.identity-list,.spot-guests):has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Seven and eight fill two rows of four, the way the scores below them do. */
+@media(min-width:1000px){
+  .match.host :is(.response-list,.speaker-order,.backers,.poll-grid,.spot-guests):has(>:nth-last-child(n+7):nth-last-child(-n+8):first-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+/* Three names a row on an upright tablet leave little room beside the votes. */
+@media(min-width:761px) and (max-width:1000px){
+  .match.host .poll-grid:has(>:nth-child(5)) .vote:has(.votes){padding-inline:12px;gap:6px}
+  .match.host .poll-grid:has(>:nth-child(5)) .vote:has(.votes) .face{font-size:16px;gap:7px}
+  .match.host .poll-grid:has(>:nth-child(5)) .votes svg:first-child:not(:only-child){margin-right:0}
+}
+
+/* Hosting from a phone: the next step stays in reach over a long result. */
+@media(max-width:699px){
+  .room.match.host .host-action{
+    position:sticky;bottom:0;z-index:3;justify-content:space-between;gap:10px 8px;
+    margin-block:4px -10px;padding-block:18px max(10px,env(safe-area-inset-bottom));
+    background:linear-gradient(#10101200,var(--bg) 16px)
+  }
+  .room.match.host .host-action .text-button{order:0;width:auto;min-height:44px;font-size:13px}
+  .room.match.host .host-action .text-button svg{display:none}
+}
+
+/* A big group or a tall poster can push the last step off a laptop screen. */
+.app:not(:has(.cheer-bar:not(.below))) .room.results .result-actions{
+  position:sticky;bottom:0;z-index:3;margin-top:0;padding-block:14px max(10px,env(safe-area-inset-bottom));
+  background:linear-gradient(#10101200,var(--bg) 14px)
+}
+
+/* Center the last row when five or seven final scores sit in pairs. */
+@media(min-width:761px){
+  .results :not(.podium)+.final-scores:is(:has(>:nth-child(5):last-child),:has(>:nth-child(7):last-child))>:last-child{
+    grid-column:1/-1;justify-self:center;width:calc(50% - 4px)
+  }
+}
+
+/* The same goes for a player who runs the game from their own phone. */
+@media(min-height:481px){
+  .room.match.player .remote-next{
+    position:sticky;bottom:max(14px,env(safe-area-inset-bottom));z-index:3;width:100%;box-shadow:0 8px 14px 14px var(--bg)
+  }
+}
+/* Sideways there is no height to spare, so it waits in the corner. The quiz
+   already has a place for it beside the answers. */
+@media(max-height:480px){
+  .app:not(.theme-quiz) .room.match.player .remote-next{
+    position:sticky;bottom:max(12px,env(safe-area-inset-bottom));z-index:3;
+    display:flex;width:fit-content;min-width:0;margin:8px 0 0 auto;box-shadow:0 3px 16px 3px #000a
+  }
+}
+/* For screen readers only. */
+.announcer,.mood-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+
+/* The top three on the shared screen, winner in the middle. */
+.podium{list-style:none;margin:16px auto 0;padding:0;display:flex;justify-content:center;align-items:flex-end;gap:10px;width:100%;max-width:600px}
+.podium li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.podium li:nth-child(1){order:2}
+.podium li:nth-child(2){order:1}
+.podium li:nth-child(3){order:3}
+.podium li>svg{width:28px;height:28px;color:var(--lime);margin-bottom:3px}
+.podium strong{max-width:100%;margin:8px 0 9px;font-size:20px;line-height:1.15;font-weight:680;text-align:center;overflow-wrap:anywhere}
+.podium li>div{
+  width:100%;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:14px 14px 0 0;background:var(--panel);border-top:3px solid #c08a5c
+}
+.podium .step-2>div{height:102px;border-color:#c3c9d6}
+.podium .step-1>div{height:136px;border-color:var(--lime);background:#d2ff541c}
+.podium div>b{font:780 38px/1 var(--display);color:#d9a478}
+.podium .step-2 b{color:#d5dae4}
+.podium .step-1 b{color:var(--lime);font-size:52px}
+.podium div>span{margin-top:5px;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.results .podium+.final-scores{--each:calc(50% - 4px);display:flex;flex-wrap:wrap;justify-content:center;margin-top:12px;max-width:600px}
+.results .podium+.final-scores>div{flex:0 1 var(--each)}
+.results .podium+.final-scores:has(>:only-child){--each:100%}
+.results .podium+.final-scores:has(>:nth-child(5)){--each:calc((100% - 18px)/3);max-width:100%}
+.my-finish{display:flex;justify-content:center;margin-bottom:12px}
+@media(max-width:760px){
+  .podium{gap:6px}
+  .podium strong{font-size:16px}
+  .podium div>span{font-size:16px}
+  .results .podium+.final-scores,.results .podium+.final-scores:has(>:nth-child(5)){--each:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .finale .podium li{animation:step-up .5s cubic-bezier(.2,.9,.3,1.15) both}
+  .finale .my-finish{animation:place-in .5s cubic-bezier(.2,.9,.3,1.4) var(--winner) both}
+  @keyframes step-up{from{opacity:0;transform:translateY(38px)}}
+}
+
+/* Everyone's face lights up as their answer comes in. */
+.host-action .answer-status{gap:10px;min-width:0}
+.answer-faces{display:flex;gap:4px}
+.answer-faces>span{position:relative;display:grid;transition:opacity .25s,transform .25s;opacity:.32;transform:scale(.86)}
+.answer-faces>.done{opacity:1;transform:none}
+.host-action .answer-faces .done>svg.lucide-check{
+  position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;padding:2px;border-radius:50%;
+  background:var(--lime);color:#141615;stroke-width:4;box-shadow:0 0 0 2px var(--bg)
+}
+.answer-faces:has(>:nth-child(9)) .avatar{width:24px!important;height:24px!important}
+/* Faces of the people behind each choice sit on its lower edge. */
+.voters{position:absolute;z-index:1;right:14px;bottom:-12px;display:flex;pointer-events:none}
+.voters .avatar{margin-left:-6px;box-shadow:0 0 0 2px var(--bg)}
+.trivia-options:has(.voters) .votes{margin-bottom:0}
+@media(max-width:760px){
+  .answer-faces .avatar{width:26px!important;height:26px!important}
+  .voters{bottom:-10px;right:10px}
+  .voters .avatar{width:22px!important;height:22px!important}
+  /* Two names a row leave no room for faces. The count is there already. */
+  .match.player .poll-grid:has(>:nth-child(6)) .voters{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .answer-faces .done{animation:answered .38s ease-out}
+  .voters .avatar{animation:place-in .35s ease-out both}
+  @keyframes answered{45%{transform:translateY(-7px) scale(1.12)}}
+}
+/* These boards already show who's done. */
+.match:has(.response-list,.identity-list,.picture-roster,.shop-stalls,.dinner-board,.cab-crew) .answer-faces{display:none}
+.answer-status>span{white-space:nowrap}
+@media(max-width:699px){
+  .host-action .answer-status{flex-wrap:wrap;justify-content:center;gap:6px 9px}
+  .host-action .answer-status em{white-space:normal;margin:0}
+  .host-action .answer-status em::before{content:none}
+}
+@media(min-width:700px) and (max-width:1100px){
+  .host-action>.text-button{white-space:nowrap}
+  .answer-faces:has(>:nth-child(7)){gap:0}
+  .answer-faces:has(>:nth-child(7))>span+span{margin-left:-7px}
+  .answer-faces:has(>:nth-child(7)) .avatar{box-shadow:0 0 0 2px var(--bg)}
+  .host-action .answer-faces:has(>:nth-child(7)) .done>svg.lucide-check{display:none}
+  /* The names of the last two say more than the faces. */
+  .answer-status:has(em) .answer-faces{display:none}
+}
+@media(min-width:700px) and (max-width:900px){
+  .answer-faces:has(>:nth-child(7)){display:none}
+}
+@media(min-width:700px) and (max-width:900px) and (orientation:portrait){
+  .host-action:has(.answer-status){flex-wrap:wrap;gap:16px 8px}
+  .host-action .answer-status{order:-1;width:100%;justify-content:center}
+  .match:not(:has(.response-list,.identity-list,.picture-roster,.shop-stalls,.dinner-board,.cab-crew)) .answer-status .answer-faces{display:flex}
+}
+/* The same faces on your own phone while you wait for the others. */
+.phone-wait{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 11px;margin:4px 0 14px;font-size:15px;font-weight:580;color:var(--text)}
+.phone-wait em{width:100%;font-style:normal;color:var(--light);overflow-wrap:anywhere}
+.phone-wait .answer-faces .done>svg.lucide-check{
+  position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;padding:2px;border-radius:50%;
+  background:var(--lime);color:#141615;stroke-width:4;box-shadow:0 0 0 2px var(--bg)
+}
+@media(max-width:699px){
+  .answer-faces:has(>:nth-child(9)){gap:0}
+  .answer-faces:has(>:nth-child(9))>span+span{margin-left:-5px}
+  .answer-faces:has(>:nth-child(9)) .avatar{box-shadow:0 0 0 2px var(--bg)}
+  .match .answer-faces:has(>:nth-child(9)) .done>svg.lucide-check{display:none}
+}
+/* How many places someone climbed this round. */
+.scores>div{position:relative}
+.climb{
+  position:absolute;left:-4px;top:-10px;display:flex;align-items:center;padding:1px 7px 1px 3px;border-radius:10px;
+  background:var(--lime);color:#141615;font-size:12px;font-weight:750;line-height:1.35
+}
+.climb svg{width:13px;height:13px;stroke-width:3.4}
+@media(prefers-reduced-motion:no-preference){.climb{animation:place-in .35s 1.35s ease-out both}}
+:is(.train-ticket,.edit-votes>*,.pitch-options .choice,.reply){position:relative}
+/* One line for the count leaves room for the faces below it. */
+@media(max-width:760px){
+  .room .choice.winner:has(.voters) .votes{display:flex}
+  .room .choice.winner:has(.voters) .votes svg:first-child{margin:0}
+  .room :is(.choice,.vote):has(.voters>:nth-child(7)){margin-bottom:4px}
+  .room .voters:has(>:nth-child(7)){bottom:-14px}
+  .room .voters:has(>:nth-child(7)) .avatar{width:20px!important;height:20px!important}
+}
+.crew{list-style:none;margin:22px auto 26px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 20px;max-width:840px}
+@media(min-width:761px){.crew:has(li:nth-child(9)){max-width:625px}}
+.crew li{display:grid;justify-items:center;gap:8px;width:92px;min-width:0;font-size:16px;font-weight:600;color:var(--light)}
+.crew li.mine{color:var(--lime)}
+.crew b{font-weight:600;max-width:100%;text-align:center;line-height:1.2;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.crew:has(li:nth-child(7)){gap:12px 14px;margin-block:16px 18px}
+.crew:has(li:nth-child(7)) .avatar{width:34px!important;height:34px!important}
+.crew:has(li:nth-child(7)) li{gap:5px;width:92px;font-size:14px}
+@media(max-width:760px){
+  .crew{gap:14px 6px}
+  .crew li{width:64px;font-size:13px}
+  .crew:has(li:nth-child(6):last-child){max-width:225px;margin-inline:auto}
+  .crew:has(li:nth-child(7)){gap:8px}
+  .crew:has(li:nth-child(7)) li{width:auto}
+
+  .crew:has(li:nth-child(7)) b{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+  .crew:has(li:nth-child(7)) li.mine .avatar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--lime)}
+}
+@media(prefers-reduced-motion:no-preference){.crew li{animation:place-in .42s cubic-bezier(.2,.9,.3,1.2) both}.crew li:nth-child(2n){animation-delay:.08s}.crew li:nth-child(3n){animation-delay:.16s}}
+@media(min-width:760px){.room .break-scores .scores{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+/* Time Warp: who put each event in the right place, at the end of its row. */
+.sequence button .voters{position:static;flex:none;margin:0;padding-left:6px}
+.sequence .avatar svg{color:inherit}
+
+/* Close Enough and Hold It: where each guess fell around the answer. */
+.guess-line{width:min(100%,820px);margin:0 auto 24px;color:var(--text);font-size:16px}
+.guess-track{position:relative;height:calc(var(--lanes)*34px + 12px);border-bottom:4px solid #ffffff1c;border-radius:0 0 4px 4px}
+.guess-track>i{position:absolute;left:50%;bottom:-11px;width:4px;height:18px;margin-left:-2px;border-radius:4px;background:var(--accent)}
+.guess-track>span{position:absolute;bottom:calc(10px + var(--lane)*34px);width:30px;margin-left:-15px}
+.guess-track>.closest .avatar{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--lime)}
+.guess-line p{display:flex;justify-content:space-between;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.guess-track>span{animation:place-in .4s ease-out both}}
+/* A crowd's votes on a short card must not cover its author's name. */
+.match .reply-grid:has(>:nth-child(9)) .voters:has(>:nth-child(7)){bottom:-13px}
+.match .reply-grid:has(>:nth-child(9)) .voters:has(>:nth-child(7)) .avatar{width:17px!important;height:17px!important;box-shadow:0 0 0 1px var(--bg)}
+/* An upright tablet has more room below the drawing than beside it. The guesses
+   keep their height, so the drawing doesn't shrink as they come in. */
+@media(min-width:600px) and (max-width:900px) and (orientation:portrait){
+  .match.host .draw-grid{display:block}
+  .match.host .guess-side{margin-top:14px;padding:16px 20px;min-height:184px}
+  .match.host .guesses{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+}
+.identity-details summary{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 14px;border:1px solid var(--line-hi);border-radius:13px;font-weight:600}
+.identity-list b small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--text)}
+.identity-list .near{border-color:#d2ff544d}
+.identity-list .near b small,.identity-list .winner b small{color:var(--lime)}
+/* What to do on a phone is the one thing people look for on the shared screen. */
+.match.host .hint:has(>.lucide-smartphone){color:#fff;font-weight:560}
+.hint>.lucide-smartphone{color:var(--accent);width:1.25em;height:1.25em;flex:none}
+.own-guess{margin-top:10px;font-size:17px;color:var(--text)}
+.own-guess b{color:#fff}
+
+/* Zoomed in, or a very short window: the page needs the room more. */
+@media(max-height:480px){.room.match.host .host-action{position:static}}

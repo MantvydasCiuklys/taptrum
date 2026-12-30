@@ -1,0 +1,7 @@
+.predict-grid{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,64px));justify-content:center;gap:9px;margin:23px auto}
+.predict-grid button{width:100%;min-width:0;height:64px;padding-inline:0;white-space:nowrap;border-radius:15px;font-size:24px}
+.predict-grid button.picked{color:var(--lime);border-color:currentColor;background:#d2ff5410}
+@media(max-width:600px){
+  .predict-grid{grid-template-columns:repeat(var(--columns),minmax(0,55px))}
+  .predict-grid button{height:55px;font-size:20px}
+}

@@ -1,9 +1,10 @@
 import {
   AudioLines,Bookmark,Boxes,Brain,Clock3,Compass,EyeOff,Gamepad2,Grid2X2,
-  Handshake,Lightbulb,MessageCircle,Palette,ScanSearch,Sparkles,Target,
+  Handshake,Lightbulb,MessageCircle,Palette,ScanSearch,Snowflake,Sparkles,Target,
   Type,VenetianMask,Zap,type LucideIcon,
 } from 'lucide-react'
 import {Picker} from './Picker'
+import {holidayTopic,inHolidaySeason} from './season'
 
 type Destination=[string,LucideIcon]
 const categories:Destination[]=[
@@ -23,15 +24,16 @@ export default function LibraryNav({tag,select,count,hasPlayed,hasHidden,family}
   const browse:Destination[]=[['Discover',Compass],['All games',Grid2X2],['Saved',Bookmark]]
   if(hasPlayed)browse.push(['Recently played',Clock3])
   browse.push(['New games',Sparkles])
+  if((inHolidaySeason()||tag===holidayTopic)&&(!family||count(holidayTopic)))browse.push([holidayTopic,Snowflake])
   const other:Destination[]=family?[]:[['Custom packs',Boxes]]
   if(hasPlayed)other.push(['Unplayed',Lightbulb])
   if(hasHidden)other.push(['Hidden',EyeOff])
   const menu=[...categories,...browse.slice(3),...other]
   const activeMenu=menu.some(([item])=>item===tag)
-  const caption=tag==='Recently played'?'Recent':tag==='Custom packs'?'Packs':tag
+  const caption=tag===holidayTopic?'Holidays':tag==='Recently played'?'Recent':tag==='Custom packs'?'Packs':tag
   function link([name,Icon]:Destination){
     const n=count(name)
-    return <button type="button" key={name} onClick={()=>select(name)}
+    return <button type="button" key={name} className={n||name===tag||name==='Saved'?undefined:'none-here'} onClick={()=>select(name)}
       aria-label={name} aria-description={name!=='Discover'?n+(n===1?' game':' games'):undefined} aria-pressed={name===tag}>
       <Icon/><span>{name}</span>{name!=='Discover'&&<small>{n}</small>}
     </button>

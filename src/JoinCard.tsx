@@ -54,7 +54,7 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
   const {origin,lan,checking,addresses,select,retry}=useRoomOrigin()
   const [large, setLarge] = useState(false)
   const url = origin?new URL('/?join='+code,origin).href:''
-  const qr=<QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" className="qr-code"/>
+  const qr=<QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" className="qr-code" title="Scan to join"/>
   if(room.locked)return live?null:<section className="scan panel locked-scan">
     <LockKeyhole/><h2>Room locked</h2>
     <p>Only returning players can reconnect. Unlock in Room controls to invite someone new.</p>
@@ -71,14 +71,14 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
     </Modal>}
   </aside>:null
   return <section className="scan panel">
-    {!compact&&(room.tvConnected&&!full?<h2 className="cast-ready" role="status"><MonitorCheck/>TV connected</h2>:
+    {!compact&&(room.tvConnected&&!full?<h2 className="cast-ready" role="status">{room.tvAway?<><WifiOff/>TV reconnecting…</>:<><MonitorCheck/>TV connected</>}</h2>:
       <h2><ScanLine/>{full?'Room full · Rejoin':'Scan to join'}</h2>)}
     {origin?<button className="qr-link" aria-label="Enlarge QR code" onClick={()=>setLarge(true)}>{qr}</button>:
       <div className="offline-scan" role="status">{checking?'Finding your network…':<>
         <WifiOff/><p>Connect this screen and the phones to the same Wi-Fi.</p>
         <button className="secondary small" onClick={retry}><RefreshCw/>Try again</button>
       </>}</div>}
-    <p>Room code</p>
+    <p className="join-address">{origin?<>Or go to <b>{new URL(origin).host}</b></>:'Room code'}</p>
     <div className="code">{code}</div>
     {origin&&<InviteLink key={url} url={url} lan={lan} full={full}/>}
     {lan&&origin&&<div className="network-tip"><Wifi/>Same Wi-Fi

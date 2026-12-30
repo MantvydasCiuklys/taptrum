@@ -98,6 +98,12 @@ export function reviewMatches(room, action) {
   // even when a host undoes several decisions in a row.
   for (const player of room.players) {
     const points = matchPoints(card.matches, player.id)
+    // Keep Mind reader credit aligned with the revised score, including undo.
+    const delta = Number(points >= 500) - Number(player.gain >= 500)
+    if (delta) {
+      const feats = player.feats ??= {}
+      feats.reader = Math.max(0, (feats.reader ?? 0) + delta)
+    }
     player.score += points - player.gain
     player.gain = points
   }

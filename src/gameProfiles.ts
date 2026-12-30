@@ -10,6 +10,8 @@ function profile(low:number,high:number,mood:Exclude<Mood,'Anything'>,sample:str
 }
 
 export const profiles={
+  frame:profile(4,8,'Laughs','One player drew a penguin holding flowers. Which title did they get? Invent one that could fool the room.'),
+  echo:profile(5,9,'Teamwork','The word is “penguin.” Will someone else also type “tuxedo” and wipe out both clues?'),
   flip:profile(3,8,'Laughs','Your friends say “a bird in a tuxedo” and waddle. What’s on your forehead?','One phone'),
   wake:profile(4,8,'Compete','A rival is four spaces ahead. Can you land one space behind them and catch their wake?'),
   callback:profile(4,8,'Laughs','Describe a raccoon ironing a shirt. Later, mime the ironing so friends can pick the animal.'),
@@ -70,7 +72,7 @@ export const profiles={
   dub:profile(4,8,'Laughs','A door swings open and everyone freezes. What’s the first thing the visitor says?','Audio optional'),
   intro:profile(2,10,'Compete','You recognize the first few notes. Lock in a title now or wait for a longer clip?','Sound on'),
   shop:profile(3,6,'Compete','Take the most expensive item or pass it up to finish a set of three snacks?'),
-  brain:profile(5,9,'Teamwork','The word is “penguin.” Will someone else also type “tuxedo” and wipe out both clues?'),
+  brain:profile(4,8,'Teamwork','The answer is “snowman.” Try “carrot” and “scarf.” Which clue will someone else think of too?'),
   receipt:profile(4,8,'Think','What did the first iPhone cost at launch? Invent a believable price, then spot the real one.'),
   potato:profile(3,6,'Compete','Pick the fruit from “mint, peach, rice, carrot” before the potato explodes.'),
   soundbooth:profile(4,8,'Laughs','Can you make the sound of a very small engine trying to start?','Sound on'),

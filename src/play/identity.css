@@ -10,6 +10,7 @@
 .clue-summary,.clue-bonus{text-align:center;font-size:14px;margin:12px 0}
 .clue-bonus,.identity-list b small{color:var(--lime)}
 .identity-list b small{display:block;font-size:12px;margin-top:4px}
+.identity-list b .unsolved{color:var(--text);font-weight:550}
 .theme-identity .identity-list b{overflow-wrap:anywhere}
 .theme-identity .identity-roster{display:flex;margin:8px auto 0;min-height:44px;gap:8px;font-size:15px;color:var(--accent)}
 .identity-roster svg{width:17px}

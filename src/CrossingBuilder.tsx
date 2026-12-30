@@ -10,6 +10,9 @@ export default function CrossingBuilder({room,action,busy,close}:Props&{close:()
   const [pace,speed]=useState(room.pace)
   const [custom,select]=useState(!!room.wordGrid)
   const [draft,change]=useState(room.wordGrid??demo)
+  const now=JSON.stringify([pace,custom,custom&&draft])
+  const [before]=useState(now)
+  const [leaving,leave]=useState(false)
   const letters=draft.letters.map(l=>l.trim().normalize('NFC').toUpperCase())
   const categories=draft.categories.map(t=>t.trim().normalize('NFC'))
   const message=letters.some(l=>!/^\p{L}\p{M}*$/u.test(l))?'Use a single letter for each column.':
@@ -17,7 +20,18 @@ export default function CrossingBuilder({room,action,busy,close}:Props&{close:()
     categories.some(t=>!t)?'Give each row a category.':
     new Set(categories.map(t=>t.toLowerCase())).size<3?'Use three different categories.':''
   const format=(stage?:string)=>secondsFor('cross',pace,stage)+'s'
-  return <Modal pinned close={close} className="setup crossing-editor">
+  const apply=()=>action({type:'configure',pace,wordGrid:custom?{letters,categories}:null},close)
+  const unfinished=custom&&!!message
+  if(leaving)return <Modal close={()=>leave(false)} className="setup-leave">
+    <ModalTitle>{unfinished?'Leave without your grid?':'Apply your changes?'}</ModalTitle>
+    <p>{unfinished?'Your grid isn’t finished. '+message:'The new settings aren’t in the game yet.'}</p>
+    <div className="dialog-actions">
+      <button className="secondary" onClick={close}>Discard</button>
+      {unfinished?<button className="primary" onClick={()=>leave(false)}>Keep editing</button>:
+        <button className="primary" disabled={busy} onClick={apply}>Apply</button>}
+    </div>
+  </Modal>
+  return <Modal pinned close={()=>now===before?close():leave(true)} className="setup crossing-editor">
     <ModalTitle>Word Crossing</ModalTitle>
     <fieldset>
       <legend>Choose a grid</legend>
@@ -53,8 +67,8 @@ export default function CrossingBuilder({room,action,busy,close}:Props&{close:()
     </fieldset>
     <div className="setup-actions">
       <button className="text-button" onClick={()=>{select(false);change(demo);speed(1)}}>Reset</button>
-      <button className="primary" disabled={busy||custom&&!!message}
-        onClick={()=>action({type:'configure',pace,wordGrid:custom?{letters,categories}:null},close)}>Apply settings</button>
+      <button className="primary" disabled={busy||unfinished}
+        onClick={apply}>Apply settings</button>
     </div>
   </Modal>
 }

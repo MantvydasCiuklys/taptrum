@@ -7,7 +7,7 @@ import {Picker} from './Picker'
 import {PlanPreview} from './LineupSharing'
 import {durationText,lengthOf} from './lineups'
 import {games} from './games'
-import {gameLines} from './gameLines'
+import {gameInfo} from './gameInfo'
 import {minutes,type Options} from './filters'
 import {moods,profiles,type Mood} from './gameProfiles'
 import {recommendations} from './recommend'
@@ -69,11 +69,11 @@ export default function GameFinder({choices,current,initial,played,family,busy,l
       </div>
       <div className="finder-list" aria-live="polite">
         {picks.map(id=><button key={id} onClick={()=>preview(id,size)} aria-haspopup="dialog">
-          <GameArt id={id}/>
+          <GameArt id={id} size="thumb"/>
           <span>
             <strong>{games[id].title}</strong>
             <small>{durationText(minutes(id,size))}</small>
-            <span>{gameLines[id]}</span>
+            <span>{gameInfo[id].line}</span>
           </span>
           <ChevronRight/>
         </button>)}

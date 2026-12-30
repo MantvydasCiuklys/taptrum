@@ -4,6 +4,7 @@ import {Face,type Props} from '../players'
 import {Hint,Prompt} from './controls'
 import {useDraft} from './useDraft'
 import {useDisplayPages} from './useDisplayPages'
+import {useLastCall} from './useLastCall'
 import {duration} from './round'
 
 function AnswerStrip({pattern,attempt='',reveal=false}:{pattern:string;attempt?:string;reveal?:boolean}){
@@ -36,18 +37,21 @@ export default function Recall({room,busy,action}:Props){
     const clock=window.setTimeout(()=>setNow(performance.now()),Math.max(1,Math.ceil(start+2000+boundary-performance.now())))
     return ()=>window.clearTimeout(clock)
   },[active,cadence,elapsed,position,reveal,start,watching])
-  const {visible,pages,index}=useDisplayPages(room,reveal?room.players:[],room.tvDistance?4:6,4200)
+  const entry=submitted?String(room.answer):attempt
+  const full=entry.length===pattern.length
+  const lock=()=>{if(full&&!submitted&&!busy)action({type:'answer',round:room.round,value:entry})}
+  useLastCall(room,submitted,lock)
+  const right=(id:string)=>[...String(room.answers?.[id]??'')].filter((tile,i)=>tile===pattern[i]).length
+  const {visible,pages,index}=useDisplayPages(room,reveal?room.players.slice().sort((a,b)=>right(b.id)-right(a.id)):[],room.tvDistance?4:6,4200)
   if(reveal)return <>
     <Prompt title="The sequence" caption={pages>1?'Attempts · '+(index+1)+' / '+pages:pattern.length+' tiles'}/>
     <AnswerStrip pattern={pattern} attempt={pattern}/>
     <div className="recall-results" data-paged={pages>1}>{visible.map(p=><div key={p.id}>
-      <Face player={p} small/>
+      <Face player={p} small me={room.me}/>
       <AnswerStrip pattern={pattern} attempt={String(room.answers?.[p.id]??'')} reveal/>
     </div>)}</div>
   </>
   const caption=watching?'Memorize the order':host?'Play it back on your phone':'Repeat the sequence'
-  const entry=submitted?String(room.answer):attempt
-  const full=entry.length===pattern.length
   return <>
     <h1 className="recall-title">{caption}</h1>
     <div className="tile-matrix">
@@ -60,7 +64,7 @@ export default function Recall({room,busy,action}:Props){
       <AnswerStrip pattern={pattern} attempt={entry}/>
       {submitted?<Hint label="Sequence locked in" positive/>:<div className="sequence-controls">
         <button className="secondary" disabled={busy||!entry} onClick={()=>set(value=>value.slice(0,-1))}><Undo2/>Undo</button>
-        <button className="primary" disabled={busy||!full} onClick={()=>action({type:'answer',round:room.round,value:entry})}>Lock in<Check/></button>
+        <button className="primary" disabled={busy||!full} onClick={lock}>Lock in<Check/></button>
       </div>}
     </>}
   </>

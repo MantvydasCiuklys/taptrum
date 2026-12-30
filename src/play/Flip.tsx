@@ -1,32 +1,16 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {ArrowDown,ArrowUp,Check,Clock3,Ellipsis,Flame,Hand,Pause,Play,RotateCcw,SkipForward,Smartphone,TimerReset,Trophy} from 'lucide-react'
+import {teamNames} from '../../shared/teams.mjs'
 import Avatar from '../Avatar'
 import {Modal,ModalTitle} from '../Dialog'
 import {flipAdult} from '../../shared/custom.mjs'
 import {ScoreList,type Props} from '../players'
 import type {Room} from '../protocol'
 import {play} from '../sound'
-import {duration,remaining} from './round'
+import {duration} from './round'
 import {useFlipTilt} from './useFlipTilt'
+import TurnBoard,{useSeconds} from './TurnBoard'
 import './flip.css'
-
-function useSeconds(room:Room){
-  const [seconds,setSeconds]=useState(0)
-  useLayoutEffect(()=>{
-    if(room.practice||!room.endAt)return
-    // Stage has already corrected serverNow for time spent loading assets.
-    const end=Date.now()+remaining(room)
-    let handle:number
-    function tick(){
-      const left=Math.max(0,end-Date.now())
-      setSeconds(Math.ceil(left/1000))
-      if(left)handle=window.setTimeout(tick,left%1000||1000)
-    }
-    tick()
-    return ()=>window.clearTimeout(handle)
-  },[room])
-  return room.practice?duration(room):seconds
-}
 
 // Fit the actual typeface and word into the available rectangle, including
 // after rotation. Prefer intact words and never shrink the controls.
@@ -68,7 +52,6 @@ function Tally({room}:{room:Room}){
   </div>
 }
 
-const teamNames=['Gold','Blue']
 function teamOf(room:Room,id=room.performer){
   return room.flip?.teams?.findIndex(ids=>id&&ids.includes(id))??-1
 }
@@ -95,11 +78,11 @@ function Teams({room,roster=false}:{room:Room;roster?:boolean}){
 }
 
 export function FlipResult({room}:{room:Room}){
-  const [gold,blue]=teamScores(room)
-  const tied=gold.score===blue.score
+  const [coral,blue]=teamScores(room)
+  const tied=coral.score===blue.score
   return <>
     <Trophy className="trophy"/>
-    <h1>{tied?gold.score?'It’s a tie!':'No points this time':(gold.score>blue.score?'Gold':'Blue')+' wins!'}</h1>
+    <h1>{tied?coral.score?'It’s a tie!':'No points this time':(coral.score>blue.score?'Coral':'Blue')+' wins!'}</h1>
     <p>Flip It · Team relay</p>
     <Teams room={room} roster/>
   </>
@@ -126,8 +109,9 @@ function Scoreboard({room}:Props){
       teams?(step==='countdown'?seconds+'… ':'')+clues:
       step==='countdown'?'Get ready to give clues in '+seconds+'…':
       live?'Look at the phone. Give clues without saying the word.':'When the phone goes up, start giving clues.'}</p>
-    {live&&!stealing&&<Tally room={room}/>}
-    {next&&<span className="flip-next">{next===actor?'Next full turn':'Up next'} · {next.name}</span>}
+    {live&&!stealing&&(room.me==='host'&&!room.practice?<TurnBoard room={room} scored="right"/>:<Tally room={room}/>)}
+    {live&&stealing&&<strong className="steal-time" role="timer">{seconds}s</strong>}
+    {next&&<span className="flip-next">{next===actor?'Next full turn · '+next.name:next.id===room.me?'You’re up next':'Up next · '+next.name}</span>}
     {teams?<Teams room={room} roster/>:!room.practice&&room.me==='host'&&<ScoreList room={board}/>}
   </div>
 }
@@ -142,18 +126,25 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
   const canEditSteal=!!bonus&&!room.display&&!room.practice&&(room.sharedPhone||room.me===stealer)
   const seconds=useSeconds(room)
   const canHold=!room.display&&(mine||canEditSteal||room.me==='host'||room.me===room.remote)
-  let best=0,streak=0
+  const best=room.flip?.best
+  const friends=room.players.filter(p=>p!==actor&&!p.left)
+  let longest=0,streak=0
   for(const card of cards){
     streak=card.solved?streak+1:0
-    best=Math.max(best,streak)
+    longest=Math.max(longest,streak)
   }
   return <section className="flip-review">
     <span className="kicker" data-club={teamOf(room)}>{teams?teamNames[teamOf(room)]+' · ':''}{room.flip?.finished?'Deck complete':'Turn complete'}</span>
     <h1>{!room.sharedPhone&&(mine||room.practice)?'You':actor.name} got {room.solved} right</h1>
     <div className="flip-summary">
       <span>{room.passed} passed</span>
-      {best>1&&<span><Flame/>{best} in a row</span>}
+      {longest>1&&<span><Flame/>{longest} in a row</span>}
     </div>
+    {editable&&!teams&&friends.length>1&&<fieldset className="flip-thanks">
+      <legend>Who gave the best clues? They get 2 points.</legend>
+      {friends.map(p=><button key={p.id} aria-pressed={p.id===best} disabled={busy}
+        onClick={()=>action({type:'flipBest',round:room.round,id:p.id})}>{p.id===best&&<Check/>}{p.name}</button>)}
+    </fieldset>}
     {room.flip?.lastWord&&<p>Last card · <b>{room.flip.lastWord}</b></p>}
     {bonus&&<div className="flip-bonus">
       <p>{room.me===bonus.id?'You':bonus.name} {stealResult?.solved?'stole a point':'missed the steal'} for {teamNames[teamOf(room,bonus.id)]}</p>
@@ -165,10 +156,11 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
     </div>}
     {teams&&<Teams room={room}/>}
     {next&&<div className="flip-handoff">
-      <span className="flip-next" data-club={teamOf(room,next.id)}>Up next · {next.name}{!!room.endAt&&' in '+seconds+'s'}</span>
+      <span className="flip-next" data-club={teamOf(room,next.id)}>{next.id===room.me?'You’re up next':'Up next · '+next.name}{!!room.endAt&&' in '+seconds+'s'}</span>
       {canHold&&!!room.endAt&&<button className="small secondary" disabled={busy}
         onClick={()=>action({type:'flipHold',round:room.round})}><Pause/>Hold recap</button>}
     </div>}
+    {best&&!editable&&<p className="flip-best"><Hand/>{room.players.find(p=>p.id===best)?.name} gave the best clues · +2</p>}
     {editable&&cards.length>0&&<p>Tap a card to correct a score.</p>}
     {(!room.display||cards.length<=8)&&cards.length>0&&<div className="flip-log">
       {cards.map(({word,solved},index)=>{

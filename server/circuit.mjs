@@ -71,7 +71,7 @@ export function validatePath(card,value) {
   }
 }
 
-const links=path=>[...path.slice(1)].map((_,i)=>path.slice(i,i+2))
+const links=path=>Array.from(path.slice(1),(_,i)=>path.slice(i,i+2))
 export function scorePaths(room) {
   const submitted=room.players.filter(p=>p.answer!==undefined)
   const counts=new Map()

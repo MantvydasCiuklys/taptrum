@@ -37,7 +37,7 @@ export function Picker<T extends number|string>({
     middleware:[
       offset(8),flip({padding:10}),shift({padding:10}),hide(),
       size({padding:10,apply({availableHeight,elements}){
-        elements.floating.style.maxHeight=Math.min(384,Math.max(0,availableHeight))+'px'
+        elements.floating.style.maxHeight=Math.min(innerWidth<600?600:384,Math.max(0,availableHeight))+'px'
       }}),
     ],
   })

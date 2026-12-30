@@ -1,4 +1,5 @@
 import {instruments,mixSeconds,pause,styleFor} from '../../shared/music.mjs'
+import {estimatePoints} from '../../shared/estimate.mjs'
 import {positionOf,distanceKm,pointsForKm} from '../../shared/geography.mjs'
 import {clueOffer,clueScore} from '../../shared/hints.mjs'
 import {matchIdentity} from '../../shared/identityGuess.mjs'
@@ -30,10 +31,10 @@ function perform(talk:boolean):Example{
     start:{performer:'you',solved:0,passed:0,turnIndex:1,...cards[0]},
     guide:r=>r.phase==='reveal'?'During a party you can play as many cards as time allows.':
       (r.solved||r.passed)?'One last card. Pass if the room gets stuck.':
-        talk?'Describe the word. Imagine Jo gets it, then mark the card.':'Try a silent performance. Mark the card when a friend guesses it.',
+        talk?'Describe the word. Imagine Jo gets it, then tap that name.':'Try a silent performance. Tap a friend’s name when they guess it.',
     move:(r,m)=>{
       if(m.type!=='perform')return
-      const performance=[...r.performance??[],{word:r.word!,solved:m.solved}]
+      const performance=[...r.performance??[],{word:r.word!,solved:m.solved,guesser:m.guesser}]
       const solved=r.solved!+Number(m.solved)
       const update={performance,solved,passed:performance.length-solved}
       if(performance.length>=cards.length)return reveal(update,solved*250)
@@ -45,7 +46,7 @@ function perform(talk:boolean):Example{
 export const core:Examples={
   flip:{
     start:{performer:'you',solved:0,passed:0,turnIndex:1,flip:{step:'ready'}},
-    guide:r=>r.phase==='reveal'?'In a game you get a full minute. Tap a card to fix a mistaken tilt before passing the phone.':
+    guide:r=>r.phase==='reveal'?'In a game you get up to a minute. Tap a card to fix a mistaken tilt before passing the phone.':
       r.flip?.step==='ready'?'Try two cards. In a real turn, you get three seconds to put the phone to your forehead.':
       r.solved||r.passed?'One more. Bring the phone upright between tilts.':'Imagine a friend says “A bird in a tuxedo.” Tilt down or tap Got it.',
     move:(r,m)=>{
@@ -83,17 +84,18 @@ export const core:Examples={
   imposter:{
     start:{stage:'clues',speakers:cast,category:'Kitchen tools',role:'imposter',lastChance:true},
     advance:r=>r.stage==='clues'?'Read clues & vote':undefined,
-    guide:r=>r.phase==='reveal'?r.stolen?'You stole the round by guessing the word.':'You were bluffing. The insiders caught you and kept the round.':
+    guide:r=>r.phase==='reveal'?r.lastGuess?.right?'You stole 500 points by guessing the word.':'You were bluffing. The insiders caught you and kept the round.':
       r.stage==='clues'?'Peek at your role. Invent a clue that fits your category, then hide your card.':
       r.stage==='steal'?'They caught you! What kitchen tool beats eggs into foam with wire loops?':
       'Maya says “eggs”, Finn says “wire” and Jo says “foam”. Pick someone to throw them off.',
     move:(r,m)=>{
       if(m.type==='continue')return {patch:{stage:'vote'}}
-      if(r.stage==='vote'&&m.type==='answer')return {patch:{answer:m.value,stage:'steal',accused:'you'}}
-      if(m.type!=='steal'||r.stage!=='steal')return
-      const stolen=m.value.trim().toLowerCase().replace(/^(a|the) /,'')==='whisk'
-      return reveal({word:'Whisk',imposter:'you',caught:true,stolen,lastGuess:m.value,
-        answers:{you:r.answer!,maya:'you',finn:'you',jo:'finn'}},stolen?1000:0)
+      if(m.type!=='answer')return
+      if(r.stage==='vote')return {patch:{answers:{you:m.value},stage:'steal',lastGuess:{id:'you'}}}
+      if(r.stage!=='steal'||typeof m.value!=='string')return
+      const right=/^(?:(?:a|the) )?whisks?$/i.test(m.value.trim())
+      return reveal({word:'Whisk',imposter:'you',caught:true,lastGuess:{id:'you',text:m.value,right},
+        answer:r.answers!.you,answers:{...r.answers,maya:'you',finn:'you',jo:'finn'}},right?500:0)
     },
   },
   identity:{
@@ -117,12 +119,13 @@ export const core:Examples={
   },
   estimate:{
     start:{prompt:'How many minutes pass in the month of April?',unit:'minutes'},
-    guide:r=>r.phase==='play'?'Give it a shot. The other three players have made their guesses.':'Closest wins, even when nobody gets the exact number.',
+    guide:r=>r.phase==='play'?'Give it a shot. The other three players have made their guesses.':'The closest guess gets 1,000 points. Others within 10% still get 500.',
     move:(_,m)=>{
       if(m.type!=='answer')return
       const correct=43200
+      const miss=Math.abs(Number(m.value)-correct)
       return reveal({answer:m.value,correct,answers:{you:m.value,maya:45000,finn:36000,jo:57600},
-        fact:'April has 30 days. Multiply by 24 hours and then by 60 minutes.'},Math.abs(Number(m.value)-correct)<=1800?1000:0)
+        fact:'April has 30 days. Multiply by 24 hours and then by 60 minutes.'},estimatePoints(miss,Math.min(miss,1800),correct))
     },
   },
   mime:perform(false),

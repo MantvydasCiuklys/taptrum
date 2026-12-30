@@ -220,7 +220,8 @@ function caption(ctx:Pen,type:ReturnType<typeof typeset>,y:number){
 }
 
 export async function makeStrip(entries:ChainEntry[],number:number){
-  await Promise.all([document.fonts.load('800 76px Manrope'),document.fonts.load('800 76px Inter')])
+  const letters=entries.map(entry=>entry.text??'').join('')||' '
+  await Promise.all(['Manrope','Inter'].map(font=>document.fonts.load('800 76px '+font,letters)))
   const measure=document.createElement('canvas').getContext('2d')!
   // Missed turns can leave consecutive drawings or consecutive captions.
   // At most three 750px drawings and three 418px captions fit in 4032px.

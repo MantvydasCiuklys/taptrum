@@ -44,7 +44,7 @@
   width:100%;height:100%;border:1px solid var(--line);border-radius:inherit;background:var(--panel);
   padding:10px;justify-content:flex-start;gap:7px;min-height:46px;min-width:0
 }
-.clue-round .speaker-order .mine{background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
+.speaker-you{margin-left:auto;font-size:13px;font-weight:600;color:var(--text)}
 .clue-round .speaker-order button[aria-pressed=true]{border-color:var(--lime);background:#d2ff5410}
 .clue-round .speaker-order button>svg{margin-left:auto;color:var(--lime);width:16px;height:16px}
 .clue-hunch{font-size:14px;margin:12px 0;text-wrap:balance}
@@ -53,21 +53,14 @@
 .clue-verdict{max-width:720px;margin:20px auto 0;text-wrap:balance}
 .clue-verdict strong{font-size:18px;font-weight:570}
 .clue-verdict p{margin-top:4px}
-.clue-verdict .imposter-tallies{margin-top:6px;min-height:44px;font-size:15px;color:var(--accent)}
+.clue-verdict .imposter-tallies{display:flex;margin:6px auto 0;min-height:44px;font-size:15px;color:var(--accent)}
 .theme-imposter .poll-grid .votes{flex-shrink:0;white-space:nowrap}
 .theme-imposter .tv-game .poll-grid .votes:has(.hidden-badge){display:flex;gap:4px}
 .theme-imposter .tv-game .poll-grid .hidden-badge{
   position:absolute;top:-8px;right:9px;padding:1px 7px;border-radius:20px;
   background:var(--red);color:var(--bg);font-size:14px;line-height:1.2;font-weight:700
 }
-.clue-verdict,.theme-imposter .secret-reveal,.imposter-steal,.clue-round .role-card span{overflow-wrap:anywhere}
-.imposter-steal{margin:auto;max-width:620px}
-.imposter-steal p{font-size:clamp(16px,2.1vw,22px);line-height:1.45;text-wrap:balance}
-.imposter-steal .question{margin-bottom:15px}
-.imposter-steal .guess{margin-top:24px}
-.imposter-steal .guess input{min-width:0}
-.imposter-steal .guess .primary{padding-inline:22px}
-.sample-side .imposter-steal p{font-size:16px}
+.clue-verdict,.theme-imposter .secret-reveal,.last-guess,.clue-round .role-card span{overflow-wrap:anywhere}
 .match.player .clue-twist,.sample-side .clue-twist{padding:12px;margin:16px auto}
 .match.player .clue-twist>div,.sample-side .clue-twist>div{font-size:14px}
 .match.player .clue-twist p,.sample-side .clue-twist p{font-size:15px;line-height:1.36}
@@ -147,3 +140,10 @@
   .clue-round:has(.speaker-order>:nth-child(9)) .role h2{margin-top:11px}
   .clue-round:has(.speaker-order>:nth-child(9)) .clue-twist{margin-block:11px;padding-block:9px}
 }
+.last-guess{display:grid;justify-items:center}
+.last-guess>.face{font-size:22px;margin-bottom:16px}
+.last-guess .guess{width:100%;max-width:440px;margin-top:18px}
+.clue-verdict .steal-result{font-size:18px;color:var(--light);margin-top:8px}
+.steal-result svg{display:inline;width:19px;height:19px;vertical-align:-.22em;margin-right:7px;color:var(--accent)}
+.steal-result.stolen{color:var(--lime)}
+.steal-result.stolen svg{color:var(--lime)}

@@ -116,7 +116,7 @@ export default function Beacon(props:Props){
   const mine=owner?.id===room.me
   const missed=stop!=='empty'
   const solved=stars!==undefined&&stars>=2
-  const turn=mine?(missed?'Turn ':'Aim ')+letter(next):(owner?.name??'Team')+' · '+letter(next)
+  const turn=mine?(missed?'Turn ':'Aim ')+letter(next):(owner?.name??'Team')+', '+(missed?'turn ':'aim ')+letter(next)
   const title=solution?solved?stars===3?'Perfect route!':'Star lit!':recall?'Your route':'The solution':turn
   const help=solution?
     solved?changes?(changes===1?'1 change':changes+' changes'):'No changes needed':
@@ -131,7 +131,7 @@ export default function Beacon(props:Props){
         <p>{help}</p>
       </div>
       {solution?<>
-        <div className="beacon-rating" aria-label={stars+' of 3 stars'}>
+        <div className="beacon-rating" role="img" aria-label={stars+' of 3 stars'}>
           {[1,2,3].map(i=><Star key={i} fill="currentColor" className={i<=stars!?'won':''}/>)}
         </div>
         <p className="beacon-total">Team · {room.team!.hits} of {room.team!.total} stars</p>

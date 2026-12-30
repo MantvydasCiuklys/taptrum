@@ -1,16 +1,20 @@
 import {useState} from 'react'
 import {
-  Apple, Bike, BookOpen, CakeSlice, Camera, Check, Coffee, Croissant, Disc3, Donut, Eye, EyeOff,
-  Flower2, Map, MapPin, Pizza, Shirt, ShoppingBag, Sprout, Watch,
+  Apple, Bike, BookOpen, CakeSlice, Camera, Candy, Carrot, Check, Cherry, Coffee, Cookie, Croissant,
+  Disc3, Donut, Egg, Eye, EyeOff, Fish, Flower2, Gem, Glasses, Guitar, IceCreamCone, Lamp, Map, MapPin,
+  Palette, Pizza, Radio, Shirt, ShoppingBag, Soup, Sprout, ToyBrick, Umbrella, Watch,
 } from 'lucide-react'
-import type {Props} from '../players'
+import {Voters,type Props} from '../players'
 import {Hint,useVisibleAction} from './controls'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './market.css'
 
 const shops={Apples:Apple,Coffee,Donuts:Donut,Cakes:CakeSlice,Pizza,Flowers:Flower2,Vinyl:Disc3,
   Cameras:Camera,Books:BookOpen,Plants:Sprout,Watches:Watch,Bikes:Bike,Shirts:Shirt,
-  Bread:Croissant,Bags:ShoppingBag,Maps:Map}
+  Bread:Croissant,Bags:ShoppingBag,Maps:Map,
+  Fish,Candy,'Ice cream':IceCreamCone,Guitars:Guitar,Jewels:Gem,Glasses,Eggs:Egg,Carrots:Carrot,
+  Cherries:Cherry,Soup,Cookies:Cookie,Paint:Palette,Lamps:Lamp,Umbrellas:Umbrella,Toys:ToyBrick,Radios:Radio}
 
 export default function Market({room,action,busy}:Props){
   const host=room.me==='host'
@@ -23,6 +27,8 @@ export default function Market({room,action,busy}:Props){
   const [help,toggle]=useState(retry)
   const pin=typeof room.answer==='number'?room.answer:selected
   const locked=room.answer!==undefined
+  const lock=()=>{if(selected!==undefined&&!locked&&!busy)action({type:'answer',value:selected,round:room.round})}
+  useLastCall(room,locked,lock)
   const commit=useVisibleAction<HTMLButtonElement>(selected!==undefined&&!locked)
   const count=room.market!.count??room.players.filter(p=>p.connected||p.answered).length
   const answers=Object.values(room.answers??{})
@@ -34,6 +40,7 @@ export default function Market({room,action,busy}:Props){
     <div className="market-copy">
       <span className="kicker">{badge}</span>
       {(host||reveal)&&<h1>{lead}</h1>}
+      {!host&&reveal&&<p className="my-pin">{pin===room.correct?<><Check/>You found it</>:locked?'You pinned '+board[pin!]:'No pin this time'}</p>}
       {host&&!reveal&&<p>{retry?'The first pins missed the mark. Try another stall together.':
         'Read the clues on your phones. Find the only stall that fits them all.'}</p>}
       <div className="market-hints">
@@ -57,16 +64,16 @@ export default function Market({room,action,busy}:Props){
             className={[winner?'destination':'',picked?'pinned':'',dim?'unlikely':''].join(' ')}
             onClick={()=>save(String(i))}>
             <Icon aria-hidden="true"/>{name}
-            {reveal&&pins>0?<span aria-label={pins+' pins'}>{pins}</span>:picked||winner?<span><MapPin/></span>:null}
+            {reveal&&pins>0?<span role="img" aria-label={pins+' pins'}>{pins}</span>:picked||winner?<span><MapPin/></span>:null}
+            {host&&<Voters room={room} value={i}/>}
           </button>
         })}
       </div>
       {!host&&!reveal&&(!locked?
         <button ref={commit} className="primary market-commit" disabled={selected===undefined||busy}
-          onClick={()=>{if(selected!==undefined)action({type:'answer',value:selected,round:room.round})}}>
+          onClick={lock}>
           {selected!==undefined?<><MapPin/>Pin {board[selected]}</>:'Choose a stall'}
         </button>:<Hint positive label={'Pinned '+board[pin!]+' · Waiting for the team'}/>)}
-      {!host&&reveal&&<p className="my-pin">{pin===room.correct?<><Check/>You found it</>:locked?'You pinned '+board[pin!]:'No pin this time'}</p>}
     </div>
   </section>
 }

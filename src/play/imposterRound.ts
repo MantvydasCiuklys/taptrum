@@ -1,4 +1,5 @@
 import type {Room} from '../protocol'
+import {lastWord} from './round'
 
 // Each turn uses a different style, even in a five-round game. These are
 // optional prompts that work without knowing the word or anyone's role.
@@ -81,18 +82,11 @@ export function verdict(room:Room){
   const ballot=Object.values(room.answers??{})
   if(!ballot.length)return 'No points awarded.'
   const tally=(id:string)=>ballot.filter(v=>v===id).length
-  if(room.accused){
-    const name=room.players.find(p=>p.id===room.accused)?.name
-    const result=name+' got '+votes(tally(room.accused))
-    if(room.stolen===undefined)return result+' and missed the last guess. Insiders win!'
-    if(!room.lastGuess)return result+(room.stolen?' and guessed the word!':' and guessed wrong. Insiders win!')
-    return result+' and guessed “'+room.lastGuess+'”. '+(room.stolen?'A perfect steal!':'Insiders win!')
-  }
   if(room.accomplice){
     const high=Math.max(...room.players.map(p=>tally(p.id)))
     const leaders=room.players.filter(p=>tally(p.id)===high)
     if(leaders.length>1)return 'Tied at '+votes(high)+' each. Both imposters escape.'
-    return leaders[0].name+' drew '+votes(high)+'. '+(room.caught?'One catch was enough. Insiders win!':'Both imposters escape.')
+    return leaders[0].name+' drew '+votes(high)+'. '+(room.caught?'One catch was enough.':'Both imposters escape.')
   }
   const spy=room.players.find(p=>p.id===room.imposter)
   if(!spy)return ''
@@ -101,10 +95,10 @@ export function verdict(room:Room){
     .sort((a,b)=>b.count-a.count)
   const runner=others[0]
   if(!runner)return ''
-  if(room.caught)return ballot.length===1?'One vote was enough to catch '+spy.name+'.':
-    hits+' of '+votes(ballot.length)+' went to '+spy.name+'. Caught by '+votes(hits-runner.count)+'!'
+  if(room.caught)return ballot.length===1?'One vote was enough to catch '+lastWord(spy.name)+'.':
+    hits+' of '+votes(ballot.length)+' went to '+lastWord(spy.name)+'.'
   if(hits===runner.count)return 'Tied at '+votes(hits)+' each. '+spy.name+' slips away.'
-  if(!hits)return (room.closeWords?'Under the radar! ':'Perfect bluff! ')+'Nobody voted for '+spy.name+'.'
+  if(!hits)return (room.closeWords?'Under the radar! ':'Perfect bluff! ')+'Nobody voted for '+lastWord(spy.name)+'.'
   if(runner.count===others[1]?.count)return 'The top suspects tied at '+votes(runner.count)+' each. '+spy.name+' drew '+votes(hits)+'.'
-  return runner.name+' drew '+votes(runner.count)+'. That’s '+(runner.count-hits)+' more than '+spy.name+'.'
+  return runner.name+' drew '+votes(runner.count)+'. That’s '+(runner.count-hits)+' more than '+lastWord(spy.name)+'.'
 }

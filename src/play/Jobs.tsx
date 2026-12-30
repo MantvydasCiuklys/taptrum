@@ -1,5 +1,5 @@
 import {ArrowRight, Check, CheckCircle2, LockKeyhole, Users} from 'lucide-react'
-import {Face, type Props} from '../players'
+import {Face, Voters, type Props} from '../players'
 import type {Room, Player} from '../protocol'
 import {Hint} from './controls'
 import {pitchIdea, pitchKeyword} from './pitchIdeas'
@@ -67,6 +67,7 @@ export default function Jobs({room,busy,action}:Props){
         <span className="letter">{'ABC'[i]}</span><span>{job}</span>
         {reveal?<span className="votes">{correct&&<CheckCircle2 aria-label="Correct"/>}{guesses[i].length}<Users aria-label="votes"/></span>:
           selected&&<Check className="chosen"/>}
+        <Voters room={room} value={i}/>
         {selected&&reveal&&<span className="your-choice">Your guess</span>}
       </button>
     })}</div>

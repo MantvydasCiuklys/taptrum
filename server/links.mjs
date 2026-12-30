@@ -45,7 +45,7 @@ export function submitLink(room, player, value) {
       'Someone used that clue. Try another.')
     player.answer = text
   } else {
-    check(linkGuess(value, card.hands[player.id]?.length), 'Pick two places for every clue.')
+    check(linkGuess(value, card.hands[player.id]?.length), 'Pick two places for a clue.')
     player.answer = value
   }
 }
@@ -57,6 +57,7 @@ export function scoreLinks({ card, players }) {
     const guessed = linkGuess(player.answer, hand.length)
     if (!guessed) continue
     hand.forEach((index,i) => {
+      if (!guessed[i]) return
       const line = lines[index]
       line.attempts++
       if (guessed[i] === line.pair) {

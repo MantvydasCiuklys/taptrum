@@ -7,6 +7,7 @@ export function spectatorView(room, total) {
   const { phase, game, round, card } = room
   const members = room.players.filter(player => player.token !== null)
   const scored = !isTeam(game) && !['bill','relay','cross'].includes(game)
+  /** @type {Record<string, any>} */
   const live = {
     phase, round, total,
     count: members.length,

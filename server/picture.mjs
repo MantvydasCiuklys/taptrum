@@ -22,7 +22,8 @@ export function pictureDeal(room) {
 
 export function pictureSubmit({ card }, player, value) {
   check(player.token !== null && player.id !== card.guide, 'Only builders can submit pictures.')
-  check(pictureValid(value, card.columns), 'Use every piece once, in different squares.')
+  // A board cut short by the clock counts for the pieces already placed.
+  check(pictureValid(value, card.columns, true) && /[^.]/.test(value), 'Put each piece in a different square.')
   player.answer = value
 }
 

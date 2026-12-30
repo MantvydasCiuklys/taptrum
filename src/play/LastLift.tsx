@@ -3,6 +3,7 @@ import type {CSSProperties} from 'react'
 import type {Props} from '../players'
 import Avatar from '../Avatar'
 import {useDraft} from './useDraft'
+import {useLastCall} from './useLastCall'
 import './lift.css'
 
 export default function LastLift({room,action,busy}:Props){
@@ -13,12 +14,15 @@ export default function LastLift({room,action,busy}:Props){
   const locked=typeof room.answer==='number'
   const choice=locked?Number(room.answer):draft?Number(draft):-1
   const chosen=floors[choice]
+  const lock=()=>{if(chosen&&!locked&&!busy)action({type:'answer',value:choice,round:room.round})}
+  useLastCall(room,locked,lock)
   const select=!host&&!reveal&&!locked
   const here=room.players.find(p=>p.id===room.me)
   const roof=floors.length-1
   const heading=reveal?host?'Doors open':!locked?'You missed the lift':
-    here?.gain?'You made it!':'Too crowded':locked?'Floor locked':'Which floor?'
-  const subtitle=reveal?host?'Every rider on a crowded floor gets zero.':
+    here?.gain?'You made it!':'Too crowded':locked?'Floor locked in':'Which floor?'
+  const packed=reveal?floors.filter(({limit},i)=>limit&&room.players.filter(p=>room.answers?.[p.id]===i).length>limit).map(f=>f.name):[]
+  const subtitle=reveal?host?packed.length?packed.join(' and ')+(packed.length===1?' was':' were')+' too crowded. No points there.':'Nobody overcrowded a floor. Everyone scores!':
     !locked?'Pick a floor before the timer runs out.':
     here?.gain?chosen.name+' paid '+here.gain.toLocaleString()+' points.':'Too many riders picked '+chosen.name+'. No points.':
     locked?'Keep a straight face until the doors open.':
@@ -52,7 +56,7 @@ export default function LastLift({room,action,busy}:Props){
           <span className="lift-fare">
             {select&&mine&&<Check/>}
             {reveal&&riders.length?(full?'0':'+'+points.toLocaleString()):points.toLocaleString()}
-            <small>{reveal&&riders.length?'each':'pts'}</small>
+            <small>{reveal&&riders.length>1?'each':'pts'}</small>
           </span>
           {reveal&&<span className="lift-riders">
             {riders.length?riders.map(p=><span className="lift-rider" key={p.id}>
@@ -69,7 +73,7 @@ export default function LastLift({room,action,busy}:Props){
       })}
     </div>
     {select&&<button className="primary lift-lock" disabled={!chosen||busy}
-      onClick={()=>action({type:'answer',value:choice,round:room.round})}>
+      onClick={lock}>
       <Lock/>{chosen?'Lock in '+chosen.name:'Choose a floor'}
     </button>}
     {locked&&!reveal&&<p role="status" className="lift-confirm"><Check/>Your choice is hidden</p>}

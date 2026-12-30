@@ -1,18 +1,32 @@
 // Display and timing metadata is shared. Secrets and prompts only live on the server.
 export const games = {
+  frame: {
+    title:'Frame Job',min:3,duration:'6 min',seconds:75,rounds:0,lengths:[],
+    tags:['Bluffing','Creative','Social'],color:'#ffc65c',
+    line:'Draw something odd. Fool everyone about its title.',
+    rules:'Draw the strange title on your phone. Then invent believable titles for up to three drawings by other players. When each drawing goes on show, vote for the title its artist was given.',
+    scoring:'Get 500 points for spotting the real title. The artist gets 250 for everyone who spots it, and you get 250 for every vote your fake title wins.',
+  },
+  echo: {
+    title:'No Echo',min:4,duration:'6 min',seconds:45,rounds:0,lengths:[],
+    tags:['Guessing','Words','Quick play'],color:'#86d4ff',
+    line:'One-word clues. If two match, both vanish.',
+    rules:'Everyone but the guesser sees a secret word and writes one clue. Clues that match cancel out before the guesser sees them, so be helpful but not obvious. Everyone guesses once. Groups of eight or more guess in pairs.',
+    scoring:'A correct guess is worth 300 points and earns 200 for the writer of each clue that survived. With two guessers, each correct guess earns the writers 100.',
+  },
   flip: {
     title:'Flip It',min:2,duration:'5 min',seconds:60,rounds:0,lengths:[],
     tags:['Guessing','Words','Social','Quick play'],color:'#ff9d48',
     line:'Guess the word on your forehead before time runs out.',
     rules:'Pass one phone around or join with your own. Hold the screen facing out at your forehead. Friends give clues without saying the word. Tilt the screen down for a hit or up to pass, then bring it upright. Friends can tap instead.',
-    scoring:'One point per correct guess. Passing is free. After everyone takes a turn, the highest score wins.',
+    scoring:'One point per correct guess. After each turn, the guesser gives 2 points to whoever gave the best clues. Passing is free. The highest score wins.',
   },
   wake: {
     title:'Wake Race',min:3,duration:'3 min',seconds:20,rounds:5,lengths:[3,4,5],
     tags:['Quick play','Skill','Guessing'],color:'#74d7fa',
-    line:'Slip behind another boat to double your move.',
-    rules:'Pick one of three speeds on your phone. Everyone moves together. Stop one space behind another moving boat and move that far again. Use each speed from 1 to 7 just once. The boat that goes farthest wins.',
-    scoring:'Each space earns 100 points. Play 4 and stop one behind a rival to sail 8 spaces for 800 points. Only the first stops count. You can catch one boost per leg.',
+    line:'Slip behind another boat and ride its wake.',
+    rules:'Pick one of three speeds on your phone. Everyone moves together. Stop one space behind another moving boat to catch its wake and sail 12 spaces in total, whatever your speed. Use each speed from 1 to 7 just once. The boat that goes farthest wins.',
+    scoring:'Each space earns 100 points. Stop one behind a rival to sail 12 spaces for 1,200 points. Only the first stops count. You can catch one wake per leg.',
   },
   callback: {
     title:'Callback',min:3,duration:'5 min',seconds:25,rounds:8,lengths:[6,8,10,12],
@@ -45,9 +59,9 @@ export const games = {
   brain: {
     title:'Same Brain',min:3,duration:'5 min',seconds:35,rounds:0,lengths:[],
     tags:['Words','Creative','Guessing'],color:'#c4a4ff',
-    line:'Help a friend guess the secret word. Matching clues vanish.',
-    rules:'One player guesses. Everyone else sends a single word without using the answer. Matching clues cancel out. The guesser sees what survived and gets one guess. Ask for the first letter if you get stuck. It’s free if every clue disappears.',
-    scoring:'A correct guess earns 1,000 points, or 750 if you asked for a hint. Each surviving clue earns 500 when the guess is right. Everyone guesses once.',
+    line:'Match your friends’ clues to help one player guess a secret word.',
+    rules:'One player guesses. Everyone else writes two different one-word clues without using the answer. Only clues that match another player’s make it through. If none match, one random clue slips through. The guesser gets one try and can ask for the first letter.',
+    scoring:'A correct guess earns 1,000 points, or 750 with a hint. Each writer earns 500 per matching clue if the guess is right.',
   },
   receipt: {
     title:'Odd Receipt',min:3,duration:'5 min',seconds:30,rounds:5,lengths:[3,5,7,10],
@@ -95,15 +109,15 @@ export const games = {
     title:'After Hours',min:5,duration:'6 min',seconds:30,rounds:2,lengths:[1,2,3,5],
     tags:['Social','Bluffing','Guessing'],color:'#69eac2',
     line:'Three missing parcels. Who’s behind it?',
-    rules:'Peek at your role and secretly choose a route each shift. One rogue steals from their route. With eight or more players, two rogues take turns. Sorters spot one colleague on their route. The inspector sees everyone there. Compare stories, then vote after three shifts.',
+    rules:'Someone here is a rogue who steals parcels. Check your secret role, then pick a route each shift. The rogue steals from the route they pick. Your phone shows who you saw on yours. Compare stories, then vote after three shifts. Groups of eight or more have two rogues who take turns.',
     scoring:'A single rogue leading the vote earns the crew 500 points each. A tie or a wrong call pays each rogue 1,000. Crew members get 250 extra for picking a rogue. Only voters score.',
   },
   bank: {
     title:'Bank Shot',min:2,duration:'4 min',seconds:30,rounds:5,lengths:[3,5,7,10],
     tags:['Quick play','Skill'],color:'#ffb968',
     line:'Bounce your puck closest to the target.',
-    rules:'Tap or drag on the rink to aim. Set your power and lock in one shot. Bounce off the rails and red bumpers. When everyone locks in, the pucks slide together and pass through each other.',
-    scoring:'Stop on the centre for 1,000 points. Each centimetre away costs 5 points, down to zero. The closest puck gets 250 extra. Tied players each get the bonus.',
+    rules:'Tap or drag on the rink to aim. Set your power and lock in one shot. Bounce off the rails and round bumpers. When everyone locks in, the pucks slide together and pass through each other.',
+    scoring:'Stop on the center for 1,000 points. Each centimeter away costs 5 points, down to zero. The closest puck gets 250 extra. Tied players each get the bonus.',
   },
   lift: {
     title:'Last Lift',min:3,duration:'3 min',seconds:20,rounds:5,lengths:[3,5,7,10],
@@ -131,14 +145,14 @@ export const games = {
     tags: ['Trivia', 'Quick play'], color:'#b69afa',
     line:'Beat the clock on a mix of trivia questions.',
     rules: 'Choose one of four answers on your phone. See the correct choice once everyone answers.',
-    scoring: 'Earn 500–1,000 points for a correct answer. Faster answers earn more.',
+    scoring: 'Earn 500–1,000 points for a correct answer. Faster answers earn more. The final question counts double.',
   },
   imposter: {
     title: 'Imposter', min: 3, duration: '8 min', seconds: 120, rounds: 3, lengths:[1,3,5],
     tags:['Social', 'Bluffing'], color:'#ff776e',
     line:'Give a clue. Spot who’s bluffing.',
-    rules:'The imposter sees only the category. Everyone else knows the secret word. Give one short clue each, discuss, then vote. A caught imposter gets one guess to steal the round.',
-    scoring:'Catch the imposter with the most votes for 500 points each. A tie, a wrong pick or a successful steal gives the imposter 1,000 instead.',
+    rules:'The imposter sees only the category. Everyone else knows the secret word. Give one short clue each, discuss, then vote. A caught imposter gets one guess at the word.',
+    scoring:'Catch the imposter with the most votes for 500 points per insider. If the imposter then names the word, they take 500 and each insider gets 250. A tie or a wrong pick gives the imposter 1,000.',
   },
   draw: {
     title:'Sketch It', min:2, duration:'10 min', seconds:60, rounds:0, lengths:[],
@@ -155,7 +169,7 @@ export const games = {
     scoring:'Earn up to 1,000 for speed, +300 for solving first and +200 for using no clues. Each early clue takes 100 off a correct guess.',
   },
   likely: {
-    title:'Most Likely', min:2, duration:'5 min', seconds:25, rounds:5, lengths:[3,5,8,12],
+    title:'Most Likely', min:3, duration:'5 min', seconds:25, rounds:5, lengths:[3,5,8,12],
     tags:['Social','Quick play'], color:'#69e6cb',
     line:'Find out how well you know your friends.',
     rules:'Read the prompt, then vote on your phone for the person who fits it best. You can pick yourself. Votes stay hidden until the reveal.',
@@ -166,10 +180,10 @@ export const games = {
     tags:['Trivia','Guessing'], color:'#ff94cf',
     line:'The closest number wins.',
     rules:'Estimate the answer to a numerical question. Enter a whole number on your phone before the timer runs out. You can go over or under.',
-    scoring:'The closest guess gets 1,000 points. Tied guesses share first place.',
+    scoring:'The closest guess gets 1,000 points, and ties all score. Other guesses within 10% get 500, or 250 within 25%. The final question counts double.',
   },
   dilemma:{
-    title:'Split Decision',min:2,duration:'4 min',seconds:20,rounds:6,lengths:[3,6,9,12],
+    title:'Split Decision',min:3,duration:'4 min',seconds:20,rounds:6,lengths:[3,6,9,12],
     tags:['Social','Quick play'], color:'#8adff5',
     line:'Pick a side and try to read the room.',
     rules:'Which option would you choose? Tap one on your phone. See how the group split once everyone decides.',
@@ -180,7 +194,7 @@ export const games = {
     tags:['Trivia','Quick play'],color:'#ffad78',
     line:'Put four moments in chronological order.',
     rules:'Tap the events from earliest to latest. Tap an event again to remove it. Lock in your order before time runs out.',
-    scoring:'Earn 250 points for each event in the right position.',
+    scoring:'Earn 250 points for each event in the right position. The final round counts double.',
   },
   readroom:{
     title:'Read the Room',min:3,duration:'5 min',seconds:18,rounds:5,lengths:[3,5,8],
@@ -200,29 +214,29 @@ export const games = {
     title:'Who Said It?',min:3,duration:'6 min',seconds:60,rounds:0,lengths:[],
     tags:['Social','Guessing'],color:'#7ebaff',
     line:'Match an anonymous fact to a friend.',
-    rules:'Write a surprising fact about yourself. The group guesses who wrote each fact. When yours appears, tap any name to keep your cover.',
+    rules:'Write a surprising fact about yourself, or two with three or four players. The group guesses who wrote each fact. When yours appears, tap any name to keep your cover.',
     scoring:'Earn 500 points for each correct guess. Your vote on your own fact stays hidden and doesn’t count.',
   },
   mime:{
     title:'Act It Out',min:2,duration:'8 min',seconds:60,rounds:0,lengths:[],
     tags:['Creative','Guessing'],color:'#ffbd71',
     line:'A fast round of silent charades.',
-    rules:'Take turns acting out the prompts on your phone. No talking or spelling. Everyone else shouts out guesses. Tap Got it when someone guesses correctly, or pass to get another prompt.',
-    scoring:'The actor gets 250 points per correct guess. Everyone acts once. Passing is free.',
+    rules:'Take turns acting out the prompts on your phone. No talking or spelling. Everyone else shouts out guesses. Tap the name of whoever guesses it, or pass to get another prompt.',
+    scoring:'The actor and the guesser each get 250 points per correct guess. Everyone gets the same number of turns. Passing is free.',
   },
   sync:{
     title:'In Sync',min:2,duration:'4 min',seconds:20,rounds:5,lengths:[3,5,8,12],
     tags:['Social','Quick play','Words'],color:'#76e3d6',
     line:'Think of the same word as your friends.',
     rules:'Read the category and type one short answer in secret. Try to match your friends. At reveal, the host can group answers that mean the same thing.',
-    scoring:'You get 250 points for each person who matches you. Capital letters, punctuation and spaces don’t matter.',
+    scoring:'You get 250 points for each person who matches you. Small slips, plurals and capital letters don’t matter.',
   },
   describe:{
     title:'Off Limits',min:2,duration:'8 min',seconds:60,rounds:0,lengths:[],
     tags:['Words','Guessing','Creative'],color:'#ff968f',
     line:'Give clues without the obvious words.',
-    rules:'Describe the secret word without saying it or the three banned words. Everyone else guesses out loud. Tap Got it for a correct guess. If you slip up, pass.',
-    scoring:'The speaker earns 250 points per correct guess. Everyone takes one turn. Passing is free.',
+    rules:'Describe the secret word without saying it or the three banned words. Everyone else guesses out loud. Tap the name of whoever gets it. With four or more players, a referee sees the banned words and buzzes any slip.',
+    scoring:'The speaker and the guesser each earn 250 points per correct guess. Everyone gets the same number of turns. Passing is free.',
   },
   relay:{
     title:'Sketch Relay',min:3,duration:'7 min',seconds:60,rounds:4,lengths:[2,4,6],
@@ -243,7 +257,7 @@ export const games = {
     tags:['Quick play','Skill'],color:'#ff9dcc',
     line:'Can you feel exactly five seconds?',
     rules:'Press and hold the button on your phone. Let go when you think the target time has passed. You have one attempt per round.',
-    scoring:'The closest time earns 1,000 points. Ties count too.',
+    scoring:'The closest time earns 1,000 points, and ties all score. Other times within a quarter of a second get 500, or 250 within half a second.',
   },
   recall:{
     title:'Afterglow',min:1,duration:'4 min',seconds:28,rounds:5,lengths:[3,5,8],
@@ -305,7 +319,7 @@ export const games = {
     title:'Double Duty',min:1,duration:'4 min',seconds:40,rounds:4,lengths:[2,4,6,8],
     tags:['Skill','Quick play','Teamwork'],color:'#84f0cb',
     line:'Share a phone and copy the pattern, stamp by stamp.',
-    rules:'Play alone or in pairs on one phone. Copy the row from left to right. One person picks the stamp. The other sets its direction and ink. Both confirm to print. Switch roles after each round.',
+    rules:'Play alone or in pairs on one phone. Copy the highlighted stamp. One person picks the shape. The other sets its arrow and ink. Match the dots to check the color. Both tap Ready to print. Undo any mistakes before locking in the row. Switch roles each round.',
     scoring:'Each stamp in the right spot earns 200 points. Finish a perfect row quickly for up to 500 extra points. You share one score per phone.',
   },
   train:{
@@ -319,15 +333,15 @@ export const games = {
     title:'Table Talk',min:4,duration:'5 min',seconds:75,rounds:3,lengths:[1,3,5],
     tags:['Social','Bluffing','Teamwork'],color:'#ff8eb4',
     line:'Make a deal to get the right neighbors.',
-    rules:'You and your allies share a secret seating goal. Talk it over, then tap a guest to offer a swap. You both have to agree. Swap once or choose Stay here to keep your seat.',
+    rules:'You and your allies share a secret seating goal. Tap a guest to preview a swap. Talk it over and make an offer. Accepting a swap locks both seats. You can also choose Stay here to lock your own seat. Only the final arrangement counts.',
     scoring:'Everyone on your side earns 1,000 points if your pair ends up where you wanted. The first and last seats are neighbors.',
   },
   vault:{
     title:'Bank It',min:2,duration:'6 min',seconds:25,rounds:6,lengths:[4,6,8,10],
     tags:['Trivia','Teamwork','Social'],color:'#ffe075',team:true,
     line:'Back a friend’s answer. Bank the points or risk it all.',
-    rules:'Answer privately. Then vote for the player you trust most on that subject, even if it’s you. The group uses their answer. A draw picks a tied player at random.',
-    scoring:'Start with 500 points for a hit. When you have points, vote to bank them and play for 500 again, or risk the pot for 1,000 more. A miss clears the pot. Ties favor banking. The last pot goes straight to the bank.',
+    rules:'Answer privately. Then vote for the player you trust most on that subject, even if it’s you. The group uses their answer. If two tie, one of them is picked at random.',
+    scoring:'If the chosen player is right, 500 points go in the pot. Before each new answer, vote to bank the pot and keep it safe, or risk it for 1,000 more. A wrong answer empties the pot. A tied vote banks it. The last pot is banked for you.',
   },
   mosaic:{
     title:'Mosaic',min:1,duration:'Untimed',seconds:0,rounds:1,lengths:[1],
@@ -362,7 +376,7 @@ export const games = {
     tags:['Creative','Teamwork','Social'],color:'#ef9cc9',team:true,
     line:'Tell a story. Let the room choose the next twist.',
     rules:'Start a story out loud using the first two pictures. Everyone else votes on a picture for the next storyteller. Pass it on when you’re ready or let the timer run out.',
-    scoring:'Each person adds one chapter in any language. The last storyteller wraps it up. Then use the final picture to add one last line together.',
+    scoring:'Tell each chapter in any language. The last storyteller wraps it up. Then use the final picture to add one last line together.',
   },
   buzzer:{
     title:'Open Floor',min:1,duration:'Untimed',seconds:0,rounds:1,lengths:[1],
@@ -471,11 +485,15 @@ export const games = {
   },
 }
 
+// The last question counts double, so nobody is out of the running early.
+const bigFinish = new Set(['quiz','estimate','timeline'])
+export function countsDouble(id,round,total){ return bigFinish.has(id) && total>2 && round===total }
+
 export function isTeam(id){ return games[id]?.team === true }
 
 const accuracyScoring = {
   intro:'Every correct answer earns 1,000 points, even after the last clip.',
-  quiz:'Every correct answer earns 1,000 points. You have the whole round to decide.',
+  quiz:'Every correct answer earns 1,000 points. You have the whole round to decide. The final question counts double.',
   draw:'Every correct guess earns 1,000 points. The artist earns 500 per correct guess.',
   identity:'Every correct guess earns 1,000 points. All clues are free from the start.',
   press:'Earn 200 points per match and another 500 for a perfect row. You share one score per phone.',
@@ -486,8 +504,10 @@ export function scoringFor(id,accuracyOnly=false,options={}){
   if(id==='punchline'&&options.playoffs)return 'Every vote for your line earns you 500 points. Both ballots count, even if your line misses the playoff.'
   if(id==='dilemma'&&options.debate)return 'Win 500 points if your final side wins or ties. If you skip the second vote, your first pick stands.'
   if(id==='imposter'){
-    const steal=!options.closeWords&&options.lastChance!==false
-    if(options.duo&&!options.closeWords)return 'Catch either imposter for 500 points per insider. A tie, a wrong pick'+(steal?' or a successful steal':'')+' gives both imposters 1,000 each.'
+    const steal=options.lastChance!==false
+    if(options.duo&&!options.closeWords)return 'Catch either imposter for 500 points per insider.'+
+      (steal?' If they name the word, each imposter earns 500 and each insider earns 250.':'')+
+      ' A tie or a wrong pick gives each imposter 1,000.'
     if(!steal)return 'Catch the imposter with the most votes for 500 points each. A tie or a wrong pick gives the imposter 1,000.'
   }
   return accuracyOnly&&hasSpeedBonus(id)?accuracyScoring[id]:games[id].scoring

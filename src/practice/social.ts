@@ -1,6 +1,7 @@
 import type {Room} from '../protocol'
 import {rankFocus,rankResult,rankRecap} from '../../shared/rank.mjs'
 import {combineMatches,matchPoints} from '../../shared/sync.mjs'
+import {swappedSeats,tableMet} from '../../shared/table.mjs'
 import type {Examples,Frame} from './model'
 
 // Keep intermediate ballots and undo snapshots local to each rehearsal.
@@ -24,6 +25,33 @@ function syncKey(value:string) {
 }
 
 export const social:Examples={
+  echo:{
+    start:{stage:'write',word:'Lighthouse',echo:{guessers:['finn'],clues:[],lost:0}},
+    guide:r=>r.phase==='reveal'?r.echo?.echoed?'Maya had the same idea, so both clues vanished. Finn got there on Jo’s clue.':
+      'Your clue survived and Finn got it. That earns you 200 points.':
+      r.stage==='write'?'Finn is guessing. Help with one word that nobody else will think of.':
+      r.echo?.echoed?'Maya wrote that too! Finn only sees Jo’s clue.':'No match! Finn sees all three clues.',
+    advance:r=>r.stage==='solve'?'See Finn’s guess':undefined,
+    move:(r,m)=>{
+      if(r.phase!=='play')return
+      const written=[{text:'Beam',by:'maya'},{text:'Coast',by:'jo'}]
+      const authors:Record<string,string>=Object.fromEntries(written.map(({text,by})=>[text,by]))
+      if(r.stage==='write'){
+        if(m.type!=='answer'||typeof m.value!=='string'||/\s/.test(m.value.trim()))return
+        const text=m.value.trim()
+        const twin=written.find(clue=>syncKey(clue.text)===syncKey(text).replace(/s$/,''))
+        const clues=twin?written.filter(clue=>clue!==twin):[...written,{text,by:'you'}]
+        const echoes=twin?[{text:twin.text,by:[twin.by,'you']}]:[]
+        return {patch:{stage:'solve',echo:{
+          guessers:['finn'],clues:clues.map(clue=>({text:clue.text})),lost:echoes.length*2,echoes,echoed:!!twin,
+        }}}
+      }
+      if(m.type!=='continue'||!r.echo)return
+      return {patch:{phase:'reveal',answers:{finn:'Lighthouse'},echo:{
+        ...r.echo,solved:['finn'],clues:r.echo.clues.map(({text})=>({text,by:authors[text]??'you'})),
+      }},gain:r.echo.echoed?0:200}
+    },
+  },
   cross:{
     start:{stage:'pick',round:9,total:14,cross:{
       sides:[['you','finn'],['maya','jo']],speaker:'you',judge:'maya',team:0,
@@ -195,15 +223,15 @@ export const social:Examples={
     }},
     guide(room){
       if(room.phase==='reveal')return room.table?.goal?.met?'That swap put you next to Finn. Both sides can win in the same round.':'Finn is still across the table. Try swapping with Maya next time.'
-      return room.table?.incoming?.length?'Maya wants to switch. Accept her offer to sit next to Finn.':'Tap a neighbor to propose a swap. In this practice round they’ll accept.'
+      return room.table?.incoming?.length?'Maya wants to switch. Check the preview and accept to sit next to Finn.':'Tap a guest and check your goal before offering a swap. In practice, they’ll accept.'
     },
     move(room,move){
       if(move.type!=='table')return
       const table=room.table!
       if(move.op==='decline'||move.op==='cancel')return {patch:{table:{...table,incoming:[],outgoing:undefined}}}
       const other=move.op==='accept'?'maya':move.op==='offer'?move.to:undefined
-      const seats=table.seats.map(id=>other?(id==='you'?other:id===other?'you':id):id)
-      const met=Math.abs(seats.indexOf('you')-seats.indexOf('finn'))!==2
+      const seats=other?swappedSeats(table.seats,'you',other):table.seats
+      const met=tableMet(seats,table.goal!)
       const goal={...table.goal!,met}
       return {gain:met?1000:0,patch:{
         phase:'reveal',table:{seats,swaps:other?[['you',other]]:[],goal,goals:[

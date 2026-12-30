@@ -58,7 +58,7 @@ button.belt-case:active .suitcase{transform:scale(.93)}
 .belt-stars .earned{color:#ffcf54}
 .belt-score{text-align:center;margin-bottom:0}
 .bags-result{text-align:center}
-.bags-result>svg{width:76px;height:76px;color:var(--accent);margin-bottom:15px}
+.bags-result>svg{width:76px;height:76px;color:var(--accent);margin:0 auto 15px}
 .bags-result p{margin-top:13px;font-size:clamp(18px,3vw,28px)}
 .sample-side .belt-case{padding-block:4px;gap:2px}
 .sample-side .belt-case .suitcase{height:min(16cqi,60px)}
@@ -68,6 +68,7 @@ button.belt-case:active .suitcase{transform:scale(.93)}
 .sample-side .belt-meter{margin-top:10px}
 @container bags (max-width:345px){
  .belt-case.mine .bag-ticket b{display:none}
+ .bag-ticket{letter-spacing:-.03em}
  .bag-ticket b{font-size:12px}
  .belt-head .cart-count{font-size:15px}
 }
@@ -108,3 +109,8 @@ button.belt-case:active .suitcase{transform:scale(.93)}
  .bag-stage .belt-case{padding-block:3px;gap:1px}
  .bag-stage .belt-case .suitcase{height:clamp(38px,12.5dvh,58px)}
 }
+
+/* Once the belt closes, the bags nobody tagged step back. */
+.bag-stage:not(.inspecting) .belt-case.taken{border-color:#8f8d9c}
+.bag-stage:not(.inspecting) .belt-case.taken .suitcase{opacity:1;transform:none}
+.bag-stage:not(.inspecting) .belt-grid:has(.taken,.mine) .belt-case:not(.taken,.mine){opacity:.45}

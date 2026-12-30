@@ -1,4 +1,6 @@
 import ratings from './quiz-levels.json' with {type:'json'}
+import {givesItselfAway, isFamiliar} from './quiz-known.mjs'
+import {holidayTopic} from './winter-holidays.mjs'
 
 // Fixed ratings for the first 50,000 IDs. Each letter corresponds to one
 // card in its source group, in permanent history order. Originals were
@@ -19,8 +21,10 @@ export function gradedQuiz(originals, reference, party) {
   }
   // Serve the new party cards first (2), then the original authored
   // questions (1), followed by specialist material and NBA records (0).
+  // Familiar names come first there, and questions that give away their
+  // own answer come last.
   const cards = originals.map((card, i) => apply(card, 'Originals', i >= 1000 && i < 1390 ? 0 : 1))
-  for (const card of reference) cards.push(apply(card, card.category, 0))
+  for (const card of reference) cards.push({...apply(card, card.category, 0), familiar:isFamiliar(card), obvious:givesItselfAway(card)})
   for (const [pack, codes] of Object.entries(keys)) {
     if (offsets.get(pack) !== codes.length) throw Error('Unexpected quiz rating count for '+pack)
   }
@@ -29,7 +33,8 @@ export function gradedQuiz(originals, reference, party) {
     const correct = cards.length % 4
     const choices = [b,c,d]
     choices.splice(correct, 0, answer)
-    cards.push({category,difficulty,question,correct,choices,fact,priority:2})
+    // Seasonal questions come early only when the host picks their category.
+    cards.push({category,difficulty,question,correct,choices,fact,priority:category===holidayTopic?1:2})
   }
   return cards
 }

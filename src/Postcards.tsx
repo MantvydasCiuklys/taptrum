@@ -101,7 +101,7 @@ export function Postcards({room,busy,action}:Props){
   const active=room.players.some(p=>p.id===room.me)
   if(!active&&!latest&&!open)return null
   return <div className="postcard-entry">
-    <button className="postcard-link" onClick={()=>setOpen(true)} aria-label="Postcard Club">
+    <button className="postcard-link" onClick={()=>setOpen(true)} aria-label={latest?'Postcard Club':undefined}>
       {latest?<Stamp room={room} card={latest}/>:<><Mail size={18}/>{invitations?'Pack for a friend':'Postcard Club'}
         <small>While you wait</small></>}
       <ArrowRight size={17}/>

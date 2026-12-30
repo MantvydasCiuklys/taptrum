@@ -27,11 +27,11 @@
 .cross-turn p bdi,.cross-foot p bdi{font-weight:620}
 .cross-pair{display:inline-flex;align-items:center;justify-content:center;gap:.38em;max-width:100%}
 .cross-pair bdi:first-child{flex:none}
-.cross-pair bdi:last-child{min-width:0;color:inherit;overflow-wrap:anywhere}
+.cross-pair bdi:last-child{flex:0 1 auto;min-width:0;color:inherit;overflow-wrap:break-word}
 .cross-pair>span{font:520 .91em/1 var(--body);color:var(--muted)}
 .cross-turn .cross-pair bdi:first-child{
-  display:grid;place-items:center;min-width:1.46em;min-height:1.46em;line-height:1.15;
-  padding:0 .16em;border-radius:.3em;
+  display:grid;place-items:center;width:1.46em;min-height:1.46em;line-height:1.15;
+  border-radius:.3em;
   background:color-mix(in srgb,var(--side) 12%,transparent)
 }
 .cross-turn h1:has(.cross-pair){display:flex;align-items:center;justify-content:center}
@@ -68,7 +68,7 @@
 }
 .cross-team h2 small{
   padding:3px .35em;border-radius:5px;letter-spacing:-.02em;
-  font:610 max(11px,.67em)/1.12 var(--body);
+  font:610 max(12px,.67em)/1.12 var(--body);
   background:color-mix(in srgb,var(--side) 14%,transparent)
 }
 .cross-team h2 b{margin-left:auto;font-size:1.23em;letter-spacing:-.029em;font-weight:790}
@@ -107,9 +107,11 @@
 .cross-categories .long{font-size:clamp(12px,3.97cqi,24px);line-height:1.15}
 .cross-field .lit{color:var(--side)}
 .cross-squares{
-  width:100%;min-height:100%;aspect-ratio:1;
-  position:relative;isolation:isolate
+  width:100%;position:relative;isolation:isolate
 }
+/* Padding keeps the squares square. Safari flattens the whole board when a
+   ratio and a stretched height meet. */
+.cross-square::before{content:'';padding-top:100%}
 .cross-square{
   min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;
   border-radius:clamp(11px,3.5cqi,22px);
@@ -178,7 +180,7 @@ button.cross-square{
 .results .cross-result{margin-bottom:clamp(16px,2.7dvh,28px)}
 
 /* Wide displays keep the teams and board in one row. */
-@container word-cross (min-width:745px){
+@container word-cross (min-width:880px){
   .cross-stage .cross-layout{
     grid-template-areas:"turn turn turn" "coral grid blue" "actions actions actions";
     grid-template-columns:minmax(0,1fr) min(49cqi,max(355px,107dvh - 340px)) minmax(0,1fr);
@@ -207,7 +209,7 @@ button.cross-square{
   }
   .cross-result .cross-team{padding:12px}
 }
-@container word-cross (max-width:744px) and (min-width:479px){
+@container word-cross (max-width:879px) and (min-width:479px){
   .cross-layout{max-width:470px;margin:auto}
   .cross-layout .cross-turn h1{font-size:29px}
   .cross-layout p{font-size:17px}
@@ -240,3 +242,17 @@ button.cross-square{
 .sample-side .cross-foot button{padding-inline:12px;font-size:15px;min-height:43px}
 .sample-side .cross-board{max-width:305px}
 .sample-side .cross-layout{max-width:375px;margin-inline:auto}
+/* An upright tablet keeps the team lists, above a larger board. */
+@media(min-width:700px) and (min-height:900px) and (orientation:portrait){
+  @container word-cross (max-width:879px) and (min-width:600px){
+    .match.host .cross-stage:not(.cross-result) .cross-layout{max-width:600px}
+    .match.host .cross-stage:not(.cross-result) .cross-board{max-width:600px}
+    .match.host .cross-stage:not(.cross-result) .cross-members{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+    .match.host .cross-members>div{display:flex;align-items:center;gap:7px;min-width:0}
+    .match.host .cross-members .face{font-size:16px;justify-content:start;min-width:0}
+    .match.host .cross-members>div>svg.lucide{color:var(--side);margin-left:auto;width:20px;height:20px;flex:none}
+  }
+}
+
+/* The final board needs room for both team lists beside it. */
+.room.results:has(.cross-result){max-width:1120px}
