@@ -24,3 +24,26 @@
   .invite-button svg{width:17px}
   .invite-now .dialog-content h2{padding:0 12px}
 }
+.room.reserved{max-width:460px;margin:auto;text-align:center;padding:clamp(10px,4vh,42px) 0}
+.room.reserved>p{margin:12px auto 24px;font-size:16px;line-height:1.55;max-width:360px}
+.room.reserved>.in-label{display:flex;justify-content:center;gap:8px;align-items:center;margin:0 auto 15px}
+.watch-live{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:15px;text-align:left;width:100%}
+.watch-live .running-now{padding:0;border:none;gap:14px}
+.watch-live .running-now img{width:80px;height:53px}
+.watch-live .running-now small{color:var(--lime);font-weight:550;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.watch-live .running-now small svg{width:16px;height:16px}
+.watch-live ol,.watch-live>p,.watch-quiz{padding:14px 0 0;margin:0;border-top:1px solid var(--line)}
+.watch-live ol{display:grid;gap:10px;list-style:none}
+.watch-live li{display:flex;gap:9px;align-items:center;font-size:15px}
+.watch-live li>span:first-child:not(.avatar){width:21px;text-align:center;color:var(--text);font-variant-numeric:tabular-nums}
+.in-room:has(.reserved) .topbar :is(.mute,.head-help,.head-exit){min-width:44px;min-height:44px}
+.watch-live li>b{font-weight:560;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.watch-live li strong{font-variant-numeric:tabular-nums;margin-left:auto}
+.watch-quiz h3{font-size:clamp(17px,4.7vw,21px);line-height:1.4;margin:0 0 12px;text-wrap:pretty;letter-spacing:-.03em}
+.watch-quiz>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px}
+.watch-quiz button{font-weight:550;font-size:15px;background:#ffffff06;border:1px solid var(--line-hi);border-radius:11px;min-height:44px;padding:10px;line-height:1.35;overflow-wrap:anywhere;letter-spacing:-.012em}
+.watch-quiz button[aria-pressed=true]{color:#cab5ff;border-color:#bc9bff;background:#ba94ff25}
+.watch-quiz button.correct{color:var(--lime);border-color:var(--lime);background:#d2ff5414}
+.watch-quiz button svg{width:16px;height:16px;flex:none}
+.watch-quiz small{display:block;color:var(--text);margin-top:12px;font-size:14px;line-height:1.45}
+.in-room .topbar .brand,.invite-entry .topbar .brand,.invite-entry .topbar>button.icon{min-height:44px;min-width:44px}

@@ -4,7 +4,8 @@ import type {Room} from '../protocol'
 // Keep a single unfinished entry in this tab, never in the shared room or
 // in long-term preferences. Pausing the clock doesn't change the entry.
 const storage='taptrum-entry'
-const entryKey=(room:Room)=>[room.code,room.me,room.gameInstance,room.round,room.stage??room.shop?.pick].join('.')
+const entryKey=(room:Room)=>[room.code,room.me,room.gameInstance,room.round,room.story?.step??room.stage??room.shop?.pick].join('.')+
+  (room.replacement?'.replacement':'')
 const editing=(room:Room)=>!room.practice&&room.phase==='play'&&room.me!=='host'&&room.players.some(p=>p.id===room.me&&!p.answered)
 
 function read(key:string):string{

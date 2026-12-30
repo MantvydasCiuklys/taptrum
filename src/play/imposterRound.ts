@@ -81,6 +81,19 @@ export function verdict(room:Room){
   const ballot=Object.values(room.answers??{})
   if(!ballot.length)return 'No points awarded.'
   const tally=(id:string)=>ballot.filter(v=>v===id).length
+  if(room.accused){
+    const name=room.players.find(p=>p.id===room.accused)?.name
+    const result=name+' got '+votes(tally(room.accused))
+    if(room.stolen===undefined)return result+' and missed the last guess. Insiders win!'
+    if(!room.lastGuess)return result+(room.stolen?' and guessed the word!':' and guessed wrong. Insiders win!')
+    return result+' and guessed “'+room.lastGuess+'”. '+(room.stolen?'A perfect steal!':'Insiders win!')
+  }
+  if(room.accomplice){
+    const high=Math.max(...room.players.map(p=>tally(p.id)))
+    const leaders=room.players.filter(p=>tally(p.id)===high)
+    if(leaders.length>1)return 'Tied at '+votes(high)+' each. Both imposters escape.'
+    return leaders[0].name+' drew '+votes(high)+'. '+(room.caught?'One catch was enough. Insiders win!':'Both imposters escape.')
+  }
   const spy=room.players.find(p=>p.id===room.imposter)
   if(!spy)return ''
   const hits=tally(spy.id)

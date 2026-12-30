@@ -188,10 +188,11 @@
 }
 
 .quiz-level{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:9px 12px;flex-wrap:wrap;container:quiz-mode / inline-size;
   margin:-5px 0 18px;font-size:14px;font-weight:580;color:var(--text);text-align:left
 }
-.quiz-level .segmented{flex:1;max-width:400px;gap:3px;padding:3px}
+.quiz-level .segmented{display:grid;grid-template-columns:.8fr 1.12fr .8fr 1.15fr 1.2fr;flex:1;max-width:423px;gap:3px;padding:3px}
+.quiz-level small{flex-basis:100%;font-size:13px;font-weight:450;line-height:1.45;color:var(--muted);text-wrap:pretty}
 .quiz-level .segmented button{
   min-width:0;min-height:39px;flex-direction:row;gap:5px;font-size:14px;font-weight:580;
   padding-inline:0;color:#c5c5ce;white-space:nowrap;transition:background .15s,color .15s
@@ -215,6 +216,8 @@
   .quiz-level .segmented button,.level-detail p{font-size:13px}
   .quiz-level .segmented button{min-height:42px}
 }
-@media(max-width:366px){
-  .quiz-level .segmented svg.lucide{display:none}
+@container quiz-mode (max-width:345px){
+  .quiz-level .segmented{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .quiz-level .segmented button{grid-column:span 2}
+  .quiz-level .segmented button:nth-child(n+4){grid-column:span 3}
 }

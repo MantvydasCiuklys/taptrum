@@ -1,0 +1,120 @@
+.room.match:has(.alibi-game){padding-block:clamp(8px,2dvh,24px)}
+.room.match:has(.alibi-game) .gameplay{margin-block:clamp(24px,4.2dvh,50px) clamp(12px,2.4dvh,25px)}
+.alibi-game{
+ width:100%;margin:auto;text-align:center;overflow-wrap:anywhere;container:alibi / inline-size;
+ --alibi-fill:color-mix(in srgb,var(--accent) 10%,var(--panel));
+ --alibi-line:color-mix(in srgb,var(--accent) 41%,var(--panel))
+}
+.match .alibi-game h1{
+ margin:clamp(10px,1.9dvh,21px) auto 0;font:740 clamp(23px,6.65cqi,45px)/1.14 var(--display);
+ letter-spacing:-.04em;text-wrap:balance
+}
+.alibi-game p{color:var(--text);font-size:clamp(15px,4.15cqi,22px);line-height:1.36;margin:10px auto 0;text-wrap:balance}
+.alibi-game .alibi-incident{color:#f3f2f6}
+.alibi-incident+p{margin-top:5px}
+.alibi-game svg{width:1.16em;height:1.16em;flex:none}
+.alibi-role,.alibi-done,.alibi-reply,.alibi-sealed>div,.alibi-steps span{
+ display:flex;align-items:center;justify-content:center;gap:8px
+}
+.alibi-role{font-size:clamp(15px,4.3cqi,23px);font-weight:620;color:var(--accent)}
+.alibi-clues,.alibi-options,.alibi-report,.alibi-steps,.alibi-sealed{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.4cqi,17px);
+ margin-top:clamp(16px,3.8dvh,34px)
+}
+.alibi-clues>*,.alibi-options button,.alibi-report article,.alibi-steps button,.alibi-sealed>div{
+ min-width:0;border:1px solid var(--line);border-radius:clamp(12px,3.7cqi,20px);background:var(--panel)
+}
+.alibi-clues>*,.alibi-options button,.alibi-steps button{
+ display:grid;justify-items:center;align-content:center;gap:6px;min-height:clamp(69px,11dvh,125px);
+ padding:9px 5px;font:680 clamp(16px,4.65cqi,28px)/1.17 var(--display);letter-spacing:-.024em;text-wrap:balance
+}
+.alibi-clues svg{color:var(--accent)}
+.alibi-clues.private>div,.alibi-game button[aria-pressed=true],.alibi-steps button[aria-current]{
+ background:var(--alibi-fill);border-color:var(--alibi-line);color:#fff
+}
+.alibi-game button[aria-pressed=true]{color:var(--accent);border-color:currentColor;opacity:1}
+.alibi-game small{color:var(--text);font-size:clamp(13px,3.75cqi,18px);font-weight:540;line-height:1.16;letter-spacing:-.01em}
+.alibi-clues.private small{color:var(--accent)}
+.alibi-game .alibi-done{margin-top:20px;font-weight:600;color:var(--lime)}
+.alibi-submit{width:100%;min-height:51px;margin-top:clamp(15px,3.4dvh,28px)}
+.alibi-options button{min-height:clamp(58px,9dvh,84px)}
+.alibi-steps{
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+ margin-bottom:clamp(20px,4.2dvh,38px)
+}
+.alibi-steps button{min-height:66px;padding:8px 3px}
+.alibi-steps button[aria-current] small{color:var(--accent)}
+.alibi-steps span{background:#ffffff16;border-radius:50%;width:24px;height:24px;font-size:14px}
+.alibi-steps .answered span{background:var(--lime);color:var(--bg)}
+.alibi-steps .answered svg{stroke-width:3}
+.alibi-sealed,.alibi-report{grid-template-columns:minmax(0,1fr)}
+.alibi-sealed>div{justify-content:space-between;padding:15px 13px;font-size:clamp(15px,4cqi,19px)}
+.alibi-sealed span{color:var(--text);text-align:left}
+.alibi-sealed strong{text-align:right}
+.alibi-report article{text-align:left;padding:clamp(11px,3cqi,21px)}
+.alibi-detail{
+ display:flex;justify-content:space-between;align-items:baseline;gap:9px;
+ margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)
+}
+.alibi-detail strong{font:670 clamp(18px,4.8cqi,27px)/1.17 var(--display);color:var(--accent);text-align:right}
+.alibi-detail.both strong{color:var(--lime)}
+.alibi-reply{font-size:clamp(14px,4cqi,19px);margin-top:7px}
+.alibi-reply>span{min-width:0;margin-right:auto;color:var(--text)}
+.alibi-reply b{font-weight:590;text-align:right}
+.alibi-reply svg{color:#ffac94}
+.alibi-reply.right svg{color:var(--lime)}
+.alibi-report footer{margin-top:12px;color:var(--text);font-size:clamp(13px,3.75cqi,17px)}
+@container alibi (min-width:720px){
+ .alibi-clues,.alibi-report{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .alibi-clues>*{gap:13px;padding:20px;text-wrap:balance}
+ .alibi-report article{padding:18px}
+ .alibi-detail{display:grid;gap:8px}
+ .alibi-detail strong{text-align:left;font-size:clamp(18px,2.5cqi,28px)}
+ .alibi-reply{font-size:clamp(15px,1.8cqi,20px);margin-top:12px}
+ .alibi-report footer{margin-top:21px}
+}
+@media(hover:hover){
+ .alibi-clues button:enabled:hover,.alibi-options button:enabled:hover,.alibi-steps button:enabled:hover{border-color:var(--accent)}
+}
+@media(max-height:700px){
+ .player .alibi-clues,.player .alibi-options,.player .alibi-steps,.player .alibi-report{margin-top:13px;gap:7px}
+ .player .alibi-clues>*,.player .alibi-options button{min-height:56px;padding-block:7px;gap:4px}
+ .player .alibi-steps{margin-bottom:15px}
+ .player .alibi-submit{margin-top:12px;min-height:45px}
+ .player .alibi-game p{font-size:14px}
+ .match.player .alibi-game h1{font-size:21px}
+ .player .alibi-detail{margin-bottom:6px;padding-bottom:6px}
+ .player .alibi-report article{padding:9px 11px}
+ .player .alibi-report footer{margin-top:8px}
+}
+@media(min-width:900px) and (max-height:850px){
+ .in-room .room.host:has(.alibi-game){padding-block:9px}
+ .in-room .room.host:has(.alibi-game) .gameplay{margin-block:24px 12px}
+ .in-room .host .alibi-game h1{font-size:34px;margin-top:10px}
+ .in-room .host .alibi-clues{margin-top:18px}
+ .in-room .host .alibi-clues>*{min-height:85px;padding:12px;font-size:23px}
+ .in-room .host .alibi-report{margin-top:18px}
+ .in-room .host .alibi-game p{font-size:18px}
+ .in-room .host:has(.alibi-report) .scores{gap:6px;margin-top:12px}
+ .in-room .host:has(.alibi-report) .scores>div{padding-block:5px}
+}
+.sample-side.match .alibi-game h1{font-size:21px}
+.sample-side .alibi-game p{font-size:14px}
+.sample-side .alibi-game small{font-size:13px}
+.sample-side .alibi-clues,.sample-side .alibi-report,.sample-side .alibi-options,.sample-side .alibi-steps{margin-top:12px;gap:7px}
+.sample-side .alibi-clues>*,.sample-side .alibi-options button{min-height:55px;padding:6px;font-size:16px;gap:4px}
+.sample-side .alibi-submit{margin-top:12px;min-height:44px}
+@media(max-height:480px) and (orientation:landscape){
+ .room.match.player:has(.alibi-game){padding-block:5px;width:min(94%,820px);max-width:820px}
+ .room.match.player:has(.alibi-game) .gameplay{margin-block:20px 8px}
+ .player .alibi-clues,.player .alibi-report{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .player .alibi-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .player .alibi-options:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .player .alibi-steps{margin-block:7px}
+ .player .alibi-steps button{display:flex;justify-content:center;align-items:center;min-height:43px;padding:5px}
+ .player .alibi-game:has(.alibi-steps) .alibi-role{display:none}
+ .player .alibi-game p{margin-top:5px}
+ .match.player .alibi-game h1{font-size:18px;margin-top:5px}
+ .player .alibi-submit{width:55%;margin-top:8px}
+ .player .alibi-clues>*,.player .alibi-options button{min-height:45px;padding-block:5px;font-size:15px}
+}

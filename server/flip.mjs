@@ -1,4 +1,8 @@
 import { check, cleanText } from './validation.mjs'
+import { takeGuestPrompt } from './guestCards.mjs'
+import { takeCustom } from './custom.mjs'
+import { deal } from './deal.mjs'
+import { tournamentCrews } from './tournament.mjs'
 
 // These seats belong to one handset. They have no credentials or heartbeat
 // of their own and never enter the QR roster when the lobby reopens.
@@ -12,22 +16,86 @@ export function sharedPlayers(room, seat, input) {
   return names.map((name, avatar) => ({ id: 'local-' + avatar, name, avatar, connected: true, score: 0, gain: 0 }))
 }
 
-export function flipPlayer(room, seat) {
-  const player = room.players.find(p => p.id === room.performance?.performer)
+export function startFlipRelay(room) {
+  if (!room.settings?.flip?.teamRelay || room.order.length < 4) return
+  const existing = tournamentCrews(room)
+  if (existing) {
+    room.flipTeams = existing
+    const [gold, blue] = existing
+    room.order = Array.from({length:Math.max(gold.length,blue.length)}, (_, i) =>
+      [gold[i % gold.length], blue[i % blue.length]]).flat()
+    return
+  }
+  const teams = [[], []]
+  room.order.forEach((id, i) => teams[i % 2].push(id))
+  room.flipTeams = teams
+  // Keep the number of main turns and steals equal for an odd lineup.
+  if (room.order.length % 2) room.order.push(teams[1][0])
+}
+
+export function nextFlipCard(room, actorId) {
+  return takeGuestPrompt(room, actorId) ?? takeCustom(room) ?? deal(room)
+}
+
+export function activeFlipId(room) {
+  return room.performance?.stealer ?? room.performance?.performer
+}
+
+export function flipPlayer(room, seat, actorId = activeFlipId(room)) {
+  const player = room.players.find(p => p.id === actorId)
   // The paired TV also has id 'host'. Compare seat objects for private cards.
   if (player && (room.sharedPhone ? seat === room.host : seat === player)) return player
 }
 
-export function correctFlip(room, seat, { index, solved }) {
-  const player = flipPlayer(room, seat)
-  check(player, 'Only the guesser can correct the score.')
+// The outgoing team has already seen the unfinished card. Give the
+// opposing team a fresh card, dealt only after they raise their phone.
+export function offerFlipSteal(room) {
+  if (!room.flipTeams) return false
   const turn = room.performance
-  check(Number.isInteger(index) && index >= 0 && index < turn.marks.length && typeof solved === 'boolean', 'Choose a card.')
-  const mark = turn.marks[index]
+  if (turn.stealer) {
+    if (room.card.word && !turn.stealResult) turn.stealResult = { word: room.card.word, solved: false }
+    return false
+  }
+  if (!room.card.word || turn.finished) return false
+  const pack = room.customPacks?.flip
+  if (pack?.mode === 'only' && turn.marks.length + 1 >= pack.cards.length) return false
+  const opponents = room.flipTeams.find(ids => !ids.includes(turn.performer))
+  const available = id => room.players.some(p => p.id === id && p.token !== null && (p.socket || p.connected))
+  if (!available(turn.performer) || opponents.filter(available).length < 2) return false
+  const upcoming = room.order.slice(room.round).concat(room.order.slice(0, room.round))
+  turn.stealer = upcoming.find(id => opponents.includes(id) && available(id))
+  if (!turn.stealer) return false
+  turn.lastWord = room.card.word
+  room.card = { stage: 'ready' }
+  room.endAt = 0
+  room.extensions = 0
+  return true
+}
+
+function teammates(room, id) {
+  const team = room.flipTeams?.find(ids => ids.includes(id)) ?? [id]
+  return room.players.filter(p => team.includes(p.id))
+}
+
+export function scoreFlipRelay(room) {
+  const { performer, solved, stealer, stealResult } = room.performance
+  for (const p of teammates(room, performer)) p.gain = solved
+  if (stealer) for (const p of teammates(room, stealer)) p.gain = stealResult?.solved ? 1 : 0
+}
+
+export function correctFlip(room, seat, { index, solved, steal }) {
+  const turn = room.performance
+  const player = flipPlayer(room, seat, steal ? turn.stealer : turn.performer)
+  check(player, 'Only the guesser can correct the score.')
+  check(typeof solved === 'boolean' && Number.isInteger(index) && index >= 0 &&
+    (steal ? steal === true && turn.stealResult && index === 0 : index < turn.marks.length), 'Choose a card.')
+  const mark = steal ? turn.stealResult : turn.marks[index]
   if (mark.solved === solved) return
   mark.solved = solved
   const change = solved ? 1 : -1
-  turn.solved += change
-  player.gain += change
-  player.score += change
+  if (!steal) turn.solved += change
+  for (const p of teammates(room, player.id)) {
+    p.gain += change
+    p.score += change
+  }
 }

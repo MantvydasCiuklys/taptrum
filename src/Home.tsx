@@ -9,16 +9,18 @@ import { restore } from './preferences'
 import { previousPlayer } from './seats'
 import Avatar, {avatarNames} from './Avatar'
 
-export function HowTo({game,accuracyOnly,players,closeWords}:{game?:Game;accuracyOnly?:boolean;players?:number;closeWords?:boolean}){
+export function HowTo({game,players,options={},children}:{game?:Game;options?:import('./games').Variants;players?:number;children?:React.ReactNode}){
+  const {closeWords,accuracyOnly}=options
   if(game)return <>
     <ModalTitle aria-live="polite">{games[game].title}</ModalTitle>
     <GameArt key={game} id={game} priority animated/>
     <GameMeta id={game} players={players}/>
+    {children}
     <h3>{closeWords?'Close words':'How to play'}</h3>
-    <p>{rulesFor(game,closeWords)}</p>
-    {game==='imposter'&&closeWords===undefined&&<p className="variant-hint">Try <b>Close words</b> in game settings. The imposter gets a similar word without knowing they’re the imposter.</p>}
+    <p>{rulesFor(game,options)}</p>
+    {game==='imposter'&&closeWords===undefined&&<p className="variant-hint">Try <b>Two imposters</b> with six or more players, or <b>Close words</b> to give one player a slightly different word.</p>}
     <h3>{resultHeading(game)}</h3>
-    <p>{scoringFor(game,accuracyOnly)}</p>
+    <p>{scoringFor(game,accuracyOnly,options)}</p>
   </>
   return <>
     <ModalTitle>How to play</ModalTitle>

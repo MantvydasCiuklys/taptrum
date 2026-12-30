@@ -1,10 +1,15 @@
 import { games, isTeam } from '../shared/games.mjs'
+import { roomAllows } from '../shared/family.mjs'
 import { check } from './validation.mjs'
+import { recordTournament, tournamentView } from './tournament.mjs'
+import { awardsView, recordAwards } from './awards.mjs'
+import { offerTiebreak, tiebreakView } from './tiebreak.mjs'
 
 const current = room => room.players.filter(player => player.token !== null)
 const online = player => !!player.socket || player.connected === true
 const validGame = id => typeof id === 'string' && Object.hasOwn(games, id)
-const queueFor = room => (room.queue ?? []).filter(validGame).slice(0, 6)
+const availableGame = room => id => validGame(id) && roomAllows(room, id)
+const queueFor = room => (room.queue ?? []).filter(availableGame(room)).slice(0, 6)
 
 function betweenGames(room) {
   check(room.phase === 'lobby' || room.phase === 'final', 'Choose what to play between games.')
@@ -14,7 +19,7 @@ export function editQueue(room, action) {
   betweenGames(room)
   check(action?.type === 'queue' && Array.isArray(action.games), 'Choose games for the queue.')
   check(action.games.length <= 6, 'Queue up to six games.')
-  check([...action.games].every(validGame), 'Choose an available game.')
+  check([...action.games].every(availableGame(room)), 'Choose an available game for this room.')
   room.queue = [...action.games]
 }
 
@@ -29,7 +34,7 @@ export function nextGame(room) {
 export function nominate(room, seat, game) {
   betweenGames(room)
   check(current(room).includes(seat), 'Join as a player to suggest a game.')
-  check(game === null || validGame(game), 'Choose an available game.')
+  check(game === null || availableGame(room)(game), 'Choose an available game.')
   if (game === null) delete seat.nomination
   else {
     if (seat.skipped?.includes(game)) seat.skipped = seat.skipped.filter(id => id !== game)
@@ -40,7 +45,7 @@ export function nominate(room, seat, game) {
 export function skipTonight(room, seat, game) {
   betweenGames(room)
   check(current(room).includes(seat) && online(seat), 'Join as a player to skip games.')
-  check(game === null || validGame(game), 'Choose an available game.')
+  check(game === null || availableGame(room)(game), 'Choose an available game.')
   if (game === null) delete seat.skipped
   else if (seat.skipped?.includes(game)) seat.skipped = seat.skipped.filter(id => id !== game)
   else {
@@ -67,12 +72,14 @@ export function recordGame(room) {
   night.games.unshift(entry)
   if (night.games.length > 12) night.games.pop()
 
+  recordTournament(room, entry)
   if (isTeam(game) || game === 'relay') return
   if (game === 'cross' && room.card.cross.winner === -1) return
   const players = current(room)
+  recordAwards(room, players)
   // If an entire crew leaves, its opponent still has to match or beat
   // its score. Only guests still in the room can receive a win.
-  const scores = game === 'bill' || game === 'cross' ? room.players : players
+  const scores = game === 'bill' || game === 'cross' || (game === 'flip' && room.flipTeams) ? room.players : players
   const high = Math.max(0, ...scores.map(p => p.score))
   if (high <= 0) return
   for (const player of players) {
@@ -81,6 +88,7 @@ export function recordGame(room) {
     player.wins = (player.wins ?? 0) + 1
     player.recentWins = [number, ...(player.recentWins ?? []).filter(n => n > number - 12)]
   }
+  if (entry.winnerCount > 1) offerTiebreak(room, players.filter(p => p.score === high))
 }
 
 export function nightView(room, seat) {
@@ -88,10 +96,11 @@ export function nightView(room, seat) {
   const night = {
     played: room.night?.played ?? 0,
     wins: Object.fromEntries(players.filter(p => p.wins > 0).map(p => [p.id, p.wins])),
-    games: (room.night?.games ?? []).map(({ game, number, winnerCount }) => {
+    games: (room.night?.games ?? []).map(({ game, number, winnerCount, clubWinner }) => {
       const winners = players.filter(p => p.recentWins?.includes(number)).map(p => p.id)
       // Remember the size of a tie without retaining former players' names.
-      return {game, number, winners, winnerCount: winnerCount ?? winners.length}
+      return {game, number, winners, winnerCount: winnerCount ?? winners.length,
+        ...(clubWinner != null ? { clubWinner } : {})}
     }),
   }
   // A guest on a break keeps their wins and private preferences. Only
@@ -99,14 +108,18 @@ export function nightView(room, seat) {
   const playing = players.filter(p => !p.resting)
   const tally = new Map()
   for (const { nomination } of playing) {
-    if (validGame(nomination)) tally.set(nomination, (tally.get(nomination) ?? 0) + 1)
+    if (availableGame(room)(nomination)) tally.set(nomination, (tally.get(nomination) ?? 0) + 1)
   }
   const suggestions = Array.from(tally, ([game, votes]) => ({ game, votes }))
     .sort((a, b) => b.votes - a.votes || games[a.game].title.localeCompare(games[b.game].title, 'en'))
   const view = { queue: queueFor(room), night, suggestions }
+  if (room.tournament) night.tournament = tournamentView(room)
+  if (room.tiebreak) view.tiebreak = tiebreakView(room, seat)
+  const awards = awardsView(players)
+  if (awards.length) night.awards = awards
   if (players.includes(seat)) {
-    if (validGame(seat.nomination)) view.nomination = seat.nomination
-    view.skipped = (seat.skipped ?? []).filter(validGame)
+    if (availableGame(room)(seat.nomination)) view.nomination = seat.nomination
+    view.skipped = (seat.skipped ?? []).filter(availableGame(room))
   }
   if (seat === room.host || seat.id === room.remote) {
     // Only the union goes to Quick Mix. Use catalog order so the list

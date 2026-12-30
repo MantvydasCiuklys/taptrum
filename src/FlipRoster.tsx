@@ -22,6 +22,7 @@ export default function FlipRoster({room,busy,action}:Props){
   const slots=Array.from({length:count},(_,i)=>'Player '+(i+1))
   const sharedNames=slots.map((label,i)=>cleanText(names[i],16)||label)
   const duplicate=new Set(sharedNames.map(n=>n.toLowerCase())).size<count
+  const teams=room.teamRelay&&count>=4
   function start(){
     try{
       sessionStorage.setItem('flip-lineup',JSON.stringify({code:room.code,names:slots.map((_,i)=>names[i]||'')}))
@@ -37,8 +38,10 @@ export default function FlipRoster({room,busy,action}:Props){
         <button className="icon" aria-label="Add a player" disabled={count===12} onClick={()=>resize(count+1)}><Plus/></button>
       </div>
     </div>
-    <p>Pass this phone around in order. Names are optional.</p>
+    <p>{teams?'Alternate Gold and Blue when you enter names. '+(count%2?'The first Blue player takes one extra turn.':'Only teammates give clues.'):
+      room.teamRelay?'Add at least 4 players for relay. With fewer, you play individually.':'Pass this phone around in order. Names are optional.'}</p>
     <div className="flip-names">{slots.map((label,i)=><label key={label}>
+      {teams&&<span className="flip-seat">{i%2?'Blue':'Gold'}</span>}
       <Avatar index={i} size={30}/>
       <input aria-label={label} value={names[i]||''} maxLength={16} placeholder={label} autoComplete="off"
         onChange={event=>{

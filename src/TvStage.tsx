@@ -1,19 +1,23 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {Check,Coffee,Headphones,ScanLine,Users} from 'lucide-react'
+import {Check,Coffee,Headphones,ScanLine,Users,LockKeyhole} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import type {Socket} from 'socket.io-client'
 import {shopValue} from '../shared/shop.mjs'
 import {GameArt} from './GameArt'
 import {Stamp} from './Postcards'
+import {TournamentBanner} from './GameNight'
 import {gameLines} from './gameLines'
 import {games,rulesFor} from './games'
 import {atCapacity,Face} from './players'
 import {useWaves,WaveBadge} from './Wave'
 import {useRoomOrigin} from './useRoomOrigin'
 import Stage from './Room'
+import { ReadyCheck } from './Pacing'
 import {roundLabel} from './play/round'
 import type {Room} from './protocol'
 import './tv-stage.css'
+import './tv-receiver.css'
+import './host.css'
 
 function TvLobby({room}:{room:Room}){
   const waving=useWaves(room)
@@ -25,6 +29,8 @@ function TvLobby({room}:{room:Room}){
   const full=atCapacity(room)
   return <main className="tv-lobby">
     <section className="tv-join">
+      {room.locked?<><LockKeyhole className="tv-locked"/><h2>Room locked</h2>
+        <p>Returning players can reconnect on their phones.</p></>:<>
       <h2><ScanLine/>{full?'Scan to rejoin':'Scan to join'}</h2>
       {origin?<QRCodeSVG value={origin+'/?join='+room.code} marginSize={4}
         size={512} level="M" fgColor="#101012" aria-label="Room QR code"/>:
@@ -32,18 +38,20 @@ function TvLobby({room}:{room:Room}){
       <span>{full?'Room full · Rejoin with code':'Room code'}</span>
       <strong>{room.code}</strong>
       {origin&&<p>{new URL(origin).host}</p>}
+      </>}
     </section>
     <section className="tv-lineup">
       <div className="tv-wordmark"><img src="/taptrum.svg" alt=""/>Taptrum</div>
       <div className="tv-feature">
-        <GameArt id={room.game} priority/>
-        <div><h1>{game.title}</h1>
-          <p>{room.closeWords?'Close words · Spot the odd word.':gameLines[room.game]}</p>
+        {!room.unpicked&&<GameArt id={room.game} priority/>}
+        <div><h1>{room.unpicked?room.family?'Family room':'Party room':game.title}</h1>
+          <p>{room.unpicked?'Suggest a game on your phone.':room.closeWords?'Close words · Spot the odd word.':gameLines[room.game]}</p>
         </div>
       </div>
+      <TournamentBanner room={room}/>
       <div className="tv-ready">
         <h2><Users/>Players <span>{count} / 12</span></h2>
-        {room.game==='flip'&&!players.length?<span>Share the host phone or scan to join</span>:
+        {room.unpicked?<span>Choosing a game</span>:room.game==='flip'&&!players.length?<span>Share the host phone or scan to join</span>:
           need>0?<span>Waiting for {need} more</span>:<span className="positive"><Check/>Ready to start</span>}
       </div>
       {players.length?<ul className="tv-guests">
@@ -51,9 +59,11 @@ function TvLobby({room}:{room:Room}){
           {waving.includes(p)&&<WaveBadge name={p.name}/>}
           {p.resting&&<Coffee aria-label="Sitting out"/>}</li>)}
       </ul>:<div className="tv-rules">
-        <h2>How to play</h2>
-        <p>{rulesFor(room.game,room.closeWords)}</p>
+        <h2>{room.unpicked?'Join the party':'How to play'}</h2>
+        <p>{room.unpicked?room.locked?'Ask your host to open the room.':'Scan the code, pick a name and keep your phone handy.':rulesFor(room.game,room)}</p>
       </div>}
+      {room.errands&&<p className="tv-errand">Secret Errands · {room.errands.scores.length?
+        room.errands.scores.reduce((n,p)=>p.total+n,0)+' completed tonight':'Pick a challenge on your phone'}</p>}
       {room.postcards?.wall[0]&&<Stamp card={room.postcards.wall[0]} room={room}/>}
     </section>
   </main>
@@ -92,7 +102,7 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
     update()
     return ()=>{watcher.disconnect();cancelAnimationFrame(frame)}
   },[])
-  const label=room.phase==='final'?'Final results':roundLabel(room)+
+  const label=room.tiebreak?.stage==='answer'?'Sudden death':room.phase==='final'?'Final results':roundLabel(room)+
     (room.pausedMs?' · Paused':room.phase==='reveal'?' · Results':'')
   const music=room.game==='mix'
   // Larger groups normally page through six shops at a time. Cycle those
@@ -125,6 +135,15 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
   </>
 }
 
+function TvInvite({room}:{room:Room}){
+  const {origin}=useRoomOrigin()
+  return <aside className="tv-invite">
+    {origin&&<QRCodeSVG value={origin+'/?join='+room.code} marginSize={4}
+      size={512} level="M" fgColor="#101012" aria-label="Scan for the next game"/>}
+    <div><h2>Join next game</h2><strong>{room.code}</strong></div>
+  </aside>
+}
+
 export default function TvStage({room,socket}:{room:Room;socket:Socket}){
   const frame=useRef<HTMLDivElement>(null)
   const board=useRef<HTMLDivElement>(null)
@@ -142,10 +161,13 @@ export default function TvStage({room,socket}:{room:Room;socket:Socket}){
     observer.observe(panel)
     return ()=>observer.disconnect()
   },[])
-  return <div className="tv-stage">
+  const invite=(room.phase==='reveal'||room.phase==='final')&&!room.locked&&!room.sharedPhone&&!atCapacity(room)
+  return <div className={'tv-stage'+(room.tvDistance?' tv-distance':'')+(room.unpicked?' tv-unpicked':'')}>
     <div ref={frame} className="tv-frame">
-      <div ref={board} className="tv-board">
-        {room.phase==='lobby'?<TvLobby room={room}/>:<TvGame room={room} socket={socket}/>}
+      <div ref={board} className={'tv-board'+(invite?' with-invite':'')}>
+        {room.flow?.kind==='ready'?<ReadyCheck room={{...room,display:true}} busy action={()=>{}}/>:
+          room.phase==='lobby'?<TvLobby room={room}/>:<TvGame room={room} socket={socket}/>}
+        {invite&&<TvInvite room={room}/>}
       </div>
     </div>
   </div>

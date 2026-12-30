@@ -34,6 +34,22 @@
 .flip-handoff .small{min-height:44px}
 .flip-review p b{color:var(--light);font-weight:620}
 .flip-menu .dialog-content>button:not(.dismiss){margin-top:12px;width:100%}
+.flip-teams{width:min(100%,660px);margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
+.flip-teams section{--club:#ffca76;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:12px 14px}
+.flip-teams section+section{--club:#8ed1ff}
+.flip-teams .active{border-color:var(--club)}
+.flip-teams h3{display:flex;align-items:center;justify-content:space-between;font-size:clamp(16px,1.8vw,22px);font-weight:680;line-height:1;color:var(--club)}
+.flip-teams strong{font:740 clamp(22px,2.4vw,36px)/1 var(--display);color:white}
+.flip-teams section div{margin-top:9px;display:grid;gap:4px;font-size:clamp(14px,1.4vw,18px);color:var(--text);line-height:1.28}
+.flip-teams section span{overflow-wrap:anywhere}
+.flip-teams .current{color:white;font-weight:680}
+.flip-review .flip-teams,.results .flip-teams{margin-top:18px}
+.flip-bonus{display:grid;justify-items:center;gap:6px;max-width:100%;overflow-wrap:anywhere}
+.flip-bonus button{height:auto;min-height:44px;padding-block:8px;white-space:normal;flex-wrap:wrap}
+.flip-bonus button span{font-weight:570;color:var(--accent)}
+.flip-ready>.flip-next,.flip-ready>.flip-teams{grid-column:1/-1}
+.theme-flip span[data-club="0"]{color:#ffca76}
+.theme-flip span[data-club="1"]{color:#8ed1ff}
 
 /* Only the guesser's handset goes edge to edge. Pausing restores the
    room controls, and a paired display keeps its normal scoreboard. */
@@ -76,6 +92,14 @@
  .flip-ready h1,.flip-ready p{grid-column:1/-1}
  .flip-ready>.avatar,.flip-ready p:nth-of-type(2){display:none}
  .flip-ready .flip-gestures{grid-column:1;grid-row:3/5}
+ .flip-ready:has(.flip-teams)>:is(h1,p,.flip-teams,.flip-next){grid-column:1}
+ .flip-ready:has(.flip-teams) .flip-gestures{grid-column:2;grid-row:1/3}
+ .flip-ready:has(.flip-teams) .primary{grid-column:2;grid-row:3}
+ .flip-ready:has(.flip-teams) .text-button{grid-column:2;align-self:start;margin-top:0}
+ .flip-ready .flip-teams{align-self:start;grid-row:4/6;gap:6px}
+ .flip-ready .flip-teams section{padding:9px}
+ .flip-ready .flip-teams section div{margin-top:5px;gap:2px}
+ .flip-ready .flip-teams h3,.flip-ready .flip-teams h3 strong{font-size:16px}
  .flip-ready .primary{font-size:16px;min-height:44px;padding-inline:8px}
  .flip-ready .text-button{min-height:40px}
  .flip-gestures span{padding:10px 6px;font-size:14px}
@@ -102,6 +126,11 @@
  .theme-flip .room.match:has(.flip-ready){padding-block:15px}
  .theme-flip .flip-ready{gap:9px}
  .theme-flip .flip-ready>.avatar{display:none}
+ .theme-flip .flip-ready:has(.flip-teams){gap:7px}
+ .theme-flip .flip-ready:has(.flip-teams) .flip-gestures span{padding-block:7px}
+ .theme-flip .flip-ready:has(.flip-teams) .flip-teams section{padding-block:8px}
+ .theme-flip .flip-ready:has(.flip-teams) .flip-teams section div{gap:2px;margin-top:5px}
+ .theme-flip .flip-ready:has(.flip-teams) p:nth-of-type(2){font-size:14px}
  .theme-flip .flip-ready .primary{margin-top:4px;min-height:48px}
  .theme-flip .gameplay:has(.flip-ready){margin:16px 0 10px}
 }

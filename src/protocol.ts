@@ -1,11 +1,13 @@
 export type Game = keyof typeof import('../shared/games.mjs').games
+export type TournamentReason='missing'|'group'|'shared'|'zero'|'split'
+export type WordGame = 'identity'|'imposter'|'flip'
 export type History = Partial<Record<Game,{draws:number[];recent:number[];packed?:string} | number[]>>
 export type QuizLevel = 'easy'|'medium'|'hard'
-export type Difficulty = QuizLevel|'mixed'
+export type Difficulty = QuizLevel|'mixed'|'adaptive'
 type Supply = {size:number;fresh:number}
 export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
-export type Stage = 'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
+export type Stage = 'compose'|'memorize'|'interview'|'debate'|'playoff'|'solve'|'steal'|'chooseWord'|'dispatch'|'collect'|'deliver'|'accuse'|'pick'|'judge'|'align'|'rank'|'revise'|'tell'|'study'|'clues'|'vote'|'write'|'raise'|'predict'|'sketch'|'caption'|'pin'|'retry'|'edit'|'dispute'|'pitch'|'inspect'|'guess'|'back'
 export type Phase = 'lobby' | 'play' | 'reveal' | 'final'
 export type Player = { id: string; name: string; avatar: number; score: number; connected:boolean; waveUntil?:number; resting?:boolean; left?:boolean; eligible?:boolean; answered:boolean; gain:number } // gain only at reveal/final, else 0
 export type Point = [number, number] // x 0-800, y 0-500
@@ -47,6 +49,15 @@ export type BuzzEntry={id:string;result?:'pass'|'correct'}
 export type Track = {cue:string;lead:string;listener:string}
 export type Reservation = {
   phase:'waiting'
+  live?: {
+    phase:Phase
+    round:number
+    total:number
+    count:number
+    paused?:boolean
+    scores?:Pick<Player,'name'|'score'|'avatar'>[]
+    quiz?:{question:string;choices:string[];correct?:number}
+  }
   resting?:boolean
   waiting:true
   me:string
@@ -79,6 +90,20 @@ export type Trip = {id:number;place:string;from:string}
 export type Postcard = Trip & {item:string;by:string}
 export type CallbackScene={animal:string;item:string;action:string}
 export type Room = {
+  unpicked?: boolean
+  family?: boolean
+  locked?: boolean
+  tvDistance?: boolean
+  errands?:{
+    mine?:{key:string;kind:string;text:string}
+    scores:{id:string;total:number}[]
+    recent:{id:string;number:number;text:string}[]
+  }
+  autoSeconds?:number
+  flow?:{kind:'ready'|'next'|'queue';accepted?:string[];force?:'host'|'queued';held?:boolean}
+  missingPlayer?:string
+  watchOnly?:boolean
+  hostOffer?:{id:string;key:string;until:number}
   postcards?:{offers:Trip[];wall:Postcard[]}
   parcel?:ParcelCase
   collage?:{
@@ -104,6 +129,34 @@ export type Room = {
     cue?:CallbackScene&{hint?:string}
     result?:{scene:CallbackScene;correct:number;votes:number[];speaker?:string}
   }
+  alibi?:{
+    place:string;suspects:string[];complete?:boolean;detectives?:number
+    details?:{topic:string;question:string;remember?:string;options?:string[]}[]
+    report?:{topic:string;question:string;original:string;replies:(string|null)[];both:boolean;predicted:number}[]
+  }
+  sale?:{
+    price:number;buyer?:string;bids:{id:string;price:number}[];passed:string[]
+    tip?:number[];value?:number;item?:string;unit?:number;year?:number;source?:string
+  }
+  story?:{
+    order:string[];step:number;words:{id:string;text:string}[];writer?:string;target?:string
+    hand?:{author:string;choices:string[]}
+    report?:{author:string;target:string;played:boolean;hidden:boolean;readers:{id:string;pick:string|null;hit:boolean}[]}[]
+  }
+  brain?:{
+    guesser:string;category:string;word?:string;aliases?:string[];hint?:boolean
+    kept?:string[];removed?:number;length?:number;first?:string
+    guess?:string;hit?:boolean;groups?:{text:string;authors:string[]}[]
+  }
+  receipt?:{
+    label:string;year:number;unit:number;amounts?:number[];mine?:number;exact?:boolean
+    correct?:number;price?:number;note?:string;source?:string
+    ballot?:{amount:number;authors:string[];voters:string[]}[]
+  }
+  potato?:{
+    holder:string;turn:number;buttons:string[];count:number;misses:number[];last?:{id:string;match:string}
+    next?:string;readyAt?:number;correct?:number;passes?:Record<string,number>
+  }
   links?:{
     places:string[];pair?:string;board?:string[];clues?:string[]
     lines?:{id:string;text:string;pair:string;solves:number;attempts:number}[]
@@ -126,6 +179,7 @@ export type Room = {
   poll?:import('./play/pollTypes').PollState
   dub?:import('./play/dubTypes').DubState
   intro?:import('./play/introTypes').IntroState
+  booth?:{entries:{author?:string;votes?:number}[];mine?:number;samples?:string[]}
   photo?:import('./play/photoTypes').PhotoState
   tvConnected?:boolean
   tale?:{speaker:string;ideas?:string[];lie?:number;passed?:boolean}
@@ -213,8 +267,13 @@ export type Room = {
   widen?:boolean
   quizCard?:number
   freshQuiz?:boolean
+  replacement?:boolean
+  questionReview?:{state:'control';requests:number;replace:boolean}|{state:'guest'|'requested';left:number}|{state:'keep'|'void'}
   drawCard?:number
   freshDraw?:boolean
+  freshWords?:Partial<Record<WordGame,boolean>>
+  wordCards?:number[]
+  guestCards?:{count:number;revision:number;mine?:string[]}
   place?:{country:string;labels:Record<string,string>;coordinates?:[number,number]}
   canPause?:boolean
   pausedMs?:number
@@ -226,7 +285,22 @@ export type Room = {
   custom?:import('./customData').CustomPack
   // Available between games.
   queue: Game[]
-  night: {played:number;wins:Record<string,number>;games:{game:Game;winners:string[];winnerCount?:number;number:number}[]}
+  night: {
+    played:number
+    wins:Record<string,number>
+    games:{game:Game;winners:string[];winnerCount?:number;number:number;clubWinner?:number}[]
+    tournament?:{
+      active:boolean;wins:number[];teams:string[][];games:number;revision:number;crews?:boolean
+      reason?:TournamentReason
+      last?:{number:number;reason:TournamentReason}|{number:number;winner:number;crews:boolean;totals:number[];counts:number[]}
+    }
+    awards?:{kind:'wins'|'funny'|'comeback'|'detective'|'trivia'|'artist'|'identity'|'flip';count:number;winners:string[]}[]
+  }
+  tiebreak?:{
+    stage:'offer'|'answer'|'tied'|'done'
+    attempt:number;leaders:string[];question?:string;unit?:string;eligible?:string[];mine?:number
+    count?:number;correct?:number;fact?:string;guesses?:Record<string,number>
+  }
   suggestions: {game:Game;votes:number}[]
   skipped?:Game[]
   excluded?:Game[]
@@ -282,6 +356,13 @@ export type Room = {
   years?: number[] // timeline reveal: years in order of choices as dealt
   imposter?: string // reveal only
   closeWords?: boolean
+  duo?: boolean
+  lastChance?: boolean
+  partner?: string // only on the two bluffers’ phones
+  accomplice?: string // reveal only
+  accused?: string // caught player, during the last guess
+  lastGuess?: string
+  stolen?: boolean
   oddWord?: string // reveal only
   caught?: boolean // reveal only
   role?: 'imposter'|'insider' // phone only
@@ -289,13 +370,22 @@ export type Room = {
   extensions: number
   performer?: string
   sharedPhone?: boolean
-  flip?: {step:'ready'|'countdown'|'live';next?:string;finished?:boolean;lastWord?:string}
+  teamRelay?:boolean
+  flip?: {step:'ready'|'countdown'|'live';next?:string;finished?:boolean;lastWord?:string
+    teams?:string[][];stealing?:boolean;stealer?:string;stealResult?:{word:string;solved:boolean}}
   solved?: number
   passed?: number
   turnIndex?: number
   avoid?: string[]
   performance?: {word:string;solved:boolean}[]
-  matches?: {text:string;ids:string[]}[]
+  matches?: {text:string;ids:string[];variants?:string[]}[]
+  matchRevision?:number
+  canUndoMatch?:boolean
+  debate?:boolean
+  split?:{totals:number[];side?:number;switches?:number}
+  playoffs?:boolean
+  playoff?:{qualified:number[];finalists:number[]}
+  jury?:{voted:number;total:number}
   respondents?: number // number of private responses in Read the Room
   authors?: string[] // reveal only, aligned with the shuffled replies
   mine?: number // index of a player's own reply
@@ -303,6 +393,9 @@ export type Room = {
   isAuthor?: boolean // for the decoy voter only
   speakers?: string[] // player ids in clue order
   clues?: string[] // personal identity clues rendered in sequence on phone
+  clueCount?: number
+  clueSpent?: number
+  unaided?: string[] // reveal only
   identities?: Record<string,string> // identities of other players hidden on host, all at reveal
   first?: string // first correct player id for identity
   code:string
@@ -322,6 +415,8 @@ export type Room = {
   answer?:number|string //own quiz index, likely vote id if answered
   answers?:Record<string,number|string> //quiz or likely at reveal mapped from player id to vote/choice 
   drawer?:string // id
+  chooseWord?:boolean
+  drawWords?:string[] // only the artist during the picker
   word?:string //only drawer or reveal
   guesses?:{id:string; text:string; correct:boolean}[] //draw, recent 10 attempts, correct guess text hidden
 }
@@ -345,7 +440,20 @@ export type Action = {position?:string} & (
  | {type:'table';round:number;op:'offer';to:string}
  | {type:'table';round:number;op:'cancel'|'accept'|'decline';id:number}
  | {type:'table';round:number;op:'stay'}
- | {type:'create'|'game'; game:Game;history?:History} // 'game' switches a lobby's game without changing its code or seats
+ | {type:'create'; game:Game;unpicked?:boolean;options?:import('./discovery').LaunchOptions;history?:History;name?:string;avatar?:number;autoAvatar?:boolean}
+ | {type:'game'; game:Game;options?:import('./discovery').LaunchOptions}
+ | {type:'lock'; locked:boolean}
+ | {type:'tvDistance'; enabled:boolean}
+ | {type:'errands'; enabled:boolean}
+ | {type:'dealErrand'; request:'draw'|'swap'|'leave'; key?:string}
+ | {type:'completeErrand'; key:string}
+ | {type:'autoAdvance';seconds:number}
+ | {type:'holdAdvance';held:boolean}
+ | {type:'checkReady';restartPack?:boolean}
+ | {type:'ready';ready:boolean}
+ | {type:'cancelReady'|'overrideReady'}
+ | {type:'offerHost';id:string|null}
+ | {type:'answerHost';accept:boolean;key:string}
  | {type:'join'; code:string; name:string; avatar:number;autoAvatar?:boolean;attempt?:string}
  | {type:'playHere'; name:string; avatar:number;autoAvatar?:boolean}
  | {type:'profile'; name:string; avatar:number}
@@ -354,7 +462,7 @@ export type Action = {position?:string} & (
  | {type:'vote'|'extend'|'pause'|'unpause'}
  | {type:'perform';round:number;turnIndex:number;solved:boolean}
  | {type:'flipReady'|'flipHold';round:number}
- | {type:'flipFix';round:number;index:number;solved:boolean}
+ | {type:'flipFix';round:number;index:number;solved:boolean;steal?:boolean}
  | {type:'selectPrint';index:number}
  | {type:'posterOK';allow:boolean}
  | {type:'cameo';allow:boolean}
@@ -364,11 +472,25 @@ export type Action = {position?:string} & (
  | {type:'showChain';index:number;step?:number}
  | {type:'cross';round:number;op:'pick'|'pass'|'accept';slot?:number}
  | {type:'freshQuiz';seen:number[]|string|null}
+ | {type:'challengeQuestion'}
+ | {type:'reviewQuestion';decision:'keep'|'void'|'replace';resume?:boolean}
  | {type:'freshDraw';seen:number[]|null;recent?:number[]}
- | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;closeWords?:boolean;custom?:import('./customData').FullPack|{mode:'off'}}
- | {type:'start';widen?:boolean;restartPack?:boolean;sharedNames?:string[]}
+ | {type:'freshWords';game:WordGame;seen:number[]|null;recent?:number[]}
+ | {type:'guestCards';revision:number;words:string[]}
+ | {type:'configure';wordGrid?:WordGrid|null;restartPack?:boolean;rounds?:number;pace?:number;accuracyOnly?:boolean;widen?:boolean;columns?:number;topics?:string[];randomCategory?:boolean;difficulty?:Difficulty
+    guestCards?:boolean
+    closeWords?:boolean;duo?:boolean;lastChance?:boolean;chooseWord?:boolean;debate?:boolean;playoffs?:boolean;teamRelay?:boolean
+    custom?:import('./customData').FullPack|{mode:'off'}}
+ | {type:'start';widen?:boolean;restartPack?:boolean;sharedNames?:string[];chooseWord?:boolean}
+ | {type:'openClue';round:number;index:number;cost:number}
+ | {type:'steal';round:number;value:string}
+ | {type:'chooseWord';round:number;index:number}
+ | {type:'reviewMatches';round:number;revision:number;groups?:number[];undo?:boolean}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[]}
+ | {type:'tournament';request:'start'|'pause'|'resume'|'shuffle'|'move'|'reset';revision:number;id?:string}
+ | {type:'decideTie';request:'start'|'keep'|'reveal'}
+ | {type:'tiebreakAnswer';value:number}
  | {type:'nominate'|'skipTonight';game:Game|null}
  | {type:'nextGame'}
  | {type:'remote';id:string|null}

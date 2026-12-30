@@ -1,5 +1,6 @@
 import {decodeDraws,encodeDraws,packDeck} from '../shared/quiz-codec.mjs'
-import type { Game, History, Room } from './protocol'
+import { recentHintLimit,wordHistoryLength } from '../shared/replayHints.mjs'
+import type { Game, History, Room, WordGame } from './protocol'
 
 export function restore<T>(key:string, fallback:T):T {
   try {
@@ -45,32 +46,44 @@ export function savePlayed(history?:History) {
 // this browser, their own history already includes it. No guesses are saved.
 export function rememberQuestion(room:Room){
   const id=room.quizCard
-  if(room.phase!=='lobby'&&id!=null)rememberCard('quiz',id,room.gameInstance+'.'+room.round)
+  if(room.phase!=='lobby'&&id!=null)rememberCard('quiz',id,room.gameInstance+'.'+room.round+(room.replacement?'.replacement':''))
 }
 
 export function rememberCard(game:'quiz'|'draw',id:number,key:string){
-  if(!Number.isSafeInteger(id)||id<0||id>=100000)return
+  rememberCards(game,[id],key)
+}
+
+// Save the whole reveal together. A single Who Am I? round can show
+// twelve new cards, and a fast Flip It turn can show many more.
+export function rememberCards(game:'quiz'|'draw'|WordGame,ids:number[],key:string){
+  if(!ids.length||ids.some(id=>!Number.isSafeInteger(id)||id<0||id>=100000))return
   const logged=restore<string[]>('recent-questions',[])
-  if(logged.includes(key)||restore('last-question','')===key)return
+  if(!Array.isArray(logged)||logged.includes(key)||restore('last-question','')===key)return
   const saved=restore<History>('decks',{})
   const old=saved[game]
   const recent=Array.isArray(old)?old:old?.recent??[]
   const draws=Array.isArray(old)?[]:old?.draws??[]
+  if(!Array.isArray(recent)||!Array.isArray(draws))return
   if(Array.isArray(old))for(const n of old)draws[n]=(draws[n]||0)+1
-  draws[id]=(draws[id]||0)+1
-  if(store('decks',{...saved,[game]:{draws,recent:[...recent,id].slice(game==='draw'?-12:-15)}})){
+  for(const id of ids)draws[id]=(draws[id]||0)+1
+  const maximum=game==='quiz'?15:game==='draw'?12:wordHistoryLength[game]
+  if(store('decks',{...saved,[game]:{draws,recent:[...recent,...ids].slice(-maximum)}})){
     store('recent-questions',[...logged,key].slice(-40))
   }
 }
 
 // Two sorted ID sets. Neither gives the order in which the words appeared.
 export function previousDrawHints(){
-  const deck=restore<History>('decks',{})?.draw
+  return previousWordHints('draw')
+}
+
+export function previousWordHints(game:WordGame|'draw'){
+  const deck=restore<History>('decks',{})?.[game]
   const ids=(list:number[])=>[...new Set(list.filter(id=>Number.isSafeInteger(id)&&id>=0))].sort((a,b)=>a-b)
   const seen=Array.isArray(deck)?ids(deck):Array.isArray(deck?.draws)?
     deck.draws.flatMap((count,id)=>count>0?[id]:[]):[]
   const recent=Array.isArray(deck)?deck:deck?.recent
-  return {seen,recent:Array.isArray(recent)?ids(recent.slice(-12)).filter(id=>seen.includes(id)):[]}
+  return {seen,recent:Array.isArray(recent)?ids(recent.slice(-recentHintLimit)).filter(id=>seen.includes(id)):[]}
 }
 
 // Optional room hints contain stable card IDs only, without answers or counts.

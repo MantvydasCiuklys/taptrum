@@ -36,7 +36,11 @@
 .final-answer .expert>span:nth-child(2),.vault-recap details>div>span:last-child{font-weight:630;margin-left:auto;text-align:right}
 .vault-recap>p{max-width:730px;line-height:1.4}
 .vault-recap details{margin:15px auto 0;max-width:550px}
-.vault-recap summary{padding:8px;color:var(--accent);cursor:pointer;font-weight:600}
+.vault-recap summary{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+  padding:8px;color:var(--accent);cursor:pointer;font-weight:600;list-style:none}
+.vault-recap summary::-webkit-details-marker{display:none}
+.vault-recap summary svg.lucide{width:16px;height:16px}
+.vault-recap details[open] summary svg{transform:rotate(180deg)}
 .vault-recap details>div{padding:9px 4px;border-bottom:1px solid var(--line)}
 @container vault (max-width:630px){
  .balances{gap:8px;margin-bottom:20px}

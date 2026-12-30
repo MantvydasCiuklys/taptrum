@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {Check, Copy, RefreshCw, ScanLine, MonitorCheck, Share2, Wifi, WifiOff} from 'lucide-react'
+import {Check, Copy, RefreshCw, ScanLine, MonitorCheck, Share2, Wifi, WifiOff, LockKeyhole} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import {Modal,ModalTitle} from './Dialog'
 import {Picker} from './Picker'
@@ -54,6 +54,11 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
   const [large, setLarge] = useState(false)
   const url = origin?new URL('/?join='+code,origin).href:''
   const qr=<QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" className="qr-code"/>
+  if(room.locked)return live?null:<section className="scan panel locked-scan">
+    <LockKeyhole/><h2>Room locked</h2>
+    <p>Only returning players can reconnect. Unlock in Room controls to invite someone new.</p>
+    <div className="code">{code}</div>
+  </section>
   if(live&&full&&!room.players.some(p=>!p.left&&!p.connected))return null
   if(live)return origin?<aside className="join-live">
     <button className="qr-link" aria-label="Enlarge QR code" onClick={()=>setLarge(true)}>{qr}</button>

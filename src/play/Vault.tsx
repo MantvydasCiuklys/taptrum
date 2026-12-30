@@ -1,5 +1,5 @@
 import {useDraft} from './useDraft'
-import {Check, CheckCircle2, Coins, Landmark, LockKeyhole, TrendingUp, Vault as Safe, X} from 'lucide-react'
+import {Check, CheckCircle2, ChevronDown, Coins, Landmark, LockKeyhole, TrendingUp, Vault as Safe, X} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint} from './controls'
 import Choices from './Choices'
@@ -84,7 +84,7 @@ function Recap({room}:View){
         supporters.filter(id=>id===selected).length+' of '+supporters.length+' votes for '+expert.name}</p>}
     </div>
     {room.fact&&<p>{room.fact}</p>}
-    {names.length>0&&<details><summary>Everyone’s answers</summary>
+    {names.length>0&&<details><summary>Everyone’s answers<ChevronDown/></summary>
       {names.map(p=><div key={p.id}><Face player={p} small/><span className={guesses[p.id]===room.correct?'positive':''}>{room.choices![guesses[p.id]]}</span></div>)}
     </details>}
   </div>

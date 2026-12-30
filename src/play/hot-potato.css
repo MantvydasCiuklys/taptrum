@@ -1,0 +1,119 @@
+.room.match:has(.hot-potato){padding-block:clamp(10px,2.4dvh,26px)}
+.room.match:has(.hot-potato) .gameplay{margin-block:clamp(22px,4.2dvh,56px) clamp(14px,2.8dvh,28px)}
+.hot-potato{
+ container:potato / inline-size;width:100%;margin:auto;text-align:center;overflow-wrap:anywhere;
+ --heat:color-mix(in srgb,var(--accent) 12%,var(--panel));
+ --heat-line:color-mix(in srgb,var(--accent) 48%,var(--panel))
+}
+.potato-rail{
+ display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(6px,2cqi,20px);align-items:center;
+ max-width:860px;margin-inline:auto;color:var(--text)
+}
+.potato-rail>svg{width:clamp(18px,5.6cqi,28px);height:auto;color:var(--accent)}
+.potato-holder,.potato-buttons>*,.potato-cue>span,.potato-report>span,.potato-feed{
+ display:flex;align-items:center;justify-content:center;gap:clamp(7px,2.2cqi,14px)
+}
+.potato-holder{
+ min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;
+ justify-content:flex-start;text-align:left
+}
+.potato-holder.current{background:var(--heat);border-color:var(--heat-line);color:var(--accent)}
+.potato-holder>div{flex:1;min-width:0;display:grid;gap:2px}
+.potato-holder small{font-size:clamp(13px,3.8cqi,18px);font-weight:550}
+.potato-holder b{
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;
+ font:660 clamp(16px,4.65cqi,26px)/1.16 var(--display);letter-spacing:-.02em
+}
+.potato-holder.me{border-color:var(--accent)}
+.potato-cue{margin:clamp(19px,4.4dvh,54px) auto clamp(16px,3.7dvh,38px)}
+.potato-cue>span,.potato-report>span{
+ color:var(--accent);font-weight:610;font-size:clamp(15px,4.3cqi,24px);text-wrap:balance;line-height:1.28
+}
+.potato-cue>span svg,.potato-report>span svg{width:1.23em;height:1.23em;flex:none}
+.potato-live.active .potato-cue>span{color:var(--lime)}
+.potato-live.frozen .potato-cue>span{color:#ffac94}
+.match .hot-potato h1{
+ margin:clamp(10px,2dvh,20px) auto 0;font:740 clamp(23px,6.6cqi,52px)/1.14 var(--display);
+ letter-spacing:-.04em;text-wrap:balance
+}
+.potato-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.7cqi,20px)}
+.potato-buttons>*{
+ position:relative;min-width:0;min-height:clamp(85px,14dvh,154px);padding:10px 6px;
+ background:var(--panel);border:1px solid var(--line);border-radius:clamp(14px,4.2cqi,24px);
+ font:680 clamp(16px,4.75cqi,40px)/1.16 var(--display);letter-spacing:-.026em;
+ color:#f3f2f6;text-wrap:balance;touch-action:manipulation
+}
+.potato-buttons button{border-color:var(--heat-line);background:var(--heat);color:#fff}
+.potato-buttons button:disabled{opacity:1}
+.potato-buttons>.missed{background:#ff655513;border-color:#ff655544;color:#ffab97}
+.potato-buttons .missed span{text-decoration:line-through}
+.potato-buttons .missed svg{
+ position:absolute;top:-5px;right:-3px;background:#ffab97;color:var(--bg);stroke-width:3;
+ border-radius:50%;width:21px;height:21px;padding:3px
+}
+.potato-feed{justify-content:space-between;margin-top:clamp(12px,2.6dvh,26px);font-size:clamp(14px,4cqi,21px);text-align:left;color:var(--text)}
+.potato-feed b{font-weight:620;color:#f5f4f9}
+.potato-feed strong{white-space:nowrap;font-weight:580;color:var(--accent)}
+.potato-last{
+ max-width:630px;border:1px solid var(--heat-line);border-radius:18px;background:var(--heat);
+ display:grid;gap:10px;padding:clamp(15px,4.5cqi,25px);margin:clamp(16px,3.4dvh,33px) auto 0
+}
+.potato-last span,.potato-report p{font-size:clamp(16px,4.5cqi,22px);color:var(--text)}
+.potato-last strong{font:710 clamp(26px,7cqi,42px)/1.1 var(--display);letter-spacing:-.032em;color:var(--accent)}
+.potato-report p{margin-top:16px;text-wrap:balance}
+@container potato (max-width:375px){
+ .potato-holder{padding:9px 8px;gap:6px}
+ .potato-holder .avatar{width:30px!important;height:30px!important}
+ .potato-buttons>*{font-size:clamp(15px,4.9cqi,18px)}
+}
+@media(hover:hover){
+ .potato-buttons button:enabled:hover{border-color:var(--accent)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .potato-buttons>*{animation:hot-in .2s ease-out}
+ .potato-live.active .potato-cue>span svg{animation:potato-pulse .62s ease-in-out infinite alternate}
+ .potato-live.frozen .potato-holder.current{animation:potato-miss .26s ease}
+ .potato-report .potato-last{animation:hot-in .28s ease-out}
+ @keyframes hot-in{from{transform:translateY(4px);opacity:.7}}
+ @keyframes potato-pulse{to{transform:scale(1.16) rotate(5deg)}}
+ @keyframes potato-miss{25%,75%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+}
+.sample-side.match .hot-potato h1{font-size:21px}
+.sample-side .potato-holder{padding:7px}
+.sample-side .potato-cue{margin:14px auto}
+.sample-side .potato-buttons>*{min-height:60px;font-size:18px}
+.sample-side .potato-feed{margin-top:14px;font-size:14px}
+@media(min-width:900px) and (max-height:850px){
+ .in-room .room.host:has(.hot-potato){padding-block:8px}
+ .in-room .room.host:has(.hot-potato) .gameplay{margin-block:28px 14px}
+ .in-room .host .potato-cue{margin:20px auto}
+ .in-room .host .potato-cue h1{margin-top:10px;font-size:42px}
+ .in-room .host .potato-buttons>*{min-height:clamp(84px,12dvh,105px)}
+ .in-room .host .potato-feed{margin-top:14px}
+ .in-room .host:has(.potato-report) .scores{gap:6px;margin-top:16px}
+ .in-room .host:has(.potato-report) .scores>div{padding-block:6px}
+}
+@media(max-height:700px){
+ .player .potato-cue{margin:14px auto}
+ .player .potato-buttons>*{min-height:72px}
+ .player .potato-holder{padding-block:8px}
+}
+@media(max-height:600px){
+ .player .potato-buttons>*{min-height:64px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .room.match.player:has(.hot-potato){padding-block:5px;width:min(94%,820px);max-width:820px}
+ .room.match.player:has(.hot-potato) .gameplay{margin-block:18px 6px}
+ .player .potato-live{display:grid;grid-template-columns:1fr 1.14fr;gap:10px;align-items:center}
+ .player .potato-buttons{grid-column:2;grid-row:1/3;gap:7px}
+ .player .potato-buttons>*{min-height:62px;font-size:15px}
+ .player .potato-holder{padding:6px;gap:5px}
+ .player .potato-rail{gap:4px;width:100%}
+ .player .potato-holder .avatar{width:24px!important;height:24px!important}
+ .player .potato-holder b{font-size:14px}
+ .player .potato-holder small{font-size:12px}
+ .player .potato-cue{margin:0}
+ .player .potato-cue>span,.player .potato-feed{font-size:14px}
+ .match.player .hot-potato h1{font-size:20px;margin-top:5px}
+ .player .potato-feed{grid-column:1/-1;margin-top:0}
+}

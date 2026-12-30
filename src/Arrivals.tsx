@@ -1,5 +1,5 @@
 import {lazy,Suspense,useState} from 'react'
-import {CheckCircle2, LogOut, QrCode, UsersRound} from 'lucide-react'
+import {CheckCircle2, LogOut, QrCode, UsersRound, Radio} from 'lucide-react'
 import Avatar from './Avatar'
 import {Modal,ModalTitle} from './Dialog'
 import {atCapacity} from './players'
@@ -36,17 +36,52 @@ export function Invite({room}:{room:Room}){
   </>
 }
 
+type Live = NonNullable<Reservation['live']>
+
+function TryQuestion({quiz,paused}:{quiz:NonNullable<Live['quiz']>;paused?:boolean}){
+  const [pick,select]=useState<number>()
+  const locked=quiz.correct!==undefined
+  const note=paused?'Round paused':locked?pick===quiz.correct?'You got it!':'Answer revealed':
+    pick!==undefined?'Your pick is in. Only you can see it.':'Play along for fun. Your pick is private.'
+  return <section className="watch-quiz">
+    <h3>{quiz.question}</h3>
+    <div>{quiz.choices.map((choice,i)=><button disabled={paused||locked} aria-pressed={pick===i} key={i}
+      className={quiz.correct===i?'correct':''} onClick={()=>select(i)}>
+      {quiz.correct===i&&<CheckCircle2 aria-label="Correct"/>}{choice}
+    </button>)}</div>
+    <small role="status">{note}</small>
+  </section>
+}
+
+function Spectator({live,game}:{live:Live;game:Room['game']}){
+  const label=live.paused?'Paused':live.phase==='reveal'?'Results':live.phase==='final'?'Final scores':'Live'
+  return <section className="watch-live" aria-label="Spectator view">
+    <div className="running-now">
+      <img alt="" src={'/games/'+game+'.webp'}/>
+      <div><small><Radio/>{label}{live.total>0&&live.phase!=='final'?' · Round '+live.round+' / '+live.total:''}</small>
+        <strong>{games[game].title}</strong></div>
+    </div>
+    {live.quiz&&<TryQuestion key={live.quiz.question} quiz={live.quiz} paused={live.paused}/>}
+    {live.scores?.length?<ol aria-label="Live scores">
+      {live.scores.map(player=><li key={player.name}>
+        {!!live.scores![0].score&&<span>{live.scores!.findIndex(p=>p.score===player.score)+1}</span>}
+        <Avatar index={player.avatar} size={26}/><b>{player.name}</b>
+        <strong>{player.score.toLocaleString()}</strong>
+      </li>)}
+    </ol>:<p>{live.count} playing · {games[game].line}</p>}
+  </section>
+}
+
 export function Reserved({seat,leave}:{seat:Reservation;leave:()=>void}){
   const {guest}=seat
   return <main className="room reserved">
-    <Avatar index={guest.avatar} size={76}/>
-    <div className="in-label"><CheckCircle2/>{guest.name} · Room {seat.code}</div>
-    <h1>{seat.resting?'Your seat is saved':'You’re in for the next game'}</h1>
-    <p>{seat.resting?'You’re sitting this one out. You’ll be back in the lobby automatically when this game ends.':'Keep this page open. You’ll join automatically when the host returns to the lobby.'}</p>
-    <div className="running-now">
+    <div className="in-label"><Avatar index={guest.avatar} size={30}/>{guest.name} · Room {seat.code}</div>
+    <h1>{seat.resting?'Your seat is saved':'You’re up next'}</h1>
+    <p>Keep this page open. You’ll join automatically when the lobby reopens.</p>
+    {seat.live?<Spectator live={seat.live} game={seat.game}/>:<div className="running-now">
       <img alt="" src={'/games/'+seat.game+'.webp'}/>
       <div><small>Current game</small><strong>{games[seat.game].title}</strong></div>
-    </div>
+    </div>}
     <button className="text-button" onClick={leave}><LogOut/>Give up my spot</button>
   </main>
 }

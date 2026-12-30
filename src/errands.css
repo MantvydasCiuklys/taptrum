@@ -1,0 +1,36 @@
+.icon.errand-icon{color:#c3afff;min-width:42px}
+.errand-icon>span{display:none}
+.errand-tile{display:flex;align-items:center;gap:14px;text-align:left;width:100%;margin:12px auto 0;border-radius:16px;padding:14px 18px;background:#b49aff0a;border:1px solid #b49aff30;color:#c5afff}
+.errand-tile:hover{border-color:#b49aff66}
+.errand-tile>span{flex:1;display:grid;gap:4px;min-width:0}
+.errand-tile b{font-size:16px;color:#fafafd;letter-spacing:-.03em}
+.errand-tile small{font-size:14px;line-height:1.35;color:#c8c8d2;font-weight:470;overflow-wrap:anywhere}
+.errand-tile>svg:first-child{width:26px;height:26px}
+.lobby .errand-tile{max-width:620px;margin-top:24px}
+.waiting .errand-tile{margin-block:0}
+.errands .dialog-content>p{margin-top:11px;font-size:16px;line-height:1.55;text-wrap:pretty;color:#c6c6d0}
+.errands .dialog-content>.secondary{width:100%;margin-top:20px}
+.errand-play{margin-top:18px}
+.errand-play>p{font-size:14px;text-align:center;line-height:1.45;color:var(--text);margin:14px auto;text-wrap:balance}
+.errand-card{display:grid;justify-items:center;gap:12px;padding:23px 17px 12px;border:1px solid #b49aff36;border-radius:18px;background:#b49aff0b;text-align:center}
+.errand-card .primary,.errand-card .secondary{width:100%;min-height:48px;margin-top:7px;font-size:16px}
+.errand-card>.primary:last-child{margin-bottom:8px}
+.errand-card>svg.lucide{width:40px;height:40px;color:#c5afff}
+.errand-card h3{line-height:1.25;font-size:clamp(20px,4vw,25px);text-wrap:balance;margin:0}
+.errand-card p{color:#cdcad7;line-height:1.45;text-wrap:balance;font-size:15px}
+.errand-card .text-button{min-height:44px;font-size:15px;color:#d0c8e8}
+.errand-card .text-button svg,.errand-kind svg.lucide{width:16px}
+.errand-kind,.errand-links{display:flex;align-items:center;justify-content:center;gap:8px}
+.errand-kind{color:#c5afff;font-size:14px;font-weight:640}
+.errand-links{gap:23px;flex-wrap:wrap}
+.errand-journal{margin-top:24px;display:grid;gap:13px;border-top:1px solid var(--line);padding-top:18px}
+.errand-journal h3{margin:0}
+.errand-journal>div{display:flex;flex-wrap:wrap;gap:9px}
+.errand-journal>div>span{display:flex;align-items:center;max-width:100%;gap:10px;font-size:15px;background:#ffffff0b;border-radius:22px;padding:4px 11px 4px 4px}
+.errand-journal strong{color:var(--lime)}
+.errand-journal p{font-size:15px;color:var(--text);overflow-wrap:anywhere}
+.errand-journal p b{font-weight:620;color:var(--light);margin-right:4px}
+@media(max-width:360px){
+  .errand-card{padding:18px 12px 9px;gap:9px}
+  .errand-card .primary,.errand-card .secondary{padding-inline:8px;font-size:15px}
+}

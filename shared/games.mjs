@@ -21,6 +21,48 @@ export const games = {
     rules:'Give one sentence without naming the animal or prop. Everyone else taps the scene. Remember who did what! Halfway through, the scenes return in a new order. Mime just the action in silence so friends can pick the animal.',
     scoring:'Earn 500 points for a correct guess. The clue giver earns 500 if more than half the guesses are right.',
   },
+  alibi: {
+    title:'Alibi',min:4,duration:'6 min',seconds:25,rounds:6,lengths:[3,4,6,8],
+    tags:['Guessing','Social','Skill'],color:'#ff9aba',
+    line:'Two suspects. One story. Can they both remember the details?',
+    rules:'Two suspects secretly study the same six details. Detectives choose which to test. The three most popular questions come up. Suspects answer separately in silence while detectives predict whether both will get each one right.',
+    scoring:'Suspects earn 100 per correct answer and 200 more if both got it. Detectives earn 300 per correct prediction. Score 900 for a perfect round and get 100 extra.',
+  },
+  auction: {
+    title:'The Auction',min:2,duration:'4 min',seconds:30,rounds:5,lengths:[3,5,7,10],
+    tags:['Bluffing','Skill','Quick play'],color:'#ffcf73',
+    line:'Bid live on mystery boxes and real auction finds. Know when to walk away.',
+    rules:'Your private estimate includes the true value. Raise by 1, 3 or 5 steps or drop out. Highest bid wins when time runs out, everyone else passes or you hit the limit. A late raise leaves at least three seconds to respond. All bids are for fun.',
+    scoring:'Earn 100 points per step of profit. A step is one coin for mystery boxes or the smallest raise for real auctions. Real items use their reported sale prices in US dollars. Break even and nobody scores. Overpay and every rival gets 300.',
+  },
+  story: {
+    title:'One Word Story',min:3,duration:'4 min',seconds:12,rounds:1,lengths:[1,2,3],
+    tags:['Creative','Words','Social'],color:'#98bbff',
+    line:'Build a story together. Slip in your secret word without getting caught.',
+    rules:'Take turns adding one word at a time. You get three turns to sneak in your secret word. Then look at another writer’s words and guess their secret. They might have left it out!',
+    scoring:'Using your word earns 400. Earn 300 more if someone guessed and nobody caught you. A correct guess earns another 300.',
+  },
+  brain: {
+    title:'Same Brain',min:3,duration:'5 min',seconds:35,rounds:0,lengths:[],
+    tags:['Words','Creative','Guessing'],color:'#c4a4ff',
+    line:'Help a friend guess the secret word. Matching clues vanish.',
+    rules:'One player guesses. Everyone else sends a single word without using the answer. Matching clues cancel out. The guesser sees what survived and gets one guess. Ask for the first letter if you get stuck. It’s free if every clue disappears.',
+    scoring:'A correct guess earns 1,000 points, or 750 if you asked for a hint. Each surviving clue earns 500 when the guess is right. Everyone guesses once.',
+  },
+  receipt: {
+    title:'Odd Receipt',min:3,duration:'5 min',seconds:30,rounds:5,lengths:[3,5,7,10],
+    tags:['Bluffing','Guessing','Trivia'],color:'#7ce7ba',
+    line:'Make up a price convincing enough to pass for the real thing.',
+    rules:'Invent a believable price for a real purchase. Then pick the real price from the bluffs. Matching prices share a spot. Taptrum fills any gaps to give you at least four choices.',
+    scoring:'Earn 500 points for spotting the real price and 250 per player you fool. Matching bluffs earn the same points. Naming the exact price in the first step earns a 500-point bonus.',
+  },
+  potato: {
+    title:'Hot Potato',min:2,duration:'3 min',seconds:25,rounds:5,lengths:[3,5,7,10],
+    tags:['Quick play','Words','Skill'],color:'#ffaa61',
+    line:'Tap the matching word to pass the potato before time runs out.',
+    rules:'Only the player holding the potato can tap. Pick the word that fits the category to pass it on. A wrong tap freezes your buttons for a moment. Keep passing until the timer runs out.',
+    scoring:'Each pass earns 100 points. Pass at least once and end the round without the potato for 200 more.',
+  },
   link: {
     title:'Link the Pair',min:2,duration:'6 min',seconds:45,rounds:4,lengths:[2,4,6,8],
     tags:['Words','Creative','Guessing'],color:'#ff98c6',
@@ -95,22 +137,22 @@ export const games = {
     title: 'Imposter', min: 3, duration: '8 min', seconds: 120, rounds: 3, lengths:[1,3,5],
     tags:['Social', 'Bluffing'], color:'#ff776e',
     line:'Give a clue. Spot who’s bluffing.',
-    rules:'Everyone except one player gets the same secret word. Take turns giving a short clue out loud. The imposter has to bluff. Discuss, then vote on your phones.',
-    scoring:'If the imposter gets the most votes, everyone else earns 500 points. A tie or a wrong pick gives the imposter 1,000.',
+    rules:'The imposter sees only the category. Everyone else knows the secret word. Give one short clue each, discuss, then vote. A caught imposter gets one guess to steal the round.',
+    scoring:'Catch the imposter with the most votes for 500 points each. A tie, a wrong pick or a successful steal gives the imposter 1,000 instead.',
   },
   draw: {
     title:'Sketch It', min:2, duration:'10 min', seconds:60, rounds:0, lengths:[],
     tags:['Creative', 'Guessing'], color:'#ffcb68',
     line:'Sketch a secret word for the room to guess.',
-    rules:'Each player gets a turn to draw on their phone. Everyone else types their guesses. No letters or numbers.',
+    rules:'Take turns drawing on your phone. The artist picks a secret word before the clock starts. Everyone else types their guesses. No letters or numbers.',
     scoring:'A quick guess earns up to 1,000 points. The artist earns 500 per correct guess.',
   },
   identity: {
     title:'Who Am I?', min:2, duration:'6 min', seconds:60, rounds:4, lengths:[2,4,6],
     tags:['Guessing','Trivia'], color:'#72b4ff',
     line:'Race to uncover your secret identity.',
-    rules:'You could be a movie star, a pilot or a penguin. Ask friends yes-or-no questions or follow the four clues on your phone. Type your guess and keep trying until you get it.',
-    scoring:'The first to solve earns a 300-point bonus. Every correct guess earns up to 1,000 points for speed.',
+    rules:'Ask friends yes-or-no questions about your secret identity. Need help? Open a private clue or wait until it’s free. Keep guessing on your phone until you get it.',
+    scoring:'Earn up to 1,000 for speed, +300 for solving first and +200 for using no clues. Each early clue takes 100 off a correct guess.',
   },
   likely: {
     title:'Most Likely', min:2, duration:'5 min', seconds:25, rounds:5, lengths:[3,5,8,12],
@@ -172,7 +214,7 @@ export const games = {
     title:'In Sync',min:2,duration:'4 min',seconds:20,rounds:5,lengths:[3,5,8,12],
     tags:['Social','Quick play','Words'],color:'#76e3d6',
     line:'Think of the same word as your friends.',
-    rules:'Read the category and type one short answer in secret. Try to write exactly what your friends will write. Keep it simple.',
+    rules:'Read the category and type one short answer in secret. Try to match your friends. At reveal, the host can group answers that mean the same thing.',
     scoring:'You get 250 points for each person who matches you. Capital letters, punctuation and spaces don’t matter.',
   },
   describe:{
@@ -392,6 +434,13 @@ export const games = {
     rules:'The navigator calls out the destination. The driver checks the map, calls out the street and steers. Everyone else sets their own control for that street. Swap jobs at the next junction.',
     scoring:'Get 75% of the controls right across the trip to catch your flight. Match every control for a perfect junction.',
   },
+  soundbooth:{
+    title:'Sound Booth',min:3,duration:'5 min',seconds:50,rounds:3,lengths:[1,3,5,7],
+    tags:['Creative','Social'],color:'#ff9979',
+    line:'Make a three-second sound effect. Vote for the best take.',
+    rules:'Make a sound for the scene with your mic or the sound pads. Preview it, then share it with everyone in the room or pass. Listen to the clips and vote for a favorite.',
+    scoring:'Earn 100 points per vote. You can pass and still vote. Names appear after voting. The server discards clips after the round.',
+  },
   photo:{
     title:'Photo Finish',min:3,duration:'6 min',seconds:75,rounds:3,lengths:[1,3,5],
     tags:['Creative','Social'],color:'#4de1c1',
@@ -428,11 +477,19 @@ const accuracyScoring = {
   intro:'Every correct answer earns 1,000 points, even after the last clip.',
   quiz:'Every correct answer earns 1,000 points. You have the whole round to decide.',
   draw:'Every correct guess earns 1,000 points. The artist earns 500 per correct guess.',
-  identity:'Every correct guess earns 1,000 points, even if someone else solves theirs first.',
+  identity:'Every correct guess earns 1,000 points. All clues are free from the start.',
   press:'Earn 200 points per match and another 500 for a perfect row. You share one score per phone.',
 }
 export function hasSpeedBonus(id){ return Object.hasOwn(accuracyScoring,id) }
-export function scoringFor(id,accuracyOnly=false){
+export function scoringFor(id,accuracyOnly=false,options={}){
+  if(id==='flip'&&options.teamRelay)return 'Each correct guess adds one point to your team, including steals. Passing is free. Both teams get the same number of turns.'
+  if(id==='punchline'&&options.playoffs)return 'Every vote for your line earns you 500 points. Both ballots count, even if your line misses the playoff.'
+  if(id==='dilemma'&&options.debate)return 'Win 500 points if your final side wins or ties. If you skip the second vote, your first pick stands.'
+  if(id==='imposter'){
+    const steal=!options.closeWords&&options.lastChance!==false
+    if(options.duo&&!options.closeWords)return 'Catch either imposter for 500 points per insider. A tie, a wrong pick'+(steal?' or a successful steal':'')+' gives both imposters 1,000 each.'
+    if(!steal)return 'Catch the imposter with the most votes for 500 points each. A tie or a wrong pick gives the imposter 1,000.'
+  }
   return accuracyOnly&&hasSpeedBonus(id)?accuracyScoring[id]:games[id].scoring
 }
 

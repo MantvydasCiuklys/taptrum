@@ -1,4 +1,5 @@
 import { wordTopics } from './crosswords.mjs'
+import { tournamentCrews } from './tournament.mjs'
 import { randomInt, shuffle, take } from './deal.mjs'
 import { check, cleanText, InvalidAction } from './validation.mjs'
 
@@ -59,7 +60,7 @@ export function crossDeal(room) {
   const grid = room.settings?.cross?.wordGrid ?? randomGrid(room)
   const ids = shuffle(room.players.map(p => p.id))
   const split = Math.floor((ids.length + randomInt(2)) / 2)
-  const sides = [ids.slice(0, split), ids.slice(split)]
+  const sides = tournamentCrews(room) ?? [ids.slice(0, split), ids.slice(split)]
   const board = Array(9).fill(-1)
   return { stage: 'pick', cross: { ...grid, sides, board, team: 0, speaker: sides[0][0], judge: sides[1][0] } }
 }

@@ -2,7 +2,8 @@ import {secondsFor} from '../../shared/timing.mjs'
 import type {Room} from '../protocol'
 
 export function duration(room:Room){
-  return secondsFor(room.game,room.pace,room.stage,room.choices?.length)
+  if(room.flip?.stealing)return secondsFor('flip',room.pace,'steal')
+  return secondsFor(room.game,room.pace,room.stage,room.booth?.entries.length??room.choices?.length)
 }
 
 export function remaining(room:Room) {
@@ -38,16 +39,38 @@ export function nextStep(room:Room){
   }
   const last=room.round===room.total
   if(room.flip&&!last&&room.phase==='reveal')return {action:'next' as const,label:'Next player'}
+  if(room.flip?.stealing)return {action:'reveal' as const,label:room.flip.step==='ready'?'Skip steal':'End steal',status:''}
   if(room.flip?.step==='ready'&&room.phase==='play')return {action:'reveal' as const,label:'Skip turn',status:''}
+  if(room.flip?.teams&&room.phase==='play'&&room.flip.step==='live')return {action:'reveal' as const,label:'End turn',status:''}
   if(room.phase==='reveal')return {
     action:'next' as const,
     label:room.crewShortage==='offline'?'Finish early':room.game==='relay'?'Finish':last?'See results':room.game==='taxi'?'Next junction':room.game==='wake'?'Next leg':'Next round',
   }
   if(room.game==='shop')return {action:'reveal' as const,label:room.shop?.pick===3?'Show shops':'Pass trays',status:'picked'}
+  if(room.stage==='chooseWord')return {action:'reveal' as const,label:'Pick at random',status:''}
+  if(room.stage==='steal')return {action:'reveal' as const,label:'End last guess',status:''}
+  if(room.stage==='debate')return {action:'reveal' as const,label:'End debate',status:'decided'}
+  if(room.debate)return {action:'reveal' as const,label:'Count votes',status:'voted'}
+  if(room.stage==='playoff')return {action:'reveal' as const,label:'End playoff',status:''}
+  if(room.playoffs&&room.stage==='vote')return {action:'reveal' as const,label:'Count votes',status:'voted'}
   if(room.game==='cross')return {action:'reveal' as const,label:'Skip turn',status:''}
   if(room.game==='picture')return {action:'reveal' as const,label:'Compare pictures',status:'locked in'}
   if(room.game==='sky')return {action:'reveal' as const,label:'Check the sky',status:'ready'}
   if(room.game==='callback')return {action:'reveal' as const,label:'Show scene',status:'guessed'}
+  if(room.game==='brain')return room.stage==='write'?
+    {action:'vote' as const,label:'Show clues',status:'written'}:
+    {action:'reveal' as const,label:'Reveal word',status:''}
+  if(room.game==='receipt')return room.stage==='write'?
+    {action:'vote' as const,label:'Show prices',status:'priced'}:
+    {action:'reveal' as const,label:'Show receipt',status:'voted'}
+  if(room.game==='potato')return {action:'reveal' as const,label:'End round',status:''}
+  if(room.game==='alibi')return room.stage==='memorize'?
+    {action:'vote' as const,label:'Start interview',status:'ready'}:
+    {action:'reveal' as const,label:'Compare answers',status:'answered'}
+  if(room.game==='auction')return {action:'reveal' as const,label:'Close bidding',status:''}
+  if(room.game==='story')return room.stage==='compose'?
+    {action:'vote' as const,label:'Skip writer',status:''}:
+    {action:'reveal' as const,label:'Show secrets',status:'guessed'}
   if(room.game==='link')return room.stage==='write'?
     {action:'vote' as const,label:'Share clues',status:'written'}:
     {action:'reveal' as const,label:'Reveal pairs',status:'matched'}
@@ -100,7 +123,10 @@ export function nextStep(room:Room){
 }
 
 export function roundLabel(room:Room) {
-  if(room.game==='callback')return 'Turn '+room.round+' / '+room.total
+  if(room.game==='callback'||room.game==='brain')return 'Turn '+room.round+' / '+room.total
+  if(room.game==='alibi')return 'Case '+room.round+' / '+room.total
+  if(room.game==='auction')return 'Lot '+room.round+' / '+room.total
+  if(room.game==='story')return 'Story '+room.round+' / '+room.total
   if(room.game==='parcel')return 'Case '+room.round+' / '+room.total
   if(room.game==='lift')return 'Ride '+room.round+' / '+room.total
   if(room.game==='wake')return 'Leg '+room.round+' / '+room.total

@@ -77,16 +77,23 @@ export const creative:Examples={
     },
   },
   draw:{
-    start:{drawer:'maya',picture:lollipop,guesses:[
-      {id:'finn',text:'pinwheel',correct:false},
-      {id:'jo',text:'a snail',correct:false},
-    ]},
-    advance:()=> 'Show answer',
+    start:{drawer:'you',stage:'chooseWord',drawWords:['Cactus','Umbrella','Sailboat'],total:2},
+    advance:r=>r.stage==='chooseWord'?undefined:r.drawer==='you'?'Try guessing':'Show answer',
     guide:r=>r.phase==='reveal'?'Faster guesses earn more. Maya gets 500 points for each correct guess.':
+      r.stage==='chooseWord'?'Only the artist sees the words. Choose one to try the drawing tools.':
+      r.drawer==='you'?'Sketch on your phone. The big screen shows each stroke. Try guessing when you’re ready.':
       r.guesses?.some(g=>g.id==='you')?'Try again. Think of a sweet you hold by the stick.':
       'What’s Maya drawing? Type a guess. You can try as many times as you like.',
     move:(r,m)=>{
       if(r.phase!=='play')return
+      if(r.stage==='chooseWord'&&m.type==='chooseWord')return {patch:{stage:undefined,drawWords:undefined,word:r.drawWords![m.index]}}
+      if(r.drawer==='you'&&m.type==='continue'){
+        const now=Date.now()
+        return {patch:{drawer:'maya',word:undefined,round:2,serverNow:now,endAt:now+60000,picture:lollipop,guesses:[
+          {id:'finn',text:'pinwheel',correct:false},
+          {id:'jo',text:'a snail',correct:false},
+        ]}}
+      }
       if(m.type==='continue')return {patch:{phase:'reveal',word:'lollipop'},gain:0}
       if(m.type!=='answer')return
       const text=String(m.value).trim()

@@ -1,4 +1,5 @@
 import { Crown, WifiOff } from 'lucide-react'
+import {useEffect,useState} from 'react'
 import Avatar from './Avatar'
 import type { Room, Ack, Action, Player } from './protocol'
 
@@ -27,15 +28,29 @@ export function finalists(room:Room){
 }
 
 export function ScoreList({room,final=false}:{room:Room;final?:boolean}){
-  const ranking=(final?finalists(room):room.players.slice()).sort((a,b)=>b.score-a.score)
-  return <div className={'scores'+(final?' final-scores':'')}>{ranking.map(p=>
+  const leaders=final&&room.tiebreak?.stage==='done'?room.tiebreak.leaders:undefined
+  const winner=(p:Player)=>!!leaders?.includes(p.id)
+  const ranking=(final?finalists(room):room.players.slice()).sort((a,b)=>b.score-a.score||Number(winner(b))-Number(winner(a)))
+  const first=(p:Player)=>leaders?winner(p):p.score===ranking[0].score&&p.score>0
+  const pageSize=room.display&&room.tvDistance?4:12
+  const pages=Math.ceil(ranking.length/pageSize)
+  const [offset,setOffset]=useState(0)
+  const page=offset<pages?offset:0
+  useEffect(()=>{
+    setOffset(0)
+    if(pages<2)return
+    const timer=window.setInterval(()=>setOffset(n=>(n+1)%pages),4200)
+    return ()=>window.clearInterval(timer)
+  },[room.round,room.phase,pages])
+  const visible=pages>1?ranking.slice(page*pageSize,page*pageSize+pageSize):ranking
+  return <div className={'scores'+(final?' final-scores':'')+(pages>1?' score-pages':'')}>{visible.map(p=>
     <div key={p.id} className={p.id===room.me?'mine':''}>
-      <span className="rank">{p.score===ranking[0].score&&p.score>0?<Crown/>:ranking.findIndex(s=>s.score===p.score)+1}</span>
+      <span className="rank">{first(p)?<Crown aria-label="Winner"/>:ranking.findIndex(s=>s.score===p.score&&winner(s)===winner(p))+1}</span>
       <Face player={p} small/>
       <span className="player-points">
         {!final&&p.gain>0&&<b className="earned">+{p.gain}</b>}
         <b className="score">{p.score.toLocaleString()}</b>
       </span>
     </div>
-  )}</div>
+  )}{pages>1&&<p className="score-index">Scores · {page+1} / {pages}</p>}</div>
 }

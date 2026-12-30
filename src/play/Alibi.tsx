@@ -1,0 +1,124 @@
+import {useState} from 'react'
+import {Check,ChevronRight,Fingerprint,LockKeyhole,ScanSearch,X} from 'lucide-react'
+import {validInterview} from '../../shared/alibi.mjs'
+import type {Props} from '../players'
+import type {Room} from '../protocol'
+import {useDraft} from './useDraft'
+import './alibi.css'
+
+const nameOf=(room:Room,id:string)=>room.players.find(p=>p.id===id)?.name??'Guest'
+
+function Case({room}:{room:Room}){
+  const {place,suspects}=room.alibi!
+  const studying=room.stage==='memorize'
+  return <>
+    <span className="alibi-role"><Fingerprint/>{studying?'The mystery':'Separate interviews'}</span>
+    <h1>{room.prompt}</h1>
+    <p>{suspects.map(id=>nameOf(room,id)).join(' and ')} say they were at {place}.</p>
+    <div className="alibi-clues">{room.alibi!.details?.map(({topic,question})=>
+      <div key={topic}>{studying?<><LockKeyhole/>{topic}</>:question}</div>)}</div>
+    <p>{studying?'Detectives, pick a detail to test. The top three make the interview.':
+      'Suspects, answer in silence. Detectives, will both remember each detail?'}</p>
+  </>
+}
+
+function Memorize({room,busy,action}:Props){
+  const {details=[],place,suspects}=room.alibi!
+  const suspect=suspects.includes(room.me)
+  const done=room.answer!==undefined
+  const partner=suspects.find(id=>id!==room.me)!
+  return <>
+    <span className="alibi-role">{suspect?<><LockKeyhole/>Suspect</>:<><ScanSearch/>Detective</>}</span>
+    <h1>{suspect?'Remember these details':'Which detail should we test?'}</h1>
+    <p className="alibi-incident">{room.prompt}</p>
+    <p>{suspect?'You and '+nameOf(room,partner)+' were at '+place+'. Study in silence.':
+      suspects.map(id=>nameOf(room,id)).join(' and ')+' say they were at '+place+'.'}</p>
+    <div className={'alibi-clues'+(suspect?' private':'')}>
+      {details.map(({topic,remember},i)=>suspect?<div key={topic}><small>{topic}</small>{remember}</div>:
+        <button key={topic} disabled={busy||done} aria-pressed={i===room.answer}
+          onClick={()=>action({type:'answer',value:i,round:room.round})}>{topic}{i===room.answer&&<Check/>}</button>)}
+    </div>
+    {done?<p className="alibi-done" role="status"><Check/>{suspect?'Ready for the interview':'Pick locked. The top three details get tested.'}</p>:
+      suspect?<button className="primary alibi-submit" disabled={busy}
+        onClick={()=>action({type:'answer',value:'ready',round:room.round})}>I’m ready <ChevronRight/></button>:
+        <p>Pick one. The top three details get tested.</p>}
+  </>
+}
+
+function Interview({room,busy,action}:Props){
+  const {suspects,details=[]}=room.alibi!
+  const suspect=suspects.includes(room.me)
+  const [draft,setDraft]=useDraft(room)
+  const locked=typeof room.answer==='string'
+  const value=locked?String(room.answer):draft.padEnd(3,'-')
+  const complete=validInterview(value,suspect)
+  const [index,show]=useState(()=>Math.max(0,value.indexOf('-')))
+  const detail=details[index]
+  const choices=(i:number)=>details[i].options??['At least one miss','Both right']
+  function select(index:number,choice:number){
+    const digits=value.split('')
+    digits[index]=String(choice)
+    setDraft(digits.join(''))
+    if(digits.includes('-'))show(digits.indexOf('-'))
+  }
+  return <>
+    <span className="alibi-role">{suspect?<><LockKeyhole/>Answer in silence</>:<><ScanSearch/>Predict the result</>}</span>
+    {locked?<><h1>{suspect?'Statement sealed':'Predictions locked'}</h1>
+      <div className="alibi-sealed">{details.map(({topic},i)=><div key={topic}><span>{topic}</span><strong>{choices(i)[Number(value[i])]}</strong></div>)}</div>
+      <p>Keep it to yourself until the reveal.</p>
+    </>:<>
+      <div className="alibi-steps" role="group" aria-label="Interview questions">
+        {details.map(({topic},i)=><button key={topic} aria-label={'Question '+(i+1)+' · '+topic}
+          className={value[i]!=='-'?'answered':''} aria-current={index===i?'step':undefined} onClick={()=>show(i)}>
+          <span>{value[i]!=='-'?<Check/>:i+1}</span><small>{topic}</small>
+        </button>)}
+      </div>
+      <h1 aria-live="polite">{detail.question}</h1>
+      <p>{suspect?'Choose the detail you saw.':'Will both suspects remember this one?'}</p>
+      <div className="alibi-options" key={index}>{choices(index).map((text,i)=>
+        <button key={i} aria-pressed={value[index]===String(i)} disabled={busy} onClick={()=>select(index,i)}>{text}</button>)}</div>
+      <button className="primary alibi-submit" disabled={!complete||busy}
+        onClick={()=>action({type:'answer',value,round:room.round})}>
+        {complete?suspect?'Seal statement':'Lock predictions':value.replaceAll('-','').length+' of 3 answered'}<ChevronRight/>
+      </button>
+    </>}
+  </>
+}
+
+function Report({room}:{room:Room}){
+  const {suspects,complete,report=[],detectives=0}=room.alibi!
+  const hits=report.filter(line=>line.both).length
+  const detective=!suspects.includes(room.me)
+  return <>
+    <span className="alibi-role"><Fingerprint/>The evidence</span>
+    <h1>{complete?hits===3?'A perfect alibi!':hits+' of 3 details held up':'Incomplete interview'}</h1>
+    {!complete&&<p>No prediction points without both statements.</p>}
+    <div className="alibi-report">
+      {report.map(({topic,original,replies,both,predicted},i)=>{
+        const correct=typeof room.answer==='string'&&Number(room.answer[i])===Number(both)
+        return <article key={topic}>
+          <div className={'alibi-detail'+(both?' both':'')}>
+            <small>{topic}</small><strong>{original}</strong>
+          </div>
+          {replies.map((reply,j)=><div key={j} className={'alibi-reply'+(reply===original?' right':'')}>
+            <span>{suspects[j]===room.me?'You':nameOf(room,suspects[j])}</span>
+            <b>{reply??'No reply'}</b>
+            {reply===original?<Check aria-label="Correct"/>:<X aria-label="Miss"/>}
+          </div>)}
+          {!!detectives&&complete&&<footer>
+            {detective&&room.answer!==undefined?(correct?'You called it · +300':'Missed prediction'):
+              predicted+' of '+detectives+' predicted both right'}
+          </footer>}
+        </article>
+      })}
+    </div>
+  </>
+}
+
+export default function Alibi(props:Props){
+  const {room}=props
+  return <section className="alibi-game">
+    {room.phase==='reveal'?<Report room={room}/>:room.me==='host'?<Case room={room}/>:
+      room.stage==='memorize'?<Memorize {...props}/>:<Interview {...props}/>}
+  </section>
+}

@@ -1,8 +1,10 @@
 import {ModalTitle} from './Dialog'
+import {roomAllows} from '../shared/family.mjs'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {ArrowLeft,ArrowRight,Bookmark,Check,Clock3,Heart,RefreshCw,Shuffle,Trash2,X} from 'lucide-react'
 import {GameArt} from './GameArt'
 import {Picker} from './Picker'
+import {ShareLineup} from './LineupSharing'
 import {games} from './games'
 import {suggestion} from './discovery'
 import type {Props} from './players'
@@ -46,7 +48,9 @@ function Draft({room,ids,change,budget,style}:Pick<Props,'room'>&{ids:Game[];bud
 export default function Lineups({room,busy,action,kind,back}:Screen){
   const [budget,value]=useState(20)
   const [style,setStyle]=useState(styles[0])
-  const [lists,remember]=useState(loadLists)
+  const [collection,remember]=useState(loadLists)
+  const eligible=(item:typeof collection[number])=>item.games.every(id=>roomAllows(room,id))
+  const lists=collection.filter(eligible)
   const [title,rename]=useState('')
   const [note,message]=useState('')
   const [remove,deleting]=useState<number>()
@@ -81,8 +85,9 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
     change(mixQueue(room,n,n===budget&&style===next?plan:[],next))
   }
   function save(updated:typeof lists,note:string){
-    if(!saveLists(updated))return message('Couldn’t save on this device. Check browser storage.')
-    remember(updated)
+    const complete=[...updated,...collection.filter(item=>!eligible(item))]
+    if(!saveLists(complete))return message('Couldn’t save on this device. Check browser storage.')
+    remember(complete)
     message(note)
     deleting(undefined)
     rename('')
@@ -149,6 +154,7 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
     </>}
     </div>
     <div className="night-close">
+      {(mixing||list)&&<ShareLineup room={room} ids={plan}/>}
       {mixing||list?<button className="primary" disabled={busy||!plan.length||conflictPlan||warning}
         onClick={()=>action({type:'queue',games:[...current,...plan]},back)}>{actionText}<ArrowRight/></button>:
         <button className="secondary" onClick={back}>Back to queue</button>}

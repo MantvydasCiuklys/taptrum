@@ -1,4 +1,5 @@
 import {
+  refreshPresence,
   check, createRoom, ink, InvalidAction, joinPlayer, leavePlayer, playAction,
   advanceClock, revealIfComplete, roomState, members, isWaiting, seatExpired, playingSeat, hostTimeout, privateAction,
 } from './rooms.mjs'
@@ -10,11 +11,10 @@ const json = (body, status = 200) => Response.json(body, { status, headers: { 'C
 const credentials = (room, seat) => ({ ok: true, code: room.code, token: seat.token })
 
 function response(input, room, seat, ack, version, canvasVersion) {
-  // Room versions start at 1. Keep the reservation at 0 until promotion
-  // so polling doesn't expose game updates, strokes or canvas revisions.
+  // Waiting guests get a limited scoreboard and no canvas revisions.
   if (isWaiting(room, seat)) {
-    const result = { ack, version: 0 }
-    if (input.action || input.version !== 0) result.state = roomState(room, seat)
+    const result = { ack, version }
+    if (input.action || input.version !== version) result.state = roomState(room, seat)
     return json(result)
   }
   const result = { ack, version, canvasVersion }
@@ -30,7 +30,7 @@ function response(input, room, seat, ack, version, canvasVersion) {
 async function create(db, input) {
   await db.prepare('DELETE FROM rooms WHERE expires_at <= ?').bind(Date.now()).run()
   for (let attempt = 0; attempt < 8; attempt++) {
-    const room = createRoom(input.action.game, input.action.history)
+    const room = createRoom(input.action.game, input.action.history, input.action)
     room.host.seenAt = Date.now()
     const write = await db.prepare(`INSERT OR IGNORE INTO rooms
       (code, revision, version, canvas_version, expires_at, snapshot) VALUES (?, ?, 1, 1, ?, ?)`)
@@ -71,6 +71,7 @@ function advance(room, active, now) {
       if (!isWaiting(room, p)) rosterChanged = true
     }
   }
+  if (refreshPresence(room, now)) changed = true
   if (advanceClock(room, now)) changed = true
   else if (rosterChanged) revealIfComplete(room)
   return changed
@@ -181,8 +182,11 @@ export default {
       const input = JSON.parse(text)
       check(input && typeof input === 'object' && !Array.isArray(input), 'Invalid request.')
       check(!input.action || typeof input.action.type === 'string', 'Invalid action.')
-      check(input.action?.game !== 'photo' && !(Array.isArray(input.action?.games) && input.action.games.includes('photo')),
-        'Photo Finish requires a live Socket.IO room.')
+      const {game,games,options,lineup} = input.action ?? {}
+      for (const id of ['photo', 'soundbooth']) {
+        check(game !== id && ![games,options?.lineup,lineup].some(list => Array.isArray(list) && list.includes(id)),
+          (id === 'photo' ? 'Photo Finish' : 'Sound Booth') + ' requires a live Socket.IO room.')
+      }
       check(!input.ink || (Array.isArray(input.ink) && input.ink.length <= 100), 'Invalid drawing.')
       if (input.requestId !== undefined) {
         check(typeof input.requestId === 'string' && /^[a-zA-Z0-9-]{16,64}$/.test(input.requestId), 'Invalid request ID.')

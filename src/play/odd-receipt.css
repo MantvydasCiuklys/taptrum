@@ -1,0 +1,164 @@
+.room.match:has(.odd-receipt){padding-block:clamp(10px,2.2dvh,26px)}
+.room.match:has(.odd-receipt) .gameplay{margin-block:clamp(22px,4.2dvh,54px) clamp(14px,2.4dvh,26px)}
+.odd-receipt{
+ container:receipt / inline-size;width:100%;margin:auto;text-align:center;overflow-wrap:anywhere;
+ --stamp:color-mix(in srgb,var(--accent) 10%,var(--panel));
+ --ticket-edge:color-mix(in srgb,var(--accent) 35%,var(--panel))
+}
+.receipt-header{max-width:890px;margin:auto}
+.receipt-header>span,.receipt-wait strong,.receipt-offer>div,.receipt-entry,.receipt-prices small,.receipt-total a,
+.receipt-real,.receipt-bluffs>div>div,.receipt-bluffs>div>div span{
+ display:flex;align-items:center;justify-content:center;gap:8px
+}
+.receipt-header>span{font-size:clamp(15px,4.2cqi,23px);color:var(--accent);font-weight:620}
+.odd-receipt svg{width:1.15em;height:1.15em;flex:none}
+.match .receipt-header h1{
+ margin:clamp(10px,2dvh,20px) auto 0;font:740 clamp(22px,6.6cqi,48px)/1.14 var(--display);
+ letter-spacing:-.04em;text-wrap:balance
+}
+.receipt-wait,.receipt-offer,.receipt-instruction{
+ border-top:2px dashed var(--line);margin:clamp(18px,3.8dvh,40px) auto 0;padding-top:clamp(16px,3.6dvh,36px)
+}
+.receipt-wait{max-width:680px}
+.receipt-wait strong{font:650 clamp(20px,5.3cqi,30px)/1.2 var(--display);letter-spacing:-.027em}
+.receipt-wait p,.receipt-total p{
+ font-size:clamp(15px,4.2cqi,21px);line-height:1.4;margin:11px auto 0;color:var(--text);text-wrap:balance
+}
+.receipt-wait>span{display:block;color:var(--accent);font-size:clamp(15px,4.2cqi,21px);margin-top:20px}
+.receipt-offer{text-align:left;max-width:460px}
+.receipt-offer label{font-size:clamp(16px,4.6cqi,19px);font-weight:580}
+.receipt-offer>div{margin-top:12px}
+.receipt-entry{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding-inline:14px}
+.receipt-entry:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--ticket-edge)}
+.receipt-entry span{font-size:clamp(16px,4.7cqi,18px);font-weight:550;color:var(--text)}
+.receipt-entry input{
+ border:none!important;outline:none!important;box-shadow:none!important;padding:0;min-width:0;
+ background:none;height:55px;flex:1;font-size:23px;font-weight:650;font-variant-numeric:tabular-nums
+}
+.receipt-offer button{padding:0;width:57px;height:57px}
+.receipt-offer p{font-size:15px;margin-top:12px;color:var(--text)}
+.receipt-instruction{max-width:760px;font-size:clamp(16px,4.7cqi,24px);font-weight:580;text-wrap:balance}
+.receipt-instruction small{display:block;color:var(--text);font-size:.87em;font-weight:450;margin-top:6px}
+.receipt-prices,.receipt-bluffs{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.4cqi,16px);
+ margin-top:clamp(16px,3.5dvh,32px)
+}
+.receipt-prices>*,.receipt-bluffs>div{
+ min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:15px;
+ display:grid;justify-items:center;align-content:center;gap:4px;padding:8px 6px
+}
+.receipt-prices>*{
+ font:690 clamp(20px,6cqi,37px)/1.15 var(--display);letter-spacing:-.022em;white-space:nowrap;
+ min-height:clamp(78px,11dvh,112px);touch-action:manipulation;font-variant-numeric:tabular-nums
+}
+.receipt-prices:has(>:nth-child(7))>*{font-size:clamp(17px,5cqi,30px);min-height:62px;padding:6px 3px}
+.receipt-prices>button:disabled{opacity:1}
+.receipt-prices>button.owned:not(.exact){color:var(--text);background:var(--bg)}
+.receipt-prices small{font:570 clamp(12px,3.4cqi,16px)/1.15 var(--body);gap:4px;letter-spacing:0}
+.receipt-prices>button:is(.picked,.exact),.receipt-bluffs>div.owned{
+ background:var(--stamp);border-color:var(--accent);color:var(--accent)
+}
+.receipt-total{
+ max-width:790px;background:var(--stamp);border:1px solid var(--ticket-edge);border-radius:18px;
+ padding:clamp(14px,3.6cqi,24px);margin:clamp(14px,2.7dvh,24px) auto 0
+}
+.receipt-total>span{font-size:clamp(14px,3.8cqi,18px);color:var(--text)}
+.receipt-total strong{
+ display:block;color:var(--accent);font:730 clamp(29px,9cqi,58px)/1.2 var(--display);letter-spacing:-.04em;
+ white-space:nowrap;margin:5px 0
+}
+.receipt-total a{
+ margin:8px auto -5px;min-height:36px;width:fit-content;color:var(--accent);font-size:15px;
+ font-weight:550;text-underline-offset:.2em
+}
+.receipt-total a svg{width:1em;height:1em}
+.receipt-personal{display:grid;gap:5px;margin-top:16px}
+.receipt-personal span{color:var(--text);font-size:15px}
+.receipt-real{margin:16px auto 0;font-size:clamp(15px,4cqi,21px);color:var(--text);font-weight:570;text-wrap:balance}
+.receipt-real:has(svg){color:var(--lime)}
+.receipt-others summary{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+ color:var(--accent);font-weight:570;font-size:15px;cursor:pointer;margin-top:8px
+}
+.receipt-others summary::-webkit-details-marker{display:none}
+.receipt-others[open] summary svg{transform:rotate(180deg)}
+.receipt-bluffs{margin-top:14px}
+.receipt-bluffs>div{padding:11px;text-align:left;justify-items:stretch}
+.receipt-bluffs>div>span{color:var(--text);font-size:clamp(13px,3.7cqi,17px)}
+.receipt-bluffs>div>div{justify-content:space-between}
+.receipt-bluffs b{font-size:clamp(15px,3cqi,22px);white-space:nowrap}
+.receipt-bluffs>div>div span{color:var(--text);font-size:clamp(13px,3.5cqi,17px);gap:5px}
+.receipt-bluffs:has(>:only-child){grid-template-columns:1fr;max-width:330px;margin-inline:auto}
+.receipt-prices:has(>:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
+@container receipt (max-width:335px){
+ .receipt-prices:has(>:nth-child(9))>*{font-size:15px}
+ .receipt-bluffs>div{padding-inline:8px}
+ .receipt-bluffs>div>div{gap:4px}
+}
+@container receipt (min-width:620px){
+ .receipt-prices:has(>:nth-child(5)),.receipt-bluffs:has(>:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .receipt-prices:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .receipt-prices:has(>:nth-child(7))>*{min-height:80px}
+}
+@container receipt (min-width:850px){
+ .receipt-results .receipt-header h1{font-size:34px}
+ .receipt-total{padding:14px 20px}
+ .receipt-total strong{font-size:41px}
+ .receipt-total p{font-size:18px}
+ .receipt-bluffs{gap:9px}
+ .receipt-bluffs:has(>:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+ .receipt-bluffs:has(>:nth-child(4))>div{padding:9px 13px}
+}
+@media(hover:hover){
+ .receipt-prices>button:enabled:hover{border-color:var(--accent)}
+}
+@media(max-height:700px){
+ .player .receipt-instruction{margin-top:12px;padding-top:12px}
+ .player .receipt-prices{margin-top:14px;gap:7px}
+ .player .receipt-prices:has(>:nth-child(7))>*{min-height:52px;padding-block:4px;gap:2px}
+ .player .receipt-total{padding-block:11px}
+ .player .receipt-total p{font-size:14px;margin-top:5px}
+ .player .receipt-personal,.player .receipt-real{margin-top:9px;font-size:14px}
+ .player .receipt-others summary{margin-top:0}
+}
+@media(max-height:620px){
+ .player .receipt-instruction small{display:inline;margin-left:7px;font-size:12px}
+ .player .receipt-prices:has(>:nth-child(9))>*{min-height:45px;padding-block:3px;gap:2px}
+ .player .receipt-prices:has(>:nth-child(9)){gap:5px;margin-top:8px}
+ .player .odd-receipt:has(.receipt-prices) .receipt-instruction{margin-top:8px;padding-top:8px}
+}
+@media(min-width:900px) and (max-height:850px){
+ .in-room .room.host:has(.odd-receipt){padding-block:7px}
+ .in-room .room.host:has(.odd-receipt) .gameplay{margin-block:23px 10px}
+ .in-room .host .odd-receipt .receipt-header h1{font-size:34px;margin-top:8px}
+ .in-room .host .receipt-results .receipt-header h1{font-size:27px}
+ .in-room .host .receipt-instruction{margin-top:14px;padding-top:14px;font-size:19px}
+ .in-room .host .receipt-instruction small{display:inline;margin-left:10px}
+ .in-room .host .receipt-prices:has(>:nth-child(7)){margin-top:18px;gap:12px}
+ .in-room .host .receipt-prices:has(>:nth-child(7))>*{min-height:clamp(60px,9.3dvh,78px)}
+ .in-room .host .receipt-total{padding:9px;margin-top:12px}
+ .in-room .host .receipt-total strong{font-size:34px;display:inline;margin-inline:10px}
+ .in-room .host .receipt-total p{margin-top:5px;font-size:16px}
+ .in-room .host .receipt-real{margin-top:10px;font-size:16px}
+ .in-room .host .receipt-bluffs{margin-top:8px}
+ .in-room .host .receipt-bluffs>div{padding-block:6px}
+ .in-room .host .receipt-others summary{min-height:34px;margin-top:0}
+ .in-room .host:has(.receipt-results) .scores{gap:6px;margin-top:12px}
+ .in-room .host:has(.receipt-results) .scores>div{padding-block:5px}
+}
+.sample-side.match .receipt-header h1{font-size:21px}
+.sample-side .receipt-wait,.sample-side .receipt-offer,.sample-side .receipt-instruction{padding-top:14px;margin-top:14px}
+.sample-side .receipt-prices{margin-top:12px}
+.sample-side .receipt-prices>*{min-height:58px;font-size:20px}
+@media(max-height:480px) and (orientation:landscape){
+ .room.match.player:has(.odd-receipt){padding-block:6px;width:min(94%,760px);max-width:760px}
+ .room.match.player:has(.odd-receipt) .gameplay{margin-block:20px 8px}
+ .match.player .receipt-header h1{font-size:20px;margin-top:5px}
+ .player .receipt-prices{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .player .receipt-prices>*{min-height:52px;font-size:18px}
+ .player .receipt-instruction{font-size:15px}
+ .player .receipt-instruction small{display:inline;margin-left:10px}
+ .player .receipt-offer{margin-top:12px;padding-top:10px}
+ .player .receipt-entry input{height:44px}
+ .player .receipt-offer button{height:46px}
+}

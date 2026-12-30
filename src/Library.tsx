@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {createPortal} from 'react-dom'
-import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X, Sparkles, Plus, UserRoundPlus,ShieldCheck } from 'lucide-react'
 import {Picker} from './Picker'
-import {GameTile} from './GameTile'
+import {GameTile,PreviewDetails} from './GameTile'
+import GameFinder from './GameFinder'
 import NewGames from './NewGames'
 import LibraryNav from './LibraryNav'
 import {discover,defaultOrder,ordered,inCollection,personalList} from './catalog'
@@ -10,19 +11,26 @@ import {Modal,ModalTitle} from './Dialog'
 import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
 import {apartAdvice,hiddenGames,blank,fits,type Options} from './filters'
 import {HowTo} from './Home'
-import {matchGames,parseDiscovery} from './discovery'
+import {discoveryResults,parseDiscovery,spellingSuggestion,type LaunchOptions} from './discovery'
+import {returnView,useLibraryReturn} from './libraryReturn'
 import {suggestNext} from './suggest'
 import {linkedGame,syncPreview} from './previewLinks'
 import SharePreview from './SharePreview'
 import {TakeQuizHistory,ImportQuizHistory} from './QuizTransfer'
-import { games } from './games'
+import {LineupArrival} from './LineupSharing'
+import { games,gameIds } from './games'
+import {isFamilyGame} from '../shared/family.mjs'
 import { restore, store } from './preferences'
 import type { Game } from './protocol'
 
 const Rehearsal=lazy(()=>import('./practice/Rehearsal'))
+let savedFamily=false
 type LibraryProps={
   busy:boolean
-  choose:(id:Game)=>void
+  choose:(id:Game,options?:LaunchOptions)=>void
+  openLobby?:(options:LaunchOptions)=>void
+  family?:boolean
+  picking?:boolean
   searchSlot?:HTMLDivElement|null
   tvPending?:boolean
   current?:Game
@@ -71,7 +79,10 @@ function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=
   </div>
 }
 
-export default function Library({busy,choose,current,joined=0,cancel,searchSlot,tvPending}:LibraryProps){
+export default function Library({busy,choose,openLobby,current,joined=0,cancel,searchSlot,tvPending,family:lockedFamily,picking}:LibraryProps){
+  const changing=!!current||!!picking
+  const [familyMode,setFamily]=useState(()=>restore<boolean>('family',savedFamily)===true)
+  const family=changing?!!lockedFamily:familyMode
   const [wide,setWide]=useState(()=>matchMedia('(min-width: 960px)').matches)
   useEffect(()=>{
     const media=matchMedia('(min-width: 960px)')
@@ -79,8 +90,10 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
     media.addEventListener('change',update)
     return ()=>media.removeEventListener('change',update)
   },[])
-  const [looking,setLooking] = useState<Game|undefined>(()=>current?undefined:linkedGame())
-  useEffect(()=>{if(!current)syncPreview(looking)},[current,looking])
+  const [linked]=useState(()=>changing?undefined:linkedGame())
+  const [blocked,setBlocked]=useState(!!linked&&family&&!isFamilyGame(linked))
+  const [looking,setLooking] = useState<Game|undefined>(blocked?undefined:linked)
+  useEffect(()=>{if(!changing)syncPreview(looking)},[changing,looking])
   const [trying,rehearse]=useState(false)
   // The details dialog is remounted when practice closes.
   const tryButton=useRef<HTMLButtonElement>(null)
@@ -89,10 +102,14 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
     if(wasTrying.current&&!trying)tryButton.current?.focus({preventScroll:true})
     wasTrying.current=trying
   },[trying])
-  const [query, setQuery] = useState('')
-  const [tag, setTag] = useState('Discover')
-  const [sort,setSort]=useState('')
-  const [preferences,saveFilters] = useState<Options>({...blank,size:joined})
+  const [initial]=useState(()=>changing||linked?undefined:returnView())
+  const [query, setQuery] = useState(initial?.query??'')
+  const [tag, setTag] = useState(family&&initial?.tag==='Custom packs'?'Discover':initial?.tag??'Discover')
+  const [sort,setSort]=useState(initial?.sort??'')
+  const [preferences,saveFilters] = useState<Options>(initial?.preferences??{...blank,size:joined===1&&picking&&!current?0:joined})
+  const remember=useLibraryReturn(!changing,initial,{query,tag,sort,preferences},busy)
+  const [finding,find]=useState(false)
+  const [finderSize,setFinderSize]=useState(0)
   const [tuning,tune] = useState(false)
   const [hidden,setHidden] = useState<Game[]>(hiddenGames)
   const [change,setChange]=useState<LibraryChange>()
@@ -126,9 +143,18 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
     return ()=>window.removeEventListener('keydown',shortcut)
   },[])
   const apart=options.needs.includes('apart')
-  const matches=matchGames(parsed.text)
+  const {ids:matches,settings}=discoveryResults(parsed.text,family)
+  const preset=(id:Game)=>finding?undefined:settings[id]
+  function launch(id:Game,playHere=false){
+    remember()
+    choose(id,{...preset(id),family,playHere})
+  }
+  function startLobby(playHere:boolean){
+    remember()
+    openLobby?.({family,playHere})
+  }
   const eligible=tooMany?[]:matches.filter(id=>fits(id,options))
-  const belongs=(category:string,id:Game)=>inCollection(category,id,saved,recents,hidden)
+  const belongs=(category:string,id:Game)=>!(family&&category==='Custom packs')&&inCollection(category,id,saved,recents,hidden)
   const count=(category:string)=>eligible.filter(id=>belongs(category,id)).length
   const choices=matches.filter(id=>belongs(tag,id))
   const library=eligible.filter(id=>belongs(tag,id))
@@ -201,34 +227,51 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
         setSort('')
         window.scrollTo(0,0)
       }}
-      onFocus={e=>{e.target.placeholder='Try “quiet for 5”'}}
+      onFocus={e=>{e.target.placeholder='Try “hard NBA trivia”'}}
       onBlur={e=>{e.target.placeholder='Search games'}}
       onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing)e.currentTarget.blur()}}/>
     {query?<button aria-label="Clear search" onClick={()=>{setQuery('');setSort('');search.current?.focus()}}><X/></button>:<kbd>/</kbd>}
   </div>
-  const random=<button className="surprise" aria-label="Suggest a game"
+  const random=<button className="surprise" aria-label="Suggest a game" title="Surprise me"
     disabled={!suggestions.length||tag==='Hidden'} onClick={shuffle}><Shuffle/><span>Surprise me</span></button>
   const hasScope=tag!=='Discover'&&tag!=='All games'
   const unscopedCount=hasScope?count('All games'):0
-  const navigation=<LibraryNav tag={tag} select={navigate} count={count} hasPlayed={!!recents.length} hasHidden={!!hidden.length}/>
+  const correction=searching&&!tooMany&&!matches.length?spellingSuggestion(query,family):undefined
+  const navigation=<LibraryNav tag={tag} select={navigate} count={count} hasPlayed={!!recents.length} hasHidden={!!hidden.length} family={family}/>
   return <main className="library shell">
     {wide&&navigation}
-    <div className={'catalog'+(searchSlot&&wide?' header-search':'')+(current?' changing':'')}>
+    <div className={'catalog'+(searchSlot&&wide?' header-search':'')+(changing?' changing':'')}>
       <div className="catalog-intro">
         <div>
           <h1 tabIndex={-1}>{current?'Change game':'Pick a game'}</h1>
-          <p role="status" className={tvPending?'cast-ready':undefined}>{current?'Keep the room and everyone in it.':
-            tvPending?'Host a game to connect your TV.':'Host here. Friends scan a QR code to join.'}</p>
+          <p role="status" className={tvPending?'cast-ready':undefined}>{changing?'Keep the room and everyone in it.':
+            tvPending?'Host a game to connect your TV.':openLobby?'Invite friends by QR before choosing a game.':'Host here. Friends scan a QR code to join.'}</p>
         </div>
-        {current?<button className="cancel-library secondary" onClick={cancel}><X/>Cancel</button>:random}
+        {changing?<button className="cancel-library secondary" onClick={cancel}><X/>Cancel</button>:openLobby&&
+          <section className="instant-room" aria-label="Start a room">
+            <button className="primary" disabled={busy} onClick={()=>startLobby(false)} title="Host a room without taking a seat"><Plus/>Create room</button>
+            <button className="secondary" disabled={busy} onClick={()=>startLobby(true)} aria-label="Host & play" title="Host & play on this device"><UserRoundPlus/><span>Host &amp; play</span></button>
+          </section>}
       </div>
       <div className="catalog-controls">
         {searchSlot&&wide?createPortal(field,searchSlot):field}
+        <button className="find-game" aria-haspopup="dialog" onClick={()=>find(true)}><Sparkles/>Pick for us</button>
         <PlayerCount size={size} change={n=>filter({...options,size:n})}/>
         <button className="tune-mode" aria-label="Filter games" aria-haspopup="dialog" title="Filter games"
           onClick={()=>tune(true)}><SlidersHorizontal/><span>Filters</span>{extras>0&&<b>{extras}</b>}</button>
-        {current&&random}
+        {random}
+        {changing?family&&<span className="family-lock"><ShieldCheck/>Family mode</span>:
+          <button role="switch" aria-checked={family} className="family-mode" title="Use family-friendly games and topics"
+            onClick={()=>{
+              savedFamily=!family
+              setFamily(savedFamily)
+              store('family',savedFamily)
+              if(savedFamily&&tag==='Custom packs')navigate('Discover')
+            }}>
+            Family mode<i/>
+          </button>}
       </div>
+      {family&&<p role="status" className="family-note">Family games and topics only. Player messages aren’t filtered.</p>}
       {!wide&&navigation}
       <ActiveFilters value={options} change={filter} count={library.length}/>
       {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
@@ -239,6 +282,9 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
           {tag==='Saved' && !saved.length?<Bookmark/>:<SearchX/>}
           <h2>{tooMany?'Up to 12 players per room':tag==='Saved'&&!saved.length?'No saved games yet':'No matching games'}</h2>
           <p>{tooMany?'Split into teams and share one phone per team.':tag==='Saved'&&!saved.length?'Tap the bookmark on a game to keep it here.':'Try another search, group size or filter.'}</p>
+          {correction&&<button className="search-correction" onClick={()=>{setQuery(correction);navigate('Discover')}}>
+            <Search/>Search “{correction}”
+          </button>}
           {unscopedCount>0&&(searching||extras>0||size>0)?
             <button className="secondary" onClick={()=>navigate('All games')}>Show {unscopedCount} {unscopedCount===1?'match':'matches'} in all games</button>:
             <button className="secondary" onClick={()=>clear()}>Browse games</button>}
@@ -247,7 +293,7 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
         groups.map(({title,ids},index)=>{
           const featured=grouped&&index===0&&ids.length===4
           const tiles=ids.map((id,i)=><GameTile key={id} id={id} players={size} saved={saved.includes(id)} priority={index===0&&i<6}
-            busy={busy} changing={!!current} choose={()=>choose(id)} preview={()=>setLooking(id)} save={()=>toggleSaved(id)}/>)
+            busy={busy} changing={changing} settings={preset(id)} choose={()=>launch(id)} preview={()=>setLooking(id)} save={()=>toggleSaved(id)}/>)
           if(!compact&&grouped&&index>0&&title==='Just added'&&ids.length>2)return (
             <NewGames key={title} count={ids.length} all={()=>navigate('New games')}>{tiles}</NewGames>
           )
@@ -270,22 +316,38 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
             <div className={'deck '+(compact?'compact':cards)}>{tiles}</div>
           </section>
         })}
-      {change&&!looking&&!tuning?<UndoChange change={change} finish={finishChange}/>:<BackToTop/>}
+      {change&&!looking&&!tuning&&!finding?<UndoChange change={change} finish={finishChange}/>:<BackToTop/>}
     </div>
-    {!current&&!looking&&<ImportQuizHistory preview={()=>setLooking('quiz')}/>}
+    {blocked&&<Modal close={()=>setBlocked(false)}>
+      <ModalTitle>Family mode is on</ModalTitle>
+      <p>This game isn’t in the family collection on this device.</p>
+      <div className="dialog-actions"><button className="primary" onClick={()=>setBlocked(false)}>Browse family games</button></div>
+    </Modal>}
+    {!changing&&!looking&&!blocked&&<ImportQuizHistory preview={()=>setLooking('quiz')}/>}
+    {!changing&&!looking&&!blocked&&<LineupArrival family={family} busy={busy} launch={(id,options)=>{
+      remember()
+      choose(id,options)
+    }}/>}
+    {finding&&<GameFinder current={current} initial={options} played={recents} family={family}
+      choices={gameIds.filter(id=>!hidden.includes(id)&&(!family||isFamilyGame(id)))}
+      close={()=>find(false)} preview={(id,n)=>{setFinderSize(n);setLooking(id)}}/>}
     {tuning&&<FilterGames value={options} choices={choices} hidden={hidden.length} category={viewTitle} search={parsed.text}
       seeHidden={()=>clear('Hidden')} apply={value=>{filter(value);tune(false)}} close={()=>tune(false)}/>}
     {looking&&trying?<Modal key="practice" close={()=>rehearse(false)} className="practice-modal">
       <Suspense fallback={<ModalTitle>Opening practice…</ModalTitle>}>
-        <Rehearsal game={looking} current={!!current} launch={()=>choose(looking)} busy={busy} close={()=>rehearse(false)}/>
+        <Rehearsal game={looking} current={changing} launch={()=>launch(looking)} busy={busy} close={()=>rehearse(false)}/>
       </Suspense>
     </Modal>:looking&&<Modal key="rules" pinned close={()=>setLooking(undefined)} className="game-details" tools={
+      <>{!finding&&suggestions.some(id=>id!==looking)&&tag!=='Hidden'&&<button className="icon" aria-label="Suggest another game" title="Suggest another game"
+          onClick={shuffle}><Shuffle/></button>}
       <button className="icon save-preview" title={saved.includes(looking)?'Remove from saved':'Save game'}
         aria-label={'Save '+games[looking].title} aria-pressed={saved.includes(looking)} onClick={()=>toggleSaved(looking)}>
         <Bookmark fill={saved.includes(looking)?'currentColor':'none'}/>
-      </button>
+      </button></>
     }>
-      <HowTo game={looking} players={size}/>
+      <HowTo game={looking} players={finding?finderSize:size}>
+        <PreviewDetails id={looking} settings={preset(looking)}/>
+      </HowTo>
       {apart&&apartAdvice(looking)&&<p className="variant-hint"><b>Play apart</b> · {apartAdvice(looking)}</p>}
       {(looking==='quiz'||looking==='vault')&&<TakeQuizHistory/>}
       <div className="preview-options">
@@ -296,10 +358,9 @@ export default function Library({busy,choose,current,joined=0,cancel,searchSlot,
         <SharePreview key={looking} id={looking}/>
       </div>
       <div className="launch-from-preview">
-        {suggestions.some(id=>id!==looking)&&tag!=='Hidden'&&<button className="secondary" aria-label="Suggest another game" title="Suggest another game"
-          onClick={shuffle}><Shuffle/></button>}
         <button ref={tryButton} className="secondary try-round" onClick={()=>rehearse(true)}>Try a round</button>
-        <button className="primary" disabled={busy} onClick={()=>choose(looking)}>{current?'Choose game':'Host game'}<ArrowRight/></button>
+        {!changing&&<button className="secondary join-host" disabled={busy} onClick={()=>launch(looking,true)}>Host &amp; play</button>}
+        <button className="primary" disabled={busy} onClick={()=>launch(looking)}>{changing?'Choose game':'Host game'}<ArrowRight/></button>
       </div>
     </Modal>}
   </main>

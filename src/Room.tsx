@@ -1,11 +1,16 @@
 import './play/phone.css'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, Play, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
 import {NightSummary} from './Night'
+import {Tiebreak,TiebreakRecap} from './Tiebreak'
+import {TournamentResult} from './GameNight'
 import {ArrivalCount} from './Arrivals'
+import {AutoNext} from './Pacing'
 import {QuizSupply,replayPack} from './QuizSupply'
+import {useRememberWords} from './FreshCards'
+import {QuestionReview,reviewPending,VoidResult} from './play/QuestionReview'
 import { games, isTeam } from './games'
 import { Face, finalists, ScoreList, type Props } from './players'
 import Signal,{TeamResult} from './play/Signal'
@@ -20,6 +25,12 @@ import BaggageCheck,{BagsResult} from './play/BaggageCheck'
 import SealedBids from './play/SealedBids'
 import Callback from './play/Callback'
 import LinkPair from './play/LinkPair'
+import SameBrain from './play/SameBrain'
+import OddReceipt from './play/OddReceipt'
+import HotPotato from './play/HotPotato'
+import Alibi from './play/Alibi'
+import TheAuction from './play/TheAuction'
+import OneWordStory from './play/OneWordStory'
 import AfterHours from './play/AfterHours'
 import OneEdit from './play/OneEdit'
 import MissingMix from './play/MissingMix'
@@ -53,7 +64,7 @@ import Relay from './play/Relay'
 import {StoryPrint} from './play/SketchPosters'
 import {duration, nextStep, roundLabel, remaining} from './play/round'
 import Perform from './play/Perform'
-import Flip from './play/Flip'
+import Flip,{FlipResult} from './play/Flip'
 import Sync from './play/Sync'
 import Party from './play/Party'
 import Choices from './play/Choices'
@@ -67,6 +78,7 @@ import Estimate from './play/Estimate'
 import Identity from './play/Identity'
 import Imposter from './play/Imposter'
 import Sketch from './play/Sketch'
+import Split from './play/Split'
 import Timeline from './play/Timeline'
 import type { Room } from './protocol'
 import {play} from './sound'
@@ -97,13 +109,15 @@ function Countdown({room,busy,action}:Props){
 function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
   const control=room.me==='host'||room.me===room.remote
   const sec=Math.ceil(remaining(room)/1000)
+  const missing=room.players.find(player=>player.id===room.missingPlayer)
   return <section className="take-break" aria-live="polite">
     <span><Pause/></span>
-    <h1>Game paused</h1>
+    <h1>{missing?'Waiting for '+missing.name:'Game paused'}</h1>
+    {missing&&<p>The clock will restart when their phone reconnects.</p>}
     <p>{sec===1?'1 second':sec+' seconds'} left in this {room.stage?'stage':'round'}.</p>
-    {control?<><button className="primary" disabled={busy} onClick={()=>action({type:'unpause'})}><Play/>Resume game</button>
+    {control?<><button className="primary" disabled={busy} onClick={()=>action({type:'unpause'})}><Play/>{missing?'Resume anyway':'Resume game'}</button>
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button></>:
-      <p className="phone-hint">The host will resume the game.</p>}
+      !missing&&<p className="phone-hint">The host will resume the game.</p>}
   </section>
 }
 
@@ -117,10 +131,12 @@ export default function Stage(props:GameProps&{returnLobby:()=>void}){
   },[props.room])
   return room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>
 }
-export function Round(props:Props & {socket?:Socket}){
+const SoundBooth=lazy(()=>import('./play/SoundBooth'))
+export function Round(props:Props & {socket?:Socket;onPracticeDraw?:(picture:NonNullable<Room['picture']>)=>void}){
   switch(props.room.game){
     case 'taxi':return <Taxi {...props}/>
     case 'poll':return <Poll {...props}/>
+    case 'soundbooth':return <Suspense fallback={<p role="status">Opening the booth…</p>}><SoundBooth {...props}/></Suspense>
     case 'photo':return <PhotoRound {...props}/>
     case 'dub':return <Dub {...props}/>
     case 'mood':return <MoodMap {...props}/>
@@ -132,6 +148,12 @@ export function Round(props:Props & {socket?:Socket}){
     case 'bid':return <SealedBids {...props}/>
     case 'callback':return <Callback {...props}/>
     case 'link':return <LinkPair {...props}/>
+    case 'brain':return <SameBrain {...props}/>
+    case 'receipt':return <OddReceipt {...props}/>
+    case 'potato':return <HotPotato {...props}/>
+    case 'alibi':return <Alibi {...props}/>
+    case 'auction':return <TheAuction {...props}/>
+    case 'story':return <OneWordStory {...props}/>
     case 'intro':return <Intro {...props}/>
     case 'shop':return <Shop {...props}/>
     case 'cross':return <Cross {...props}/>
@@ -168,6 +190,7 @@ export function Round(props:Props & {socket?:Socket}){
     case 'mime':
     case 'describe':return <Perform {...props}/>
     case 'sync':return <Sync {...props}/>
+    case 'dilemma':return <Split {...props}/>
     case 'readroom':
     case 'punchline':
     case 'whosaid':return <Party {...props}/>
@@ -204,6 +227,7 @@ function PhoneScore({room}:{room:Room}){
 
 export function Match(props:GameProps & {returnLobby:()=>void}){
   const {room,busy,action,returnLobby}=props
+  useRememberWords(room)
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
   const me=room.players.find(p=>p.id===room.me)
@@ -212,7 +236,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const answered=eligible.filter(p=>p.answered).length
   const step=nextStep(room)
   const gallery=room.game==='relay'
-  const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!isTeam(room.game)
+  const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!room.flip?.teams&&!isTeam(room.game)
   const untimed=!games[room.game].seconds
   const gettingReady=room.flip&&room.flip.step!=='live'
   return <main className={'room match '+(host?'host':'player')}>
@@ -222,8 +246,11 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       {reveal?<strong>{gallery?'Gallery':'Results'}</strong>:gettingReady?<strong>Get ready</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}
     </div>
     {!!room.pausedMs&&<Break {...props}/>}
+    {reveal&&<AutoNext {...props}/>}
     <div className="gameplay" hidden={!!room.pausedMs} inert={!!room.pausedMs}>
-      <Round key={room.gameInstance+'-'+room.round+'-'+room.stage} {...props}/>
+      {room.questionReview?.state==='void'?<VoidResult room={room}/>:
+        <Round key={room.gameInstance+'-'+room.round+'-'+room.stage+(room.replacement?'-replacement':'')} {...props}/>}
+      {reveal&&room.questionReview&&<QuestionReview key={room.position} {...props}/>}
       {untimed&&room.game!=='buzzer'&&host&&!reveal&&<JoinCard room={room} live/>}
     </div>
     {room.crewShortage&&<p className="crew-shortage" role="status">
@@ -235,9 +262,9 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button>
       {step.status&&<span><Users/>{answered} / {eligible.length} {step.status}</span>}
       <div className="action-buttons">
-        {!reveal&&!untimed&&!gettingReady&&room.extensions<4&&<button className="extend secondary" disabled={busy}
+        {!reveal&&!untimed&&!gettingReady&&!room.flip?.stealing&&room.extensions<4&&<button className="extend secondary" disabled={busy}
           aria-label="Add 30 seconds" title="Add 30 seconds" onClick={()=>action({type:'extend'})}><TimerReset/>+30s</button>}
-        {untimed&&!reveal?<FinishGame room={room} action={action} busy={busy}/>:(!gettingReady||reveal||!room.sharedPhone)&&<button className={step.action==='reveal'||gallery&&reveal?'secondary':'primary'} disabled={busy} onClick={()=>action({type:step.action})}>
+        {untimed&&!reveal?<FinishGame room={room} action={action} busy={busy}/>:(!gettingReady||reveal||!room.sharedPhone)&&<button className={step.action==='reveal'||gallery&&reveal?'secondary':'primary'} disabled={busy||reviewPending(room)} onClick={()=>action({type:step.action})}>
           {step.label}<ArrowRight/>
         </button>}
       </div>
@@ -247,11 +274,12 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}
     {reveal&&host&&scored&&<ScoreList room={room}/>}
-    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'next'})}>{step.label}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">Waiting for the host…</p>)}
+    {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy||reviewPending(room)} onClick={()=>action({type:'next'})}>{step.label}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">Waiting for the host…</p>)}
   </main>
 }
 
 function Outcome({room,winners}:{room:Room;winners:Room['players']}){
+  if(room.flip?.teams)return <FlipResult room={room}/>
   switch(room.game){
     case 'taxi':return <TaxiResult room={room}/>
     case 'plot':return <PlotResult room={room}/>
@@ -284,10 +312,11 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
 
 export function Results({room,action,busy}:Props){
   const [widen,allowWider]=useState(false)
+  if(room.tiebreak&&room.tiebreak.stage!=='done')return <Tiebreak key={room.tiebreak.attempt} room={room} busy={busy} action={action}/>
   const gallery=room.game==='relay'
   const finished=finalists(room)
   const high=Math.max(0,...finished.map(p=>p.score))
-  const winners=finished.filter(p=>high>0&&p.score===high)
+  const winners=finished.filter(p=>room.tiebreak?room.tiebreak.leaders.includes(p.id):high>0&&p.score===high)
   const host=room.me==='host'
   const away=room.players.filter(p=>!p.left&&!p.connected)
   const needsSongs=!!room.playlist&&(host||room.hosting)&&!room.display&&!hasSongs(room)
@@ -296,6 +325,9 @@ export function Results({room,action,busy}:Props){
   return <main className="room results">
     {(winners.length>0||gallery||isTeam(room.game))&&<div className="confetti" aria-hidden="true">{Array.from({length:42},(_,i)=><i key={i} style={{left:(i*17.53%100)+'%',animationDelay:(i%11)*.13+'s'}}/>)}</div>}
     <Outcome room={room} winners={winners}/>
+    <AutoNext room={room} busy={busy} action={action}/>
+    <TiebreakRecap room={room}/>
+    <TournamentResult room={room}/>
     {gallery&&<StoryPrint room={room} action={action} busy={busy}/>}
     {room.mutual?.length?<MutualPicks room={room}/>:null}
     <NightSummary room={room} busy={busy} action={action}/>

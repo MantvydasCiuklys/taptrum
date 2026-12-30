@@ -11,6 +11,7 @@ import {creative} from './creative'
 import {skill} from './skill'
 import {taxi} from './taxi'
 import {poll} from './poll'
+import {soundbooth} from './soundbooth'
 import {photo} from './photo'
 import {dub} from './dub'
 import {intro} from './intro'
@@ -25,10 +26,16 @@ import {bags} from './bags'
 import {bid} from './bid'
 import {callback} from './callback'
 import {link} from './link'
+import {brain} from './brain'
+import {receiptGame} from './receipt'
+import {potato} from './potato'
+import {alibi} from './alibi'
+import {auction} from './auction'
+import {story} from './story'
 import {play} from '../sound'
 import './practice.css'
 
-const examples={...core,...creative,...skill,...social,taxi,poll,photo,dub,intro,picture,mood,lift,wake,bank,parcel,beacon,bags,bid,link,callback}
+const examples={...core,...creative,...skill,...social,taxi,poll,photo,soundbooth,dub,intro,picture,mood,lift,wake,bank,parcel,beacon,bags,bid,link,callback,brain,receipt:receiptGame,potato,alibi,auction,story}
 
 type Props={game:Game;launch:()=>void;close:()=>void;busy:boolean;current?:boolean}
 
@@ -47,6 +54,13 @@ function sharedView(room:Room):Room{
   if(shared.auction)shared.auction={...shared.auction,tip:undefined}
   if(shared.callback)shared.callback={...shared.callback,cue:undefined,cover:undefined}
   if(shared.links)shared.links={...shared.links,pair:undefined,clues:undefined}
+  if(shared.split)shared.split={...shared.split,side:undefined}
+  if(shared.receipt)shared.receipt={...shared.receipt,mine:undefined,exact:undefined}
+  if(shared.brain&&room.phase==='play')shared.brain={...shared.brain,word:undefined,groups:undefined}
+  if(shared.sale)shared.sale={...shared.sale,tip:undefined}
+  if(shared.story)shared.story={...shared.story,target:undefined,hand:undefined}
+  if(shared.alibi)shared.alibi={...shared.alibi,details:shared.alibi.details?.map(({topic,question})=>({topic,question}))}
+  if(shared.booth)shared.booth={...shared.booth,mine:undefined}
   if(shared.photo)shared.photo={...shared.photo,mine:undefined}
   if(shared.shop){
     const {pick,traders,shops}=shared.shop
@@ -67,6 +81,10 @@ function sharedView(room:Room):Room{
   if(room.phase==='reveal'&&shared.shelf)shared.shelf={...shared.shelf,question:undefined}
   if(room.phase==='play'){
     shared.word=undefined
+    shared.drawWords=undefined
+    shared.partner=undefined
+    shared.clueSpent=undefined
+    shared.clueCount=undefined
     shared.identities=undefined
     shared.prediction=undefined
     shared.clues=undefined
@@ -153,7 +171,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
       <section className="sample-pane phone-side">
         <h3><Smartphone/>Your phone{!result&&<span>Play here</span>}</h3>
         <div className="sample-side match player">
-          <Round key={step} room={room} busy={false} action={action}/>
+          <Round key={step} room={room} busy={false} action={action} onPracticeDraw={picture=>setRoom(r=>({...r,picture}))}/>
         </div>
       </section>
     </div>

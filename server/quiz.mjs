@@ -1,13 +1,31 @@
 // Fixed levels are strict filters. In a mix, open with an accessible win,
 // give the room a breather between tougher picks and save one for the end.
+import { isFamilyTopic } from '../shared/family.mjs'
 export const difficulties = ['easy', 'medium', 'hard']
 const wave = ['easy','medium','easy','medium','hard']
 export function selectedDifficulty(room) {
   return room.settings?.[room.game]?.difficulty ?? 'mixed'
 }
 
+// Adjust only on answered built-in questions. In Bank It, count the
+// original sealed guesses, never the later votes about whom to trust.
+// Store only the group's accuracy, not individual skill ratings.
+export function adjustDifficulty(room) {
+  const { card, game } = room
+  if ((game !== 'quiz' && game !== 'vault') || selectedDifficulty(room) !== 'adaptive' || card.quizCard == null) return
+  const answers = game === 'vault' ? Object.values(card.guesses) : room.players.map(p => p.answer).filter(Number.isInteger)
+  if (!answers.length) return
+  const accuracy = answers.filter(a => a === card.correct).length / answers.length
+  const recent = (2 * accuracy + (room.adaptive?.accuracy ?? accuracy)) / 3
+  const change = recent >= 2/3 ? 1 : recent <= 1/3 ? -1 : 0
+  const at = difficulties.indexOf(card.difficulty)
+  const target = difficulties[Math.max(0, Math.min(difficulties.length - 1, at + change))]
+  room.adaptive = { target, accuracy }
+}
+
 function targetLevel(room, offset = 0) {
   const fixed = selectedDifficulty(room)
+  if (fixed === 'adaptive') return room.adaptive?.target ?? 'easy'
   if (fixed !== 'mixed') return fixed
   const length = room.lengths?.[room.game] ?? (room.game === 'vault' ? 6 : 7)
   const index = Math.max(0, (room.round ?? 1) - 1) + offset
@@ -62,26 +80,30 @@ export function quizIndex(cards, groups, randomInt) {
     const counts = supply(room.history?.quiz)
     const difficulty = selectedDifficulty(room)
     let size = 0, fresh = 0
-    const topics = groups.map(({name}, topic) => {
+    const topics = []
+    groups.forEach(({name}, topic) => {
+      if (room.family && !isFamilyTopic('quiz', name)) return
       const levels = {easy:{size:0,fresh:0},medium:{size:0,fresh:0},hard:{size:0,fresh:0}}
       const summary = {name,size:0,fresh:0,levels}
       for (const {level,slot,ids} of byTopic[topic]) {
         levels[level].size += ids.length
         levels[level].fresh += counts[slot]
-        if (difficulty !== 'mixed' && difficulty !== level) continue
+        if (difficulties.includes(difficulty) && difficulty !== level) continue
         summary.size += ids.length
         summary.fresh += counts[slot]
       }
       size += summary.size
       fresh += summary.fresh
-      return summary
+      topics.push(summary)
     })
     return {size,fresh,topics}
   }
 
+  const familyCells = cells.filter(cell => isFamilyTopic('quiz', cell.name))
   const forLevel = (room) => {
     const level = selectedDifficulty(room)
-    return level === 'mixed' ? cells : cells.filter(cell => cell.level === level)
+    const available = room.family ? familyCells : cells
+    return difficulties.includes(level) ? available.filter(cell => cell.level === level) : available
   }
   const matching = (options, names) => names.length ? options.filter(cell => names.includes(cell.name)) : options
   const pool = (room, names) => matching(forLevel(room), names).flatMap(cell => cell.ids)
@@ -116,9 +138,15 @@ export function quizIndex(cards, groups, randomInt) {
   // First fulfill the requested difficulty, then favor conversational
   // questions and rotate categories. Never trade away an unseen card for
   // a repeat. A nearly exhausted mix can use the remaining levels.
-  function pickCell(options, target, recent) {
+  function pickCell(options, target, recent, adaptive) {
     const exact = options.filter(cell => cell.level === target)
     if (exact.length) options = exact
+    else if (adaptive) {
+      // Prefer a nearby level if the requested one has run out. The
+      // selected category and unseen cards still take precedence.
+      const nearest = options.filter(cell => cell.level === 'medium')
+      if (nearest.length) options = nearest
+    }
     const topics = recent.map(id => cells[cellFor[id]].topic)
     const varied = options.filter(cell => cell.topic !== topics.at(-1))
     if (varied.length) options = varied
@@ -143,7 +171,7 @@ export function quizIndex(cards, groups, randomInt) {
     const available = guests ? choices.filter(cell =>
       cell.ids.some(id => !previous.draws[id] && !guests[id])) : choices
     if (!available.length) return
-    const { ids } = pickCell(available, targetLevel(room), previous.recent)
+    const { ids } = pickCell(available, targetLevel(room), previous.recent, selectedDifficulty(room) === 'adaptive')
     return guests ? ids.filter(id => !guests[id]) : ids
   }
 
@@ -153,7 +181,7 @@ export function quizIndex(cards, groups, randomInt) {
       ids = guestCandidates(room, ids)
       const slots = new Set()
       for (const id of ids) slots.add(cellFor[id])
-      const cell = pickCell([...slots].map(slot => cells[slot]), targetLevel(room, offset), recent)
+      const cell = pickCell([...slots].map(slot => cells[slot]), targetLevel(room, offset), recent, selectedDifficulty(room) === 'adaptive')
       ids = ids.filter(id => cellFor[id] === cell.slot)
     }
     // A streak of “France” or “the 1990s” as the right answer feels like

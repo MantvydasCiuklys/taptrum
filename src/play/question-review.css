@@ -1,0 +1,33 @@
+.question-review{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;
+  margin:6px auto 0;color:var(--text);font-size:14px;font-weight:550;letter-spacing:normal}
+.question-review svg.lucide{width:16px;height:16px}
+.question-review button.text-button,.question-review button.challenged{font-size:14px;min-height:42px;gap:6px}
+.question-review button small{font-size:12px;border-radius:20px;padding:3px 7px;background:var(--raised);color:var(--light)}
+.question-review button.challenged{color:#ffcca2;background:#fda26f10;border-color:#fda26f66}
+.question-review .question-decision{width:min(92vw,460px);text-align:left}
+.question-decision .dialog-content{padding:clamp(16px,5vw,25px)}
+.question-decision .decision-prompt{margin:17px 0 20px;display:grid;gap:6px;overflow-wrap:anywhere}
+.decision-prompt strong{font-size:18px;font-weight:640;line-height:1.32}
+.decision-prompt small{color:var(--lime);font-size:13px;font-weight:620}
+.question-decision .dialog-content p,.decision-list small{font-size:14px;line-height:1.45;color:var(--text);font-weight:450;margin:0}
+.question-decision .decision-list+p{margin-top:14px}
+.decision-list{display:grid;gap:9px}
+.decision-list button{display:flex;align-items:flex-start;text-align:left;justify-content:flex-start;gap:12px;
+  border:1px solid var(--line);border-radius:13px;background:var(--raised);padding:13px 15px}
+.decision-list button span{display:grid;gap:3px;font-size:16px;font-weight:630;line-height:1.32}
+.decision-list button:hover{border-color:var(--line-hi)}
+.decision-list button svg.lucide{width:19px;height:19px;color:var(--lavender,#bca2ff);margin-top:1px}
+.decision-list button:first-child svg.lucide{color:var(--lime)}
+.decision-list button:last-child svg.lucide{color:#ffb68f}
+.void-result{display:grid;justify-items:center;gap:14px;text-align:center;padding:15px 0}
+.void-result svg.lucide{width:40px;height:40px;color:var(--text)}
+.void-result p{font-size:17px;line-height:1.45;color:var(--text);margin:0;text-wrap:pretty;max-width:38ch;overflow-wrap:anywhere}
+.void-result strong{font-size:20px;line-height:1.3;color:var(--lime);margin-top:12px}
+@media(max-height:830px){
+  .in-room .match .gameplay:has(.question-review){margin-block:clamp(18px,3.8vh,32px) 9px}
+}
+@media(max-width:380px){
+  .decision-list button{padding:12px;gap:8px}
+  .decision-list small{font-size:13px}
+  .decision-prompt strong{font-size:16px}
+}

@@ -6,6 +6,7 @@ import {FinishGame} from './play/FinishGame'
 import {Face,type Props} from './players'
 import {Modal,ModalTitle} from './Dialog'
 import {ArrivalCount,Invite} from './Arrivals'
+import {Transfer} from './Handoff'
 import type {Player} from './protocol'
 import './remote.css'
 
@@ -37,6 +38,7 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
           {player.resting?<><UserPlus/>Bring back in</>:<><Coffee/>Sit out once</>}
         </button>
       </>}
+      <Transfer room={room} player={player} busy={busy} action={action} done={close}/>
       <button className="text-button remove" onClick={()=>remove(true)}><UserMinus/>Remove player</button>
     </>}
   </Modal>
@@ -44,6 +46,7 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
 
 export function Remote({room,busy,action,back}:Props&{back:()=>void}){
   const [open,setOpen]=useState(false)
+  const review=room.questionReview?.state==='control'&&room.questionReview.requests>0
   const step=nextStep(room)
   if(room.me!==room.remote||room.pausedMs)return null
   const title=room.hosting?'Host controls':'TV remote'
@@ -56,15 +59,16 @@ export function Remote({room,busy,action,back}:Props&{back:()=>void}){
       <p>{games[room.game].title} · {roundLabel(room)}</p>
       <ArrivalCount room={room}/>
       <div className="remote-buttons">
-        {room.hosting&&<Invite room={room}/>}
+        {room.hosting&&!room.locked&&<Invite room={room}/>}
         {room.canPause&&<button className="secondary" disabled={busy} onClick={()=>action({type:'pause'},()=>setOpen(false))}><Pause/>Pause game</button>}
-        {room.phase==='play'&&room.endAt>0&&(!room.flip||room.flip.step==='live')&&games[room.game].seconds>0&&room.extensions<4&&
+        {room.phase==='play'&&room.endAt>0&&(!room.flip||room.flip.step==='live')&&!room.flip?.stealing&&games[room.game].seconds>0&&room.extensions<4&&
           <button className="secondary" onClick={()=>action({type:'extend'},()=>setOpen(false))} disabled={busy}><TimerReset/>Add 30 seconds</button>}
         {room.game==='cross'&&room.stage==='judge'&&room.phase==='play'&&
           <button className="secondary" disabled={busy} onClick={()=>action({type:'cross',op:'accept',round:room.round},()=>setOpen(false))}>
             Accept word
           </button>}
-        {!games[room.game].seconds&&room.phase==='play'?<FinishGame room={room} action={action} busy={busy}/>:
+        {review?<button className="secondary" onClick={()=>setOpen(false)}>Back to the challenge</button>:
+          !games[room.game].seconds&&room.phase==='play'?<FinishGame room={room} action={action} busy={busy}/>:
           <button className="primary" disabled={busy} onClick={()=>action({type:step.action},()=>setOpen(false))}>{step.label}<ArrowRight/></button>}
       </div>
       <button className="text-button" onClick={()=>{setOpen(false);back()}}><ArrowLeft/>Back to lobby</button>

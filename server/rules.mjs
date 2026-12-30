@@ -1,6 +1,9 @@
 import { secondsFor } from '../shared/timing.mjs'
 import { extensionMs } from './stages.mjs'
-import { flipPlayer } from './flip.mjs'
+import { flipPlayer, scoreFlipRelay } from './flip.mjs'
+import { clueAdjustment, identityView } from './identity.mjs'
+import { canJudge, finishDebate, playoffView, scorePlayoff } from './social-rounds.mjs'
+import { trackRound } from './awards.mjs'
 
 import { arcadeSubmit, arcadeView, arcadeScore } from './arcade.mjs'
 import {marketSubmit,marketScore,marketView} from './market.mjs'
@@ -27,7 +30,7 @@ import {shelfView,shelfSubmit,shelfScore} from './shelf.mjs'
 import { talesScore, talesSubmit, talesView } from './tales.mjs'
 import { billScore, billView } from './bill.mjs'
 import { setEffect } from './dub.mjs'
-import { photoScore, photoSubmit, photoView } from './photo.mjs'
+import { mediaScore, mediaSubmit, mediaView } from './media.mjs'
 import { taxiScore, taxiSubmit, taxiView } from './taxi.mjs'
 import { pollScore, pollSubmit, pollView } from './poll.mjs'
 import { pictureScore, pictureSubmit, pictureView } from './picture.mjs'
@@ -38,6 +41,12 @@ import { skyScore, skySubmit, skyView } from './sky.mjs'
 import { parcelScore, parcelSubmit, parcelView } from './parcel.mjs'
 import { callbackScore, callbackSubmit, callbackView } from './callback.mjs'
 import { linkView, submitLink, scoreLinks } from './links.mjs'
+import { brainView, submitBrain, scoreBrain } from './brain.mjs'
+import { receiptView, submitReceipt, scoreReceipt } from './receipt.mjs'
+import { potatoView, submitPotato, scorePotato } from './potato.mjs'
+import { alibiView, submitAlibi, scoreAlibi } from './alibi.mjs'
+import { auctionView, submitAuction, scoreAuction } from './live-auction.mjs'
+import { storyView, submitStoryWord, scoreStory } from './story.mjs'
 import { beaconScore, beaconView } from './beacon.mjs'
 import { bagsScore, bagsView } from './bags.mjs'
 import { shopScore, shopSubmit, shopView } from './shop.mjs'
@@ -102,6 +111,11 @@ export function turnView(room, seat, reveal) {
   if (game === 'draw') {
     result.drawer = drawer
     result.guesses = guesses
+    if (card?.stage === 'chooseWord') {
+      result.stage = card.stage
+      if (drawer === seat.id) result.drawWords = card.options
+      return result
+    }
     if (reveal || drawer === seat.id) result.word = card
     if (room.phase === 'reveal') result.posterOK = room.posterOK === true
     if (room.phase === 'reveal' && drawer === seat.id && room.strokes.length) result.cameoOK = !!room.cameoOK
@@ -115,9 +129,21 @@ export function turnView(room, seat, reveal) {
     result.turnIndex = marks.length + 1
     if (game === 'flip') {
       result.flip = { step: card.stage ?? 'live', next: room.order[room.round], finished: room.performance.finished }
+      const { stealer, stealResult, lastWord } = room.performance
+      if (room.flipTeams) result.flip.teams = room.flipTeams
+      if (stealer) {
+        result.flip.stealer = stealer
+        if (!reveal) {
+          result.performer = stealer
+          result.turnIndex++
+          result.flip.stealing = true
+        }
+      }
       if (reveal) {
         result.performance = marks
-        if (!room.performance.finished && card.word) result.flip.lastWord = card.word
+        if (lastWord) result.flip.lastWord = lastWord
+        else if (!room.performance.finished && card.word) result.flip.lastWord = card.word
+        if (stealResult) result.flip.stealResult = stealResult
       }
       else if (!card.stage && flipPlayer(room, seat)) {
         result.word = card.word
@@ -145,31 +171,24 @@ export function turnView(room, seat, reveal) {
   if (game === 'taxi') return taxiView(room, seat, reveal)
   if (game === 'poll') return pollView(room, seat, reveal)
   if (game === 'intro') return introView(room, seat, reveal)
-  if (game === 'photo') return photoView(room, seat, reveal)
+  if (game === 'photo' || game === 'soundbooth') return mediaView(room, seat, reveal)
   if (game === 'wake') return wakeView(room, seat, reveal)
   if (game === 'rank') return rankView(room, seat, reveal)
   if (game === 'sky') return skyView(room, seat, reveal)
   if (game === 'parcel') return parcelView(room, seat, reveal)
   if (game === 'callback') return callbackView(room, seat, reveal)
   if (game === 'link') return linkView(room, seat, reveal)
+  if (game === 'brain') return brainView(room, seat, reveal)
+  if (game === 'receipt') return receiptView(room, seat, reveal)
+  if (game === 'potato') return potatoView(room, reveal)
+  if (game === 'alibi') return alibiView(room, seat, reveal)
+  if (game === 'auction') return auctionView(room, seat, reveal)
+  if (game === 'story') return storyView(room, seat, reveal)
   if (game === 'beacon') return beaconView(room)
   if (game === 'bags') return bagsView(room, seat)
   if (game === 'shop') return shopView(room, seat, reveal)
   if (game === 'cross') return { prompt: '', stage: card.stage, cross: card.cross }
-  if (game === 'identity') {
-    const mine = card.identities[seat.id]
-    if (mine) {
-      result.category = mine.category
-      result.clues = mine.clues
-    }
-    if (reveal || mine) {
-      result.identities = Object.fromEntries(Object.entries(card.identities)
-        .filter(([id]) => reveal || id !== seat.id || seat.answer === true)
-        .map(([id, identity]) => [id, identity.name]))
-    }
-    if (card.first) result.first = card.first
-    return result
-  }
+  if (game === 'identity') return identityView(room, seat, reveal)
   if (seat.answer !== undefined) result.answer = seat.answer
   if (card.stage) result.stage = card.stage
   if (reveal) {
@@ -254,21 +273,30 @@ export function turnView(room, seat, reveal) {
       break
     case 'sync':
       result.prompt = card.prompt
-      if (reveal) result.matches = card.matches
+      if (reveal) {
+        result.matches = card.matches
+        result.matchRevision = card.revision ?? 0
+        result.canUndoMatch = !!card.previous?.length
+      }
       break
     case 'imposter':
       result.category = card.category
       result.speakers = card.speakers
+      result.duo = !!card.accomplice
+      if (card.accused) result.accused = card.accused
+      if (card.stage === 'steal' && !reveal) break
       // A phone that missed the deal can follow the clues until the
       // next round. Only the original speakers hold roles.
       if (card.other && card.speakers.includes(seat.id)) {
         // Even the odd player cannot tell which side they're on.
         result.word = card.imposter === seat.id ? card.other : card.word
       } else if (card.speakers.includes(seat.id)) {
-        result.role = card.imposter === seat.id ? 'imposter' : 'insider'
+        result.role = isImposter(card, seat.id) ? 'imposter' : 'insider'
         if (result.role === 'insider') result.word = card.word
+        else if (card.accomplice) result.partner = card.imposter === seat.id ? card.accomplice : card.imposter
       }
-      if (reveal) Object.assign(result, { word: card.word, imposter: card.imposter, caught: card.caught })
+      if (reveal) Object.assign(result, { word: card.word, imposter: card.imposter, accomplice: card.accomplice,
+        caught: card.caught, stolen: card.stolen, lastGuess: card.lastGuess })
       if (reveal && card.other) result.oddWord = card.other
       break
     case 'estimate':
@@ -278,7 +306,11 @@ export function turnView(room, seat, reveal) {
       break
     case 'dilemma':
       result.prompt = 'Would you rather…'
-      result.choices = card
+      result.choices = card.choices ?? card
+      if (card.stage === 'debate') {
+        result.split = { totals: card.totals, side: card.first[seat.id] }
+        if (reveal) result.split.switches = card.switches
+      }
       break
     case 'timeline':
       result.prompt = 'Put these events in order'
@@ -295,6 +327,8 @@ export function turnView(room, seat, reveal) {
     case 'punchline':
       if (game === 'dub') result.dub = card.dub
       result.prompt = card.prompt
+      if (card.playoff && !reveal) return Object.assign(result, playoffView(room, seat))
+      if (card.playoff) result.playoff = card.playoff
       if (card.entries) {
         result.choices = card.entries.map(entry => entry.text)
         const mine = card.entries.findIndex(entry => entry.author === seat.id)
@@ -326,13 +360,13 @@ function guessWord(room, player, text, points) {
     if (correct) {
       if (!room.accuracyOnly) card.first ??= player.id
       player.answer = true
-      player.gain = points + (card.first === player.id ? 300 : 0)
+      player.gain = points + (card.first === player.id ? 300 : 0) + clueAdjustment(room, player.id)
     }
     return { correct, close: !correct && names.some(name => almostName(value, name)) }
   }
   const key = normalized(card)
   const correct = value === key || (Object.hasOwn(aliases, key) && aliases[key].includes(value))
-  room.guesses.push({ id: player.id, text: correct ? '' : guess, correct })
+  room.guesses.push({ id: player.id, text: correct || room.family ? '' : guess, correct })
   if (room.guesses.length > 10) room.guesses.shift()
   if (correct) {
     player.answer = true
@@ -349,6 +383,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
   check(room.game !== 'cross', 'Choose a square or check the spoken word.')
   check(room.game !== 'beacon', 'Choose a mirror and an angle.')
   check(room.game !== 'bags', 'Choose a bag to tag or release.')
+  check(room.card?.stage !== 'chooseWord', 'Wait for the artist to pick a word.')
   // These games also distinguish stages by the answer type or the player's role.
   const optionalStage = room.game === 'imposter' || room.game === 'museum' || room.game === 'tales'
   if (room.card.stage && (!optionalStage || stage !== undefined)) {
@@ -358,8 +393,14 @@ export function submit(room, player, { round, stage, value, replacement, predict
   if (room.game === 'wake') return wakeSubmit(room, player, value)
   if (room.game === 'callback') return callbackSubmit(room, player, value)
   if (room.game === 'link') return submitLink(room, player, value)
+  if (room.game === 'brain') return submitBrain(room, player, value)
+  if (room.game === 'receipt') return submitReceipt(room, player, value)
+  if (room.game === 'potato') return submitPotato(room, player, value)
+  if (room.game === 'alibi') return submitAlibi(room, player, value)
+  if (room.game === 'auction') return submitAuction(room, player, value)
+  if (room.game === 'story') return submitStoryWord(room, player, value)
   if (room.game === 'picture') return pictureSubmit(room, player, value)
-  if (room.game === 'photo') return photoSubmit(room, player, value)
+  if (room.game === 'photo' || room.game === 'soundbooth') return mediaSubmit(room, player, value)
   if (room.card.stage === 'write') {
     if (room.game === 'museum') {
       const text = cleanText(value, 80)
@@ -508,6 +549,7 @@ export function submit(room, player, { round, stage, value, replacement, predict
       check(Number.isInteger(value) && value >= 0 && value <= 999999, 'Enter a whole number from 0 to 999,999.')
       break
     case 'dilemma':
+      if (room.card.stage === 'debate') check(player.token !== null && room.card.first[player.id] !== undefined, 'Only first-round voters can switch.')
       check(value === 0 || value === 1, 'Choose one of the two options.')
       break
     case 'timeline': {
@@ -524,6 +566,11 @@ export function submit(room, player, { round, stage, value, replacement, predict
     case 'museum':
     case 'dub':
     case 'punchline': {
+      if (room.card.stage === 'playoff') {
+        check(canJudge(room.card, player), 'The finalists sit out this vote.')
+        check(value === 0 || value === 1, 'Choose one of the two finalists.')
+        break
+      }
       const entries = room.card.entries
       check(Number.isInteger(value) && value >= 0 && value < entries.length, 'Choose a response.')
       check(entries[value].author !== player.id, 'Vote for someone else’s response.')
@@ -545,11 +592,46 @@ function popularChoices(players) {
   return new Set([...votes.keys()].filter(value => votes.get(value) === high))
 }
 
+const isImposter = (card, id) => id === card.imposter || (!!card.accomplice && id === card.accomplice)
+
+function ballot(room) {
+  const { card } = room
+  const speakers = room.players.filter(p => card.speakers.includes(p.id))
+  const popular = popularChoices(speakers)
+  const accused = popular.size === 1 ? [...popular][0] : undefined
+  return { speakers, votes: popular.size > 0, accused: isImposter(card, accused) ? accused : undefined }
+}
+
+export function offerSteal(room) {
+  const { card } = room
+  if (card.stage !== 'vote' || card.other || room.settings?.imposter?.lastChance === false) return false
+  const { accused, speakers } = ballot(room)
+  if (!accused || !speakers.some(p => p.id === accused && p.token !== null)) return false
+  card.stage = 'steal'
+  card.accused = accused
+  room.extensions = 0
+  return true
+}
+
+export function stealWord(room, player, action) {
+  const { card } = room
+  check(room.phase === 'play' && room.game === 'imposter' && card.stage === 'steal' &&
+    room.round === action.round && room.endAt > Date.now(), 'The last guess has ended.')
+  check(card.accused === player.id && player.token !== null, 'Only the caught imposter gets a guess.')
+  const text = cleanText(action.value, 60)
+  check(text, 'Enter a guess of up to 60 characters.')
+  const key = normalized(card.word)
+  const guess = normalized(text)
+  if (!room.family) card.lastGuess = text
+  card.stolen = key ? guess === key || (Object.hasOwn(aliases, key) && aliases[key].includes(guess)) : text === card.word
+}
+
 // Speed and exact-order points are calculated privately at submission. Games
 // whose results depend on everyone else can only be scored at the reveal.
 export function finishScoring(room) {
   const { game, card, players, facts, round } = room
   if (game === 'interval' || game === 'signal' || game === 'recall') arcadeScore(room)
+  else if (game === 'flip' && room.flipTeams) scoreFlipRelay(room)
   else if (game === 'market') marketScore(room)
   else if (game === 'circuit') scorePaths(room)
   else if (game === 'edit') editScore(room)
@@ -587,13 +669,19 @@ export function finishScoring(room) {
   else if (game === 'taxi') taxiScore(room)
   else if (game === 'poll') pollScore(room)
   else if (game === 'intro') introScore(room)
-  else if (game === 'photo') photoScore(room)
+  else if (game === 'photo' || game === 'soundbooth') mediaScore(room)
   else if (game === 'wake') wakeScore(room)
   else if (game === 'rank') rankScore(room)
   else if (game === 'sky') skyScore(room)
   else if (game === 'parcel') parcelScore(room)
   else if (game === 'callback') callbackScore(room)
   else if (game === 'link') scoreLinks(room)
+  else if (game === 'brain') scoreBrain(room)
+  else if (game === 'receipt') scoreReceipt(room)
+  else if (game === 'potato') scorePotato(room)
+  else if (game === 'alibi') scoreAlibi(room)
+  else if (game === 'auction') scoreAuction(room)
+  else if (game === 'story') scoreStory(room)
   else if (game === 'beacon') beaconScore(room)
   else if (game === 'bags') bagsScore(room)
   else if (game === 'shop') shopScore(room)
@@ -611,15 +699,15 @@ export function finishScoring(room) {
       for (const p of players) if (ids.includes(p.id)) p.gain = 250 * (ids.length - 1)
     }
   } else if (game === 'likely' || game === 'dilemma') {
+    if (game === 'dilemma' && card.stage === 'debate') finishDebate(room)
     const popular = popularChoices(players)
     for (const p of players) if (popular.has(p.answer)) p.gain = 500
   } else if (game === 'imposter') {
-    const speakers = players.filter(p => card.speakers.includes(p.id))
-    const popular = popularChoices(speakers)
-    card.caught = popular.size === 1 && popular.has(card.imposter)
+    const { speakers, votes, accused } = ballot(room)
+    card.caught = !!accused
     for (const p of speakers) {
-      if (card.caught && p.id !== card.imposter) p.gain = 500
-      if (popular.size && !card.caught && p.id === card.imposter) p.gain = 1000
+      if (card.caught && !card.stolen && !isImposter(card, p.id)) p.gain = 500
+      if (votes && (!card.caught || card.stolen) && isImposter(card, p.id)) p.gain = 1000
     }
   } else if (game === 'estimate') {
     const guesses = players.filter(p => p.answer !== undefined)
@@ -632,6 +720,8 @@ export function finishScoring(room) {
       if (p.answer === card.correct) p.gain = 1000
       else if (Math.abs(p.answer - card.correct) === 1) p.gain = 500
     }
+  } else if (game === 'punchline' && card.playoff) {
+    scorePlayoff(room)
   } else if (game === 'punchline' || game === 'museum' || game === 'dub') {
     for (const p of players) {
       if (p.answer === undefined) continue
@@ -650,5 +740,6 @@ export function finishScoring(room) {
       }
     }
   }
+  trackRound(room)
   for (const p of players) p.score += p.gain
 }

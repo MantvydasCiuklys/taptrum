@@ -9,7 +9,7 @@ import {difficultyLabels,topicsAtLevel} from './quizLevels'
 export type Selection={topics:string[];randomCategory:boolean;widen:boolean}
 
 export function hasCategories(room:Room){
-  return !room.playlist&&!!room.deck?.topics.length&&['quiz','vault','identity','imposter','intro','mood','draw','flip'].includes(room.game)
+  return !room.playlist&&!!room.deck?.topics.length&&['quiz','vault','identity','imposter','intro','mood','draw','flip','brain','auction','potato','receipt'].includes(room.game)
 }
 
 export function currentSelection(room:Room):Selection{
@@ -74,9 +74,10 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   const cards=picked.length?all.filter(t=>picked.includes(t.name)):standard
   const fresh=cards.reduce((sum,t)=>sum+t.fresh,0)
   const size=cards.reduce((sum,t)=>sum+t.size,0)
-  const noun=trivia?'questions':game==='flip'?'cards':game==='identity'?'identities':game==='intro'?'tunes':game==='mood'?'situations':room.closeWords?'word pairs':'words'
+  const noun=trivia?'questions':game==='flip'||game==='potato'?'cards':game==='auction'?'lots':game==='receipt'?'prices':
+    game==='identity'?'identities':game==='intro'?'tunes':game==='mood'?'situations':room.closeWords?'word pairs':'words'
   const players=Math.max(games[game].min,room.players.filter(p=>p.connected&&!p.resting).length)
-  const turns=game==='draw'?players:rounds
+  const turns=game==='draw'||game==='brain'?players:rounds
   const needed=game==='identity'?rounds*players:mixed?Math.floor(turns/2):turns
   const term=query.trim().toLowerCase()
   const lead=game==='flip'?['Celebrities','Movies','Animals','Sports','Voices & accents','Actions','Objects',flipAdult]:

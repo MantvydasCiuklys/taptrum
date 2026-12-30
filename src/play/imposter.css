@@ -53,6 +53,14 @@
 .clue-verdict{max-width:720px;margin:20px auto 0;text-wrap:balance}
 .clue-verdict strong{font-size:18px;font-weight:570}
 .clue-verdict p{margin-top:4px}
+.clue-verdict,.theme-imposter .secret-reveal,.imposter-steal,.clue-round .role-card span{overflow-wrap:anywhere}
+.imposter-steal{margin:auto;max-width:620px}
+.imposter-steal p{font-size:clamp(16px,2.1vw,22px);line-height:1.45;text-wrap:balance}
+.imposter-steal .question{margin-bottom:15px}
+.imposter-steal .guess{margin-top:24px}
+.imposter-steal .guess input{min-width:0}
+.imposter-steal .guess .primary{padding-inline:22px}
+.sample-side .imposter-steal p{font-size:16px}
 .match.player .clue-twist,.sample-side .clue-twist{padding:12px;margin:16px auto}
 .match.player .clue-twist>div,.sample-side .clue-twist>div{font-size:14px}
 .match.player .clue-twist p,.sample-side .clue-twist p{font-size:15px;line-height:1.36}
@@ -76,6 +84,26 @@
   .clue-round .role-card span,.clue-round .role p{font-size:14px}
   .match.player .clue-twist{padding:10px;margin:12px auto}
   .clue-hunch{margin-top:9px}
+}
+@media(max-height:650px) and (max-width:480px){
+  .in-room.theme-imposter:has(.match.player) .topbar{height:50px}
+  .theme-imposter .room.match.player{padding-block:10px 12px}
+  .theme-imposter .match.player .gameplay{margin-block:24px 12px}
+  .theme-imposter .match.player .my-score{padding-block:9px}
+  .theme-imposter .match.player .phone-hint{margin-top:8px}
+  .theme-imposter .match.player :is(.secret-reveal,.question){margin-bottom:12px}
+  .theme-imposter .match.player .clue-verdict{margin-top:12px}
+  .theme-imposter .clue-round .role-card{min-height:120px;padding:8px}
+  .theme-imposter .clue-round .role p{font-size:13px}
+  .theme-imposter .match.player .clue-twist{padding:8px;margin-block:10px}
+}
+@media(min-width:1060px) and (max-height:780px){
+  .theme-imposter .room.match.host:has(.poll-grid .votes){padding-block:12px}
+  .theme-imposter .room.host .gameplay:has(.poll-grid .votes){margin-block:18px}
+  .theme-imposter .room.host:has(.poll-grid .votes) :is(.question,.secret-reveal){margin-bottom:16px}
+  .theme-imposter .room.host:has(.poll-grid .votes) :is(.scores,.clue-verdict){margin-top:14px}
+  .theme-imposter .room.host .poll-grid:has(.vote:nth-child(7) .votes){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .theme-imposter .room.host .poll-grid:has(.vote:nth-child(7) .votes) .vote{min-height:54px;padding:8px 11px;gap:7px}
 }
 /* Keep the verdict beside the totals for a full table. On phones the
    imposter is already named above, so each tally can stay on one row. */

@@ -85,29 +85,42 @@ function Punchline({room,action,busy}:Props){
   const submitted=room.answer!==undefined
   const choices=room.choices??[]
   const counts=choices.map((_,i)=>Object.values(room.answers??{}).filter(value=>value===i).length)
-  const top=Math.max(...counts)
+  const playoff=room.stage==='playoff'
+  const finalist=playoff&&room.mine!==undefined
+  const ranked=room.playoff&&!counts.some(Boolean)?room.playoff.qualified:counts
+  const top=Math.max(...ranked)
   const noVote=choices.length===1 && room.mine===0
+  const heading=playoff?reveal?'Playoff results':'Final two · Pick a winner':reveal?'The votes are in':room.playoffs?'First vote · Pick the funniest reply':'Pick the funniest reply'
   return <>
-    <Prompt title={room.prompt} caption={reveal?'The votes are in':'Pick the funniest reply'}/>
-    <div className="reply-grid">
+    <Prompt title={room.prompt} caption={heading}/>
+    <div className={'reply-grid'+(playoff?' playoff-grid':'')}>
       {choices.map((line,i)=>{
         const mine=i===room.mine
         const picked=i===room.answer
-        const winner=reveal && top>0 && counts[i]===top
+        const winner=reveal && top>0 && ranked[i]===top
         const author=room.players.find(p=>p.id===room.authors?.[i])
+        const qualified=room.playoff?.qualified[i]??0
+        const inFinal=room.playoff?.finalists.includes(i)
         return <button key={i}
           className={'vote reply'+(winner?' winner':'')+(picked?' picked':'')+(mine&&!reveal?' own':'')}
-          disabled={host||reveal||submitted||busy||mine}
+          disabled={host||reveal||submitted||busy||mine||finalist}
           onClick={()=>action({type:'answer',round:room.round,value:i})}>
           <span>{line}</span>
           {!reveal&&picked&&<Check className="chosen"/>}
           {mine&&!reveal&&<span className="tiny-label">Your reply</span>}
           {reveal&&author&&<div><Face player={author} small/>
-            <span className="votes">{winner&&<CheckCircle2/>}{counts[i]}<Users/></span></div>}
+            <span className="votes">{winner&&<CheckCircle2/>}{counts[i]+qualified}<Users/></span></div>}
+          {room.playoff&&<small className="playoff-total">
+            {inFinal?qualified+' first + '+counts[i]+' playoff':'First vote'} · {((counts[i]+qualified)*500).toLocaleString()} pts
+          </small>}
         </button>
       })}
     </div>
-    {!choices.length?<Hint label="No replies this round."/>:!reveal&&
+    {reveal&&room.playoff?<p className="fact">{!counts.some(Boolean)?'No playoff votes. The first ballot stands.':
+      ranked.filter(count=>count===top).length>1?'The finalists tied! Both ballots count.':'Each vote in either round earned 500 points.'}</p>:
+      !reveal&&playoff?<Hint positive={submitted||finalist} label={finalist?'Your line made the final! The other players decide.':
+        submitted?'Playoff vote locked in':host?'Playoff votes · '+room.jury?.voted+' of '+room.jury?.total+' in':'Pick one finalist. Each vote adds 500 points.'}/>:
+      !choices.length?<Hint label="No replies this round."/>:!reveal&&
       <Hint positive={submitted} label={noVote?'Yours was the only reply. Wait for the others to vote.':submitted?'Vote locked in':host?'Vote on your phone':'Tap a reply to vote'}/>}
   </>
 }

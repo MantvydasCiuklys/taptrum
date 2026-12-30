@@ -1,0 +1,52 @@
+.cup-score,.cup-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.cup-score>div{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;gap:8px;
+  background:#ffca760c;border-radius:14px;color:#ffca76;border:1px solid #ffca7644}
+.cup-score>div+div{background:#8ed1ff0c;color:#8ed1ff;border-color:#8ed1ff44}
+.cup-score span{display:grid;gap:3px;text-align:left;font-size:17px;font-weight:690}
+.cup-score span small{font-size:12px;font-weight:520;color:var(--text)}
+.cup-score strong{font:740 26px/1 var(--display);color:white}
+.cup-banner{margin:12px auto;width:100%;max-width:560px;display:grid;gap:5px;text-align:left}
+.cup-banner>div{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:640;flex-wrap:wrap}
+.cup-banner svg{width:18px;height:18px;color:var(--text)}
+.cup-banner b{margin-right:auto;font-weight:640}
+.cup-banner span{color:#ffca76;white-space:nowrap}
+.cup-banner span+span{color:#8ed1ff}
+.cup-banner p{font-size:14px}
+.cup-history{display:block;color:var(--lime);font-size:13px;font-weight:600;margin-top:3px}
+.cup-settings{display:flex;flex-direction:column;align-items:flex-start;gap:13px;width:min(100%,560px);margin:0 auto}
+.night .cup-settings>h3{margin:0}
+.cup-settings>button{flex-shrink:0}
+.cup-settings p{line-height:1.45}
+.cup-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cup-actions button svg,.cup-settings button svg{width:16px;height:16px}
+.cup-sides h4{font-size:16px;font-weight:670;color:#ffca76;margin:0 0 8px}
+.cup-sides section+section h4{color:#8ed1ff}
+.cup-sides section>:is(div,button){min-height:44px;width:100%;padding:8px 11px;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;font-size:15px;line-height:1.3;letter-spacing:-.02em;
+  border-radius:12px;background:var(--panel);margin-bottom:6px;gap:4px}
+.cup-sides span{overflow-wrap:anywhere;white-space:normal}
+.cup-sides svg{color:var(--text);flex-shrink:0}
+.cup-reset{display:grid;gap:10px}
+.cup-result{margin:18px auto;width:min(100%,480px);display:grid;gap:8px;justify-items:center}
+.cup-result h3,.night-awards h3{display:flex;align-items:center;gap:7px;font-size:19px;letter-spacing:-.04em}
+.cup-result h3 svg,.night-awards h3 svg{height:20px;width:20px;color:var(--lime)}
+.cup-result p{font-size:15px}
+.cup-result>small{font-size:13px;color:var(--text)}
+.night-awards{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));margin-bottom:20px;text-align:left}
+.night-awards h3{grid-column:1/-1;margin:0 0 4px}
+.night-awards article{display:flex;align-items:flex-start;border-radius:14px;background:var(--panel);padding:14px;gap:10px;border:1px solid var(--line)}
+.night-awards article>svg{width:20px;height:20px;color:var(--lime);flex-shrink:0}
+.night-awards article div{display:grid;gap:4px}
+.night-awards article small{font-size:14px;color:var(--lime);font-weight:620;letter-spacing:-.015em}
+.night-awards article b{font:700 19px/1.15 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere}
+.night-awards article p{font-size:14px}
+.tv-game .cup-result{max-width:660px}
+.tv-game .cup-result p,.tv-game .cup-result small{font-size:19px}
+@media(max-width:720px){
+  .planner .night-tabs:has(:nth-child(3)) button{padding-inline:7px;font-size:14px}
+  .planner .night-tabs:has(:nth-child(3)) svg{display:none}
+}
+@media(max-width:400px){
+  .cup-score>div{padding:10px}
+  .cup-sides section>:is(div,button){padding-inline:8px;font-size:14px}
+}

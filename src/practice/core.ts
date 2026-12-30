@@ -1,10 +1,12 @@
 import {instruments,mixSeconds,pause,styleFor} from '../../shared/music.mjs'
 import {positionOf,distanceKm,pointsForKm} from '../../shared/geography.mjs'
+import {clueOffer,clueScore} from '../../shared/hints.mjs'
 import type {Example,Examples,Frame} from './model'
 import type {Room} from '../protocol'
 
 const cast=['you','maya','finn','jo']
 const escapeArtist='Harry Houdini'
+const escapeClues=['I was born in Budapest in 1874.','I travelled as a magician.','I escaped from handcuffs and locked boxes.','My stage name was Harry H…']
 
 function reveal(patch:Partial<Room>,gain?:number):Frame {
   return {patch:{...patch,phase:'reveal'},gain}
@@ -78,29 +80,39 @@ export const core:Examples={
     },
   },
   imposter:{
-    start:{stage:'clues',speakers:cast,category:'Kitchen tools',word:'Whisk',role:'insider'},
+    start:{stage:'clues',speakers:cast,category:'Kitchen tools',role:'imposter',lastChance:true},
     advance:r=>r.stage==='clues'?'Read clues & vote':undefined,
-    guide:r=>r.phase==='reveal'?'Finn was bluffing. Only the imposter saw the category without a word.':
-      r.stage==='clues'?'Tap the card. Think of one hint to say out loud, then hide it again.':
-      'Maya says “eggs”, Finn says “sharp” and Jo says “foam”. Who’s bluffing?',
+    guide:r=>r.phase==='reveal'?r.stolen?'You stole the round by guessing the word.':'You were bluffing. The insiders caught you and kept the round.':
+      r.stage==='clues'?'Peek at your role. Invent a clue that fits your category, then hide your card.':
+      r.stage==='steal'?'They caught you! What kitchen tool beats eggs into foam with wire loops?':
+      'Maya says “eggs”, Finn says “wire” and Jo says “foam”. Pick someone to throw them off.',
     move:(r,m)=>{
       if(m.type==='continue')return {patch:{stage:'vote'}}
-      if(m.type!=='answer')return
-      const caught=m.value==='finn'
-      return reveal({answer:m.value,imposter:'finn',caught,answers:{you:m.value,maya:'finn',finn:'maya',jo:'you'}},caught?500:0)
+      if(r.stage==='vote'&&m.type==='answer')return {patch:{answer:m.value,stage:'steal',accused:'you'}}
+      if(m.type!=='steal'||r.stage!=='steal')return
+      const stolen=m.value.trim().toLowerCase().replace(/^(a|the) /,'')==='whisk'
+      return reveal({word:'Whisk',imposter:'you',caught:true,stolen,lastGuess:m.value,
+        answers:{you:r.answer!,maya:'you',finn:'you',jo:'finn'}},stolen?1000:0)
     },
   },
   identity:{
     start:{category:'History',identities:{maya:'Ada Lovelace',finn:'Homer',jo:'Cleopatra'},
-      clues:['I was born in Budapest in 1874.','I travelled as a magician.','I escaped from handcuffs and locked boxes.','My stage name was Harry H…']},
+      clues:[],clueCount:escapeClues.length,clueSpent:0},
     advance:()=> 'Show me the answer',
-    guide:r=>r.phase==='play'?'Try a name as clues appear. You can guess more than once.':
+    guide:r=>r.phase==='play'?'Try a name or open a clue. Wait for a free clue to save points.':
       r.first==='you'?'You got the first correct guess and a 300-point bonus.':'In person, ask friends yes-or-no questions for extra clues.',
     move:(r,m)=>{
+      const opened=r.clues!.length
+      const spent=r.clueSpent??0
+      if(m.type==='openClue'&&m.index===opened){
+        const {cost}=clueOffer(r.endAt-r.serverNow,r.endAt-Date.now(),opened)
+        return {patch:{clues:escapeClues.slice(0,opened+1),clueSpent:spent+cost}}
+      }
       const guess=m.type==='answer'?String(m.value).toLowerCase().replace(/[^a-z]/g,''):''
       const correct=['harryhoudini','houdini','erikweisz','ehrichweiss'].includes(guess)
       if(!correct&&m.type!=='continue')return {patch:{},ack:{correct:false,close:guess.endsWith('houdni')}}
-      return {...reveal({identities:{...r.identities,you:escapeArtist},first:correct?'you':'maya'},correct?speed(r)+300:0),ack:{correct}}
+      return {...reveal({identities:{...r.identities,you:escapeArtist},first:correct?'you':'maya',
+        unaided:correct&&!opened?['you']:[]},correct?speed(r)+300+clueScore(opened,spent):0),ack:{correct}}
     },
   },
   estimate:{

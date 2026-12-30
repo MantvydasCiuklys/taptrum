@@ -142,6 +142,7 @@ export function takeCustom(room) {
     const marks = room.performance?.marks ?? []
     if (pack.mode === 'only' && marks.length >= pack.cards.length) return
     exclude = new Set(marks.map(mark => key(mark.word)))
+    if (room.performance?.lastWord) exclude.add(key(room.performance.lastWord))
   }
   const card = draw(pack, undefined, exclude)
   if (card === undefined) return

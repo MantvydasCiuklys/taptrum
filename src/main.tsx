@@ -9,11 +9,15 @@ import {DeliveryStatus} from './DeliveryStatus'
 import {Remote} from './Remote'
 import TvButton from './TvButton'
 import HeaderTools from './HeaderTools'
+import RoomControls from './RoomControls'
+import ErrandButton from './Errands'
+import { TakeOver } from './Handoff'
 import {Invite,Reserved} from './Arrivals'
 import { HowTo, Join } from './Home'
 import { games } from './games'
 import {syncPreview} from './previewLinks'
-import { rememberGame, rememberQuestion, historyForRoom, savePlayed, store } from './preferences'
+import { rememberGame, rememberQuestion, historyForRoom, savePlayed, restore, store } from './preferences'
+import type { LaunchOptions } from './discovery'
 import { currentSeat, seatMoved, forgetPlayer, forgetSeat, rememberPlayer, saveSeat, finishJoin, joinAttempt } from './seats'
 import { useWakeLock } from './useWakeLock'
 import {clearSongs} from './music/localClips'
@@ -31,6 +35,7 @@ import './filter-games.css'
 
 const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : io({autoConnect:false})
 const TvReceiver=lazy(()=>import('./TvReceiver'))
+const SharedDisplay=lazy(()=>import('./TvStage'))
 const loadLibrary=()=>import('./Library')
 const television=import.meta.env.VITE_TRANSPORT!=='cloud' && /^\/tv\/?$/.test(location.pathname)
 const loadLobby=()=>import('./Lobby')
@@ -99,10 +104,10 @@ function App(){
   const [restoring,setRestoring] = useState(!!currentSeat())
   const last = useRef<Room|null>(null)
   const active = useRef(false)
-  const host = room?.me==='host'||room?.hosting
+  const host = !room?.watchOnly&&(room?.me==='host'||room?.hosting)
   const seated=room??reservation
   const betweenSightings=room?.game==='spotted'&&room.phase==='play'&&room.me!=='host'
-  useWakeLock((!!reservation&&!reservation.resting)||!!room&&!betweenSightings&&(host||room.phase==='play'||room.phase==='reveal'||room.remote===room.me))
+  useWakeLock((!!reservation&&!reservation.resting)||!!room&&!betweenSightings&&(host||room.watchOnly||room.phase==='play'||room.phase==='reveal'||room.remote===room.me))
   // Prepare play while guests assemble so the clock never waits on game art.
   useEffect(()=>{
     if(room?.phase==='lobby')void loadStage().catch(()=>{})
@@ -136,6 +141,7 @@ function App(){
       data={...data,position:room.position}
     }
     if(data.type==='answer' && room?.stage) data={...data,stage:room.stage}
+    if(data.type==='start' && room?.game==='draw') data={...data,chooseWord:room.chooseWord!==false}
     if(data.type==='join')data={...data,attempt:joinAttempt(data.code,data.name)}
     if(entering)void loadLobby().catch(()=>{})
     active.current=true
@@ -241,6 +247,21 @@ function App(){
       next.receivedAt=Date.now()
       reserve(null)
       const prev = last.current
+      if(next.hosting&&prev&&!prev.hosting&&prev.me!=='host'){
+        const credentials=currentSeat()
+        if(credentials){
+          forgetPlayer(credentials.token)
+          saveSeat({code:credentials.code,token:credentials.token})
+        }
+        show(null)
+        setNotice('You’re now hosting room '+next.code+'.')
+      }
+      if((prev?.me==='host'||prev?.hosting)&&!prev.watchOnly&&!next.hosting&&(next.watchOnly||next.me!=='host')){
+        clearSongs()
+        show(null)
+        const name=next.players.find(p=>p.id===next.remote)?.name
+        if(name)setNotice(name+' is now hosting.')
+      }
       if(next.phase==='play'&&next.buzzer&&prev?.buzzer&&prev.gameInstance===next.gameInstance){
         const current=next.buzzer.entries.find(e=>!e.result)?.id
         const old=prev.buzzer.entries.find(e=>!e.result)?.id
@@ -258,10 +279,11 @@ function App(){
         }else if(next.phase!=='lobby') sound.play(next.phase)
       }
       if(next.phase==='lobby' && next.players.length>(prev?.players.length??0)){
-        const ready=next.players.filter(p=>p.connected&&!p.resting).length===games[next.game].min
+        const ready=!next.unpicked&&next.players.filter(p=>p.connected&&!p.resting).length===games[next.game].min
         sound.play(ready?'ready':'join')
       }
-      const newStep=(next.stage&&prev?.stage&&prev.stage!==next.stage)||
+      const newStep=(prev?.stage==='chooseWord'&&next.stage!==prev.stage)||(next.stage==='debate'&&prev?.stage!==next.stage)||
+        (next.stage&&prev?.stage&&prev.stage!==next.stage)||
         (next.shop&&prev?.shop&&next.shop.pick!==prev.shop.pick)
       if(next.phase==='play' && newStep && next.round===prev?.round) {
         window.scrollTo(0,0)
@@ -335,7 +357,22 @@ function App(){
     </main>
   </div>
 
-  const accent=seated?games[seated.game].color:'#d2ff54'
+  function create(game:Room['game'],options?:LaunchOptions,unpicked=false){
+    const saved=restore<number|null>('avatar',null)
+    const avatar=saved!==null&&Number.isInteger(saved)&&saved>=0&&saved<12?saved:null
+    const profile=options?.playHere?{name:restore('name','Host'),avatar:avatar??0,autoAvatar:avatar===null}:{}
+    action({type:'create',game,options,unpicked,...profile,history:historyForRoom()})
+  }
+  const accent=seated&&!room?.unpicked?games[seated.game].color:'#d2ff54'
+  if(room?.watchOnly)return <div style={{'--accent':accent} as React.CSSProperties} className="app in-room tv-receiver">
+    <div className="tv-toolbar display-mode">
+      <span>{offline?'Reconnecting…':'Display only'}</span>
+      <button className="icon" aria-label="Leave display" onClick={()=>action({type:'leave'})} disabled={busy}><LogOut/></button>
+    </div>
+    <Suspense fallback={<main className="loading">Opening display…</main>}>
+      <SharedDisplay room={room} socket={socket}/>
+    </Suspense>
+  </div>
   return <div style={{'--accent':accent} as React.CSSProperties} className={'app '+(seated?'in-room theme-'+seated.game:'')} onClickCapture={e=>{
     if((e.target as HTMLElement).closest('button:not(.mute)')) {sound.unlock();sound.play('tap')}
   }}>
@@ -343,12 +380,14 @@ function App(){
       <button className="brand" aria-label="Taptrum home" onClick={goHome}><img alt="" src="/taptrum.svg"/>Taptrum</button>
       {!seated&&!restoring&&<div className="search-slot" ref={setSearchSlot}/>}
       <nav aria-label="Game controls">
-        {host&&room&&!room.sharedPhone&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
+        {host&&room&&!room.locked&&!room.sharedPhone&&room.phase!=='lobby'&&(!room.hosting||room.phase==='final')&&<Invite room={room}/>}
         {room&&(room.phase==='play'||room.phase==='reveal')&&<Remote key={room.position} room={room} action={action} busy={busy||offline} back={()=>show('lobby')}/>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
           <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending}/>}
-        <HeaderTools compact={!seated&&!restoring}>
+        {host&&room&&!room.sharedPhone&&<RoomControls room={room} action={action} busy={busy||offline}/>}
+        <HeaderTools compact={(!seated&&!restoring)||!!host||!!room?.errands}>
           <button className="head-help" onClick={()=>show('help')} aria-label="How to play" title="How to play"><CircleHelp/><span>How to play</span></button>
+          {room?.errands&&<ErrandButton compact room={room} action={action} busy={busy||offline}/>}
           <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}<span>{sfx?'Mute sound':'Enable sound'}</span></button>
           {document.fullscreenEnabled&&<button className="icon expand" onClick={expand} aria-label={full?'Exit fullscreen':'Enter fullscreen'} title={full?'Exit fullscreen':'Enter fullscreen'}>{full?<Minimize/>:<Maximize/>}<span>{full?'Exit fullscreen':'Enter fullscreen'}</span></button>}
           {!seated&&<MyPosters/>}
@@ -359,8 +398,10 @@ function App(){
       </nav>
     </div></header>
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
+    {room?.hostOffer&&!host&&<TakeOver room={room} busy={busy||offline} action={action}/>}
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
-      <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy} choose={game=>action({type:'create',game,history:historyForRoom()})}/> :
+      <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy}
+        choose={create} openLobby={options=>create('quiz',options,true)}/> :
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy||offline} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy||offline} returnLobby={()=>show('lobby')}/>}
@@ -375,12 +416,12 @@ function App(){
           <button className="secondary" onClick={()=>show(null)}>Stay in {seated.code}</button>
         </div>
       </>}
-      {panel==='help'&&<HowTo game={room?.game} accuracyOnly={room?.accuracyOnly} closeWords={room?.closeWords}/>}
+      {panel==='help'&&<HowTo game={room?.unpicked?undefined:room?.game} options={room??undefined}/>}
       {panel==='join'&&<Join error={error} clearError={()=>setError('')} initialCode={joinCode} busy={busy} onSubmit={action}/>}
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
-        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?'This closes the room for all players and clears the scores.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
+        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This ends the current game. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?'This closes the room for all players and clears the scores.':room?.unpicked?'You’ll give up your spot in this room.':'You’ll leave this '+games[seated.game].title+' room.'}</p>
         <div className="dialog-actions"><button className="secondary" onClick={()=>show(null)}>Cancel</button><button className="primary" disabled={busy} onClick={()=>action({type:panel==='lobby'?'lobby':host?'end':'leave'})}>{panel==='lobby'?'Back to lobby':exitText}</button></div>
       </>}
       {(offline||notice)&&<p className="form-error" role="status">{offline?'Reconnecting…':notice}</p>}

@@ -1,17 +1,22 @@
 import { lazy, useEffect, useState } from 'react'
 import { Pencil, Coffee, ArrowLeftRight, Check, Ellipsis, MonitorPlay, Info, Play, QrCode, Smartphone, Users, UserPlus, Monitor, Hand } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
+import { ReadyCheck } from './Pacing'
+import { ArrowRight, Gamepad2, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { cleanText } from '../shared/input.mjs'
 import { IconPicker } from './Home'
 import { JoinCard } from './JoinCard'
 import { Postcards } from './Postcards'
+import GuestCards from './GuestCards'
+import ErrandButton from './Errands'
 import {PlayerMenu, RemoteHint} from './Remote'
 import {NightButton} from './Night'
+import {TournamentBanner} from './GameNight'
 import LocalSongs,{hasSongs} from './music/LocalSongs'
 import GameSettings from './Setup'
 import FlipRoster from './FlipRoster'
 import {replayPack} from './QuizSupply'
-import {guestHistory,previousDrawHints,previousTriviaIds} from './preferences'
+import FreshCards from './FreshCards'
 import { games,rulesFor,scoringFor,resultHeading } from './games'
 import { GameArt } from './GameArt'
 import { Face,type Props } from './players'
@@ -40,33 +45,6 @@ function EditGuest({room,me,action,busy,close}:Props&{me:Player;close:()=>void})
       <button className="primary" disabled={busy||taken||!displayName}>Save changes</button>
     </form>
   </Modal>
-}
-
-function FreshQuestions({room,busy,action}:Props){
-  const [seen]=useState(previousTriviaIds)
-  const opted=!!room.freshQuiz
-  const relevant=room.game==='quiz'||room.game==='vault'
-  if(!opted&&(!relevant||!seen.length||room.custom?.mode==='only'))return null
-  return <label className="fresh-questions">
-    <input type="checkbox" checked={opted} disabled={busy} onChange={()=>action({type:'freshQuiz',seen:opted?null:guestHistory(seen)})}/>
-    <span><strong>Avoid my quiz repeats</strong>
-    <small>{opted?'This room will favor questions you haven’t seen when possible. Uncheck to stop sharing.':
-      'Share the IDs of '+seen.length.toLocaleString()+' built-in '+(seen.length===1?'question':'questions')+' seen on this browser with this room. Past answers aren’t shared.'}</small></span>
-  </label>
-}
-
-function FreshDrawings({room,busy,action}:Props){
-  const [history]=useState(previousDrawHints)
-  const opted=!!room.freshDraw
-  if(!opted&&!history.seen.length)return null
-  const n=history.seen.length
-  return <label className="fresh-questions">
-    <input type="checkbox" checked={opted} disabled={busy}
-      onChange={()=>action({type:'freshDraw',...(opted?{seen:null}:history)})}/>
-    <span><strong>Avoid repeat drawing words</strong>
-    <small>{opted?'Sketch It will favor words you haven’t seen. Uncheck to stop sharing.':
-      'Share only the IDs of '+n+' built-in '+(n===1?'word':'words')+' revealed on this browser with this room. Recent words are marked.'}</small></span>
-  </label>
 }
 
 function StartButton({room,busy,action,remote=false}:Props&{remote?:boolean}){
@@ -110,7 +88,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
     <h1>Sitting out one game</h1>
     <p>You’ll keep your seat and game night wins. You’re back in when the lobby reopens.</p>
     <button className="primary" disabled={busy} onClick={()=>action({type:'rest',resting:false})}><Play/>Play this game</button>
-    <span>{game.title} · Room {room.code}</span>
+    <span>{!room.unpicked&&game.title+' · '}Room {room.code}</span>
   </main>
   return <main className="room waiting">
     <div className="waiting-profile">
@@ -123,33 +101,36 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
       </button>
     </div>
     {editing&&<EditGuest room={room} me={me} busy={busy} action={action} close={()=>edit(false)}/>} 
-    <h1>{game.title}</h1>
+    <h1>{room.unpicked?'You’re in':game.title}</h1>
+    <TournamentBanner room={room}/>
     {room.remote===me.id?<><RemoteHint/>
       <section className="remote-lobby">
+        {room.unpicked?<button className="primary" onClick={change}><Gamepad2/>Choose a game</button>:<>
         <div>
           <button className="secondary small remote-selection" onClick={change}><ArrowLeftRight/>Change game</button>
           <GameSettings key={room.game} room={room} busy={busy} action={action}/>
         </div>
-        <StartButton room={room} busy={busy} action={action} remote/>
+        <StartButton room={room} busy={busy} action={action} remote/></>}
       </section>
-    </>:<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:<><i/>Waiting for the host to start</>}</p>}
+    </>:<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:<><i/>{room.unpicked?'Suggest a game while everyone joins':'Waiting for the host to start'}</>}</p>}
     <div className="waiting-queue">
       <NightButton room={room} action={action} busy={busy}/>
       {room.remote!==me.id&&<button className="text-button sit-once" disabled={busy}
         onClick={()=>action({type:'rest',resting:true})}><Coffee/>Sit out once</button>}
     </div>
+    {room.errands&&<ErrandButton room={room} action={action} busy={busy}/>}
+    {room.guestCards&&<GuestCards key={room.guestCards.revision} room={room} action={action} busy={busy}/>}
     <Postcards room={room} action={action} busy={busy}/>
-    <FreshQuestions key={room.game} room={room} busy={busy} action={action}/>
-    {room.freshDraw!==undefined&&<FreshDrawings room={room} busy={busy} action={action}/>}
-    <section className="panel instructions">
+    <FreshCards room={room} busy={busy} action={action}/>
+    {!room.unpicked&&<section className="panel instructions">
       <GameArt id={room.game} priority/>
       <div>
-        <h3>{room.closeWords?'Close words':'How to play'}</h3><p>{rulesFor(room.game,room.closeWords)}</p>
-        <h3>{resultHeading(room.game)}</h3><p>{scoringFor(room.game,room.accuracyOnly)}</p>
+        <h3>{room.closeWords?'Close words':'How to play'}</h3><p>{rulesFor(room.game,room)}</p>
+        <h3>{resultHeading(room.game)}</h3><p>{scoringFor(room.game,room.accuracyOnly,room)}</p>
       </div>
-    </section>
+    </section>}
     <div className="player-strip">
-      <span>Room {room.code}</span>
+      <span>{room.family&&<ShieldCheck aria-label="Family mode"/>}Room {room.code}</span>
       <span><span className="party-icons">{room.players.filter(p=>p.connected&&!p.resting).slice(0,4).map(p=><Avatar index={p.avatar} key={p.id} size={27}/>)}</span>
       {count} {count===1?'player':'players'}</span>
     </div>
@@ -167,21 +148,30 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   const me=room.players.find(p=>p.id===room.me)
   const selected=room.players.find(p=>p.id===person)
   const remote=room.players.find(p=>p.id===room.remote)
-  useEffect(()=>{window.scrollTo(0,0)},[changing])
-  if(changing && (!me || me===remote)) return <Library busy={busy} current={room.game} joined={count} cancel={()=>setChanging(false)} choose={id=>action({type:'game',game:id},()=>setChanging(false))}/>
+  const checking=room.flow?.kind==='ready'
+  useEffect(()=>{
+    if(checking)setChanging(false)
+    window.scrollTo(0,0)
+  },[changing,checking])
+  if(checking)return <ReadyCheck room={room} busy={busy} action={action}/>
+  if(changing && (!me || me===remote)) return <Library busy={busy} current={room.unpicked?undefined:room.game}
+    picking family={!!room.family} joined={count} cancel={()=>setChanging(false)}
+    choose={(id,options)=>action({type:'game',game:id,options},()=>setChanging(false))}/>
 
   if(me&&!room.hosting) return <WaitingRoom room={room} me={me} busy={busy} waves={waving} action={action} change={()=>setChanging(true)}/>
   const need=game.min-count
   const choosePhone=room.game==='flip'&&!room.players.length
+  const firstGame=room.queue[0]
+  const suggestion=room.suggestions.find(s=>!room.excluded?.includes(s.game))
   const hostButton=room.players.length<12&&<button className="secondary small here-button" disabled={busy} onClick={playHere}><UserPlus/>Play on this device</button>
   return <main className={'room lobby'+(room.hosting?' host-phone':'')}>
     <div className="lobby-title">
-      <GameArt id={room.game} priority/>
-      <h1>{game.title}</h1>
+      {!room.unpicked&&<GameArt id={room.game} priority/>}
+      <h1>{room.unpicked?room.family?'Family room':'Party room':game.title}</h1>
       <NightButton room={room} action={action} busy={busy}/>
-      <button className="secondary small change-game" aria-label="Change game" title="Change game" onClick={()=>setChanging(true)}>
+      {!room.unpicked&&<button className="secondary small change-game" aria-label="Change game" title="Change game" onClick={()=>setChanging(true)}>
         <ArrowLeftRight/><span>Change game</span>
-      </button>
+      </button>}
     </div>
     {choosePhone&&<div className="flip-mode" role="group" aria-label="How will you play?">
       <button aria-pressed={!qr} onClick={()=>showQR(false)}><Smartphone/>One phone</button>
@@ -192,13 +182,14 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
       <section className="panel roster">
         <div className="roster-head">
           <h2>{room.players.some(p=>p.resting)?'Playing':'Players'} <span>{count} / 12</span></h2>
-          <button className="text-button" aria-label="Game rules" onClick={help}><Info/><span>Game rules</span></button>
+          {room.unpicked?room.family&&<span className="family-tag"><ShieldCheck/>Family mode</span>:
+            <button className="text-button" aria-label="Game rules" onClick={help}><Info/><span>Game rules</span></button>}
         </div>
         {room.players.length===0?
           <div className="empty-roster">
-            <div className="scan-demo"><Smartphone/><QrCode/></div>
-            <h3>Waiting for players</h3>
-            <p>Scan the QR code or send the invite link.</p>
+            <div className="scan-demo"><Smartphone/>{room.locked?<LockKeyhole/>:<QrCode/>}</div>
+            <h3>{room.locked?'Room locked':'Waiting for players'}</h3>
+            <p>{room.locked?'Unlock the room to let others join.':'Scan the QR code or send the invite link.'}</p>
             {hostButton}
           </div>:
           <div className="players" aria-live="polite">{room.players.map(p=>
@@ -222,18 +213,33 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
             <button className="primary" disabled={busy} onClick={()=>action({type:'screenOnly'},()=>ask(false))}>Display only</button>
           </div>
         </Modal>}
+        {room.unpicked?<div className="pick-first">
+          {firstGame?<button className="secondary" disabled={busy} onClick={()=>action({type:'nextGame'})}>
+            <GameArt id={firstGame}/><span>First in queue<b>{games[firstGame].title}</b></span><ArrowRight/>
+          </button>:suggestion?<button className="secondary" disabled={busy} onClick={()=>action({type:'game',game:suggestion.game})}>
+            <GameArt id={suggestion.game}/><span>{suggestion.votes===1?'Guest suggestion':suggestion.votes+' votes'}<b>{games[suggestion.game].title}</b></span><ArrowRight/>
+          </button>:<p>Pick a game now or wait for friends to suggest one.</p>}
+          <button className="primary" onClick={()=>setChanging(true)}><Gamepad2/>Choose a game</button>
+        </div>:<>
         <div className="game-settings">
+          <TournamentBanner room={room}/>
+          {room.guestCards&&<GuestCards key={room.guestCards.revision} room={room} action={action} busy={busy}/>}
           <GameSettings key={room.game} room={room} busy={busy} action={action}/>
-          {room.game==='intro'&&<LocalSongs room={room} busy={busy} action={action}/>}
+          {room.game==='intro'&&!room.family&&<LocalSongs room={room} busy={busy} action={action}/>}
         </div>
         <div className="start-line">
-          <div className={'min-count'+(need<=0?' ready':'')}>{need>0?<Users/>:<Check/>}
+          {need<=0&&count>(room.hosting?1:0)?<button className="secondary ready-request" disabled={busy||!!room.playlist&&!hasSongs(room)}
+            onClick={()=>action({type:'checkReady',restartPack:replayPack(room)})}>
+            <Users/>Ready check
+          </button>:<div className={'min-count'+(need<=0?' ready':'')}>{need>0?<Users/>:<Check/>}
             <span>{need>0?'Need '+need+(count?' more':'')+(need===1?' player':' players'):room.hosting?'You’re playing':'Ready to play'}</span>
-          </div>
+          </div>}
           <StartButton room={room} busy={busy} action={action}/>
         </div>
+        </>}
       </section>
     </div>}
+    {(!choosePhone||qr)&&room.errands&&<ErrandButton room={room} action={action} busy={busy}/>}
     {(!choosePhone||qr)&&<Postcards room={room} action={action} busy={busy}/>}
   </main>
 }

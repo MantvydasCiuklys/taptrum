@@ -3,15 +3,21 @@ import { publishEdit } from './edit.mjs'
 import { openTaleVote } from './tales.mjs'
 import { callbackEligible } from './callback.mjs'
 import { shareLinks } from './links.mjs'
+import { openBrain } from './brain.mjs'
+import { openAlibi } from './alibi.mjs'
+import { canBid } from './live-auction.mjs'
+import { canWrite, nextWriter } from './story.mjs'
+import { openReceipt } from './receipt.mjs'
+import { canJudge } from './social-rounds.mjs'
 import { openBillVote } from './bill.mjs'
 import { dubBallot } from './dub.mjs'
-import { openPhotos } from './photo.mjs'
+import { openMedia } from './media.mjs'
 import { openRevision, rankEligible } from './rank.mjs'
 
 export const extensionMs = 30_000
 
 export function isOpeningStage(room) {
-  return ['clues', 'raise', 'write','edit','pitch','inspect','guess','study','tell','rank'].includes(room.card?.stage)
+  return ['clues', 'raise', 'write','edit','pitch','inspect','guess','study','tell','rank','memorize','compose'].includes(room.card?.stage)
 }
 
 // Keep only what the second stage needs. In particular, discard individual
@@ -22,7 +28,11 @@ export function openBallot(room) {
   let hasOptions = true
   if (room.game === 'bill') openBillVote(room)
   else if (room.game === 'link') hasOptions = shareLinks(room)
-  else if (room.game === 'photo') hasOptions = openPhotos(room)
+  else if (room.game === 'brain') hasOptions = openBrain(room)
+  else if (room.game === 'alibi') hasOptions = openAlibi(room)
+  else if (room.game === 'story') hasOptions = nextWriter(room)
+  else if (room.game === 'receipt') openReceipt(room)
+  else if (room.game === 'photo' || room.game === 'soundbooth') hasOptions = openMedia(room)
   else if (card.stage === 'rank') hasOptions = openRevision(room)
   else if (card.stage === 'edit') publishEdit(room)
   else if (card.stage === 'tell') hasOptions = openTaleVote(room)
@@ -61,11 +71,21 @@ export function openBallot(room) {
 }
 
 export function eligible(room, player) {
+  if (room.game === 'alibi') return player.token !== null
+  if (room.game === 'auction') return canBid(room, player)
+  if (room.game === 'story') return canWrite(room, player)
+  if (room.game === 'dilemma' && room.card.stage === 'debate') return player.token !== null && room.card.first[player.id] !== undefined
+  if (room.game === 'punchline' && room.card.stage === 'playoff') return canJudge(room.card, player)
+  if (room.game === 'brain') return player.token !== null && (player.id === room.card.guesser) === (room.card.stage === 'solve')
+  if (room.game === 'potato') return player.token !== null && player.id === room.card.holder
+  if (room.game === 'receipt') return player.token !== null
   if (room.game === 'callback') return callbackEligible(room, player)
   if (room.game === 'link') {
     return player.token !== null && (room.card.stage === 'write' || !!room.card.hands[player.id]?.length)
   }
   if (room.game === 'wake') return player.token !== null && Object.hasOwn(room.regatta, player.id)
+  if (room.game === 'imposter' && room.card.stage === 'steal') return player.token !== null && room.card.accused === player.id
+  if (room.game === 'draw' && room.card?.stage === 'chooseWord') return player.token !== null && room.drawer === player.id
   if (room.game === 'imposter') return player.token !== null && room.card.speakers.includes(player.id)
   if (room.game === 'parcel') return player.token !== null && room.card.crew.includes(player.id)
   if (room.game === 'cross') {
@@ -86,7 +106,7 @@ export function eligible(room, player) {
   if (player.id === room.drawer) return false
   if (room.game === 'signal') return room.card.calls.some(call => call.to === player.id)
   // With just one submission, its author has no legal choice to make.
-  if (['punchline', 'photo', 'dub'].includes(room.game) && room.card.entries?.length === 1) {
+  if (['punchline', 'photo', 'soundbooth', 'dub'].includes(room.game) && room.card.entries?.length === 1) {
     return player.id !== room.card.entries[0].author
   }
   return true

@@ -83,13 +83,14 @@ export default function Choices({room,busy,action}:Props){
   const total=counts.reduce((sum,n)=>sum+n,0)
   const most=Math.max(...counts)
   const winners=counts.filter(t=>most>0&&t===most).length
-  const prompt = hidden?room.closeWords?'Who had the odd word?':'Who is the imposter?':room.prompt
+  const prompt = hidden?room.closeWords?'Who had the odd word?':room.duo?'Can you catch either imposter?':'Who is the imposter?':room.prompt
   const level=room.questionDifficulty
-  const label=level?room.category+' · '+difficultyLabels[level]:room.category
+  const label=level?[room.replacement&&'Replacement',room.category,room.difficulty==='adaptive'&&'Adaptive',difficultyLabels[level]].filter(Boolean).join(' · '):room.category
   const headline=quiz&&reveal?quizMoment(room,counts,total):undefined
   const picked = room.answer!==undefined
   const locked = reveal||picked
-  const title = hidden&&reveal?(!total?'No votes this round':room.caught?'Imposter caught':'Imposter escaped'):prompt
+  const bluffers=room.duo?'Imposters':'Imposter'
+  const title = hidden&&reveal?(!total?'No votes this round':bluffers+(room.stolen?' stole the round':room.caught?' caught':' escaped')):prompt
 
   return <>
     <Prompt title={title} caption={quiz?label:room.game==='dilemma'?'Choose one':hidden&&!reveal?'Secret vote':undefined}/>
@@ -98,7 +99,7 @@ export default function Choices({room,busy,action}:Props){
       <div><span>Group word</span><strong>{room.word}</strong></div>
       <div><span>{room.players.find(p=>p.id===room.imposter)?.name} · Imposter</span><strong>{room.oddWord}</strong></div>
     </div>:<div className="secret-reveal">
-      <span>Imposter <b>{room.players.find(p=>p.id===room.imposter)?.name}</b></span>
+      <span>{bluffers} <b>{room.players.filter(p=>p.id===room.imposter||p.id===room.accomplice).map(p=>p.name).join(' & ')}</b></span>
       <span>Secret word <b>{room.word}</b></span>
     </div>)}
     <div ref={grid} className={poll?'poll-grid':quiz?'quiz-grid trivia-options':'quiz-grid'}>
@@ -106,7 +107,7 @@ export default function Choices({room,busy,action}:Props){
         const value = typeof option==='string'?i:option.id
         const mine = room.answer===value
         const masked=hidden&&room.me===value
-        const winner=reveal && (quiz?room.correct===value:hidden?value===room.imposter:most>0&&counts[i]===most)
+        const winner=reveal && (quiz?room.correct===value:hidden?value===room.imposter||value===room.accomplice:most>0&&counts[i]===most)
         const rank=winner?' winner':(locked&&!mine?' faded':'')
         const amount=total?counts[i]*100/total:0
         return <button key={value} className={(poll?'vote':'choice')+rank+(mine?' picked':'')}

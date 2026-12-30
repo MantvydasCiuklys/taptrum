@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {Check, ChevronDown, ChevronRight, LayoutGrid, SlidersHorizontal} from 'lucide-react'
 import {secondsFor,paceOptions} from '../shared/timing.mjs'
 import {flipAdult} from '../shared/custom.mjs'
+import {guestLength} from '../shared/guestCards.mjs'
 import {Modal,ModalTitle} from './Dialog'
 import DifficultyControl from './DifficultyControl'
 import {topicsAtLevel} from './quizLevels'
@@ -77,6 +78,14 @@ function MomentBuilder({room,busy,action,close}:Props&{close:()=>void}){
 function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const {game}=room
   const [closeWords,pair]=useState(!!room.closeWords)
+  const [duo,setDuo]=useState(!!room.duo)
+  const [lastChance,setLastChance]=useState(room.lastChance!==false)
+  const [chooseWord,setChooseWord]=useState(room.chooseWord!==false)
+  const canCollect=!room.family&&!room.unpicked&&!!guestLength(game)
+  const [collect,setCollect]=useState(!!room.guestCards)
+  const [debate,setDebate]=useState(!!room.debate)
+  const [playoffs,setPlayoffs]=useState(!!room.playoffs)
+  const [teamRelay,setTeamRelay]=useState(!!room.teamRelay)
   const deck=closeWords===!!room.closeWords?room.deck:room.deck?.alternate
   const meta=games[game]
   const [difficulty,setDifficulty]=useState(room.difficulty??'mixed')
@@ -101,10 +110,11 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const count=subset.reduce((total,t)=>total+t.size,0)
   const newCards=subset.reduce((total,t)=>total+t.fresh,0)
   const players=Math.max(meta.min,room.players.filter(p=>p.connected&&!p.resting).length)
-  const needed=game==='tales'?players*3:game==='identity'?rounds*players:['relay','draw'].includes(game)?players:rounds
+  const needed=game==='tales'?players*3:game==='identity'?rounds*players:['relay','draw','brain'].includes(game)?players:rounds
   const trivia=game==='quiz'||game==='vault'
-  const noun=game==='intro'?'tunes':game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':'words'
-  const vote=['photo','punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales'].includes(game)
+  const noun=game==='auction'?'lots':game==='receipt'?'prices':game==='potato'?'cards':
+    game==='intro'?'tunes':game==='rank'?'scenarios':game==='tales'?'story ideas':game==='atlas'?'cities':game==='setlist'?'song cues':'words'
+  const vote=['soundbooth','photo','punchline','whosaid','imposter','readroom','jobs','train','vault','museum','shelf','tales'].includes(game)
   const detail=game==='edit'?'dispute':game==='relay'?'caption':vote?'vote':null
   function toggle(topic:string){
     const value=topics.includes(topic)?topics.filter(t=>t!==topic):[...topics,topic]
@@ -114,8 +124,15 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
     const custom=selected===null?{mode:'off' as const}:selected
     action({type:'configure',restartPack:reshuffle,rounds:fixed?undefined:rounds,pace,topics:room.playlist?undefined:topics,custom,widen:trivia?widen:undefined,
       difficulty:trivia?difficulty:undefined, randomCategory:categories?randomCategory:undefined,
+      guestCards:canCollect?collect:undefined,
       columns:game==='picture'?columns:undefined,
       closeWords:game==='imposter'?closeWords:undefined,
+      duo:game==='imposter'?duo:undefined,
+      lastChance:game==='imposter'?lastChance:undefined,
+      chooseWord:game==='draw'?chooseWord:undefined,
+      debate:game==='dilemma'?debate:undefined,
+      playoffs:game==='punchline'?playoffs:undefined,
+      teamRelay:game==='flip'?teamRelay:undefined,
       accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},close)
   }
   return <>
@@ -138,6 +155,50 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
           <button aria-pressed={closeWords} onClick={()=>pair(true)}>Close words</button>
         </div>
         <p aria-live="polite">{closeWords?'One person gets a similar word. Nobody knows who it is, even the imposter.':'The imposter sees only the category and has to bluff.'}</p>
+        {!closeWords&&<>
+          <label className="fresh-switch">
+            <input type="checkbox" checked={lastChance} onChange={event=>setLastChance(event.target.checked)}/>
+            <span><b>Last guess</b> · A caught imposter gets {showTime(secondsFor(game,pace,'steal'))} to guess the word and steal the round.</span>
+          </label>
+          <label className="fresh-switch">
+            <input type="checkbox" checked={duo} onChange={event=>setDuo(event.target.checked)}/>
+            <span><b>Two imposters</b> · With 6+ players, partners know each other. Catch either one to beat both.</span>
+          </label>
+          {duo&&players<6&&<p role="status">One imposter until six players are ready.</p>}
+        </>}
+      </fieldset>}
+      {game==='draw'&&<fieldset>
+        <legend>Artist’s word</legend>
+        <div className="segmented scoring-options">
+          <button aria-pressed={chooseWord} onClick={()=>setChooseWord(true)}>Pick from three</button>
+          <button aria-pressed={!chooseWord} onClick={()=>setChooseWord(false)}>Instant word</button>
+        </div>
+        <p aria-live="polite">{chooseWord?'The artist gets '+showTime(secondsFor(game,pace,'chooseWord'))+' to choose from up to three words. Drawing time starts after the pick.':'Deal one word and start the drawing clock right away.'}</p>
+      </fieldset>}
+      {game==='dilemma'&&<fieldset>
+        <legend>After the vote</legend>
+        <div className="segmented scoring-options">
+          <button aria-pressed={!debate} onClick={()=>setDebate(false)}>Quick reveal</button>
+          <button aria-pressed={debate} onClick={()=>setDebate(true)}>Debate</button>
+        </div>
+        <p aria-live="polite">{debate?'If the room splits, take '+showTime(secondsFor(game,pace,'debate'))+' to debate. Each voter can switch once. Only the final vote scores.':'Reveal the winning side right away.'}</p>
+      </fieldset>}
+      {game==='punchline'&&<fieldset>
+        <legend>Voting</legend>
+        <div className="segmented scoring-options">
+          <button aria-pressed={!playoffs} onClick={()=>setPlayoffs(false)}>One vote</button>
+          <button aria-pressed={playoffs} onClick={()=>setPlayoffs(true)}>Playoffs</button>
+        </div>
+        <p aria-live="polite">{playoffs?'With three or more replies, the top two can face off in a '+showTime(secondsFor(game,pace,'playoff'))+' playoff. Finalists sit out. Each vote in either round earns 500.':'One anonymous ballot. Each vote earns the writer 500 points.'}</p>
+      </fieldset>}
+      {game==='flip'&&<fieldset>
+        <legend>Flip It mode</legend>
+        <div className="segmented scoring-options">
+          <button aria-pressed={!teamRelay} onClick={()=>setTeamRelay(false)}>Individual</button>
+          <button aria-pressed={teamRelay} onClick={()=>setTeamRelay(true)}>Team relay</button>
+        </div>
+        <p aria-live="polite">{teamRelay?'With 4+ players, two teams take turns. When time runs out, the other team gets '+showTime(secondsFor(game,pace,'steal'))+' to steal a point on a fresh card. Smaller groups play individually.':'Everyone gives clues. The player who guesses the most words wins.'}</p>
+        {teamRelay&&pack?.mode==='only'&&<p>Steals need an unused card in the pack.</p>}
       </fieldset>}
       {categories&&pack?.mode!=='only'&&<fieldset>
         <legend>{pack?'Built-in categories':'Categories'}</legend>
@@ -150,7 +211,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         <DifficultyControl value={difficulty} onChange={setDifficulty} custom={!!pack} details/>}
       <fieldset>
         <legend>{game==='quiz'&&pack?.mode==='only'?'Maximum rounds':game==='wake'?'Race legs':'Rounds'}</legend>
-        {fixed?<p>One turn for every player.</p>:<div className="segmented">
+        {fixed?<p>{teamRelay?'Everyone guesses once. With uneven teams, the first guesser on the smaller team takes one extra turn.':'One turn for every player.'}</p>:<div className="segmented">
           {meta.lengths.map(n=><button key={n} aria-pressed={rounds===n} onClick={()=>pick(n)}>{n}</button>)}
         </div>}
         {game==='callback'&&<p>{rounds/2} scenes to describe, then the same {rounds/2} to mime in a different order. {players>rounds?'Choose '+(Math.ceil(players/2)*2)+' rounds to give everyone a turn.':'Everyone gets a turn to give a clue.'}</p>}
@@ -168,6 +229,12 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         {game==='dub'?<p>Voting time adjusts to fit the number of submitted lines.</p>:
           game==='intro'?<p>The host plays three clips, each longer than the last.</p>:
           game==='link'?<p>Write your clue in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'vote'))} to find the pairs.</p>:
+          game==='brain'?<p>Everyone gets {showTime(secondsFor(game,pace))} to write a clue. The guesser then has {showTime(secondsFor(game,pace,'solve'))} to solve it.</p>:
+          game==='receipt'?<p>Invent a price in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'vote'))} to find the real one.</p>:
+          game==='potato'?<p>One timer for the whole table. A longer round gives more players time to pass the potato.</p>:
+          game==='alibi'?<p>Study the alibi or pick a question in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'interview'))} for the interview.</p>:
+          game==='auction'?<p>Each lot gets {showTime(secondsFor(game,pace))}. A late bid leaves at least three seconds to respond.</p>:
+          game==='story'?<p>Each writer gets {showTime(secondsFor(game,pace))} per word. After three turns each, everyone gets {showTime(secondsFor(game,pace,'vote'))} to find a hidden word.</p>:
           game==='parcel'?<p>Each case has three shifts of {showTime(secondsFor(game,pace))}, then {showTime(secondsFor(game,pace,'accuse'))} to discuss and vote.</p>:
           game==='shop'?<p>Choose three items each round. Everyone gets {showTime(secondsFor(game,pace))} for each pick.</p>:
           game==='sky'?<p>Each attempt lasts {showTime(secondsFor(game,pace))}. If you miss, try the same cards again with a clue.</p>:
@@ -184,7 +251,19 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         </div>
         <p aria-live="polite">{scoringFor(game,accuracyOnly)}</p>
       </fieldset>}
-      <CustomCards game={game} value={pack} needed={needed} busy={busy} closeWords={closeWords} onChange={value=>{selectPack(value);setReshuffle(false)}}/>
+      {canCollect&&<fieldset>
+        <legend>Guest cards</legend>
+        <label className="fresh-switch">
+          <input type="checkbox" checked={collect} disabled={!!pack}
+            aria-label="Allow guest cards" onChange={e=>setCollect(e.target.checked)}/>
+          <span><b>Allow guest cards</b> · Players can add up to three secret prompts each from their phones.</span>
+        </label>
+        <p>{pack?'Remove the custom pack to use guest cards.':
+          room.guestCards?.count&&!collect?'Applying this change clears the submitted cards.':
+          'Guest cards mix with built-in prompts for this game only. The author never gets their own card.'}</p>
+        {game==='flip'&&collect&&<p>Players need to join by QR to send cards.</p>}
+      </fieldset>}
+      {!room.family&&!collect&&<CustomCards game={game} value={pack} needed={needed} busy={busy} closeWords={closeWords} onChange={value=>{selectPack(value);setReshuffle(false)}}/>}
       {game==='quiz'&&pack&&left<pack.count&&<fieldset className="pack-progress">
         <p className="fresh-cards">{left?'You have '+left+' of '+pack.count+' questions left in this room.':
           pack.mode==='only'?'Pack complete. Choose Replay pack in the lobby to start over.':
@@ -219,7 +298,11 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
     </div>
     <div className="setup-actions">
       {missingPairs&&<p role="status">Add a second word to each custom card, remove the pack or choose Classic.</p>}
-      <button className="text-button" onClick={()=>{pick(meta.rounds);setColumns(3);pair(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false});setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false)}}>Reset</button>
+      <button className="text-button" onClick={()=>{
+        pick(meta.rounds);setColumns(3);pair(false);setLastChance(true);setDuo(false);setChooseWord(true)
+        setDebate(false);setPlayoffs(false);setTeamRelay(false);setDifficulty('mixed');choose({topics:[],randomCategory:false,widen:false})
+        setPace(1);setAccuracy(false);selectPack(undefined);setReshuffle(false);setCollect(false)
+      }}>Reset</button>
       <button className="primary" onClick={apply} disabled={busy||missingPairs}>Apply settings</button>
     </div>
   </Modal>
@@ -248,6 +331,12 @@ export default function GameSettings(props:Props){
           room.game==='spotted'?<span>Untimed</span>:room.game==='lens'?<><span>{(room.columns??4)**2} close-ups</span><span>Untimed</span></>:puzzle?<><span>{(room.columns??6)**2*2/3} pieces</span><span>Untimed</span></>:<>
           {room.game==='picture'&&<span>{room.columns} × {room.columns}</span>}
           {room.closeWords&&<span>Close words</span>}
+          {room.game==='imposter'&&!room.closeWords&&room.duo&&<span>Two imposters at 6+</span>}
+          {room.game==='imposter'&&!room.closeWords&&room.lastChance&&<span>Last guess</span>}
+          {room.game==='draw'&&<span>{room.chooseWord?'Artist picks':'Instant word'}</span>}
+          {room.debate&&<span>Debate</span>}
+          {room.playoffs&&<span>Playoffs</span>}
+          {room.teamRelay&&<span>Team relay at 4+</span>}
           {room.game!=='flip'&&<span>{fixed?'1 per player':room.game==='wake'?total+' legs':total+(total===1?' round':' rounds')}</span>}
           <span>{showTime(secondsFor(room.game,room.pace))}{room.game==='flip'?' each':''}</span>
         </>}
@@ -259,7 +348,7 @@ export default function GameSettings(props:Props){
         aria-label={'Categories, '+categoryLabel(value,room.game)} onClick={()=>setPicking(true)}>
         <LayoutGrid/><span>{categoryLabel(value,room.game)}</span><ChevronDown/>
       </button>}
-      <button className="small secondary" onClick={()=>setOpen(true)}><SlidersHorizontal/>Settings</button>
+      {!(room.game==='cross'&&room.family)&&<button className="small secondary" onClick={()=>setOpen(true)}><SlidersHorizontal/>Settings</button>}
     </div>
     {categories&&room.difficulty&&<DifficultyControl value={room.difficulty} custom={!!room.custom}
       busy={props.busy} onChange={difficulty=>props.action({type:'configure',difficulty})}/>}

@@ -1,6 +1,12 @@
 import type {Room} from '../protocol'
 import {rankFocus,rankResult,rankRecap} from '../../shared/rank.mjs'
+import {combineMatches,matchPoints} from '../../shared/sync.mjs'
 import type {Examples,Frame} from './model'
+
+// Keep intermediate ballots and undo snapshots local to each rehearsal.
+type Matches=NonNullable<Room['matches']>
+const previousMatches=new WeakMap<Matches,Matches>()
+const playoffRounds=new WeakMap<string[],{choices:string[];playoff:NonNullable<Room['playoff']>}>()
 
 function poll(answer:string|number, votes:Record<string,string|number>):Frame {
   const answers={...votes,you:answer}
@@ -222,15 +228,18 @@ export const social:Examples={
 
   dilemma:{
     start:{
-      prompt:'Would you rather…',
+      prompt:'Would you rather…',debate:true,
       choices:['Undo a bad haircut','Skip awkward small talk'],
     },
-    guide:room=>room.phase!=='reveal'?'Pick a perk. You get 500 if your side wins or ties.'
+    guide:room=>room.phase!=='reveal'?room.split?'Finn says you can wear a hat for a bad haircut. Keep your pick or switch.':'Pick a perk. Debate mode gives you a second vote if the room splits.'
       :room.answer===0?'Two votes each! Both sides score 500 in a tie.'
       :'Three of you skipped small talk. Everyone on that side gets 500.',
-    move(_,move){
+    move(room,move){
       if(move.type!=='answer'||(move.value!==0&&move.value!==1))return
-      return poll(move.value,{maya:1,finn:0,jo:1})
+      if(!room.split)return {patch:{stage:'debate',split:{totals:move.value?[1,3]:[2,2],side:move.value}}}
+      const result=poll(move.value,{maya:1,finn:0,jo:1})
+      result.patch.split={...room.split,switches:Number(room.split.side!==move.value)}
+      return result
     },
   },
 
@@ -263,8 +272,9 @@ export const social:Examples={
   },
 
   punchline:{
-    start:{stage:'write',prompt:'An honest slogan for an alarm clock'},
+    start:{stage:'write',prompt:'An honest slogan for an alarm clock',playoffs:true},
     guide:room=>room.stage==='write'?'Try a short joke. Your reply joins three others without names.'
+      :room.stage==='playoff'&&room.phase!=='reveal'?'Your pick reached the playoff. Vote again to give a finalist another 500 points.'
       :room.phase!=='reveal'?'Pick your favorite. Nobody can vote for their own line.'
       :'Your reply got one vote. Every vote for your line earns you 500.',
     move(room,move){
@@ -280,9 +290,18 @@ export const social:Examples={
       }
       if(typeof answer!=='number'||answer===room.mine||!room.choices?.[answer])return
       const authors=['jo','maya','you','finn']
-      const answers={you:answer,maya:2,finn:0,jo:1}
-      const votes=Object.values(answers).filter(index=>authors[index]==='you').length
-      return {patch:{phase:'reveal',answer,answers,authors},gain:votes*500}
+      if(room.stage==='vote'){
+        const qualified=[1,1,1,0]
+        qualified[answer]++
+        const finalists=answer===0?[0,1]:[0,answer]
+        const choices=finalists.map(i=>room.choices![i])
+        playoffRounds.set(choices,{choices:room.choices,playoff:{qualified,finalists}})
+        return {patch:{stage:'playoff',choices,mine:undefined,jury:{voted:1,total:2}}}
+      }
+      const {choices,playoff}=playoffRounds.get(room.choices)!
+      const other=authors.find((id,i)=>id!=='you'&&!playoff.finalists.includes(i))!
+      const vote=playoff.finalists[answer]
+      return {patch:{phase:'reveal',answer:vote,choices,authors,playoff,mine:2,answers:{you:vote,[other]:0}},gain:500}
     },
   },
 
@@ -312,15 +331,19 @@ export const social:Examples={
     start:{prompt:'Something you put on fries'},
     guide:room=>{
       if(room.phase!=='reveal')return 'Think of a sauce or seasoning. Try to write the same word as a friend.'
-      const group=room.matches?.find(g=>g.ids.includes(room.me))
-      if(!group||group.ids.length===1)return 'Maya and Jo matched. Try “ketchup” next time to join them.'
-      return group.ids.length===3?'You matched two friends. That’s 250 each for a total of 500.'
-        :'You and Finn matched! One match earns each of you 250.'
+      if(room.canUndoMatch)return 'The scores changed right away. The host can undo a merge until the next round.'
+      return 'Here you’re also the host. Try grouping “Salt” and “Sea salt” under Review matches.'
     },
-    move(_,move){
+    move(room,move){
+      if(move.type==='reviewMatches'&&room.matches){
+        const matches=move.undo?previousMatches.get(room.matches):combineMatches(room.matches,move.groups)
+        if(!matches)return
+        if(!move.undo)previousMatches.set(matches,room.matches)
+        return {patch:{matches,matchRevision:move.revision+1,canUndoMatch:previousMatches.has(matches)},gain:matchPoints(matches,'you')}
+      }
       if(move.type!=='answer'||typeof move.value!=='string'||!move.value.trim())return
       const answer=move.value.trim()
-      const answers={maya:'Ketchup',finn:'Salt',jo:'Ketchup',you:answer}
+      const answers={maya:'Ketchup',finn:'Salt',jo:'Sea salt',you:answer}
       const matches:NonNullable<Room['matches']>=[]
       for(const [id,text] of Object.entries(answers)){
         const key=syncKey(text)

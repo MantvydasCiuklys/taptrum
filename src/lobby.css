@@ -15,6 +15,9 @@
 .flip-size .icon:disabled{opacity:.35}
 .flip-names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,154px),1fr));gap:10px;margin-bottom:20px}
 .flip-names label{position:relative}
+.flip-names label:has(.flip-seat){margin-top:19px}
+.flip-names .flip-seat{position:absolute;bottom:calc(100% + 3px);left:6px;color:#ffca76;font-weight:650;font-size:13px}
+.flip-names label:nth-child(even) .flip-seat{color:#8ed1ff}
 .flip-names label .avatar{position:absolute;left:10px}
 .flip-names label input{font-size:16px;min-width:0;width:100%;height:50px;padding:0 10px 0 50px}
 .flip-roster .start{width:100%}
@@ -259,3 +262,10 @@
 .waiting .fresh-questions input{width:19px;height:19px;flex:none;accent-color:var(--lime,#d2ff54);cursor:pointer;margin:1px 0 0;padding:0}
 .waiting .fresh-questions strong{display:block;font-size:15px;line-height:1.35}
 .waiting .fresh-questions small{display:block;font-weight:450;font-size:13px;line-height:1.45;margin-top:4px;color:var(--muted,#bbbcc6)}
+.waiting .other-hints{width:100%;margin-bottom:13px;text-align:left}
+.waiting .other-hints summary{font-size:14px;color:var(--light);padding:11px 5px;cursor:pointer;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px}
+.waiting .other-hints summary::-webkit-details-marker{display:none}
+.waiting .other-hints summary svg.lucide{width:16px;height:16px}
+.waiting .other-hints[open] summary svg{transform:rotate(180deg)}
+.waiting .other-hints .fresh-questions{margin-bottom:7px}

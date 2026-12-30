@@ -5,16 +5,21 @@ import {Permit} from './SketchPosters'
 import {makeDrawing} from './sketchPrint'
 import type {Socket} from 'socket.io-client'
 import {type Props} from '../players'
-import Drawing,{Picture} from '../Drawing'
+import Drawing,{LocalDrawing,Picture} from '../Drawing'
+import type {Stroke} from '../protocol'
 import Avatar from '../Avatar'
-import {GuessForm} from './controls'
+import {GuessForm,Prompt} from './controls'
+import {duration} from './round'
+import {PencilLine} from 'lucide-react'
+import './wordPicker.css'
 
-export default function Sketch(props:Props & {socket?:Socket}){
+export default function Sketch(props:Props & {socket?:Socket;onPracticeDraw?:(picture:Stroke[])=>void}){
   const {room,socket}=props
   const artist=room.players.find(p=>p.id===room.drawer)!
   const [canvas,finish]=useState<HTMLCanvasElement|null>(null)
   const isArtist=room.drawer===room.me
   const isHost=room.me==='host'
+  const artistName=room.practice&&artist.id==='you'?'The artist':artist.name
   const reveal=room.phase==='reveal'
   const id=reveal&&!isHost&&!room.hosting&&!room.practice&&!room.display?room.drawCard:undefined
   const key=room.gameInstance+'.'+room.round
@@ -32,10 +37,27 @@ export default function Sketch(props:Props & {socket?:Socket}){
     return ()=>document.removeEventListener('visibilitychange',record)
   },[id,key])
 
+  if(room.stage==='chooseWord'){
+    const seconds=duration({...room,stage:undefined})
+    return <section className="sketch-picker">
+      <Prompt title={isArtist?'What will you draw?':artistName+' is choosing a word'} caption={isArtist?'Your turn':'Get ready'}/>
+      {isArtist?<><p>{room.practice?'Try a word at your own pace.':'Pick a word, then draw for '+seconds+'s.'}</p>
+        <div className="sketch-words">{room.drawWords?.map((word,index)=><button className="secondary" key={word} disabled={props.busy}
+          onClick={()=>props.action({type:'chooseWord',round:room.round,index})}>
+          <PencilLine/><span>{word}</span>
+        </button>)}</div>
+        {!room.practice&&<p className="sketch-random">No pick? We’ll choose for you.</p>}
+      </>:<p>You’ll have {seconds}s to guess the sketch. Type as many guesses as you like on your phone.</p>}
+    </section>
+  }
+  if(reveal&&!room.word)return <Prompt title="Turn skipped" caption="The round ended before a word was picked"/>
+
   return <>
-    <h1 className="draw-title">{reveal?<>The word was <b>{room.word}</b></>:isArtist?<>Draw <b data-word>{room.word}</b></>:artist.name+' is drawing'}</h1>
+    <h1 className="draw-title">{reveal?<>The word was <b>{room.word}</b></>:isArtist?<>Draw <b data-word>{room.word}</b></>:artistName+' is drawing'}</h1>
     <div className="draw-grid">
-      {socket?<Drawing socket={socket} canDraw={isArtist} active={!reveal&&!room.pausedMs} position={room.position} finished={reveal?finish:undefined}/>:<Picture strokes={room.picture??[]}/>}
+      {socket?<Drawing socket={socket} canDraw={isArtist} active={!reveal&&!room.pausedMs} position={room.position} finished={reveal?finish:undefined}/>:
+        room.practice&&isArtist&&props.onPracticeDraw?<LocalDrawing draftKey="DEMO.you.sketch" disabled={false} onChange={props.onPracticeDraw}/>:
+        <Picture strokes={room.picture??[]}/>}
       <div className="guess-side">
         {!isArtist&&!isHost&&!reveal&&<GuessForm {...props}/>}
         {isArtist&&!reveal&&<p className="artist-hint">No letters or numbers.</p>}
@@ -44,7 +66,7 @@ export default function Sketch(props:Props & {socket?:Socket}){
           {!room.guesses?.length&&isHost&&<p>{reveal?'No guesses this round.':'Waiting for guesses…'}</p>}
           {room.guesses?.slice(isHost?-6:-3).reverse().map((g,i)=>{
             const player=room.players.find(p=>p.id===g.id)!
-            return <div key={i}><Avatar index={player.avatar} size={29}/><span><strong>{player.name}</strong> {g.correct?<b className="correct-guess">got it!</b>:<span>{g.text}</span>}</span></div>
+            return <div key={i}><Avatar index={player.avatar} size={29}/><span><strong>{player.name}</strong> {g.correct?<b className="correct-guess">got it!</b>:<span>{g.text||'tried a guess'}</span>}</span></div>
           })}
         </div>
         {reveal&&canvas&&(isArtist||room.posterOK)&&<div className="drawing-poster">

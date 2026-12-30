@@ -1,4 +1,6 @@
 import { quizIndex, selectedDifficulty } from './quiz.mjs'
+import { wordRanks } from './replayHints.mjs'
+import { promptGames, wordHistoryLength } from '../shared/replayHints.mjs'
 import { gradedQuiz } from './decks/graded-quiz.mjs'
 import { partyTrivia } from './decks/party-trivia.mjs'
 import { partyNight } from './decks/party-night.mjs'
@@ -11,6 +13,12 @@ import { liftTrip, trips } from './decks/lift.mjs'
 import { rinks } from './decks/bank.mjs'
 import { callbackActions } from './decks/callback.mjs'
 import { links } from './decks/links.mjs'
+import { brainWords } from './decks/brain.mjs'
+import { receipts } from './decks/receipts.mjs'
+import { potatoCards } from './decks/potato.mjs'
+import { cases } from './decks/alibi.mjs'
+import { mysteryLots, realLots } from './decks/auction.mjs'
+import { storyCards } from './decks/story.mjs'
 import { lots } from './decks/lots.mjs'
 import { bidLimit } from '../shared/bids.mjs'
 import { parcels } from './decks/parcel.mjs'
@@ -19,6 +27,8 @@ import { extraImposterWords } from './decks/imposter-extra.mjs'
 import { imposterPairs } from './decks/imposter-pairs.mjs'
 import { newSecrets, newPairs } from './decks/secrets.mjs'
 import { games } from '../shared/games.mjs'
+import { isFamilyTopic } from '../shared/family.mjs'
+import { promptKey } from '../shared/guestCards.mjs'
 import { flipAdult, questionKey } from '../shared/custom.mjs'
 import { stalls } from '../shared/market.mjs'
 import { scenes as mosaicScenes } from '../shared/mosaic.mjs'
@@ -28,6 +38,7 @@ import { tales } from '../shared/tales.mjs'
 import { polls } from './decks/poll.mjs'
 import { tracks } from './decks/intro.mjs'
 import { photoPrompts } from './decks/photo.mjs'
+import { soundPrompts } from './decks/soundbooth.mjs'
 import { scenes as dubScenes } from '../shared/dub.mjs'
 import { rankings } from './rankings.mjs'
 import { wordTopics } from './crosswords.mjs'
@@ -123,6 +134,12 @@ const decks = {
   bank: rinks,
   callback: callbackActions,
   link: links,
+  brain: brainWords,
+  receipt: receipts,
+  potato: potatoCards,
+  alibi: cases,
+  auction: [...mysteryLots, ...realLots],
+  story: storyCards,
   bid: lots,
   parcel: parcels,
   atlas: cities,
@@ -143,6 +160,7 @@ const decks = {
   poll: polls,
   intro: tracks,
   photo: photoPrompts,
+  soundbooth: soundPrompts,
   dub: dubScenes,
   cross: wordTopics,
 }
@@ -167,7 +185,7 @@ export function shuffle(items) {
 }
 
 const quizKeys = decks.quiz.map(card=>questionKey(card.question))
-const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro', 'mood', 'draw', 'flip'])
+const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro', 'mood', 'draw', 'flip', 'brain', 'auction', 'potato', 'receipt'])
 const topics = new Map()
 const general = 'General knowledge'
 for (const name of topical) {
@@ -199,21 +217,7 @@ function validIds(seen, size) {
 
 export const validQuizIds = seen => validIds(seen, decks.quiz.length)
 export const validDrawIds = seen => validIds(seen, decks.draw.length)
-
-// Host cooldown and usage always take priority. Within an equal tier,
-// prefer the fewest repeats around the table, then avoid recent words.
-function drawingChoices(room, ids) {
-  const active = room.players?.filter(p => p.seenDraw && !p.resting && p.token !== null &&
-    p.id !== room.host?.playerId && (p.socket || p.connected))
-  if (!active?.length || ids.length < 2) return ids
-  const rank = new Uint8Array(decks.draw.length)
-  for (const { seenDraw } of active) {
-    for (const id of seenDraw.seen) rank[id] += 2
-    for (const id of seenDraw.recent) rank[id] |= 1
-  }
-  const best = Math.min(...ids.map(id => rank[id]))
-  return ids.filter(id => rank[id] === best)
-}
+export const validWordIds = (game, seen) => promptGames.includes(game) && validIds(seen, decks[game].length)
 
 export function validTopics(game, values) {
   const available = topics.get(deckKey(game)) ?? []
@@ -246,6 +250,9 @@ export function selectedTopics(room) {
   return room.settings?.[room.game]?.topics ?? (room.game === 'spotted' ? ['At a party'] : [])
 }
 
+const familyGroups = new Map(Array.from(topics, ([key, groups]) =>
+  [key, groups.filter(({name}) => isFamilyTopic(key, name))]))
+const groupsFor = (room, key) => (room.family ? familyGroups : topics).get(key)
 const quiz = quizIndex(decks.quiz, topics.get('quiz'), randomInt)
 
 export function browseDeck(room) {
@@ -257,9 +264,11 @@ export function browseDeck(room) {
     size: indexes.length,
     fresh: indexes.reduce((sum, i) => sum + Number(!hits[i]), 0),
   })
+  const groups = groupsFor(room, game)
+  const all = room.family && groups ? groups.flatMap(group => group.indexes) : defaultPools[game]
   const describe = select => ({
-    ...count(select(defaultPools[game])),
-    topics: (topics.get(game) ?? []).map(topic => ({
+    ...count(select(all)),
+    topics: (groups ?? []).map(topic => ({
       name: topic.name, ...count(select(topic.indexes)),
     })),
   })
@@ -278,13 +287,13 @@ function pool(room) {
   const selected = selectedTopics(room)
   const key = deckKey(room.game)
   if (key === 'quiz') {
-    if (!selected.length && selectedDifficulty(room) === 'mixed') return defaultPools.quiz
+    if (!room.family && !selected.length && ['mixed','adaptive'].includes(selectedDifficulty(room))) return defaultPools.quiz
     return quiz.pool(room, selected)
   }
   let indexes = defaultPools[key]
-  if (selected?.length && topics.has(key)) {
-    const choices = topics.get(key).filter(topic => selected.includes(topic.name))
-    if (choices.length) indexes = choices.flatMap(topic => topic.indexes)
+  if ((room.family || selected?.length) && topics.has(key)) {
+    const choices = groupsFor(room, key).filter(topic => !selected?.length || selected.includes(topic.name))
+    if (room.family || choices.length) indexes = choices.flatMap(topic => topic.indexes)
   }
   // An empty selection means the default mix. The adult deck is opt-in
   // even when other categories run out of fresh prompts.
@@ -292,6 +301,21 @@ function pool(room) {
     return indexes.filter(index => decks.flip[index].category !== flipAdult)
   }
   return key === 'imposter' ? imposterPool(indexes, !!room.settings?.imposter?.closeWords) : indexes
+}
+
+// A replacement must stay within the chosen categories and still leave
+// enough different questions to finish the game. Stop at the first spare.
+export function hasSpareQuestion(room, remaining) {
+  if (room.customPacks?.[room.game]?.mode === 'only') return false
+  const used = new Set(room.questionsThisGame)
+  let count = 0
+  for (const id of pool(room)) {
+    const key = quizKeys[id]
+    if (used.has(key)) continue
+    if (++count > remaining) return true
+    used.add(key)
+  }
+  return false
 }
 
 function freshDeck(cards) {
@@ -339,12 +363,14 @@ function historyLength(game) {
   if (game === 'lens') return 25
   if (game === 'shop') return 4 * 12
   if (game === 'tales') return 3 * 12
-  if (game === 'identity') return 72
+  if (promptGames.includes(game)) return wordHistoryLength[game]
   if (game === 'timeline') return 32
+  if (game === 'brain') return 24
+  if (game === 'potato') return 120
+  if (game === 'story') return 78
+  if (game === 'alibi' || game === 'auction') return 24
+  if (game === 'receipt') return 30
   if (game === 'circuit') return 54
-  // Keep ten prompts per seat at a full table across rematches. The
-  // current turn is always protected, even if it runs longer.
-  if (game === 'flip') return 120
   if (game === 'mime' || game === 'describe') return Math.floor(decks[game].length / 2)
   return rounds
 }
@@ -362,8 +388,14 @@ export function take(room, count, filter) {
   // A custom question can match a built-in that still looks fresh in the
   // host's history. Exclude it from both pools before checking for repeats.
   const played = game === 'quiz' ? new Set(room.questionsThisGame) : null
-  const eligible = i => !played?.has(quizKeys[i]) && (!filter || filter(cards[i]))
-  let choices = filter || played?.size ? selected.filter(eligible) : selected
+  // A submitted word can also exist in the built-in deck. Do not give
+  // that copy to the author, even as one of the artist's draft choices.
+  const actor = room.guestDeck?.game === game &&
+    (room.performance?.stealer ?? room.performance?.performer ?? room.order?.[room.round - 1])
+  const authored = actor && new Set(room.guestDeck.entries.filter(entry => entry.owner === actor).map(entry => promptKey(entry.word)))
+  const eligible = i => !played?.has(quizKeys[i]) && (!filter || filter(cards[i])) &&
+    (!authored?.size || !authored.has(promptKey(cards[i].word ?? cards[i])))
+  let choices = filter || played?.size || authored?.size ? selected.filter(eligible) : selected
   if (game === 'flip' && !choices.length) return []
   const draws = previous.draws.slice()
   const recent = previous.recent.slice()
@@ -380,10 +412,14 @@ export function take(room, count, filter) {
   // Blocking all but one card in a small category forces the same
   // sequence forever. Keep a short cooldown between games, and exclude
   // the current match separately so a reshuffle cannot repeat a round.
-  const flexible = game === 'quiz' || game === 'intro' || game === 'flip'
+  const flexible = game === 'quiz' || game === 'intro' || game === 'flip' || game === 'potato'
   // Picture uses up to 60 distinct pieces in one game. Preserve every
   // current piece, but only half the pool between games to vary the order.
-  const cooldown = game === 'picture' ? Math.max(30, room.round * count - 1) : historyLength(game)
+  // An Odd Receipt category can be as short as a single match. Let the
+  // oldest half back in between matches to avoid a predictable cycle.
+  const cooldown = game === 'picture' ? Math.max(30, room.round * count - 1) :
+    game === 'receipt' ? Math.min(historyLength(game), Math.max((room.round ?? 1)-1, Math.floor(choices.length/2))) :
+    historyLength(game)
   const within = Math.min(cooldown, flexible ? Math.floor(choices.length / 2) : choices.length - 1)
   const currentSongs = game === 'intro' && room.round > 1 ? new Set(recent.slice(1 - room.round)) : undefined
   // A close-up board is seen all at once. Hold back the entire previous
@@ -391,6 +427,7 @@ export function take(room, count, filter) {
   const previousBoard = game === 'lens' ? new Set(recent) : undefined
   const picked = []
   const thisDeal = new Set()
+  const rank = wordRanks(room, cards)
   for (let i = 0; i < count; i++) {
     const unique = choices.filter(index => !thisDeal.has(index) && !currentSongs?.has(index))
     const candidates = unique.length ? unique : choices
@@ -400,6 +437,18 @@ export function take(room, count, filter) {
     let fewest = Infinity
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
     let leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
+    if (recent.length && (game === 'potato' || game === 'receipt' || game === 'brain' || game === 'auction')) {
+      // Vary the kind of challenge without sacrificing unseen answers.
+      const field = game === 'potato' ? 'prompt' : game === 'receipt' ? 'source' : 'category'
+      const previous = new Set(recent.slice(game === 'potato' ? -6 : game === 'auction' ? -1 : -2).map(i => cards[i][field]))
+      const varied = leastUsed.filter(i => !previous.has(cards[i][field]))
+      if (varied.length) leastUsed = varied
+      if (game === 'auction') {
+        const seen = new Set(recent.slice(-5).map(i => cards[i].source))
+        const fresh = leastUsed.filter(i => !seen.has(cards[i].source))
+        if (fresh.length) leastUsed = fresh
+      }
+    }
     if (game === 'link' && recent.length) {
       // Any run of 26 authored boards has no repeated place, even across
       // the end. Start at random and move one board at a time. After a
@@ -435,7 +484,6 @@ export function take(room, count, filter) {
       else if (newIcons.length) leastUsed = newIcons
       else if (distinct.length) leastUsed = distinct
     }
-    if (game === 'draw') leastUsed = drawingChoices(room, leastUsed)
     if (game === 'bank') {
       // Avoid a mirrored version of a course just played. Prefer open
       // shots first, saving the trickier banks for the end of the match.
@@ -470,7 +518,13 @@ export function take(room, count, filter) {
       const other = leastUsed.filter(i => !last.includes(artist(i)))
       if (other.length) leastUsed = other
     }
+    if (rank && leastUsed.length > 1) {
+      let best = Infinity
+      for (const id of leastUsed) best = Math.min(best, rank[id])
+      leastUsed = leastUsed.filter(id => rank[id] === best)
+    }
     const index = game === 'quiz' ? quiz.pick(room, leastUsed, recent, quick, i) : leastUsed[randomInt(leastUsed.length)]
+    if (room.phase === 'play' && promptGames.includes(game)) (room.wordCards ??= []).push(index)
     draws[index] = (draws[index] ?? 0) + 1
     thisDeal.add(index)
     recent.push(index)
@@ -488,6 +542,7 @@ export function deal(room) {
     // to built-ins. Mixed packs can share labels with built-in cards.
     if (room.customPacks?.flip?.mode === 'only') return
     const seen = new Set(room.performance?.marks.map(mark => mark.word.toLowerCase()))
+    if (room.performance?.lastWord) seen.add(room.performance.lastWord.toLowerCase())
     return take(room, 1, card => !seen.has(card.word.toLowerCase()))[0]
   }
   // Everyone contributes one fact at the start; each fact becomes one turn.
@@ -528,7 +583,7 @@ export function deal(room) {
   if (room.game === 'sync') return { prompt: card, matches: [] }
   if (room.game === 'readroom') return { stage: 'raise', prompt: card }
   if (room.game === 'museum') return { ...card, stage: 'write', prompt: card.name }
-  if (room.game === 'punchline' || room.game === 'photo') return { stage: 'write', prompt: card }
+  if (['punchline','photo','soundbooth'].includes(room.game)) return { stage: 'write', prompt: card }
   if (deckKey(room.game) === 'quiz') {
     const order = shuffle(card.choices.map((_, i) => i))
     return { ...card, quizCard:room.history.quiz.recent.at(-1),
@@ -539,7 +594,7 @@ export function deal(room) {
 }
 
 export function imposterDeal(room, card) {
-  const active = room.players.filter(p => p.socket || p.connected)
+  const active = room.players.filter(p => p.token !== null && (p.socket || p.connected))
   const speakers = shuffle((active.length ? active : room.players).map(p => p.id))
   // Reduce streaks, but never let last round's imposter prove an alibi.
   let imposter = speakers[randomInt(speakers.length)]
@@ -550,6 +605,9 @@ export function imposterDeal(room, card) {
     const swap = randomInt(2)
     clue.word = swap ? card.other : card.word
     clue.other = swap ? card.word : card.other
+  } else if (room.settings?.imposter?.duo && speakers.length >= 6) {
+    const partners = speakers.filter(id => id !== imposter)
+    clue.accomplice = partners[randomInt(partners.length)]
   }
   return clue
 }

@@ -1,0 +1,55 @@
+.split-note{font-size:15px;margin-top:12px;text-wrap:balance}
+.split-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:auto;max-width:980px}
+.split-sides .choice{
+  min-width:0;display:grid;grid-template-rows:auto 1fr auto;align-content:stretch;align-items:center;
+  justify-content:stretch;gap:15px;padding:20px;line-height:1.28;font-size:clamp(20px,2.1vw,30px)
+}
+.split-sides .choice>span:nth-child(2){overflow-wrap:anywhere;text-wrap:balance}
+.split-votes,.split-sides .choice strong{display:flex;align-items:center;font-size:17px;font-weight:600;gap:8px}
+.split-sides .choice strong{font-size:16px;color:var(--accent)}
+.split-sides .choice strong svg{width:18px;height:18px}
+.split-votes small{color:var(--text);font-size:inherit}
+.split-sides .choice.picked{border-color:var(--accent)}
+.split-sides .choice.winner strong{color:var(--lime)}
+.playoff-total{font-weight:550;font-size:14px;color:var(--text);letter-spacing:0}
+.winner .playoff-total{color:var(--lime)}
+.pair-groups h3{overflow-wrap:anywhere;line-height:1.25}
+.match-review-toggle.secondary{min-height:44px;font-size:15px;gap:8px;padding:8px 18px}
+.match-review-toggle svg,.match-review svg{width:18px;height:18px}
+.theme-sync .question:has(+.match-review-toggle){margin-bottom:15px}
+.match-review{text-align:left}
+.match-review .dialog-content{padding-bottom:0}
+.match-review p{font-size:15px;line-height:1.45}
+.review-answers{display:grid;gap:9px;margin:18px 0}
+.review-answers .secondary{padding:10px 12px;min-height:52px;justify-content:flex-start;text-align:left;gap:10px}
+.review-answers b{font-size:16px;line-height:1.25;overflow-wrap:anywhere;font-weight:600}
+.review-answers small{margin-left:auto;font-size:13px;font-weight:500;white-space:nowrap;color:var(--text)}
+.review-answers .secondary span{width:20px;height:20px;border:1px solid var(--line-hi);border-radius:6px;flex-shrink:0}
+.review-answers .secondary[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.review-answers .secondary[aria-pressed=true] span{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.review-actions{
+  display:grid;grid-template-columns:auto 1fr;gap:12px;position:sticky;bottom:0;
+  background:var(--panel);border-top:1px solid var(--line);padding:14px 0 20px
+}
+.review-actions p{grid-column:1/-1;color:var(--light);font-size:14px}
+.review-actions button{min-height:46px;font-size:15px;padding-inline:16px}
+@media(max-width:400px){
+  .review-actions button{padding-inline:10px;font-size:14px;gap:6px}
+  .review-answers small{font-size:12px}
+}
+.player .split-sides{grid-template-columns:1fr}
+@media(max-width:760px){
+  .split-sides{grid-template-columns:1fr;gap:12px}
+  .split-sides .choice{padding:14px;font-size:18px;gap:9px}
+  .split-sides .choice strong{position:absolute;right:14px;top:17px}
+  .split-votes,.split-sides .choice strong{font-size:15px;gap:6px}
+}
+@media(max-height:650px) and (max-width:480px){
+  .in-room:is(.theme-punchline,.theme-dilemma,.theme-sync):has(.match.player) .topbar{height:50px}
+  :is(.theme-punchline,.theme-dilemma,.theme-sync) .room.match.player{padding-block:10px 12px}
+  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .gameplay{margin-block:24px 12px}
+  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .my-score{padding-block:9px}
+  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .phone-hint{margin-top:8px}
+  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .question{margin-bottom:14px}
+  .split-debate .hint{margin-top:14px;font-size:15px}
+}

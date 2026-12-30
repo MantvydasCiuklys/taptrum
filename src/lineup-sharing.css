@@ -1,0 +1,42 @@
+/* Share the ordered games. Keep the controls in reach for long queues. */
+.shared-lineup .dialog-content{padding-bottom:0}
+.shared-lineup .dialog-content>p{text-wrap:pretty;font-size:14px}
+.shared-lineup p:is([role=status],[role=alert]){margin-top:15px}
+.shared-stats,.shared-stats span,.shared-check,.shared-order li,.shared-actions,.shared-actions a{display:flex;align-items:center}
+.shared-stats{justify-content:space-between;font-size:14px;min-height:44px;margin-top:8px;gap:7px;flex-wrap:wrap}
+.shared-stats span,.shared-lineup .keep-order{color:var(--lime);font-size:14px;gap:6px}
+.shared-order{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.shared-order li{gap:10px;font-size:15px;line-height:1.26;background:#ffffff06;padding:6px 12px;border-radius:10px}
+.shared-order strong{font-weight:620;letter-spacing:-.03em}
+.shared-order li span{color:var(--text);font-variant-numeric:tabular-nums;font-size:13px;width:13px;text-align:center}
+.shared-order li img.game-art{width:55px;height:36px;border-radius:7px}
+.shared-check{gap:12px;background:#ffffff05;border:1px solid var(--line);border-radius:11px;margin-top:12px;padding:12px;
+  cursor:pointer;font-size:15px;font-weight:600;line-height:1.36}
+.shared-check small{display:block;color:#b8b8c2;font-size:13px;font-weight:460;margin-top:4px;text-wrap:pretty}
+.shared-lineup .keep-order{min-height:44px;font-weight:550;margin-top:7px;padding-inline:3px}
+.shared-lineup .keep-order:disabled{color:var(--text)}
+.shared-lineup svg.lucide{width:17px;height:17px}
+.shared-actions{position:sticky;bottom:0;padding:15px 0 20px;gap:9px;margin-top:3px;background:var(--panel)}
+.shared-actions>*{flex:1;padding-inline:5px;font-size:15px;white-space:nowrap}
+.shared-actions a{justify-content:center;gap:10px;font-weight:640;text-decoration:none}
+.night .lineups .night-close .share-lineup{width:auto;min-width:0;padding-inline:13px;flex-shrink:0;font-size:14px}
+.night .lineup-actions:has(>:nth-child(3)) .share-lineup{flex:0 0 42px;min-width:42px}
+.night .lineup-actions:has(>:nth-child(3)) .share-lineup span{display:none}
+.night .lineup-actions:has(>:nth-child(3)) .share-lineup svg{display:block}
+@media(max-width:440px){
+  .shared-lineup .dialog-content{padding-inline:15px}
+  .shared-actions{padding:9px 0 15px}
+  .shared-actions>*,.shared-check,.shared-order li{font-size:14px}
+  .shared-check,.shared-order li{gap:8px;padding-inline:9px}
+  .shared-stats,.shared-stats span{font-size:13px}
+  .night .lineups .night-close .share-lineup{min-width:44px;padding-inline:8px}
+  .night .lineups .night-close .share-lineup span{display:none}
+}
+@media(max-width:350px){
+  .shared-actions>*{font-size:13px}
+  .shared-order li img.game-art{width:42px;height:32px}
+}
+@media(max-height:460px){
+  .shared-actions{padding:7px 0}
+  .shared-actions>*{min-height:42px}
+}

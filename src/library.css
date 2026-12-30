@@ -43,8 +43,7 @@
 .catalog-nav button[aria-pressed=true],.catalog-nav button.active{background:#d2ff5415;color:var(--lime);font-weight:630}
 .catalog-nav button[aria-pressed=true] :is(svg,small),.catalog-nav button.active svg{color:inherit}
 .catalog-nav button:focus-visible{outline-offset:-2px}
-.catalog{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:0 10px}
-.catalog>*{grid-column:1/-1}
+.catalog{min-width:0}
 .catalog-intro,.catalog-controls,.surprise,.tune-mode,.shelf-heading,.catalog-options,.catalog-view,.catalog-sort{
   display:flex;align-items:center
 }
@@ -53,24 +52,38 @@
 .catalog-intro p{margin-top:7px;line-height:1.45;font-size:16px}
 .catalog-controls{gap:9px;margin-top:20px;min-width:0}
 .catalog-controls .catalog-search{min-width:0;flex:1}
-.catalog-controls .size-filter,.catalog-controls .tune-mode,.catalog .surprise,.cancel-library.secondary{
+.catalog-controls .size-filter,.catalog-controls .tune-mode,.catalog .surprise,.cancel-library.secondary,.catalog-controls .find-game{
   height:42px;min-height:42px;gap:8px;font-size:14px;font-weight:560;
   padding:0 15px;white-space:nowrap;border:1px solid var(--line-hi);border-radius:11px;color:var(--light);
   background:#ffffff04;flex-shrink:0
 }
 .catalog-controls button svg,.catalog .surprise svg,.cancel-library svg{width:17px;height:17px}
 .catalog-controls button[aria-expanded=true]{border-color:var(--lime)}
-.catalog .surprise{background:#26262b;border-color:#ffffff09;color:#f6f6f9}
-.surprise svg{color:var(--lime)}
+.catalog-controls .find-game{background:#d2ff5410;color:var(--lime);border-color:#d2ff5438}
+.catalog .surprise{color:#f6f6f9}
 .surprise:disabled{opacity:.5}
-.header-search .catalog-intro{display:contents}
-.header-search .catalog-intro>div{grid-column:1;grid-row:1}
-.header-search .catalog-controls{grid-column:2;grid-row:1;margin:0;align-self:center}
-.header-search .surprise{grid-column:3;grid-row:1;align-self:center}
+.instant-room{display:flex;gap:9px;white-space:nowrap;flex-shrink:0}
+.instant-room button{min-height:44px;font-size:15px;padding-inline:16px}
+.instant-room svg.lucide{width:18px;height:18px}
+.catalog .family-mode,.family-lock{display:flex;align-items:center;margin-left:auto;white-space:nowrap;gap:10px;height:42px;font-size:14px;font-weight:555;color:var(--light);border-radius:8px}
+.catalog .family-mode i{display:flex;align-items:center;width:34px;height:21px;padding:3px;border-radius:20px;background:#515158;transition:background .15s}
+.catalog .family-mode i:after{content:"";width:15px;height:15px;border-radius:50%;background:white;transition:transform .15s}
+.catalog .family-mode[aria-checked=true] i{background:var(--lime)}
+.catalog .family-mode[aria-checked=true] i:after{background:#181818;transform:translateX(13px)}
+.family-lock svg{color:var(--lime)}
+.catalog .family-note{font-size:13px;margin-top:8px;line-height:1.45}
+.catalog:not(.header-search) .catalog-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto}
+.catalog:not(.header-search) .catalog-search{grid-area:1/1/2/3}
+.catalog:not(.header-search) .size-filter{grid-area:1/3}
+.catalog:not(.header-search) .tune-mode{grid-area:1/4}
+.catalog:not(.header-search) .surprise{justify-self:start}
+.catalog:not(.header-search) :is(.family-mode,.family-lock){grid-area:2/3/3/5}
 .library .active-filters{margin:18px 0 0}
 .library .excluded-note{margin:22px 0 0}
 .library .no-results{min-height:260px;align-content:center;margin:8vh auto}
-.shelf{margin-top:34px;min-width:0}
+.library .search-correction{display:flex;max-width:100%;margin:12px auto 0;color:var(--lime);font-size:15px;overflow-wrap:anywhere;min-height:44px}
+.library .search-correction svg{width:16px}
+.shelf{margin-top:26px;min-width:0}
 .shelf+.shelf{margin-top:36px}
 .shelf-heading{justify-content:space-between;gap:12px;margin-bottom:16px}
 .shelf-heading h2{display:flex;align-items:baseline;gap:10px;font-size:clamp(22px,1.66vw,26px);font-weight:730;letter-spacing:-.04em}
@@ -138,6 +151,27 @@
 .game-card .game-meta{font-size:13px;font-weight:510;gap:10px;white-space:nowrap}
 .game-card .game-meta span{gap:6px}
 .game-card .game-meta svg{width:15px;height:15px}
+.game-card .game-meta span span{display:inline}
+.game-card .card-accessibility{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.game-card .tile-preset{display:block;color:var(--lime);font-size:13px;line-height:1.35;font-weight:640;margin:0 0 11px;text-wrap:pretty}
+.gear-badge,.preview-badges>span{display:inline-flex;align-items:center;gap:5px;font-weight:610;white-space:nowrap}
+.gear-badge svg.lucide,.preview-badges svg.lucide{width:14px;height:14px}
+.game-card .gear-badge{position:absolute;z-index:1;top:12px;left:12px;background:#15151add;color:white;
+  padding:6px 9px;border-radius:9px;font-size:12px;line-height:1.2}
+:is(.rows,.compact) .art .gear-badge{top:5px;left:5px;padding:5px;border-radius:7px}
+:is(.rows,.compact) .gear-badge span{display:none}
+.game-details .game-meta{margin:13px 0 10px}
+.preview-badges{display:flex;flex-wrap:wrap;gap:6px}
+.preview-badges>span{padding:5px 9px;border-radius:8px;background:#ffffff0b;color:var(--light);font-size:13px}
+.game-details p.matched-preset{color:#d1d1d6;font-size:14px;margin-top:12px}
+.matched-preset b{color:var(--lime);font-weight:550}
+.sample-challenge{border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-top:16px;background:#ffffff04}
+.sample-challenge strong{display:block;font-size:13px;font-weight:610;color:var(--lime);margin-bottom:4px}
+.sample-challenge p{color:var(--light);text-wrap:pretty}
+.game-details .launch-from-preview{gap:8px}
+.game-details .launch-from-preview button{font-size:14px;padding-inline:11px;white-space:nowrap}
+.game-details .launch-from-preview svg{width:16px}
+.game-details .launch-from-preview .join-host{background:#ffffff0f}
 .game-card .bookmark,.game-card .host-now{
   position:absolute;right:13px;top:13px;width:35px;height:35px;z-index:1;
   background:#16151f55;backdrop-filter:blur(14px);border-radius:50%;color:white
@@ -175,6 +209,11 @@
 @container(max-width:244px){
   .posters .game-meta em{display:none}
   .posters .card-copy h3{font-size:20px}
+}
+@container(min-width:215px) and (max-width:255px){
+  .posters .game-meta{gap:9px}
+  .posters .game-meta i{display:none}
+  .posters .game-meta span{gap:4px}
 }
 .rows,.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
 .rows .game-card,.compact .game-card{border-radius:14px}
@@ -307,12 +346,13 @@
   .catalog-nav,.catalog-nav .nav-main{gap:10px}
   .catalog-controls{gap:6px}
   .catalog-controls .size-filter{padding:0 7px;gap:2px}
-  .catalog-controls .catalog-search svg:first-child{display:none}
+  .catalog-controls .catalog-search>svg:first-child{display:none}
   .catalog .surprise{padding-inline:8px;font-size:12px}
   .catalog-intro p{font-size:13px}
   .shelf-heading h2{font-size:19px}
 }
-@container(max-width:202px){
+@container(max-width:214px){
+  .game-card .art .gear-badge{left:8px;top:8px;font-size:11px;padding:5px 7px}
   .posters .card-copy{padding:0 11px 18px}
   .posters .card-copy h3{font-size:18px}
   .posters .card-copy p{font-size:12.5px;line-height:1.35}
@@ -324,12 +364,21 @@
   .posters .bookmark{top:7px}
   .posters .host-now{bottom:8px}
 }
-@container(max-width:161px){
+@container(max-width:192px){
   .posters .card-copy{padding-inline:9px;padding-bottom:11px}
   .posters .card-copy h3{font-size:17px}
   .posters .card-copy p{margin-bottom:10px;font-size:12px}
   .posters .game-meta{display:grid;justify-items:start;gap:2px}
+  .posters .game-meta em{display:inline}
+  .posters .game-meta i{display:none}
   .posters .bookmark{width:34px;height:34px}
+}
+@container(max-width:211px){
+  .posters .gear-badge:has(.lucide-captions) span{display:none}
+}
+@container(max-width:159px){
+  .posters .gear-badge span{display:none}
+  .posters .game-meta em{display:none}
 }
 @container(max-width:420px){
   .rows .cover{gap:12px;padding:10px 49px 10px 10px}
@@ -348,6 +397,12 @@
   .rows .cover,.compact .cover{gap:9px}
   .rows .art{width:23%}
   .rows .card-copy p{font-size:12.5px}
+}
+@container(max-width:321px){
+  .compact .game-meta i{display:none}
+  .compact .game-meta span{gap:4px}
+  .compact .game-meta{font-size:11.5px}
+  .compact .art{width:50px}
 }
 
 /* Keep the search and join controls usable with both optional account buttons. */
@@ -386,4 +441,71 @@
 @media(min-width:456px) and (max-width:760px){
   .library-header .cast-button span{display:inline}
   .library-header .cast-button{padding-inline:9px}
+}
+
+/* Find a game without stepping through a wizard. */
+.library dialog.pick-for-us{width:min(490px,94vw)}
+.finder-group{display:flex;align-items:center;justify-content:space-between;min-height:42px}
+.finder-group>span,.pick-for-us legend{font-weight:620;font-size:16px;letter-spacing:-.03em}
+.pick-for-us fieldset{padding:0;border:none;min-width:0;margin:14px 0 0}
+.pick-for-us legend{padding:0;margin-bottom:8px}
+.pick-for-us .game-time.finder-moods{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick-for-us section{margin-top:19px;border-top:1px solid var(--line);padding-top:12px}
+.pick-for-us .finder-group h3{margin:0}
+.finder-refresh{color:var(--lime);font-size:14px;min-height:42px}
+.finder-refresh svg.lucide{width:15px;height:15px}
+.finder-list{display:grid;gap:8px;margin-top:6px}
+.finder-list button{display:flex;align-items:center;justify-content:flex-start;gap:13px;
+  border:1px solid var(--line);border-radius:13px;text-align:left;background:#ffffff06;padding:10px}
+.pick-for-us .finder-list .game-art{width:74px;height:72px;flex-shrink:0;border-radius:8px}
+.finder-list button>span{display:grid;gap:3px}
+.finder-list button>span>span{font-size:13px;color:#c5c5ce;font-weight:450;text-wrap:pretty}
+.finder-list strong{font:730 17px/1.26 var(--display);letter-spacing:-.03em}
+.finder-list small{display:flex;gap:4px;align-items:center;font-size:12px;color:#d9d9df;font-weight:490;margin-top:4px;white-space:nowrap}
+.finder-list small svg.lucide{width:13px;height:13px}
+.finder-list small svg+svg{margin-left:7px}
+.finder-list button>svg{margin-left:auto;color:var(--text)}
+.pick-for-us section p{font-size:13px;margin-top:10px;line-height:1.45}
+.pick-for-us section .secondary{margin-top:16px;width:100%}
+@media(hover:hover){
+  .finder-list button:hover{border-color:var(--line-hi);background:#ffffff0f}
+  .finder-list button:hover>svg{color:var(--lime)}
+  .catalog .catalog-controls .family-mode:hover{background:none;color:white}
+}
+@media(max-width:700px){
+  .instant-room{gap:7px}
+  .instant-room button{padding-inline:12px;font-size:13px;gap:5px;min-height:40px}
+  .instant-room .secondary{width:40px;padding:0}
+  .instant-room .secondary span{display:none}
+  .catalog .catalog-controls .find-game,.catalog .family-mode,.family-lock{font-size:13px;gap:7px}
+  .catalog .catalog-controls .find-game{padding-inline:12px}
+}
+@media(max-width:520px){
+  .pick-for-us .dialog-content{padding-inline:17px}
+  .pick-for-us .game-time button{font-size:13px;min-width:0;height:40px}
+  .finder-list button{gap:10px;padding:9px}
+  .pick-for-us .finder-list .game-art{width:61px;height:65px}
+  .finder-list button>svg{width:16px}
+  .finder-list strong{font-size:16px}
+}
+@media(max-width:404px){
+  .catalog-intro h1{font-size:clamp(23px,7vw,28px)}
+  .instant-room button{padding-inline:9px}
+  .instant-room .primary svg{display:none}
+  .game-details .launch-from-preview button{padding-inline:8px;font-size:13px}
+  .game-details .launch-from-preview svg{display:none}
+}
+@media(max-width:365px){
+  .catalog .catalog-controls .find-game{padding-inline:8px;gap:4px}
+  .catalog .family-mode,.family-lock{font-size:12px;gap:5px}
+  .instant-room button{font-size:12px;min-height:38px}
+  .instant-room .secondary{width:38px}
+  .game-details .dialog-content,.pick-for-us .dialog-content{padding-inline:12px}
+  .game-details .launch-from-preview{gap:5px}
+  .game-details .launch-from-preview button{padding-inline:6px;font-size:12px}
+  .game-details .dialog-heading{gap:4px}
+  .game-details .dialog-heading h2{font-size:20px}
+  .finder-list button>svg{display:none}
+  .pick-for-us .game-time{gap:5px}
+  .pick-for-us .game-time button{font-size:12px}
 }

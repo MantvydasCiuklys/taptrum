@@ -1,7 +1,9 @@
 import {useLayoutEffect,useRef,useState} from 'react'
-import {Bookmark,MinusCircle,ArrowDown, ArrowRight, ArrowUp, Check, ChevronRight, Crown, Heart, ListMusic, ListPlus, Plus, Search, Shuffle, Trophy, X} from 'lucide-react'
+import {Bookmark,MinusCircle,ArrowDown, ArrowRight, ArrowUp, Check, ChevronRight, Crown, Heart, ListMusic, ListPlus, Plus, Search, Shuffle, Trophy, Users, X} from 'lucide-react'
+import {Awards,TournamentPanel,TournamentResult} from './GameNight'
 import {Modal,ModalTitle} from './Dialog'
 import {Face, type Props} from './players'
+import {roomAllows} from '../shared/family.mjs'
 import {GameArt} from './GameArt'
 import {games,isTeam} from './games'
 import {searchGames} from './discovery'
@@ -9,6 +11,8 @@ import type {Game,Room} from './protocol'
 import './night.css'
 
 import Lineups from './Lineups.tsx'
+import ErrandButton from './Errands'
+import {LineupArrival,ShareLineup} from './LineupSharing'
 import {MAX,connected,lengthOf,minutes,durationText} from './lineups'
 const admin=(room:Room)=>room.me==='host'||room.me===room.remote
 
@@ -17,7 +21,8 @@ function Standings({room}:{room:Room}){
   const leaders=room.players.filter(p=>!p.left).sort((a,b)=>(wins[b.id]||0)-(wins[a.id]||0))
   const most=wins[leaders[0]?.id]||0
   return <div className="standings">
-    <p>Finish first with at least one point to earn a win. Tied leaders each get a win.</p>
+    <TournamentResult room={room}/>
+    <p>Finish first with at least one point to earn a win. Tied leaders can share a win or play sudden death.</p>
     <div className="night-scores">
       {leaders.map(p=><div key={p.id} className={p.id===room.me?'mine':''}>
         <Face player={p} small/>
@@ -25,6 +30,7 @@ function Standings({room}:{room:Room}){
         <b>{wins[p.id]||0}</b><span>{wins[p.id]===1?'win':'wins'}</span>
       </div>)}
     </div>
+    <Awards room={room}/>
     <h3>Recently played</h3>
     <div className="night-history">
       {results.map(result=>{
@@ -34,14 +40,16 @@ function Standings({room}:{room:Room}){
           names.length?names.join(', ')+(departed>0?' + '+departed+' more':''):
           departed>1?'Winners left':departed===1?'Winner left':'No winner'
         return <div key={result.number}>
-          <GameArt id={result.game}/><strong>{games[result.game].title}</strong><span>{label}</span>
+          <GameArt id={result.game}/><strong>{games[result.game].title}</strong><span>{label}
+            {result.clubWinner!=null&&<small className="cup-history">{result.clubWinner<0?'Both teams':result.clubWinner?'Blue':'Gold'} +1</small>}
+          </span>
         </div>
       })}
     </div>
   </div>
 }
 
-type Pane='queue'|'standings'|'skips'|'lists'|'mix'
+type Pane='queue'|'standings'|'teams'|'skips'|'lists'|'mix'
 function Queue({room,busy,action,view,open}:Props&{view:Pane;open:(p:Pane)=>void}){
   const {queue,nomination}=room
   const skip=view==='skips'
@@ -51,7 +59,7 @@ function Queue({room,busy,action,view,open}:Props&{view:Pane;open:(p:Pane)=>void
   const results=useRef<HTMLDivElement>(null)
   const lineup=useRef<HTMLDivElement>(null)
   const target=useRef<{games:Game[];row:number;button?:'up'|'down'|'remove'}|null>(null)
-  const ids=searchGames(query)
+  const ids=searchGames(query).filter(id=>roomAllows(room,id))
   const count=connected(room)
   const full=queue.length>=MAX
   const votes=(id:Game)=>room.suggestions.find(s=>s.game===id)?.votes??0
@@ -116,6 +124,7 @@ function Queue({room,busy,action,view,open}:Props&{view:Pane;open:(p:Pane)=>void
     </div>:<p>{control?'Pick up to six games or use Quick mix.':'The host hasn’t added any games yet.'}</p>}
     <div className="lineup-actions">
       {control&&<button className="secondary small" onClick={()=>open('lists')}><Bookmark/>Saved lineups</button>}
+      {control&&<ShareLineup room={room} ids={queue} includeOption/>}
       {room.me!=='host'&&<button className="secondary small" onClick={()=>open('skips')}><MinusCircle/>Skip tonight{room.skipped?.length?' · '+room.skipped.length:''}</button>}
     </div>
     </>}
@@ -166,6 +175,7 @@ export function NightButton(props:Props){
   const close=()=>setPanel(null)
   const done=(finish:()=>void)=><button className="primary night-done" onClick={finish}>Done<Check/></button>
   return <>
+    <LineupArrival family={!!room.family}/>
     <button className="secondary small open-night" aria-label={control?'Game queue':'Suggest a game'}
       onClick={()=>setPanel('queue')}>
       {control?<ListPlus/>:selected?<Check/>:<Heart/>}
@@ -178,14 +188,15 @@ export function NightButton(props:Props){
       <ModalTitle>Skip tonight</ModalTitle>
       <Queue {...props} view={panel} open={setPanel}/>
     </Modal>:panel&&<Modal className="night planner" close={close} pinned tools={<>
-      {room.night.played>0&&<div className="night-tabs">
+      <div className="night-tabs">
         <button aria-pressed={panel==='queue'} onClick={back}><ListMusic/>Queue</button>
-        <button aria-pressed={panel==='standings'} onClick={()=>setPanel('standings')}><Trophy/>Standings</button>
-      </div>}
+        {(room.phase==='lobby'||room.night.tournament)&&<button aria-pressed={panel==='teams'} onClick={()=>setPanel('teams')}><Users/>Teams</button>}
+        {room.night.played>0&&<button aria-pressed={panel==='standings'} onClick={()=>setPanel('standings')}><Trophy/>Standings</button>}
+      </div>
       {done(close)}
     </>}>
       <ModalTitle>Game night</ModalTitle>
-      {panel==='queue'?<Queue {...props} view={panel} open={setPanel}/>:<Standings room={room}/>}
+      {panel==='queue'?<Queue {...props} view={panel} open={setPanel}/>:panel==='teams'?<TournamentPanel {...props}/>:<Standings room={room}/>}
     </Modal>}
   </>
 }
@@ -206,8 +217,11 @@ export function NightSummary(props:Props){
     {!next&&latest&&control&&<span className="guest-pick">{latest.votes} {latest.votes===1?'vote':'votes'} for {games[latest.game].title}</span>}
     <div>
       <NightButton {...props}/>
-      {room.night.played>1&&<button className="text-button" onClick={()=>setShow(true)}><Trophy/>Standings<ChevronRight/></button>}
+      {(room.night.played>1||!!room.night.awards?.length)&&<button className="text-button" onClick={()=>setShow(true)}>
+        <Trophy/>{room.night.awards?.length?'Standings & awards':'Standings'}<ChevronRight/>
+      </button>}
     </div>
+    {room.errands&&<ErrandButton {...props}/>}
     {show&&<Modal className="night" close={()=>setShow(false)} pinned>
       <ModalTitle>Tonight’s standings</ModalTitle>
       <Standings room={room}/>

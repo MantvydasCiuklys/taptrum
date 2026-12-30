@@ -2,10 +2,20 @@ import {games, gameIds} from './games'
 import {gameLines} from './gameLines'
 import {fits, needs, type Need, type Options} from './filters'
 import {customGames} from '../shared/custom.mjs'
-import type { Game } from './protocol'
+import {isFamilyGame,isFamilyTopic} from '../shared/family.mjs'
+import type { Difficulty,Game } from './protocol'
+
+export type LaunchOptions={topics?:string[];difficulty?:Difficulty;rounds?:number;pace?:number;family?:boolean;playHere?:boolean;lineup?:Game[]}
 
 // Use the words a group might actually say while picking a game.
-const synonyms:Partial<Record<Game,string>>={
+const synonyms:Record<Game,string>={
+  brain:'same brain one word hints clues cancel duplicates decode cooperative together guess mind',
+  receipt:'odd receipt real price guess cost estimation shopping numbers fake bids bluff funny facts',
+  soundbooth:'sound effects mouth noises recording microphone voice dubbing audio sounds vote funny',
+  alibi:'two suspects detective interrogation stories crime secret roles lie friends questions match bluff social deduction',
+  auction:'auction bid bidding mystery box items clues hidden value coins strategy secret price',
+  potato:'hot potato bomb tap category quick pass speed elimination timed reaction handoff',
+  story:'one word story storytelling improv chain hidden goals creative objectives secret funny',
   flip:'forehead heads up headups headsup charades reverse guess clues tilt one phone pass and play accents voices impressions movies celebrities animals sports',
   callback:'charades act acting memory gestures recall animal guessing scene describe improv mime fishbowl celebrity party two passes',
   link:'link the pair secret clue writing ideas connect match association words hints pairs locations places riddle guessing',
@@ -49,7 +59,7 @@ const synonyms:Partial<Record<Game,string>>={
   spotlight:'friendship quiz who knows me best know friends bff couples date night hot seat predictions preferences would',
   atlas:'geography cities capital capital city capitals cities world map countries geoguess guessing places atlas travel globetrotter pin',
   jobs:'improv pitch sell object items presentation public speaking icebreaker advertisement sales product performance',
-  press:'double stamp pairs duo shared sharing same phone shape pattern match puzzle partner colors colours timing controller gamepad',
+  press:'double stamp pairs duo shared sharing same one phone shape pattern match puzzle partner colors colours timing controller gamepad',
   train:'whodunit detective mystery suspects evidence deduction social investigation puzzle logic cooperative co op coop train station clue solve escape room',
   table:'secret role hidden roles allies seat swap trade negotiate negotiation deal dinner bluff talk strategy',
   vault:'family kids children junior odd but true weird facts fun surprising strange unusual nba basketball history science team quiz trivia trust questions wager bank vote gamble risk reward pot streak cooperative specialist knowledge',
@@ -69,6 +79,60 @@ const synonyms:Partial<Record<Game,string>>={
 }
 function normalize(text:string){
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+}
+
+// Only category names belong in the search index. The questions stay on
+// the server, and the 18+ pack requires an explicit lobby selection.
+const categories:Partial<Record<Game,string>>={
+  flip:'Actions|Animals|Celebrities|Movies|Objects|Sports|Voices & accents',
+  potato:'Kitchen|Nature|Geography|Games & music|Everyday things|Words & numbers',
+  auction:'Real auctions|Mystery boxes',
+  receipt:'Fine art|Collector sales|Tech launches|Web addresses|Sports cards|Rare finds',
+  brain:'Wild things|Wings & waves|Snack break|Sweet tooth|At home|In your bag|Out & about|On the move|Dress up|Great outdoors|After hours|Tall tales',
+  mood:'At work|Celebrations|Everyday chaos|Food & drink|Friends|Hot takes|Travel|What if?',
+  quiz:'Airports|Albums|Animals|Bands|Books|Born the same year|Capitals|Chart hits|Chemistry|Culture|Directors|Dogs|Everyday objects|Family|Famous people|Food|Football|Formula 1|General knowledge|History|Human body|Internet domains|Islands|Jobs|Landmarks|Language|Literature|Mountains & lakes|Movies|Music|NBA|Nature|Nobel Prizes|Odd but true|Olympics|Oscars|Plants & materials|Puzzles|Science|Screen|Sport|TV shows|US cities|Video games|Vocabulary|Word meanings|World|World cities|World food|World travel',
+  imposter:'Around the house|Around town|At a party|At a wedding|At school|At the airport|At the fair|At the movies|Awkward moments|Bad luck|Birds|Body parts|Camping|Cities|Drinks|Fruit|Getting around|Group chat|In the garden|In the kitchen|In your closet|Jobs|Little joys|Midnight snacks|Music|Myth and magic|Office life|On the farm|On the menu|On vacation|Pet antics|Pet peeves|Sea life|Space|Special events|Sports|Superpowers|Sweet treats|Technology|The great outdoors|Things you hear|Tools|Toys and games|Vegetables|Whodunit?|Wild animals|Wild weather|World landmarks',
+  draw:'Animals|Art & music|At home|Body & style|Food & drink|Junior|Nature|Out & about|People & fantasy|Silly scenes|Sports & toys|Tools & tech',
+  identity:'Animals|Bands & Duos|Celebrities|Film Directors|Folklore|Football|Historical Figures|Jobs|Literature|Movie Celebrities|Music|Myths|NBA|Olympians|Scientists & Inventors|Sports|TV Stars|Writers & Artists',
+  atlas:'Africa|Asia|Europe|North America|Oceania|South America',
+  spotted:'At a party|At dinner|Family visit|Game night',
+  setlist:'Connections|Life|Sound|Titles & words',
+  tales:'Experiences|Favorites|Growing up|Quirks',
+  rank:'Everyday|Showtime|Survival|What if?',
+  intro:'Classical · 1700s|Classical · 1800s|Folk & traditional|Holiday favorites|Sing-alongs',
+}
+const topicAliases:Record<string,string[]>={
+  'Real auctions':['real sales','real items'],'Mystery boxes':['mystery box','mystery items'],
+  'Sports cards':['trading cards'],'Web addresses':['domain names','domains'],'Tech launches':['tech prices'],
+  NBA:['basketball','n b a'], Football:['soccer'],'Formula 1':['f1','formula one'],Sport:['sports'],
+  Movies:['cinema','films','movie','film'],'TV shows':['television','tv'],'Video games':['gaming','video game'],
+  'Movie Celebrities':['movie stars','film stars','actors'],'Celebrities':['celebs','celebrity'],
+  'Famous people':['celebrities','celebs','celebrity'],'General knowledge':['classic trivia','general trivia'],
+  'Historical Figures':['history','historic figures'],'Scientists & Inventors':['scientists','inventors'],
+  'World travel':['travel'],'Food & drink':['food','drinks'], Family:['kids','children'],Junior:['kids','children'],
+  'Wild animals':['animals'],'Voices & accents':['accents','voices'],'Silly scenes':['silly'],
+  'Holiday favorites':['holiday','christmas'],'Folk & traditional':['folk'],'Sing-alongs':['singalong'],
+}
+const levelAliases:Record<string,Difficulty>={
+  adaptive:'adaptive',dynamic:'adaptive',
+  hard:'hard',difficult:'hard',expert:'hard',tough:'hard',challenging:'hard',
+  easy:'easy',beginner:'easy',simple:'easy',medium:'medium',normal:'medium',intermediate:'medium',mixed:'mixed',
+}
+export function publicTopics(id:Game){
+  return categories[id==='vault'?'quiz':id]?.split('|')??[]
+}
+function topicNames(id:Game){
+  return publicTopics(id).flatMap(name=>{
+    const variants=[normalize(name),normalize(name.replace(/&/g,' and ')),...topicAliases[name]??[]]
+    return [...new Set(variants)].map(text=>({name,text}))
+  }).sort((a,b)=>b.text.length-a.text.length)
+}
+
+export function presetLabel(options?:LaunchOptions,full=false){
+  const level=options?.difficulty
+  const topics=options?.topics
+  const subject=topics?.length?(full?topics.join(' · '):topics[0]+(topics.length>1?' +'+(topics.length-1):'')):''
+  return [level?level[0].toUpperCase()+level.slice(1):'',subject].filter(Boolean).join(' · ')
 }
 
 // A number needs context. "2 truths 1 lie" and "50/50" are game names to players.
@@ -107,8 +171,11 @@ export function parseDiscovery(query:string):Options & {text:string}{
     if(rest!==text)selected.push(key)
     text=rest
   }
-  text=text.replace(/\b(?:party )?games?\b(?! show)/g,' ')
-  if(size||maxMinutes||selected.length)text=text.replace(/\b(?:and|or|for|with|required|needed)\b/g,' ')
+  text=text.replace(/\b(?:party )?games?\b(?! (?:show|night|(?:and )?music))/g,(word,offset)=>/(?:video|toys and) $/.test(text.slice(0,offset))?word:' ')
+    .replace(/^(?:i want |we want |can we |lets |please )?(?:to )?(?:play |find |show me |give me |suggest )/,'')
+    .replace(/^something /,'')
+    .replace(/^(?:something|all)\s*$/,'')
+  if(size||maxMinutes||selected.length)text=text.replace(/\b(?:and(?! games)|or|for|with|required|needed)\b/g,' ')
   return {text:normalize(text),size,maxMinutes,needs:selected}
 }
 
@@ -120,7 +187,7 @@ const index=gameIds.map(id=>{
   const aliases=[synonyms[id],!game.seconds?'untimed':'',game.min===1?'solo':'',
     customGames.includes(id)?'custom packs own prompts':''].join(' ')
   const fields=[title,game.tags.join(' '),aliases,game.line+' '+gameLines[id],game.rules].map(field=>normalize(field).split(' '))
-  return {id,title,fields}
+  return {id,title,fields,topics:topicNames(id)}
 })
 
 const skip=new Set(['the','is','a','an','game','games','with','for','and'])
@@ -133,25 +200,91 @@ function relevance(fields:string[][],term:string){
   return term.length>=3&&fields.slice(1,3).some(words=>words.some(word=>word.startsWith(term)))?1:0
 }
 
-export function matchGames(keywords:string){
+export function discoveryResults(keywords:string,family=false){
   const text=keywords
     .replace(/\b(?:(?:no|without)(?: a)? (?:timer|time limit|clock)|timer free)\b/g,'untimed')
     .replace(/\bsingle player\b/g,'solo')
-  const parts=text.split(' ').filter(word=>word&&!skip.has(word))
-  if(!parts.length)return gameIds
+    .replace(/\b(?:single|shared|1) (?:phone|device|screen)\b/g,'one phone')
+    .replace(/\bone (?:device|screen)\b/g,'one phone')
+    .replace(/\b(?:share|sharing) (?:a |one )?phone\b/g,'one phone')
+  const settings:Partial<Record<Game,LaunchOptions>>={}
+  if(!text)return {ids:family?gameIds.filter(isFamilyGame):gameIds,settings}
+  const level=text.match(/\b(easy|beginner|simple|medium|normal|intermediate|hard|difficult|expert|tough|challenging|mixed|adaptive|dynamic)\b(?: (?:mode|difficulty|level))?/)
+  const difficulty=level?levelAliases[level[1]]:undefined
+  const singlePhone=/\bone phone\b/.test(text)
+  const base=(level?text.replace(level[0],' '):text).replace(/\b(?:on |using )?one phone(?: only)?\b/g,' ')
   const results:{id:Game;score:number}[]=[]
-  for(const {id,title,fields} of index){
+  for(const {id,title,fields,topics} of index){
+    if(family&&!isFamilyGame(id))continue
+    if(singlePhone&&id!=='flip'&&id!=='press')continue
+    if(difficulty&&id!=='quiz'&&id!=='vault')continue
+    let remaining=' '+base+' '
+    const selection=new Map<string,number>()
+    // Match full words, longest topics first. “World cities” is a single
+    // deck, while “NBA and science” intentionally combines two of them.
+    for(const {name,text:subject} of topics){
+      const needle=' '+subject+' '
+      const position=remaining.indexOf(needle)
+      if(position>=0){
+        remaining=remaining.replace(needle,' '.repeat(needle.length))
+        if(!selection.has(name))selection.set(name,position)
+      }
+    }
+    const selected=[...selection.keys()].sort((a,b)=>selection.get(a)!-selection.get(b)!)
+    if(id==='spotted'&&selected.length>1)continue
+    if(family&&selected.some(name=>!isFamilyTopic(id,name)))continue
+    if(selection.size||difficulty)remaining=remaining.replace(/\b(?:on|about|in|or|category|topics?|difficulty|please)\b/g,' ')
+    const parts=remaining.split(' ').filter(word=>word&&!skip.has(word))
     const scores=parts.map(word=>relevance(fields,word))
     if(scores.includes(0))continue
-    const bonus=title===text?100:title.startsWith(text)?15:0
+    if(difficulty||selection.size)settings[id]={
+      ...(difficulty?{difficulty}:{}),...(selection.size?{topics:selected}:{}),
+    }
+    const bonus=(title===text?100:title.startsWith(text)?15:0)+(selection.size?9:0)
     results.push({id,score:scores.reduce((sum,value)=>sum+value,bonus)})
   }
-  return results.sort((a,b)=>b.score-a.score).map(item=>item.id)
+  return {ids:results.sort((a,b)=>b.score-a.score).map(item=>item.id),settings}
+}
+
+export function matchGames(keywords:string){
+  return discoveryResults(keywords).ids
 }
 
 export function searchGames(query:string){
   const options=parseDiscovery(query)
   return options.size>12?[]:matchGames(options.text).filter(id=>fits(id,options))
+}
+
+// Suggest a correction on an empty search only. Never change somebody’s
+// requested game or topic automatically.
+const searchWords=new Set([
+  ...index.flatMap(item=>item.fields.slice(0,3).flat()),
+  ...index.flatMap(item=>item.topics.flatMap(topic=>topic.text.split(' '))),
+  ...Object.keys(levelAliases),
+])
+function nearMatch(a:string,b:string){
+  if(Math.abs(a.length-b.length)>1)return false
+  let i=0
+  while(i<a.length&&a[i]===b[i])i++
+  if(a.length!==b.length)return a.slice(i+Number(a.length>b.length))===b.slice(i+Number(b.length>a.length))
+  return a.slice(i+1)===b.slice(i+1)||
+    a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2)
+}
+export function spellingSuggestion(query:string,family:boolean){
+  if(query.length>120)return
+  const words=normalize(query).split(' ')
+  for(let i=0;i<words.length;i++){
+    const word=words[i]
+    if(word.length<4||searchWords.has(word))continue
+    for(const candidate of searchWords){
+      if(candidate.length<4||!nearMatch(word,candidate))continue
+      const next=words.slice()
+      next[i]=candidate
+      const suggestion=next.join(' ')
+      const options=parseDiscovery(suggestion)
+      if(discoveryResults(options.text,family).ids.some(id=>fits(id,options)))return suggestion
+    }
+  }
 }
 
 export function suggestion(ids:Game[],last?:Game){

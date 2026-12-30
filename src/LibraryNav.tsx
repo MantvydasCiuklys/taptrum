@@ -17,12 +17,13 @@ type Props={
   count:(name:string)=>number
   hasPlayed:boolean
   hasHidden:boolean
+  family?:boolean
 }
-export default function LibraryNav({tag,select,count,hasPlayed,hasHidden}:Props){
+export default function LibraryNav({tag,select,count,hasPlayed,hasHidden,family}:Props){
   const browse:Destination[]=[['Discover',Compass],['All games',Grid2X2],['Saved',Bookmark]]
   if(hasPlayed)browse.push(['Recently played',Clock3])
   browse.push(['New games',Sparkles])
-  const other:Destination[]=[['Custom packs',Boxes]]
+  const other:Destination[]=family?[]:[['Custom packs',Boxes]]
   if(hasPlayed)other.push(['Unplayed',Lightbulb])
   if(hasHidden)other.push(['Hidden',EyeOff])
   const menu=[...categories,...browse.slice(3),...other]
@@ -40,7 +41,7 @@ export default function LibraryNav({tag,select,count,hasPlayed,hasHidden}:Props)
       <h2>Categories</h2>
       {categories.map(link)}
     </div>
-    <div className="nav-extra">{other.map(link)}</div>
+    {!!other.length&&<div className="nav-extra">{other.map(link)}</div>}
     <Picker className={'nav-more'+(activeMenu?' active':'')} label="Game category"
       value={tag} caption={activeMenu?tag:'Categories'} icon={<Gamepad2/>} onChange={select}
       options={menu.map(([name])=>({value:name,label:name}))}/>

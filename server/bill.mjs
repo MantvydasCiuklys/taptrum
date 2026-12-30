@@ -1,11 +1,13 @@
 import { randomInt, shuffle, take } from './deal.mjs'
 import { filmTitles } from './double-bill.mjs'
+import { tournamentCrews } from './tournament.mjs'
 import { check, cleanText } from './validation.mjs'
 
-function splitCrews(players) {
-  const ids = shuffle(players.map(player => player.id))
+function splitCrews(room) {
+  const ids = shuffle(room.players.map(player => player.id))
   const split = Math.floor((ids.length + randomInt(2)) / 2)
-  return [ids.slice(0, split), ids.slice(split)].map(members => ({
+  const sides = tournamentCrews(room) ?? [ids.slice(0, split), ids.slice(split)]
+  return sides.map(members => ({
     members, rotation: [...members], score: 0,
   }))
 }
@@ -26,7 +28,7 @@ function nextDirector({ rotation }, players) {
 }
 
 export function billDeal(room) {
-  if (room.round === 1) room.billTeams = splitCrews(room.players)
+  if (room.round === 1) room.billTeams = splitCrews(room)
   const pictures = take(room, 6).map(picture => picture.id)
   // Choose targets independently of deal order, which the host saves.
   const targets = shuffle(pictures.map((_, index) => index))

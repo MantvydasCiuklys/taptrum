@@ -1,7 +1,11 @@
-import {Bookmark, Play} from 'lucide-react'
-import {GameArt,GameMeta} from './GameArt'
+import {Bookmark,Captions,Clock3,Mic,Play,Smartphone,Users,Volume2} from 'lucide-react'
+import {GameArt} from './GameArt'
 import {games} from './games'
 import {gameLines} from './gameLines'
+import {minutes} from './filters'
+import {profiles,bestWith} from './gameProfiles'
+import {challengeFor} from './previewChallenges'
+import {presetLabel,type LaunchOptions} from './discovery'
 import type {Game} from './protocol'
 import type {CSSProperties} from 'react'
 
@@ -12,22 +16,53 @@ type Props={
   busy:boolean
   changing:boolean
   priority:boolean
+  settings?:LaunchOptions
   preview:()=>void
   choose:()=>void
   save:()=>void
 }
 
-export function GameTile({id,saved,players,busy,changing,priority,preview,choose,save}:Props){
+function EquipmentBadge({id}:{id:Game}){
+  const {equipment}=profiles[id]
+  if(!equipment)return null
+  const Icon=equipment==='Sound on'?Volume2:equipment==='Mic & sound'?Mic:equipment==='Audio optional'?Captions:Smartphone
+  return <span className="gear-badge" title={equipment}><Icon/><span>{equipment}</span></span>
+}
+
+export function PreviewDetails({id,settings}:{id:Game;settings?:LaunchOptions}){
+  const label=presetLabel(settings,true)
+  return <>
+    <div className="preview-badges">
+      <span><Users/>Best with {bestWith(id)}</span>
+      <EquipmentBadge id={id}/>
+    </div>
+    {label&&<p className="matched-preset">Starts with <b>{label}</b></p>}
+    <div className="sample-challenge">
+      <strong>Example challenge</strong>
+      <p>{challengeFor(id,settings)}</p>
+    </div>
+  </>
+}
+
+export function GameTile({id,saved,players,busy,changing,priority,preview,choose,save,settings}:Props){
   const game=games[id]
   const action=(changing?'Choose ':'Host ')+game.title
-  return <article className="game-card" style={{'--art-color':game.color} as CSSProperties}>
+  const preset=presetLabel(settings)
+  return <article className="game-card" data-game={id} style={{'--art-color':game.color} as CSSProperties}>
     <button className="cover" title="Preview rules and try a round" aria-label={'Preview '+game.title} aria-haspopup="dialog" onClick={preview}
       aria-describedby={'game-'+id+'-summary game-'+id+'-meta'}>
-      <div className="art"><GameArt id={id} priority={priority}/></div>
+      <div className="art"><GameArt id={id} priority={priority}/><EquipmentBadge id={id}/></div>
       <div className="card-copy">
         <h3>{game.title}</h3>
         <p id={'game-'+id+'-summary'}>{gameLines[id]}</p>
-        <div id={'game-'+id+'-meta'}><GameMeta id={id} players={players}/></div>
+        <div id={'game-'+id+'-meta'}>
+          {preset&&<span className="tile-preset">{preset}</span>}
+          <div className="game-meta">
+            <span title={game.min+'–12 players'}><Users/><span>Best<em> with</em> {bestWith(id)}</span></span>
+            <i/><span><Clock3/>{players&&game.seconds?minutes(id,players)+' min':game.duration}</span>
+            <span className="card-accessibility">{game.min}–12 players. {profiles[id].equipment}</span>
+          </div>
+        </div>
       </div>
     </button>
     <button className="bookmark" title={saved?'Remove from saved':'Save game'} aria-pressed={saved}

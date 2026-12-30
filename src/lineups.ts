@@ -1,4 +1,5 @@
 import {games,gameIds,isTeam} from './games'
+import {roomAllows} from '../shared/family.mjs'
 import type {Game,Room} from './protocol'
 import {restore,store} from './preferences'
 import {hiddenGames,meets,minutes,needs} from './filters'
@@ -38,8 +39,8 @@ export function durationText(n:number,prefix=''){
 }
 export function alternatives(room:Room,playing:Game[],hidden=hiddenGames()){
   const count=connected(room)
-  const exclude=new Set([room.game,...room.queue,...playing,...hidden,...(room.excluded??[])])
-  return gameIds.filter(id=>!exclude.has(id)&&(!count||games[id].min<=count))
+  const exclude=new Set([room.unpicked?undefined:room.game,...room.queue,...playing,...hidden,...(room.excluded??[])])
+  return gameIds.filter(id=>roomAllows(room,id)&&!exclude.has(id)&&(!count||games[id].min<=count))
 }
 
 // Make a short varied set. Suggestions get first choice, contemporary repeats

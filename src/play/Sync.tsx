@@ -1,8 +1,59 @@
+import {useState} from 'react'
 import {useDraft} from './useDraft'
-import {Send} from 'lucide-react'
+import {Check,Merge,Send,Undo2} from 'lucide-react'
+import {Modal,ModalTitle} from '../Dialog'
 import {Face, type Props} from '../players'
 import {Prompt,Hint} from './controls'
 import {Responses} from './Party'
+import './social-rounds.css'
+
+function Review({room,busy,action}:Props){
+  const [dialog,open]=useState<{resume:boolean}>()
+  const [selection,select]=useState<{revision:number;indexes:number[]}>()
+  const revision=room.matchRevision??0
+  const indexes=selection?.revision===revision?selection.indexes:[]
+  const groups=room.matches??[]
+  const count=groups.reduce((n,group,index)=>n+(indexes.includes(index)?group.ids.length:0),0)
+  const canEdit=!room.display&&(room.practice?room.me!=='host':room.me==='host'||room.me===room.remote)
+  if(!canEdit||(!room.canUndoMatch&&groups.length<2))return null
+  function show(){
+    select(undefined)
+    if(room.flow&&room.endAt&&!room.flow.held){
+      action({type:'holdAdvance',held:true},()=>open({resume:true}))
+    }else open({resume:false})
+  }
+  function close(){
+    if(busy)return
+    if(dialog?.resume&&room.flow?.held)action({type:'holdAdvance',held:false})
+    open(undefined)
+  }
+  function toggle(index:number){
+    select({revision,indexes:indexes.includes(index)?indexes.filter(i=>i!==index):[...indexes,index]})
+  }
+  return <>
+    <button className="secondary match-review-toggle" disabled={busy} onClick={show}><Merge/>Review matches</button>
+    {dialog&&<Modal pinned close={close} className="match-review">
+      <ModalTitle>Review matches</ModalTitle>
+      <p>Pick answers that mean the same thing. Everyone in the new group scores 250 per match.</p>
+      <div className="review-answers">
+        {groups.map((group,i)=><button key={group.ids[0]} className="secondary" disabled={busy} aria-pressed={indexes.includes(i)} onClick={()=>toggle(i)}>
+          <span>{indexes.includes(i)&&<Check/>}</span>
+          <b>{group.variants?.join(' / ')??group.text}</b>
+          <small>{group.ids.length===1?'1 player':group.ids.length+' players'}</small>
+        </button>)}
+      </div>
+      <div className="review-actions">
+        <p role="status">{indexes.length>1?count+' players · '+(count-1)*250+' points each':
+          groups.length===1?'All answers matched.':room.canUndoMatch?'Scores updated. You can undo the last merge.':'Choose at least two answers.'}</p>
+        <button className="secondary" disabled={!room.canUndoMatch||busy}
+          onClick={()=>action({type:'reviewMatches',round:room.round,revision,undo:true})}><Undo2/>Undo</button>
+        {indexes.length>1?<button className="primary" disabled={busy}
+          onClick={()=>action({type:'reviewMatches',round:room.round,revision,groups:indexes})}>Merge {indexes.length} answers</button>:
+          <button className="primary" disabled={busy} onClick={close}>{dialog.resume?'Done & resume':'Done'}</button>}
+      </div>
+    </Modal>}
+  </>
+}
 
 export default function Sync({room,busy,action}:Props){
   const [value,setValue]=useDraft(room)
@@ -15,15 +66,16 @@ export default function Sync({room,busy,action}:Props){
   const intro='Type what you think your friends will type.'
   return <>
     <Prompt title={room.prompt} caption={caption}/>
-    {reveal?<div className="pair-groups">{groups.map(group=>
+    {reveal?<><Review room={room} busy={busy} action={action}/>
+    <div className="pair-groups">{groups.map(group=>
       <section key={group.ids[0]} className={group.ids.length>1?'matched':''}>
-        <h3>{group.text}</h3>
+        <h3>{group.variants?.join(' / ')??group.text}</h3>
         <div>{room.players.filter(p=>group.ids.includes(p.id)).map(p=>
           <Face key={p.id} player={p} small/>
         )}</div>
         {group.ids.length>1&&<b>+{(group.ids.length-1)*250} each</b>}
       </section>
-    )}</div>:host?<><p className="lead">{intro}</p><Responses room={room}/></>:
+    )}</div></>:host?<><p className="lead">{intro}</p><Responses room={room}/></>:
     room.answer!==undefined?<><Hint label="Answer locked in" positive/>
       <p className="phone-help">Waiting to see who matched…</p></>:
     <form className="sync-entry" onSubmit={e=>{
