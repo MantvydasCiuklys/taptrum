@@ -247,7 +247,14 @@ input{display:block;background:var(--bg);border:1px solid var(--line-hi);border-
 input:focus-visible{outline:0;border-color:var(--lime)}
 input::placeholder{color:#909099}
 .join-form input{margin:7px 0 18px}
-.join-form label+.form-error{margin:-6px 0 16px;scroll-margin-block:50px 18px}
+.join-form :is(label,.name-field)+.form-error{margin:-6px 0 16px;scroll-margin-block:50px 18px}
+.name-slot{position:relative;display:grid;grid-template-columns:minmax(0,1fr);margin:7px 0 18px}
+.join-form .name-slot input.name-input{margin:0;padding-right:49px;min-height:46px}
+.name-slot button{position:absolute;inset:0 1px 0 auto;width:46px;color:var(--text);border-radius:10px}
+.name-slot button:focus-visible{outline-offset:-4px}
+.name-slot button svg.lucide{width:21px;height:21px}
+.name-slot [role=status]{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(hover:hover){.name-slot button:enabled:hover{color:var(--lime)}}
 input.code-input{letter-spacing:.21em;font-size:22px;line-height:1;font-weight:690}
 fieldset,legend{border:0;padding:0;min-width:0}
 .avatars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:12px 0 25px}
@@ -258,6 +265,7 @@ fieldset,legend{border:0;padding:0;min-width:0}
 .avatars button[aria-pressed=true]{border-color:#fff}
 .avatars button>.lucide{position:absolute;right:-3px;bottom:-3px;border-radius:100%;color:#0f0f11;stroke-width:3.6;background:#fff;padding:3px}
 .join-form .primary{width:100%}
+.avatar-disclose{display:none}
 .form-error,p.form-error{color:#ffadb5;font-size:15px;margin:12px 0}
 .loading{margin:auto;font-size:20px}
 .loading:has(button){display:grid;justify-items:center;gap:16px;max-width:90%;text-align:center}
@@ -367,19 +375,29 @@ fieldset,legend{border:0;padding:0;min-width:0}
  .invite-sheet{margin:clamp(16px,8vh,95px) auto auto;padding:0 0 26px;width:min(88%,385px)}
  .invite-sheet form{background:transparent;border:0;padding:0}
  .invite-sheet input{background:var(--panel);margin-block:9px 22px;min-height:53px}
+ .invite-sheet .name-slot{margin-block:9px 22px}
+ .invite-sheet .join-form .name-slot input{min-height:53px}
  .invite-sheet .primary{min-height:52px}
  .invite-sheet fieldset{margin-bottom:7px}
  .invite-sheet .avatars{gap:8px}
 }
 @media(max-height:620px){.invite-sheet{margin-top:19px}}
 /* Held sideways, the icons sit beside the name so Join stays in view. */
-@media(min-width:561px) and (max-width:960px) and (max-height:500px){
+@media(min-width:545px) and (max-height:540px){
   .app:has(.invite-sheet) .topbar{height:50px}
-  .invite-sheet{width:min(94%,760px);margin:10px auto}
-  .invite-sheet form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,auto) 1fr;column-gap:32px;padding:18px 24px}
+  .invite-sheet{width:min(96%,740px);margin:6px auto auto;padding:0}
+  .invite-sheet form:has(fieldset){
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,43%);align-content:center;
+    column-gap:22px;padding:8px 14px;background:transparent;border:0
+  }
   .invite-sheet form>*{grid-column:1}
-  .invite-sheet form>fieldset{grid-area:1/2/span 7}
-  .invite-sheet .avatars{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;max-width:270px;margin-bottom:0}
+  .invite-sheet form>fieldset{grid-area:1/2/span 7;margin:0;align-self:center}
+  .invite-sheet h1{font-size:clamp(21px,4vw,27px);margin-bottom:7px;gap:8px}
+  .invite-sheet form .invite-note{margin:0 0 8px;font-size:14px;line-height:1.4}
+  .invite-sheet .name-slot{margin-block:4px 10px}
+  .invite-sheet form.join-form .name-input{min-height:46px;padding-block:10px}
+  .invite-sheet .primary{min-height:46px}
+  .invite-sheet .avatars{grid-template-columns:repeat(4,minmax(0,53px));gap:7px 10px;margin:8px 0 0;justify-content:space-between}
 }
 .delivery-status{
   position:fixed;z-index:5;pointer-events:none;top:8px;left:50%;transform:translateX(-50%);
@@ -474,9 +492,24 @@ fieldset,legend{border:0;padding:0;min-width:0}
   .dialog-content:has(.join-form fieldset){padding-block:19px}
   .dialog-content .join-form>h2{margin-bottom:16px}
   .dialog-content .join-form .code-help{margin-bottom:9px}
-  .dialog-content .join-form .name-input{margin-block:5px 13px}
+  .dialog-content .join-form .name-slot{margin-block:5px 13px}
   .dialog-content .join-form .avatars{margin-block:8px 15px}
   .dialog-content .join-form .form-error{margin-bottom:11px}
+}
+@media(max-width:544px) and (max-height:545px){
+  .optional-avatars legend{width:100%}
+  .optional-avatars legend>span,.optional-avatars:has([aria-expanded=false]) .avatars{display:none}
+  .optional-avatars .avatar-disclose{
+    display:flex;align-items:center;justify-content:flex-start;min-height:44px;width:100%;
+    font-size:14px;margin:0 0 10px;gap:8px
+  }
+  .avatar-disclose .optional-icon{margin:0}
+  .avatar-disclose>svg{margin-left:auto;color:var(--text)}
+  .avatar-disclose[aria-expanded=true]>svg{transform:rotate(180deg)}
+  .app.invite-entry .topbar{height:52px}
+  .invite-entry .invite-sheet{margin:12px auto 0;padding-bottom:14px}
+  .invite-sheet .join-form h1{margin-bottom:16px}
+  .invite-sheet .name-slot{margin-bottom:8px}
 }
 @media(min-width:545px) and (max-height:512px){
   dialog:has(.join-form fieldset){width:min(96vw,764px);max-height:97dvh}
@@ -487,15 +520,16 @@ fieldset,legend{border:0;padding:0;min-width:0}
     align-content:start;column-gap:22px
   }
   .dialog-content .join-form:has(fieldset)>*{grid-column:1}
-  .dialog-content .join-form:has(fieldset)>h2{grid-column:1/-1;font-size:21px;margin-bottom:14px}
+  .dialog-content .join-form:has(fieldset)>h2{grid-column:1/-1;font-size:21px;margin-bottom:10px}
   .dialog-content .join-form:has(fieldset)>fieldset{grid-area:2/2/6/3}
   .dialog-content .join-form .avatars{
     margin:8px 0;grid-template-columns:repeat(4,minmax(0,47px));gap:7px 10px;justify-content:space-between
   }
-  .dialog-content .join-form .code-row{margin:4px 0 13px}
+  .dialog-content .join-form .code-row{margin:4px 0 8px}
   .dialog-content .join-form .code-help{margin-bottom:8px;font-size:13px}
   .dialog-content .join-form .code-input{padding:9px 12px}
-  .dialog-content .join-form .name-input{margin-block:4px 10px;padding-block:10px}
+  .dialog-content .join-form .name-slot{margin-block:4px 8px}
+  .dialog-content .join-form .name-input{padding-block:10px}
   .dialog-content .join-form .primary{min-height:44px}
   .dialog-content .join-form .hosting-explainer{margin:0 0 10px;font-size:14px}
 }

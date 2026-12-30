@@ -2,15 +2,26 @@ import {ModalTitle} from './Dialog'
 import {ScanButton} from './ScanButton'
 import {parseScan} from './scanCode'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Check, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
+import { Check, ChevronDown, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
 import type { Action } from './protocol'
 import { restore } from './preferences'
 import { previousPlayer } from './seats'
 import Avatar, {avatarNames} from './Avatar'
+import {Nickname} from './Nickname'
 
 export function IconPicker({avatar,select,optional=false}:{avatar:number|null;select:(i:number)=>void;optional?:boolean}){
-  return <fieldset><legend>Pick an icon{optional&&<span className="optional-icon">Optional</span>}</legend>
-    <div className="avatars">{avatarNames.map((label,i)=><button key={i} type="button" aria-label={label}
+  const [open,toggle]=useState(false)
+  const id=useId()
+  return <fieldset className={optional?'optional-avatars':''}>
+    <legend><span>Pick an icon{optional&&<span className="optional-icon">Optional</span>}</span>
+      {optional&&<button type="button" className="avatar-disclose" aria-expanded={open} aria-controls={id}
+        onClick={()=>toggle(!open)}>
+        {avatar===null?<>Pick an icon <span className="optional-icon">Optional</span></>:
+          <><Avatar index={avatar} size={28}/>{avatarNames[avatar]} · Change icon</>}
+        <ChevronDown aria-hidden/>
+      </button>}
+    </legend>
+    <div className="avatars" id={id}>{avatarNames.map((label,i)=><button key={i} type="button" aria-label={label}
       aria-pressed={avatar===i} onClick={()=>select(i)}>
       <Avatar index={i}/>{avatar===i&&<Check size={14}/>}
     </button>)}</div>
@@ -63,7 +74,7 @@ type JoinProps={initialCode:string;onSubmit:(a:Action)=>void;busy:boolean;error:
   back?:Return|null;askBack?:()=>void;giveUp?:()=>void;checkInvite?:CheckInvite}
 
 export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,back,askBack,giveUp,checkInvite}:JoinProps) {
-  const [name,setName] = useState(()=>restore('name',''))
+  const [name,setName] = useState(()=>{const saved=restore('name','');return typeof saved==='string'?saved.slice(0,16):''})
   const [code,setCode] = useState(initialCode)
   const [avatar,select] = useState<number|null>(()=>{
     const choice=restore<number|null>('avatar',null)
@@ -130,6 +141,13 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
         <label htmlFor="join-code">Room code</label>
         <div className="code-row">
           <input id="join-code" autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()}
+            enterKeyHint={!name.trim()?'next':'go'}
+            onKeyDown={event=>{
+              if(event.key==='Enter'&&code.length===4&&!name.trim()&&!event.nativeEvent.isComposing){
+                event.preventDefault()
+                form.current?.querySelector<HTMLInputElement>('.name-input')?.focus()
+              }
+            }}
             autoCapitalize="characters" spellCheck={false} autoCorrect="off" autoComplete="off" placeholder="ABCD"
             value={code} onChange={e=>enter(e.target.value)} aria-invalid={wrong==='code'||undefined}
             aria-describedby={wrong==='code'&&problem?problemId:'code-help'}/>
@@ -149,11 +167,9 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
       <button type="button" className="text-button" disabled={busy} onClick={()=>{clearError();setName('');switchPlayer(true)}}>Play as someone else</button>
       {wrong!=='code'&&problem}
     </div>:<>
-    <label>{resume?'Join with another name':'Your name'}
-      <input className="name-input" aria-invalid={wrong==='name'||undefined} aria-describedby={wrong==='name'?problemId:undefined}
-        autoFocus={alternate||!!initialCode&&!name&&!linked} maxLength={16} placeholder="Enter your name"
-        autoComplete="nickname" value={name} onChange={e=>setName(e.target.value)}/>
-    </label>
+    <Nickname name={name} busy={busy} other={!!resume} taken={resume?.player?[resume.player]:[]}
+      change={value=>{if(error||back)clearError();setName(value)}} invalid={wrong==='name'}
+      problem={wrong==='name'?problemId:undefined} autoFocus={alternate||!!initialCode&&!name&&!linked}/>
     {(wrong!=='code'||hosting)&&problem}
     {back&&<div className="come-back">
       <p><b>{back.name}</b> is in this room, but their phone is offline. Is that you?</p>

@@ -5,6 +5,7 @@ import { ReadyCheck } from './Pacing'
 import { ArrowRight, Gamepad2, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { cleanText } from '../shared/input.mjs'
 import { IconPicker } from './Home'
+import {Nickname} from './Nickname'
 import { JoinCard } from './JoinCard'
 import { Postcards } from './Postcards'
 import GuestCards from './GuestCards'
@@ -47,8 +48,7 @@ function EditGuest({room,me,action,busy,close}:Props&{me:Player;close:()=>void})
       if(!busy&&!taken&&displayName)action({type:'profile',name:displayName,avatar},close)
     }}>
       <ModalTitle>Your player</ModalTitle>
-      <label>Your name<input value={name} autoComplete="nickname" maxLength={16} placeholder="Enter your name"
-        onChange={e=>rename(e.target.value)}/></label>
+      <Nickname name={name} change={rename} busy={busy} taken={room.players.map(player=>player.name)} invalid={taken}/>
       <IconPicker avatar={avatar} select={select}/>
       {taken&&<p role="alert" className="form-error">That name is taken. Try another.</p>}
       <button className="primary" disabled={busy||taken||!displayName}>Save changes</button>
