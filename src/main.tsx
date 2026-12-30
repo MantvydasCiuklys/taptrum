@@ -1,5 +1,7 @@
 import './olderBrowsers'
 import {helpOlderBrowser} from './compat'
+import {afterLoad,stored} from './pocket/register'
+import {listenForInstall} from './install'
 import { cloudSocket } from './cloud'
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -52,6 +54,10 @@ const ErrandButton=lazy(()=>import('./Errands'))
 const SharedDisplay=lazy(()=>import('./TvStage'))
 const loadLibrary=()=>import('./Library')
 const television=import.meta.env.VITE_TRANSPORT!=='cloud' && /^\/tv\/?$/.test(location.pathname)
+if(!television){
+  afterLoad()
+  listenForInstall()
+}
 const loadLobby=()=>import('./Lobby')
 const loadStage=()=>import('./Room')
 const Lobby=lazy(loadLobby)
@@ -83,10 +89,21 @@ const sentHome:Record<string,string>={
 const Farewell=lazy(()=>import('./Farewell'))
 const SaveGroup=lazy(()=>import('./SaveGroup'))
 
+const joinShortcut=location.pathname==='/'&&location.search==='?action=join'
+if(joinShortcut)history.replaceState(history.state,'','/')
 let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
 type Panel = 'join'|'otherRoom'|'playHere'|'help'|'device'|'exit'|'lobby'|'recap'|null
 
 const Browse=lazy(loadLibrary)
+
+function OfflineNotice(){
+  const [available,update]=useState(false)
+  useEffect(()=>{
+    const delay=window.setTimeout(()=>void stored().then(update),1600)
+    return ()=>window.clearTimeout(delay)
+  },[])
+  return <>Reconnecting…{available&&<a className="try-pocket" href="/pocket.html">Play offline</a>}</>
+}
 
 function App(){
   const [searchSlot,setSearchSlot]=useState<HTMLDivElement|null>(null)
@@ -94,7 +111,7 @@ function App(){
   const [homeVersion,resetHome]=useState(0)
   const [room,setRoom] = useState<Room|null>(null)
   const [reservation,reserve]=useState<Reservation|null>(null)
-  const [panel,setPanel] = useState<Panel>(joinCode&&!currentSeat()?'join':null)
+  const [panel,setPanel] = useState<Panel>((joinCode||joinShortcut)&&!currentSeat()?'join':null)
   const sfx = useSyncExternalStore(sound.onChange,sound.isEnabled)
   const [full,setFull] = useState(false)
   const [offline,setOffline] = useState(false)
@@ -395,7 +412,7 @@ function App(){
       if(moved())socket.disconnect()
       if(!socket.connected)socket.connect()
     }
-    const onOffline=()=>{if(currentSeat())setOffline(true)}
+    const onOffline=()=>setOffline(true)
     const onOnline=()=>{
       if(socket.connected)setOffline(false)
       if(document.hidden||!currentSeat()||socket.connected||active.current)return
@@ -552,7 +569,7 @@ function App(){
     </Modal>}
     {panel==='device'&&<Modal className="device-settings" close={()=>show(null)} pinned>
       <ModalTitle>Device settings</ModalTitle>
-      <Suspense fallback={<p role="status">Loading controls…</p>}><DeviceControls/></Suspense>
+      <Suspense fallback={<p role="status">Loading controls…</p>}><DeviceControls home={!seated}/></Suspense>
     </Modal>}
     {panel&&panel!=='recap'&&panel!=='device'&&(panel!=='otherRoom'||seated)&&<Modal close={()=>show(null)}>
       {panel==='otherRoom'&&seated&&<>
@@ -587,7 +604,7 @@ function App(){
     {room?.hostAway&&!panel&&<HostAway room={room} action={action} busy={busy||offline}/>}
     {room?.returning&&!panel&&<ComingBack room={room} action={action} busy={busy||offline}/>}
     {saving&&room?.canSaveGroup&&!panel&&<Suspense fallback={null}><SaveGroup room={room}/></Suspense>}
-    {!panel && (offline?!seated:notice)&& <Toast key={offline?'offline':notice}>{offline?'Reconnecting…':notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</Toast>}
+    {!panel && (offline?!seated:notice)&& <Toast key={offline?'offline':notice}>{offline?<OfflineNotice/>:notice}{!offline&&<button className="icon" aria-label="Dismiss" onClick={()=>setNotice('')}><X/></button>}</Toast>}
   </div>
 }
 

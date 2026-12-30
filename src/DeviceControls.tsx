@@ -3,6 +3,7 @@ import {BellDot,Contrast,Images,MonitorSmartphone,Orbit,Smartphone,Speech,Vibrat
 import {useLocalVoice} from './play/localVoices'
 import {updateDevice,useDeviceOptions,useSystemContrast,useSystemMotion,type DeviceOptions} from './device'
 import * as sound from './sound'
+import {SaveApp} from './PocketAccess'
 import './device.css'
 
 type ToggleProps={
@@ -20,7 +21,7 @@ function Toggle({name,detail,Icon,enabled,locked,change,sample}:ToggleProps){
   </button>
 }
 
-export default function DeviceControls(){
+export default function DeviceControls({home}:{home:boolean}){
   const options=useDeviceOptions()
   const systemContrast=useSystemContrast()
   const voice=useLocalVoice()
@@ -53,6 +54,7 @@ export default function DeviceControls(){
       locked={!audio} change={()=>toggle('quiet')} detail={audio?'Feel a buzz on your turn.':'Off while game sounds are muted.'}/>}
     {navigator.wakeLock&&<Toggle name="Keep screen awake" Icon={Smartphone} enabled={!options.battery}
       detail="While you play or host." change={()=>toggle('battery')}/>}
+    {home&&<SaveApp/>}
     {temporary&&<p role="status"><MonitorSmartphone/>Changes will last for this tab only.</p>}
   </section>
 }

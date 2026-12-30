@@ -182,6 +182,8 @@ nav .mute{margin-left:5px}
 }
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#333339;box-shadow:0 5px 30px #0005;border-radius:14px;padding:12px 18px;gap:10px;max-width:90vw;width:max-content;z-index:4;font-size:15px}
 .toast .icon{min-width:36px;height:36px}
+.toast .try-pocket{color:var(--lime);font-size:15px;font-weight:650;letter-spacing:-.03em;
+  display:flex;align-items:center;min-height:44px;margin:-9px -7px -9px 0;padding:0 7px;white-space:nowrap}
 .dismiss svg,.toast svg{width:18px;height:18px}
 dialog{background:var(--panel);color:white;overflow:auto;width:min(460px,calc(100vw - 28px));border-radius:23px;border:1px solid var(--line-hi);box-shadow:0 24px 80px #0007;padding:0;max-height:92dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#07070ac2;backdrop-filter:blur(8px)}

@@ -7,6 +7,7 @@ import {GameTile,PreviewDetails} from './GameTile'
 import {bestWith} from './gameProfiles'
 import GameFinder from './GameFinder'
 import NewGames from './NewGames'
+import {PocketLink} from './PocketAccess'
 import LibraryNav from './LibraryNav'
 import {discover,defaultOrder,ordered,inCollection,personalList} from './catalog'
 import {Modal,ModalTitle} from './Dialog'
@@ -149,7 +150,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const visibleHidden=hidden.filter(allowed)
   const search = useRef<HTMLInputElement>(null)
   function focusGames(){
-    const first=document.querySelector<HTMLElement>('.library .game-card .cover,.library .no-results button')
+    const first=document.querySelector<HTMLElement>('.library .game-card .cover,.library .no-results button,.library .pocket-link')
     first?.focus()
   }
   function finishSearch(){
@@ -334,6 +335,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const unscopedCount=hasScope?count('All games'):0
   const correction=searching&&!tooMany&&!matches.length?spellingSuggestion(query,family):undefined
   const empty=!library.length
+  const pocketAvailable=!changing&&!tvPending&&import.meta.env.VITE_TRANSPORT!=='cloud'
+  const pocket=pocketAvailable&&!tooMany&&/\b(offline|pocket|without (wi.?fi|internet)|name (3|three)|scene sprint|odd question)\b/i.test(query)
   const hiddenMatches=empty&&tag!=='Hidden'&&matches.some(id=>hidden.includes(id)&&fits(id,options))
   const blockedTopic=empty&&!matches.length&&family&&!!discoveryResults(parsed.text,false).ids.length
   const recovery=empty&&!tooMany?recoverFilter(choices,options):undefined
@@ -396,7 +399,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
             <button key={example} onClick={()=>{setQuery(example);setSort('');search.current?.focus()}}>{example}</button>)}
         </div>}
         <p role="status">{[
-          library.length+(library.length===1?' game':' games'),hasScope?tag:'',size?size+(size===1?' player':' players'):'',
+          pocket&&empty?'3 games for one phone':library.length+(library.length===1?' game':' games'),hasScope?tag:'',size?size+(size===1?' player':' players'):'',
           options.maxMinutes?'Up to '+options.maxMinutes+' min':'',family?'Family mode':'',
         ].filter(Boolean).join(' · ')}</p>
       </div>}
@@ -409,7 +412,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
       </div>}
       {!changing&&!searching&&!searchingGames&&tag==='Saved'&&
         <SavedOrders family={family} busy={busy} launch={startPlan} hidden={hidden} filters={options}/>}
-      {empty?
+      {pocket&&<PocketLink/>}
+      {empty&&pocket?null:empty?
         <section className="no-results">
           {noSaved?<Bookmark/>:<SearchX/>}
           <h2><span role="status">{headline}</span></h2>
@@ -464,6 +468,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
             <div className={'deck '+cards} data-shelf={title}>{tiles}</div>
           </section>
         })}
+      {pocketAvailable&&grouped&&allShelves&&<PocketLink/>}
+
       {change&&!looking&&!tuning&&!finding?<UndoChange change={change} finish={finishChange}/>:<BackToTop/>}
     </div>
     {blocked&&<Modal close={()=>setBlocked(false)}>

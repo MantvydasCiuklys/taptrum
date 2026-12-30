@@ -2,7 +2,14 @@
   "name": "Taptrum",
   "short_name": "Taptrum",
   "description": "Party games for one big screen and up to 12 phones.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
+  "categories": ["games", "entertainment"],
+  "shortcuts": [
+    {"name":"Join room","url":"/?action=join","description":"Enter the four-letter room code."},
+    {"name":"Pocket games","url":"/pocket.html","description":"Play on one phone, even offline."}
+  ],
   "background_color": "#101012",
   "theme_color": "#101012",
   "display": "standalone",
