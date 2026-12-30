@@ -7,8 +7,14 @@ import type {Room} from './protocol'
 // Screen readers can still read the actual heading on request. When it
 // holds a secret, automatically announce only what the player should do.
 function privateCue(room:Room){
+  if(room.phase==='play'&&room.callback?.cue){
+    if(room.pausedMs)return 'Game paused.'
+    return room.callback.mime?'Your scene is private. Mime only the action in silence.':
+      'Your scene is private. Give one sentence without naming the animal or prop.'
+  }
   if(room.phase!=='play'||room.pausedMs)return
   switch(room.game){
+    case 'callback':return room.callback?.cover?'The clue giver is offline. You can take over.':undefined
     case 'flip':return room.performer===room.me?'You’re guessing. Keep the screen facing out.':undefined
     case 'draw':return room.drawer===room.me&&room.word?'Draw the word on your phone.':undefined
     case 'mime':return room.word?'Act out your card without speaking.':undefined
@@ -39,6 +45,7 @@ export function Announcer({room}:{room:Room}){
   const [text,setText]=useState('')
   const paused=!!room.pausedMs
   const pictureLocked=room.game==='picture'&&room.answer!==undefined
+  const callbackRole=room.callback?.cue?'perform':room.callback?.cover?'cover':undefined
   useEffect(()=>{
     // Let the new screen settle, so its heading is there to read.
     const timer=window.setTimeout(()=>{
@@ -62,6 +69,6 @@ export function Announcer({room}:{room:Room}){
       setText(parts.filter(Boolean).map(part=>/[.!?…]$/.test(String(part))?part:part+'.').join(' '))
     },400)
     return ()=>window.clearTimeout(timer)
-  },[room.gameInstance,room.phase,room.round,room.stage,paused,room.collage?.substitute,pictureLocked])
+  },[room.gameInstance,room.phase,room.round,room.stage,room.callback?.actor,callbackRole,paused,room.collage?.substitute,pictureLocked])
   return <p className="announcer" role="status">{text}</p>
 }
