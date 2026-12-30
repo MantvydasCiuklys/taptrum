@@ -3,8 +3,8 @@ const group = (category, level, rows) => rows.map(row => [category, level, ...ro
 
 export const partyScreen = [
   ...group('Movies', 'easy', [
-    ['In Titanic, what did the ship hit?', 'An iceberg', 'A coral reef', 'Another ship', 'A pier',
-      'The real ship struck the ice less than five days into its first voyage.'],
+    ['In Titanic, which piece of jewelry is known as the Heart of the Ocean?', 'A blue diamond necklace', 'A pearl bracelet', 'A gold watch', 'A ruby ring',
+      'The fictional jewel drives the present-day treasure hunt that opens the movie.'],
     ['Which color took over cinemas for the release of Barbie in 2023?', 'Pink', 'Orange', 'Purple', 'Blue',
       'The film’s sets used so much fluorescent pink paint that the supplier ran out.'],
     ['What kind of animal is the reason people stay out of the water in Jaws?', 'A shark', 'A crocodile', 'A giant squid', 'A jellyfish',
@@ -667,8 +667,8 @@ export const partyScreen = [
       'A handwritten note on the computer warned people not to turn it off.'],
     ['Which crime writer secretly published six novels about love under the name Mary Westmacott?', 'Agatha Christie', 'Dorothy L. Sayers', 'Patricia Highsmith', 'Ruth Rendell',
       'She borrowed a middle name of her own and a surname from distant relatives.'],
-    ['Which astronaut played a little golf on the Moon in 1971?', 'Alan Shepard', 'Buzz Aldrin', 'Neil Armstrong', 'Jim Lovell',
-      'He attached a six-iron head to a tool handle and hit two golf balls.'],
+    ['Which astronaut on the Apollo 11 mission had to stay in lunar orbit while his two crewmates landed?', 'Michael Collins', 'Jim Lovell', 'Gene Cernan', 'John Young',
+      'He orbited alone in the command module Columbia while the landing craft Eagle was away.'],
     ['Which Olympian won gold in both the long jump and the 100 meters at the 1984 Los Angeles Games?', 'Carl Lewis', 'Jesse Owens', 'Bob Beamon', 'Michael Johnson',
       'Lewis also won the 200 meters and the sprint relay at those Games.'],
     ['Which scientist and TV host got his start as an engineer at Boeing?', 'Bill Nye', 'Carl Sagan', 'Neil deGrasse Tyson', 'Brian Cox',

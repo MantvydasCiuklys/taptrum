@@ -266,9 +266,9 @@ export const trivia = [
     fact: "Heating the water trapped inside each kernel builds enough pressure to burst the shell.",
   },
   {
-    question: "Which of these animals is most closely related to a giraffe?",
-    choices: ["Llama", "Camel", "Zebra", "Okapi"], correct: 3,
-    fact: "Okapis have striped legs like zebras but belong to the same family as giraffes.",
+    question: "Which animal can close each nostril and fold its long ears back to dig into a termite mound?",
+    choices: ["Koala", "Capybara", "Pangolin", "Aardvark"], correct: 3,
+    fact: "An aardvark’s powerful claws open up the mound, and its long, sticky tongue collects the insects.",
   },
   {
     question: "What’s the maximum score for a single dart on a standard dartboard?",

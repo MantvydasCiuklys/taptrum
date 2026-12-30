@@ -1508,9 +1508,9 @@ export const extraTrivia = [
   },
   {
     category: "History",
-    question: "What was the first product scanned with a UPC barcode at a supermarket checkout in 1974?",
-    choices: ["A pack of chewing gum", "A box of cereal", "A tin of beans", "A carton of milk"], correct: 0,
-    fact: "The cashier scanned a ten-pack of chewing gum at a supermarket in Ohio.",
+    question: "Sony tried which name for the Walkman when the portable player first reached US stores?",
+    choices: ["Soundabout", "Pocket Gramophone", "Tape Buddy", "Street Stereo"], correct: 0,
+    fact: "Sony initially tried different names abroad. The UK got the Stowaway, while Australia got the Freestyle.",
   },
   {
     category: "History",

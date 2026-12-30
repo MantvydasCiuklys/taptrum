@@ -105,7 +105,7 @@ export const partyTravel = [
     ['Which island is shared by French and Dutch territories and has a beach right next to a runway?', 'Saint Martin', 'Bermuda', 'Barbados', 'Martinique', 'The Dutch side is called Sint Maarten, and the French side is Saint-Martin.'],
     ['Which country has an island called Christmas Island where millions of red crabs cross the roads?', 'Australia', 'Canada', 'Fiji', 'Iceland', 'The crabs have their own bridges and tunnels to help them reach the coast to breed.'],
     ['When trains run between the Japanese islands of Honshu and Hokkaido, where do they cross the strait?', 'Under the seabed', 'On a floating bridge', 'Aboard a ferry', 'On a cable car', 'The Seikan Tunnel carries high-speed trains beneath the Tsugaru Strait.'],
-    ['Which Mediterranean island has a divided capital called Nicosia?', 'Cyprus', 'Crete', 'Malta', 'Rhodes', 'A pedestrian crossing in the middle of Ledra Street links the two sides of the city.'],
+    ['Which island closes its public roads for the Tourist Trophy motorcycle races?', 'Isle of Man', 'Isle of Wight', 'Isle of Skye', 'Isle of Arran', 'The TT Mountain Course is nearly 38 miles long. For most of the year, it’s a network of ordinary roads.'],
   ]),
   ...pack('Islands', 'hard', [
     ['A day almost disappears when you cross between the two Diomede Islands. What runs between them?', 'The date line', 'The equator', 'The prime meridian', 'The Arctic Circle', 'The islands are only about four kilometers apart but usually carry different dates.'],
@@ -437,7 +437,7 @@ export const partyTravel = [
   ...pack('World travel', 'hard', [
     ['At a German wedding tradition called Polterabend, what do guests deliberately break to bring luck?', 'Porcelain dishes', 'Glass windows', 'Wooden chairs', 'Chocolate bars', 'The couple traditionally sweeps up the mess together as practice for married life.'],
     ['In Denmark, what do people traditionally jump off at midnight on New Year’s Eve?', 'A chair', 'A bridge', 'A boat', 'A bicycle', 'The idea is to leap into the new year and leave bad luck behind.'],
-    ['In which country do some people celebrate New Year by running around the block with an empty suitcase?', 'Colombia', 'Iceland', 'Finland', 'Japan', 'The tradition is said to bring a year filled with travel and adventure.'],
+    ['What do students traditionally put on Helsinki’s Havis Amanda statue to kick off the Vappu festivities?', 'A white student cap', 'A scarf in the city’s colors', 'A wreath of wheat', 'An oversized ski mask', 'On the eve of May Day, a student union gets the honor of washing and capping the statue.'],
     ['Which fruit gives its name to a Japanese tradition of taking a citrus-scented bath on the winter solstice?', 'Yuzu', 'Mango', 'Lychee', 'Pear', 'Whole fruit can float in the bath, and even capybaras at some zoos get a yuzu soak.'],
     ['What’s unusual about the post office at Port Lockroy in Antarctica?', 'Penguins nest nearby', 'It has a vineyard', 'It runs on steam', 'It’s reached by train', 'Staff at the “Penguin Post Office” help monitor a colony of gentoo penguins.'],
     ['In Thailand’s Lopburi, who gets the fruit piled high on tables at a famous annual banquet?', 'Macaques', 'Tour guides', 'Elephants', 'Marathon runners', 'The monkeys feast beside the three towers of an ancient Khmer temple.'],

@@ -205,9 +205,9 @@ export const musicScienceQuiz = [
   },
   {
     category: "Music",
-    question: "Which band’s guitarist Angus Young is famous for performing in a school uniform?",
-    choices: ["Metallica", "AC/DC", "Kiss", "Aerosmith"], correct: 1,
-    fact: "His older sister Margaret suggested the outfit in the band’s early days in Australia.",
+    question: "A recording gets quieter and quieter until the song disappears. What is this kind of ending called?",
+    choices: ["A drum roll", "A fade-out", "A key change", "A duet"], correct: 1,
+    fact: "The musicians might have kept playing for much longer. The engineer turns down the level on the recording.",
   },
   {
     category: "Music",
