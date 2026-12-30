@@ -411,3 +411,100 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .sample-side.player .dub-projection .dub-audio{margin-top:5px}
  .sample-side.player .dub-stage .dub-ballot h1{font-size:17px;margin-bottom:7px}
 }
+
+/* The sample table always has four short names. Keep the reply, diagram
+   and counteroffer within reach without changing the live seating layout. */
+.sample-side .dinner-board:not(.seat-list){margin-inline:6px}
+.sample-side .dinner-board:not(.seat-list) li{width:19.5%}
+@media(max-width:539px) and (max-height:680px){
+ .sample-side .dinner-board:not(.seat-list){
+  --chair:34px;--seat-type:13px;--rim-offset:0px;height:156px;margin-block:10px
+ }
+ .sample-side .dinner-board:not(.seat-list) .dinner-top>div{display:flex;align-items:center;gap:5px}
+ .sample-side .dinner-board:not(.seat-list) .dinner-top b{font-size:16px}
+ .sample-side .dinner-board:not(.seat-list) .dinner-toggle{margin:0}
+ .sample-side .dinner-board .dinner-name{padding-inline:2px}
+ .sample-side .dinner-board .dinner-top>div>svg{display:none}
+ .sample-side .dinner-secret,.sample-side .dinner-requests{padding:8px 10px}
+ .sample-side .dinner-secret h1{font-size:17px;margin:5px auto}
+ .sample-side .dinner-requests{margin-top:7px;padding:5px 8px}
+ .sample-side .dinner-requests p{display:none}
+ .sample-side .dinner-requests>div>div{display:flex;min-height:44px;padding-block:0}
+ .sample-side .dinner-requests strong{display:block}
+ .sample-side .dinner-requests .dinner-preview b{font-size:13px}
+ .sample-side .dinner-controls button{min-height:44px;padding-inline:8px}
+ .sample-side .dinner:has(.dinner-requests) .dinner-controls:has(button[disabled])>p{display:none}
+ .sample-side .dinner-controls p{margin-bottom:6px;font-size:14px}
+
+ .sample-side .tale-private .tale-byline{margin-bottom:3px}
+ .sample-side .tale-private h1+p{display:none}
+ .sample-side .tale-private .tale-numbers{width:74%;margin-top:6px}
+ .sample-side .tale-private .tale-idea{margin-top:7px;padding:0 10px 8px}
+ .sample-side .tale-idea strong{min-height:0;font-size:16px}
+ .sample-side .tale-private p{font-size:13px;line-height:1.24;margin-top:5px}
+ .sample-side .tale-actions{margin-top:6px}
+ .sample-side .tale-actions .primary{min-height:45px}
+ .sample-side .tale-listen .tale-numbers{width:90%;margin-block:18px}
+
+ .sample-side.player .alibi-game h1{margin-top:6px;font-size:19px}
+ .sample-side.player .alibi-game p{margin-top:5px;line-height:1.25}
+ .sample-side.player .alibi-clues{margin-top:8px;gap:5px}
+ .sample-side.player .alibi-clues>*{min-height:49px;gap:1px;padding-block:4px}
+ .sample-side.player .alibi-submit{margin-top:8px}
+ .sample-side.player .auction-current{padding:7px 12px}
+ .sample-side.player .auction-feed{padding-top:7px;margin-top:7px}
+ .sample-side.player .auction-feed li{padding-block:5px}
+ .sample-side.player .auction-raise,.sample-side.player .auction-current{margin-top:8px}
+ .sample-side.player .ticket-stack{gap:5px}
+ .sample-side.player .train-commit{margin-top:7px}
+ .sample-side.player .who-got-it>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .sample-side.player .who-got-it>div button{justify-content:center;padding:6px 3px}
+ .sample-side.player .who-got-it .face{flex-direction:column;gap:3px;font-size:14px}
+ .sample-side.player .who-got-it .avatar{max-width:26px;max-height:26px}
+ .sample-side.player .who-got-it .pass-card{min-height:44px}
+ .sample-side.player .role-card{min-height:105px;padding:8px;gap:4px}
+ .sample-side.player .role-card>svg{width:26px;height:26px}
+ .sample-side.player .role-card b{font-size:18px}
+ .sample-side.player .speaker-order>div{padding:6px}
+ .sample-side.player .instrument-list button{min-height:64px}
+ .sample-side.player .mix-deck{margin-block:5px}
+ .sample-side.player .curio-write header p{display:none}
+ .sample-side.player .bill-ballot .bill-posters{max-width:226px}
+ .sample-side.player .bill-ballot .bill-film{padding-block:5px}
+ .sample-side.player .photo-preview img{height:92px}
+ .sample-side.player .dub-stage .dub-film{max-height:13dvh}
+ .sample-side.player .dub-stage .dub-script textarea{min-height:48px;height:48px}
+ .sample-side.player .dub-stage .dub-screen .dub-caption{font-size:14px;padding:4px}
+ .sample-side.player .dub-stage .dub-effects{margin:4px auto}
+ .sample-side.player .vault .balances{margin-bottom:8px}
+ .sample-side.player .vault .balances>div{padding:6px 10px}
+ .sample-side.player .council>p{margin-top:4px;font-size:14px}
+ .sample-side.player .council .backers{gap:5px;margin:8px auto;grid-template-columns:1fr 1fr}
+ .sample-side.player .council .backers button{min-height:44px;padding:3px 8px}
+ .sample-side.player .council .vault-risk h2{font-size:17px;margin:6px auto}
+ .sample-side.player .council .vault-risk button{grid-template-columns:1fr;text-align:center;min-height:58px;padding:5px;gap:2px}
+ .sample-side.player .vault-risk button svg{display:none}
+ .sample-side.player .vault-risk button b{font-size:16px}
+ .sample-side.player .vault-risk button span{font-size:13px}
+ .sample-side.player .council .primary{margin-top:8px;min-height:44px}
+ .sample-side.player .spot-card{grid-auto-rows:auto}
+ .sample-side.player .spot-card button{padding:3px;min-height:60px;gap:2px}
+ .sample-side.player .spot-card .spot-dot{width:15px;height:15px}
+ .sample-side.player .buzz-pad:not(.live){width:118px;margin-top:8px}
+ .sample-side.player .buzz-pad:not(.live) button{font-size:18px}
+ .sample-side.player .buzz-layout{gap:8px}
+ .sample-side.player .sound-booth .question{font-size:18px;margin-bottom:8px}
+ .sample-side.player .sound-booth .kicker{margin-bottom:3px;font-size:13px}
+ .sample-side.player .sound-booth .booth-recorder{gap:5px}
+ .sample-side.player .sound-booth:has(.booth-monitor) .kicker{display:none}
+ .sample-side.player .sound-booth:has(.booth-monitor) .question{font-size:16px;margin-bottom:5px}
+ .sample-side.player .sound-booth .booth-actions button{min-height:40px}
+ .sample-side.player .sound-booth .booth-actions{gap:3px}
+ .sample-side.player .booth-deck,.sample-side.player .booth-monitor{padding:5px;gap:3px}
+ .sample-side.player .booth-monitor-play{min-height:40px}
+ .sample-side.player .booth-recorder .primary{min-height:44px}
+ .sample-side.player .booth-transport{margin-bottom:7px}
+ .sample-side.player .booth-list{gap:5px;margin-bottom:0}
+ .sample-side.player .booth-list .booth-entry{padding:2px 7px;min-height:49px}
+ .sample-side.player .booth-entry .booth-listen{min-height:44px}
+}

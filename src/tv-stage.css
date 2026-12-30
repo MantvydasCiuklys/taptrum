@@ -388,7 +388,8 @@
 /* Keep the between-round code inside the measured TV area so it never
    covers a long result. Every phone, including late arrivals, sees one URL. */
 .tv-unpicked .tv-feature{--shade:#25282a}
-.tv-unpicked .tv-feature>div{width:auto;padding-inline:32px}
+.tv-unpicked .tv-feature:not(.tv-favorite)>div{width:auto;padding-inline:32px}
+.tv-favorite p b{color:var(--lime)}
 .tv-stage .tv-join>.tv-locked{width:72px;height:72px}
 .tv-board.with-invite{display:grid;align-items:center;gap:46px}
 .tv-invite{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:24px;

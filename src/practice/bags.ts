@@ -7,21 +7,34 @@ export const bags:Example={
     rule:'Blue',tags:[null,'jo','maya','jo',null,null,null,'finn','maya','finn','maya',null],
     quota:3,count:7,target:12,misses:0,
   }},
-  guide:r=>r.phase==='play'?'Tag any three blue bags. Jo takes the last blue one.':
-    'In a live round, tap a teammate’s bag to request it. They can give it to you or keep it.',
+  guide:r=>{
+    if(r.phase==='reveal')return 'Team effort! In a live round, tap a teammate’s bag to request it.'
+    if(r.bags?.request)return 'Jo can take a blue bag too. Keep yours or hand it over and tag another.'
+    return 'Tag three blue bags. Your teammates take the rest.'
+  },
   move:(r,m)=>{
-    if(m.type!=='tagBag'||!('take' in m))return
+    if(m.type!=='tagBag')return
     const belt=r.bags!
     const tags=[...belt.tags]
     const i=m.slot
-    if(belt.belt[i][0]!==0)return {patch:{bags:{...belt,misses:belt.misses+1}},ack:{correct:false}}
-    tags[i]=m.take?'you':null
+    let request=belt.request
+    if('reply' in m){
+      if(request?.slot!==i||m.request!==request.id)return
+      if(m.reply==='give')tags[i]='jo'
+      request=undefined
+    }else if('take' in m){
+      if(belt.belt[i][0]!==0)return {patch:{bags:{...belt,misses:belt.misses+1}},ack:{correct:false}}
+      tags[i]=m.take?'you':null
+      if(!r.stage&&m.take)request={id:1,slot:i,from:'jo',to:'you'}
+    }else return
     const count=tags.filter(Boolean).length
-    if(count<10)return {patch:{bags:{...belt,tags,count}},ack:{correct:m.take?true:undefined}}
+    if(request||tags.filter(id=>id==='you').length<belt.quota)return {
+      patch:{stage:'collect',bags:{...belt,tags,count,request}},ack:{correct:'take' in m&&m.take?true:undefined},
+    }
     // Leave one yellow bag free for a practice miss. Finn takes yellow,
     // Maya takes coral and Jo can take any blue bag or a star.
     tags.forEach((id,j)=>{if(!id)tags[j]=belt.belt[j][0]===0?'jo':'finn'})
     const stars=belt.misses?2:3
-    return {patch:{phase:'reveal',bags:{...belt,tags,count:12,stars},team:{hits:stars,total:3,perfect:stars===3?1:0}}}
+    return {patch:{phase:'reveal',bags:{...belt,tags,count:12,stars,request:undefined},team:{hits:stars,total:3,perfect:stars===3?1:0}}}
   }
 }

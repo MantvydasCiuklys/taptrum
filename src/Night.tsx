@@ -87,7 +87,7 @@ export function Tonight({room,ended}:{room:Room;ended?:boolean}){
   </>
 }
 
-export function NightButton(props:Props){
+export function NightButton(props:Props&{browse?:boolean}){
   const {room}=props
   const [panel,setPanel]=useState<Pane|null>(null)
   const back=()=>setPanel('queue')
@@ -102,10 +102,12 @@ export function NightButton(props:Props){
   if(room.display)return null
   return <>
     <LineupArrival family={!!room.family}/>
-    <button className="secondary small open-night" aria-label={control?'Game queue':'Suggest a game'}
+    <button className="secondary small open-night" aria-label={control?'Game queue':props.browse?'All games':'Suggest a game'}
       onClick={()=>setPanel('queue')}>
-      {control?<ListPlus/>:selected?<Check/>:<Heart/>}
-      <span>{control?'Queue':selected?'Your suggestion':'Suggest a game'}</span>
+      {props.browse?<><span>All games</span><ChevronRight/></>:<>
+        {control?<ListPlus/>:selected?<Check/>:<Heart/>}
+        <span>{control?'Queue':selected?'Your suggestion':'Suggest a game'}</span>
+      </>}
       {number>0&&control?<b>{number}</b>:requests>0&&control?<b className="asked" aria-label={requests+(requests===1?' suggestion':' suggestions')} role="img"><Heart/>{requests}</b>:null}
     </button>
     {(panel==='mix'||panel==='lists')?<Modal key={panel} className="night" close={back}>

@@ -14,6 +14,7 @@ import {GroupPrompt} from './GroupPrompt'
 import {MyTeam,TeamsControl} from './Teams'
 import {FriendCards,FriendCount} from './FriendCards'
 import {NightButton} from './Night'
+import {LobbyPicks} from './LobbyPicks'
 import {TournamentBanner} from './GameNight'
 import {hasSongs} from './music/localClips'
 import {replayPack} from './QuizSupply'
@@ -97,6 +98,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
   const [editing,edit]=useState(false)
   const sent=waves.includes(me)
   const other=waves.find(p=>p!==me)
+  const picking=room.unpicked&&room.remote!==me.id
   if(me.resting)return <main className="room waiting sitting-out">
     <Avatar index={me.avatar} size={72}/>
     <div className="in-label"><Coffee/>Taking a break</div>
@@ -118,7 +120,10 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
       </button>
     </section>
     {editing&&<EditGuest room={room} me={me} busy={busy} action={action} close={()=>edit(false)}/>} 
-    {room.unpicked&&<h1>{room.family?'Family room':'Party room'}</h1>}
+    {room.unpicked&&<div className="waiting-title">
+      <h1>{room.family?'Family room':'Party room'}</h1>
+      {picking&&<span role="status">{room.hostOffline?'Host reconnecting…':other?other.name+' waved':''}</span>}
+    </div>}
     <TournamentBanner room={room}/>
     {room.remote===me.id?<><RemoteHint/>
       <section className="remote-lobby">
@@ -130,9 +135,10 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
         <TeamsControl room={room} busy={busy} action={action}/>
         <StartButton room={room} busy={busy} action={action} remote/></>}
       </section>
-    </>:<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:room.hostOffline?<><WifiOff/>Host reconnecting…</>:<><i/>{room.unpicked?'Suggest a game while everyone joins':'Waiting for the host to start'}</>}</p>}
+    </>:!picking&&<p className="standby" role="status">{other?<><Hand/>{other.name} waved</>:room.hostOffline?<><WifiOff/>Host reconnecting…</>:<><i/>Waiting for the host to start</>}</p>}
     <GroupPrompt room={room}/>
     <MyTeam room={room} action={action} busy={busy}/>
+    {picking&&<LobbyPicks room={room} action={action} busy={busy}/>}
     <section className="in-the-room">
       <h2>In the room <span>{count}</span><small>Code {room.code}</small></h2>
       <ul>{room.players.filter(p=>!p.left).map(p=><li key={p.id} className={p===me?'me':undefined}>
@@ -149,7 +155,7 @@ function WaitingRoom({room,me,action,busy,change,waves}: Props & {me:Player;chan
       </div>
     </section>}
     <div className="waiting-queue">
-      <NightButton room={room} action={action} busy={busy}/>
+      {!picking&&<NightButton room={room} action={action} busy={busy}/>}
       <FriendCards key={room.game} room={room} action={action} busy={busy}/>
       {room.remote!==me.id&&<button className="text-button sit-once" disabled={busy}
         onClick={()=>action({type:'rest',resting:true})}><Coffee/>Sit out once</button>}

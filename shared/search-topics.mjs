@@ -33,10 +33,16 @@ const subjects=[
   ['celebrities|celebrity','','Celebrities'],
 ]
 
-/** @param {string} game @param {string} text normalized search text */
-export function searchedTopic(game,text){
-  const subject=subjects.find(([words])=>words.split('|').includes(text))
-  return (game==='quiz'||game==='vault'?subject?.[1]:game==='identity'?subject?.[2]:undefined)||undefined
+/** @type {Map<string, [string,string?]>} */
+const byWord=new Map()
+for(const [words,quiz,identity] of subjects){
+  for(const word of words.split('|'))byWord.set(word,[quiz,identity])
 }
 
-export const searchedSubjects=subjects.flatMap(([words])=>words.split('|'))
+/** @param {string} game @param {string} text normalized search text */
+export function searchedTopic(game,text){
+  const subject=byWord.get(text)
+  return (game==='quiz'||game==='vault'?subject?.[0]:game==='identity'?subject?.[1]:undefined)||undefined
+}
+
+export const searchedSubjects=[...byWord.keys()]

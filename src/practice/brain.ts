@@ -20,7 +20,8 @@ export const brain:Example={
     return rescue?'No one matched, so Maya gets one random clue.':
       kept?.length===2?'Both clues matched! Maya gets to see them together.':'Only one of your clues matched. Can Maya work it out?'
   },
-  advance:room=>room.stage==='write'?'Try guessing instead':room.brain!.guesser==='maya'?'Let Maya guess':undefined,
+  alternative:room=>room.stage==='write'?'Try guessing instead':undefined,
+  advance:room=>room.brain!.guesser==='maya'?'Let Maya guess':undefined,
   move:(room,m)=>{
     if(room.stage==='write'){
       if(m.type==='continue')return {patch:{stage:'solve',brain:{guesser:'you',category:second.category,
@@ -33,8 +34,9 @@ export const brain:Example={
         {id:'finn',text:'Ice'},{id:'finn',text:'Antarctica'},
         ...texts.map(text=>({id:'you',text})),
       ])
+      const mine=clues.groups.filter(group=>group.authors.includes('you')&&clues.kept.includes(group.text)).map(group=>group.text)
       return {patch:{stage:'solve',brain:{guesser:first.guesser,category:first.category,
-        ...clues,length:first.word.length}}}
+        ...clues,mine,length:first.word.length}}}
     }
     const brain=room.brain!
     if(m.type==='continue'&&brain.guesser==='maya'){

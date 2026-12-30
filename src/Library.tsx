@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {createPortal} from 'react-dom'
 import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X, Snowflake, Sparkles, Plus, UserRoundPlus,ShieldCheck,Play } from 'lucide-react'
 import {Picker} from './Picker'
@@ -107,6 +107,15 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     wasTrying.current=trying
   },[trying])
   const [initial]=useState(()=>changing||linked?undefined:returnView())
+  // Give the first two shelves and their controls a paint before mounting
+  // the rest of Discover. A returning host needs all the rows immediately
+  // so we can restore both the page and each shelf's scroll position.
+  const [allShelves,fillShelves]=useState(!!initial)
+  useEffect(()=>{
+    if(allShelves)return
+    const id=requestAnimationFrame(()=>startTransition(()=>fillShelves(true)))
+    return ()=>cancelAnimationFrame(id)
+  },[allShelves])
   const [query, setQuery] = useState(initial?.query??'')
   const [editing,edit]=useState(initial?.editing===true)
   const searchingGames=!wide&&editing
@@ -428,7 +437,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
             <button className="secondary" onClick={()=>clear()}>Browse games</button>}
           {visibleHidden.length>0&&tag!=='Hidden'&&<button className="view-excluded" onClick={()=>hiddenMatches?navigate('Hidden'):clear('Hidden')}><EyeOff/>View hidden games ({visibleHidden.length})</button>}
         </section>:
-        groups.map(({title,ids},index)=>{
+        (allShelves||!grouped?groups:groups.slice(0,2)).map(({title,ids},index)=>{
           const featured=grouped&&(title==='Party starters'||index===0&&ids.length===4)
           const cards=searchingGames?'rows':compact?'compact':featured||!grouped?'posters':'rows'
           const arrivals=!compact&&grouped&&index>0&&title==='Just added'&&ids.length>2

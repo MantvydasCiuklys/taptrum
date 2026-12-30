@@ -1,11 +1,12 @@
 import { shuffle, take } from './deal.mjs'
-import { clueKey, phraseKey, solvesWord } from './guessing.mjs'
+import { clueKey } from '../shared/clues.mjs'
+import { echoClue } from '../shared/echo.mjs'
+import { solvesWord } from './guessing.mjs'
 import { check, cleanText } from './validation.mjs'
 
 // No Echo. Everyone but the guesser writes a one-word clue. Clues that
 // match cancel out, and the guesser works with whatever survives.
 const pairsFrom = 8
-const clueLimit = 20
 const here = player => player.token !== null
 const turnCount = players => Math.ceil(players / (players >= pairsFrom ? 2 : 1))
 
@@ -41,29 +42,14 @@ export function echoStranded({ card, players }) {
   return !players.some(p => here(p) && card.guessers.includes(p.id))
 }
 
-// Ice gives away iceberg, but a sea isn't part of a seal. Short words turn
-// up by chance inside longer ones, like the owl in bowl.
-function givesAway(text, word) {
-  const [clue, name] = [phraseKey(text), phraseKey(word)]
-  if (clueKey(text) === clueKey(word)) return true
-  if (name.length > 3 ? clue.includes(name) : clue.startsWith(name)) return true
-  if (clue.length > 3) return name.includes(clue)
-  return clue.length === 3 && name.length > 5 && (name.startsWith(clue) || name.endsWith(clue))
-}
-
-function checkClue({ card }, value) {
-  const text = cleanText(value, clueLimit)
-  check(phraseKey(text) && !/\s/.test(text), `Write one word of up to ${clueLimit} characters.`)
-  check(!givesAway(text, card.word), 'That’s part of the word. Try another clue.')
-  return text
-}
-
 export function echoAnswer(room, player, value) {
   const { card } = room
   check(here(player) && guessing(room, player) === (card.stage === 'solve'),
     card.stage === 'solve' ? 'Only the guesser can answer now.' : 'You’re guessing this one. Wait for the clues.')
   if (card.stage === 'write') {
-    player.answer = checkClue(room, value)
+    const { text, error } = echoClue(value, card.word)
+    check(!error, error)
+    player.answer = text
     return
   }
   // An empty answer is a pass.

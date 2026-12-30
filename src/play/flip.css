@@ -47,7 +47,8 @@
 .flip-bonus{display:grid;justify-items:center;gap:6px;max-width:100%;overflow-wrap:anywhere}
 .flip-bonus button{height:auto;min-height:44px;padding-block:8px;white-space:normal;flex-wrap:wrap}
 .flip-bonus button span{font-weight:570;color:var(--accent)}
-.flip-ready>.flip-next,.flip-ready>.flip-teams{grid-column:1/-1}
+.flip-ready>.flip-teams{grid-column:1/-1}
+.flip-brief,.flip-start{display:contents}
 .theme-flip span[data-club="0"]{color:#ff8a73}
 .theme-flip span[data-club="1"]{color:#79b2ff}
 
@@ -88,23 +89,25 @@
 @media(max-height:425px) and (orientation:landscape){
  .flip-screen{--y:8px}
  .flip-card{gap:3px}
- .flip-ready{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:660px;gap:7px 18px}
- .flip-ready h1,.flip-ready p{grid-column:1/-1}
- .flip-ready>.avatar,.flip-ready p:nth-of-type(2){display:none}
- .flip-ready .flip-gestures{grid-column:1;grid-row:3/5}
- .flip-ready:has(.flip-teams)>:is(h1,p,.flip-teams,.flip-next){grid-column:1}
- .flip-ready:has(.flip-teams) .flip-gestures{grid-column:2;grid-row:1/3}
- .flip-ready:has(.flip-teams) .primary{grid-column:2;grid-row:3}
- .flip-ready:has(.flip-teams) .text-button{grid-column:2;align-self:start;margin-top:0}
- .flip-ready .flip-teams{align-self:start;grid-row:4/6;gap:6px}
+ .flip-ready{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;gap:10px 18px}
+ .flip-ready>.avatar,.flip-start p{display:none}
+ .flip-ready :is(.flip-brief,.flip-start){display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+ .flip-ready .flip-teams{gap:8px}
  .flip-ready .flip-teams section{padding:9px}
  .flip-ready .flip-teams section div{margin-top:5px;gap:2px}
  .flip-ready .flip-teams h3,.flip-ready .flip-teams h3 strong{font-size:16px}
- .flip-ready .primary{font-size:16px;min-height:44px;padding-inline:8px}
- .flip-ready .text-button{min-height:40px}
- .flip-gestures span{padding:10px 6px;font-size:14px}
- .theme-flip .room.match:has(.flip-ready){padding-block:10px}
- .gameplay:has(.flip-ready){margin:14px 0}
+ .flip-ready .primary{font-size:16px;min-height:44px;padding-inline:8px;margin:2px 0}
+ .flip-ready .text-button{min-height:44px;margin-top:0}
+ .flip-gestures span{padding:6px 3px;gap:3px;font-size:14px}
+ .flip-gestures span svg{width:16px;height:16px}
+ .theme-flip .room.match:has(.flip-ready){padding-block:8px}
+ .theme-flip .match .gameplay:has(.flip-ready){margin:12px 0}
+ .flip-menu .dialog-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:16px;gap:8px}
+ .flip-menu .dialog-content :is(h2,p){grid-column:1/-1}
+ .flip-menu .dialog-content h2{font-size:21px;padding-inline:38px;margin-bottom:0}
+ .flip-menu .dialog-content .dismiss{top:10px;right:10px}
+ .flip-menu .dialog-content>button:not(.dismiss){min-height:44px;padding:4px;gap:6px;margin-top:0;font-size:15px}
+ .flip-menu .primary:nth-child(even){grid-column:1/-1}
 }
 @media(max-width:520px){
  .flip-ready{gap:12px}
@@ -118,13 +121,11 @@
 .sample-side .flip-meter,.sample-side .flip-tally{font-size:18px}
 .sample-side .flip-card>span,.sample-side .flip-motion{font-size:14px}
 .sample-side .flip-ready{gap:8px;display:flex}
-.sample-side .flip-ready>.avatar,.sample-side .flip-ready p:nth-of-type(2){display:none}
+.sample-side .flip-ready>.avatar,.sample-side .flip-start p{display:none}
+.sample-side .flip-ready :is(.flip-brief,.flip-start){display:contents}
 .sample-side .flip-ready .primary{min-height:44px;margin:0;font-size:16px}
 .sample-side :is(.flip-board,.flip-ready) p,.sample-side .flip-gestures span{font-size:14px}
 .sample-side .flip-gestures span{padding:10px 4px}
-@media(max-width:620px) and (orientation:portrait){
- .flip-ready>.flip-teams{order:1}
-}
 @media(max-height:700px) and (orientation:portrait){
  .theme-flip .room.match:has(.flip-ready){padding-block:15px}
  .theme-flip .flip-ready{gap:9px}
@@ -133,7 +134,7 @@
  .theme-flip .flip-ready:has(.flip-teams) .flip-gestures span{padding-block:7px}
  .theme-flip .flip-ready:has(.flip-teams) .flip-teams section{padding-block:8px}
  .theme-flip .flip-ready:has(.flip-teams) .flip-teams section div{gap:2px;margin-top:5px}
- .theme-flip .flip-ready:has(.flip-teams) p:nth-of-type(2){font-size:14px}
+ .theme-flip .flip-ready:has(.flip-teams) .flip-start p{font-size:14px}
  .theme-flip .flip-ready .primary{margin-top:4px;min-height:48px}
  .theme-flip .gameplay:has(.flip-ready){margin:16px 0 10px}
 }

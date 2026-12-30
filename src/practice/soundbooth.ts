@@ -4,7 +4,7 @@ import {compose} from '../play/boothAudio'
 export const soundbooth:Example={
   start:{prompt:'A vending machine trying not to sneeze',stage:'write',booth:{entries:[]}},
   guide:room=>room.phase==='reveal'?'Each vote earns the owner 100 points.':
-    room.stage==='write'?'Tap a few sound pads. Preview and share your take. The practice booth never uses the mic.':
+    room.stage==='write'?'Tap sound pads, then share your sample. No mic needed.':
     'Listen to the clips, then vote for another player’s take.',
   move:(room,move)=>{
     if(move.type!=='answer')return

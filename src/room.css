@@ -42,7 +42,16 @@
   .take-break:has(.break-scores) .primary{margin:18px 0 8px}
   .break-scores{margin-top:16px}
 }
-.gameplay[hidden]{display:none}
+@media(max-height:440px) and (orientation:landscape){
+  .room.match:has(.take-break){padding-block:10px}
+  .room.match .take-break{margin-top:15px}
+  .take-break>span{display:none}
+  .take-break>p{margin-top:6px;font-size:15px}
+  .room.match .take-break .primary{margin:12px auto 4px;min-height:44px}
+  .take-break .text-button{min-height:44px}
+}
+/* A landscape grid must not bring private cards back during a pause. */
+.gameplay[hidden]{display:none!important}
 @media(max-width:760px),(pointer:coarse){
   .pause-clock{width:44px;height:44px;margin:-5px 0}
 }
@@ -158,7 +167,6 @@
 .fitted dialog{zoom:calc(1/var(--grow,1))}
 .room:is(.results,.briefing).fitted{zoom:calc(var(--grow,1)*var(--fit,1))}
 .room.match.fitted>:is(.gameplay,.crew-shortage,.scores){zoom:var(--fit,1);width:100%;max-width:var(--fit-width,none);margin-inline:auto}
-.room.match.fitted>.gameplay[hidden]{display:none}
 .room.match.fitted:not(.briefing)>.host-action{order:1;margin-block:calc(6px + var(--spare,0px)*.55) 0}
 .room.match.fitted:not(.briefing)>.round-bar{margin-bottom:calc(var(--spare,0px)*.45)}
 .room:is(.match,.results).fitted{padding-block:clamp(4px,2vh,24px) 0;margin-top:12px}
@@ -203,6 +211,7 @@
 .guess-side h3{margin-bottom:16px}
 .guesses>div{justify-content:flex-start;text-align:left;margin-top:12px;gap:10px;color:var(--text);font-size:16px}
 .guesses strong{color:#fff;font-weight:590}
+.guess-entry{scroll-margin-block:12px}
 .guess{gap:8px;margin:16px 0}
 .guess input{background:#202024;flex:1;height:52px}
 .guess .primary{padding:0 16px;min-height:52px}

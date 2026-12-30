@@ -23,17 +23,18 @@ function stored(){
 
 type OpenReply={ok:boolean;token:string;code?:string;linked?:boolean;error?:string}
 function PairScreen({code}:{code:string}){
-  const {origin}=useRoomOrigin()
+  const {origin,checking}=useRoomOrigin()
   useEffect(()=>sendTvCode(code),[code])
   return <main className="pair-screen">
     <div>
-      <img className="pair-brand" alt="Taptrum" src="/wordmark.svg"/>
+      <img className="pair-brand" alt="Taptrum" src="/wordmark.svg" width="534" height="118"/>
       <h1>Play on TV</h1>
-      <p>Scan with your phone to host a game.</p>
-      <p>Already hosting? Tap <strong><Cast/> Play on TV</strong> in your room and enter these digits.</p>
+      <p>{origin||checking?'Scan with your phone to host a game.':'Open Taptrum on your phone to host a game.'}</p>
+      <p>Already hosting? Tap <strong><Cast/> Play on TV</strong> on your phone and enter these digits.</p>
       <div className="pair-digits" role="group" aria-label="TV code">{code.slice(0,3)} {code.slice(3)}</div>
     </div>
-    {origin&&<QRCodeSVG value={origin+'/#tv='+code} marginSize={4} size={600} level="M" fgColor="#101012" title="Scan to host on this TV"/>}
+    {origin?<QRCodeSVG value={origin+'/#tv='+code} marginSize={4} size={600} level="M" fgColor="#101012" title="Scan to host on this TV"/>:
+      checking&&<span className="tv-qr-space" aria-hidden="true"/>}
   </main>
 }
 

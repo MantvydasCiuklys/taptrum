@@ -2,6 +2,8 @@ import type {Room} from '../protocol'
 import {rankFocus,rankResult,rankRecap} from '../../shared/rank.mjs'
 import {combineMatches,matchPoints} from '../../shared/sync.mjs'
 import {swappedSeats,tableMet} from '../../shared/table.mjs'
+import {clueKey} from '../../shared/clues.mjs'
+import {echoClue} from '../../shared/echo.mjs'
 import type {Examples,Frame} from './model'
 
 // Keep intermediate ballots and undo snapshots local to each rehearsal.
@@ -27,19 +29,35 @@ function syncKey(value:string) {
 export const social:Examples={
   echo:{
     start:{stage:'write',word:'Lighthouse',echo:{guessers:['finn'],clues:[],lost:0}},
-    guide:r=>r.phase==='reveal'?r.echo?.echoed?'Maya had the same idea, so both clues vanished. Finn got there on Jo’s clue.':
-      'Your clue survived and Finn got it. That earns you 200 points.':
-      r.stage==='write'?'Finn is guessing. Help with one word that nobody else will think of.':
-      r.echo?.echoed?'Maya wrote that too! Finn only sees Jo’s clue.':'No match! Finn sees all three clues.',
-    advance:r=>r.stage==='solve'?'See Finn’s guess':undefined,
-    move:(r,m)=>{
+    guide:r=>{
+      if(r.echo?.guessers.includes('you'))return r.phase==='reveal'?
+        'Maya and Jo both wrote “Rain”. Finn’s unique clue made it through.':
+        'Two clues vanished. Think of something you carry when the sky turns gray.'
+      if(r.phase==='reveal')return r.echo?.echoed?'Your matching clues vanished. Finn solved it with just one clue.':
+        'Your clue survived and Finn got it. That earns you 200 points.'
+      if(r.stage==='write')return 'Finn is guessing. Help with one word that nobody else will think of.'
+      return r.echo?.echoed?'Someone wrote that too! Finn sees only the surviving clue.':'No match! Finn sees all three clues.'
+    },
+    alternative:r=>r.stage==='write'?'Try guessing instead':undefined,
+    advance:r=>r.stage==='solve'&&r.echo?.guessers.includes('finn')?'See Finn’s guess':undefined,
+    move:(r,m):Frame|undefined=>{
       if(r.phase!=='play')return
+      if(r.echo?.guessers.includes('you')){
+        if(m.type!=='answer'||typeof m.value!=='string')return
+        const hit=clueKey(m.value)==='umbrella'
+        return {patch:{phase:'reveal',answer:m.value,answers:{you:m.value},word:'Umbrella',echo:{
+          ...r.echo,solved:hit?['you']:[],clues:[{text:'Canopy',by:'finn'}],echoes:[{text:'Rain',by:['maya','jo']}],
+        }},gain:hit?300:0}
+      }
       const written=[{text:'Beam',by:'maya'},{text:'Coast',by:'jo'}]
-      const authors:Record<string,string>=Object.fromEntries(written.map(({text,by})=>[text,by]))
+      const authors=new Map(written.map(({text,by})=>[text,by]))
       if(r.stage==='write'){
-        if(m.type!=='answer'||typeof m.value!=='string'||/\s/.test(m.value.trim()))return
-        const text=m.value.trim()
-        const twin=written.find(clue=>syncKey(clue.text)===syncKey(text).replace(/s$/,''))
+        if(m.type==='continue')return {patch:{stage:'solve',word:undefined,
+          echo:{guessers:['you'],clues:[{text:'Canopy'}],lost:2}}}
+        if(m.type!=='answer')return
+        const {text}=echoClue(m.value,r.word!)
+        if(!text)return
+        const twin=written.find(clue=>clueKey(clue.text)===clueKey(text))
         const clues=twin?written.filter(clue=>clue!==twin):[...written,{text,by:'you'}]
         const echoes=twin?[{text:twin.text,by:[twin.by,'you']}]:[]
         return {patch:{stage:'solve',echo:{
@@ -48,7 +66,7 @@ export const social:Examples={
       }
       if(m.type!=='continue'||!r.echo)return
       return {patch:{phase:'reveal',answers:{finn:'Lighthouse'},echo:{
-        ...r.echo,solved:['finn'],clues:r.echo.clues.map(({text})=>({text,by:authors[text]??'you'})),
+        ...r.echo,solved:['finn'],clues:r.echo.clues.map(({text})=>({text,by:authors.get(text)??'you'})),
       }},gain:r.echo.echoed?0:200}
     },
   },
@@ -93,15 +111,31 @@ export const social:Examples={
   },
   tales:{
     start:{stage:'tell',prompt:'',tale:{speaker:'you',lie:1,ideas:['Childhood ambitions','A favorite meal','Your first big adventure']}},
-    guide:r=>r.tale?.passed?'Anyone can pass a turn. No points change hands.':
-      r.phase==='reveal'?'Finn caught the lie. You fooled Maya and Jo for 1,000 points.':
-      r.stage==='tell'?'Tap any number to move the lie. Say all three statements aloud, then open voting.':
-      'Maya, Finn and Jo are voting for the statement they think you made up.',
-    advance:r=>r.stage==='vote'?'Show votes':undefined,
+    guide:r=>{
+      if(r.tale?.passed)return 'Anyone can pass a turn. No points change hands.'
+      if(r.tale?.speaker==='maya')return r.phase==='reveal'?
+        'Maya ran a relay, never a marathon. Each correct vote earns 500 points.':
+        'Maya says “1. I ran a marathon. 2. I can juggle. 3. I’m a twin.”'
+      if(r.phase==='reveal')return 'Finn caught the lie. You fooled Maya and Jo for 1,000 points.'
+      return r.stage==='tell'?'Say three numbered statements aloud, then open voting.':
+        'Maya, Finn and Jo are voting for the statement they think you made up.'
+    },
+    alternative:r=>r.tale?.speaker==='you'&&r.stage==='tell'?'Try guessing instead':undefined,
+    advance:r=>r.tale?.speaker==='maya'?r.stage==='tell'?'Vote on Maya’s story':undefined:'Show votes',
     move:(r,m):Frame|undefined=>{
       const tale=r.tale!
+      if(tale.speaker==='maya'){
+        if(r.stage==='tell'&&m.type==='continue')return {patch:{stage:'vote'}}
+        if(r.stage==='vote'&&m.type==='answer'&&typeof m.value==='number'){
+          return {gain:m.value===0?500:0,patch:{
+            phase:'reveal',answer:m.value,tale:{speaker:'maya',lie:0},answers:{you:m.value,jo:0,finn:2},
+          }}
+        }
+        return
+      }
       const lie=tale.lie!
       if(r.stage==='tell'){
+        if(m.type==='continue')return {patch:{tale:{speaker:'maya'}}}
         if(m.type==='taleLie')return {patch:{tale:{...tale,lie:m.value}}}
         if(m.type==='answer')return m.value===-1?{patch:{phase:'reveal',tale:{speaker:tale.speaker,passed:true},answers:{}}}:
           {patch:{stage:'vote',tale:{lie,speaker:tale.speaker}}}
@@ -195,7 +229,7 @@ export const social:Examples={
     guide(room){
       return room.phase==='reveal'?'The group went with your pick. In a full game, the most votes decide whose answer counts.':
         room.stage==='guess'?'Start with 500 in the pot. Make a secret guess before the group decides who to back.':
-        'Maya knows France well. Make your pick, then save the 500 or risk it for more.'
+        'Maya knows France. Back a player, then bank or risk the 500.'
     },
     move(room,move){
       if(move.type!=='answer')return
@@ -223,7 +257,7 @@ export const social:Examples={
     }},
     guide(room){
       if(room.phase==='reveal')return room.table?.goal?.met?'That swap put you next to Finn. Both sides can win in the same round.':'Finn is still across the table. Try swapping with Maya next time.'
-      return room.table?.incoming?.length?'Maya wants to switch. Check the preview and accept to sit next to Finn.':'Tap a guest and check your goal before offering a swap. In practice, they’ll accept.'
+      return room.table?.incoming?.length?'Maya wants to swap. Accept to lock both seats or choose another guest.':'Tap a guest and check your goal before offering a swap. In practice, they’ll accept.'
     },
     move(room,move){
       if(move.type!=='table')return

@@ -219,7 +219,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
           <button aria-pressed={!teamRelay} onClick={()=>setTeamRelay(false)}>Individual</button>
           <button aria-pressed={teamRelay} onClick={()=>setTeamRelay(true)}>Team relay</button>
         </div>
-        <p aria-live="polite">{teamRelay?'With 4+ players, two teams take turns. When time runs out, the other team gets '+showTime(secondsFor(game,pace,'steal'))+' to steal a point on a fresh card. Smaller groups play individually.':'Everyone gives clues. The player who guesses the most words wins.'}</p>
+        <p aria-live="polite">{teamRelay?'With 4+ players, two teams take turns. When time runs out, the other team gets '+showTime(secondsFor(game,pace,'steal'))+' to steal a point on a fresh card. Smaller groups play individually.':'Everyone gives clues. Each correct guess earns a point. With 3+ players, the guesser can give 2 bonus points for the best clues.'}</p>
         {teamRelay&&pack?.mode==='only'&&<p>Steals need an unused card in the pack.</p>}
       </fieldset>}
       {categories&&pack?.mode!=='only'&&<fieldset>
@@ -238,7 +238,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         </div>:fixed?<p>{game==='frame'?'One drawing from every player.':game==='echo'?'Everyone guesses once, in pairs with eight or more players.':players<=4?'Up to two facts from every player.':'One fact from every player.'}</p>:<div className="segmented">
           {meta.lengths.map(n=><button key={n} aria-pressed={rounds===n} onClick={()=>pick(n)}>{n}</button>)}
         </div>}
-        {game==='flip'&&teamRelay&&<p>With uneven teams, the first guesser on the smaller team takes one extra turn per rotation.</p>}
+        {game==='flip'&&teamRelay&&<p>Both teams get equal time. On the smaller team, the extra turn rotates between players.</p>}
         {game==='brain'&&<p>Everyone guesses {turns===1?'once':turns===2?'twice':(turns??1)+' times'}. Other players write two clues each. Matching clues survive. If none match, one clue gets through.</p>}
         {game==='callback'&&<p>{rounds/2} scenes to describe, then the same {rounds/2} to mime in a different order. {players>rounds?'Choose '+(Math.ceil(players/2)*2)+' rounds to give everyone a turn.':'Everyone gets a turn to give a clue.'}</p>}
         {room.playlist&&room.playlist.count<rounds&&<p className="fresh-cards">This game will end after {room.playlist.count} songs to avoid repeats.</p>}

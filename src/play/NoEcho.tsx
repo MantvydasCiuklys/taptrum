@@ -1,4 +1,6 @@
 import {Ban,CheckCircle2,EyeOff,Send,Waves,XCircle} from 'lucide-react'
+import {useId} from 'react'
+import {clueLimit,echoClue} from '../../shared/echo.mjs'
 import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
 import {Responses} from './Party'
@@ -13,12 +15,16 @@ const counted=(n:number,one:string)=>n+' '+one+(n===1?'':'s')
 
 function Entry({room,busy,action,label,button,limit}:Props&{label:string;button:string;limit:number}){
   const [draft,edit]=useDraft(room)
-  const text=draft.trim()
+  const help=useId()
+  const raw=draft.trim()
+  const {text,error}=raw&&room.stage==='write'&&room.word?echoClue(raw,room.word):{text:raw,error:undefined}
   const send=()=>{if(text&&!busy)action({type:'answer',round:room.round,value:text})}
   useLastCall(room,false,send)
   return <form className="echo-entry" onSubmit={e=>{e.preventDefault();send()}}>
-    <input value={draft} maxLength={limit} aria-label={label} placeholder={label} autoComplete="off" enterKeyHint="send" autoCapitalize="off"
+    <input value={draft} maxLength={limit} aria-label={label} aria-invalid={!!error} aria-describedby={error?help:undefined}
+      placeholder={label} autoComplete="off" enterKeyHint="send" autoCapitalize="off"
       onChange={e=>edit(e.target.value)}/>
+    {error&&<p id={help} role="status">{error}</p>}
     <button className="primary" disabled={busy||!text}>{button}<Send/></button>
   </form>
 }
@@ -42,7 +48,7 @@ function Writing(props:Props){
     <Prompt title={room.word??''} caption="Secret word"/>
     {room.answer!==undefined?<Hint positive label={'Your clue: '+room.answer}/>:<>
       <p className="phone-help">Give {others} a one-word clue. If someone else writes it too, both vanish.</p>
-      <Entry {...props} label="One-word clue" button="Send clue" limit={20}/>
+      <Entry {...props} label="One-word clue" button="Send clue" limit={clueLimit}/>
     </>}
   </>
 }

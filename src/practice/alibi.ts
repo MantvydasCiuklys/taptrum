@@ -18,10 +18,10 @@ export const alibi:Example={
   guide:room=>{
     if(room.phase==='reveal')return 'A detail holds up only if both suspects remember it correctly.'
     const suspect=room.alibi!.suspects.includes('you')
-    return room.stage==='memorize'?suspect?'Study six facts with Maya. Three will come up in the interview.':'Pick one detail to test. Two other detectives will choose the rest.':
+    return room.stage==='memorize'?suspect?'Study six facts. You’ll be asked about three.':'Pick one detail to test. Jo picks another and the game fills the last spot.':
       suspect?'Choose an answer for each question. Tap a step to edit it.':'Predict whether both suspects remember each detail. Maya often forgets the snack.'
   },
-  advance:room=>room.stage==='memorize'?'Try '+(room.alibi!.suspects.includes('you')?'detective':'suspect')+' instead':undefined,
+  alternative:room=>room.stage==='memorize'?'Try '+(room.alibi!.suspects.includes('you')?'detective':'suspect')+' instead':undefined,
   move:(room,m)=>{
     const {suspects,details}=room.alibi!
     const suspect=suspects.includes('you')
@@ -30,7 +30,9 @@ export const alibi:Example={
     if(room.stage==='memorize'){
       const i=typeof m.value==='number'?m.value:0
       const questions=[facts[i],...facts.filter((_,index)=>index!==i)].slice(0,3)
-      return {patch:{stage:'interview',alibi:{...room.alibi!,details:questions.map(({topic,question,options})=>({topic,question,options:suspect?options:undefined}))}}}
+      return {patch:{stage:'interview',alibi:{...room.alibi!,details:questions.map(({topic,question,options},index)=>({
+        topic,question,options:suspect?options:undefined,selections:index<2?1:0,
+      }))}}}
     }
     const value=String(m.value)
     if(!validInterview(value,suspect))return

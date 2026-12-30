@@ -733,7 +733,7 @@ export function revealRound(room, now = Date.now()) {
   noteRound(room)
   // Rotate automatically to the next player's untimed ready screen.
   // The host or guesser can hold the recap for a longer review.
-  if (room.game === 'flip' && !room.autoSeconds && room.round < total(room)) setDeadline(room, now + 12_000)
+  if (room.game === 'flip' && (!room.autoSeconds || room.sharedPhone) && room.round < total(room)) setDeadline(room, now + 12_000)
   // A finished board or story goes straight to the final screen.
   if (rulesFor(room).untimed || rulesFor(room).oneBoard) {
     finishGame(room)
@@ -1458,9 +1458,8 @@ function hostAction(room, action, seat) {
           const ids = room.players.map(p => p.id)
           const lap = room.sharedPhone ? ids : shuffle(ids)
           room.turns = turnsEach(room)
-          room.order = lap
-          if (room.game === 'flip') startFlipRelay(room)
-          room.order = Array.from({ length: room.turns }, () => room.order).flat()
+          const relay = room.game === 'flip' ? startFlipRelay(room, lap) : undefined
+          room.order = relay ?? Array.from({ length: room.turns }, () => lap).flat()
         }
         // Explain a game before its first clock starts, unless everyone has
         // already played it in this room. Untimed games and Flip It wait

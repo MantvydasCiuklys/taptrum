@@ -16,10 +16,10 @@ export const auction:Example={
     if(bid&&!availableBids(price).includes(bid))return
     if(bid&&!bids.some(item=>item.id==='you')){
       const counter={id:'maya',price:bid+1}
-      return {patch:{sale:{...room.sale!,buyer:'maya',price:counter.price,bids:[counter,{id:'you',price:bid},...bids]}}}
+      return {patch:{sale:{...room.sale!,buyer:'maya',price:counter.price,myBid:bid,bids:[counter,{id:'you',price:bid},...bids]}}}
     }
     const winner=bid?'you':buyer!
-    return {patch:{phase:'reveal',sale:{price:bid||price,buyer:winner,value,bids,passed,item:'A tin of hand-painted marbles'}},
+    return {patch:{phase:'reveal',sale:{price:bid||price,buyer:winner,value,bids,passed,myBid:bid||room.sale!.myBid,item:'A tin of hand-painted marbles'}},
       gain:salePoints('you',bid||price,winner,value)}
   }
 }

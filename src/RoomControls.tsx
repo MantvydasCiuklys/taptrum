@@ -3,7 +3,6 @@ import { LockKeyhole, LockKeyholeOpen, Settings2, ShieldCheck, Tv, VenetianMask 
 import { Modal, ModalTitle } from './Dialog'
 import { Transfer } from './Handoff'
 import type { Props } from './players'
-import './host.css'
 
 export default function RoomControls({room,action,busy}:Props){
   const [open,show]=useState(false)

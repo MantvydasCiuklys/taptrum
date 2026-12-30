@@ -23,7 +23,7 @@ const irregular = new Map(Object.entries({
   loaves:'loaf', hooves:'hoof', dwarves:'dwarf', wives:'wife', dice:'die',
 }))
 
-function key(text) {
+function singular(text) {
   const word = letters(text)
   if (irregular.has(word)) return irregular.get(word)
   if (word.length <= 3 || /(?:ss|us|tennis|oasis|species|rhinoceros|cyclops|canvas)$/.test(word)) return word
@@ -31,6 +31,23 @@ function key(text) {
   if (/[^aeiou]ies$/.test(word) && word.length > 4) return word.slice(0,-3)+'y'
   if (/(?:ss|x|zz|ch|sh)es$/.test(word)) return word.slice(0,-2)
   return word.replace(/s$/,'')
+}
+
+// Writers can use either spelling. Keep the first submitted version on
+// screen and don't treat synonyms such as "boat" and "ship" as matches.
+const spelling = new Map(Object.entries({
+  colour:'color', grey:'gray', centre:'center', favourite:'favorite', flavour:'flavor',
+  metre:'meter', litre:'liter', kilometre:'kilometer', centimetre:'centimeter',
+  catalogue:'catalog', neighbour:'neighbor', humour:'humor', theatre:'theater',
+  defence:'defense', offence:'offense', honour:'honor', labour:'labor', mould:'mold',
+  odour:'odor', behaviour:'behavior', rumour:'rumor', armour:'armor', harbour:'harbor',
+  aluminium:'aluminum', cosy:'cozy', yoghurt:'yogurt', jewellery:'jewelry',
+  traveller:'traveler', travelling:'traveling', moustache:'mustache', lasagne:'lasagna',
+  doughnut:'donut', omelette:'omelet', liquorice:'licorice', pyjama:'pajama',
+}))
+function key(text) {
+  const word = singular(text)
+  return spelling.get(word) ?? word
 }
 
 export function brainClue(raw, word, aliases = []) {

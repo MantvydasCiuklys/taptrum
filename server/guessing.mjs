@@ -1,4 +1,5 @@
 import { almostName, identityForms, identityKey, slipped } from '../shared/identityGuess.mjs'
+import { clueKey, phraseKey } from '../shared/clues.mjs'
 import { clueAdjustment } from './identity.mjs'
 import { drawAliases } from './decks/sketch.mjs'
 import { doing, ideas } from './decks/same-idea.mjs'
@@ -54,14 +55,7 @@ export function solvesWord(guess, word) {
   return [word, ...names].some(name => sameWord(guess, name))
 }
 
-// Boat and boats are the same idea. Accents, case and hyphens don't count.
-// Berry and cookie both end in y here, to match berries and cookies.
-export function clueKey(text) {
-  const key = phraseKey(text)
-  const plural = key.length > 3 && /[^s]s$/.test(key)
-  const one = !plural ? key : key.slice(0, /(?:x|z|ch|sh|ss)es$/.test(key) ? -2 : -1)
-  return one.replace(/ie$/, 'y')
-}
+export { clueKey, phraseKey }
 
 const spellings = { gray: 'grey', mum: 'mom', pyjamas: 'pajamas', colour: 'color', favourite: 'favorite' }
 const numbers = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
@@ -95,12 +89,6 @@ function ideaOf(text) {
   return idea.get(phraseKey(phrase)) ?? idea.get(answerKey(phrase)) ?? phrase
 }
 export const sameIdea = (a, b) => sameAnswer(a, b) || sameAnswer(ideaOf(a), ideaOf(b))
-
-export function phraseKey(value) {
-  return value.normalize('NFKD').toLowerCase().replace(/[\p{M}\p{Default_Ignorable_Code_Point}]/gu, '')
-    .replace(/^[^\p{L}\p{N}]*(?:a|an|the)[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/u, '')
-    .replace(/[^\p{L}\p{N}]/gu, '')
-}
 
 // Nicknames a player could read directly from their clues should prompt
 // for the full name. Include paid early clues as well as the timed hints.

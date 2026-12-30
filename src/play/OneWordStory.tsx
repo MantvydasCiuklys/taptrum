@@ -14,10 +14,18 @@ function Transcript({room}:{room:Room}){
   const {words,report,hand}=room.story!
   const list=useRef<HTMLDivElement>(null)
   const live=room.stage==='compose'
+  const author=hand?.author
   useEffect(()=>{
     const node=list.current
-    if(live&&node)node.scrollTop=node.scrollHeight
-  },[words.length,live])
+    if(!node)return
+    if(live)node.scrollTop=node.scrollHeight
+    // In a large room the assigned writer’s first word can be several
+    // lines down. Reveal it without scrolling the page past the choices.
+    else if(author){
+      const first=node.querySelector('mark')?.getBoundingClientRect()
+      if(first)node.scrollTop+=first.top-node.getBoundingClientRect().top-(node.clientHeight-first.height)/2
+    }
+  },[words.length,live,author])
   return <div className="story-page" ref={list} tabIndex={0} role="log" aria-label={report?'Finished story':'Story so far'}>
     {room.prompt}
     {words.map(({text,id},i)=>{
@@ -97,7 +105,7 @@ function Detect({room,action,busy}:Props){
       </button>)}
     </div>
     <p className="story-next" role="status">{locked?'Guess locked. Waiting for the room.':
-      last===1?'Only one word made it in. Was it the secret?':'Their secret word might be missing.'}</p></>:
+      last===1?'Only one word made it in. Was it the secret?':'Their words are underlined. The secret might be missing.'}</p></>:
       <p className="story-next">{room.me==='host'?'Pick a word on your phone. The writer may have left it out.':'Watch for the rest of the guesses.'}</p>}
   </>
 }

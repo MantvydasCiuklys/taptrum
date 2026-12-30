@@ -17,7 +17,6 @@ import {roundLabel} from './play/round'
 import type {Room} from './protocol'
 import './tv-stage.css'
 import './tv-receiver.css'
-import './host.css'
 
 function TvLobby({room}:{room:Room}){
   const waving=useWaves(room)
@@ -27,6 +26,9 @@ function TvLobby({room}:{room:Room}){
   const count=players.filter(p=>p.connected&&!p.resting).length
   const need=game.min-count
   const full=atCapacity(room)
+  const favorite=room.unpicked?room.suggestions[0]:undefined
+  const tied=favorite?room.suggestions.filter(p=>p.votes===favorite.votes).length:0
+  const votes=room.suggestions.reduce((sum,p)=>sum+p.votes,0)
   return <main className="tv-lobby">
     <section className="tv-join">
       {room.locked?<><LockKeyhole className="tv-locked"/><h2>Room locked</h2>
@@ -42,16 +44,19 @@ function TvLobby({room}:{room:Room}){
     </section>
     <section className="tv-lineup">
       <div className="tv-wordmark"><img src="/taptrum.svg" alt=""/>Taptrum</div>
-      <div className="tv-feature">
+      <div className={'tv-feature'+(tied===1?' tv-favorite':'')}>
         {!room.unpicked&&<GameArt id={room.game} priority/>}
+        {favorite&&tied===1&&<GameArt id={favorite.game} priority/>}
         <div><h1>{room.unpicked?room.family?'Family room':'Party room':game.title}</h1>
-          <p>{room.unpicked?'Suggest a game on your phone.':room.closeWords?'Close words · Spot the odd word.':gameInfo[room.game].line}</p>
+          <p>{favorite?tied>1?tied+' games tied. Vote on your phone.':
+            <>{favorite.votes===1?'Suggested':'Leading'} · <b>{games[favorite.game].title}</b></>:
+            room.unpicked?'Suggest a game on your phone.':room.closeWords?'Close words · Spot the odd word.':gameInfo[room.game].line}</p>
         </div>
       </div>
       <TournamentBanner room={room}/>
       <div className="tv-ready">
         <h2><Users/>Players <span>{count} / 12</span></h2>
-        {room.unpicked?<span>Choosing a game</span>:room.game==='flip'&&!players.length?<span>Share the host phone or scan to join</span>:
+        {room.unpicked?<span>{votes?votes+(votes===1?' vote':' votes'):'Choosing a game'}</span>:room.game==='flip'&&!players.length?<span>Share the host phone or scan to join</span>:
           need>0?<span>Waiting for {need} more</span>:<span className="positive"><Check/>Ready to start</span>}
       </div>
       {players.length>0?<ul className="tv-guests">

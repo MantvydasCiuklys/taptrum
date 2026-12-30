@@ -14,7 +14,9 @@ const rounding=(unit:number)=>'USD · Nearest '+(unit===1?'dollar':dollars(unit)
 function Offer({room,busy,action}:Props){
   const {unit}=room.receipt!
   const [draft,setDraft]=useDraft(room)
-  const amount=Number(draft)
+  // A pasted “1,500” is safe to read. Don’t turn “1.5” into 15 or
+  // quietly truncate a larger figure to fit the four-digit limit.
+  const amount=/^(?:\d{1,4}|\d,\d{3})$/.test(draft)?Number(draft.replace(',','')):0
   const valid=validOffer(amount)
   if(room.me==='host')return <div className="receipt-wait">
     <strong>What did it cost?</strong>
@@ -33,8 +35,8 @@ function Offer({room,busy,action}:Props){
     <div><div className="receipt-entry">
       <span>$</span>
       <input id="offer-amount" type="text" inputMode="numeric" enterKeyHint="send" autoComplete="off"
-        placeholder="0" maxLength={4} value={draft} aria-describedby="offer-hint"
-        onChange={event=>setDraft(event.currentTarget.value.replace(/\D/g,''))}/>
+        placeholder="0" maxLength={16} value={draft} aria-describedby="offer-hint" aria-invalid={!!draft&&!valid}
+        onChange={event=>setDraft(event.currentTarget.value.trim().replace(/^\$\s*/,''))}/>
       {unit>1&&<span>{unit===1000?'thousand':'million'}</span>}
     </div>
     <button className="primary" aria-label="Send price" title="Send price" disabled={!valid||busy}><Send/></button></div>
@@ -74,7 +76,7 @@ function Report({room}:{room:Room}){
   const hit=room.answer===correct
   const voted=typeof room.answer==='number'
   const own=mine===undefined?undefined:ballot[mine]
-  const names=(ids:string[])=>ids.map(id=>id===room.me?'You':room.players.find(p=>p.id===id)?.name??'Guest').join(' · ')
+  const names=(ids:string[],self='You')=>ids.map(id=>id===room.me?self:room.players.find(p=>p.id===id)?.name??'Guest').join(' · ')
   const real=ballot[correct!]
   const fake=ballot.map((line,i)=>({...line,i})).filter(line=>line.i!==correct)
     .sort((a,b)=>b.voters.length-a.voters.length||Math.abs(a.amount-real.amount)-Math.abs(b.amount-real.amount))
@@ -84,7 +86,7 @@ function Report({room}:{room:Room}){
       <div key={i} className={mine===i?'owned':''}>
         <div><b>{money(amount,unit)}</b><span><Users aria-label="Votes"/>{voters.length}</span></div>
         <span>{authors.length?big&&authors.length>3?authors.length+' writers':names(authors):'House bluff'}</span>
-        {!big&&!!voters.length&&mine!==i&&<span className="receipt-fooled">Fooled {names(voters)}</span>}
+        {!big&&!!voters.length&&mine!==i&&<span className="receipt-fooled">Fooled {names(voters,'you')}</span>}
       </div>)}
   </div>
   // Even a unanimous vote leaves a good story about everyone's guesses.

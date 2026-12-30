@@ -122,6 +122,38 @@
 .instructions>div{min-width:0;flex:1}
 .instructions h1{font-size:21px;line-height:1.2;letter-spacing:-.03em;text-align:left;margin:0}
 .instructions p{font-size:15px;line-height:1.42;margin-top:5px}
+@media(max-width:539px){
+  .waiting .instructions{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px 12px;align-items:center}
+  .waiting .instructions>div{display:contents}
+  .waiting .instructions .game-art{width:100%;border-radius:8px}
+  .waiting .instructions p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.45;text-wrap:pretty}
+  .waiting .instructions p.then{font-size:14px}
+}
+.waiting-title,.lobby-pick-title{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.waiting-title{margin-top:12px}
+.waiting-title h1{font-size:clamp(23px,6vw,28px);line-height:1.15;flex:none}
+.waiting-title span{color:var(--lime);font-size:14px;text-align:right;overflow-wrap:anywhere}
+.lobby-picks{text-align:left;margin:8px 0 20px}
+.lobby-pick-title h2{font-size:17px;letter-spacing:-.02em}
+.lobby-pick-title .open-night.secondary{border:0;background:none;color:var(--lime);min-height:44px;padding:0 1px 0 10px;gap:3px}
+.lobby-pick-cards{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:9px}
+.lobby-pick-cards button{display:flex;flex-direction:column;align-items:stretch;position:relative;
+  border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:center;min-width:0;overflow:hidden}
+.lobby-pick-cards button:hover{border-color:var(--text)}
+.lobby-pick-cards button[aria-pressed=true]{border-color:var(--lime);background:#d2ff5410}
+.lobby-pick-cards .game-art{width:100%;height:auto;aspect-ratio:1.65}
+.lobby-pick-cards strong{font-size:15px;letter-spacing:-.02em;line-height:1.18;margin:auto 0;padding:9px 4px 5px;text-wrap:balance;overflow-wrap:anywhere}
+.lobby-pick-cards small{display:block;font-size:13px;color:var(--text);margin-bottom:9px}
+.lobby-votes{display:flex;align-items:center;gap:4px;color:white;background:#111119df;
+  padding:3px 7px;border-radius:14px;position:absolute;right:6px;top:6px;font-size:13px;font-weight:650}
+.lobby-pick-cards [aria-pressed=true] .lobby-votes{background:var(--lime);color:var(--bg)}
+.lobby-votes svg.lucide{width:14px;height:14px;stroke-width:2.5}
+.lobby-picks p{margin-top:10px;font-size:14px;text-wrap:pretty;color:var(--text)}
+.lobby-picks p b{color:white}
+@media(max-width:370px){
+  .lobby-pick-cards{gap:6px}
+  .lobby-pick-cards strong{font-size:14px}
+}
 /* A guest's own seat, then everyone they're playing with. */
 .you-card{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .you-card .guest-edit{flex:0 1 auto;min-width:0;gap:12px;text-align:left;border-radius:16px;padding:6px 10px 6px 0;min-height:68px;color:#fff}

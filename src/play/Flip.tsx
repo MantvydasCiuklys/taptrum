@@ -119,7 +119,7 @@ function Scoreboard({room}:Props){
       live?'Look at the phone. Give clues without saying the word.':'When the phone goes up, start giving clues.'}</p>
     {live&&!stealing&&(room.me==='host'&&!room.practice?<TurnBoard room={room} scored="right"/>:<Tally room={room}/>)}
     {live&&stealing&&<strong className="steal-time" role="timer">{seconds}s</strong>}
-    {next&&<span className="flip-next">{next===actor?'Next full turn · '+next.name:next.id===room.me?'You’re up next':'Up next · '+next.name}</span>}
+    {next&&<span className="flip-next">{next===actor?'Then a full turn on the same phone':next.id===room.me?'You’re up next':'Up next · '+next.name}</span>}
     {teams?<Teams room={room} roster/>:!room.practice&&room.me==='host'&&<ScoreList room={board}/>}
   </div>
 }
@@ -128,12 +128,12 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
   const actor=room.players.find(p=>p.id===room.performer)!
   const next=room.players.find(p=>p.id===room.flip?.next)
   const cards=room.performance??[]
-  const editable=mine&&!room.practice
   const {stealer,stealResult,teams}=room.flip!
   const bonus=room.players.find(p=>p.id===stealer)
   const canEditSteal=!!bonus&&!room.display&&!room.practice&&(room.sharedPhone||room.me===stealer)
   const seconds=useSeconds(room)
-  const canHold=!room.display&&(mine||canEditSteal||room.me==='host'||room.me===room.remote)
+  const host=room.me==='host'||room.me===room.remote
+  const canHold=!room.display&&(host?!room.flow:mine||canEditSteal)
   const skipped=!cards.length&&!room.flip?.lastWord&&!room.flip?.finished
   const best=room.flip?.best
   const friends=room.players.filter(p=>p!==actor&&!p.left)
@@ -150,11 +150,11 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
       {longest>1&&<span><Flame/>{longest} in a row</span>}
     </div>}
     {next&&<div className="flip-handoff">
-      <span className="flip-next" data-club={teamOf(room,next.id)}>{next.id===room.me?'You’re up next':room.sharedPhone?'Pass to '+next.name:'Up next · '+next.name}{!!room.endAt&&' in '+seconds+'s'}</span>
+      <span className="flip-next" data-club={teamOf(room,next.id)}>{next.id===room.me?'You’re up next':room.sharedPhone?'Pass to '+next.name:'Up next · '+next.name}{!!room.endAt&&!room.flow&&' in '+seconds+'s'}</span>
       {canHold&&!!room.endAt&&<button className="small secondary" disabled={busy}
         onClick={()=>action({type:'flipHold',round:room.round})}><Pause/>Hold recap</button>}
     </div>}
-    {!skipped&&editable&&!teams&&friends.length>1&&<fieldset className="flip-thanks">
+    {!room.practice&&!skipped&&mine&&!teams&&friends.length>1&&<fieldset className="flip-thanks">
       <legend>Who gave the best clues? They get 2 points.</legend>
       {friends.map(p=><button key={p.id} aria-pressed={p.id===best} disabled={busy}
         onClick={()=>action({type:'flipBest',round:room.round,id:p.id})}>{p.id===best&&<Check/>}{p.name}</button>)}
@@ -169,12 +169,12 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
         </button>:<b>{stealResult.word}</b>)}
     </div>}
     {teams&&<Teams room={room}/>}
-    {best&&!editable&&<p className="flip-best"><Hand/>{room.players.find(p=>p.id===best)?.name} gave the best clues · +2</p>}
-    {editable&&cards.length>0&&<p>Tap a card to correct a score.</p>}
+    {best&&!mine&&<p className="flip-best"><Hand/>{room.players.find(p=>p.id===best)?.name} gave the best clues · +2</p>}
+    {mine&&cards.length>0&&<p>Tap a card to correct a score.</p>}
     {(!room.display||cards.length<=8)&&cards.length>0&&<div className="flip-log">
       {cards.map(({word,solved},index)=>{
         const content=<>{solved?<Check aria-label="Correct"/>:<SkipForward aria-label="Passed"/>}<span>{word}</span></>
-        return editable?<button key={index} aria-pressed={solved} disabled={busy}
+        return mine?<button key={index} aria-pressed={solved} disabled={busy}
           onClick={()=>action({type:'flipFix',index,round:room.round,solved:!solved})}>{content}</button>:
           <div className={solved?'hit':''} key={index}>{content}</div>
       })}
@@ -225,19 +225,23 @@ function Guesser({room,busy,action}:Props){
   }
   if(step==='ready')return <section className="flip-ready">
     <Avatar index={actor.avatar} size={62}/>
-    {teams&&<span className="flip-next" data-club={team}>{teamNames[team]} · {stealing?'One card to steal':'Team relay'}</span>}
-    <h1>{room.sharedPhone?actor.name+', you’re up':stealing?'Steal a point':'Your turn to guess'}</h1>
-    <p>Phone to forehead, screen facing out. {needsHelp(room)?'Everyone can give clues.':teams?'Only '+teamNames[team]+' gives clues.':'Guess from your friends’ clues.'}</p>
-    {teams&&<Teams room={room} roster/>}
-    {room.topics.includes(flipAdult)&&<span className="flip-next">{flipAdult}</span>}
-    <div className="flip-gestures">
-      <span><ArrowUp/>Tilt up to pass</span>
-      <span><ArrowDown/>Tilt down if right</span>
+    <div className="flip-brief">
+      {teams&&<span className="flip-next" data-club={team}>{teamNames[team]} · {stealing?'One card to steal':'Team relay'}</span>}
+      <h1>{room.sharedPhone?actor.name+', you’re up':stealing?'Steal a point':'Your turn to guess'}</h1>
+      <p>Phone to forehead, screen facing out. {needsHelp(room)?'Everyone can give clues.':teams?'Only '+teamNames[team]+' gives clues.':'Guess from your friends’ clues.'}</p>
+      {room.topics.includes(flipAdult)&&<span className="flip-next">{flipAdult}</span>}
     </div>
-    <p>Return upright after each tilt.</p>
-    <button className="primary" disabled={busy||asking} onClick={()=>ready(false)}><Play fill="currentColor"/>{room.practice?'Try two cards':'Start my '+duration(room)+(stealing?'s steal':'s turn')}</button>
-    <button className="text-button" disabled={busy||asking} onClick={()=>ready(true)}><Hand/>Play with taps only</button>
-    {stealing&&control&&<button className="text-button" disabled={busy||asking} onClick={()=>action({type:'reveal'})}><SkipForward/>Skip steal</button>}
+    <div className="flip-start">
+      <div className="flip-gestures">
+        <span><ArrowUp/>Tilt up to pass</span>
+        <span><ArrowDown/>Tilt down if right</span>
+      </div>
+      <p>Return upright after each tilt.</p>
+      <button className="primary" disabled={busy||asking} onClick={()=>ready(false)}><Play fill="currentColor"/>{room.practice?'Try two cards':'Start my '+duration(room)+(stealing?'s steal':'s turn')}</button>
+      <button className="text-button" disabled={busy||asking} onClick={()=>ready(true)}><Hand/>Play with taps only</button>
+      {stealing&&control&&<button className="text-button" disabled={busy||asking} onClick={()=>action({type:'reveal'})}><SkipForward/>Skip steal</button>}
+    </div>
+    {teams&&<Teams room={room} roster/>}
   </section>
   const countdown=step==='countdown'
   const hint=manual?'Tap to score':tilt.status==='waiting'?'Checking motion…':tilt.status==='center'?'Return upright':'Tilt or tap'

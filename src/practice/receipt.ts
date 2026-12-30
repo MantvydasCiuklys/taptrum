@@ -10,7 +10,8 @@ const ballotFor=(amount:number)=>receiptBallot([
 export const receiptGame:Example={
   start:{prompt:'A banana duct-taped to a wall at Art Basel',stage:'write',receipt},
   guide:room=>room.phase==='reveal'?'Matching bluffs share the credit. Every player fooled earns each writer 250 points.':
-    room.stage==='write'?'Enter a price in thousands. Try 60 to post a $60,000 bluff.':'Tap the price you think is real. Your own bluff is off limits.',
+    room.stage==='write'?'Enter a price in thousands. Try 60 to post a $60,000 bluff.':
+      room.receipt?.exact?'You earned 500 for naming the exact price. Claim it again for another 500.':'Tap the price you think is real. Your own bluff is off limits.',
   move:(room,m)=>{
     if(m.type!=='answer'||typeof m.value!=='number')return
     if(room.stage==='write'){

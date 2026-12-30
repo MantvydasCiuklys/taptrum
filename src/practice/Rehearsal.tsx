@@ -50,14 +50,14 @@ function sharedView(room:Room):Room{
   if(shared.taxi)shared.taxi={...shared.taxi,job:undefined}
   if(shared.wake)shared.wake={...shared.wake,hand:undefined}
   if(shared.parcel)shared.parcel={...shared.parcel,file:undefined}
-  if(shared.bags)shared.bags={...shared.bags,rule:undefined}
+  if(shared.bags)shared.bags={...shared.bags,rule:undefined,request:undefined}
   if(shared.auction)shared.auction={...shared.auction,tip:undefined}
   if(shared.callback)shared.callback={...shared.callback,cue:undefined,cover:undefined}
   if(shared.links)shared.links={...shared.links,pair:undefined,clues:undefined}
   if(shared.split)shared.split={...shared.split,side:undefined}
   if(shared.receipt)shared.receipt={...shared.receipt,mine:undefined,exact:undefined}
-  if(shared.brain&&room.phase==='play')shared.brain={...shared.brain,word:undefined,groups:undefined}
-  if(shared.sale)shared.sale={...shared.sale,tip:undefined}
+  if(shared.brain&&room.phase==='play')shared.brain={...shared.brain,word:undefined,aliases:undefined,groups:undefined,mine:undefined}
+  if(shared.sale)shared.sale={...shared.sale,tip:undefined,myBid:undefined}
   if(shared.story)shared.story={...shared.story,target:undefined,hand:undefined}
   if(shared.alibi)shared.alibi={...shared.alibi,details:shared.alibi.details?.map(({topic,question})=>({topic,question}))}
   if(shared.booth)shared.booth={...shared.booth,mine:undefined}
@@ -128,10 +128,12 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
   const result=room.phase==='reveal'
   const actor=room.players.find(p=>p.id===room.me)!
   const score=result&&actor.answered&&!isTeam(game)&&game!=='relay'&&game!=='bill'&&game!=='cross'
-  const next=!result?example.advance?.(room):undefined
-  const skipGuess=next&&!big&&(game==='draw'||game==='identity')
+  const alternate=result?undefined:example.alternative?.(room)
+  const next=result?undefined:alternate??example.advance?.(room)
   const accent=games[game].color
-  const step=[room.phase,room.round,room.stage].join('-')
+  const step=[room.phase,room.round,room.stage,room.tale?.speaker].join('-')
+  // Private hunches and notes stay with this listener from story to vote.
+  const board=room.tale?[room.phase,room.round,room.tale.speaker].join('-'):step
   useLayoutEffect(()=>{
     const dialog=ref.current?.closest('dialog')
     dialog?.scrollTo(0,0)
@@ -164,8 +166,8 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
       <p>{example.guide(room)}</p>{score&&<b>{actor.gain>0?'+':''}{actor.gain.toLocaleString()} {actor.gain===1?'pt':'pts'}</b>}
     </div>
     <div className="sample-switch" role="group" aria-label="Preview a screen">
-      <button aria-pressed={!big} onClick={()=>onTv(false)}><Smartphone/>Your phone</button>
-      <button aria-pressed={big} onClick={()=>onTv(true)}><Monitor/>Big screen</button>
+      <button aria-pressed={!big} title="Your phone" onClick={()=>onTv(false)}><Smartphone/>Your phone</button>
+      <button aria-pressed={big} title="Big screen" onClick={()=>onTv(true)}><Monitor/>Big screen</button>
     </div>
     <div className="sample-panes">
       <section className="sample-pane tv-side">
@@ -177,7 +179,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
       <section className="sample-pane phone-side">
         <h3><Smartphone/>Your phone{!result&&<span>Play here</span>}</h3>
         <div className="sample-side match player">
-          <Round key={step} room={room} busy={false} action={action} onPracticeDraw={picture=>setRoom(r=>({...r,picture}))}/>
+          <Round key={board} room={room} busy={false} action={action} onPracticeDraw={picture=>setRoom(r=>({...r,picture}))}/>
         </div>
       </section>
     </div>
@@ -185,7 +187,7 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
       {result?<><button className="secondary" onClick={retry}><RotateCcw/>Try again</button>
         <button className="primary" disabled={busy} onClick={launch}>{current?'Choose game':'Host game'}<ArrowRight/></button>
       </>:big?<button className="primary" onClick={()=>onTv(false)}><Smartphone/>Back to phone</button>:
-        <button className={skipGuess?'secondary':'primary'} onClick={()=>action({type:'continue'})}>{next}<ArrowRight/></button>}
+        <button className={alternate?'secondary':'primary'} onClick={()=>action({type:'continue'})}>{next}<ArrowRight/></button>}
     </footer>}
   </div>
 }

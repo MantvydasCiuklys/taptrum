@@ -88,6 +88,9 @@
 .brain-clues:has(>:nth-child(7)) strong{padding:8px 11px;font-size:clamp(16px,4.1cqi,26px)}
 .same-brain:has(.brain-clues>:nth-child(7)) .brain-form{margin-top:16px}
 @media(max-height:680px){
+ .player .brain-writers:has(>:nth-child(7)){gap:10px;margin-top:16px}
+ .player .brain-writers:has(>:nth-child(7)) .avatar{max-width:36px;max-height:36px}
+ .player .brain-call{padding:10px;margin-top:14px}
  .player .brain-clues:has(>:nth-child(7)) strong{padding:5px 8px;font-size:15px}
  .player .same-brain p{margin-top:8px;font-size:14px}
  .player .brain-report>div{padding-block:9px}

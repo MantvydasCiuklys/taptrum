@@ -24,7 +24,7 @@ function Holder({room,id,current=false}:{room:Room;id?:string;current?:boolean})
 function Live({room,action,busy}:Props){
   const {holder,next,buttons,turn,count,misses,last,readyAt=0,run=0}=room.potato!
   const mine=holder===room.me
-  const watching=!mine&&room.me!=='host'&&!room.practice&&!!next
+  const watching=!mine&&room.me!=='host'&&!!next
   // A spectator's pick stays on this phone. The answer comes from the
   // public pass record only after the holder finds the match.
   const [pick,predict]=useState<{holder:string;turn:number;text:string}>()
@@ -41,10 +41,12 @@ function Live({room,action,busy}:Props){
   useEffect(()=>{
     if(mine&&turn>1&&!room.practice)play('ready')
   },[mine,turn,room.practice])
+  const practice=next===room.me
+    ?(picked?'Pick saved · You’re next!':'Play along · You’re next!')
+    :(picked?'Your private pick':'Play along for fun')
   const status=!next?'Waiting for another player to reconnect.':
     frozen?mine?'Miss! Try again in a moment.':nameOf(room,holder)+' missed.':
-      mine?'Your turn. Tap to pass!':next===room.me?'Get ready. You’re next!':
-        watching?(picked?'Your private pick':'Play along for fun'):nameOf(room,holder)+' has the potato.'
+      mine?'Your turn. Tap to pass!':watching?practice:nameOf(room,holder)+' has the potato.'
   return <div className={'potato-live'+(mine?' active':'')+(frozen?' frozen':'')}>
     <div className="potato-rail">
       <Holder room={room} id={holder} current/>

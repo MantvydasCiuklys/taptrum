@@ -1,12 +1,13 @@
-import {useState} from 'react'
+import {lazy,Suspense,useState} from 'react'
 import {createPortal} from 'react-dom'
-import {QRCodeSVG} from 'qrcode.react'
 import {Check,Copy,RefreshCw,Share2} from 'lucide-react'
 import {games} from './games'
 import {useRoomOrigin} from './useRoomOrigin'
 import {gameSlug} from './previewLinks'
 import type {Game} from './protocol'
 import {Modal,ModalTitle} from './Dialog'
+
+const QRCodeSVG=lazy(()=>import('qrcode.react').then(m=>({default:m.QRCodeSVG})))
 
 type LinkProps={path:string;title:string;message:string;help:string;close:()=>void}
 export function ShareLink({path,title,message,help,close}:LinkProps){
@@ -30,7 +31,9 @@ export function ShareLink({path,title,message,help,close}:LinkProps){
     <ModalTitle>{title}</ModalTitle>
     <p>{help}</p>
     {origin?<>
-      {path.length<=1050&&<QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" title={title}/>}
+      {path.length<=1050&&<Suspense fallback={<svg width={512} height={512} aria-hidden="true"/>}>
+        <QRCodeSVG value={url} marginSize={4} size={512} level="M" fgColor="#101012" title={title}/>
+      </Suspense>}
       <p className="share-scope">{lan?'Use the same Wi-Fi as the host computer.':'Only people with access to this site can open the link.'}</p>
       {status==='manual'&&<input readOnly autoFocus value={url} aria-label={title+' link'} onFocus={e=>e.target.select()}/>}
       <div className="dialog-actions">

@@ -70,9 +70,21 @@ export function publicTopics(id:Game){
 }
 function topicNames(id:Game){
   const names=publicTopics(id)
-  return names.flatMap(name=>{
-    const aliases=searchedSubjects.filter(word=>!names.some(topic=>normalize(topic)===word)&&searchedTopic(id,word)===name)
-    const variants=[normalize(name),normalize(name.replace(/&/g,' and ')),...topicAliases[name]??[],...aliases]
+  if(!names.length)return []
+  // Build aliases once per deck. Re-normalizing every category for every
+  // candidate word used to block the first paint on slower phones.
+  const normalized=names.map(normalize)
+  const exact=new Set(normalized)
+  const aliases=new Map<string,string[]>()
+  for(const word of searchedSubjects){
+    const name=searchedTopic(id,word)
+    if(!name||exact.has(word))continue
+    const matches=aliases.get(name)??[]
+    matches.push(word)
+    aliases.set(name,matches)
+  }
+  return names.flatMap((name,i)=>{
+    const variants=[normalized[i],normalize(name.replace(/&/g,' and ')),...topicAliases[name]??[],...aliases.get(name)??[]]
     return [...new Set(variants)].map(text=>({name,text}))
   }).sort((a,b)=>b.text.length-a.text.length)
 }

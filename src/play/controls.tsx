@@ -34,6 +34,23 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
   const [hint,setHint]=useState<'close'|'shown'|'part'|''>('')
   const field=useRef<HTMLInputElement>(null)
   const solved=room.players.find(p=>p.id===room.me)?.answered
+  // Keep the guess and its feedback together when the keyboard opens or
+  // changes height. Scrolling by hand to see a drawing must still work.
+  useLayoutEffect(()=>{
+    const input=field.current
+    if(!input||solved||room.practice)return
+    const viewport=window.visualViewport??window
+    function showEntry(){
+      if(document.activeElement===input)input?.closest('.guess-entry')?.scrollIntoView({block:'nearest'})
+    }
+    showEntry()
+    input.addEventListener('focus',showEntry)
+    viewport.addEventListener('resize',showEntry)
+    return ()=>{
+      input.removeEventListener('focus',showEntry)
+      viewport.removeEventListener('resize',showEntry)
+    }
+  },[room.practice,solved,rejected])
   function send(){
     const answer=guess.trim()
     if(!answer||busy||solved||names&&!/[\p{L}\p{N}]/u.test(answer))return
@@ -49,7 +66,7 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
   }
   useLastCall(room,!!solved,send)
   if(solved)return <Hint label={(names&&room.first===room.me?'You got it first!':'You got it!')+(names?' You’re '+room.identities?.[room.me]+'.':'')} positive/>
-  return <>
+  return <div className="guess-entry">
     <form className="guess" onSubmit={e=>{
       e.preventDefault()
       send()
@@ -68,5 +85,5 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
         hint==='shown'?'You’re close! Try the full name that goes with “'+rejected+'”.':
         '“'+rejected+'” isn’t it. Try again.'}
     </p>}
-  </>
+  </div>
 }

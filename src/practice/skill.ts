@@ -207,14 +207,15 @@ export const skill:Examples={
     },
     guide:r=>r.phase==='reveal'?'Nora had a Moon stamp and boarded at Elm. The team solved the case.':
       r.stage==='inspect'?'Tap a ticket to investigate. Your first pick doesn’t affect the vote.':
-      'Maya says they boarded after Abbey. Finn says the stamp wasn’t a Star. Which ticket fits?',
+      'Maya says “After Abbey.” Finn says “No Star stamp.”',
     move:(r,m)=>{
       if(m.type!=='answer'||typeof m.value!=='number')return
       if(r.stage==='inspect')return {patch:{stage:'vote',train:{...r.train!,suspicion:m.value,extra:'They rode at least two stops.'}}}
       return {patch:{
         phase:'reveal',correct:1,fact:'Nora rode from Elm to Mill with the Moon stamp.',answer:m.value,
         answers:{you:m.value,maya:1,finn:1,jo:1},team:{hits:1,total:1,perfect:m.value===1?1:0},
-        train:{...r.train!,clues:[...r.train!.clues,'They boarded after Abbey.','Their ticket didn’t have the Star stamp.']},
+        train:{...r.train!,ruledOut:['Boarded at Abbey',null,'Sun stamp','Star stamp'],
+          clues:[...r.train!.clues,'They boarded after Abbey.','Their ticket didn’t have the Star stamp.']},
       }}
     },
   },

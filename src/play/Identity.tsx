@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 import {CheckCircle2, Lightbulb, Trophy, Users} from 'lucide-react'
-import {clueOffer, unaidedBonus} from '../../shared/hints.mjs'
+import {clueOffer, clueWaitMs, unaidedBonus} from '../../shared/hints.mjs'
 import {extensionMs} from '../../shared/timing.mjs'
 import {Face,type Props} from '../players'
 import {Modal,ModalTitle} from '../Dialog'
@@ -76,22 +76,25 @@ function IdentityScores({room}:{room:Room}){
 
 function ClueButton({room,busy,action}:Props){
   const opened=room.clues?.length??0
+  const total=duration(room)*1000
   const originalTime=(room.pausedMs??room.endAt-room.serverNow)-room.extensions*extensionMs
   const [remaining,setRemaining]=useState(originalTime)
-  const {cost,wait}=clueOffer(duration(room)*1000,remaining,opened,room.accuracyOnly)
+  const {cost,wait}=clueOffer(total,remaining,opened,room.accuracyOnly)
   useEffect(()=>{
     if(room.pausedMs||room.accuracyOnly)return
-    const deadline=Date.now()+originalTime
+    // A practice round keeps the same local clock throughout, with no
+    // new server snapshot when the previous clue opens.
+    const deadline=room.practice?room.endAt:Date.now()+originalTime
     let handle:number
     function tick(){
       const left=deadline-Date.now()
       setRemaining(left)
-      const unpaid=left-duration(room)*1000*(4-opened)/5
+      const unpaid=clueWaitMs(total,left,opened)
       if(unpaid>0)handle=window.setTimeout(tick,unpaid%1000||1000)
     }
     tick()
     return ()=>window.clearTimeout(handle)
-  },[room.endAt,room.pausedMs,room.accuracyOnly,originalTime,opened])
+  },[room.endAt,room.pausedMs,room.accuracyOnly,room.practice,originalTime,opened,total])
   return <button className="clue-offer secondary" disabled={busy||!!room.pausedMs}
     onClick={()=>action({type:'openClue',round:room.round,index:opened,cost})}>
     <Lightbulb/><strong>Clue {opened+1} of {room.clueCount}</strong>
@@ -127,19 +130,23 @@ export default function Identity(props:Props){
     {!!room.clueSpent&&<p className="clue-summary">Early clues · −{room.clueSpent} points</p>}
     <Identities room={room} helping/>
   </>
-  return <>
+  return <div className="identity-round">
     <div className="identity-controls">
       <h1>{room.category||'Who am I?'}</h1>
       <Identities room={room}/>
     </div>
-    {!clues.length&&<p className="clue-intro">Ask a friend a yes-or-no question. Try “{questions[room.category??'']??'Am I alive?'}”</p>}
-    <div className="clue-list">
-      {clues.map((text,index)=><div key={index}><b>{index+1}</b>{text}</div>)}
-      {clues.length<count&&<ClueButton {...props}/>}
+    <div className="identity-help">
+      {!clues.length&&<p className="clue-intro">Ask a friend a yes-or-no question. Try “{questions[room.category??'']??'Am I alive?'}”</p>}
+      <div className="clue-list">
+        {clues.map((text,index)=><div key={index}><b>{index+1}</b>{text}</div>)}
+        {clues.length<count&&<ClueButton {...props}/>}
+      </div>
     </div>
-    {!room.accuracyOnly&&!clues.length&&<p className="clue-bonus">Solve without clues for +{unaidedBonus} extra</p>}
-    {!!room.clueSpent&&<p className="clue-summary">Early clues · −{room.clueSpent} from a correct guess</p>}
-    <GuessForm {...props} names/>
-    {clues.length>0&&<p className="phone-help">Ask a yes-or-no question out loud for help.</p>}
-  </>
+    <div className="identity-entry">
+      {!room.accuracyOnly&&!clues.length&&<p className="clue-bonus">Solve without clues for +{unaidedBonus} extra</p>}
+      {!!room.clueSpent&&<p className="clue-summary">Early clues · −{room.clueSpent} from a correct guess</p>}
+      <GuessForm {...props} names/>
+      {clues.length>0&&<p className="phone-help">Ask a yes-or-no question out loud for help.</p>}
+    </div>
+  </div>
 }

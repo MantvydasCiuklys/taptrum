@@ -46,11 +46,16 @@ function perform(talk:boolean):Example{
 export const core:Examples={
   flip:{
     start:{performer:'you',solved:0,passed:0,turnIndex:1,flip:{step:'ready'}},
-    guide:r=>r.phase==='reveal'?'In a game you get up to a minute. Tap a card to fix a mistaken tilt before passing the phone.':
+    guide:r=>r.phase==='reveal'?'Try changing a card below. You can fix a mistaken tilt before passing the phone.':
       r.flip?.step==='ready'?'Try two cards. In a real turn, you get three seconds to put the phone to your forehead.':
       r.solved||r.passed?'One more. Bring the phone upright between tilts.':'Imagine a friend says “A bird in a tuxedo.” Tilt down or tap Got it.',
     move:(r,m)=>{
       if(m.type==='flipReady')return {patch:{flip:{step:'live'},word:'Penguin',category:'Animals'}}
+      if(r.phase==='reveal'&&m.type==='flipFix'&&r.performance){
+        const performance=r.performance.map((card,i)=>i===m.index?{...card,solved:m.solved}:card)
+        const solved=performance.filter(card=>card.solved).length
+        return reveal({performance,solved,passed:performance.length-solved},solved)
+      }
       if(m.type!=='perform')return
       const performance=[...r.performance??[],{word:r.word!,solved:m.solved}]
       const solved=r.solved!+Number(m.solved)
@@ -99,9 +104,9 @@ export const core:Examples={
     },
   },
   identity:{
-    start:{category:'History',identities:{maya:'Ada Lovelace',finn:'Homer',jo:'Cleopatra'},
+    start:{category:'Historical Figures',identities:{maya:'Ada Lovelace',finn:'Homer',jo:'Cleopatra'},
       clues:[],clueCount:escapeClues.length,clueSpent:0},
-    advance:()=> 'Show me the answer',
+    alternative:()=> 'Show me the answer',
     guide:r=>r.phase==='play'?'Try a name or open a clue. Wait for a free clue to save points.':
       r.first==='you'?'You got the first correct guess and a 300-point bonus.':'In person, ask friends yes-or-no questions for extra clues.',
     move:(r,m)=>{
@@ -146,7 +151,8 @@ export const core:Examples={
       r.phase==='reveal'?'Maya and Jo guessed right. You earned 250 points for each.':
       r.stage==='pitch'?'Try selling a teaspoon. “Now even the tiniest singer can fill the room.”':
       'Your sample audience has voted. Reveal the guesses to see who got it.',
-    advance:r=>r.stage==='pitch'?'Try guessing instead':r.featured==='you'?'Reveal guesses':undefined,
+    alternative:r=>r.stage==='pitch'?'Try guessing instead':undefined,
+    advance:r=>r.featured==='you'?'Reveal guesses':undefined,
     move:(r,m)=>{
       if(r.featured==='maya'&&m.type==='answer')return reveal({answers:{you:m.value,jo:1,finn:0},answer:m.value,correct:1},m.value===1?500:0)
       if(r.stage==='pitch'&&m.type==='continue')return {patch:{stage:'vote',featured:'maya',word:undefined,
@@ -176,8 +182,8 @@ export const core:Examples={
 export function prepare(room:Room){
   if(room.game==='mix')room.unlockAt=room.serverNow+1000*(mixSeconds(3)+pause+1.6)
   if(room.game==='identity'){
-    room.pace=.2
-    room.endAt=room.serverNow+12000
+    room.clock=12
+    room.endAt=room.serverNow+room.clock*1000
   }
   return room
 }

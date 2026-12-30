@@ -78,7 +78,7 @@ export const creative:Examples={
   },
   draw:{
     start:{drawer:'you',stage:'chooseWord',drawWords:['Cactus','Umbrella','Sailboat'],total:2},
-    advance:r=>r.stage==='chooseWord'?undefined:r.drawer==='you'?'Try guessing':'Show answer',
+    alternative:r=>r.stage==='chooseWord'?undefined:r.drawer==='you'?'Try guessing':'Show answer',
     guide:r=>r.phase==='reveal'?'Faster guesses earn more. Maya gets 500 points for each correct guess.':
       r.stage==='chooseWord'?'Only the artist sees the words. Choose one to try the drawing tools.':
       r.drawer==='you'?'Sketch on your phone. The big screen shows each stroke. Try guessing when you’re ready.':

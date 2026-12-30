@@ -33,6 +33,8 @@ import BackgroundMusic from './music/BackgroundMusic'
 import {playFinal} from './finale'
 import type { Action, Game, Room, Ack, Held, Reservation } from './protocol'
 import './style.css'
+// Shared by hosting controls, guest menus, room locks and paired displays.
+import './host.css'
 import './room.css'
 import './lobby.css'
 import './library.css'

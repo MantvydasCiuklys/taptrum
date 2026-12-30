@@ -8,6 +8,8 @@
 }
 .echo-entry input::placeholder{color:#92929d}
 .echo-entry input:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+.echo-entry input[aria-invalid=true]{border-color:var(--red)}
+.echo-entry p[role=status]{margin:0;color:var(--red);font-size:15px;line-height:1.35}
 .echo-entry .primary{width:100%}
 .echo-pass{margin:9px auto 0;color:var(--text)}
 .echo-clues{

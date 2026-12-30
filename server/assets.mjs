@@ -31,6 +31,10 @@ export async function libraryHints(dist) {
     for (const style of chunk.css ?? []) links.add('</'+style+'>; rel=preload; as=style; crossorigin')
     for (const dependency of chunk.imports ?? []) visit(dependency)
   }
+  // Queue the small entry script before the optional catalog dependencies.
+  // Otherwise it can be the last request served on a constrained connection.
+  const entry=manifest?.['index.html']
+  if(entry)links.add('</'+entry.file+'>; rel=modulepreload')
   visit('src/Library.tsx')
   return [...links].join(', ')
 }

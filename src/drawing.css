@@ -139,7 +139,7 @@
     display: none;
   }
 
-  .match.player .gameplay:has(> .draw-grid),
+  .match.player .gameplay:not([hidden]):has(> .draw-grid),
   .match.player .relay-entry:has(.sketch-tools) {
     --board: min(calc((100dvh - 72px) * 1.6), 56vw);
     display: grid;
@@ -186,10 +186,10 @@
 
   .match.player .sketch-tools { gap: 4px; }
   .match.player .sketch-colors { grid-template-columns: repeat(4, 1fr); }
-  .match.player .sketch-colors button { min-height: 40px; }
   .match.player .sketch-colors span { width: 30px; }
   .match.player .sketch-actions { grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .match.player .sketch-widths { grid-column: 1 / -1; }
-  .match.player .sketch-tools :is(.sketch-actions, .sketch-confirm) button { min-height: 38px; }
+  .match.player .sketch-confirm { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .match.player .sketch-confirm span { grid-column: 1 / -1; }
   .match.player .relay-entry:has(.sketch-tools) > .primary { min-height: 44px; padding-block: 8px; }
 }

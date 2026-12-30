@@ -10,6 +10,8 @@ export type Example={
   guide:(room:Room)=>string
   // Optional CTA e.g. begin voting for an untimed talking phase
   advance?:(room:Room)=>string|undefined
+  // An alternate role or a shortcut should never eclipse the board’s action.
+  alternative?:(room:Room)=>string|undefined
   move:(room:Room,move:Move)=>Frame|undefined
 }
 export type Examples=Partial<Record<Game,Example>>

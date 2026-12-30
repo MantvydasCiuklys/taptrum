@@ -15,7 +15,8 @@ export default function NewGames({count,all,children}:{count:number;all:()=>void
       const end=el.scrollLeft+el.clientWidth>=el.scrollWidth-2
       setEdges(prev=>prev.start===start&&prev.end===end?prev:{start,end})
     }
-    update()
+    // ResizeObserver also fires on first layout. Reading the shelf width
+    // here would force the whole page to lay out during React's commit.
     const observer=new ResizeObserver(update)
     observer.observe(el)
     el.addEventListener('scroll',update,{passive:true})

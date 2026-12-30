@@ -16,21 +16,14 @@ export function sharedPlayers(room, seat, input) {
   return names.map((name, avatar) => ({ id: 'local-' + avatar, name, avatar, connected: true, score: 0, gain: 0 }))
 }
 
-export function startFlipRelay(room) {
-  if (!room.settings?.flip?.teamRelay || room.order.length < 4) return
-  const existing = tournamentCrews(room)
-  if (existing) {
-    room.flipTeams = existing
-    const [coral, blue] = existing
-    room.order = Array.from({length:Math.max(coral.length,blue.length)}, (_, i) =>
-      [coral[i % coral.length], blue[i % blue.length]]).flat()
-    return
-  }
-  const teams = [[], []]
-  room.order.forEach((id, i) => teams[i % 2].push(id))
+export function startFlipRelay(room, lap) {
+  if (!room.settings?.flip?.teamRelay || lap.length < 4) return
+  const teams = tournamentCrews(room) ?? [0, 1].map(side => lap.filter((_, i) => i % 2 === side))
   room.flipTeams = teams
-  // Keep the number of main turns and steals equal for an odd lineup.
-  if (room.order.length % 2) room.order.push(teams[1][0])
+  // Both teams get equal time. Keep cycling through the smaller side
+  // across laps so the same player doesn't always get the extra turn.
+  const turns = Math.max(teams[0].length, teams[1].length) * room.turns
+  return Array.from({ length: turns }, (_, i) => teams.map(ids => ids[i % ids.length])).flat()
 }
 
 export function nextFlipCard(room, actorId) {
