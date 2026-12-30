@@ -118,7 +118,7 @@ export function correctFlip(room, seat, { index, solved, steal }) {
   const change = solved ? 1 : -1
   if (!steal) {
     turn.solved += change
-    if (!room.flipTeams && player.matchStats) player.matchStats.flip = turn.solved
+    if (!room.flipTeams && player.matchStats) player.matchStats.flip = (player.matchStats.flip ?? 0) + change
   }
   for (const p of teammates(room, player.id)) {
     p.gain += change

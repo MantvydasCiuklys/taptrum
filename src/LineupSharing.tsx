@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {ArrowUp,Bookmark,Check,ChevronRight,ExternalLink,Link2,Share2,ShieldCheck,X} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
+import {dismissLink} from './backButton'
 import {GameArt} from './GameArt'
 import {games} from './games'
 import {ShareLink} from './SharePreview'
@@ -189,9 +190,7 @@ export function LineupArrival({family,busy,launch}:Arrival){
   const plan=parseLineup(hash)
   if(plan===undefined)return null
   function close(){
-    const url=new URL(location.href)
-    url.hash=''
-    history.replaceState(history.state,'',url)
+    dismissLink(hash)
     setHash('')
   }
   const allowed=plan&&(!family||familyCompatible(plan))

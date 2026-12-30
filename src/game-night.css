@@ -32,8 +32,13 @@
 .cup-result h3 svg{height:20px;width:20px;color:var(--lime)}
 .cup-result p{font-size:15px}
 .cup-result>small{font-size:13px;color:var(--text)}
-.tv-game .cup-result{max-width:660px}
-.tv-game .cup-result p,.tv-game .cup-result small{font-size:19px}
+.cup-tv,.cup-tv b,.cup-tv span{display:flex;align-items:center;justify-content:center;gap:8px}
+.cup-tv{flex-wrap:wrap;margin:18px auto 0;gap:10px 22px;font-size:22px}
+.cup-tv svg{color:var(--lime);width:22px}
+.cup-tv span{padding:6px 14px;color:#ff8a73;background:#ff8a7312;border-radius:12px}
+.cup-tv span+span{color:#79b2ff;background:#79b2ff12}
+.cup-tv strong{color:white}
+.tv-distance .cup-tv{font-size:26px}
 @media(max-width:720px){
   .planner .night-tabs:has(:nth-child(3)) button{padding-inline:7px;font-size:14px}
   .planner .night-tabs:has(:nth-child(3)) svg{display:none}

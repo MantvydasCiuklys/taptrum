@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {Check, Dices, Search, Shuffle, X} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
-import {games} from './games'
+import {categoryGames,games} from './games'
 import {flipAdult} from '../shared/custom.mjs'
 import type {Difficulty,Room} from './protocol'
 import {difficultyLabels,topicsAtLevel} from './quizLevels'
@@ -11,7 +11,7 @@ import {holidayTopic,inHolidaySeason} from './season'
 export type Selection={topics:string[];randomCategory:boolean;widen:boolean}
 
 export function hasCategories(room:Room){
-  return !room.playlist&&!!room.deck?.topics.length&&['quiz','vault','identity','imposter','intro','mood','draw','flip','brain','auction','potato','receipt'].includes(room.game)
+  return !room.playlist&&!!room.deck?.topics.length&&categoryGames.includes(room.game)
 }
 
 export function currentSelection(room:Room):Selection{

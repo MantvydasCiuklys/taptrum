@@ -35,3 +35,25 @@
   .theme-draw .match.player .artist-hint{margin:8px 0}
   .theme-draw .match.player .my-score{padding-block:9px}
 }
+
+/* Preserve the whole picture and all eleven solvers on a shared screen. */
+.sketch-result{font-size:17px;text-align:left;overflow-wrap:anywhere}
+.sketch-result :is(h3,li,summary),.sketch-result>div{display:flex;align-items:center;gap:8px}
+.sketch-result h3{margin:0 0 10px;color:var(--lime);font-size:inherit;letter-spacing:-.02em}
+.sketch-result strong{font-weight:620;line-height:1.24}
+.sketch-result svg{width:18px;height:18px;flex-shrink:0}
+.sketch-result>div{font-size:1.18em}
+.sketch-solvers{display:grid;list-style:none;padding:14px 0 0;margin:16px 0 0;gap:11px 16px;border-top:1px solid var(--line)}
+.sketch-solvers li>span:first-child{width:1.3em;flex:none;text-align:right;font-size:.86em;color:var(--text);font-variant-numeric:tabular-nums}
+.sketch-solvers li.mine{color:var(--lime)}
+.sketch-result summary{cursor:pointer;min-height:44px;font-size:15px;font-weight:600;color:var(--accent)}
+.sketch-result summary::-webkit-details-marker{display:none}
+.sketch-result details[open] svg{transform:rotate(180deg)}
+.match.player .sketch-result{margin:16px 0 0}
+.match.player .sketch-result h3{font-size:15px;margin-bottom:6px}
+.match.player .sketch-solvers{margin:0}
+.tv-game .sketch-result{font-size:20px}
+@media(min-width:950px){
+  .match.host .draw-grid:has(.sketch-solvers li:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .match.host .sketch-solvers:has(li:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
+}

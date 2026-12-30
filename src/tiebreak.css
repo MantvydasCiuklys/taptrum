@@ -29,12 +29,36 @@
 .tie-rank>.nearest b{color:var(--lime)}
 .tie-rank .face{margin-right:auto;min-width:0}
 .tie-rank>div>span:last-child{color:var(--text);width:min(27%,104px);font-size:14px;text-align:right}
-.tv-game .tie-recap p,.tv-game .tie-rank>div,.tv-game .tie-rank>div>span:last-child{font-size:20px}
-.tv-game .tie-rank{grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr))}
-.tv-game .tie-break,.tv-game .tie-recap{max-width:none}
+.tie-rank>small{grid-column:1/-1}
+.tie-finish{width:100%;margin:12px auto;font-size:21px}
+.tie-finish p{font-size:inherit;line-height:1.28;text-wrap:balance}
+.tie-finish div{display:flex;justify-content:center;align-items:center;gap:8px 20px;flex-wrap:wrap;margin:6px 0}
+.tie-finish b{font-size:1.22em;color:var(--lime)}
+.tv-distance .tie-finish{font-size:25px}
+.tv-game .room.tie-break,.tv-game .tie-recap{width:100%;max-width:none}
+.tv-game .tie-recap{margin-block:4px}
+.tv-game .tie-break p{max-width:940px}
+.tv-game .tie-players .face{max-width:394px;font-size:20px}
+.tv-game .tie-recap p,.tv-game .tie-rank>div,.tv-game .tie-rank .face,.tv-game .tie-rank>div>span:last-child,.tv-game .tie-rank>small{font-size:20px}
+.tv-game .tie-players .name,.tv-game .tie-rank .name{overflow-wrap:anywhere;white-space:normal}
+.tv-game .tie-rank{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1030px}
+.tv-game .tie-rank:has(small){grid-template-rows:repeat(2,68px) auto}
+.tv-game .tie-rank>div>span:last-child{width:auto;white-space:nowrap}
+.tv-game .tie-break:has(.tie-recap){gap:8px}
+.tv-game .tie-break:has(.tie-recap) .trophy{display:none}
+.tv-distance .tie-break :is(.tie-players .face,.tie-rank .face,.tie-rank>div,p,.tie-clock){font-size:24px}
+@media(min-width:760px){
+  .tie-recap:has(.tie-rank>:nth-child(5)){width:100%}
+  .tie-rank:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:650px){
+  .tie-break{gap:11px}
+}
 @media(max-width:440px){
   .tie-actions,.tie-actions button{width:100%}
   .tie-rank>div{gap:6px;padding:8px;font-size:14px}
   .tie-rank>div>span:last-child{font-size:13px}
   .tie-rank .avatar{width:25px!important;height:25px!important}
+  .tie-break .tie-actions{gap:8px}
+  .tie-break:has(.tie-recap) .trophy{display:none}
 }

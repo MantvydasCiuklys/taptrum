@@ -24,6 +24,19 @@ export function noteResult(store, room, { game, instance, players, winners }) {
   if (room.group) guard('saving a result', undefined, () => saveResults(store, room))
 }
 
+// The group can be created at any point between a tie and its resolution.
+// Until then update the queued seats. Afterwards touch only this game's
+// eliminated members, even if a phone changed its saved name or left.
+export function narrowWins(store, room, instance, eliminated) {
+  const result = room.results?.find(entry => entry.id === instance)
+  if (result) {
+    for (const player of result.players) if (eliminated.includes(player.seat)) player.won = false
+  } else if (room.group) {
+    const ids = room.players.filter(p => p.member && eliminated.includes(p.id)).map(p => p.member)
+    guard('saving sudden death', undefined, () => store.withdrawWins(instance, ids))
+  }
+}
+
 function saveResults(store, room) {
   const seats = new Map(people(room).map(p => [p.id, p]))
   const group = room.group.id

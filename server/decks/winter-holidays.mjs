@@ -24,7 +24,7 @@ export const holidayQuiz = [
     ['Why do Christmas trees stay green all winter?', 'They’re evergreens', 'They’re painted', 'They grow indoors', 'They’re frozen', 'Narrow, waxy needles lose very little water, so the tree can keep them all year.'],
   ]),
   ...set('medium', [
-    ['What do people in Spain eat with the twelve chimes at midnight on New Year’s Eve?', 'Grapes', 'Olives', 'Almonds', 'Cherries', 'One goes in with every chime, for luck in each month of the year.'],
+    ['A New Year crowd gathers under the clock at Puerta del Sol. Which city are you in?', 'Madrid', 'Barcelona', 'Seville', 'Valencia', 'Television viewers across Spain follow the midnight chimes from the clock on the old post office.'],
     ['Which city has received a tall Christmas tree from Oslo every year since 1947?', 'London', 'Paris', 'Rome', 'Madrid', 'It stands in Trafalgar Square as a thank-you for Britain’s support in World War II.'],
     ['Who leads the enemy army in The Nutcracker?', 'The Mouse King', 'The Snow Queen', 'A dragon', 'A wicked elf', 'Clara helps win the battle by throwing her slipper at him.'],
     ['Who released “All I Want for Christmas Is You” in 1994?', 'Mariah Carey', 'Whitney Houston', 'Céline Dion', 'Madonna', 'It first reached number one on the main US chart 25 years later.'],
@@ -165,7 +165,7 @@ export const moreHolidayQuiz = [
     ['Which British comedy sketch do millions of Germans watch every New Year’s Eve?', 'Dinner for One', 'Dead Parrot', 'Fork Handles', 'The Ministry of Silly Walks', 'It’s hardly known in Britain.'],
     ['Which day do the Dutch exchange gifts and teasing poems for Sinterklaas?', 'December 5', 'December 13', 'December 24', 'January 6', 'He is said to arrive by boat from Spain.'],
     ['Which Christmas cake do people hurl as far as they can at a yearly contest in Colorado?', 'Fruitcake', 'Yule log', 'Gingerbread', 'Panettone', 'The town of Manitou Springs has been tossing them since the 1990s.'],
-    ['Who wrote the poem “A Visit from St. Nicholas”, as most people believe?', 'Clement Clarke Moore', 'Edgar Allan Poe', 'Robert Frost', 'Walt Whitman', 'It opens with “’Twas the night before Christmas”.'],
+    ['What is the narrator wearing on his head in the poem “A Visit from St. Nicholas”?', 'A cap', 'A kerchief', 'A top hat', 'A holly wreath', 'Mama wears the kerchief. Both have settled into bed when the noise outside wakes him.'],
     ['Which military command tracks Santa’s flight every Christmas Eve?', 'NORAD', 'The Coast Guard', 'The Royal Navy', 'The Marines', 'It began in 1955, when a child phoned the wrong number looking for Santa.'],
     ['Which country banned Christmas celebrations for a time in the 1600s under the Puritans?', 'England', 'Spain', 'Italy', 'Greece', 'The ban ended when King Charles II returned in 1660.'],
     ['During which war did soldiers stop fighting for an unofficial Christmas truce in 1914?', 'World War I', 'The Crimean War', 'World War II', 'The Boer War', 'Some of them sang carols, swapped gifts and kicked a ball around.'],

@@ -28,12 +28,14 @@ function ReviewActions({room,busy,action}:Props){
   const tally=requests+(requests===1?' challenge':' challenges')
   const original=room.correct==null?'':room.choices?.[room.correct]
   function show(){
-    if(room.flow?.kind==='next'&&room.endAt)action({type:'holdAdvance',held:true},()=>open('resume'))
+    if(room.endAt&&(room.autoNext||room.flow?.kind==='next'))action({type:'hold',review:true},()=>open('resume'))
     else open('manual')
   }
   function close(){
     open(undefined)
-    if(dialog==='resume'&&!waiting&&room.flow?.held&&!busy)action({type:'holdAdvance',held:false})
+    if(dialog!=='resume'||waiting||busy)return
+    if(room.flow?.held)action({type:'holdAdvance',held:false})
+    else if(room.autoNext&&!room.endAt)action({type:'autoNext',on:true})
   }
   function decide(decision:'keep'|'void'|'replace'){
     action({type:'reviewQuestion',decision,resume:dialog==='resume'},()=>open(undefined))

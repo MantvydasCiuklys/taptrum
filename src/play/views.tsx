@@ -101,14 +101,10 @@ const views:Record<Game,()=>Promise<View>>={
 }
 
 const prepared=new Map<Game,Promise<View>>()
-const ready=new Map<Game,View>()
 export function prepareGame(id:Game){
   let pending=prepared.get(id)
   if(!pending){
-    pending=views[id]().then(view=>{
-      ready.set(id,view)
-      return view
-    })
+    pending=views[id]()
     // An unused warm-up must never interrupt the current round. Rendering
     // this view later will surface a failed import to the recovery screen.
     void pending.catch(()=>{})
@@ -117,10 +113,9 @@ export function prepareGame(id:Game){
   return pending
 }
 
-// React's use can suspend on a cold load. A lobby preload, or a previous
-// visit to this game, lets the first render start immediately.
+// Keep the same thenable on the initial render and its Suspense retry.
 export function useGameView(id:Game){
-  return ready.get(id)??use(prepareGame(id))
+  return use(prepareGame(id))
 }
 
 export function Round(props:PlayProps){

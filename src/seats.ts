@@ -91,6 +91,9 @@ export function rememberPlayer(room:Room|Reservation){
   const player=room.phase==='waiting'?room.guest.name:room.players.find(p=>p.id===room.me)?.name
   if(!player)return
   if(current.player===player&&Date.now()-(current.updated??0)<60_000)return
+  // Handing a room over may turn an old host into a player while the
+  // device is asleep. Offer a return to this seat only in its current role.
+  if(!current.player&&restore<Seat|undefined>('last-host',undefined)?.token===current.token)forgetPlayer(current.token)
   current={...current,player,updated:Date.now()}
   store('last-player',current)
 }

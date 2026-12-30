@@ -1,6 +1,7 @@
 import { games } from '../shared/games.mjs'
 import type { Game,Room } from './protocol'
 export { games }
+export const categoryGames:Game[]=['quiz','vault','identity','imposter','intro','mood','draw','flip','brain','auction','potato','receipt']
 export {countsDouble,isTeam,hasSpeedBonus,scoringFor,resultHeading} from '../shared/games.mjs'
 export type Variants=Pick<Room,'closeWords'|'duo'|'lastChance'|'chooseWord'|'accuracyOnly'|'debate'|'playoffs'|'teamRelay'>
 export function rulesFor(game:Game,input:Variants|boolean={}){

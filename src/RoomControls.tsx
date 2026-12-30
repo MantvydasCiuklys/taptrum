@@ -7,6 +7,7 @@ import './host.css'
 
 export default function RoomControls({room,action,busy}:Props){
   const [open,show]=useState(false)
+  const pace=room.autoNext?'Auto':room.autoSeconds??0
   return <>
     <button className="room-tools" aria-label="Room controls" title="Room controls"
       onClick={()=>show(true)} aria-haspopup="dialog">
@@ -17,11 +18,14 @@ export default function RoomControls({room,action,busy}:Props){
       <div className="host-controls">
         <fieldset className="host-pace">
           <legend>Auto-advance</legend>
-          <p>Advance rounds and queued games automatically. Tap Hold for extra time.</p>
+          <p aria-live="polite">{pace==='Auto'?'Rounds advance at a pace that fits the game and group size. You start each game.':
+            pace?'Rounds and queued games advance after '+pace+' seconds. Tap Hold for more time.':
+            'You advance each round. Choose Auto for rounds only, or set a delay to run the queue too.'}</p>
           <div className="segmented">
-            {[0,6,10,15].map(seconds=><button key={seconds} aria-pressed={(room.autoSeconds??0)===seconds}
-              disabled={busy||room.pausedMs!=null} onClick={()=>action({type:'autoAdvance',seconds})}>
-              {seconds?seconds+'s':'Off'}
+            {([0,'Auto',6,10,15] as const).map(seconds=><button key={seconds} aria-pressed={pace===seconds}
+              disabled={busy||room.pausedMs!=null}
+              onClick={()=>{if(seconds!==pace)action(seconds==='Auto'?{type:'autoNext',on:true}:{type:'autoAdvance',seconds})}}>
+              {seconds==='Auto'?seconds:seconds?seconds+'s':'Off'}
             </button>)}
           </div>
         </fieldset>

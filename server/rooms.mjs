@@ -5,7 +5,7 @@ import { cheerGap, cheers } from '../shared/cheers.mjs'
 import { activeFlipId, nextFlipCard, offerFlipSteal, startFlipRelay, sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
 import { factsEach, paceOptions, reviewSeconds, secondsFor, turnOptions, usualTurns } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics, validWordIds } from './deal.mjs'
-import { answerHost, handoffView, hostDeck, inviteHost, isDisplay } from './handoff.mjs'
+import { answerHost, finishHandoff, handoffView, hostDeck, inviteHost, isDisplay } from './handoff.mjs'
 import { isFamilyTopic, roomAllows } from '../shared/family.mjs'
 import { setWordHints, wordHintView } from './replayHints.mjs'
 import { challengeQuestion, decideReview, prepareReview, questionPending, reviewView } from './questionReview.mjs'
@@ -28,7 +28,7 @@ import { setPlaylist } from './intro.mjs'
 import { aimBeacon } from './beacon.mjs'
 import { tagBag } from './bags.mjs'
 import { crossMove, customGrid, refreshCrossRoles } from './cross.mjs'
-import { beginQuiz, configureCustom, customView, keepPacks, quizSpent, takeCustom } from './custom.mjs'
+import { beginQuiz, configureCustom, customView, quizSpent, takeCustom } from './custom.mjs'
 import { addFriendCard, dealFriendCard, dropAuthor, friendView, removeFriendCards } from './friends.mjs'
 import { changeTeams, seatTeams, teamsPlaying, teamsView } from './teams.mjs'
 import { assignClub, editTournament } from './tournament.mjs'
@@ -319,7 +319,7 @@ export function roomState(room, seat) {
   }
   if (seat === room.host || seat.id === room.remote) {
     base.waitingCount = room.waiting?.length ?? 0
-    if (canWrapUp(room)) base.canWrapUp = true
+    if (canWrapUp(room) && !questionPending(room)) base.canWrapUp = true
     if (joinsNextRound(room) || (phase === 'lobby' && rulesFor(room).lateJoin && !room.sharedPhone)) base.lateJoin = true
     const returning = pendingClaims(room)
     if (returning.length) base.returning = returning
@@ -743,6 +743,7 @@ export function revealRound(room, now = Date.now()) {
 const advances = room => room.phase === 'reveal' && room.game !== 'flip' && room.game !== 'relay'
 
 function timeResults(room, now) {
+  if (room.questionReview && !questionPending(room)) delete room.questionReview.resume
   if (room.autoSeconds) queueAdvance(room, now)
   else if (room.autoNext && advances(room) && !questionPending(room)) setDeadline(room, now + reviewSeconds(room.game, room.players.length) * 1000)
 }
@@ -766,6 +767,9 @@ function finishGame(room) {
   recordGame(room)
   clearMedia(room)
   finishGuestCards(room)
+  delete room.questionReview
+  delete room.challenges
+  delete room.replacement
   delete room.flow
   room.phase = 'final'
   queueAdvance(room)
@@ -815,10 +819,6 @@ export function revealIfComplete(room) {
   if (room.game === 'story' && room.card.stage === 'compose' &&
       !room.players.some(p => p.id === room.card.writer && p.token !== null)) {
     startVote(room, Date.now())
-    return
-  }
-  if (room.game === 'imposter' && room.card.stage === 'steal') {
-    if (!room.players.some(p => p.id === room.card.accused && p.token !== null)) revealRound(room)
     return
   }
   if (room.game === 'cross') {
@@ -953,11 +953,11 @@ export function createRoom(game, history, options) {
 function selectGame(room, game, options, seat) {
   checkGame(game)
   check(roomAllows(room, game), 'Choose a game in Family mode.')
-  const { topics, difficulty, rounds, pace, lineup } = options ?? {}
+  const { topics, randomCategory, difficulty, rounds, pace, lineup } = options ?? {}
   // Validate a preset and its queue before changing the current game.
   const candidate = { ...room, game, unpicked: false }
-  if ([topics, difficulty, rounds, pace].some(value => value !== undefined)) {
-    hostAction(candidate, {type:'configure', topics, difficulty, rounds, pace}, seat)
+  if ([topics, randomCategory, difficulty, rounds, pace].some(value => value !== undefined)) {
+    hostAction(candidate, {type:'configure', topics, randomCategory, difficulty, rounds, pace}, seat)
   }
   if (lineup !== undefined) editQueue(candidate, {type:'queue', games:lineup})
   if (candidate.settings) room.settings = candidate.settings
@@ -1206,7 +1206,9 @@ function hostAction(room, action, seat) {
       queueAdvance(room)
       break
     case 'reviewQuestion': {
-      const resume = !room.flow?.held || room.questionReview?.resume || action.resume === true
+      // A timer paused for this review can resume. A timer the host
+      // already held for discussion should remain on hold.
+      const resume = room.endAt > 0 || room.questionReview?.resume || action.resume === true
       decideReview(room, action.decision)
       if (action.decision === 'replace') beginRound(room, Date.now(), true)
       else if (resume) timeResults(room, Date.now())
@@ -1221,6 +1223,7 @@ function hostAction(room, action, seat) {
       break
     case 'holdAdvance':
       check(room.flow && !checking(room) && typeof action.held === 'boolean', 'There’s no automatic advance.')
+      if (room.questionReview && !questionPending(room)) delete room.questionReview.resume
       if (action.held) {
         room.flow.held = true
         setDeadline(room, 0)
@@ -1491,6 +1494,7 @@ function hostAction(room, action, seat) {
       break
     case 'wrapUp':
       check(canWrapUp(room), 'This game can’t be finished early.')
+      check(!questionPending(room), 'Review the challenged answer first.')
       // An unfinished round has no scores yet, so it doesn't count.
       if (room.phase === 'play') {
         resetTurn(room)
@@ -1510,6 +1514,7 @@ function hostAction(room, action, seat) {
       break
     case 'hold':
       check(advances(room) && room.endAt > 0, 'The results aren’t on a timer.')
+      if (room.questionReview) room.questionReview.resume = action.review === true
       if (room.flow) room.flow.held = true
       stopClock(room)
       room.endAt = 0
@@ -1605,7 +1610,7 @@ function changeHost(room, seat, { type, id, resume }) {
   if (heir) cancelAnswerGrace(heir)
   const screen = seat === room.host && !seat.playerId ? seat.socket : undefined
   const former = handHosting(room, heir)
-  keepPacks(room, former?.id ?? 'left', heir.id)
+  finishHandoff(room, former?.id ?? 'left', heir)
   if (type === 'passHost' && resume === true && room.phase === 'play' && room.pausedAt != null) unpause(room)
   // A shared screen has no seat to go back to.
   if (screen) {
@@ -1647,7 +1652,7 @@ export function playAction(room, seat, action) {
   }
   const player = playingSeat(room, seat)
   if (checking(room)) {
-    check(['ready','cancelReady','overrideReady','tvDistance','lock','autoAdvance'].includes(action.type),
+    check(['ready','cancelReady','overrideReady','tvDistance','lock','autoAdvance','autoNext'].includes(action.type),
       'Cancel the ready check before changing the room.')
   }
   if (action.type === 'offerHost') {

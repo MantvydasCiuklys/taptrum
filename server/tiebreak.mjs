@@ -2,8 +2,7 @@ import { take } from './deal.mjs'
 import { check } from './validation.mjs'
 import { secondsFor } from '../shared/timing.mjs'
 
-// Saved groups get one settled result. A provisional tie may shrink several
-// times before the host shares the win or one leader wins outright.
+// Each game contributes exactly one result with its original finishers.
 export function saveOutcome(room) {
   const entry = room.night?.games[0]
   if (!room.recorded || !entry || entry.saved || entry.instance !== room.gameInstance) return
@@ -15,6 +14,9 @@ export function saveOutcome(room) {
 
 export function offerTiebreak(room, leaders) {
   if (leaders.length < 2 || room.sharedPhone || room.flipTeams || ['bill','cross'].includes(room.game)) return
+  // With two players, both sides earn the same points for every successful
+  // match or performance. The shared result is the point of these rounds.
+  if (room.players.length === 2 && ['sync','mime','describe'].includes(room.game)) return
   room.tiebreak = { stage: 'offer', attempt: 0, leaders: leaders.map(p => p.id) }
 }
 
@@ -66,16 +68,16 @@ export function finishTiebreak(room) {
       p.wins = Math.max(0, p.wins - 1)
     }
     entry.winnerCount = closest.length
+    const eliminated = tie.leaders.filter(id => !closest.includes(id))
+    if (eliminated.length) room.narrowed?.(entry.instance, eliminated)
     tie.leaders = closest
   }
   tie.stage = tie.leaders.length === 1 ? 'done' : 'tied'
-  if (tie.stage === 'done') saveOutcome(room)
 }
 
 export function keepTie(room) {
   check(tiebreakPending(room) && room.tiebreak.stage !== 'answer', 'This tiebreaker is closed.')
   room.tiebreak.stage = 'done'
-  saveOutcome(room)
 }
 
 export function tiebreakView(room, seat) {

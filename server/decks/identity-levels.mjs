@@ -15,6 +15,14 @@ export const lesserKnown = new Set([
   'Zedd', 'Kygo', 'Steve Aoki', 'Georges Seurat', 'Keith Haring', 'Ansel Adams', 'Annie Leibovitz', 'Marcel Duchamp', 'Chinua Achebe',
   'Isabel Allende', 'Kazuo Ishiguro', 'Rabindranath Tagore', 'Pablo Neruda', 'Anansi', 'Marques Brownlee', 'Emma Chamberlain',
   'Hephaestus', 'Osiris', 'Horus', 'Freya', 'Gilgamesh', 'Quetzalcoatl',
+  'Demeter', 'Cronus', 'Eurydice', 'Andromeda', 'Daedalus', 'Ariadne', 'Bastet', 'Thoth', 'Set', 'Sekhmet', 'Sobek',
+  'Fenrir', 'Hel', 'Heimdall', 'Sleipnir', 'Jörmungandr', 'Amaterasu', 'Kitsune', 'Kappa', 'Chang’e', 'Hou Yi', 'Jade Rabbit', 'Nüwa',
+  'Puck', 'Prospero', 'Ishmael', 'Jim Hawkins', 'Sancho Panza', 'Emma Woodhouse', 'Mary Lennox', 'Madame Bovary', 'Catherine Earnshaw',
+  'Old Mother Hubbard', 'Little Jack Horner', 'Morgan le Fay', 'Scheherazade', 'Paul Bunyan', 'John Henry', 'Chupacabra',
+  'Moses Malone', 'David Robinson', 'Clyde Drexler', 'John Stockton', 'Reggie Miller', 'Dikembe Mutombo', 'Tracy McGrady',
+  'Jason Kidd', 'Paul Pierce', 'Marc Gasol', 'Donovan Mitchell', 'Trae Young', 'Jalen Brunson', 'Rudy Gobert', 'Jamal Murray', 'Jonas Valančiūnas',
+  'Declan Rice', 'Rodri', 'Pedri', 'Raphaël Varane', 'Gianfranco Zola', 'Kristine Lilly', 'Didier Deschamps',
+  'Abby Wambach', 'Carli Lloyd', 'Ada Hegerberg', 'Wendie Renard', 'Lucy Bronze',
 ])
 
 export const isWidelyKnown = ({ name, category }) => !specialist.has(category) && !lesserKnown.has(name)

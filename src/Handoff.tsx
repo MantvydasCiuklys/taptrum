@@ -25,7 +25,7 @@ export function Transfer({room,action,busy,player,done}:Props&{player?:Player;do
   const choice=options.find(p=>p.id===(player?.id??selected))
   const close=()=>{show(false);choose(undefined)}
   const finish=()=>{close();done?.()}
-  if(room.sharedPhone||room.flow?.kind==='ready')return null
+  if(room.sharedPhone||room.flow?.kind==='ready'||room.tiebreak?.stage==='answer')return null
   if(room.phase!=='lobby'&&room.phase!=='final'&&!room.pausedMs)return null
   if(player&&!choice||!target&&!options.length)return null
   if(target&&(!player||player.id===target.id))return <div className="pending-host">

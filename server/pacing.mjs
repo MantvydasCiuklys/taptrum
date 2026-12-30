@@ -57,7 +57,7 @@ export function essentialPlayer(room) {
   if (game === 'potato') return card.holder
   if (game === 'brain' && card.stage === 'solve') return card.guesser
   if (game === 'story' && card.stage === 'compose') return card.writer
-  if (game === 'imposter' && card.stage === 'steal') return card.accused
+  if (game === 'imposter' && card.stage === 'steal') return card.lastGuess?.id
   if (['mood','spotlight'].includes(game)) {
     if (room.players.some(p => p.id === card.featured && p.answer === undefined)) return card.featured
   }

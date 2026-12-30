@@ -26,6 +26,11 @@ export function finale(scores:number[]){
 
 // Hold the closing chime until the winner's name lands.
 export function playFinal(room:Room){
+  if(room.tiebreak){
+    const {stage}=room.tiebreak
+    sound.play(stage==='done'?'final':stage==='answer'?'ready':'reveal')
+    return
+  }
   const scored=!isTeam(room.game)&&room.game!=='relay'&&room.game!=='cross'&&room.game!=='bill'
   const wait=scored?finale(standing(room).map(p=>p.score)).winner:0
   if(wait)setTimeout(()=>sound.play('final'),wait*1000)

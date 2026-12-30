@@ -177,7 +177,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const {ids:matches,settings}=discoveryResults(parsed.text,family)
   const holidayEligible=(id:Game)=>holidayGames.includes(id)&&(!family||isFamilyTopic(id,holidayTopic))
   const preset=(id:Game)=>finding?undefined:tag===holidayTopic&&holidayEligible(id)?
-    {...settings[id],topics:[holidayTopic]}:settings[id]
+    {...settings[id],randomCategory:undefined,topics:[holidayTopic]}:settings[id]
   // More people can still join. Keep larger games available after the
   // immediately playable ones, unless the host explicitly sets a size.
   const short=(id:Game)=>!size&&joined?Math.max(0,games[id].min-joined):0

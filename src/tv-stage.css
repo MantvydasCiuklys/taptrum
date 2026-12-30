@@ -396,7 +396,7 @@
 .tv-invite>svg{width:100%;height:auto;border-radius:16px}
 .tv-invite h2{color:#d8d8df;font-size:23px;letter-spacing:-.03em}
 .tv-invite strong{display:block;color:var(--lime);font:800 48px/1.26 var(--display);letter-spacing:.08em;padding-left:.08em}
-.tv-distance .tv-game .scores.score-pages{align-content:start}
+.tv-distance .tv-game .scores.score-pages{display:grid;align-content:start}
 .tv-distance .tv-game .scores .score-index{grid-column:1/-1;color:var(--text);font-size:20px;text-align:center;margin:5px 0}
 .tv-distance .tv-game .scores.score-pages .score-index{align-self:end}
 @media(orientation:landscape){
@@ -413,7 +413,7 @@
   .tv-distance .tv-game .scores:not(.final-scores){grid-template-columns:repeat(2,minmax(0,1fr))}
   .tv-distance .tv-game .scores.score-pages{grid-template-rows:repeat(2,56px) auto}
   .tv-distance .tv-game .scores.final-scores{max-width:660px}
-  .tv-distance .tv-game .scores.final-scores.score-pages{grid-template-rows:repeat(4,64px) auto}
+  .tv-distance .tv-game .scores.final-scores.score-pages{max-width:960px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,64px) auto}
   .tv-distance .tv-game .scores>div,.tv-distance .tv-game .scores .face{font-size:24px}
   .tv-distance .tv-game .scores b{font-size:23px}
   .tv-distance .tv-game .scores:not(.final-scores) .earned{font-size:19px}
@@ -440,7 +440,11 @@
   .tv-distance .tv-guests li{font-size:24px}
   .tv-distance .tv-guests:has(li:nth-child(9)) li{font-size:22px}
   .tv-distance .tv-game .scores.score-pages .score-index{grid-row:3}
-  .tv-distance .tv-game .scores.final-scores.score-pages .score-index{grid-row:5}
+  /* Center the last seat when a partial page ends in a single row. */
+  .tv-distance .tv-game .scores.final-scores.score-pages>div:nth-child(odd):nth-last-child(2){
+    grid-column:1/-1;justify-self:center;width:calc(50% - 4px)
+  }
+  .tv-distance .tv-game .scores.final-scores.score-pages>div:first-child:nth-last-child(2){grid-row:1/3;align-self:center;min-height:64px}
 }
 @media(orientation:portrait){
   .tv-board.with-invite{gap:26px}
@@ -449,7 +453,65 @@
   .tv-distance .tv-game .scores>div,.tv-distance .tv-game .scores .face{font-size:17px}
   .tv-distance .tv-game .gameplay .question h1{font-size:34px}
   .tv-distance .tv-game .scores:not(.final-scores){grid-template-columns:1fr}
-  .tv-distance .tv-game .scores.score-pages{grid-template-rows:repeat(4,48px) auto}
+  .tv-distance .tv-game .scores.score-pages{grid-template-columns:1fr;grid-template-rows:repeat(4,48px) auto}
   .tv-distance .tv-game .scores.score-pages .score-index{grid-row:5}
 }
 .tv-errand{color:#c5afff;font-size:clamp(16px,1.35vw,25px);font-weight:600;line-height:1.35}
+/* The scores and the next-round invite share a column on wide TVs. */
+.tv-rail{display:grid;align-content:center;gap:18px}
+.tv-rail .tv-invite{flex-direction:row;justify-content:center;gap:16px;padding:16px}
+.tv-rail .tv-invite h2{font-size:19px}
+.tv-rail .tv-invite strong{font-size:39px}
+.tv-rail .tv-invite>svg{width:151px;flex:none;border-radius:12px}
+.tv-distance .tv-game .tv-rail .scores:not(.final-scores){
+  margin:0;width:100%;grid-template-columns:minmax(0,1fr);grid-auto-rows:64px;gap:8px
+}
+.tv-distance .tv-game .tv-rail .scores.score-pages{grid-template-rows:repeat(4,64px) auto}
+.tv-distance .tv-game .tv-rail .scores.score-pages .score-index{grid-row:5;margin:2px 0}
+.tv-distance .tv-game .tv-rail .scores>div{padding-inline:12px;gap:8px}
+@media(orientation:landscape){
+  .tv-distance .tv-board.with-rail:has(.tv-game){width:1280px}
+  .tv-columns{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:32px;align-items:center}
+  .tv-columns .tv-invite{flex-direction:column;gap:14px;padding:20px}
+  .tv-columns .tv-invite>svg{width:216px}
+  .tv-columns .tv-invite h2{font-size:21px}
+  .tv-columns .tv-invite strong{font-size:45px}
+  .tv-distance .tv-columns .gameplay{margin-block:22px 0}
+  .tv-columns .gameplay .question{margin-bottom:20px}
+  .tv-columns .gameplay .kicker{margin-bottom:8px}
+}
+@media(orientation:portrait){
+  .tv-columns .tv-rail{margin-top:18px}
+  .tv-distance .tv-game .tv-rail .scores:not(.final-scores){grid-auto-rows:46px}
+  .tv-distance .tv-game .tv-rail .scores.score-pages{grid-template-rows:repeat(4,46px) auto}
+}
+/* On a distant screen, captions and player names carry the result. */
+@media(orientation:landscape){
+  .tv-distance .tv-game .frame-show{grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:24px}
+  .tv-distance .tv-game .frame-show :is(figcaption,header p,.curio-label,.curio-credit){font-size:20px}
+  .tv-distance .tv-game .frame-show .curio-label{padding:9px 12px}
+  .tv-distance .tv-game .frame-show .curio-credit{gap:4px 10px}
+  .tv-distance .tv-game .frame-show .curio-labels{margin-top:12px;gap:7px}
+  .tv-distance .tv-game .frame-show .face{font-size:19px}
+  .tv-distance .tv-game .echo-clues li{padding:10px 14px}
+  .tv-distance .tv-game .echo :is(.face,.echo-verdicts>div,.echo-clues.gone s){font-size:21px}
+  .tv-distance .tv-game .echo .echo-verdicts{margin-bottom:14px}
+  .tv-distance .tv-game .host .lift-game header p{font-size:21px;max-width:36em}
+  .tv-distance .tv-game .host .lift-stop-label>span,
+  .tv-distance .tv-game .host :is(.lift-bonus,.lift-rider,.lift-fare small){font-size:20px}
+  .tv-distance .tv-game .host .lift-stop{padding:12px 8px;gap:10px}
+  .tv-distance .tv-game .host .lift-riders{padding:4px}
+  .tv-distance .tv-game .host .lift-stop-label strong{font-size:26px}
+  .tv-distance .tv-game .host :is(.lift-sign,.lift-stop-label){min-height:0}
+  .tv-distance .tv-game .timing-results :is(.face,strong),
+  .tv-distance .tv-game .timing-results>div>span:nth-child(2){font-size:21px}
+  .tv-distance .tv-game .timing-results>div{padding:8px 12px}
+  .tv-distance .tv-game .timing-results[data-paged="true"]{grid-template:repeat(2,56px) / repeat(2,minmax(0,1fr))}
+  .tv-distance .tv-game .timing-results strong{min-width:124px}
+  .tv-distance .tv-game .poll-grid .vote{font-size:20px;min-height:56px}
+  .tv-distance .tv-game .host .dub-long .dub-vote{font-size:21px}
+  .tv-distance .tv-game .host .dub-long .dub-credit,
+  .tv-distance .tv-game .host .dub-long .dub-credit .face{font-size:19px}
+  .tv-distance .tv-game .dub-caption>span{font-size:21px}
+  .tv-distance .tv-game .curio-tally b{white-space:nowrap}
+}

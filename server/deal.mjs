@@ -3,6 +3,7 @@ import { wordRanks } from './replayHints.mjs'
 import { promptGames, wordHistoryLength } from '../shared/replayHints.mjs'
 import { gradedQuiz } from './decks/graded-quiz.mjs'
 import { partyMore } from './decks/party-more.mjs'
+import { partyMix } from './decks/party-mix.mjs'
 import { partyTrivia } from './decks/party-trivia.mjs'
 import { partyNight } from './decks/party-night.mjs'
 import { family } from './decks/family.mjs'
@@ -26,6 +27,7 @@ import { parcels } from './decks/parcel.mjs'
 import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { extraImposterWords } from './decks/imposter-extra.mjs'
 import { imposterPairs } from './decks/imposter-pairs.mjs'
+import { sceneCards } from './decks/imposter-scenes.mjs'
 import { newSecrets, newPairs } from './decks/secrets.mjs'
 import { games } from '../shared/games.mjs'
 import { isFamilyTopic } from '../shared/family.mjs'
@@ -118,11 +120,12 @@ const flipTopics = {
   voices: 'Voices & accents', actions: 'Actions', things: 'Objects', afterdark: flipAdult,
 }
 export const decks = {
-  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz, ...partyMore, ...moreHolidayQuiz]),
+  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz, ...partyMore, ...moreHolidayQuiz, ...partyMix]),
   likely: [...likely, ...likelyExtra, ...holidayLikely],
   draw: [...words, ...moreWords],
   // Append both modes together to preserve saved indexes in either deck.
-  imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs, ...holidayWords, ...holidayPairs],
+  imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs,
+    ...holidayWords, ...holidayPairs, ...sceneCards],
   identity: [
     ...[...identities, ...moreIdentities].map(card => ({...card, category:identityCategory(card)})),
     ...screenIdentities, ...historyIdentities, ...stageIdentities, ...recognizableIdentities,

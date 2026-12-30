@@ -158,3 +158,37 @@
 
 /* Who voted for each statement, on a row of their own under the count. */
 .tale-numbers .voters{position:static;flex-wrap:wrap;justify-content:center;gap:4px 0;margin-top:8px;padding-left:6px}
+.tale-private .tale-byline button{
+  gap:6px;padding-inline:10px;min-height:44px;margin-left:auto;color:var(--light);
+  background:var(--panel);border:1px solid var(--line);border-radius:12px
+}
+.tale-actions .secondary{flex:1;min-height:46px}
+.tale-actions .text-button,.tale-idea button{min-height:44px}
+.tale-listen.personal .tale-numbers{margin-block:24px 16px}
+.tale-listen.personal .tale-numbers li{transform:none}
+.tale-listen.personal .tale-numbers li.tale-pick{
+  --bubble-top:#4d3932;--bubble-base:#392723;--bubble-edge:var(--accent);
+  --bubble-shadow:#121216;--voice:var(--accent)
+}
+.tale-notes{
+  border:1px solid var(--line);background:var(--panel);margin:18px auto 0;
+  max-width:500px;border-radius:16px;padding:0 14px;text-align:left
+}
+.tale-notes summary,.tale-notes label{display:flex;align-items:center;gap:10px}
+.tale-notes summary{min-height:48px;font-size:16px;font-weight:600;cursor:pointer;list-style:none}
+.tale-notes summary::-webkit-details-marker{display:none}
+.tale-notes svg.lucide{width:18px;height:18px;color:var(--accent)}
+.tale-notes svg:last-child{margin-left:auto}
+.tale-notes[open] svg:last-child{transform:rotate(180deg)}
+.tale-notes p{margin:0 0 12px;font-size:14px;color:var(--text);line-height:1.35}
+.tale-notes label{margin:8px 0;font-weight:640;color:var(--accent)}
+.tale-notes label:last-child{margin-bottom:14px}
+.tale-notes label span{min-width:1em;text-align:center}
+.tale-notes input{
+  flex:1;min-width:0;min-height:44px;font-size:16px;height:auto;padding:9px 11px;
+  background:var(--bg);border-radius:10px;border:1px solid var(--line-hi)
+}
+.tale-cue{
+  display:block;text-align:center;font-size:clamp(14px,16cqi,18px);font-weight:590;
+  margin-top:8px;line-height:1.28;text-wrap:pretty;overflow-wrap:anywhere
+}

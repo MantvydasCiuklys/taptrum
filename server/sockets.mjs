@@ -21,6 +21,7 @@ function link(service, room, client) {
   return Object.assign(room, {
     client, close: reason => closeRoom(rooms, room, reason), recover: () => recoverRoom(room),
     recorded: result => service.recorded?.(room, result), savable: !!service.recorded,
+    narrowed: (instance, eliminated) => service.narrowed?.(room, instance, eliminated),
   })
 }
 
@@ -250,14 +251,14 @@ function restoreRooms(service, adoptScreen, saved, savedAt) {
 
 const viewing = socket => socket.data.session ?? socket.data.tv ?? {}
 
-export function attachRooms(io, limits = venue, recorded = undefined) {
+export function attachRooms(io, limits = venue, recorded = undefined, narrowed = undefined) {
   const rooms = new Map()
   const connections = new Map()
   const actionsByClient = windowLimit(limits.actionsPerSecond, 1000)
   // One bad release could break every phone at once. A few reports are enough.
   const breakages = windowLimit(20, 600_000)
   const service = {
-    rooms, limits, recorded, wrongCodes: windowLimit(limits.wrongCodes, 60_000), lostSeats: windowLimit(limits.lostSeats, 60_000),
+    rooms, limits, recorded, narrowed, wrongCodes: windowLimit(limits.wrongCodes, 60_000), lostSeats: windowLimit(limits.lostSeats, 60_000),
   }
   const adoptScreen = attachScreens(io, socketState, randomHex, limits)
   io.httpServer?.once('close', () => {

@@ -35,21 +35,26 @@
     window.addEventListener('error', function (event) {
       var url = event.target && (event.target.src || event.target.href)
       var root = document.getElementById('root')
-      if (!url || url.indexOf(location.origin + '/assets/') || (root && !root.querySelector('.loading'))) return
+      if (!url || url.indexOf(location.origin + '/assets/') || (root && !document.getElementById('taptrum-boot'))) return
       try {
         var last = JSON.parse(sessionStorage.getItem('taptrum-loading') || '[0,0]')
         var tries = Date.now() - last[1] < 60000 ? last[0] : 0
         if (tries > 3 || window.retrying) return
         window.retrying = true
         sessionStorage.setItem('taptrum-loading', JSON.stringify([tries + 1, Date.now()]))
-        setTimeout(function () { location.reload() }, 1500 * (tries + 1))
+        // Once the app starts, it handles individual game downloads itself.
+        // A delayed retry must never interrupt an active room.
+        setTimeout(function () {
+          if (document.getElementById('taptrum-boot')) location.reload()
+          else window.retrying = false
+        }, 1500 * (tries + 1))
       } catch (error) { /* Without storage it could reload forever. */ }
     }, true)
   </script>
 </head>
 <body>
   <div id="root">
-    <div class="loading">
+    <div id="taptrum-boot" class="loading">
       <svg width="56" height="56" viewBox="0 0 48 48" fill="#d2ff54" aria-hidden="true">
         <path d="M7.91 5H46c.93 0 1.53.98 1.12 1.82l-3.66 7.59c-.45.96-1.42 1.59-2.5 1.59H30.2L17.85 41.58A2.55 2.55 0 0 1 15.58 43H6.44c-.94 0-1.55-.98-1.14-1.82L17.43 16H3.08c-.93 0-1.53-.98-1.12-1.82L5.55 6.7A2.65 2.65 0 0 1 7.91 5Z"/>
         <path d="M33.09 20H39a1 1 0 0 1 .91 1.44l-5.3 10.97A2.86 2.86 0 0 1 32.03 34h-6.28a.94.94 0 0 1-.85-1.35l5.33-11.02A3.17 3.17 0 0 1 33.09 20Z"/>

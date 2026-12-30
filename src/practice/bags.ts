@@ -8,9 +8,9 @@ export const bags:Example={
     quota:3,count:7,target:12,misses:0,
   }},
   guide:r=>r.phase==='play'?'Tag any three blue bags. Jo takes the last blue one.':
-    'In a live round, call out the number if you need someone else’s bag.',
+    'In a live round, tap a teammate’s bag to request it. They can give it to you or keep it.',
   move:(r,m)=>{
-    if(m.type!=='tagBag')return
+    if(m.type!=='tagBag'||!('take' in m))return
     const belt=r.bags!
     const tags=[...belt.tags]
     const i=m.slot

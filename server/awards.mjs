@@ -16,9 +16,9 @@ export function trackRound(room) {
       stats.detective = (stats.detective ?? 0) + 1
     }
     if (game === 'quiz' && p.gain > 0) stats.trivia = (stats.trivia ?? 0) + 1
-    if (game === 'draw' && room.drawer === p.id && p.gain > 0) stats.artist = p.gain / 500
+    if (game === 'draw' && room.drawer === p.id && p.gain > 0) stats.artist = (stats.artist ?? 0) + p.gain / 500
     if (game === 'identity' && p.gain > 0) stats.identity = (stats.identity ?? 0) + 1
-    if (game === 'flip' && room.performance?.performer === p.id) stats.flip = room.performance.solved
+    if (game === 'flip' && room.performance?.performer === p.id) stats.flip = (stats.flip ?? 0) + room.performance.solved
   }
 }
 

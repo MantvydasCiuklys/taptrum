@@ -96,6 +96,7 @@ export function openStore(path) {
     extendNight: 'UPDATE nights SET last_at = max(last_at, ?) WHERE id = ?',
     addResult: 'INSERT OR IGNORE INTO results (id, night_id, game, played_at) VALUES (?, ?, ?, ?)',
     addPlayer: 'INSERT OR IGNORE INTO players (result_id, member_id, won) VALUES (?, ?, ?)',
+    withdrawWin: 'UPDATE players SET won = 0 WHERE result_id = ? AND member_id = ?',
     movePlays: `INSERT INTO players (result_id, member_id, won) SELECT result_id, ?, won FROM players WHERE member_id = ?
       ON CONFLICT (result_id, member_id) DO UPDATE SET won = max(won, excluded.won)`,
     movePlay: `UPDATE OR IGNORE players SET member_id = ? WHERE result_id = ? AND member_id = ?`,
@@ -151,6 +152,9 @@ export function openStore(path) {
       sql.addResult.run(id, night, game, at)
       for (const { member, won } of players) sql.addPlayer.run(id, member, won ? 1 : 0)
       sql.touch.run(Date.now(), group)
+    }),
+    withdrawWins: (result, members) => transaction(() => {
+      for (const id of members) sql.withdrawWin.run(result, id)
     }),
     standings: group => sql.standings.all(group),
     renameGroup: (id, owner, name) => { sql.renameGroup.run(name, id, owner) },

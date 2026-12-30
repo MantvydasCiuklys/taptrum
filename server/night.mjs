@@ -85,7 +85,9 @@ export function recordGame(room) {
   // Only live matches can open another round. Scores recorded directly
   // in the lobby have no running game to return to.
   if (room.phase !== 'lobby' && winners.length > 1 && !teamsPlaying(room)) offerTiebreak(room, winners)
-  if (!room.tiebreak) saveOutcome(room)
+  // A tie is a finished game even if everyone closes their phones here.
+  // Sudden death can narrow its winners, never add a second result.
+  saveOutcome(room)
 }
 
 function awardWins(room, entry) {

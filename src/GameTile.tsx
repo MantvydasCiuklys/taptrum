@@ -7,7 +7,7 @@ import {profiles,bestWith} from './gameProfiles'
 import {challengeFor} from './previewChallenges'
 import {presetLabel,type LaunchOptions} from './discovery'
 import type {Game} from './protocol'
-import type {CSSProperties,ReactNode} from 'react'
+import {useId,type CSSProperties,type ReactNode} from 'react'
 
 type Props={
   id:Game
@@ -47,16 +47,17 @@ export function PreviewDetails({id,settings,children}:{id:Game;settings?:LaunchO
 
 export function GameTile({id,saved,players,busy,changing,priority,paused,short=0,thumb,preview,choose,save,settings}:Props){
   const game=games[id]
+  const description=useId()
   const action=(changing?'Choose ':'Host ')+game.title
   const preset=presetLabel(settings)
   return <article className="game-card" data-game={id} style={{'--art-color':game.color} as CSSProperties}>
     <button className="cover" title="Preview rules and try a round" aria-label={'Preview '+game.title} aria-haspopup="dialog" onClick={preview}
-      aria-describedby={'game-'+id+'-summary game-'+id+'-meta'}>
+      aria-describedby={description+'-summary '+description+'-meta'}>
       <div className="art"><CatalogArt id={id} priority={priority} paused={paused} size={thumb?'thumb':'tile'}/><EquipmentBadge id={id}/></div>
       <div className="card-copy">
         <h3>{game.title}</h3>
-        <p id={'game-'+id+'-summary'}>{gameInfo[id].line}</p>
-        <div id={'game-'+id+'-meta'}>
+        <p id={description+'-summary'}>{gameInfo[id].line}</p>
+        <div id={description+'-meta'}>
           {preset&&<span className="tile-preset">{preset}</span>}
           <div className="game-meta">
             <span className={short?'needs-more':undefined} title={game.min+'–12 players'}><Users/><span>

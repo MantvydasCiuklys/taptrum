@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'react'
 import {CheckCircle2,ArrowRight,Smartphone} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
+import {dismissLink} from './backButton'
 import {ShareLink} from './SharePreview'
 import {previousTriviaIds} from './preferences'
 import {proposedQuiz,quizLink,addQuizCards} from './quizHistory'
@@ -21,11 +22,12 @@ export function TakeQuizHistory(){
   </>
 }
 
+const quizProposal=()=>({hash:location.hash,proposal:proposedQuiz()})
 export function ImportQuizHistory({preview}:{preview:()=>void}){
-  const [proposal,update]=useState(proposedQuiz)
+  const [{hash,proposal},update]=useState(quizProposal)
   const [status,setStatus]=useState<'ready'|'saved'|'error'>('ready')
   useEffect(()=>{
-    function open(){update(proposedQuiz());setStatus('ready')}
+    function open(){update(quizProposal());setStatus('ready')}
     window.addEventListener('hashchange',open)
     return ()=>window.removeEventListener('hashchange',open)
   },[])
@@ -33,10 +35,8 @@ export function ImportQuizHistory({preview}:{preview:()=>void}){
   const known=new Set(previousTriviaIds())
   const extra=proposal?.seen.filter(id=>!known.has(id)).length??0
   function close(){
-    const url=new URL(location.href)
-    url.hash=''
-    history.replaceState(history.state,'',url)
-    update(undefined)
+    dismissLink(hash)
+    update({hash:'',proposal:undefined})
   }
   const pending=proposal&&extra>0&&status!=='saved'
   return <Modal close={close} className="quiz-import">

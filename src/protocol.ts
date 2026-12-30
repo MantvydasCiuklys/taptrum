@@ -4,7 +4,7 @@ export type WordGame = 'identity'|'imposter'|'flip'
 export type History = Partial<Record<Game,{draws:number[];recent:number[];packed?:string} | number[]>>
 export type QuizLevel = 'easy'|'medium'|'hard'
 export type Difficulty = QuizLevel|'mixed'|'adaptive'
-export type LaunchOptions={topics?:string[];difficulty?:Difficulty;rounds?:number;pace?:number;family?:boolean;playHere?:boolean;lineup?:Game[]}
+export type LaunchOptions={topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;rounds?:number;pace?:number;family?:boolean;playHere?:boolean;lineup?:Game[]}
 type Supply = {size:number;fresh:number}
 export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
@@ -130,8 +130,10 @@ export type Room = {
     aligned?:number;stars?:number;solution?:number[]
   }
   bags?:{
-    belt:[number,number,number][];rule?:string;tags:(string|null)[]
+    belt:[number,number,number][];set?:number;rule?:string;tags:(string|null)[]
     quota:number;misses:number;target:number;count:number;stars?:number
+    request?:{id:number;from:string;to:string;slot:number}
+    moves?:{slot:number;to:string|null}[]
   }
   wake?:{
     boats:{id:string;position:number;used:number[]}[]
@@ -460,6 +462,8 @@ export type Credentials = {code:string;token:string}
 export type Action = {position?:string} & (
  | {type:'aim';round:number;slot:number;angle:number;previous:number}
  | {type:'tagBag';round:number;slot:number;take:boolean}
+ | {type:'tagBag';round:number;slot:number;ask:string}
+ | {type:'tagBag';round:number;slot:number;reply:'give'|'keep'|'cancel';request:number}
  | {type:'wave'}
  | {type:'teams';op:'on'|'off'|'shuffle'|'switch';id?:string}
  | {type:'addCard';text:string}
@@ -500,7 +504,7 @@ export type Action = {position?:string} & (
  | {type:'resume'; code:string; token:string}
  | {type:'autoNext';on:boolean}
  | {type:'wrapUp'}
- | {type:'hold'}
+ | {type:'hold';review?:boolean}
  | {type:'vote'|'extend'|'pause'|'unpause'|'begin'|'gotIt'}
  | {type:'perform';round:number;turnIndex:number;solved:boolean;guesser?:string}
  | {type:'foul';round:number;turnIndex:number}

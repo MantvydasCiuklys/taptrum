@@ -8,10 +8,10 @@ import {Stamp} from './Postcards'
 import {TournamentBanner} from './GameNight'
 import {gameInfo} from './gameInfo'
 import {games} from './games'
-import {atCapacity,Face} from './players'
+import {atCapacity,Face,ScoreList} from './players'
 import {useWaves,WaveBadge} from './Wave'
 import {useRoomOrigin} from './useRoomOrigin'
-import Stage,{prepareGame} from './Room'
+import Stage,{hasRoundScores,prepareGame} from './Room'
 import { ReadyCheck } from './Pacing'
 import {roundLabel} from './play/round'
 import type {Room} from './protocol'
@@ -73,7 +73,7 @@ function TvLobby({room}:{room:Room}){
 
 // The TV has a public board only. No action gets forwarded to the socket.
 // Keep the music on the host device, including during the answer reveal.
-function TvGame({room,socket}:{room:Room;socket:Socket}){
+function TvGame({room,socket,sideScores}:{room:Room;socket:Socket;sideScores:boolean}){
   // Keep controls inert, including links, the score controls and gallery
   // actions. Mirror the readable text outside that subtree for screen
   // readers. The public projection is the only source of text here.
@@ -114,9 +114,13 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
       <span ref={timer} role="timer"/>
       <p ref={transcript}/>
     </main>
-    <div inert className="tv-game big-board" ref={screen}>
-      <Stage room={{...view,display:true}} socket={socket}
+    <div inert className={'tv-game big-board'+(sideScores?' tv-columns':'')} ref={screen}>
+      <Stage room={{...view,display:true}} socket={socket} sideScores={sideScores}
         busy action={()=>{}} returnLobby={()=>{}}/>
+      {sideScores&&<div className="tv-rail">
+        <ScoreList room={{...view,display:true}}/>
+        <TvInvite room={room}/>
+      </div>}
       {music&&room.phase==='play'&&<p className="tv-listen"><Headphones/>Sound plays on the host’s device</p>}
     </div>
   </>
@@ -150,13 +154,16 @@ export default function TvStage({room,socket}:{room:Room;socket:Socket}){
   // Read layout sizes before transforms to avoid a resize feedback loop.
   useLayoutEffect(()=>{
     const area=frame.current!, panel=board.current!
-    let spare=0
     const fit=()=>{
       // A round fills the screen from the top, so its title and clock stay
       // put between steps. Everything else sits in the middle.
-      const round=!!panel.querySelector('.round-bar~.gameplay:not([hidden])')
-      const natural=panel.offsetHeight-spare
-      spare=round?Math.max(0,Math.floor(panel.offsetWidth*area.clientHeight/area.clientWidth-natural)):0
+      if(!area.clientWidth||!area.clientHeight)return
+      const round=!panel.matches('.with-invite,.with-rail')&&panel.querySelector('.round-bar~.gameplay:not([hidden])')
+      // A short reveal may have the invite as its tallest element. Measure
+      // without any padding left over from the previous board or viewport.
+      panel.style.setProperty('--tv-spare','0px')
+      const natural=panel.offsetHeight
+      const spare=round?Math.max(0,Math.floor(panel.offsetWidth*area.clientHeight/area.clientWidth-natural)):0
       panel.style.setProperty('--tv-spare',spare+'px')
       const scale=Math.min(area.clientWidth/panel.offsetWidth,area.clientHeight/(natural+spare))
       panel.style.transform='scale('+scale+')'
@@ -168,14 +175,15 @@ export default function TvStage({room,socket}:{room:Room;socket:Socket}){
     return ()=>observer.disconnect()
   },[])
   const invite=(room.phase==='reveal'||room.phase==='final')&&!room.locked&&!room.sharedPhone&&!atCapacity(room)
+  const sideScores=!!room.tvDistance&&invite&&room.phase==='reveal'&&hasRoundScores(room)&&room.game!=='identity'
   return <div className={'tv-stage'+(room.tvDistance?' tv-distance':'')+(room.unpicked?' tv-unpicked':'')}>
     {room.hostOffline&&<p className="tv-host-away" role="status"><WifiOff/>{room.players.some(p=>p.connected)&&!room.sharedPhone?'Host reconnecting. A player can take over soon.':'Host reconnecting…'}</p>}
     <LateCode room={room}/>
     <div ref={frame} className="tv-frame">
-      <div ref={board} className={'tv-board'+(invite?' with-invite':'')}>
+      <div ref={board} className={'tv-board'+(sideScores?' with-rail':invite?' with-invite':'')}>
         {room.flow?.kind==='ready'?<ReadyCheck room={{...room,display:true}} busy action={()=>{}}/>:
-          room.phase==='lobby'?<TvLobby room={room}/>:<TvGame room={room} socket={socket}/>}
-        {invite&&<TvInvite room={room}/>}
+          room.phase==='lobby'?<TvLobby room={room}/>:<TvGame room={room} socket={socket} sideScores={sideScores}/>}
+        {invite&&!sideScores&&<TvInvite room={room}/>}
       </div>
     </div>
   </div>

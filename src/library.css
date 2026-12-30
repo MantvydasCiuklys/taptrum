@@ -460,6 +460,13 @@
   .compact .game-meta{font-size:11.5px}
   .compact .art{width:50px}
 }
+@container(max-width:293px){
+  /* “Untimed” and two-digit player counts can meet the play button
+     on the narrow swiping shelves. Keep both labels readable. */
+  :is(.rows,.compact) .game-meta{flex-wrap:wrap;gap:3px 9px}
+  :is(.rows,.compact) .game-meta i{display:none}
+  :is(.rows,.compact) .game-meta span{gap:4px}
+}
 
 /* Keep the search and join controls usable with both optional account buttons. */
 @media(max-width:1570px){

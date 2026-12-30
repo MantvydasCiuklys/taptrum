@@ -13,8 +13,10 @@ function name(room:Room,id:string){
 }
 
 function objective(room:Room,goal:TableGoal){
-  const [a,b]=goal.pair.map(id=>name(room,id))
-  return a+' and '+b+(goal.together?' must sit together.':' must sit apart.')
+  const pair=goal.pair.includes(room.me)?
+    'You and '+name(room,goal.pair.find(id=>id!==room.me)!):
+    goal.pair.map(id=>name(room,id)).join(' and ')
+  return pair+(goal.together?' must sit together.':' must sit apart.')
 }
 
 function Secret({room,goal,hidden,hide}:{room:Room;goal:TableGoal;hidden:boolean;hide:(value:boolean)=>void}){
@@ -80,8 +82,9 @@ function Seats({room,selected,busy,available,choose}:SeatProps){
   const {seats,goals=[],swaps}=room.table!
   const [list,setList]=useState(false)
   const reveal=room.phase==='reveal'
-  const guest=room.me!=='host'&&!reveal
-  const rows=list&&guest
+  const personal=room.me!=='host'
+  const guest=personal&&!reveal
+  const rows=list&&personal
   const requests=guest?room.table!.incoming??[]:[]
   const asked=guest?room.table!.outgoing?.to:undefined
   const settled=room.players.filter(p=>seats.includes(p.id)&&p.answered).length
@@ -92,10 +95,10 @@ function Seats({room,selected,busy,available,choose}:SeatProps){
     <div className={'dinner-board'+(seats.length>8?' crowded':'')+(rows?' seat-list':'')}>
       <div className="dinner-top">
         <div aria-live="polite">
-          {!guest&&<Utensils aria-hidden="true"/>}
+          {!personal&&<Utensils aria-hidden="true"/>}
           <b>{count} / {of}</b>
           <span>{reveal?'goals met':'locked'}</span>
-          {guest&&<button className="dinner-toggle" onClick={()=>setList(!list)}
+          {personal&&<button className="dinner-toggle" onClick={()=>setList(!list)}
             aria-label={rows?'Show seating diagram':'Show full guest list'}>
             {rows?<><Utensils/>Table</>:<><List/>List</>}
           </button>}
@@ -110,16 +113,23 @@ function Seats({room,selected,busy,available,choose}:SeatProps){
           const outgoing=asked===id
           const picked=selected===id
           const canPick=available(p)
+          const canReview=incoming&&guest
           const Badge=reveal?null:p.answered?LockKeyhole:!p.connected?WifiOff:incoming?ArrowLeftRight:outgoing?Send:picked?Check:null
           const state=reveal?'':p.answered?', locked':!p.connected?', offline':incoming?', offered a swap':outgoing?', waiting for reply':''
           const before=name(room,seats[(i+seats.length-1)%seats.length])
           const after=name(room,seats[(i+1)%seats.length])
-          const label=p.name+(mine?', your seat':'')+state+', between '+before+' and '+after
+          const label=p.name+(mine?', your seat':'')+state+', between '+before+' and '+after+(canReview?'. View request':'')
           return <li key={id} style={place(i,seats.length)}>
             <button title={label} aria-label={label} aria-pressed={canPick?picked:undefined}
               className={[mine?'mine':'',incoming||outgoing?'negotiating':'',picked?'picked':'',
                 !reveal&&p.answered?'settled':'',!p.connected?'away':''].join(' ')}
-              disabled={busy||!canPick} onClick={()=>choose(id)}>
+              disabled={busy||!(canPick||canReview)}
+              onClick={event=>{
+                if(!canReview)return choose(id)
+                const request=event.currentTarget.closest('.dinner')?.querySelector<HTMLElement>('[data-offer-from="'+CSS.escape(p.id)+'"]')
+                request?.scrollIntoView({block:'nearest'})
+                request?.focus({preventScroll:true})
+              }}>
               <span className="dinner-chair">
                 <Avatar index={p.avatar}/>
                 {Badge&&<span className="dinner-badge"><Badge/></span>}
@@ -146,7 +156,7 @@ function Requests({room,busy,action,hidden}:Props&{hidden:boolean}){
     <div>{incoming.map(({from,id})=>{
       const player=room.players.find(p=>p.id===from)
       if(!player)return null
-      return <div key={id}>
+      return <div key={id} data-offer-from={from} tabIndex={-1} role="group" aria-label={player.name+' wants to swap'}>
         <Avatar index={player.avatar} size={30}/>
         <strong>{player.name}<SwapPreview room={room} id={from} hidden={hidden} short/></strong>
         <button disabled={busy} aria-label={'Decline swap with '+player.name} className="secondary"

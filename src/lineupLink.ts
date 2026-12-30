@@ -1,14 +1,14 @@
 import {isFamilyGame,isFamilyTopic} from '../shared/family.mjs'
 import {paceOptions} from '../shared/timing.mjs'
-import {gameIds,games} from './games'
+import {categoryGames,gameIds,games} from './games'
 import {presetLabel,publicTopics,type LaunchOptions} from './discovery'
 import {MAX} from './lineups'
 import type {Difficulty,Game,Room} from './protocol'
 
-export type Preset=Pick<LaunchOptions,'difficulty'|'topics'|'rounds'|'pace'>
+export type Preset=Pick<LaunchOptions,'difficulty'|'topics'|'randomCategory'|'rounds'|'pace'>
 export type SharedLineup={ids:Game[];family:boolean;preset:Preset}
 const levels:Difficulty[]=['easy','medium','hard','mixed','adaptive']
-const keys=['lineup','family','rounds','pace','level','topic']
+const keys=['lineup','family','rounds','pace','level','topic','random']
 const isGame=(value:string):value is Game=>gameIds.some(id=>id===value)
 const isLevel=(value:string):value is Difficulty=>levels.some(level=>level===value)
 const trivia=(id:Game)=>id==='quiz'||id==='vault'
@@ -30,6 +30,7 @@ export function currentPreset(room:Room){
   if(room.pace!==1&&allowedPace(game,room.pace))preset.pace=room.pace
   if(trivia(game)&&room.difficulty&&room.difficulty!=='mixed'&&isLevel(room.difficulty))preset.difficulty=room.difficulty
   if(!room.randomCategory&&room.topics.length&&validTopics(game,room.topics))preset.topics=room.topics
+  if(room.randomCategory&&categoryGames.includes(game))preset.randomCategory=true
   return preset
 }
 
@@ -55,6 +56,7 @@ export function lineupPath({ids,family,preset}:SharedLineup){
   if(preset.rounds)params.set('rounds',String(preset.rounds))
   if(preset.pace)params.set('pace',String(preset.pace))
   if(preset.difficulty)params.set('level',preset.difficulty)
+  if(preset.randomCategory)params.set('random','1')
   for(const name of preset.topics??[])params.append('topic',name)
   const hash='#'+params.toString()
   return parseLineup(hash)?'/'+hash:undefined
@@ -91,6 +93,10 @@ export function parseLineup(hash:string):SharedLineup|null|undefined{
   const topics=params.getAll('topic')
   if(!validTopics(game,topics))return null
   if(topics.length)preset.topics=topics
+  if(params.has('random')){
+    if(params.get('random')!=='1'||topics.length||!categoryGames.includes(game))return null
+    preset.randomCategory=true
+  }
   const result={ids,family,preset}
   return !family||familyCompatible(result)?result:null
 }

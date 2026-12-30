@@ -32,7 +32,9 @@ export function CheerBar({room,socket}:{room:Room;socket:Socket}){
     nudge(12)
     mark(now=>({kind,count:(now?.count??0)+1}))
   }
-  return <div className={'cheer-bar'+(room.me===room.remote?' below':'')} role="group" aria-label="React on the big screen">
+  // A sticky row can cover the only way to challenge a long question.
+  const below=room.me===room.remote||!!room.questionReview
+  return <div className={'cheer-bar'+(below?' below':'')} role="group" aria-label="React on the big screen">
     {cheers.map(kind=>{
       const {icon:Icon,label,color}=looks[kind]
       return <button key={kind} aria-label={label} title={label} style={{'--cheer':color} as CSSProperties} onClick={()=>send(kind)}>

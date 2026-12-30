@@ -168,6 +168,9 @@ const clues:Partial<Record<Game,Record<string,string>>>={
     Technology:'drone','The great outdoors':'waterfall','Things you hear':'thunder',Tools:'hammer',
     'Toys and games':'kite',Vegetables:'broccoli','Whodunit?':'fingerprint','Wild animals':'rhinoceros',
     'Wild weather':'tornado','World landmarks':'Eiffel Tower',
+    'Beach day':'sandcastle','At a concert':'encore','Road trips':'rest stop','Costume party':'cape',
+    'At the gym':'jump rope','Creature features':'whiskers','In a castle':'drawbridge',
+    'Family reunion':'group photo','Arcade night':'prize tickets','DIY mishaps':'crooked shelf',
   },
 }
 

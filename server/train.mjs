@@ -34,6 +34,10 @@ function evidence(stops, tickets, correct) {
     add(`They boarded after ${stop}.`, t => t.from > i)
     add(`They got off before ${stop}.`, t => t.to < i)
     add(`They got off after ${stop}.`, t => t.to > i)
+    if (i > 0 && i < stops.length-1) {
+      add(`They rode through ${stop} without getting off.`, t => t.from < i && t.to > i)
+      add(`They either boarded or got off at ${stop}.`, t => t.from === i || t.to === i)
+    }
     if (i + 1 < stops.length) {
       const leg = `between ${stop} and ${stops[i + 1]}`
       add(`They were on board ${leg}.`, t => t.from <= i && t.to > i)
@@ -44,6 +48,10 @@ function evidence(stops, tickets, correct) {
   add('They rode exactly two stops.', t => t.to - t.from === 2)
   add('They rode at least two stops.', t => t.to - t.from >= 2)
   add('They rode at least three stops.', t => t.to - t.from >= 3)
+  add('They rode an odd number of stops.', t => (t.to - t.from) % 2 === 1)
+  add('They rode an even number of stops.', t => (t.to - t.from) % 2 === 0)
+  add('Someone else got off where they boarded.', t => tickets.some(other => other.to === t.from))
+  add('Someone else boarded where they got off.', t => tickets.some(other => other.from === t.to))
   for (const stamp of new Set(tickets.map(t => t.stamp))) {
     add(`Their ticket had the ${stamp} stamp.`, t => t.stamp === stamp, true)
     add(`Their ticket didn’t have the ${stamp} stamp.`, t => t.stamp !== stamp, true)
@@ -66,9 +74,13 @@ function buildCase(notes, tickets, correct, pair) {
 
 export function trainDeal(room) {
   const [prompt] = take(room, 1)
-  const stops = shuffle(stations).slice(0, 5)
+  // Give each case its own cast and stops, including an eight-case game.
+  const recent = room.recentTrains ??= { names:[], stops:[] }
+  const stops = shuffle(stations.filter(stop => !recent.stops.includes(stop))).slice(0, 5)
   const names = new Set(room.players.map(p => p.name?.toLowerCase()))
-  const choices = shuffle(passengers.filter(name => !names.has(name.toLowerCase()))).slice(0, 4)
+  const choices = shuffle(passengers.filter(name => !names.has(name.toLowerCase()) && !recent.names.includes(name))).slice(0, 4)
+  recent.names = [...recent.names, ...choices].slice(-28)
+  recent.stops = [...recent.stops, ...stops].slice(-35)
   const guests = room.players.filter(p => p.token !== null)
   const active = shuffle(guests.filter(online))
   const pair = active.length <= 2

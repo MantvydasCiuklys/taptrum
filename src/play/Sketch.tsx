@@ -10,8 +10,27 @@ import type {Stroke} from '../protocol'
 import Avatar from '../Avatar'
 import {GuessForm,Prompt} from './controls'
 import {duration} from './round'
-import {PencilLine} from 'lucide-react'
+import {ChevronDown,PencilLine,Trophy} from 'lucide-react'
 import './wordPicker.css'
+
+function Solvers({room,ids}:{room:Props['room'];ids:string[]}){
+  const players=ids.map(id=>room.players.find(p=>p.id===id)!)
+  const [first,...rest]=players
+  const rank=ids.indexOf(room.me)+1
+  const list=<ol className="sketch-solvers" start={2}>
+    {rest.map((p,i)=><li key={p.id} className={p.id===room.me?'mine':''}>
+      <span>{i+2}</span><Avatar index={p.avatar} size={29}/><strong>{p.name}</strong>
+    </li>)}
+  </ol>
+  return <section className="sketch-result" aria-label="Correct guesses in order">
+    <h3><Trophy/>First to solve</h3>
+    <div><Avatar index={first.avatar} size={34}/><strong>{first.name}</strong></div>
+    {room.me==='host'?list:<details>
+      <summary>{rank>1?'You were #'+rank+' of '+ids.length:'See all '+ids.length+' solvers'}<ChevronDown/></summary>
+      {list}
+    </details>}
+  </section>
+}
 
 export default function Sketch(props:Props & {socket?:Socket;onPracticeDraw?:(picture:Stroke[])=>void}){
   const {room,socket}=props
@@ -56,6 +75,7 @@ export default function Sketch(props:Props & {socket?:Socket;onPracticeDraw?:(pi
   const latest=room.guesses?.slice(isHost?-6:-3).reverse()??[]
   const solvers=room.guesses?.filter(g=>g.correct)??[]
   const shown=reveal&&solvers.length?solvers:latest
+  const crowd=reveal&&solvers.length>3
 
   return <>
     <h1 className="draw-title">{reveal?<>The word was <b>{room.word}</b></>:isArtist?<>Draw <b data-word>{room.word}</b></>:artistName+' is drawing'}</h1>
@@ -66,6 +86,7 @@ export default function Sketch(props:Props & {socket?:Socket;onPracticeDraw?:(pi
       <div className="guess-side">
         {!isArtist&&!isHost&&!reveal&&<GuessForm {...props}/>}
         {isArtist&&!reveal&&<p className="artist-hint">No letters or numbers.</p>}
+        {crowd?<Solvers room={room} ids={solvers.map(g=>g.id)}/>:<>
         {isHost&&<h3>{room.phase==='reveal'?'Guesses':'Live guesses'}</h3>}
         <div className="guesses" aria-live="polite">
           {!room.guesses?.length&&isHost&&<p>{reveal?'No guesses this round.':'Waiting for guesses…'}</p>}
@@ -73,7 +94,7 @@ export default function Sketch(props:Props & {socket?:Socket;onPracticeDraw?:(pi
             const player=room.players.find(p=>p.id===g.id)!
             return <div key={i}><Avatar index={player.avatar} size={29}/><span><strong>{player.name}</strong> {g.correct?<b className="correct-guess">{reveal?i===0?'got it first!':'got it':'got it!'}</b>:<span>{g.text||'tried a guess'}</span>}</span></div>
           })}
-        </div>
+        </div></>}
         {reveal&&canvas&&(isArtist||room.posterOK)&&<div className="drawing-poster">
           <Poster name={'Taptrum-Sketch-It-'+room.round} describe={'Sketch It · Round '+room.round}
             create={()=>makeDrawing(canvas,room.round)} personal/>

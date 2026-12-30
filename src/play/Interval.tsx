@@ -4,6 +4,7 @@ import {Fingerprint,Timer,Trophy} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint,Prompt} from './controls'
 import {Responses} from './Responses'
+import {useDisplayPages} from './useDisplayPages'
 
 export default function Interval({room,action,busy}:Props){
   const start=useRef<{time:number;source:number|string}|null>(null)
@@ -19,16 +20,17 @@ export default function Interval({room,action,busy}:Props){
     window.addEventListener('blur',cancel)
     return ()=>window.removeEventListener('blur',cancel)
   },[])
+  const result=room.phase==='reveal'?room.players.map(player=>{
+    const ms=room.answers?.[player.id]
+    return {player,ms,diff:typeof ms==='number'?Math.abs(ms-target):Infinity}
+  }).sort((a,b)=>a.diff-b.diff):[]
+  const {visible,pages,index}=useDisplayPages(room,result,room.tvDistance?4:12,4200)
   if(room.phase==='reveal'){
-    const result=room.players.map(player=>{
-      const ms=room.answers?.[player.id]
-      return {player,ms,diff:typeof ms==='number'?Math.abs(ms-target):Infinity}
-    }).sort((a,b)=>a.diff-b.diff)
     return <>
-      <Prompt title={time} caption="Target"/>
+      <Prompt title={time} caption={pages>1?'Target · Times '+(index+1)+' / '+pages:'Target'}/>
       {room.me==='host'&&<GuessLine answer={target} ends={['Too short','Too long']}
         scores={result.flatMap(({player,ms})=>typeof ms==='number'?[{p:player,n:ms}]:[])}/>}
-      <div className="timing-results">{result.map(({player,ms,diff})=>
+      <div className="timing-results" data-paged={pages>1}>{visible.map(({player,ms,diff})=>
         <div key={player.id} className={player.gain>=1000?'winner':''}>
           <Face player={player} small me={room.me}/>
           {typeof ms==='number'?<>

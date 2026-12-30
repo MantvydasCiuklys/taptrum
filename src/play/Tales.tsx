@@ -1,5 +1,5 @@
 import {useId,useState,type ReactNode} from 'react'
-import {ArrowRight,CheckCircle2,Lightbulb,LockKeyhole,RefreshCw} from 'lucide-react'
+import {ArrowRight,CheckCircle2,ChevronDown,Eye,EyeOff,Lightbulb,LockKeyhole,NotebookPen,RefreshCw} from 'lucide-react'
 import {Face,Voters,type Props} from '../players'
 import './tales.css'
 
@@ -25,30 +25,38 @@ type NumbersProps={
   pick?:number
   counts?:number[]
   choose?:(i:number)=>void
+  hunch?:number
+  mark?:(i:number)=>void
+  notes?:string[]
   busy?:boolean
   voters?:(i:number)=>ReactNode
 }
 
-function Numbers({lie,pick,counts,choose,busy,voters}:NumbersProps){
+function Numbers({lie,pick,counts,choose,busy,voters,hunch,mark,notes}:NumbersProps){
   const editing=!!choose&&lie!==undefined
-  return <ol className="tale-numbers" aria-label={editing?'Pick your lie':'Statements'}>
+  const tap=mark??choose
+  return <ol className="tale-numbers" aria-label={editing?'Pick your lie':mark?'Mark a private hunch':'Statements'}>
     {statements.map(i=>{
       const selected=pick===i
-      const active=editing?i===lie:selected
+      const marked=hunch===i&&pick===undefined
+      const active=editing?i===lie:mark?marked:selected
       const kind=lie===undefined?'':i===lie?'Lie':'Truth'
-      const label='Statement '+(i+1)+(kind?', '+kind:'')
+      const note=notes?.[i]?.trim()
+      const label='Statement '+(i+1)+(kind?', '+kind:'')+(note?', '+note:'')+(marked?', your hunch':'')
       const count=counts?.[i]
       const body=<>
         <Bubble/>
         <b>{i+1}</b>
         {kind&&<span>{kind}</span>}
         {selected&&<small>Your vote</small>}
+        {marked&&<small>Hunch</small>}
       </>
-      return <li key={i} className={i===lie?'tale-lie':selected?'tale-pick':''}>
-        {choose?<button className="tale-card" disabled={busy||pick!==undefined}
+      return <li key={i} className={i===lie?'tale-lie':selected||marked?'tale-pick':''}>
+        {tap?<button className="tale-card" disabled={busy||pick!==undefined}
           aria-label={label} aria-pressed={active}
-          onClick={()=>{if(!active)choose(i)}}>{body}</button>:
+          onClick={()=>{if(mark||!active)tap(i)}}>{body}</button>:
           <div className="tale-card">{body}</div>}
+        {note&&<span className="tale-cue">{note}</span>}
         {count!==undefined&&<span className="tale-count">{count} {count===1?'vote':'votes'}</span>}
         {voters?.(i)}
       </li>
@@ -59,30 +67,39 @@ function Numbers({lie,pick,counts,choose,busy,voters}:NumbersProps){
 function Tell({room,busy,action}:Props){
   const {ideas=[],lie}=room.tale!
   const [idea,cycle]=useState(0)
+  const [hidden,hide]=useState(false)
+  const [passing,pass]=useState(false)
   const choose=(value:number)=>action({type:'taleLie',round:room.round,value})
   const finish=(value:1|-1)=>action({type:'answer',round:room.round,value})
   return <div className="tale-private">
-    <div className="tale-byline"><LockKeyhole/>Your private order</div>
+    <div className="tale-byline"><LockKeyhole/>Private order
+      <button onClick={()=>hide(!hidden)} aria-expanded={!hidden} aria-label={hidden?'Show private order':'Hide private order'}>
+        {hidden?<><Eye/>Show</>:<><EyeOff/>Hide</>}
+      </button>
+    </div>
     <h1>Tell two truths and a lie</h1>
     <p>Say three things about yourself out loud. Start each with its number.</p>
-    <Numbers lie={lie} choose={choose} busy={busy}/>
-    <p>Tap a number to move the lie.</p>
+    {hidden?<Numbers/>:<Numbers lie={lie} choose={choose} busy={busy}/>}
+    <p>{hidden?'Order hidden. Show it to move the lie.':'Tap a number to move the lie.'}</p>
     {!!ideas.length&&<div className="tale-idea">
       <div>
-        <span><Lightbulb/>Topic idea</span>
+        <span><Lightbulb/>Idea {idea+1} / {ideas.length}</span>
         {ideas.length>1&&<button onClick={()=>cycle(n=>(n+1)%ideas.length)}><RefreshCw/>Another idea</button>}
       </div>
       <strong aria-live="polite">{ideas[idea]}</strong>
     </div>}
-    <p>Pick any topic. Share only what feels comfortable.</p>
-    <div className="tale-actions">
-      <button className="text-button" disabled={busy} onClick={()=>finish(-1)}>Pass turn</button>
+    <p role="status">{passing?'Skip your turn? No one will score.':'Pick any topic. Share only what feels comfortable.'}</p>
+    {passing?<div className="tale-actions">
+      <button className="text-button" disabled={busy} onClick={()=>finish(-1)}>Pass now</button>
+      <button className="secondary" disabled={busy} onClick={()=>pass(false)}>Keep my turn</button>
+    </div>:<div className="tale-actions">
+      <button className="text-button" disabled={busy} onClick={()=>pass(true)}>Pass turn</button>
       <button className="primary" disabled={busy||lie===undefined} onClick={()=>finish(1)}>Open voting<ArrowRight/></button>
-    </div>
+    </div>}
   </div>
 }
 
-function Reveal({room,lie}:Pick<Props,'room'>&{lie:number}){
+function Reveal({room,lie,hunch}:Pick<Props,'room'>&{lie:number;hunch?:number}){
   const {speaker}=room.tale!
   const mine=room.me===speaker
   const host=room.me==='host'
@@ -102,12 +119,17 @@ function Reveal({room,lie}:Pick<Props,'room'>&{lie:number}){
       voters={i=><Voters room={room} value={i} except={speaker}/>}/>
     <p className="tale-guide" role="status">
       {pick===lie&&<strong><CheckCircle2/>You got it!</strong>}
+      {hunch!==undefined&&pick!==undefined&&pick!==hunch&&(hunch===lie?'Your first hunch was right.':pick===lie?'Good switch!':'')}
       {recap}
     </p>
   </>
 }
 
 function Story({room,busy,action}:Props){
+  // This board stays mounted from tell to vote for the same seat only.
+  // Private memory cues never enter an action, storage or the shared room.
+  const [hunch,mark]=useState<number>()
+  const [notes,setNotes]=useState(['','',''])
   const tale=room.tale
   const speaker=room.players.find(p=>p.id===tale?.speaker)
   const host=room.me==='host'
@@ -124,19 +146,35 @@ function Story({room,busy,action}:Props){
     <h1>Turn passed</h1>
     <p className="tale-guide">No points change hands.</p>
   </>
-  if(reveal&&tale.lie!==undefined)return <>{identity}<Reveal room={room} lie={tale.lie}/></>
+  if(reveal&&tale.lie!==undefined)return <>{identity}<Reveal room={room} lie={tale.lie} hunch={hunch}/></>
   if(room.stage==='tell')return mine?<Tell room={room} busy={busy} action={action}/>:
-    <div className="tale-listen">
+    <div className={host?'tale-listen':'tale-listen personal'}>
       {identity}
       <h1>Listen for the lie</h1>
-      <Numbers/>
-      <p className="tale-guide">Two statements are true. After all three, vote for the one that’s made up.</p>
+      {host||!audience?<><Numbers/>
+        <p className="tale-guide">Two statements are true. After all three, vote for the one that’s made up.</p></>:<>
+        <Numbers hunch={hunch} mark={i=>mark(previous=>previous===i?undefined:i)}/>
+        <p className="tale-guide" role="status">{hunch===undefined?
+          'Tap to mark a private hunch. You’ll vote after all three.':
+          'Your hunch is #'+(hunch+1)+'. No vote sent yet.'}</p>
+        <details className="tale-notes">
+          <summary><NotebookPen/>Private notes<ChevronDown/></summary>
+          <p>For this vote only. Saved nowhere else.</p>
+          {statements.map(i=><label key={i}>
+            <span>{i+1}</span>
+            <input type="text" value={notes[i]} maxLength={26} autoComplete="off" spellCheck={false}
+              placeholder="Memory cue" aria-label={'Private note for statement '+(i+1)}
+              onChange={e=>setNotes(notes.map((text,n)=>n===i?e.target.value:text))}/>
+          </label>)}
+        </details>
+      </>}
     </div>
   const vote=(value:number)=>action({type:'answer',round:room.round,value})
   return <>
     {identity}
     <h1>{mine?'Voting is open':'Which statement was the lie?'}</h1>
-    <Numbers choose={canVote?vote:undefined} busy={busy} pick={pick} lie={mine?tale.lie:undefined}/>
+    <Numbers choose={canVote?vote:undefined} busy={busy} pick={pick}
+      hunch={canVote?hunch:undefined} notes={canVote&&pick===undefined?notes:undefined}/>
     <p className="tale-guide" role="status">
       {mine?'You earn 500 points for each person you fool.':
         host?'Vote in secret on your phones.':!canVote?'The others are voting.':

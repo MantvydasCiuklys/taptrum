@@ -8,7 +8,7 @@ import { Server } from 'socket.io'
 import { attachRooms } from './sockets.mjs'
 import { venue } from './clients.mjs'
 import { accountCheck } from './accounts.mjs'
-import { groupRoutes, noteResult } from './groups.mjs'
+import { groupRoutes, narrowWins, noteResult } from './groups.mjs'
 import { dataFolder, openGroups } from './storage.mjs'
 import { bridgeRestarts } from './handover.mjs'
 
@@ -71,7 +71,9 @@ const vite = viteDev && await (await import('vite')).createServer({
 const io = new Server(server,{serveClient:false,maxHttpBufferSize:100_000})
 const account = accountCheck(process.env)
 const store = account && openGroups(process.env)
-const live = attachRooms(io, venue, store && account ? (room, result) => noteResult(store, room, result) : undefined)
+const live = attachRooms(io, venue,
+  store && account ? (room, result) => noteResult(store, room, result) : undefined,
+  store && account ? (room, instance, eliminated) => narrowWins(store, room, instance, eliminated) : undefined)
 bridgeRestarts(live, dataFolder(process.env))
 const groups = groupRoutes({store, rooms:live.rooms, account, secure:railway})
 server.listen(port,'0.0.0.0',()=>{

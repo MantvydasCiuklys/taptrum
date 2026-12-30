@@ -105,7 +105,6 @@ export function keepPacks(room, former, heir) {
   for (const pack of Object.values(room.customPacks ?? {})) {
     pack.owner = pack.owner === room.host.id ? former : pack.owner === heir ? room.host.id : pack.owner
   }
-  if (room.playlist) room.playlist.sealed = true
 }
 
 export function beginQuiz(room, restart) {

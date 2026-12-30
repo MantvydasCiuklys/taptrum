@@ -125,7 +125,7 @@ export const partyMore = [
     ['What happens to the snake in the classic phone game Snake when it eats?', 'It grows longer', 'It shrinks', 'It changes color', 'It lays an egg', 'Nokia phones made the game famous from 1997.'],
   ]),
   ...set('Video games', 'medium', [
-    ['What is the name of the princess in The Legend of Zelda?', 'Zelda', 'Peach', 'Daisy', 'Samus', 'The hero you play is called Link, not Zelda.'],
+    ['Which kingdom do Link and Princess Zelda repeatedly defend?', 'Hyrule', 'Tamriel', 'Midgar', 'Spira', 'The very first adventure sends Link across Hyrule to collect eight pieces of the Triforce of Wisdom.'],
     ['Which game sends Kratos, the Ghost of Sparta, up against Greek gods?', 'God of War', 'Hades', 'Assassin’s Creed Odyssey', 'Dante’s Inferno', 'Later games moved him to the world of Norse myths.'],
     ['Which explorer raids tombs with twin pistols?', 'Lara Croft', 'Jill Valentine', 'Ellie', 'Bayonetta', 'Her first game, Tomb Raider, was made in Derby, England.'],
     ['Which green creature sneaks up and explodes in Minecraft?', 'A creeper', 'A zombie', 'An enderman', 'A slime', 'It began as a pig model that went wrong when the numbers were mixed up.'],
@@ -254,7 +254,7 @@ export const partyMore = [
     ['Which chemist left his fortune to fund yearly prizes after inventing dynamite?', 'Alfred Nobel', 'Louis Pasteur', 'Dmitri Mendeleev', 'Fritz Haber', 'The economics prize was added much later, in 1968.'],
     ['Which architect designed the spiral Guggenheim Museum in New York?', 'Frank Lloyd Wright', 'Le Corbusier', 'Frank Gehry', 'Zaha Hadid', 'He died six months before it opened in 1959.'],
     ['Which chess champion lost to the computer Deep Blue in 1997?', 'Garry Kasparov', 'Bobby Fischer', 'Magnus Carlsen', 'Anatoly Karpov', 'He had beaten an earlier version the year before.'],
-    ['Which Danish storyteller wrote The Little Mermaid?', 'Hans Christian Andersen', 'Charles Perrault', 'Jacob Grimm', 'Astrid Lindgren', 'A bronze statue of the mermaid sits by the harbor in Copenhagen.'],
+    ['Which fairy-tale writer liked to make intricate paper cutouts while telling stories?', 'Hans Christian Andersen', 'Charles Perrault', 'Jacob Grimm', 'Astrid Lindgren', 'He would unfold the paper at the end for a surprise reveal. Hundreds of his cutouts survive.'],
   ]),
   ...set('General knowledge', 'easy', [
     ['How many days are there in a leap year?', '366', '365', '364', '367', 'The extra day is February 29.'],
@@ -283,7 +283,7 @@ export const partyMore = [
   ...set('General knowledge', 'hard', [
     ['How many years are celebrated by a sesquicentennial?', '150', '125', '175', '250', 'A bicentennial marks 200 years.'],
     ['What is the only number with its letters in alphabetical order in English?', 'Forty', 'Eight', 'Sixty', 'Three', '“One” has its letters in reverse alphabetical order.'],
-    ['What do you call a word that reads the same backward, such as “level”?', 'A palindrome', 'An anagram', 'An acronym', 'A pangram', '“Racecar” and the name Hannah are palindromes too.'],
+    ['What’s the name for a sentence that uses every letter of the alphabet?', 'A pangram', 'An anagram', 'An acronym', 'A palindrome', 'A font designer can show the full alphabet with “Pack my box with five dozen liquor jugs.”'],
     ['How many dots are there in total on a standard six-sided die?', '21', '18', '24', '36', 'The numbers on opposite sides always add up to seven.'],
     ['What does a numismatist collect?', 'Coins', 'Stamps', 'Butterflies', 'Maps', 'Someone who collects stamps is a philatelist.'],
     ['Which national flag is not a rectangle or a square?', 'Nepal', 'Bhutan', 'Switzerland', 'Qatar', 'It’s made of two stacked pennants. Its shape is set out in the constitution.'],
@@ -294,14 +294,14 @@ export const partyMore = [
   ]),
   ...set('Landmarks', 'easy', [
     ['In which city does the Arc de Triomphe stand?', 'Paris', 'Rome', 'Brussels', 'Lyon', 'Twelve avenues meet at the circle around it.'],
-    ['In which country can you visit the pyramids of Giza?', 'Egypt', 'Mexico', 'Sudan', 'Jordan', 'Sudan actually has more pyramids, but they’re smaller.'],
+    ['When it was new, what color was the smooth casing on the Great Pyramid of Giza?', 'White', 'Red', 'Black', 'Green', 'Polished limestone reflected the sun. A few of the original casing stones remain at the base.'],
     ['In which country is Chichén Itzá, the ruined Maya city?', 'Mexico', 'Peru', 'Brazil', 'Cuba', 'Its stepped pyramid is one of the most visited ruins in the country.'],
     ['In which city would you find the Brandenburg Gate?', 'Berlin', 'Vienna', 'Munich', 'Prague', 'Four horses pull the chariot on top.'],
     ['Which river runs past the Houses of Parliament in London?', 'Thames', 'Seine', 'Severn', 'Danube', 'The river is tidal there and can rise by several meters.'],
     ['Which famous prison island sits in San Francisco Bay?', 'Alcatraz', 'Rikers Island', 'Robben Island', 'Ellis Island', 'It closed as a prison in 1963 and is now run as a park.'],
     ['Which waterfall sits on the border of the US and Canada?', 'Niagara Falls', 'Victoria Falls', 'Iguazú Falls', 'Angel Falls', 'Most of the water goes over Horseshoe Falls.'],
     ['In which country is the ancient city of Petra?', 'Jordan', 'Egypt', 'Turkey', 'Greece', 'Visitors reach it through a narrow gorge called the Siq.'],
-    ['Which country is home to Mount Fuji?', 'Japan', 'China', 'Nepal', 'South Korea', 'On a clear day you can see it from Tokyo, about 100 kilometers away.'],
+    ['What could you walk around at the very top of Mount Fuji in Japan?', 'A volcanic crater', 'A coral reef', 'A moat', 'A bamboo forest', 'There’s a trail around the rim. It takes hikers about an hour and a half to circle it.'],
     ['Which red rock in the middle of Australia is also called Ayers Rock?', 'Uluru', 'Kata Tjuta', 'Table Mountain', 'Devils Tower', 'It has been closed to climbers since 2019, as its Anangu owners had asked.'],
   ]),
   ...set('Landmarks', 'medium', [
@@ -342,7 +342,7 @@ export const partyMore = [
   ]),
   ...set('Books', 'medium', [
     ['What kind of animal is Moby Dick?', 'A sperm whale', 'A blue whale', 'A great white shark', 'A giant squid', 'The book sold poorly while Herman Melville was alive.'],
-    ['Who wrote The Handmaid’s Tale?', 'Margaret Atwood', 'Toni Morrison', 'Doris Lessing', 'Ursula K. Le Guin', 'She wrote part of it in West Berlin, on a rented typewriter.'],
+    ['What can author Margaret Atwood do with her invention, the LongPen?', 'Sign books from afar', 'Dictate a chapter', 'Print in invisible ink', 'Scan a whole page', 'Her pen strokes travel over the internet to a robotic pen beside a reader’s copy.'],
     ['Which novel begins “It was the best of times, it was the worst of times”?', 'A Tale of Two Cities', 'Great Expectations', 'Middlemarch', 'Les Misérables', 'The two cities are London and Paris.'],
     ['What is the answer to life, the universe and everything in Douglas Adams’s novel?', '42', '7', '13', '101', 'He said he simply picked an ordinary, smallish number.'],
     ['Which animals take over the farm in Animal Farm?', 'Pigs', 'Horses', 'Sheep', 'Dogs', 'Their leader is a boar called Napoleon.'],
@@ -486,7 +486,7 @@ export const partyMore = [
     ['What does the Fairy Godmother turn into Cinderella’s carriage?', 'A pumpkin', 'A teapot', 'A watermelon', 'A wheelbarrow', 'The spell wears off at midnight.'],
     ['Which color is the Hulk?', 'Green', 'Blue', 'Red', 'Purple', 'He started out gray in the first comic, but the printer struggled with the color.'],
     ['Which tiny yellow helpers work for Gru?', 'Minions', 'Oompa Loompas', 'Smurfs', 'Ewoks', 'Their language mixes words from many real ones, including Italian and Spanish.'],
-    ['What kind of animal is Po in Kung Fu Panda?', 'A panda', 'A tiger', 'A monkey', 'A crane', 'His adoptive father is a goose who runs a noodle shop.'],
+    ['Before Po becomes a kung fu hero, what does he serve in his dad’s shop?', 'Noodles', 'Ice cream', 'Pizza', 'Pancakes', 'His dad, Mr. Ping, has a grand name for the house specialty. It’s Secret Ingredient Soup.'],
     ['Which weapon does a Jedi carry?', 'A lightsaber', 'A crossbow', 'A trident', 'A magic wand', 'The first sound of it mixed a projector motor with the hum of a TV.'],
   ]),
   ...set('Movies', 'medium', [
@@ -542,7 +542,7 @@ export const partyMore = [
   ]),
   ...set('Football', 'medium', [
     ['Which country is Robert Lewandowski from?', 'Poland', 'Czechia', 'Germany', 'Croatia', 'He once scored five goals in nine minutes after coming on as a substitute.'],
-    ['Which city are both Everton and Liverpool from?', 'Liverpool', 'Manchester', 'Leeds', 'Birmingham', 'Everton actually played at Anfield first.'],
+    ['Which club played its last men’s Premier League game at Goodison Park in 2025?', 'Everton', 'Liverpool', 'Newcastle United', 'West Ham', 'The men moved to a new waterfront stadium and Everton Women made Goodison their home.'],
     ['Which national team is known as Les Bleus?', 'France', 'Italy', 'Belgium', 'Switzerland', 'They won the World Cup in 1998 and 2018.'],
     ['Which player was called “The Phenomenon” and scored twice in the 2002 World Cup final?', 'Ronaldo of Brazil', 'Rivaldo', 'Thierry Henry', 'Miroslav Klose', 'He turned up for the semifinal with a small triangle of hair that children everywhere copied.'],
     ['Which Croatian midfielder won the 2018 Ballon d’Or?', 'Luka Modrić', 'Ivan Rakitić', 'Davor Šuker', 'Mario Mandžukić', 'It ended ten years of Messi and Ronaldo taking turns.'],

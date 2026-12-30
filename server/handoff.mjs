@@ -1,10 +1,11 @@
 import { check } from './validation.mjs'
 import { encodeDraws, decodeDraws, packDeck } from '../shared/quiz-codec.mjs'
+import { keepPacks } from './custom.mjs'
 
 const connected = p => !!p.socket || p.connected === true
 export const isDisplay = seat => seat?.watchOnly === true
 const between = room => room.phase === 'lobby' || room.phase === 'final' || room.pausedAt != null
-const available = room => !room.sharedPhone && between(room) && room.flow?.kind !== 'ready'
+const available = room => !room.sharedPhone && between(room) && room.flow?.kind !== 'ready' && room.tiebreak?.stage !== 'answer'
 const eligible = (room, player) => player && room.players.includes(player) && player.id !== room.host.playerId &&
   !player.resting && player.token && connected(player)
 
@@ -32,7 +33,8 @@ export function inviteHost(room, seat, id) {
 // An old browser's private deck counters don't belong on a different one.
 const cache = new WeakMap()
 export function hostDeck(room, key) {
-  const deck = room.history[key]
+  const deck = room.history?.[key]
+  if (!deck) return
   const earlier = room.beforeHandoff?.[key]
   if (!earlier) return packDeck(deck)
   const known = cache.get(deck)
@@ -50,6 +52,24 @@ export function hostDeck(room, key) {
   return value
 }
 
+// The same privacy boundary applies when an offline host is replaced, a
+// departing host names a successor, or a player accepts an invitation.
+export function finishHandoff(room, formerId, player) {
+  delete player.seenQuiz
+  delete player.seenDraw
+  delete player.seenWords
+  delete player.joinReceipt
+  keepPacks(room, formerId, player.id)
+  // Audio files only exist on the previous host's device. Further rounds
+  // use the built-in deck until the new host chooses their own tracks.
+  delete room.playlist
+  room.beforeHandoff = Object.fromEntries(Object.entries(room.history ?? {}).map(
+    ([key,deck]) => [key, encodeDraws(deck.draws)]))
+  room.remote = player.id
+  room.handoffs = (room.handoffs ?? 0)+1
+  delete room.offer
+}
+
 // Keep each session object and credential on its own device. Socket.IO and
 // polling clients can retry or reload without a token handoff. A seat in
 // the game keeps its player ID, wins, scores, team, drawings and votes.
@@ -65,15 +85,10 @@ export function answerHost(room, seat, action) {
   const original = room.host
   const linked = room.players.find(p => p.id === original.playerId)
   const active = connected(seat)
-  const {token, socket, seenAt, last, grace, answerGrace, joinReceipt:_receipt, ...profile} = seat
+  const {token, socket, seenAt, last, grace, answerGrace, ...profile} = seat
   clearTimeout(grace)
   clearTimeout(answerGrace)
   profile.connected = active
-  // Becoming host ends guest sharing. Handing control back to someone
-  // else later should never reactivate these preferences silently.
-  delete profile.seenQuiz
-  delete profile.seenDraw
-  delete profile.seenWords
   // Only game records move into the tokenless player profile. Preserve the
   // original socket references so both devices receive their new views.
   for (const key of Object.keys(seat)) delete seat[key]
@@ -96,17 +111,6 @@ export function answerHost(room, seat, action) {
     const displays = room.displays ??= []
     displays.push(original)
   }
-  // Old custom packs stay playable, but only their author can see the
-  // editor. Personal music files cannot follow a transfer to another phone.
-  for (const pack of Object.values(room.customPacks ?? {})) {
-    if (pack.owner === 'host') pack.owner = original.id
-    else if (pack.owner === profile.id) pack.owner = 'host'
-  }
-  delete room.playlist
-  room.beforeHandoff = Object.fromEntries(Object.entries(room.history ?? {}).map(
-    ([key,deck]) => [key, encodeDraws(deck.draws)]))
   room.host = seat
-  room.remote = profile.id
-  room.handoffs = (room.handoffs ?? 0)+1
-  delete room.offer
+  finishHandoff(room, original.id, profile)
 }

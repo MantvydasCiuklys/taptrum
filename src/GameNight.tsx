@@ -96,6 +96,10 @@ export function TournamentResult({room}:{room:Room}){
   const result=cup.last?.number===room.night.played?cup.last:undefined
   const counted=result&&'winner' in result?result:undefined
   const line=counted?counted.winner<0?'Both teams earn a win':teams[counted.winner]+' earns a win':'Team tournament'
+  if(room.display)return <section className="cup-tv" aria-label="Team tournament">
+    <b><Trophy/>{counted?line:'Tournament standings'}</b>
+    {teams.map((name,index)=><span key={name}>{name} <strong>{cup.wins[index]}</strong></span>)}
+  </section>
   return <section className="cup-result">
     <h3><Trophy/>{line}</h3>
     {result&&('reason' in result?<p>{noPoint[result.reason]}</p>:

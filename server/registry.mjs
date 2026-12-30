@@ -144,7 +144,7 @@ export const registry = {
     stranded: ({ card, players }) => card.stage === 'steal' && !players.some(p => p.id === card.lastGuess?.id && here(p)),
   },
   draw: { lateJoin: true, rotates: true, surprise: true, secret: always, blank: true, view: classic.drawView, answer: answerWord },
-  identity: { lateJoin: true, surprise: true, view: classic.identityView, answer: answerWord },
+  identity: { lateJoin: true, surprise: true, secret: always, view: classic.identityView, answer: answerWord },
   likely: { lateJoin: true, detail: ({ card }) => ({ prompt: card }), submit: classic.likelySubmit, score: classic.majorityScore },
   estimate: { lateJoin: true, detail: classic.estimateView, submit: classic.estimateSubmit, score: classic.estimateScore },
   dilemma: {

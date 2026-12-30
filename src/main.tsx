@@ -301,13 +301,13 @@ function App(){
           saveSeat({code:credentials.code,token:credentials.token})
         }
         show(null)
-        setNotice('You’re now hosting room '+next.code+'.')
+        setNotice('You’re hosting room '+next.code+'. This device now runs the game.')
       }
       if((prev?.me==='host'||prev?.hosting)&&!prev.watchOnly&&!next.hosting&&(next.watchOnly||next.me!=='host')){
         clearSongs()
         show(null)
         const name=next.players.find(p=>p.id===next.remote)?.name
-        if(name)setNotice(name+' is now hosting.')
+        setNotice((name??'Someone else')+' is now hosting.'+(next.watchOnly?'':' You’re still playing, with your score.'))
       }
       if(next.phase==='play'&&next.buzzer&&prev?.buzzer&&prev.gameInstance===next.gameInstance){
         const current=next.buzzer.entries.find(e=>!e.result)?.id
@@ -318,7 +318,8 @@ function App(){
           next.buzzer.entries.some(e=>e.result==='correct'))sound.play('correct')
       }
       if(prev?.pausedMs && next.phase==='play'&&!next.pausedMs)sound.play('ready')
-      if(prev?.phase!==next.phase || prev.round!==next.round || prev.gameInstance!==next.gameInstance){
+      if(prev?.phase!==next.phase || prev.round!==next.round || prev.gameInstance!==next.gameInstance ||
+          prev.tiebreak?.stage!==next.tiebreak?.stage){
         window.scrollTo(0,0)
         if(next.phase==='reveal' && next.me!=='host' && next.game!=='bank'){
           const player=next.players.find(p=>p.id===next.me)
@@ -339,15 +340,16 @@ function App(){
       }
       if(prev&&(newStep||prev.phase!==next.phase||prev.round!==next.round))void import('./haptics').then(m=>m.nudgeForTurn(next)).catch(()=>{})
       if(next.phase==='play'&&(next.gameInstance!==prev?.gameInstance||prev?.phase==='intro'))rememberGame(next.game)
-      if(next.me==='host'||next.hosting){
+      if(next.watchOnly){
+        const credentials=currentSeat()
+        if(credentials)forgetPlayer(credentials.token)
+      }else if(next.me==='host'||next.hosting){
         rememberHost()
         savePlayed(next.history)
       }else{
         rememberPlayer(next)
         rememberQuestion(next)
       }
-      if(prev&&prev.code===next.code&&next.hosting&&!prev.hosting&&prev.me!=='host')setNotice('You’re the host now. Your phone runs the game.')
-      if(prev&&prev.code===next.code&&prev.hosting&&!next.hosting&&next.me!=='host')setNotice('Someone else is hosting now. You’re still playing, with your score.')
       last.current=next
       if(results.current?.code!==next.code)results.current=null
       if(next.night?.played)results.current=next

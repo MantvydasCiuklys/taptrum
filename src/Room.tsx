@@ -1,4 +1,4 @@
-import {Round,useGameView} from './play/views'
+import {Round,useGameView,prepareGame} from './play/views'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ArrowRight, ArrowLeft, Check, ChartNoAxesColumn, ChevronRight, Clock3, Hourglass, Images, Pause, PenLine, Play, FastForward, RotateCcw, TimerReset, Trophy, Users, WifiOff } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
@@ -117,8 +117,21 @@ function useAnswerNotes(room:Room,answered:number,total:number){
   },[answered])
 }
 
-type GameProps=Props&{socket:Socket}
-export default function Stage(props:GameProps&{returnLobby:()=>void}){
+type GameProps=Props&{socket:Socket;sideScores?:boolean}
+type StageProps=GameProps&{returnLobby:()=>void}
+export default function Stage(props:StageProps){
+  const {room}=props
+  useHostKeys(room,props.busy||reviewPending(room),props.action)
+  useEffect(()=>{
+    if(room.phase==='intro')void prepareGame(room.game)
+  },[room.game,room.phase])
+  return <>
+    {room.me!=='host'&&<Announcer room={room}/>}
+    {room.phase==='intro'?<Briefing {...props}/>:<GameStage {...props}/>}
+  </>
+}
+
+function GameStage(props:StageProps){
   useGameView(props.room.game)
   // On a cold phone this module may mount seconds after the state arrived.
   // Use one corrected snapshot for the timer and all game-specific cues.
@@ -126,13 +139,10 @@ export default function Stage(props:GameProps&{returnLobby:()=>void}){
     const r=props.room
     return r.receivedAt===undefined?r:{...r,serverNow:r.serverNow+Math.max(0,Date.now()-r.receivedAt)}
   },[props.room])
-  useHostKeys(room,props.busy||reviewPending(room),props.action)
-  const intro=room.phase==='intro'
   return <>
-    {room.me!=='host'&&<Announcer room={room}/>}
-    {intro?<Briefing {...props} room={room}/>:room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>}
-    {!intro&&<CheerBar room={room} socket={props.socket}/>}
-    {!intro&&<CheerStage room={room} socket={props.socket}/>}
+    {room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>}
+    <CheerBar room={room} socket={props.socket}/>
+    <CheerStage room={room} socket={props.socket}/>
   </>
 }
 // Everyone answers once here, so silence means the clock ran out.
@@ -143,7 +153,8 @@ function PhoneScore({room}:{room:Room}){
   const me=room.players.find(p=>p.id===room.me)!
   const reveal=room.phase==='reveal'
   // Games with one right answer can say plainly whether you had it.
-  const verdict=room.game==='quiz'&&room.correct!=null?room.answer===undefined?'No answer':room.answer===room.correct?'Correct':'Not this time':
+  const verdict=room.questionReview?.state==='void'?'Voided':
+    room.game==='quiz'&&room.correct!=null?room.answer===undefined?'No answer':room.answer===room.correct?'Correct':'Not this time':
     reveal&&oneAnswer.has(room.game)&&room.answer===undefined?'No answer in time':undefined
   const standings=reveal&&room.players.length>1&&!hidesStandings(room)
   // In teams, the side decides the game, not your own place.
@@ -181,6 +192,8 @@ function AnswerFaces({players}:{players:Room['players']}){
     <span key={p.id} className={p.answered?'done':undefined}><Avatar index={p.avatar} size={30}/>{p.answered&&<Check/>}</span>)}</span>
 }
 
+export const hasRoundScores=(room:Room)=>!['relay','cross','bill'].includes(room.game)&&!room.flip?.teams&&!isTeam(room.game)
+
 export function Match(props:GameProps & {returnLobby:()=>void}){
   const {room,busy,action,returnLobby}=props
   useRememberWords(room)
@@ -206,7 +219,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const early=step.action==='vote'&&!!step.status&&answered<eligible.length&&['write','raise','rank','guess','inspect'].includes(room.stage??'')
   const waiting=!reveal&&!!step.status&&eligible.length>1&&answered<eligible.length&&!!me?.answered&&me.eligible!==false
   const gallery=room.game==='relay'
-  const scored=!gallery&&room.game!=='cross'&&room.game!=='bill'&&!room.flip?.teams&&!isTeam(room.game)
+  const scored=hasRoundScores(room)
   const untimed=!games[room.game].seconds
   const gettingReady=room.flip&&room.flip.step!=='live'
   const left=useAutoNext(room)
@@ -227,7 +240,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     {room.fromFriend&&!room.pausedMs&&<p className="from-friend"><PenLine/>Written by someone in this room</p>}
     <div className="gameplay" hidden={!!room.pausedMs} inert={!!room.pausedMs}>
       {room.questionReview?.state==='void'?<VoidResult room={room}/>:
-        <Round key={room.gameInstance+'-'+room.round+'-'+room.stage+(room.replacement?'-replacement':'')} {...props}/>}
+        <Round key={room.gameInstance+'-'+room.round+'-'+(room.game==='tales'?room.me:room.stage)+(room.replacement?'-replacement':'')} {...props}/>}
       {reveal&&room.questionReview&&<QuestionReview key={room.position} {...props}/>}
       {untimed&&room.game!=='buzzer'&&host&&!reveal&&<JoinCard room={room} live/>}
     </div>
@@ -267,7 +280,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}
     {reveal&&host&&scored&&!hidesStandings(room)&&<TeamBoard room={room}/>}
-    {reveal&&host&&scored&&room.game!=='identity'&&<ScoreList room={room}/>}
+    {reveal&&host&&scored&&room.game!=='identity'&&!props.sideScores&&<ScoreList room={room}/>}
     {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy||reviewPending(room)} onClick={()=>action({type:'next'})}>{step.label}{left>0&&<span className="next-in">{left}s</span>}<ArrowRight/></button>:!room.flow&&!(room.flip?.next&&room.endAt)&&<p className="phone-hint">{left>0?(room.round<room.total?step.label+' in ':'Final scores in ')+left+'s':room.hostOffline?'Host reconnecting…':'Waiting for the host…'}</p>)}
   </main></div>
 }

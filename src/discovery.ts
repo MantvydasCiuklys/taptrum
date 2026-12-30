@@ -1,4 +1,4 @@
-import {games, gameIds} from './games'
+import {games, gameIds, categoryGames} from './games'
 import {gameInfo} from './gameInfo'
 import {holidayGames,holidayTopic} from './season'
 import {knownNames,respell,similarTo} from '../shared/known-games.mjs'
@@ -35,7 +35,7 @@ const categories:Partial<Record<Game,string>>={
   brain:'Wild things|Wings & waves|Snack break|Sweet tooth|At home|In your bag|Out & about|On the move|Dress up|Great outdoors|After hours|Tall tales',
   mood:'At work|Celebrations|Everyday chaos|Food & drink|Friends|Hot takes|Travel|What if?',
   quiz:'Airports|Albums|Animals|Bands|Books|Born the same year|Capitals|Chart hits|Chemistry|Culture|Directors|Dogs|Everyday objects|Family|Famous people|Food|Football|Formula 1|General knowledge|History|Human body|Internet domains|Islands|Jobs|Landmarks|Language|Literature|Mountains & lakes|Movies|Music|NBA|Nature|Nobel Prizes|Odd but true|Olympics|Oscars|Plants & materials|Puzzles|Science|Screen|Sport|TV shows|US cities|Video games|Vocabulary|Word meanings|World|World cities|World food|World travel',
-  imposter:'Around the house|Around town|At a party|At a wedding|At school|At the airport|At the fair|At the movies|Awkward moments|Bad luck|Birds|Body parts|Camping|Cities|Drinks|Fruit|Getting around|Group chat|In the garden|In the kitchen|In your closet|Jobs|Little joys|Midnight snacks|Music|Myth and magic|Office life|On the farm|On the menu|On vacation|Pet antics|Pet peeves|Sea life|Space|Special events|Sports|Superpowers|Sweet treats|Technology|The great outdoors|Things you hear|Tools|Toys and games|Vegetables|Whodunit?|Wild animals|Wild weather|World landmarks',
+  imposter:'Arcade night|Around the house|Around town|At a concert|At a party|At a wedding|At school|At the airport|At the fair|At the gym|At the movies|Awkward moments|Bad luck|Beach day|Birds|Body parts|Camping|Cities|Costume party|Creature features|DIY mishaps|Drinks|Family reunion|Fruit|Getting around|Group chat|In a castle|In the garden|In the kitchen|In your closet|Jobs|Little joys|Midnight snacks|Music|Myth and magic|Office life|On the farm|On the menu|On vacation|Pet antics|Pet peeves|Road trips|Sea life|Space|Special events|Sports|Superpowers|Sweet treats|Technology|The great outdoors|Things you hear|Tools|Toys and games|Vegetables|Whodunit?|Wild animals|Wild weather|World landmarks',
   draw:'Animals|Art & music|At home|Body & style|Food & drink|Junior|Nature|Out & about|People & fantasy|Silly scenes|Sports & toys|Tools & tech',
   identity:'Animals|Bands & Duos|Celebrities|Film Directors|Folklore|Football|Historical Figures|Jobs|Literature|Movie Celebrities|Music|Myths|NBA|Olympians|Scientists & Inventors|Sports|TV Stars|Writers & Artists',
   atlas:'Africa|Asia|Europe|North America|Oceania|South America',
@@ -80,7 +80,8 @@ function topicNames(id:Game){
 export function presetLabel(options?:LaunchOptions,full=false){
   const level=options?.difficulty
   const topics=options?.topics
-  const subject=topics?.length?(full?topics.join(' · '):topics[0]+(topics.length>1?' +'+(topics.length-1):'')):''
+  const subject=options?.randomCategory?'Random category':
+    topics?.length?(full?topics.join(' · '):topics[0]+(topics.length>1?' +'+(topics.length-1):'')):''
   return [level?level[0].toUpperCase()+level.slice(1):'',subject].filter(Boolean).join(' · ')
 }
 
@@ -176,6 +177,7 @@ function literalResults(keywords:string,family:boolean){
   if(withoutPhones(text))return {ids:[],settings}
   const level=text.match(/\b(easy|beginner|simple|medium|normal|intermediate|hard|difficult|expert|tough|challenging|mixed|adaptive|dynamic)\b(?: (?:mode|difficulty|level))?/)
   const difficulty=level?levelAliases[level[1]]:undefined
+  const random=text.match(/\b(?:(?:one |a )?random (?:category|topic)|(?:category|topic) at random)\b/)
   const singlePhone=/\bone phone\b/.test(text)
   const base=(level?text.replace(level[0],' '):text).replace(/\b(?:on |using )?one phone(?: only)?\b/g,' ')
   const results:{id:Game;score:number;passing:boolean}[]=[]
@@ -183,7 +185,9 @@ function literalResults(keywords:string,family:boolean){
     if(family&&!isFamilyGame(id))continue
     if(singlePhone&&id!=='flip'&&id!=='press')continue
     if(difficulty&&id!=='quiz'&&id!=='vault')continue
+    if(random&&!categoryGames.includes(id))continue
     let remaining=' '+base+' '
+    if(random)remaining=remaining.replace(random[0],' ')
     const selection=new Map<string,number>()
     // Match full words, longest topics first. “World cities” is a single
     // deck, while “NBA and science” intentionally combines two of them.
@@ -198,12 +202,12 @@ function literalResults(keywords:string,family:boolean){
     const selected=[...selection.keys()].sort((a,b)=>selection.get(a)!-selection.get(b)!)
     if(id==='spotted'&&selected.length>1)continue
     if(family&&selected.some(name=>!isFamilyTopic(id,name)))continue
-    if(selection.size||difficulty)remaining=remaining.replace(/\b(?:on|about|in|or|category|topics?|difficulty|please)\b/g,' ')
+    if(selection.size||difficulty||random)remaining=remaining.replace(/\b(?:on|about|in|or|category|topics?|difficulty|please|from)\b/g,' ')
     const parts=remaining.split(' ').filter(word=>word&&!skip.has(word))
     const scores=parts.map(word=>relevance(fields,word))
     if(scores.includes(0))continue
-    if(difficulty||selection.size)settings[id]={
-      ...(difficulty?{difficulty}:{}),...(selection.size?{topics:selected}:{}),
+    if(difficulty||selection.size||random)settings[id]={
+      ...(difficulty?{difficulty}:{}),...(selection.size?{topics:selected}:random?{randomCategory:true}:{}),
     }
     const bonus=(title===text?100:title.startsWith(text)?15:0)+(selection.size?9:0)+(tags.includes(text)?12:0)
     results.push({id,score:scores.reduce((sum,value)=>sum+value,bonus),passing:scores.includes(2)})

@@ -2,7 +2,7 @@
 .room-controls .host-pace legend{font-size:17px;font-weight:640;letter-spacing:-.02em;color:white}
 .room-controls .host-pace p{font-size:15px;margin:6px 0 13px;color:var(--text);line-height:1.55;text-wrap:pretty}
 .host-pace .segmented{display:flex;padding:4px;background:var(--bg);border-radius:13px;border:1px solid var(--line)}
-.host-pace .segmented>button{flex:1;min-height:42px;border-radius:10px;font-size:15px;color:var(--text)}
+.host-pace .segmented>button{flex:1;min-width:0;min-height:44px;padding-inline:3px;border-radius:10px;font-size:15px;color:var(--text)}
 .host-pace .segmented>button[aria-pressed=true]{background:var(--raised);color:var(--lime)}
 .start-line .ready-request{font-size:15px;padding-inline:16px}
 .ready-request svg{width:18px}
