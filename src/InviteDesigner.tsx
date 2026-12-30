@@ -2,9 +2,10 @@ import {useEffect,useRef,useState} from 'react'
 import {QRCodeCanvas} from 'qrcode.react'
 import {Download,RefreshCw,Share2,ZoomIn,ZoomOut} from 'lucide-react'
 import {coverIds,loadCovers,paintInvite,type CardSource} from './inviteArt'
+import {gameSlug} from './previewLinks'
 import './invite-designer.css'
 
-type Export={file:File;href:string;caption:string;story:boolean}
+type Export={file:File;href:string;caption:string;story:boolean;url:string}
 type Props={source:CardSource;url:string;lan:boolean}
 
 export default function InviteDesigner({source,url,lan}:Props){
@@ -20,7 +21,7 @@ export default function InviteDesigner({source,url,lan}:Props){
   const [shareError,notice]=useState(false)
   const room=source.kind==='room'
   const instructions=room?'Includes your live room code. Share only with your guests.':
-    source.kind==='lineup'?'Opens a fresh lineup. No player names or room code.':'Opens the game preview. No player names or room code.'
+    source.kind==='lineup'?'Opens a fresh lineup. No player names or room code.':'Your message appears on the card. Scan to preview the game.'
   useEffect(()=>{
     let active=true
     warn('')
@@ -41,15 +42,16 @@ export default function InviteDesigner({source,url,lan}:Props){
         ctx.canvas.toBlob(blob=>{
           if(!active)return
           if(!blob){warn('Couldn’t prepare the download.');return}
-          const file=new File([blob],'taptrum-'+(room?'invitation':source.kind)+'.png',{type:'image/png'})
-          ready({file,href:URL.createObjectURL(file),caption,story})
+          const name=source.kind==='game'?gameSlug(source.game)+(story?'-story':'-post'):room?'invitation':'lineup'
+          const file=new File([blob],'taptrum-'+name+'.png',{type:'image/png'})
+          ready({file,href:URL.createObjectURL(file),caption,story,url})
         },'image/png')
       }catch{warn('Couldn’t prepare the download.')}
     },caption?110:0)
     return ()=>{active=false;clearTimeout(timer)}
   },[assets,caption,story,url,source,room,lan])
   useEffect(()=>()=>{if(result)URL.revokeObjectURL(result.href)},[result])
-  const download=result?.caption===caption&&result.story===story&&!problem?result:undefined
+  const download=result?.caption===caption&&result.story===story&&result.url===url&&!problem?result:undefined
   const canShare=download&&navigator.canShare?.({files:[download.file]})
   async function share(){
     if(!download)return

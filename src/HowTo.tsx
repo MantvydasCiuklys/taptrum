@@ -17,14 +17,18 @@ function GameAsks({id}:{id:Game}){
 
 type HowToProps={
   game:Game;players?:number;short?:number;best?:string;children?:React.ReactNode
+  coverAction?:React.ReactNode
   accuracyOnly?:boolean;closeWords?:boolean;options?:Variants
 }
-export default function HowTo({game,players,short,best,children,options={},accuracyOnly=options.accuracyOnly,closeWords=options.closeWords}:HowToProps){
+export default function HowTo({game,players,short,best,children,coverAction,options={},accuracyOnly=options.accuracyOnly,closeWords=options.closeWords}:HowToProps){
   return <>
     <ModalTitle aria-live="polite">{games[game].title}</ModalTitle>
     <div className="game-sheet">
       <div>
-        <GameArt key={game} id={game} size="preview" priority animated/>
+        <div className="sheet-cover">
+          <GameArt key={game} id={game} size="preview" priority animated/>
+          {coverAction}
+        </div>
         <GameMeta id={game} players={players} short={short} best={best}/>
         {players!==undefined&&<GameAsks id={game}/>}
         {children}

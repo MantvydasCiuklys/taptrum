@@ -1,20 +1,19 @@
-import {gameIds,games} from './games'
-import {gameSlug,previewGame} from '../shared/preview.mjs'
+import {games} from './games'
+import {gameSlug} from '../shared/preview.mjs'
 import type {Game} from './protocol'
 
 export {gameSlug}
 
-export function linkedGame(){
-  return previewGame(new URLSearchParams(location.search),gameIds) as Game|undefined
-}
-
-// Retain campaign parameters while dismissing or switching a linked preview.
-export function syncPreview(id?:Game){
+// Keep the address of the active preview copyable. The dialog manager owns
+// the Back entry. Don't push extra entries or change unrelated fragments.
+export function syncPreview(id?:Game,setup=''){
   const url=new URL(location.href)
   if(url.searchParams.has('join'))return
   document.title=id?games[id].title+' · Taptrum':'Taptrum — Party games for everyone'
-  if(!url.searchParams.has('game'))return
+  if(!id&&!url.searchParams.has('game'))return
+  if(id&&url.hash&&!url.hash.startsWith('#setup='))return
   if(id)url.searchParams.set('game',gameSlug(id))
   else url.searchParams.delete('game')
-  history.replaceState(history.state,'',url)
+  if(setup||url.hash.startsWith('#setup='))url.hash=setup
+  if(url.href!==location.href)history.replaceState(history.state,'',url)
 }

@@ -1,3 +1,16 @@
+.sheet-cover{position:relative}
+.share-game{
+  position:absolute;left:8px;bottom:8px;min-height:40px;gap:7px;padding:0 13px;
+  background:#101012c9;border:1px solid #ffffff32;color:#fff;
+  font-weight:600;font-size:14px;border-radius:20px
+}
+.share-game::after{content:'';position:absolute;inset:-3px}
+.share-game svg.lucide{width:16px;height:16px}
+.share-game:hover{background:#101012eb}
+.game-details .preview-family{display:flex;align-items:center;gap:7px;font-size:14px;margin:10px 0;color:var(--light)}
+.preview-family svg.lucide{width:17px;height:17px;color:var(--lime)}
+.share-preview .preview-settings{margin:12px 0}
+.share-preview .preview-settings small{overflow-wrap:anywhere}
 .share-preview .dialog-content h2{margin-bottom:13px}
 .share-preview .dialog-actions{margin-top:19px}
 .share-preview .dialog-content>:is(svg,.share-loading){
@@ -7,28 +20,40 @@
   display:grid;place-items:center;aspect-ratio:1;background:#ffffff08;color:var(--text);font-size:14px
 }
 .share-preview p.share-scope{font-size:14px;text-align:center;text-wrap:balance}
-.share-preview input,.preview-network{margin-top:18px}
-.share-preview .dialog-actions:empty{display:none}
+.preview-network{margin-top:18px}
+.share-preview .dialog-actions input{flex:1;min-height:48px;padding-block:9px}
+.share-preview .dialog-actions input+.secondary{flex:0 0 48px}
+.share-preview .dialog-actions input+.secondary span{display:none}
 .share-preview .make-card{min-height:44px;width:100%;margin:10px auto -9px;gap:8px;color:var(--light);font-size:15px}
 .share-preview .make-card svg{width:19px}
 .share-preview .make-card:hover{color:var(--lime)}
 .preview-network .secondary{margin-top:12px}
-@media(max-height:630px){
+@media(max-width:375px){
+  .share-preview .dialog-actions{gap:8px}
+  .share-preview .dialog-actions button{font-size:14px;gap:5px}
+  .share-preview .dialog-actions .primary{flex:1.18}
+}
+@media(max-height:740px){
   .share-preview .dialog-content>:is(svg,.share-loading){margin:10px auto;width:min(100%,34dvh)}
-  .share-preview .dialog-actions,.share-preview input{margin-top:10px}
+  .share-preview .dialog-actions{margin-top:10px}
   .share-preview .make-card{margin-top:4px}
+  .share-preview .dialog-content{padding:19px 16px}
+  .share-preview .dialog-content h2{font-size:23px;margin-bottom:9px}
+  .share-preview .dialog-content p{font-size:14px;line-height:1.4}
+  .share-preview .preview-settings{margin:8px 0;padding-block:8px}
+  .share-preview .preview-settings small{margin-top:1px}
 }
 @media(min-width:540px) and (max-height:490px){
   dialog.share-preview{width:min(94vw,660px)}
   .share-preview:has(.dialog-content>:is(svg,.share-loading)) .dialog-content{
     display:grid;grid-template-columns:min(35vw,60dvh) minmax(0,1fr);column-gap:18px;
-    align-items:center;padding:16px
+    align-items:center;padding:12px 16px
   }
   .share-preview .dialog-content>:is(svg,.share-loading){grid-column:1;grid-row:1/9;width:100%;margin:0}
-  .share-preview .dialog-content h2{padding-right:46px;font-size:21px;margin:4px 0 10px}
+  .share-preview .dialog-content h2{padding-right:46px;font-size:21px;margin:4px 0 7px}
   .share-preview .dialog-content .dismiss{top:8px;right:8px}
   .share-preview .dialog-content p{font-size:14px;line-height:1.35}
-  .share-preview .dialog-content .share-scope{text-align:left;margin-top:6px}
+  .share-preview .dialog-content .share-scope{text-align:left;margin-top:2px}
   .share-preview .dialog-actions{gap:7px}
-  .share-preview .dialog-actions button{min-height:44px;gap:5px}
+  .share-preview .dialog-actions :is(button,input){min-height:44px;gap:5px}
 }

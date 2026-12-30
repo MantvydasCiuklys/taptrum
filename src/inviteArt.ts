@@ -4,7 +4,7 @@ import {loadArt} from './play/Poster'
 
 export type CardSource =
   | {kind:'room';code:string;game?:Game}
-  | {kind:'game';game:Game}
+  | {kind:'game';game:Game;info?:string}
   | {kind:'lineup';ids:Game[]}
 type Context=CanvasRenderingContext2D
 
@@ -65,7 +65,7 @@ export function paintInvite(ctx:Context,source:CardSource,assets:Awaited<ReturnT
   const game=source.kind==='game'?games[source.game]:null
   const title=room?'You’re invited':game?.title??'Game night'
   const lineup=source.kind==='lineup'
-  const label=room?'LIVE ROOM':lineup?source.ids.length+(source.ids.length===1?' GAME':' GAMES'):'PARTY GAME'
+  const label=room?'LIVE ROOM':lineup?source.ids.length+(source.ids.length===1?' GAME':' GAMES'):'GAME PREVIEW'
   ctx.fillStyle='#0f0f12'
   ctx.fillRect(0,0,1080,ctx.canvas.height)
   ctx.translate(0,top)
@@ -98,9 +98,12 @@ export function paintInvite(ctx:Context,source:CardSource,assets:Awaited<ReturnT
   ctx.drawImage(qr,72,y+8,size-16,size-16)
   const line=1016-x
   const baseline=y+size/2
-  text(ctx,room?'Scan to join':lineup?'Scan for the lineup':'Scan to play',x,baseline-96,51,line,'#fff',true)
+  text(ctx,room?'Scan to join':lineup?'Scan for the lineup':'Scan to try a round',x,baseline-96,51,line,'#fff',true)
   if(room)text(ctx,source.code,x-2,baseline+26,124,line,lime,true)
-  else text(ctx,game?game.min+'–12 players':'Host your own',x,baseline+3,59,line,lime,true)
+  else if(game&&source.kind==='game'){
+    text(ctx,game.min+'–12 players · '+game.duration,x,baseline+(source.info?-24:3),48,line,lime,true)
+    if(source.info)text(ctx,source.info,x,baseline+30,39,line,'#fff')
+  }else text(ctx,'Host your own',x,baseline+3,59,line,lime,true)
   text(ctx,domain,x,baseline+90,36,line,'#fff')
   text(ctx,lan?'Use the same Wi-Fi.':'No app needed.',x,baseline+142,35,line,soft)
 }

@@ -7,9 +7,9 @@ export function gameSlug(id){
 }
 
 export function previewGame(params,ids=Object.keys(games)){
-  if(params.has('join'))return
+  if(params.has('join')||params.getAll('game').length!==1)return
   const request=params.get('game')?.toLowerCase()
   if(!request)return
-  if(request==='someone-say-something')return 'dub'
+  if(request==='someone-say-something'&&ids.includes('dub'))return 'dub'
   return ids.find(id=>gameSlug(id)===request)??ids.find(id=>id===request)
 }

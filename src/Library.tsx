@@ -20,7 +20,8 @@ import {returnView,useLibraryReturn} from './libraryReturn'
 import {suggestNext} from './suggest'
 import {GroupStrip} from './GroupStrip'
 import {holidayGames,holidayTopic,inHolidaySeason} from './season'
-import {linkedGame,syncPreview} from './previewLinks'
+import {syncPreview} from './previewLinks'
+import {linkedPreview,previewSetup} from './previewSetup'
 import SharePreview from './SharePreview'
 import {TakeQuizHistory,ImportQuizHistory} from './QuizTransfer'
 import {LineupArrival,SavedOrders} from './LineupSharing'
@@ -90,7 +91,8 @@ function UndoChange({change,finish}:{change:LibraryChange;finish:(undo:boolean)=
 export default function Library({busy,choose,openLobby,current,joined=0,wanted=[],skipPicks=[],cancel,searchSlot,tvPending,family:lockedFamily,picking}:LibraryProps){
   const changing=!!current||!!picking
   const [familyMode,setFamily]=useState(familyRooms)
-  const family=changing?!!lockedFamily:familyMode
+  const [incoming,receive]=useState(()=>changing?undefined:linkedPreview(familyMode))
+  const family=changing?!!lockedFamily:familyMode||!!incoming?.family
   const [wide,setWide]=useState(()=>matchMedia('(min-width: 960px)').matches)
   useEffect(()=>{
     const media=matchMedia('(min-width: 960px)')
@@ -98,10 +100,29 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     media.addEventListener('change',update)
     return ()=>media.removeEventListener('change',update)
   },[])
-  const [linked]=useState(()=>changing?undefined:linkedGame())
-  const [blocked,setBlocked]=useState(!!linked&&family&&!isFamilyGame(linked))
-  const [looking,setLooking] = useState<Game|undefined>(blocked?undefined:linked)
-  useEffect(()=>{if(!changing)syncPreview(looking)},[changing,looking])
+  const blocked=!!incoming?.issue
+  const [looking,setLooking]=useState<Game|undefined>(blocked?undefined:incoming?.id)
+  const setup=looking&&incoming?.id===looking?previewSetup(looking,!!incoming.family,incoming.preset):''
+  useLayoutEffect(()=>{
+    if(changing||blocked)return
+    syncPreview(looking,setup)
+    if(!looking)return
+    // Back can close a share sheet or practice round after a shuffle.
+    // Once the dialogs settle, keep the address of the remaining preview.
+    let timer:number
+    const refresh=()=>{
+      clearTimeout(timer)
+      timer=window.setTimeout(()=>{
+        if(history.state?.dialog)syncPreview(looking,setup)
+      })
+    }
+    window.addEventListener('popstate',refresh)
+    return ()=>{window.removeEventListener('popstate',refresh);clearTimeout(timer)}
+  },[changing,blocked,looking,setup])
+  function dismissPreview(){
+    setLooking(undefined)
+    receive(undefined)
+  }
   const [trying,rehearse]=useState(false)
   const [preparing,prepare]=useState<Game|'choose'>()
   // The details dialog is remounted when practice closes.
@@ -111,7 +132,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     if(wasTrying.current&&!trying)tryButton.current?.focus({preventScroll:true})
     wasTrying.current=trying
   },[trying])
-  const [initial]=useState(()=>changing||linked?undefined:returnView())
+  const [initial]=useState(()=>changing||incoming?undefined:returnView())
   // Give the first two shelves and their controls a paint before mounting
   // the rest of Discover. A returning host needs all the rows immediately
   // so we can restore both the page and each shelf's scroll position.
@@ -196,7 +217,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const holidayEligible=(id:Game)=>holidayGames.includes(id)&&(!family||isFamilyTopic(id,holidayTopic))
   const preset=(id:Game)=>tag===holidayTopic&&holidayEligible(id)?
     {...settings[id],randomCategory:undefined,topics:[holidayTopic]}:settings[id]
-  const selectedPreset=(id:Game)=>finding?found?.options:preset(id)
+  const selectedPreset=(id:Game)=>incoming?.id===id?incoming.preset:finding?found?.options:preset(id)
   // More people can still join. Keep larger games available after the
   // immediately playable ones, unless the host explicitly sets a size.
   const short=(id:Game)=>!size&&joined?Math.max(0,games[id].min-joined):0
@@ -252,7 +273,9 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     window.scrollTo(0,0)
   }
   function shuffle(){
-    setLooking(suggestNext(suggestions,recents,looking))
+    const next=suggestNext(suggestions,recents,looking)
+    if(incoming)receive(next&&incoming.family?{id:next,family:true}:undefined)
+    setLooking(next)
     document.querySelector('.game-details')?.scrollTo(0,0)
   }
   function toggleSaved(id:Game){
@@ -274,7 +297,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     })
     setHidden(list)
     store('hidden',list)
-    setLooking(undefined)
+    dismissPreview()
     if(!list.some(allowed)&&tag==='Hidden')navigate('Discover')
   }
   function finishChange(undo:boolean){
@@ -494,10 +517,19 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
 
       {change&&!looking&&!tuning&&!finding?<UndoChange change={change} finish={finishChange}/>:<BackToTop/>}
     </div>
-    {blocked&&<Modal close={()=>setBlocked(false)}>
-      <ModalTitle>Family mode is on</ModalTitle>
-      <p>This game isn’t in the family collection on this device.</p>
-      <div className="dialog-actions"><button className="primary" onClick={()=>setBlocked(false)}>Browse family games</button></div>
+    {blocked&&<Modal close={dismissPreview}>
+      <ModalTitle>{incoming.issue==='missing'?'Game unavailable':incoming.issue==='family'?'Family mode is on':'Settings unavailable'}</ModalTitle>
+      <p role="alert">{incoming.issue==='missing'?'This link doesn’t match a game in the library.':
+        incoming.issue==='family'?'This game isn’t in the family collection.':
+        'The linked settings can’t be used here. You can still try the game with its usual rules.'}</p>
+      <div className="dialog-actions">
+        {incoming.id?<button className="primary" onClick={()=>{
+          receive({id:incoming.id,family:incoming.family})
+          setLooking(incoming.id)
+        }}>Preview with defaults</button>:<button className="primary" onClick={dismissPreview}>
+          {familyMode?'Browse family games':'Browse games'}
+        </button>}
+      </div>
     </Modal>}
     {!changing&&!looking&&!blocked&&<ImportQuizHistory preview={()=>setLooking('quiz')}/>}
     {!changing&&!looking&&!blocked&&!preparing&&<LineupArrival family={family} busy={busy} launch={startPlan}/>}
@@ -513,7 +545,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
       <Suspense fallback={<ModalTitle>Opening practice…</ModalTitle>}>
         <Rehearsal game={looking} current={changing} launch={()=>launch(looking)} busy={busy} close={()=>rehearse(false)}/>
       </Suspense>
-    </Modal>:looking&&<Modal key="rules" pinned close={()=>setLooking(undefined)} className="game-details" tools={
+    </Modal>:looking&&<Modal key="rules" pinned close={dismissPreview} className="game-details" tools={
       <>{!finding&&suggestions.some(id=>id!==looking)&&tag!=='Hidden'&&<button className="icon" aria-label="Suggest another game" title="Suggest another game"
           onClick={shuffle}><Shuffle/></button>}
       <button className="icon save-preview" title={saved.includes(looking)?'Remove from saved':'Save game'}
@@ -521,7 +553,9 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
         <Bookmark fill={saved.includes(looking)?'currentColor':'none'}/>
       </button></>
     }>
-      <HowTo game={looking} players={previewGroup?found.size:size||joined} short={previewGroup?0:short(looking)} best={bestWith(looking)}>
+      <HowTo game={looking} players={previewGroup?found.size:size||joined} short={previewGroup?0:short(looking)} best={bestWith(looking)}
+        coverAction={<SharePreview key={looking} id={looking} family={family} options={selectedPreset(looking)}/>}>
+        {incoming&&family&&<p className="preview-family"><ShieldCheck/>Family mode for this room</p>}
         <PreviewDetails id={looking} settings={selectedPreset(looking)}>
           <button ref={tryButton} className="try-round" onClick={()=>rehearse(true)} aria-haspopup="dialog"><Play/>Try a round</button>
         </PreviewDetails>
@@ -535,7 +569,6 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
           aria-label={hidden.includes(looking)?'Restore to library':'Hide on this device'}>
           {hidden.includes(looking)?<><Eye/>Restore game</>:<><EyeOff/>Hide game</>}
         </button>
-        <SharePreview key={looking} id={looking}/>
       </div>
       <div className="launch-from-preview">
         {!changing&&<button className="secondary join-host" disabled={busy} title="Host and take a seat on this device"
