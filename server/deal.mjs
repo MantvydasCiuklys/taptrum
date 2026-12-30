@@ -58,6 +58,9 @@ import { trainCases } from './decks/train.mjs'
 import { exhibits } from './decks/museum.mjs'
 import { moments } from './decks/moments.mjs'
 import { partyDescribe, partyMime } from './decks/party-cards.mjs'
+import { describeTopics } from './decks/describe-more.mjs'
+import { mimeTopics } from './decks/mime-more.mjs'
+import { relayScenes, relayTopics } from './decks/relay-scenes.mjs'
 import { setlist } from './decks/setlist.mjs'
 import {mixes,mixSeconds,pause} from '../shared/music.mjs'
 import { likely, trivia, words } from './content.mjs'
@@ -81,6 +84,7 @@ import { charades, describe } from './decks/perform.mjs'
 import { extraMime } from './decks/mime.mjs'
 import { frameTitles } from './decks/frame.mjs'
 import { flipDecks } from './decks/flip.mjs'
+import { extraFlip } from './decks/flip-more.mjs'
 import { holidayFlip, holidayPairs, holidayQuiz, holidayTopic, holidayWords, moreHolidayQuiz } from './decks/winter-holidays.mjs'
 import { holidayDescribe, holidayLikely, holidayMime, holidayPhotos, holidayPunchlines } from './decks/winter-party.mjs'
 import { extraDescribe } from './decks/describe.mjs'
@@ -141,12 +145,13 @@ export const decks = {
   flip: [
     ...Object.entries(flipTopics).flatMap(([key, category]) => flipDecks[key].map(word => ({ word, category }))),
     ...holidayFlip.map(word => ({ word, category: holidayTopic })),
+    ...extraFlip.flatMap(([category, words]) => words.map(word => ({ word, category }))),
   ],
   describe: [...describe, ...extraDescribe, ...holidayDescribe, ...partyDescribe],
   echo: [...describe, ...extraDescribe, ...holidayDescribe, ...partyDescribe].map(([word]) => word),
   frame: frameTitles,
   sync: [...sync, ...syncExtra],
-  relay: scenes,
+  relay: [...scenes, ...relayScenes],
   market: stalls,
   circuit: circuitWords,
   edit: edits,
@@ -208,20 +213,45 @@ export function shuffle(items) {
 }
 
 const quizKeys = decks.quiz.map(card=>questionKey(card.question))
-const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro', 'mood', 'draw', 'flip', 'brain', 'auction', 'potato', 'receipt'])
+const promptTopics = {
+  draw: drawingTopics, mime: mimeTopics, describe: describeTopics, relay: relayTopics,
+  flip: decks.flip.map(card => card.category),
+}
+
+// Built-in, custom and guest decks can all contain the same answer. Do
+// the normalization once, not for thousands of cards on every tap.
+export const stageKey = word => promptKey(word) || word.toLowerCase()
+const stageKeys = {
+  mime: decks.mime.map(stageKey),
+  describe: decks.describe.map(([word]) => stageKey(word)),
+  flip: decks.flip.map(({ word }) => stageKey(word)),
+}
+export function turnWords(turn) {
+  const played = new Set(turn?.marks?.map(mark => stageKey(mark.word)))
+  if (turn?.lastWord) played.add(stageKey(turn.lastWord))
+  return played
+}
+
+const topical = new Set(['quiz', 'imposter', 'identity', 'atlas', 'spotted', 'setlist', 'tales', 'rank', 'intro', 'mood',
+  'brain', 'auction', 'potato', 'receipt', ...Object.keys(promptTopics)])
+// Older decks include both "vacuum" and "vacuum cleaner", or "mitten"
+// and "mittens". Keep the slots in saved decks, skip the second copy.
+const retired = (game, index) => index === 474 && (game === 'describe' || game === 'echo') ||
+  game === 'draw' && index === 748
 const topics = new Map()
 const general = 'General knowledge'
 for (const name of topical) {
-  const values = name === 'draw' ? drawingTopics : decks[name].map(card => card.category ?? card.topic ?? general)
+  const values = promptTopics[name] ?? decks[name].map(card => card.category ?? card.topic ?? general)
   const groups = new Map()
   values.forEach((topic, index) => {
+    if (retired(name, index)) return
     if (!groups.has(topic)) groups.set(topic, [])
     groups.get(topic).push(index)
   })
   topics.set(name, [...groups.keys()].sort().map(topic => ({name: topic, indexes: groups.get(topic)})))
 }
 
-// These games have one mixed deck plus holiday cards, with any newer cards
+// These games have a standard mix plus holiday cards, with any newer cards
 // after them. The holiday cards are a topic of their own, and never turn up
 // in the usual mix.
 const newer = { mime: partyMime, describe: partyDescribe, echo: partyDescribe }
@@ -233,11 +263,35 @@ const seasonal = new Map(Object.entries({
   return [name, new Set(cards.map((_, i) => end - cards.length + i))]
 }))
 for (const [name, indexes] of seasonal) {
-  topics.set(name, [{ name: holidayTopic, indexes: [...indexes] }])
+  topics.set(name, [...(topics.get(name) ?? []), { name: holidayTopic, indexes: [...indexes] }])
 }
 
 const defaultPools = Object.fromEntries(Object.entries(decks).map(([game, cards]) =>
-  [game, cards.map((_, index) => index).filter(index => !seasonal.get(game)?.has(index))]))
+  [game, cards.map((_, index) => index).filter(index => !retired(game, index) && !seasonal.get(game)?.has(index))]))
+
+const sceneStarts = decks.relay.map(scene => scene.toLowerCase().replace(/^(?:an?|the|two|three|tiny|giant) /, '').split(' ')[0])
+
+// Break ties between equally fresh cards. Spread the topics across the
+// artist's three options or a whole relay, even in a two-topic mix.
+function varyPrompts(game, labels, choices, recent, batch) {
+  const sample = game === 'relay' ? batch : recent.slice(-2)
+  const used = new Set([...sample].map(id => labels[id]))
+  if (used.size) {
+    const varied = choices.filter(id => !used.has(labels[id]))
+    if (varied.length) choices = varied
+    else if (game !== 'relay' && used.size > 1) {
+      const other = choices.filter(id => labels[id] !== labels[recent.at(-1)])
+      if (other.length) choices = other
+    }
+  }
+  if (game === 'relay' && batch.size) {
+    // Even in a pet-only game, try to give each chain a different lead.
+    const leads = new Set([...batch].map(id => sceneStarts[id]))
+    const varied = choices.filter(id => !leads.has(sceneStarts[id]))
+    if (varied.length) choices = varied
+  }
+  return choices
+}
 
 // Trivia Rush and Bank It share a question history, while each title
 // keeps its own category preferences, pace and round count.
@@ -271,9 +325,10 @@ export function chooseCategory(room, rounds) {
   const {game} = room
   if (game === 'intro' && room.playlist) return
   if (!room.settings?.[game]?.randomCategory || room.customPacks?.[game]?.mode === 'only') return
-  const available = browseDeck(room).topics.filter(topic => game !== 'flip' || topic.name !== flipAdult)
+  const available = browseDeck(room).topics.filter(topic => (game !== 'flip' || topic.name !== flipAdult) &&
+    (!seasonal.has(game) || topic.name !== holidayTopic))
   const builtIns = game === 'quiz' ? room.quizTurns?.length ?? rounds : rounds
-  const needed = game === 'identity' ? rounds * room.players.length : builtIns
+  const needed = game === 'identity' ? rounds * room.players.length : game === 'relay' ? room.players.length : builtIns
   let choices = available.filter(topic => topic.fresh >= needed)
   if (!choices.length) choices = available.filter(topic => topic.fresh > 0)
   if (!choices.length) choices = available.filter(topic => topic.size >= needed)
@@ -401,6 +456,8 @@ function historyLength(game) {
   if (game === 'bill') return 6 * 6
   if (game === 'cross') return 9
   if (game === 'picture') return 60
+  if (game === 'draw' || game === 'relay') return 72
+  if (game === 'echo') return 36
   if (game === 'shelf') return 9 * 5
   if (game === 'lens') return 25
   if (game === 'shop') return 4 * 12
@@ -436,10 +493,12 @@ export function take(room, count, filter) {
   const actor = room.guestDeck?.game === game &&
     (room.performance?.stealer ?? room.performance?.performer ?? room.order?.[room.round - 1])
   const authored = actor && new Set(room.guestDeck.entries.filter(entry => entry.owner === actor).map(entry => promptKey(entry.word)))
+  const seen = stageKeys[game] && room.performance && turnWords(room.performance)
   const eligible = i => !played?.has(quizKeys[i]) && (!filter || filter(cards[i])) &&
-    (!authored?.size || !authored.has(promptKey(cards[i].word ?? cards[i])))
-  let choices = filter || played?.size || authored?.size ? selected.filter(eligible) : selected
-  if (game === 'flip' && !choices.length) return []
+    (!seen?.size || !seen.has(stageKeys[game][i])) &&
+    (!authored?.size || !authored.has(stageKeys[game]?.[i] ?? promptKey(cards[i].word ?? cards[i])))
+  let choices = filter || played?.size || authored?.size || seen?.size ? selected.filter(eligible) : selected
+  if (stageKeys[game] && !choices.length) return []
   const draws = previous.draws.slice()
   const recent = previous.recent.slice()
   // Either cue can stay on screen longer than the recent history.
@@ -447,18 +506,14 @@ export function take(room, count, filter) {
   if (game === 'setlist' && room.card?.cues) {
     choices = choices.filter(i => !room.card.cues.includes(cards[i].prompt))
   }
-  if (widen && !quick && choices.every(index => draws[index] || !cards[index].priority)) {
-    // Hosts can opt into a change of subject before the specialist bank.
-    // Once all party cards are gone, finish their original subjects first.
-    const unseen = quiz.pool(room, []).filter(index => !draws[index] && eligible(index))
-    const party = unseen.filter(index => cards[index].priority)
-    if (party.length) choices = party
-    else if (unseen.length && choices.every(index => draws[index])) choices = unseen
+  if (widen && !quick) {
+    const unseen = quiz.widerPool(room, selectedTopics(room), previous, eligible)
+    if (unseen.length) choices = unseen
   }
   // Blocking all but one card in a small category forces the same
   // sequence forever. Keep a short cooldown between games, and exclude
   // the current match separately so a reshuffle cannot repeat a round.
-  const flexible = game === 'quiz' || game === 'intro' || game === 'flip' || game === 'potato' || game === 'identity' ||
+  const flexible = game === 'quiz' || game === 'intro' || !!promptTopics[game] || game === 'potato' || game === 'identity' ||
     (seasonal.has(game) && selectedTopics(room).length > 0)
   // Picture uses up to 60 distinct pieces in one game. Preserve every
   // current piece, but only half the pool between games to vary the order.
@@ -477,6 +532,7 @@ export function take(room, count, filter) {
   // A close-up board is seen all at once. Hold back the entire previous
   // set until the new board is full, even when the deck wraps mid-deal.
   const previousBoard = game === 'lens' ? new Set(recent) : undefined
+  const offered = game === 'draw' && room.sketchOffers ? new Set(room.sketchOffers) : undefined
   const picked = []
   const thisDeal = new Set()
   const rank = wordRanks(room, cards)
@@ -489,6 +545,12 @@ export function take(room, count, filter) {
     let fewest = Infinity
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
     let leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
+    if (offered?.size && leastUsed.length > 1) {
+      // A rejected drawing option is still fresh. Prefer a different
+      // suggestion for the next few artists when the deck allows it.
+      const unseen = leastUsed.filter(index => !offered.has(index))
+      if (unseen.length) leastUsed = unseen
+    }
     if (recent.length && (game === 'potato' || game === 'receipt' || game === 'brain' || game === 'auction')) {
       // Vary the kind of challenge without sacrificing unseen answers.
       const field = game === 'potato' ? 'prompt' : game === 'receipt' ? 'source' : 'category'
@@ -596,6 +658,8 @@ export function take(room, count, filter) {
       for (const id of leastUsed) best = Math.min(best, rank[id])
       leastUsed = leastUsed.filter(id => rank[id] === best)
     }
+    const labels = game === 'echo' ? describeTopics : promptTopics[game]
+    if (labels && leastUsed.length > 1) leastUsed = varyPrompts(game, labels, leastUsed, recent, thisDeal)
     const index = game === 'quiz' ? quiz.pick(room, leastUsed, recent, quick, i) : leastUsed[randomInt(leastUsed.length)]
     if (room.phase === 'play' && promptGames.includes(game)) (room.wordCards ??= []).push(index)
     draws[index] = (draws[index] ?? 0) + 1
@@ -610,14 +674,8 @@ export function take(room, count, filter) {
 }
 
 export function deal(room) {
-  if (room.game === 'flip') {
-    // A small custom-only pack ends the turn instead of falling through
-    // to built-ins. Mixed packs can share labels with built-in cards.
-    if (room.customPacks?.flip?.mode === 'only') return
-    const seen = new Set(room.performance?.marks.map(mark => mark.word.toLowerCase()))
-    if (room.performance?.lastWord) seen.add(room.performance.lastWord.toLowerCase())
-    return take(room, 1, card => !seen.has(card.word.toLowerCase()))[0]
-  }
+  // Finishing a custom-only pack ends this turn. Never deal an unrequested built-in.
+  if (stageKeys[room.game] && room.customPacks?.[room.game]?.mode === 'only') return
   // Everyone contributes one fact at the start; each fact becomes one turn.
   if (room.game === 'whosaid') {
     if (room.round > 1) return { stage: 'vote' }
@@ -647,6 +705,7 @@ export function deal(room) {
   }
 
   const [card] = take(room, 1)
+  if (stageKeys[room.game] && card === undefined) return
   if (room.game === 'spotlight'||room.game === 'mood') return { ...card, featured:room.order[room.round - 1] }
   if (room.game === 'jobs') return {
     stage:'pitch', featured:room.order[room.round - 1], choices:shuffle(card), correct:randomInt(card.length),

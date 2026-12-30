@@ -28,7 +28,10 @@ function normalize(text:string){
 // Only category names belong in the search index. The questions stay on
 // the server, and the 18+ pack requires an explicit lobby selection.
 const categories:Partial<Record<Game,string>>={
-  flip:'Actions|Animals|Celebrities|Movies|Objects|Sports|Voices & accents',
+  flip:'Actions|Animals|Celebrities|Fantasy|Food & drink|Games & toys|Jobs|Movies|Music & dance|Objects|Perfect pairs|Places|Sayings|Sports|Voices & accents|World tour',
+  mime:'Animal moves|At home|Awkward moments|Getting ready|Great outdoors|In the kitchen|Make-believe|On the job|On the move|Playtime|Sports|Stage & screen',
+  describe:'Animals|Around town|At home|Body & style|Fantasy|Food & drink|Jobs & people|Nature|School & tech|Showtime|Social life|Sports & games|Travel',
+  relay:'Animal antics|Food on the loose|Little disasters|Living objects|Party tricks|Pet mischief|Space & magic|Underwater|Weather & plants|Wild rides|Wings & bugs',
   potato:'Kitchen|Nature|Geography|Games & music|Everyday things|Words & numbers',
   auction:'Real auctions|Mystery boxes',
   receipt:'Fine art|Collector sales|Tech launches|Web addresses|Sports cards|Rare finds',
@@ -36,7 +39,7 @@ const categories:Partial<Record<Game,string>>={
   mood:'At work|Celebrations|Everyday chaos|Food & drink|Friends|Hot takes|Travel|What if?',
   quiz:'Airports|Albums|Animals|Bands|Books|Born the same year|Capitals|Chart hits|Chemistry|Culture|Directors|Dogs|Everyday objects|Family|Famous people|Food|Football|Formula 1|General knowledge|History|Human body|Internet domains|Islands|Jobs|Landmarks|Language|Literature|Mountains & lakes|Movies|Music|NBA|Nature|Nobel Prizes|Odd but true|Olympics|Oscars|Plants & materials|Puzzles|Science|Screen|Sport|TV shows|US cities|Video games|Vocabulary|Word meanings|World|World cities|World food|World travel',
   imposter:'Arcade night|Around the house|Around town|At a concert|At a party|At a wedding|At school|At the airport|At the fair|At the gym|At the movies|Awkward moments|Bad luck|Beach day|Birds|Body parts|Camping|Cities|Costume party|Creature features|DIY mishaps|Drinks|Family reunion|Fruit|Getting around|Group chat|In a castle|In the garden|In the kitchen|In your closet|Jobs|Little joys|Midnight snacks|Music|Myth and magic|Office life|On the farm|On the menu|On vacation|Pet antics|Pet peeves|Road trips|Sea life|Space|Special events|Sports|Superpowers|Sweet treats|Technology|The great outdoors|Things you hear|Tools|Toys and games|Vegetables|Whodunit?|Wild animals|Wild weather|World landmarks',
-  draw:'Animals|Art & music|At home|Body & style|Food & drink|Junior|Nature|Out & about|People & fantasy|Silly scenes|Sports & toys|Tools & tech',
+  draw:'Animals|Art & music|At home|Body & style|Food & drink|Junior|Magic & mystery|Nature|Out & about|People & fantasy|Quick moves|School days|Silly scenes|Sports & toys|Time to party|Tools & tech|Wheels & wings',
   identity:'Animals|Bands & Duos|Celebrities|Film Directors|Folklore|Football|Historical Figures|Jobs|Literature|Movie Celebrities|Music|Myths|NBA|Olympians|Scientists & Inventors|Sports|TV Stars|Writers & Artists',
   atlas:'Africa|Asia|Europe|North America|Oceania|South America',
   spotted:'At a party|At dinner|Family visit|Game night',
@@ -56,6 +59,16 @@ const topicAliases:Record<string,string[]>={
   'Historical Figures':['history','historic figures'],'Scientists & Inventors':['scientists','inventors'],
   'World travel':['travel'],'Food & drink':['food','drinks'], Family:['kids','children'],Junior:['kids','children'],
   'Wild animals':['animals'],'Voices & accents':['accents','voices'],'Silly scenes':['silly'],
+  'Animal moves':['animal','animals'],'On the job':['jobs'],'Make-believe':['fantasy'],
+  'In the kitchen':['cooking','food'],'Stage & screen':['acting','movies'],'On the move':['travel'],
+  'Jobs & people':['jobs'],'School & tech':['tech','school'],'Sports & games':['sports'],
+  'Pet mischief':['pets','cats','dogs'],'Animal antics':['animals','wildlife'],'Food on the loose':['food'],
+  'Wild rides':['cars'],'Space & magic':['fantasy'],'Living objects':['objects'],'Underwater':['sea'],
+  'Wheels & wings':['cars','vehicles'],'Quick moves':['actions','gestures'],'School days':['school'],
+  'Time to party':['party','birthday'],'Magic & mystery':['magic','mystery'],
+  'World tour':['countries','cities','landmarks'],'Perfect pairs':['pairs','duos'],
+  'Games & toys':['games','toys'],'Music & dance':['music','dance'],Fantasy:['magic','myths'],
+  Sayings:['idioms','phrases'],Places:['locations'],
   'Holiday favorites':['holiday','christmas'],'Folk & traditional':['folk'],'Sing-alongs':['singalong'],
 }
 const levelAliases:Record<string,Difficulty>={

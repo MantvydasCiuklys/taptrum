@@ -146,7 +146,7 @@ export type Room = {
     result?:{scene:CallbackScene;correct:number;votes:number[];speaker?:string}
   }
   alibi?:{
-    place:string;suspects:string[];complete?:boolean;detectives?:number;solo?:boolean
+    place:string;suspects:string[];complete?:boolean;detectives?:number;solo?:boolean;interrupted?:string
     details?:{topic:string;question:string;remember?:string;options?:string[];selections?:number}[]
     report?:{topic:string;question:string;original:string;replies:(string|null)[];both:boolean;predicted:number}[]
   }
@@ -415,6 +415,7 @@ export type Room = {
   turnIndex?: number
   avoid?: string[]
   performance?: {word:string;solved:boolean;guesser?:string;foul?:boolean}[]
+  performanceFinished?: boolean
   referee?: string // Off Limits with four or more players
   matches?: {text:string;also?:string[];ids:string[]}[]
   matchRevision?:number

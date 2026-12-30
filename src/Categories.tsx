@@ -4,11 +4,14 @@ import {Modal,ModalTitle} from './Dialog'
 import {categoryGames,games} from './games'
 import {flipAdult} from '../shared/custom.mjs'
 import type {Difficulty,Room} from './protocol'
-import {difficultyLabels,freshParty,topicsAtLevel} from './quizLevels'
+import {difficultyLabels,freshParty,specialistRisk,topicsAtLevel} from './quizLevels'
 import {respell} from '../shared/known-games.mjs'
 import {holidayTopic,inHolidaySeason} from './season'
 
 export type Selection={topics:string[];randomCategory:boolean;widen:boolean}
+
+const winterOptIn=(game?:Room['game'])=>game==='mime'||game==='describe'
+export const inMix=(game:Room['game'],name:string)=>name!==flipAdult&&(!winterOptIn(game)||name!==holidayTopic)
 
 export function hasCategories(room:Room){
   return !room.playlist&&!!room.deck?.topics.length&&categoryGames.includes(room.game)
@@ -21,7 +24,7 @@ export function currentSelection(room:Room):Selection{
 
 export function categoryLabel({topics,randomCategory}:Selection,game?:Room['game']){
   if(randomCategory)return 'Random category'
-  if(game==='flip'&&!topics.length)return 'Party mix'
+  if((game==='flip'||winterOptIn(game))&&!topics.length)return 'Party mix'
   if(topics.length>1&&topics.includes(flipAdult))return topics.length+' categories · 18+'
   if(!topics.length)return 'All categories'
   return topics.length===1?topics[0]:topics.length+' categories'
@@ -33,6 +36,25 @@ const keywords:Record<string,string>={
   'Odd but true':'weird facts fun facts strange unusual surprising curious oddities quirky bizarre party trivia',
   [holidayTopic]:'christmas xmas santa new year hanukkah festive seasonal december party',
   'Silly scenes':'funny actions jokes phrases',
+  'Quick moves':'verbs actions gestures', 'School days':'classroom supplies',
+  'Wheels & wings':'cars transport vehicles planes', 'Time to party':'birthday celebration',
+  'Magic & mystery':'wizards fantasy ghosts', 'Food & drink':'cooking meals snacks',
+  'Music & dance':'singing instruments musicians', 'Games & toys':'games play playground',
+  'World tour':'places countries cities travel landmarks geography', 'Perfect pairs':'duos both',
+  Sayings:'phrases idioms expressions', Places:'locations buildings', Fantasy:'magic myths legends',
+  Actions:'mime charades', 'Voices & accents':'sounds impressions',
+  'Animal moves':'animals pets wildlife', 'Pet mischief':'dogs cats animals pets',
+  'Food on the loose':'snacks kitchen',
+  'Wings & bugs':'insects flying birds', 'Animal antics':'zoo wildlife farm',
+  Underwater:'sea ocean fish', 'Weather & plants':'nature outdoors garden',
+  'Space & magic':'fantasy wizard alien', 'Living objects':'things home',
+  'Wild rides':'travel cars transport', 'Little disasters':'funny mishaps accidents',
+  'On the move':'travel cars transport', 'Stage & screen':'music acting movies dancing',
+  'On the job':'work jobs professions', 'In the kitchen':'food cooking eating',
+  'Getting ready':'dressing clothes grooming', Playtime:'games toys',
+  'Make-believe':'fantasy magic adventure', 'Jobs & people':'work professions',
+  'School & tech':'gadgets technology', Showtime:'movies music entertainment',
+  'Social life':'friends party', 'Sports & games':'sport playing',
   'NBA':'basketball sports', Football:'soccer world cup sports', 'Formula 1':'f1 racing cars sports',
   'Movie Celebrities':'actors actresses film stars screen', 'TV Stars':'television actors',
   'Historical Figures':'history', 'Scientists & Inventors':'science', 'Famous people':'celebrities',
@@ -75,20 +97,23 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   const {game}=room
   const trivia=game==='quiz'||game==='vault'
   const all=topicsAtLevel(room.deck!.topics,difficulty??'mixed')
-  const standard=all.filter(t=>t.name!==flipAdult)
+  const standard=all.filter(t=>inMix(game,t.name))
   const totalFresh=standard.reduce((total,t)=>total+t.fresh,0)
   const cards=picked.length?all.filter(t=>picked.includes(t.name)):standard
   const fresh=cards.reduce((sum,t)=>sum+t.fresh,0)
   const size=cards.reduce((sum,t)=>sum+t.size,0)
-  const noun=trivia?'questions':game==='flip'||game==='potato'?'cards':game==='auction'?'lots':game==='receipt'?'prices':
+  const noun=trivia?'questions':game==='relay'?'scenes':game==='mime'?'actions':game==='flip'||game==='potato'?'cards':game==='auction'?'lots':game==='receipt'?'prices':
     game==='identity'?'identities':game==='intro'?'tunes':game==='mood'?'situations':room.closeWords?'word pairs':'words'
   const players=Math.max(games[game].min,room.players.filter(p=>p.connected&&!p.resting).length)
-  const turns=game==='draw'||game==='brain'?players:rounds
+  const turns=game==='relay'||game==='brain'?players:rounds
   const needed=game==='identity'?rounds*players:mixed?Math.floor(turns/2):turns
   const term=query.trim().toLowerCase()
-  const lead=game==='flip'?['Celebrities','Movies','Animals','Sports','Voices & accents','Actions','Objects',flipAdult]:
+  const lead=game==='flip'?['Celebrities','Movies','Animals','Sports','Voices & accents','Actions','Food & drink','Jobs']:
     trivia?['General knowledge','Family','Odd but true','Movies','TV shows','Music','Science','History','Animals','Food','Football','NBA','Video games','Famous people']:
     game==='draw'?['Junior','Silly scenes','Animals','Food & drink']:
+    game==='mime'?['Animal moves','Awkward moments','Make-believe','Sports']:
+    game==='describe'?['At home','Animals','Food & drink','Social life']:
+    game==='relay'?['Pet mischief','Little disasters','Food on the loose','Party tricks']:
     game==='identity'?['Celebrities','Movie Celebrities','Historical Figures','Animals','Jobs']:[]
   if(inHolidaySeason())lead.unshift(holidayTopic)
   const priority=(name:string)=>lead.includes(name)?lead.indexOf(name):lead.length
@@ -109,7 +134,7 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   }
   function toggle(name:string){
     const next=picked.includes(name)?picked.filter(t=>t!==name):[...picked,name]
-    if(!next.length||(next.length===standard.length&&!next.includes(flipAdult)))return automatic(false)
+    if(!next.length||(next.length===standard.length&&next.every(topic=>inMix(game,topic))))return automatic(false)
     choose(next)
     setRandom(false)
   }
@@ -123,20 +148,20 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
     <ModalTitle>{mixed?'Built-in categories':'Categories'}</ModalTitle>
     <div className="category-modes">
       <button aria-pressed={!random&&!picked.length} onClick={()=>automatic(false)}>
-        <Shuffle/><span>{game==='flip'?'Party mix':'Mix all'}<small>{standard.length} categories</small></span>
+        <Shuffle/><span>{game==='flip'||winterOptIn(game)?'Party mix':'Mix all'}<small>{standard.length} categories</small></span>
       </button>
       <button aria-pressed={random} onClick={()=>automatic(true)}>
         <Dices/><span>Random category<small>One per game</small></span>
       </button>
     </div>
-    {game==='flip'&&<p className="flip-adult-note">Party mix and Random both skip the 18+ deck.</p>}
+    {game==='flip'&&!room.family&&<p className="flip-adult-note">Party mix and Random both skip the 18+ deck.</p>}
     <div className="category-tools">
       <span>{game==='auction'?'Pick one or mix both':difficulty&&difficulty!=='mixed'?difficultyLabels[difficulty]+' questions':'Pick one or more'}</span>
       {picked.length>0&&!compact&&<button aria-label={review?'Show all categories':'Review '+picked.length+' selected'} aria-pressed={review} onClick={()=>{showPicked(!review);search('')}}>
         {review?'Show all':picked.length+' selected'}
       </button>}
     </div>
-    {game!=='flip'&&!compact&&<div className="search-field">
+    {!compact&&<div className="search-field">
       <Search/>
       <input type="search" ref={input} placeholder="Search categories" aria-label="Search categories"
         value={query} onChange={e=>{search(e.target.value);showPicked(false)}}/>
@@ -155,14 +180,16 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
     </div>
     {offer&&<label className="category-widen">
       <input type="checkbox" checked={widen} onChange={e=>setWiden(e.target.checked)}/>
-      <span>{canMix?'Mix in other topics before specialist questions':'Use other categories when these run out'}</span>
+      <span>{difficulty==='adaptive'?'Mix in other topics when a level runs low':
+        canMix?'Mix in other topics before specialist questions':'Use other categories when these run out'}</span>
     </label>}
     <div className="category-footer">
       <div aria-live="polite">
         <strong>{categoryLabel(next,game)}</strong>
         <small>{random?'Chosen at game start':size<needed?'Pick more to avoid repeats':
           fresh<needed&&!(offer&&widen)?(fresh?fresh+' new before repeats':'Reshuffles on replay'):
-          specialists&&party<needed?(canMix&&widen?'Other topics fill in':'Includes specialist questions'):
+          specialists&&specialistRisk(cards,difficulty,needed)?(canMix&&widen?'Other topics fill in':
+            difficulty==='adaptive'?'Specialist questions possible':'Includes specialist questions'):
           fresh.toLocaleString()+' new '+noun}</small>
       </div>
       <button className="primary" disabled={busy} onClick={()=>apply(next)}>{embedded?'Done':'Apply'}</button>

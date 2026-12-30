@@ -1,5 +1,6 @@
 import {useEffect,useId,useRef,useState,type ReactNode} from 'react'
 import {ChevronLeft, ChevronRight} from 'lucide-react'
+import {reduceMotion} from './device'
 
 // Keep the newest games together without pushing every other section down.
 // The scroll area is native so trackpads, touch and keyboard focus all work.
@@ -31,7 +32,7 @@ export default function NewGames({count,all,children}:{count:number;all:()=>void
     if(!second)return
     const step=second.getBoundingClientRect().left-first.getBoundingClientRect().left
     const page=Math.max(1,Math.round(el.clientWidth/step))
-    el.scrollBy({left:step*direction*page,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    el.scrollBy({left:step*direction*page,behavior:reduceMotion()?'instant':'smooth'})
   }
   return <section className="shelf new-games" aria-labelledby={title}>
     <div className="shelf-heading">

@@ -425,3 +425,24 @@ fieldset,legend{border:0;padding:0;min-width:0}
 
 /* A phone zoomed to twice the size. */
 @media(max-width:259px){.topbar .brand{font-size:0;gap:0}}
+/* Local display preferences apply equally to portals and lazy game views. */
+:root[data-contrast]{
+  --text:#dddded;--muted:#d1d1da;--light:#fff;--line:#ffffff55;--line-hi:#ffffff7d
+}
+:root[data-contrast] :is(input,textarea)::placeholder{color:#c9c9d3;opacity:1}
+:root[data-contrast] :focus-visible{outline:3px solid white;outline-offset:3px}
+:root[data-steady] *, :root[data-steady] *::before, :root[data-steady] *::after{
+  transition:none!important;animation:none!important;scroll-behavior:auto!important
+}
+.topbar .device-button>span{display:none}
+[data-turn-cue] .player .round-bar[data-your-turn]::before{
+  content:"";position:absolute;inset:-6px -8px;pointer-events:none;
+  border-radius:11px;background:#d2ff5409;box-shadow:inset 0 -3px var(--lime)
+}
+@media(max-width:760px){
+  .in-room .topbar .device-button{min-width:44px;min-height:44px}
+  .in-room .topbar:not(:has(.library-tools)) nav{gap:2px}
+}
+@media(max-width:399px){
+  .in-room .topbar:not(:has(.library-tools)) .brand{font-size:0;gap:0}
+}

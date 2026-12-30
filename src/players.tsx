@@ -1,4 +1,5 @@
 import {useEffect,useRef} from 'react'
+import {reduceMotion} from './device'
 import { ChevronUp, Crown, WifiOff } from 'lucide-react'
 import {useDisplayPages} from './play/useDisplayPages'
 import Avatar from './Avatar'
@@ -48,7 +49,7 @@ const place=(scores:number[],mine:number)=>scores.filter(n=>n>mine).length
 function useOvertakes(ranking:Player[],enabled:boolean){
   const list=useRef<HTMLDivElement>(null)
   useEffect(()=>{
-    if(!enabled||matchMedia('(prefers-reduced-motion:reduce)').matches)return
+    if(!enabled||reduceMotion())return
     const before=ranking.map((_,i)=>i).sort((a,b)=>(ranking[b].score-ranking[b].gain)-(ranking[a].score-ranking[a].gain)||a-b)
     if(before.every((from,to)=>from===to))return
     // Wait until the round has been fitted to the screen.

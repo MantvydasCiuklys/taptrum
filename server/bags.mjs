@@ -123,6 +123,10 @@ function requests({ card, players }) {
     card.tags.filter(id => id === from).length < card.quota)
 }
 
+export function retireBagRequests(room) {
+  if (room.card.requests?.length) room.card.requests = requests(room)
+}
+
 const involves = (trade, id) => trade.from === id || trade.to === id
 
 function tradeBag(room, player, { slot, ask, reply, request }) {

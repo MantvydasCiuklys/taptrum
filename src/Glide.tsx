@@ -1,7 +1,7 @@
+import {reduceMotion as steady} from './device'
 import {Component,type RefObject} from 'react'
 
 const parts='.gameplay .question,.gameplay .choice,.gameplay .vote'
-const steady=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
 
 type Props={board:RefObject<HTMLElement|null>;round:string;phase:string}
 

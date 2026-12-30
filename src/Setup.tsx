@@ -1,14 +1,13 @@
 import {useState} from 'react'
 import {Check, ChevronDown, ChevronRight, Clock3, LayoutGrid, SlidersHorizontal, Snowflake} from 'lucide-react'
 import {secondsFor,paceOptions,sizesBallot,turnOptions,usualTurns} from '../shared/timing.mjs'
-import {flipAdult} from '../shared/custom.mjs'
 import {guestLength} from '../shared/guestCards.mjs'
 import {Modal,ModalTitle} from './Dialog'
 import DifficultyControl from './DifficultyControl'
 import {topicsAtLevel} from './quizLevels'
 import CrossingBuilder from './CrossingBuilder'
 import CustomCards from './CustomCards'
-import Categories,{categoryLabel,currentSelection,hasCategories} from './Categories'
+import Categories,{categoryLabel,currentSelection,hasCategories,inMix} from './Categories'
 import {holidayTopic,inHolidaySeason} from './season'
 import {leftInPack,QuizSupply} from './QuizSupply'
 import {TakeQuizHistory} from './QuizTransfer'
@@ -114,7 +113,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
   const left=game==='quiz'?leftInPack(room.custom,pack):0
   const usable=reshuffle||!left?pack?.count??0:left
   const topicSet=available.filter(t=>topics.includes(t.name))
-  const subset=topicSet.length?topicSet:available.filter(t=>t.name!==flipAdult)
+  const subset=topicSet.length?topicSet:available.filter(t=>inMix(game,t.name))
   const count=subset.reduce((total,t)=>total+t.size,0)
   const newCards=subset.reduce((total,t)=>total+t.fresh,0)
   const players=Math.max(meta.min,room.players.filter(p=>p.connected&&!p.resting).length)

@@ -221,7 +221,7 @@ export const skill:Examples={
   },
   press:{
     start:{pattern:'000121312'},
-    guide:r=>r.phase==='play'?'Copy the highlighted stamp. Start with coral peaks pointing up. Tap both Ready buttons to print.':
+    guide:r=>r.phase==='play'?'Copy each stamp. Tap both Ready buttons to print.':
       'Exact matches earn 200 points. In a live game, a fast perfect row gets a bonus.',
     move:(r,m)=>{
       if(m.type!=='answer'||typeof m.value!=='string')return

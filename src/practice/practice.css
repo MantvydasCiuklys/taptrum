@@ -96,9 +96,33 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
 .sample-side .instrument-list button>svg:first-child{height:23px}
 .sample-side .hold-game .phone-help{margin-bottom:0}
 .sample-switch{display:none}
+.sample-side.player .train-case:not(:has(.case-outcome)) .ticket-stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.sample-side.player .route-board{gap:10px;margin-top:12px}
+.sample-side.player .train-case:not(:has(.case-outcome)) .train-ticket{padding:9px;grid-template-columns:auto 1fr}
+.sample-side.player .train-case:not(:has(.case-outcome)) .route-path{grid-column:1/-1;gap:5px}
+.sample-side.player .train-case:not(:has(.case-outcome)) .route-path b{display:none}
+.sample-side.player .train-case:not(:has(.case-outcome)) .route-stamp{grid-row:1;flex-direction:row;justify-self:end;width:auto;padding:0;border:0;gap:4px;font-size:14px;white-space:nowrap}
+@container rail (max-width:335px){
+ .sample-side.player .train-case:not(:has(.case-outcome)) .train-ticket{padding:7px;column-gap:4px}
+ .sample-side.player .train-case:not(:has(.case-outcome)) .passenger{font-size:15px;gap:4px}
+ .sample-side.player .train-case:not(:has(.case-outcome)) .route-stamp{gap:2px;font-size:13px}
+ .sample-side.player .train-case:not(:has(.case-outcome)) .route-stamp svg{width:14px;height:14px}
+}
+/* On laptops the title and guide can share a row. Reserve space for the
+   exit button while keeping both device previews within the viewport. */
 @media(min-width:991px){
- .sample-pane .sample-side{max-height:max(410px,calc(94dvh - 206px));padding:19px 18px}
- .rehearsal:has(.sample-footer) .sample-side{max-height:max(405px,calc(94dvh - 286px))}
+ .practice-modal .dialog-content{padding-top:17px}
+ .practice-modal .rehearsal{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:center}
+ .practice-modal .sample-intro{padding:0;gap:12px;max-width:360px}
+ .practice-modal .sample-intro img{width:78px;height:52px}
+ .practice-modal .sample-intro h2{font-size:22px}
+ .practice-modal .sample-guide{margin:0 44px 0 0;padding:9px 12px}
+ .practice-modal .sample-panes{margin-top:13px;padding-bottom:15px}
+ .practice-modal .sample-panes,.practice-modal .sample-footer{grid-column:1/-1}
+ .practice-modal .sample-footer{padding:10px 0 14px}
+ .sample-side.host .train-case:not(:has(.case-outcome)) .ticket-stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .sample-pane .sample-side{max-height:max(404px,calc(94dvh - 132px));padding:19px 18px}
+ .rehearsal:has(.sample-footer) .sample-side{max-height:max(372px,calc(94dvh - 203px))}
  .sample-side.player .choice,.sample-side.player .vote{min-height:54px;padding-block:9px}
  .sample-side.player .question{margin-bottom:15px}
  .sample-side .sketch-board{max-width:min(100%,44vh);margin:auto}
@@ -305,13 +329,6 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .sample-side.player .sky-play.retry .sky-heading h1{font-size:17px}
  .sample-side.player .sky-play.retry .sky-heading p{display:none}
  .sample-side.player .train-case:not(:has(.case-outcome)) h1{font-size:17px}
- .sample-side.player .train-case:not(:has(.case-outcome)) .ticket-stack{grid-template-columns:repeat(2,minmax(0,1fr))}
- .sample-side.player .train-case:not(:has(.case-outcome)) .train-ticket{padding:7px;grid-template-columns:auto 1fr}
- .sample-side.player .train-case:not(:has(.case-outcome)) .passenger{font-size:15px;gap:4px}
- .sample-side.player .train-case:not(:has(.case-outcome)) .route-path{grid-column:1/-1;gap:4px}
- .sample-side.player .train-case:not(:has(.case-outcome)) .route-path b{display:none}
- .sample-side.player .train-case:not(:has(.case-outcome)) .route-stamp{grid-row:1;flex-direction:row;justify-self:end;width:auto;padding:0;border:0;gap:2px;font-size:12px}
- .sample-side.player .train-case:not(:has(.case-outcome)) .route-stamp svg{width:14px;height:14px}
  .sample-side.player .train-case:not(:has(.case-outcome)) .line-map span{font-size:12px}
  .sample-side.player .curio-vote .curio-labels{margin-top:7px;gap:5px}
  .sample-side.player .curio-vote .curio-label{min-height:45px;font-size:15px;gap:8px;padding:6px 9px;line-height:1.22}
@@ -412,6 +429,27 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .sample-side.player .dub-stage .dub-ballot h1{font-size:17px;margin-bottom:7px}
 }
 
+/* The shared game rules expect the whole viewport in landscape. Practice
+   also needs a guide rail, so size controls to the remaining pane. */
+@media(min-width:540px) and (max-width:990px) and (max-height:500px){
+ .sample-side.match.player .relay-entry:has(.sketch-tools){display:block}
+ .sample-side.match.player .relay-entry:has(.sketch-tools) .sketch-board{display:block}
+ .sample-side.match.player .sketch-board .sketch-tools{margin:7px auto}
+ .sample-side.match.player .edit-options{grid-template-columns:1fr;gap:6px;margin-block:8px}
+ .sample-side.match.player .edit-options button{font-size:15px;min-height:46px;padding:7px;gap:7px}
+ .sample-side.match.player .story-vote .edit-votes{grid-template-columns:1fr}
+ .sample-side.player .one-story:has(.story-add,.story-picks){display:block}
+ .sample-side.player .story-page{margin-top:8px}
+ .sample-side.player .story-add,.sample-side.player .story-picks{margin-top:9px}
+ .sample-side.player .potato-live{display:block}
+ .sample-side.player .potato-cue{margin:8px auto}
+ .sample-side.player .potato-buttons>*{min-height:47px}
+ .sample-side.player .potato-feed{margin-top:8px}
+ .sample-side .bag-stage .belt-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .sample-side .bag-stage .belt-case .suitcase{height:38px}
+ .sample-side .tale-private .tale-numbers{width:min(100%,232px)}
+}
+
 /* The sample table always has four short names. Keep the reply, diagram
    and counteroffer within reach without changing the live seating layout. */
 .sample-side .dinner-board:not(.seat-list){margin-inline:6px}
@@ -507,4 +545,101 @@ dialog.practice-modal{width:min(1120px,96vw);background:#151518;max-height:94dvh
  .sample-side.player .booth-list{gap:5px;margin-bottom:0}
  .sample-side.player .booth-list .booth-entry{padding:2px 7px;min-height:49px}
  .sample-side.player .booth-entry .booth-listen{min-height:44px}
+ .sample-side.player .buzz-order ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+ .sample-side.player .buzz-order li{font-size:14px;padding:6px 4px;min-height:40px;justify-content:center;gap:3px}
+ .sample-side.player .buzz-order li .avatar{display:none}
+ .sample-side.player .buzz-order li strong{margin-right:0}
+ .sample-side.player .buzz-order header{padding-bottom:5px}
+ .sample-side.player .sound-booth:has(.booth-monitor) .question h1{font-size:18px}
+}
+
+/* Give every board enough space for its primary action on laptops and
+   larger phones. Smaller displays use the tighter layouts above. */
+@media(min-width:991px) and (max-height:900px), (max-width:990px) and (min-height:681px), (min-width:540px) and (max-width:990px) and (min-height:501px){
+ .sample-side.player .frame-show:not(.revealed) figure{width:min(100%,33dvh);margin:auto}
+ .sample-side.player .frame-titles .curio-labels{gap:7px;margin-top:12px}
+ .sample-side.player .frame-titles .curio-label{min-height:48px;padding-block:7px}
+ .sample-side.player .act-card{padding-block:8px;gap:5px}
+ .sample-side.player .who-got-it>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .sample-side.player .who-got-it>div button{min-height:48px}
+ .sample-side.player .instrument-list button{min-height:82px;padding-block:8px}
+ .sample-side.player .dinner-board:not(.seat-list){height:194px;--rim-offset:0px}
+ .sample-side.player .dinner-board:not(.seat-list) .dinner-top>div{display:flex;align-items:center;gap:7px}
+ .sample-side.player .dinner-board:not(.seat-list) .dinner-toggle{margin:0}
+ .sample-side.player .dinner-board:not(.seat-list) .dinner-top b{font-size:18px}
+ .sample-side.player .dinner-secret,.sample-side.player .dinner-requests{padding:9px 12px}
+ .sample-side.player .dinner-secret h1{font-size:19px;margin-block:8px}
+ .sample-side.player .dinner-requests>div>div{display:flex;min-height:44px;padding-block:0}
+ .sample-side.player .dinner-requests strong{display:block;font-size:14px}
+ .sample-side.player .dinner-requests button{flex:none;white-space:nowrap}
+ .sample-side.player .tale-private .tale-numbers{width:min(100%,238px)}
+ .sample-side.player .tale-private .tale-idea strong{min-height:0}
+ .sample-side.player .tale-private .tale-idea{margin-top:10px}
+ .sample-side.player .tale-private .tale-actions{margin-top:9px}
+ .sample-side.player .pin-save{margin-top:10px}
+ .sample-side.player .dinner-controls p{margin-bottom:8px}
+ .sample-side.player .vault .balances{margin-bottom:10px}
+ .sample-side.player .vault .backers{gap:7px;margin:12px auto}
+ .sample-side.player .vault .backers button{min-height:48px;padding-block:6px}
+ .sample-side.player .vault .vault-risk button{grid-template-columns:1fr;padding:7px;text-align:center}
+ .sample-side.player .vault-risk button svg{display:none}
+ .sample-side.player .council .primary{margin-top:12px}
+ .sample-side.player .spot-card{gap:6px;grid-auto-rows:auto}
+ .sample-side.player .spot-card button{min-height:81px;padding:5px;gap:5px;font-size:14px}
+ .sample-side.player .spot-tools{margin-top:8px}
+ .sample-side .plot-now figure:only-child{width:min(70%,18dvh)}
+ .sample-side .plot-options{max-width:min(100%,38dvh)}
+ .sample-side .plot-now{margin-block:8px}
+ .sample-side .plot-ballot{padding-top:12px}
+ .sample-side .buzz-pad:not(.live){width:138px}
+ .sample-side .buzz-layout{gap:10px}
+ .sample-side .buzz-order li{padding-block:6px}
+ .sample-side.host .cab-map{max-width:min(100%,44dvh);margin:auto}
+ .sample-side.player .booth-monitor,.sample-side.player .booth-deck{padding:7px;gap:5px}
+ .sample-side.player .booth-recorder{gap:7px}
+ .sample-side .photo-gallery .photo-tile img{max-height:20dvh}
+ .sample-side.host .dub-takes{grid-template-columns:1fr 1fr}
+ .sample-side.host .dub-projection{max-width:430px;margin:auto}
+ .sample-side.player .dub-stage{gap:9px}
+ .sample-side.player .dub-screen .dub-film{max-height:16dvh}
+ .sample-side.player .dub-script h2{font-size:20px;margin-bottom:10px}
+ .sample-side.player .dub-effects{margin:6px auto}
+ .sample-side.player .dub-stage .dub-ballot h1{margin-bottom:10px}
+ .sample-side.player .dub-takes{gap:7px}
+ .sample-side.player .dub-vote{min-height:46px;padding-block:7px;font-size:15px}
+}
+
+.practice-modal>.dialog-content>.dismiss.icon{min-width:40px;min-height:40px}
+.practice-modal .sample-side .map-tools button{min-width:40px}
+.practice-modal .sample-side .credit-link{min-height:44px}
+
+@media(min-width:991px) and (max-height:740px){
+ .practice-modal .dialog-content{padding:12px 18px 0}
+ .practice-modal .sample-panes{margin-top:9px;padding-bottom:10px;gap:12px;grid-template-columns:minmax(0,1.35fr) minmax(365px,1fr)}
+ .practice-modal .sample-intro img{width:70px;height:44px}
+ .practice-modal .sample-intro h2{font-size:20px}
+ .practice-modal .sample-guide{padding-block:6px}
+ .practice-modal .sample-guide p{font-size:14px}
+ .practice-modal .sample-pane .sample-side{padding:12px;max-height:max(375px,calc(94dvh - 109px))}
+ .practice-modal .rehearsal:has(.sample-footer) .sample-side{max-height:max(352px,calc(94dvh - 175px))}
+ .practice-modal .sample-footer{padding:8px 0 12px}
+ .sample-side.player .dinner-board:not(.seat-list){height:173px;margin-block:10px}
+ .sample-side.player .dinner-secret h1{margin-block:6px}
+ .sample-side.player .frame-show:not(.revealed) figure{width:min(100%,30dvh)}
+ .sample-side.player .vault .balances>div{padding:6px 9px}
+ .sample-side.player .vault .vault-risk button{min-height:63px;padding-block:5px}
+ .sample-side.player .council h1{font-size:20px}
+ .sample-side.player .council>p{font-size:14px}
+ .sample-side.player .dub-screen .dub-film{max-height:14dvh}
+ .sample-side.player .dub-projection h2{font-size:16px;margin-bottom:7px}
+ .sample-side.player .dub-stage .dub-ballot h1{font-size:17px;margin-bottom:7px}
+ .sample-side.player .dub-projection .dub-audio{margin-top:4px}
+ .sample-side.player .dub-stage .dub-caption{font-size:14px;padding-block:6px}
+ .sample-side.player .booth-monitor-play{min-height:42px}
+ .sample-side.player .booth-entry{padding-block:3px}
+ .sample-side.player .sound-booth .question{margin-bottom:10px}
+ .sample-side.player .spot-card button{min-height:72px}
+ .sample-side .buzz-order li{padding-block:5px}
+ .sample-side .buzz-pad:not(.live){width:118px;margin-top:9px}
+ .sample-side .buzz-pad:not(.live) button{font-size:18px}
 }

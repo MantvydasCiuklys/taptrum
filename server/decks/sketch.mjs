@@ -1,3 +1,6 @@
+import { taggedPrompts } from './prompt-topics.mjs'
+import { extraSketches } from './sketch-more.mjs'
+
 // Drawing history stores array positions. The first 300 IDs still point to
 // the original words in content.mjs. Longer decks append a new row below.
 // Each row contains a topic, original IDs, then newly introduced prompts.
@@ -133,18 +136,9 @@ const packs = [
   ]],
 ]
 
-export const wordTopics = Array(300)
-export const moreWords = []
-for (const [topic, originalIds, additions] of packs) {
-  for (const id of originalIds) wordTopics[id] = topic
-  for (const word of additions) {
-    moreWords.push(word)
-    wordTopics.push(topic)
-  }
-}
+export const { additions: moreWords, topics: wordTopics } = taggedPrompts(300, [...packs, ...extraSketches])
 
 // Keys and accepted spellings follow the same normalization as guessWord.
-// Each variant below belongs to just one prompt across all thirteen categories.
 export const drawAliases = {
   oven: ['cooker', 'stove'], moose: ['elk'], ring: ['diamondring', 'weddingring', 'engagementring'], bread: ['loaf', 'loafofbread'],
   island: ['desertisland'], chicken: ['hen'], horse: ['pony'], sheep: ['lamb'], pig: ['piglet'], monkey: ['chimp', 'chimpanzee', 'ape'],

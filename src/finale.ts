@@ -1,3 +1,4 @@
+import {reduceMotion as reduced} from './device'
 import {games,isTeam} from './games'
 import type {Room} from './protocol'
 import {restore,store} from './preferences'
@@ -14,7 +15,6 @@ export function hidesStandings(room:Room){
     room.players.length>2&&!!games[room.game].seconds&&!isTeam(room.game)&&!open.has(room.game)
 }
 
-const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
 
 // Final scores appear from last place up. Returns the wait before each row
 // and before the winner's name, in seconds.

@@ -198,6 +198,12 @@ export function quizIndex(cards, groups, randomInt) {
       const nearest = options.filter(cell => cell.level === 'medium')
       if (nearest.length) options = nearest
     }
+    if (adaptive) {
+      // Two selected topics may run out of the same level at different
+      // times. Keep the chosen level and use its party cards first.
+      const party = options.filter(cell => cell.priority >= 1)
+      if (party.length) options = party
+    }
     const topics = recent.map(id => cells[cellFor[id]].topic)
     const varied = options.filter(cell => cell.topic !== topics.at(-1))
     if (varied.length) options = varied
@@ -210,14 +216,38 @@ export function quizIndex(cards, groups, randomInt) {
     return pool[randomInt(pool.length)]
   }
 
+  // Widening is an explicit host choice. For Adaptive it is per level,
+  // so a group that needs an easier question is not forced to move up.
+  // Mixed can use all of the selected party cards before changing topic.
+  function freshCells(room, names, previous, widen, allowed) {
+    const counts = supply(previous)
+    const available = forLevel(room).filter(cell => counts[cell.slot] && (!allowed || cell.ids.some(allowed)))
+    const selected = matching(available, names)
+    if (!widen) return selected
+    const party = available.filter(cell => cell.priority >= 1)
+    if (selectedDifficulty(room) === 'adaptive') {
+      const target = targetLevel(room)
+      const exact = party.filter(cell => cell.level === target)
+      if (exact.length && !exact.some(cell => names.includes(cell.name))) return exact
+    }
+    if (party.length && !selected.some(cell => cell.priority >= 1)) return party
+    return selected.length ? selected : available
+  }
+
+  // A custom card can match a built-in question, so the slower path
+  // must apply the same per-game exclusions before expanding a topic.
+  function widerPool(room, names, previous, eligible) {
+    const allowed = id => !previous.draws[id] && eligible(id)
+    return freshCells(room, names, previous, true, allowed).flatMap(cell => cell.ids.filter(allowed))
+  }
+
   // Prefer a cell with at least one card nobody has seen. If every
   // host-fresh card overlaps a guest's history, fall back to comparing
   // guest counts across the full pool. Custom packs also need that path.
   function freshPool(room, names, previous, widen) {
     if (room.customPacks?.[room.game]) return
-    const counts = supply(previous)
-    const choices = matching(forLevel(room), names).filter(cell => counts[cell.slot])
-    if (!choices.length || (widen && !choices.some(cell => cell.priority >= 1))) return
+    const choices = freshCells(room, names, previous, widen)
+    if (!choices.length) return
     const guests = guestCounts(room)
     const available = guests ? choices.filter(cell =>
       cell.ids.some(id => !previous.draws[id] && !guests[id])) : choices
@@ -248,7 +278,7 @@ export function quizIndex(cards, groups, randomInt) {
     const turns = room.game === 'quiz' && room.customPacks?.quiz?.mode === 'mix' && room.quizTurns
     return variedPick(cards, ids, recent, randomInt, turns ? turns.indexOf(round) : round - 1)
   }
-  return {browse, pool, freshPool, pick, remember, randomTopics}
+  return {browse, pool, freshPool, widerPool, pick, remember, randomTopics}
 }
 
 // Final soft preference only. Host and guest history, category, difficulty,

@@ -35,7 +35,7 @@ function PrivateCard({talk,index,word,avoid}:{talk:boolean;index:number;word?:st
   const cue=twists[(index-1)%twists.length]
   return <>
     <div className="secret-action">
-      <span><EyeOff/>Only you see this</span>
+      <span><EyeOff/>Keep this hidden</span>
       <button type="button" className="act-toggle" role="switch" aria-checked={enabled}
         title="Try a new style on each card" onClick={()=>toggle(!enabled)}>
         <Sparkles/>Twists<i/>
@@ -88,7 +88,7 @@ export default function Perform({room,busy,action}:Props){
   }
 
   if(reveal)return <>
-    <Prompt title={name+' got '+room.solved+' right'} caption="Time’s up"/>
+    <Prompt title={name+' got '+room.solved+' right'} caption={room.performanceFinished?'All cards played':'Time’s up'}/>
     {score}
     {room.performance?.length?<Recap cards={room.performance} players={room.players}/>:<p className="phone-help">No prompts completed.</p>}
   </>

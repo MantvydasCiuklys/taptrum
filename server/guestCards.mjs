@@ -1,6 +1,6 @@
 import { guestCardLimit, guestLength, promptKey } from '../shared/guestCards.mjs'
 import { check, cleanText } from './validation.mjs'
-import { randomInt } from './deal.mjs'
+import { randomInt, turnWords } from './deal.mjs'
 
 // This deck lasts for one game. It is separate from the host's custom
 // packs and replay history, both of which may be saved on a device.
@@ -86,8 +86,7 @@ export function takeGuestPrompt(room, actorId) {
   // remaining turn when possible instead of exhausting them immediately.
   if (marks.length % 2) return
   const entries = room.guestDeck.entries
-  const excluded = new Set(marks.map(mark => promptKey(mark.word)))
-  if (room.performance?.lastWord) excluded.add(promptKey(room.performance.lastWord))
+  const excluded = turnWords(room.performance)
   for (const entry of entries) {
     if (entry.owner === actorId || entry.used) excluded.add(promptKey(entry.word))
   }

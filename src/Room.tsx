@@ -227,7 +227,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
   const upNext=me&&room.nextUp===me.id&&<p className="turn-next"><Hourglass/><span><b>You’re up next</b> {reveal?'Get ready.':'After this turn.'}</span></p>
   return <div className="match-frame"><main ref={board} className={'room match '+(host?'host':'player')}>
     <Glide board={board} phase={room.phase} round={[room.gameInstance,room.round,room.stage].join()}/>
-    <div className="round-bar">
+    <div className="round-bar" data-your-turn={!host&&isWaitingOnMe(room)||undefined}>
       <span>{games[room.game].title}</span>
       <span className={countsDouble(room.game,room.round,room.total)?'double-round':undefined}>{roundLabel(room)}</span>
       {reveal?<strong>{gallery?'Gallery':'Results'}</strong>:gettingReady?<strong>Get ready</strong>:untimed?<strong>Untimed</strong>:room.pausedMs?<strong>Paused</strong>:<Countdown key={room.endAt} {...props}/>}

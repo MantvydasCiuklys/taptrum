@@ -9,17 +9,12 @@ import {effects,playEffect} from './DubEffects'
 import {useDraft} from './useDraft'
 import {returnCloses} from './returnKey'
 import {useLastCall} from './useLastCall'
+import {synth as engine,localVoices,useLocalVoice} from './localVoices'
 import './dub.css'
 
+const synth=engine
 const takeMs=5000
 const length=52
-const synth=typeof window!=='undefined'&&'speechSynthesis' in window?window.speechSynthesis:null
-function localVoices(){
-  try{
-    if(typeof SpeechSynthesisUtterance==='undefined')return []
-    return synth?.getVoices().filter(v=>v.localService&&/^en\b/i.test(v.lang))??[]
-  }catch{return []}
-}
 
 // Keep speech synthesis on the device. Some browsers expose only network
 // voices or require a gesture for speech. Captions play in either case.
@@ -29,13 +24,7 @@ function usePlayback(line:string,index:number,enabled:boolean,repeat:number,effe
   },[enabled,line,index,repeat,effect])
   const [unavailable,fail]=useState(false)
   const [speaking,talk]=useState(false)
-  const [ready,setReady]=useState(()=>!!localVoices().length)
-  useEffect(()=>{
-    const refresh=()=>setReady(!!localVoices().length)
-    refresh()
-    synth?.addEventListener?.('voiceschanged',refresh)
-    return ()=>synth?.removeEventListener?.('voiceschanged',refresh)
-  },[])
+  const ready=useLocalVoice()
   useEffect(()=>{
     talk(false)
     fail(false)

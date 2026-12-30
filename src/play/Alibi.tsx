@@ -107,7 +107,12 @@ function Interview({room,busy,action}:Props){
 }
 
 function Report({room}:{room:Room}){
-  const {suspects,complete,report=[],detectives=0}=room.alibi!
+  const {suspects,complete,report=[],detectives=0,interrupted}=room.alibi!
+  if(interrupted)return <>
+    <span className="alibi-role"><Fingerprint/>Case closed early</span>
+    <h1>{nameOf(room,interrupted)} left before giving a statement</h1>
+    <p>Both suspects must answer. No points this round.</p>
+  </>
   const hits=report.filter(line=>line.both).length
   const detective=!suspects.includes(room.me)
   return <>

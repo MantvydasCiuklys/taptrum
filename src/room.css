@@ -406,6 +406,10 @@
   width:fit-content;margin:12px auto;padding:12px 16px;border-radius:13px;background:var(--panel);border:1px solid var(--line)}
 .quiz-supply small{display:block;margin-top:2px;font-size:13px;color:var(--text)}
 .quiz-supply input{accent-color:var(--lime);width:19px;height:19px;flex:none}
+@media(max-width:699px) and (max-height:640px){
+  .room.results .quiz-supply:has(label){margin-top:3px}
+  .room.results .quiz-supply label{margin:3px auto 0;padding:8px 10px;gap:9px;scroll-margin-bottom:88px}
+}
 
 .quiz-highlight{color:var(--lime);font-weight:620;overflow-wrap:anywhere}
 

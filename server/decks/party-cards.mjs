@@ -1,3 +1,6 @@
+import { moreDescribe } from './describe-more.mjs'
+import { moreMime } from './mime-more.mjs'
+
 // More cards for Off Limits (the words also reach No Echo) and Act It Out.
 // They follow the holiday cards, so saved histories keep their places.
 export const partyDescribe = [
@@ -119,6 +122,7 @@ export const partyDescribe = [
   ['bookworm', 'read', 'pages', 'library'],
   ['copycat', 'same', 'repeat', 'imitate'],
   ['butterfingers', 'drop', 'clumsy', 'hands'],
+  ...moreDescribe,
 ]
 
 export const partyMime = [
@@ -234,4 +238,5 @@ export const partyMime = [
   'riding a unicycle',
   'painting a self-portrait',
   'bargaining at a market',
+  ...moreMime,
 ]

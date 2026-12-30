@@ -1,11 +1,12 @@
 import {isEnabled} from './sound'
+import {hapticsOff} from './device'
 import type {Room} from './protocol'
 import {nextStep} from './play/round'
 
 // People look at the TV and miss what their own phone wants. A short buzz
 // helps where the browser allows it. Muting the phone turns this off too.
 export function nudge(pattern:number|number[]){
-  if(!isEnabled()||document.hidden)return
+  if(!isEnabled()||hapticsOff()||document.hidden)return
   // Browsers refuse, and log it, until this page has been tapped.
   if(navigator.userActivation?.hasBeenActive===false)return
   try{navigator.vibrate?.(pattern)}catch{/* Optional everywhere. */}

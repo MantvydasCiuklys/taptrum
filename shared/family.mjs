@@ -9,9 +9,11 @@ const trivia = [
 const topics = {
   quiz: trivia,
   vault: trivia,
-  flip: ['Actions', 'Animals', 'Objects', 'Sports'],
+  flip: ['Actions', 'Animals', 'Objects', 'Sports', 'Food & drink', 'Games & toys', 'Jobs',
+    'Music & dance', 'Perfect pairs', 'Places', 'World tour'],
   draw: ['Animals', 'Art & music', 'At home', 'Food & drink', 'Junior', 'Nature',
-    'Out & about', 'People & fantasy', 'Silly scenes', 'Sports & toys', 'Tools & tech'],
+    'Out & about', 'People & fantasy', 'Silly scenes', 'Sports & toys', 'Tools & tech',
+    'Quick moves', 'School days', 'Time to party', 'Wheels & wings'],
   imposter: ['Around the house', 'Around town', 'At school', 'At the fair', 'Birds',
     'Camping', 'Cities', 'Fruit', 'Getting around', 'In the garden', 'In the kitchen',
     'Jobs', 'Little joys', 'Midnight snacks', 'Music', 'Myth and magic', 'On the farm',

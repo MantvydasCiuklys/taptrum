@@ -135,7 +135,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
   const help=game==='quiz'?(mode==='mix'?
     'Alternate with built-in questions. If your pack runs out, built-in questions fill the remaining rounds.':
     'Only your questions appear. Play ends after the last unique question.'):
-    game==='flip'?(mode==='mix'?
+    game==='flip'||game==='mime'?(mode==='mix'?
       'Alternate with built-in cards, then keep playing with built-in cards until time runs out.':
       'Each turn ends when time runs out or the player finishes the pack.'):
     mode==='mix'?'Your cards alternate with built-in cards.':'Only the cards in this pack will appear.'
@@ -302,7 +302,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
             <button aria-pressed={mode==='mix'} onClick={()=>{change();setMode('mix')}}>Mix with built-in</button>
             <button aria-pressed={mode==='only'} onClick={()=>{change();setMode('only')}}>Custom only</button>
           </div>
-          <p>{help} {game!=='quiz'&&game!=='flip'&&cards.length>0&&cards.length<target ? 'Add '+(target-cards.length)+' more to avoid repeats.':''}</p>
+          <p>{help} {game!=='quiz'&&game!=='flip'&&game!=='mime'&&cards.length>0&&cards.length<target ? 'Add '+(target-cards.length)+' more to avoid repeats.':''}</p>
         </div>
       </div>
       <div className="pack-bottom">

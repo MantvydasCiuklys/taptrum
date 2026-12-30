@@ -2,6 +2,7 @@ import { almostName, identityForms, identityKey, slipped } from '../shared/ident
 import { clueKey, phraseKey } from '../shared/clues.mjs'
 import { clueAdjustment } from './identity.mjs'
 import { drawAliases } from './decks/sketch.mjs'
+import { extraSpellings } from './decks/sketch-more.mjs'
 import { doing, ideas } from './decks/same-idea.mjs'
 import { wordAliases } from './decks/word-aliases.mjs'
 import { check, cleanText } from './validation.mjs'
@@ -128,7 +129,10 @@ export function guessWord(room, player, text, points, left = 1) {
   }
   check(card?.stage !== 'chooseWord', 'Wait for the artist to pick a word.')
   const key = normalized(card)
-  const correct = key ? sameWord(guess, card) : guess === card
+  // A drawing of “crying” can be guessed with “tears”. Keep these broader
+  // clues out of exact-answer rounds, particularly close-word Imposter.
+  const variants = Object.hasOwn(extraSpellings, key) ? extraSpellings[key] : []
+  const correct = key ? sameWord(guess, card) || variants.includes(value) : guess === card
   // Show a near miss to nobody else, or it gives the word away.
   if (!correct && almostName(value, key)) return { correct, close: true }
   room.guesses.push({ id: player.id, text: correct || room.family ? '' : guess, correct })

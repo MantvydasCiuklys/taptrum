@@ -53,7 +53,7 @@ export function performView(room, seat, reveal) {
   const { card, performance } = room
   const referee = refereeFor(room)
   const totals = { ...turnTotals(room), ...(referee ? { referee } : {}) }
-  if (reveal) return { ...totals, performance: performance.marks }
+  if (reveal) return { ...totals, performance: performance.marks, performanceFinished: performance.finished }
   if (seat.id !== performance.performer && seat.id !== referee) return totals
   return { ...totals, word: card.word, ...(card.avoid ? { avoid: card.avoid } : {}) }
 }

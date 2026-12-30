@@ -2,7 +2,7 @@ import {ArrowRight, Check, CheckCircle2, LockKeyhole, Users} from 'lucide-react'
 import {Face, Voters, type Props} from '../players'
 import type {Room, Player} from '../protocol'
 import {Hint} from './controls'
-import {pitchIdea, pitchKeyword} from './pitchIdeas'
+import {customerQuestion, pitchIdea, pitchKeyword} from './pitchIdeas'
 import {useDisplayPages} from './useDisplayPages'
 import './jobs.css'
 
@@ -49,7 +49,8 @@ export default function Jobs({room,busy,action}:Props){
     {intro}
     <h1>Listen to the pitch</h1>
     <p>What new use does this object have?</p>
-    <div className="pitch-idea">Suggested style · <b>{style}</b></div>
+    {host?<div className="pitch-idea">Suggested style · <b>{style}</b></div>:
+      <div className="pitch-idea"><b>Need a clue? Ask aloud</b><q>{customerQuestion(room)}</q></div>}
     <Hint label="You’ll get three choices after the pitch."/>
   </section>
   const question=reveal?room.stage==='pitch'?'The pitch ended early':

@@ -23,7 +23,7 @@ import { marketDeal, marketScore, marketSubmit, marketView } from './market.mjs'
 import { mosaicDeal, mosaicScore } from './mosaic.mjs'
 import { nextShift, parcelDeal, parcelScore, parcelSubmit, parcelView } from './parcel.mjs'
 import { mediaScore, mediaSubmit, mediaView, openMedia } from './media.mjs'
-import { alibiDeal, alibiView, openAlibi, scoreAlibi, submitAlibi } from './alibi.mjs'
+import { alibiDeal, alibiStranded, alibiView, openAlibi, scoreAlibi, submitAlibi } from './alibi.mjs'
 import { brainDeal, brainView, openBrain, scoreBrain, submitBrain } from './brain.mjs'
 import { auctionDeal, auctionView, canBid, scoreAuction, submitAuction } from './live-auction.mjs'
 import { potatoDeal, potatoView, scorePotato, submitPotato } from './potato.mjs'
@@ -166,14 +166,14 @@ export const registry = {
     detail: classic.whosaidView, write: classic.whosaidWrite, ballot: classic.whosaidBallot,
     submit: classic.whosaidSubmit, score: classic.whosaidScore,
   },
-  mime: { lateJoin: true, rotates: true, view: classic.performView, answer: refuse('Call out your guesses to the performer.') },
+  mime: { lateJoin: true, rotates: true, surprise: true, secret: always, view: classic.performView, answer: refuse('Call out your guesses to the performer.') },
   flip: {
     rotates: true, surprise: true, secret: room => !room.sharedPhone, view: classic.flipView,
     answer: refuse('Call out your clues to the guesser.'), score: scoreFlipRelay,
   },
   sync: { lateJoin: true, detail: classic.syncView, answer: classic.syncAnswer, score: classic.syncScore },
-  describe: { lateJoin: true, rotates: true, view: classic.performView, answer: refuse('Call out your guesses to the performer.') },
-  relay: { deal: beginRelayLeg },
+  describe: { lateJoin: true, rotates: true, surprise: true, secret: always, view: classic.performView, answer: refuse('Call out your guesses to the performer.') },
+  relay: { surprise: true, secret: always, deal: beginRelayLeg },
   signal: {
     lateJoin: true, crew: true, deal: arcadeDeal, detail: arcadeView, submit: arcadeSubmit, score: arcadeScore,
     eligible: ({ card }, player) => card.calls.some(call => call.to === player.id),
@@ -299,7 +299,7 @@ export const registry = {
   },
   alibi: {
     crew: true, secret: always, deal: alibiDeal, view: alibiView, answer: submitAlibi,
-    ballot: openAlibi, score: scoreAlibi, eligible: (_, player) => here(player),
+    ballot: openAlibi, score: scoreAlibi, eligible: (_, player) => here(player), stranded: alibiStranded,
   },
   auction: {
     crew: true, secret: always, surprise: true, ownPace: true, deal: auctionDeal,

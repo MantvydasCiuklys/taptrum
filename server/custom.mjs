@@ -1,6 +1,6 @@
 import { games } from '../shared/games.mjs'
 import { customGames, customLimits, questionKey, twoOptions } from '../shared/custom.mjs'
-import { imposterDeal, randomInt, shuffle, take } from './deal.mjs'
+import { imposterDeal, randomInt, shuffle, stageKey, take, turnWords } from './deal.mjs'
 import { check, cleanText } from './validation.mjs'
 
 export function controller(room, seat) {
@@ -135,7 +135,7 @@ function draw(pack, batch, exclude) {
   }
   const previous = pack.used.at(-1)
   if (pack.used.length === pack.cards.length) pack.used = []
-  const unused = pack.cards.map((_, i) => i).filter(i => !pack.used.includes(i) && !exclude?.has(cardKey(pack.cards[i])))
+  const unused = pack.cards.map((_, i) => i).filter(i => !pack.used.includes(i) && !exclude?.(pack.cards[i]))
   if(!unused.length)return
   const fresh = unused.filter(i => i !== previous && !batch?.has(i))
   const choices = fresh.length ? fresh : unused.filter(i => i !== previous)
@@ -150,12 +150,14 @@ export function takeCustom(room) {
   if (!pack) return
   if (room.game === 'quiz' && pack.used.length === pack.cards.length) return
   let exclude
-  if (room.game === 'quiz') exclude = new Set(room.questionsThisGame)
-  if (room.game === 'flip') {
-    const marks = room.performance?.marks ?? []
-    if (pack.mode === 'only' && marks.length >= pack.cards.length) return
-    exclude = new Set(marks.map(mark => cardKey(mark.word)))
-    if (room.performance?.lastWord) exclude.add(cardKey(room.performance.lastWord))
+  if (room.game === 'quiz') {
+    const seen = new Set(room.questionsThisGame)
+    exclude = card => seen.has(cardKey(card))
+  }
+  if (room.game === 'flip' || room.game === 'mime') {
+    const seen = turnWords(room.performance)
+    if (pack.mode === 'only' && seen.size >= pack.cards.length) return
+    exclude = card => seen.has(stageKey(card))
   }
   const card = draw(pack, undefined, exclude)
   if (card !== undefined) return dealCustom(room, card)
@@ -192,6 +194,7 @@ export function customScenes(room, count) {
   const scenes = Array.from({ length: count }, () => draw(pack, batch))
   const needed = scenes.filter(scene => scene === undefined).length
   if (!needed) return scenes
-  const builtins = take(room, needed)
+  const custom = new Set(scenes.filter(Boolean).map(stageKey))
+  const builtins = take(room, needed, scene => !custom.has(stageKey(scene)))
   return scenes.map(scene => scene ?? builtins.shift())
 }

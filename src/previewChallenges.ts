@@ -93,12 +93,56 @@ const clues:Partial<Record<Game,Record<string,string>>>={
     Objects:'“It has teeth and it keeps your jacket closed.” What’s the object?',
     Sports:'“There’s a net and a tiny feathered shuttle.” Which sport do they mean?',
     'Voices & accents':'Imitate a sports commentator calling the closest finish in history. Can your friend guess the voice?',
+    Fantasy:'“I have three heads, breathe fire and guard a pile of gold.” What creature am I?',
+    'Food & drink':'“It’s two cookies with a frozen filling.” What treat is on your forehead?',
+    'Games & toys':'“Three in a row wins. You make your move with a cross or a circle.” Name the game.',
+    Jobs:'“I wear a white suit and collect honey.” What’s my job?',
+    'Music & dance':'“Slide backwards, one foot at a time. It looks like you’re floating.” Name the move.',
+    'Perfect pairs':'“Two shakers, often beside each other on a table.” Name both.',
+    Places:'“You whisper, borrow books and bring them back.” Where are you?',
+    Sayings:'“You tell an actor this for good luck, even though it sounds painful.” Name the saying.',
+    'World tour':'“They built me to tell time. I’m in London beside a river.” Which landmark is it?',
+  },
+  mime:{
+    'Animal moves':'a walrus sneezing into its whiskers','At home':'folding a blanket in a tiny room',
+    'Awkward moments':'picking up the wrong suitcase','Getting ready':'losing a sock inside a boot',
+    'Great outdoors':'trying to open a tent in a storm','In the kitchen':'catching a falling pizza',
+    'Make-believe':'a dragon learning to whistle','On the job':'a photographer posing a row of cats',
+    'On the move':'riding a bike with a wobbly wheel',Playtime:'keeping a kite away from a tree',
+    Sports:'playing tennis with a frying pan','Stage & screen':'singing through a surprise sneeze',
+    'Winter holidays':'trying to wrap a bicycle',
+  },
+  describe:{
+    Animals:'Describe “pufferfish” without “spikes”, “water” or “puff”.',
+    'Around town':'Describe “bakery window” without “bread”, “glass” or “pastry”.',
+    'At home':'Describe “dining table” without “eat”, “chairs” or “kitchen”.',
+    'Body & style':'Describe “cap” without “hat”, “head” or “baseball”.',
+    Fantasy:'Describe “enchanted sword” without “magic”, “blade” or “knight”.',
+    'Food & drink':'Describe “banana split” without “fruit”, “ice cream” or “dessert”.',
+    'Jobs & people':'Describe “dog walker” without “leash”, “pet” or “park”.',
+    Nature:'Describe “riverbank” without “water”, “shore” or “edge”.',
+    'School & tech':'Describe “charging cable” without “phone”, “plug” or “power”.',
+    Showtime:'Describe “movie poster” without “film”, “cinema” or “wall”.',
+    'Social life':'Describe “farewell party” without “goodbye”, “friends” or “leaving”.',
+    'Sports & games':'Describe “parkour” without “jump”, “wall” or “run”.',
+    Travel:'Describe “train conductor” without “tracks”, “tickets” or “station”.',
+    'Winter holidays':'Describe “snow fort” without “build”, “winter” or “cold”.',
+  },
+  relay:{
+    'Animal antics':'a zebra trying to wash off its stripes','Food on the loose':'a lime chasing a lemon',
+    'Little disasters':'a pretzel stuck in a steering wheel','Living objects':'a sofa riding an elevator',
+    'Party tricks':'a clown juggling alarm clocks','Pet mischief':'a kitten driving a tractor',
+    'Space & magic':'a moon wizard eating popcorn',Underwater:'a crab on the dance floor',
+    'Weather & plants':'a sunflower in a raincoat','Wild rides':'a motorcycle with donut wheels',
+    'Wings & bugs':'a parrot singing to a bee',
   },
   draw:{
     Animals:'A flamingo on roller skates','Art & music':'An orchestra conductor','At home':'A mountain of laundry',
     'Body & style':'A spectacular mustache','Food & drink':'A melting ice cream cone',Junior:'A smiling sun',
     Nature:'A volcano erupting','Out & about':'A runaway shopping cart','People & fantasy':'A wizard in slippers',
     'Silly scenes':'An astronaut walking a dog','Sports & toys':'A rocking horse','Tools & tech':'A robot vacuum',
+    'Magic & mystery':'A ghost in a suit of armor','School days':'A pencil case',
+    'Wheels & wings':'A hot dog truck','Time to party':'A cone-shaped party hat','Quick moves':'A handshake',
   },
   identity:{
     Animals:'Am I a bird? Can I fly? Do I live in Antarctica?',
@@ -188,6 +232,8 @@ export function challengeFor(id:Game,settings?:LaunchOptions){
     }
     const clue=clues[id]?.[topic]
     if(clue){
+      if(id==='mime')return 'Act out '+clue+'. Can anyone guess it before time runs out?'
+      if(id==='relay')return 'Draw '+clue+'. What caption will the next person write?'
       if(id==='draw')return 'Sketch “'+clue+'” without letters or numbers. Who will guess first?'
       if(id==='brain')return 'Pick two one-word clues for “'+clue+'” that other players might use too.'
       if(id==='mood')return clue+' Where will your friend put their pin?'

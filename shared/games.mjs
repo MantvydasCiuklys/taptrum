@@ -312,14 +312,14 @@ export const games = {
     title:'Odd Jobs',min:2,duration:'7 min',seconds:45,rounds:0,lengths:[],
     tags:['Creative','Social','Guessing'],color:'#92bfff',
     line:'Give a familiar object an unlikely sales pitch.',
-    rules:'Take turns selling an object within reach. Your phone gives it a new purpose. Pitch it out loud without saying the underlined words. Try the suggested style or make up your own. Open guesses when you finish. Everyone else picks from three possible uses.',
+    rules:'Sell a nearby object for the new purpose on your phone. Pitch it aloud without saying the underlined words. Listeners can ask a question from their phone. Open guesses when you finish. Everyone else picks from three possible uses.',
     scoring:'A correct guess earns 500 points. The seller gets 250 points per correct guess.',
   },
   press:{
     title:'Double Duty',min:1,duration:'4 min',seconds:40,rounds:4,lengths:[2,4,6,8],
     tags:['Skill','Quick play','Teamwork'],color:'#84f0cb',
     line:'Share a phone and copy the pattern, stamp by stamp.',
-    rules:'Play alone or in pairs on one phone. Copy the highlighted stamp. One person picks the shape. The other sets its arrow and ink. Match the dots to check the color. Both tap Ready to print. Undo any mistakes before locking in the row. Switch roles each round.',
+    rules:'Play alone or in pairs on one phone. Copy the highlighted stamp. One person picks the shape. The other sets its arrow and ink. Match the dots to check the color. Both tap Ready to print. Tap any printed stamp to fix it before locking in. Switch roles each round.',
     scoring:'Each stamp in the right spot earns 200 points. Finish a perfect row quickly for up to 500 extra points. You share one score per phone.',
   },
   train:{

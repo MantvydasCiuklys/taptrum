@@ -2,7 +2,7 @@ import {Layers} from 'lucide-react'
 import type {Room} from './protocol'
 import type {CustomPack, QuizCard} from './customData'
 import {questionKey} from '../shared/custom.mjs'
-import {freshParty} from './quizLevels'
+import {freshParty,specialistRisk} from './quizLevels'
 
 // The host and the remote can see the remaining count. Only the editor
 // has the card texts needed to preview how changes affect that count.
@@ -44,20 +44,21 @@ export function QuizSupply({room,widen,change}:{room:Room;widen?:boolean;change?
   const builtIns=room.total-(custom?Math.min(custom.builtinNext?Math.floor(room.total/2):Math.ceil(room.total/2),left):0)
   const tight=remaining<builtIns
   const party=freshParty(selected)
-  const specialists=!!topics.length&&!tight&&party<builtIns
+  const specialists=!!topics.length&&!tight&&specialistRisk(selected,room.difficulty,builtIns)
   if(!custom&&remaining>=100&&!specialists)return null
   if(specialists&&!custom){
     const more=freshParty(deck.topics)-party
     const broad=room.widen&&more>0
-    if(!change)return <span className="supply-count">{broad?'Extra topics on':'Specialist questions ahead'}</span>
+    const warning=room.difficulty==='adaptive'?'Specialist questions possible':'Specialist questions ahead'
+    if(!change)return <span className="supply-count">{broad?'Extra topics on':warning}</span>
     const subject=topics.length===1?topics[0]:'Your topics'
     if(!broad&&more>0)return <div className="quiz-supply">
       <label><input type="checkbox" checked={!!widen} onChange={e=>change(e.target.checked)}/>
-        <span>Mix in other topics <small>{subject} · Specialist questions ahead</small></span>
+        <span>Mix in other topics <small>{subject} · {warning}</small></span>
       </label>
     </div>
     return <div className="quiz-supply"><p><Layers/>{broad?'Other topics will fill in before specialist questions.':
-      subject+' · Specialist questions ahead'}</p></div>
+      subject+' · '+warning}</p></div>
   }
   if(!change)return <span className="supply-count">{custom?left+' custom left':
     fresh(remaining)+(tight&&elsewhere>0&&room.widen?' + other topics':'')}</span>

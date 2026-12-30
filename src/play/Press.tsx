@@ -35,8 +35,9 @@ function Arrow({turn}:{turn:number}){
 }
 
 type Side='shape'|'ink'
-type Desk={line:string;shape?:number;turn?:number;ink?:number;ready?:Side}
-type Move={type:'shape'|'turn'|'ink';index:number}|{type:'confirm';side:Side}|{type:'undo'}|{type:'cycle'}
+type Selection={shape?:number;turn?:number;ink?:number;ready?:Side}
+type Desk=Selection&{line:string;history?:string[];editing?:{slot:number;resume:Selection}}
+type Move={type:'shape'|'turn'|'ink'|'edit';index:number}|{type:'confirm';side:Side}|{type:'undo'}|{type:'cycle'}
 
 function complete(d:Desk,side:Side){
   return side==='shape'?d.shape!==undefined:d.turn!==undefined&&d.ink!==undefined
@@ -45,12 +46,27 @@ function complete(d:Desk,side:Side){
 // A choice only withdraws its own side's confirmation. Serializing updates in
 // React keeps two fingers (or a finger and controller) from losing a tap.
 function change(d:Desk,move:Move,length:number):Desk{
-  if(move.type==='undo')return {line:d.line.slice(0,-3)}
-  if(d.line.length>=length)return d
+  const {line,editing,history=[]}=d
+  if(move.type==='undo'){
+    if(editing)return {line,history,...editing.resume}
+    return {line:history.at(-1)??line.slice(0,-3),history:history.slice(0,-1)}
+  }
+  if(move.type==='edit'){
+    const code=stamps(line)[move.index]
+    if(!code||editing?.slot===move.index)return d
+    // Hold on to a partially composed stamp while fixing an earlier one.
+    const {shape,turn,ink,ready}=d
+    const resume=editing?.resume??{shape,turn,ink,ready}
+    return {line,history,editing:{slot:move.index,resume},
+      shape:Number(code[0]),turn:Number(code[1]),ink:Number(code[2])}
+  }
+  if(!editing&&line.length>=length)return d
   if(move.type==='confirm'){
     if(!complete(d,move.side))return d
     if(!d.ready||d.ready===move.side)return {...d,ready:d.ready?undefined:move.side}
-    return {line:d.line+String(d.shape)+d.turn+d.ink}
+    const start=editing?editing.slot*3:line.length
+    const updated=line.slice(0,start)+d.shape+d.turn+d.ink+line.slice(start+3)
+    return {line:updated,history:updated===line?history:[...history.slice(-5),line],...editing?.resume}
   }
   const field=move.type==='cycle'?'ink':move.type
   const side=field==='shape'?'shape':'ink'
@@ -59,20 +75,24 @@ function change(d:Desk,move:Move,length:number):Desk{
   return {...d,[field]:next,ready:d.ready===side?undefined:d.ready}
 }
 
-function Strip({pattern,line,preview,check=false,active,label}:{
-  pattern:string;line:string;preview?:Desk;check?:boolean;active?:number;label:string
+function Strip({pattern,line,preview,check=false,active,label,edit}:{
+  pattern:string;line:string;preview?:Desk;check?:boolean;active?:number;label:string;edit?:(slot:number)=>void
 }){
   const printed=validPrint(pattern,line)?stamps(line):[]
   return <div className="stamp-strip" role="group" aria-label={label}>
     {stamps(pattern).map((target,i)=>{
-      const code=printed[i]
-      const current=!!preview&&i===printed.length
+      const current=!!preview&&i===(preview.editing?.slot??printed.length)
+      const code=current?undefined:printed[i]
+      const editable=!!edit&&!!printed[i]
+      const Tile=editable?'button':'div'
       const shape=code?Number(code[0]):current?preview.shape:undefined
       const turn=code?Number(code[1]):current?preview.turn:undefined
       const ink=code?Number(code[2]):current?preview.ink:undefined
       const match=target===code
       const description=[ink!=null&&inks[ink].name,shape!=null&&forms[shape],turn!=null&&directions[turn]].filter(Boolean).join(' ')
-      return <div key={i} role="img" aria-label={`${i+1}. ${description||'Blank'}${check?match?', correct':', missed':''}`}
+      return <Tile key={i} role={editable?undefined:'img'} type={editable?'button':undefined}
+        aria-label={editable?`Edit stamp ${i+1}, ${description}`:`${i+1}. ${description||'Blank'}${check?match?', correct':', missed':''}`}
+        onClick={editable?()=>edit(i):undefined} aria-pressed={editable?current:undefined}
         aria-current={active===i?'step':undefined}
         className={'stamp-tile'+(current?' current':'')+(code?' filled':'')+(check?match?' hit':' miss':'')}
         style={{color:ink!=null?inks[ink].color:undefined}}>
@@ -82,7 +102,7 @@ function Strip({pattern,line,preview,check=false,active,label}:{
           {ink!=null&&<Dots ink={ink}/>}
         </span>
         {check&&<span className="stamp-verdict">{match?<Check/>:<X/>}</span>}
-      </div>
+      </Tile>
     })}
   </div>
 }
@@ -254,12 +274,13 @@ function Console({room,action,busy}:Props){
   const [desk,setDesk]=useState<Desk>(()=>({line:validPrint(pattern,stored)?stored:''}))
   const submitted=typeof room.answer==='string'
   const line=submitted?String(room.answer):desk.line
-  const full=line.length===pattern.length
+  const editing=!submitted&&!!desk.editing
+  const full=!editing&&line.length===pattern.length
   const flipped=room.round%2===0
   const blocked=busy||submitted||!!room.pausedMs
   const previous=useRef(desk.line)
   useEffect(()=>{
-    if(desk.line.length>previous.current.length)play('ready')
+    if(desk.line!==previous.current&&desk.line.length>=previous.current.length)play('ready')
     previous.current=desk.line
     save(desk.line)
   },[desk.line,save])
@@ -278,19 +299,20 @@ function Console({room,action,busy}:Props){
     return ()=>window.clearTimeout(timeout)
   },[room.endAt,room.pausedMs,room.practice,submitted])
   const sides:Side[]=flipped?['ink','shape']:['shape','ink']
-  const next=full||submitted?undefined:line.length/3
+  const next=full||submitted?undefined:desk.editing?.slot??line.length/3
   return <section className={'stamp-console'+(submitted?' submitted':'')}>
     <div className="stamp-layout">
       <div className="stamp-board">
-        <div className="stamp-line-title"><span>{next==null?'Target':'Copy stamp '+(next+1)}</span>
-          <span aria-live="polite">{line.length/3} / {pattern.length/3} printed</span>
+        <div className="stamp-line-title"><span>{next==null?'Target':(editing?'Edit stamp ':'Copy stamp ')+(next+1)}</span>
+          <span aria-live="polite">{full&&!submitted?'Tap a stamp to edit':line.length/3+' / '+pattern.length/3+' printed'}</span>
         </div>
         <Strip pattern={pattern} line={pattern} active={next} label="Target"/>
-        <Strip pattern={pattern} line={line} preview={!submitted&&!full?desk:undefined} label="Your row"/>
+        <Strip pattern={pattern} line={line} preview={!submitted&&!full?desk:undefined} label="Your row"
+          edit={blocked?undefined:index=>move({type:'edit',index})}/>
         <div className="stamp-status">
           {submitted?<strong><Check/>Row locked in</strong>:<>
             <button className="secondary" disabled={!line||busy} onClick={()=>move({type:'undo'})}>
-              <Undo2/>Undo
+              {editing?<><X/>Cancel</>:<><Undo2/>Undo</>}
             </button>
             {full?<button className="primary" disabled={busy} onClick={send}>Lock in<Send/></button>:
               <span role="status">{nextMove(desk)}</span>}

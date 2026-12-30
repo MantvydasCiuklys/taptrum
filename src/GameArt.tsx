@@ -2,6 +2,7 @@ import {useCallback,useEffect,useState} from 'react'
 import {Clock3, Users} from 'lucide-react'
 import {games} from './games'
 import {minutes} from './filters'
+import {useStillArt} from './device'
 import type {Game} from './protocol'
 
 declare const __MOTION_CLIPS__: string[]
@@ -48,16 +49,10 @@ export function CatalogArt({id,priority,paused,size}:{id:Game;priority:boolean;p
 type Props={id:Game;size?:keyof typeof drawn;priority?:boolean;animated?:boolean}
 export function GameArt({id,size,priority=false,animated=false}:Props) {
   const [playing,setPlaying]=useState(false)
-  const [enabled,setEnabled]=useState(false)
-  useEffect(()=>{
-    if(!animated || !motion.has(id))return
-    const media=window.matchMedia('(prefers-reduced-motion: reduce)')
-    const network=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection
-    const update=()=>setEnabled(!media.matches&&!network?.saveData)
-    update()
-    media.addEventListener('change',update)
-    return ()=>media.removeEventListener('change',update)
-  },[animated,id])
+  const still=useStillArt()
+  const network=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection
+  const enabled=!still&&!network?.saveData
+  useEffect(()=>{setPlaying(false)},[enabled,id])
   const poster=<img alt="" className="game-art" {...posterSources(id,size)} loading={priority?'eager':'lazy'}
     draggable={false} style={{backgroundColor:games[id].color}}/>
   if(!animated)return poster

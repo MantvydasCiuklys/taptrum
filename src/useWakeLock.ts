@@ -1,10 +1,12 @@
 import {useEffect} from 'react'
+import {useBatteryMode} from './device'
 
 // Release a screen as soon as its game goes away. Browsers automatically
 // revoke a lock in the background, so reacquire it on a return to the tab.
 export function useWakeLock(active:boolean){
+  const battery=useBatteryMode()
   useEffect(()=>{
-    if(!active||!navigator.wakeLock)return
+    if(!active||battery||!navigator.wakeLock)return
     let disposed=false
     let pending=false
     let lock:WakeLockSentinel|undefined
@@ -25,5 +27,5 @@ export function useWakeLock(active:boolean){
       document.removeEventListener('visibilitychange',acquire)
       void lock?.release().catch(()=>{})
     }
-  },[active])
+  },[active,battery])
 }

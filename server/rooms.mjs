@@ -26,7 +26,7 @@ import { clearMedia, withdrawMedia } from './media.mjs'
 import { setCameo } from './dub.mjs'
 import { setPlaylist } from './intro.mjs'
 import { aimBeacon } from './beacon.mjs'
-import { tagBag } from './bags.mjs'
+import { retireBagRequests, tagBag } from './bags.mjs'
 import { crossMove, customGrid, refreshCrossRoles } from './cross.mjs'
 import { beginQuiz, configureCustom, customView, quizSpent, takeCustom } from './custom.mjs'
 import { addFriendCard, dealFriendCard, dropAuthor, friendView, removeFriendCards } from './friends.mjs'
@@ -810,7 +810,14 @@ export function waitForAnswer(room, player, droppedAt = Date.now()) {
 export function revealIfComplete(room) {
   if (room.phase !== 'play') return
   refreshPresence(room)
-  if (room.pausedAt != null || room.phase !== 'play') return
+  if (room.phase !== 'play') return
+  // A paused clock must not restore an offer after either phone drops.
+  if (room.game === 'bags') retireBagRequests(room)
+  if (room.game === 'table') {
+    if (tableSettled(room) && room.pausedAt == null) revealRound(room)
+    return
+  }
+  if (room.pausedAt != null) return
   if (room.game === 'potato') {
     if (room.pausedAt == null && (tooFewPlayers(room) || !replaceHolder(room))) revealRound(room)
     return
@@ -834,10 +841,6 @@ export function revealIfComplete(room) {
   }
   if (room.game === 'mosaic') {
     if (room.card.mosaic.tiles.every((piece, i) => piece === i)) revealRound(room)
-    return
-  }
-  if (room.game === 'table') {
-    if (tableSettled(room)) revealRound(room)
     return
   }
   if (!completesOnAnswers(room)) return
@@ -1567,7 +1570,7 @@ function perform(room, seat, { type, round, turnIndex, solved, guesser }) {
   }
   // Deal the next prompt without restarting the shared, extendable timer.
   const next = room.game === 'flip' ? nextFlipCard(room, player.id) : takeGuestPrompt(room, player.id) ?? takeCustom(room) ?? deal(room)
-  if (room.game === 'flip' && !next) {
+  if (!next) {
     turn.finished = true
     return revealRound(room)
   }

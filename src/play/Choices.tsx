@@ -6,6 +6,7 @@ import {difficultyLabels} from '../quizLevels'
 import {Hint, Prompt} from './controls'
 import {hidesStandings} from '../finale'
 import {lastWord} from './round'
+import {useReadTrivia} from './useReadTrivia'
 import './trivia.css'
 
 // Keep the same suspects in clue order even if their phones go offline.
@@ -73,6 +74,7 @@ function quizMoment(room:Props['room'],counts:number[],total:number){
 }
 
 export default function Choices({room,busy,action}:Props){
+  useReadTrivia(room)
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
   const quiz=room.game==='quiz'||room.game==='vault'

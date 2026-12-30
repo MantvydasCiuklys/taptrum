@@ -1,5 +1,5 @@
 import {ModalTitle} from '../Dialog'
-import {useLayoutEffect,useRef,useState} from 'react'
+import {useId,useLayoutEffect,useRef,useState} from 'react'
 import {ArrowRight, CheckCircle2, Lightbulb, Monitor, RotateCcw, Smartphone} from 'lucide-react'
 import {Round} from '../play/views'
 import {games,isTeam} from '../games'
@@ -123,6 +123,7 @@ export default function Rehearsal(props:Props){
 function Take({game,example,retry,launch,current,busy}:Props&{example:Example;retry:()=>void}){
   const [room,setRoom]=useState(()=>prepare(initial(game,example)))
   const [big,onTv]=useState(false)
+  const panes=useId()
   const ref=useRef<HTMLDivElement>(null)
   const guide=useRef<HTMLDivElement>(null)
   const result=room.phase==='reveal'
@@ -134,6 +135,16 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
   const step=[room.phase,room.round,room.stage,room.tale?.speaker].join('-')
   // Private hunches and notes stay with this listener from story to vote.
   const board=room.tale?[room.phase,room.round,room.tale.speaker].join('-'):step
+  // Rotating a tablet can bring both panes into view. Restore the phone’s
+  // action in the footer without remounting the board or losing drafts.
+  useLayoutEffect(()=>{
+    if(!big)return
+    const both=matchMedia('(min-width:991px)')
+    const sync=()=>{if(both.matches)onTv(false)}
+    sync()
+    both.addEventListener('change',sync)
+    return ()=>both.removeEventListener('change',sync)
+  },[big])
   useLayoutEffect(()=>{
     const dialog=ref.current?.closest('dialog')
     dialog?.scrollTo(0,0)
@@ -163,20 +174,21 @@ function Take({game,example,retry,launch,current,busy}:Props&{example:Example;re
       <div><span>{label}<span className="sample-cast"> · Sample players</span></span><ModalTitle>{games[game].title}</ModalTitle></div>
     </header>
     <div ref={guide} tabIndex={-1} className="sample-guide" role="status">{result?<CheckCircle2/>:<Lightbulb/>}
-      <p>{example.guide(room)}</p>{score&&<b>{actor.gain>0?'+':''}{actor.gain.toLocaleString()} {actor.gain===1?'pt':'pts'}</b>}
+      <p>{big?(result?'Everyone sees these results.':'Everyone sees this screen. Use your phone to play.'):example.guide(room)}</p>
+      {!big&&score&&<b>{actor.gain>0?'+':''}{actor.gain.toLocaleString()} {actor.gain===1?'pt':'pts'}</b>}
     </div>
     <div className="sample-switch" role="group" aria-label="Preview a screen">
-      <button aria-pressed={!big} title="Your phone" onClick={()=>onTv(false)}><Smartphone/>Your phone</button>
-      <button aria-pressed={big} title="Big screen" onClick={()=>onTv(true)}><Monitor/>Big screen</button>
+      <button aria-controls={panes+'-phone'} aria-pressed={!big} title="Your phone" onClick={()=>onTv(false)}><Smartphone/>Your phone</button>
+      <button aria-controls={panes+'-tv'} aria-pressed={big} title="Big screen" onClick={()=>onTv(true)}><Monitor/>Big screen</button>
     </div>
     <div className="sample-panes">
-      <section className="sample-pane tv-side">
+      <section className="sample-pane tv-side" id={panes+'-tv'}>
         <h3><Monitor/>Big screen</h3>
         <div className="sample-side match host">
           <Round key={step} room={sharedView(room)} busy={false} action={()=>{}}/>
         </div>
       </section>
-      <section className="sample-pane phone-side">
+      <section className="sample-pane phone-side" id={panes+'-phone'}>
         <h3><Smartphone/>Your phone{!result&&<span>Play here</span>}</h3>
         <div className="sample-side match player">
           <Round key={board} room={room} busy={false} action={action} onPracticeDraw={picture=>setRoom(r=>({...r,picture}))}/>

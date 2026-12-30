@@ -3,6 +3,7 @@ import {Check, Crown, Lock, RotateCcw, Target} from 'lucide-react'
 import {width,height,radius,hz,start,maxAngle,minPower,shoot,validShot,packShot,readShot} from '../../shared/bank.mjs'
 import Avatar,{avatarColors,avatarMarks} from '../Avatar'
 import {play} from '../sound'
+import {reduceMotion} from '../device'
 import type {Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
@@ -136,7 +137,7 @@ function Race({room,repeat,again}:{room:Room;repeat:boolean;again:()=>void}){
     // should show its result immediately, not restart the animation.
     const wait=repeat?130:(rink.launchAt??room.serverNow)-room.serverNow
     const last=Math.max(0,...lanes.map(p=>p.frames.length-1))
-    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduce=reduceMotion()
     return {lanes,wait,last,reduce,animate:!reduce&&last>0&&wait+last*1000/hz>0}
   })
   const {lanes,wait,last}=race

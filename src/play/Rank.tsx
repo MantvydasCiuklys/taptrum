@@ -1,4 +1,5 @@
 import {startOver} from './startOver'
+import {reduceMotion} from '../device'
 import {useLayoutEffect,useRef} from 'react'
 import {ArrowDown,ArrowRight,ArrowUp,Check,CheckCircle2,ChevronDown,ChevronUp,MessagesSquare,RotateCcw,Smartphone,Sparkles,TrendingUp} from 'lucide-react'
 import {itemArt,objectLabel} from '../../shared/shelf.mjs'
@@ -110,7 +111,7 @@ function Order({items,order,busy,edit}:OrderProps){
   const offsets=useRef(new Map<string,number>())
   // Move the items themselves, so the eye can follow both sides of a swap.
   useLayoutEffect(()=>{
-    if(!list.current||!edit||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return
+    if(!list.current||!edit||reduceMotion())return
     for(const row of list.current.querySelectorAll<HTMLLIElement>('li')){
       const key=row.dataset.item!
       const top=row.offsetTop

@@ -6,7 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
 import {retryQuickly} from './reconnect'
 import {markSending} from './sending'
-import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react'
+import { Accessibility, CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
@@ -43,6 +43,7 @@ import './farewell.css'
 const socket = import.meta.env.VITE_TRANSPORT === 'cloud' ? cloudSocket() : retryQuickly(io({autoConnect:false}))
 const TvReceiver=lazy(()=>import('./TvReceiver'))
 const HowTo=lazy(()=>import('./HowTo'))
+const DeviceControls=lazy(()=>import('./DeviceControls'))
 const GettingStarted=lazy(()=>import('./GettingStarted'))
 const Remote=lazy(()=>import('./Remote').then(mod=>({default:mod.Remote})))
 const RoomControls=lazy(()=>import('./RoomControls'))
@@ -82,7 +83,7 @@ const Farewell=lazy(()=>import('./Farewell'))
 const SaveGroup=lazy(()=>import('./SaveGroup'))
 
 let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
-type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|'recap'|null
+type Panel = 'join'|'otherRoom'|'playHere'|'help'|'device'|'exit'|'lobby'|'recap'|null
 
 const Browse=lazy(loadLibrary)
 
@@ -508,6 +509,7 @@ function App(){
         {host&&room&&!room.sharedPhone&&<Suspense fallback={null}><RoomControls room={room} action={action} busy={busy||offline}/></Suspense>}
         <HeaderTools compact={(!seated&&!restoring)||!!host||!!room?.errands}>
           <button className="head-help" onClick={()=>show('help')} aria-label="How to play" title="How to play"><CircleHelp/><span>How to play</span></button>
+          <button className="icon device-button" onClick={()=>show('device')} aria-label="Device settings" title="Device settings" aria-haspopup="dialog"><Accessibility/><span>Device settings</span></button>
           {room?.errands&&<Suspense fallback={null}><ErrandButton compact room={room} action={action} busy={busy||offline}/></Suspense>}
           <button className="icon mute" onClick={()=>sound.toggle()} aria-label={sfx?'Mute sound':'Enable sound'} title={sfx?'Mute sound':'Enable sound'}>{sfx?<Volume2/>:<VolumeX/>}<span>{sfx?'Mute sound':'Enable sound'}</span></button>
           {room?.me==='host'&&!room.tvConnected&&!room.sharedPhone&&<BackgroundMusic room={room}/>}
@@ -544,7 +546,11 @@ function App(){
       <ModalTitle>Tonight’s recap</ModalTitle>
       <Suspense fallback={<p role="status">Loading…</p>}><Tonight room={room}/></Suspense>
     </Modal>}
-    {panel&&panel!=='recap'&&(panel!=='otherRoom'||seated)&&<Modal close={()=>show(null)}>
+    {panel==='device'&&<Modal className="device-settings" close={()=>show(null)} pinned>
+      <ModalTitle>Device settings</ModalTitle>
+      <Suspense fallback={<p role="status">Loading controls…</p>}><DeviceControls/></Suspense>
+    </Modal>}
+    {panel&&panel!=='recap'&&panel!=='device'&&(panel!=='otherRoom'||seated)&&<Modal close={()=>show(null)}>
       {panel==='otherRoom'&&seated&&<>
         <ModalTitle>Join room {joinCode}?</ModalTitle>
         <p>You’re {host?'hosting':'in'} room {seated.code} in this tab. Open the invite in a new tab to keep both rooms connected.</p>

@@ -185,7 +185,7 @@
 .category-list button span{overflow-wrap:anywhere}
 .category-list button small{white-space:nowrap}
 
-/* All eight Flip It decks fit without a search box. */
+/* Keep the adult deck opt-in note visible alongside category search. */
 .flip-picker .flip-adult-note{text-align:center;margin:10px 0 0;font-size:14px}
 .flip-picker .category-tools{margin-top:0;min-height:40px}
 .flip-picker .category-list{margin-top:0}
@@ -194,8 +194,6 @@
 }
 @media(min-width:540px) and (max-height:500px){
   .flip-picker .flip-adult-note{grid-area:3/1;align-self:center;font-size:13px;margin:4px 0}
-  .flip-picker .category-tools{grid-area:1/2;margin-right:44px}
-  .flip-picker .category-list{grid-area:2/2/5/3}
   .compact-picker .category-tools{grid-area:1/2;margin-right:44px}
   .compact-picker .category-list{grid-area:2/2/5/3}
 }

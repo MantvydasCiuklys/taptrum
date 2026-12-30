@@ -2,6 +2,7 @@ import { lazy, Suspense, startTransition, useEffect, useLayoutEffect, useRef, us
 import {createPortal} from 'react-dom'
 import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X, Snowflake, Sparkles, Plus, UserRoundPlus,ShieldCheck,Play } from 'lucide-react'
 import {Picker} from './Picker'
+import {reduceMotion} from './device'
 import {GameTile,PreviewDetails} from './GameTile'
 import {bestWith} from './gameProfiles'
 import GameFinder from './GameFinder'
@@ -61,7 +62,7 @@ function BackToTop(){
   if(!visible)return null
   return <button className="return-to-top" onClick={()=>{
     document.querySelector<HTMLElement>('.library .searching-games input,.library .catalog:not(.searching-games) h1')?.focus({preventScroll:true})
-    window.scrollTo({top:0,behavior:window.scrollY>innerHeight*2||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    window.scrollTo({top:0,behavior:window.scrollY>innerHeight*2||reduceMotion()?'instant':'smooth'})
   }}><ArrowUp/>Back to top</button>
 }
 

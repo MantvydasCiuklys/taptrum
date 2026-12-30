@@ -41,7 +41,17 @@ export function alibiDeal(room) {
   return { stage:'memorize', incident, place, suspects, solo, facts }
 }
 
+// A connection drop keeps the seat reserved. Only an explicit departure
+// without a sealed statement makes the detectives’ predictions impossible.
+function missingSuspect({card,players}) {
+  return card.suspects.find(id => !players.some(p => p.id === id &&
+    (p.token !== null || (card.stage === 'interview' && p.answer !== undefined))))
+}
+
+export const alibiStranded = room => missingSuspect(room) !== undefined
+
 export function openAlibi({card,players}) {
+  if (missingSuspect({card,players})) return false
   const detectives = players.filter(p => !card.suspects.includes(p.id))
   const votes = card.facts.map((_,i) => detectives.filter(p => card.solo ? p.answer?.includes(String(i)) : p.answer === i).length)
   const ranked = shuffle(card.facts.map((fact,i) => ({...fact, count:votes[i]})))
@@ -49,7 +59,7 @@ export function openAlibi({card,players}) {
   // Separate option order makes calling out button numbers useless.
   card.hands = Object.fromEntries(card.suspects.map(id => [id,card.facts.map(f => shuffle([f.original,...f.decoys]))]))
   card.stage = 'interview'
-  return card.suspects.every(id => players.some(p => p.id === id && p.token !== null))
+  return true
 }
 
 export function submitAlibi({card}, player, value) {
@@ -63,6 +73,11 @@ export function submitAlibi({card}, player, value) {
 }
 
 export function scoreAlibi({card,players}) {
+  const interrupted = missingSuspect({card,players})
+  if (interrupted) {
+    card.result = { interrupted, complete:false, report:[], detectives:0 }
+    return
+  }
   const statements = {}
   const predictions = {}
   for (const player of players) {

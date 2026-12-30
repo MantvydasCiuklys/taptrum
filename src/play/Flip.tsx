@@ -245,7 +245,8 @@ function Guesser({room,busy,action}:Props){
   </section>
   const countdown=step==='countdown'
   const hint=manual?'Tap to score':tilt.status==='waiting'?'Checking motion…':tilt.status==='center'?'Return upright':'Tilt or tap'
-  const category=room.category==='Voices & accents'?'Do the voice or sound':room.category==='Actions'?'Act it out':room.category
+  const category=room.category==='Voices & accents'?'Do the voice or sound':room.category==='Actions'?'Act it out':
+    room.category==='Perfect pairs'?'Guess both':room.category==='Sayings'?'Guess the phrase':room.category
   return <section className={'flip-screen'+(room.practice?' demo':'')+(countdown?' counting':'')}>
     {countdown?<div className="flip-count">
       <span>Screen facing out</span>

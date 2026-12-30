@@ -34,7 +34,9 @@ function outlook(price:number,[low,high]:number[],unit?:number){
 function Price({room}:{room:Room}){
   const {price,buyer,tip,unit}=room.sale!
   const won=buyer===room.me
-  const label=won?'Your bid leads':buyer?nameOf(room,buyer)+' leads':'No bids yet'
+  const left=room.players.some(p=>p.id===buyer&&p.left)
+  const label=!buyer?'No bids yet':won?'Your bid leads':
+    nameOf(room,buyer)+(left?' left · Bid stands':' leads')
   const [low,high]=tip??[minValue,maxValue]
   return <div className="auction-current">
     <strong key={price}>{!unit&&<Coins/>}{bidLabel(price,unit)}</strong>
@@ -63,10 +65,10 @@ function BidControls({room,busy,action}:Props){
   return <div className="auction-raise">
     <p role="status">{myBid?'Outbid · Your last bid was '+amount(myBid,unit):
       unit?'Earn 100 pts per '+bidLabel(1,unit)+' of profit':'Raise the bid to'}</p>
-    <div>{bids.map(amount=>
-      <button key={amount} aria-label={'Bid '+(unit?dollars(amount,unit):amount+' coins')} disabled={busy}
-        onClick={()=>action({type:'answer',value:amount,round:room.round})}>
-        <strong>{!unit&&<Coins/>}{bidLabel(amount,unit)}</strong><small>+{bidLabel(amount-price,unit)}</small>
+    <div>{bids.map(bid=>
+      <button key={bid} aria-label={'Bid '+(unit?dollars(bid,unit):amount(bid))} disabled={busy}
+        onClick={()=>action({type:'answer',value:bid,round:room.round})}>
+        <strong>{!unit&&<Coins/>}{bidLabel(bid,unit)}</strong><small>+{bidLabel(bid-price,unit)}</small>
       </button>)}</div>
     <button className="secondary" disabled={busy}
       onClick={()=>action({type:'answer',value:0,round:room.round})}>Drop out of this lot</button>
