@@ -83,15 +83,16 @@ function Exhibit(props:Props){
   const artist=room.players.find(p=>p.id===room.frame?.artist)
   const mine=!host&&artist?.id===room.me
   const voted=!host&&room.answer!==undefined
-  const right=Object.values(room.answers??{}).filter(vote=>vote===room.correct).length
-  const voters=room.players.filter(p=>p.id!==artist?.id)
+  const votes=Object.values(room.answers??{})
+  const right=votes.filter(vote=>vote===room.correct).length
+  const voters=room.players.filter(p=>p.id!==artist?.id&&(!p.left||p.answered))
   const status=mine?'Your drawing is on show. No hints!':voted?'Vote locked in':
     host?'Which title was the artist given? Vote on your phone.':'Tap the title you think is real.'
   return <section className={'frame-show'+(reveal?' revealed':'')}>
     <figure>
       <div className="gilded">{strokes&&<Picture strokes={strokes}/>}</div>
       {artist&&<figcaption><Face player={artist} small/>
-        {reveal&&<span>{right?right+(right===1?' person':' people')+' spotted it':'Fooled everyone'}</span>}
+        {reveal&&<span>{right?right+(right===1?' person':' people')+' spotted it':votes.length?'Fooled everyone':'No votes'}</span>}
       </figcaption>}
     </figure>
     <div className="curio frame-titles">

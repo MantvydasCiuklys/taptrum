@@ -127,18 +127,19 @@
   }
   .dinner-board li{width:21%}
   .dinner-board.crowded{height:clamp(374px,112cqi,462px);--chair:clamp(35px,10.9cqi,44px)}
-  .dinner-board.crowded li{width:23.5%;left:var(--tall-x);top:var(--tall-y)}
+  .dinner-board.crowded li{width:25.5%;left:var(--tall-x);top:var(--tall-y)}
   .dinner-board.crowded .dinner-top{inset:calc(10% - var(--rim-offset)) 13% calc(10% + var(--rim-offset))}
   .dinner-board button{gap:3px}
   .dinner-chair{border-width:2px}
   .dinner-name{padding:2px 4px}
+  .dinner-board:not(.seat-list) .dinner-surname{display:none}
   .dinner-top svg.lucide{margin-bottom:2px}
   .dinner-secret,.dinner-requests{padding:11px 13px}
   .dinner-controls button{font-size:15px}
 }
 @container dinner (max-width:340px){
   .dinner-board:not(.crowded) li{width:23%}
-  .dinner-name{padding-inline:2px}
+  .dinner-name{padding-inline:1px;letter-spacing:-.037em}
   .dinner-requests>div>div{gap:5px}
   .dinner-requests button{padding:0 8px;font-size:13px}
   .dinner-requests .avatar{display:none}
@@ -219,6 +220,12 @@
   .dinner-pending .dinner-preview b{font-size:14px}
 }
 @media(orientation:landscape){
+  .room.host .dinner:has(.dinner-outcome) .dinner-board .dinner-name{
+    white-space:normal;line-height:1.1;text-wrap:balance;padding-inline:1px;letter-spacing:-.04em
+  }
+  .room.host .dinner:has(.dinner-outcome) .dinner-board.crowded li{
+    width:var(--rim-width)
+  }
   .tv-game .room.host .dinner:has(.dinner-outcome){grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
   .tv-game .dinner .dinner-outcome>div{grid-template-columns:minmax(0,1fr)}
   .tv-game .dinner .dinner-outcome article{padding:9px 13px}
@@ -234,6 +241,6 @@
   }
   .tv-game .dinner:has(.dinner-outcome) .dinner-board{min-height:386px;--chair:46px}
   .tv-game .dinner:has(.dinner-outcome) .dinner-board.crowded .dinner-name{font-size:17px}
-  .tv-distance .tv-game .dinner:has(.dinner-outcome) .dinner-board .dinner-name{font-size:19px}
+  .tv-distance .tv-game .dinner:has(.dinner-outcome) .dinner-board:not(.crowded) .dinner-name{font-size:18px}
   .tv-distance .tv-game .dinner .dinner-outcome article span{font-size:20px}
 }

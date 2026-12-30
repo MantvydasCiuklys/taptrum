@@ -4,7 +4,8 @@ import type {Game,Room} from './protocol'
 export type QuizCard = {question:string;choices:string[];correct:number}
 export type SecretCard = {word:string;category:string;other?:string}
 export type CustomCard = string | QuizCard | SecretCard
-export type CustomPack = {mode:'only'|'mix';count:number;cards?:CustomCard[];remaining?:number;used?:number[];builtinNext?:boolean;paired?:boolean;progressId?:string}
+export type CustomPack = {mode:'only'|'mix';count:number;cards?:CustomCard[];remaining?:number;used?:number[];builtinNext?:boolean;paired?:boolean;
+  progressId?:string;progressStep?:number;pending?:boolean}
 export type FullPack = CustomPack & {cards:CustomCard[]}
 export type SavedPack = FullPack & {name:string;game:Game}
 export type PreparedPack = Pick<FullPack,'mode'|'cards'> & {progress?:{id:string;used:number[];builtinNext:boolean}}
@@ -117,6 +118,7 @@ function collection(game:Game){
       const pack:SavedPack={...makePack(game,item.mode,item.cards),game,name:clean(item.name)}
       if(game==='quiz'&&typeof item.progressId==='string'&&/^[0-9a-f]{32}$/.test(item.progressId)&&validIndices(item.used,pack.count)){
         pack.progressId=item.progressId
+        if(Number.isSafeInteger(item.progressStep)&&item.progressStep>0)pack.progressStep=item.progressStep
         pack.used=item.used
         pack.builtinNext=item.builtinNext===true
       }
@@ -150,6 +152,7 @@ export function preparePack(game:Game,pack:FullPack,saved:SavedPack|undefined,re
   // Only the newest room may advance this local copy. A stale lobby in
   // another tab cannot move its progress back when a player reconnects.
   current.progressId=progressId()
+  delete current.progressStep
   current.used??=[]
   writeLibrary(game,library)
   ready.progress={id:current.progressId,used,builtinNext:resume&&!!current.builtinNext}
@@ -158,11 +161,19 @@ export function preparePack(game:Game,pack:FullPack,saved:SavedPack|undefined,re
 
 export function rememberQuizPack(room:Room){
   const pack=room.custom
-  if(room.game!=='quiz'||room.family||!pack?.progressId||!validIndices(pack.used,pack.count)||!pack.used.length)return
+  if(room.game!=='quiz'||room.family||!pack?.progressId||!validIndices(pack.used,pack.count))return
   const library=readLibrary('quiz')
   const saved=library.find(item=>item.progressId===pack.progressId&&item.count===pack.count&&item.mode===pack.mode)
-  if(!saved||JSON.stringify(saved.used)===JSON.stringify(pack.used)&&saved.builtinNext===pack.builtinNext)return
-  saved.used=pack.used
+  if(!saved||!pack.progressStep||pack.progressStep<=(saved.progressStep??0))return
+  const used=pack.used.slice()
+  if(pack.pending){
+    const index=saved.cards.findIndex(card=>typeof card==='object'&&'question' in card&&card.question===room.prompt)
+    if(index<0||used.includes(index))return
+    used.push(index)
+  }
+  if(!used.length)return
+  saved.used=used
+  saved.progressStep=pack.progressStep
   saved.builtinNext=!!pack.builtinNext
   try{writeLibrary('quiz',library)}
   catch{return 'Couldn’t save pack progress on this device. You can keep playing in this room.'}

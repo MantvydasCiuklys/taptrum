@@ -1,16 +1,18 @@
 import { instruments, styleFor } from '../shared/music.mjs'
+import { customLimits } from '../shared/custom.mjs'
 import { liftPayout } from '../shared/lift.mjs'
 import { sellLots, validBid } from '../shared/bids.mjs'
 import { results as shotResults, validShot } from '../shared/bank.mjs'
 import { moodPoints } from '../shared/mood.mjs'
 import { estimatePoints } from '../shared/estimate.mjs'
 import { flipPlayer } from './flip.mjs'
+import { sketchAdvice } from './sketch.mjs'
 import { nextTurnIndex } from './pacing.mjs'
 import { canJudge, finishDebate, playoffView, scorePlayoff } from './social-rounds.mjs'
 export { identityView } from './identity.mjs'
 import { dubBallot, setEffect } from './dub.mjs'
 import { shuffle } from './deal.mjs'
-import { phraseKey, sameAnswer, sameIdea, sameWord, solvesWord } from './guessing.mjs'
+import { phraseKey, sameAnswer, sameIdea, solvesWord } from './guessing.mjs'
 import { check, cleanText } from './validation.mjs'
 
 // Rules for the games too small to need a module of their own. Views return
@@ -26,7 +28,7 @@ export function drawView(room, seat, reveal) {
     prompt: '', stage: card.stage, drawer, guesses, ...(mine ? { drawWords: card.options } : {}),
   }
   return {
-    prompt: '', drawer, guesses,
+    prompt: '', drawer, guesses, ...sketchAdvice(room, seat),
     ...(reveal || mine ? { word: card } : {}),
     ...(shown ? { posterOK: room.posterOK === true } : {}),
     ...(shown && mine && room.strokes.length ? { cameoOK: !!room.cameoOK } : {}),
@@ -158,7 +160,8 @@ export function bankScore({ card, players }) {
   const shots = shotResults(card, Object.fromEntries(players.map(p => [p.id, p.answer])))
   // Devices can recreate the motion from two integers. The server's
   // rounded distances and ties are final, even across browser engines.
-  card.ranking = shots.map(({ id, distance, closest, gain }) => ({ id, distance, closest, gain }))
+  card.ranking = shots.map(({ id, distance, closest, gain, star }) =>
+    ({ id, distance, closest, gain, ...(star ? { star } : {}) }))
   for (const p of players) p.gain = shots.find(s => s.id === p.id)?.gain ?? 0
 }
 
@@ -260,7 +263,7 @@ export function imposterView({ card }, seat, reveal) {
 export function imposterSubmit({ card }, player, value) {
   if (card.stage === 'steal') {
     check(player.token !== null && player.id === card.lastGuess?.id, 'Only the imposter who was caught can guess now.')
-    check(cleanText(value, 40), 'Enter a guess of up to 40 characters.')
+    check(cleanText(value, customLimits.imposter), `Enter a guess of up to ${customLimits.imposter} characters.`)
     return
   }
   check(card.stage === 'vote', 'Wait for voting to start.')
@@ -297,13 +300,22 @@ export function imposterEligible({ card }, player) {
   return player.token !== null && (card.stage === 'steal' ? player.id === card.lastGuess?.id : card.speakers.includes(player.id))
 }
 
+// Some pairs, such as alligator and crocodile, are synonyms for drawing
+// games but distinct answers here. Prefer the group's exact word over
+// a broad alias. Repeating the imposter's own word never counts.
+function namesGroupWord(text, { word, other }) {
+  if (!text || text.toLowerCase() === other?.toLowerCase()) return false
+  if (text.toLowerCase() === word.toLowerCase()) return true
+  if (!solvesWord(text, word)) return false
+  if (!other || !solvesWord(text, other)) return true
+  return phraseKey(text) === phraseKey(word) && phraseKey(text) !== phraseKey(other)
+}
+
 export function imposterScore(room) {
   const { card, players } = room
   if (card.votes) {
-    const text = cleanText(players.find(p => p.id === card.lastGuess?.id)?.answer, 40)
-    card.lastGuess = { ...card.lastGuess, ...(text && !room.family ? { text } : {}), right: !!text && solvesWord(text, card.word) &&
-      // With close words, repeating their own word proves nothing.
-      !(card.other && sameWord(text, card.other)) }
+    const text = cleanText(players.find(p => p.id === card.lastGuess?.id)?.answer, customLimits.imposter)
+    card.lastGuess = { ...card.lastGuess, ...(text && !room.family ? { text } : {}), right: namesGroupWord(text, card) }
     for (const p of players) p.answer = card.votes[p.id]
   }
   const stolen = card.lastGuess?.right

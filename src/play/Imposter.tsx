@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import {customLimits} from '../../shared/custom.mjs'
 import {usePeek} from './usePeek'
 import { Eye, EyeOff, Fingerprint, KeyRound, ScanSearch, Send, Sparkles } from 'lucide-react'
 import { Face,type Props } from '../players'
@@ -70,7 +71,7 @@ function LastGuess(props:Props){
     {room.answer!==undefined?<Hint positive label={'Your guess: '+room.answer}/>:<>
       <p className="phone-help">{room.closeWords?'You had the odd word, '+room.word+'. What did everyone else have?':room.duo?'Name the secret word to win 500 points for each imposter.':'Name the secret word to take 500 points.'}</p>
       <form className="guess" onSubmit={e=>{e.preventDefault();send()}}>
-        <input value={draft} maxLength={40} placeholder="The word was…" aria-label="Your guess" autoComplete="off" enterKeyHint="send" autoCorrect="off"
+        <input value={draft} maxLength={customLimits.imposter} placeholder="The word was…" aria-label="Your guess" autoComplete="off" enterKeyHint="send" autoCorrect="off"
           onChange={e=>edit(e.target.value)}/>
         <button className="primary" aria-label="Submit guess" disabled={busy||!text}><Send/></button>
       </form>

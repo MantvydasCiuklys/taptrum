@@ -36,7 +36,9 @@ export function contribute(room, seat, action) {
     check(action.type === 'answer' && action.stage === 'caption', 'The stage changed. Add a caption.')
     const text = cleanText(action.value, 80)
     check(/[^\p{Cf}\p{Mn}\s]/u.test(text), 'Write a caption of up to 80 characters.')
-    chain.push({ id: seat.id, text })
+    // A caption's public leg lets its author match a private prediction
+    // when the gallery reaches it, even if an earlier step was skipped.
+    chain.push({ id: seat.id, text, leg: room.round })
   }
   seat.answer = true
 }
@@ -111,13 +113,16 @@ export function relayView(room, seat) {
   view.stage = card.stage
   // Once a contribution is locked, subsequent progress updates only need
   // readiness flags, not another copy of a potentially large drawing.
-  if (seat === room.host || seat.answer !== undefined) return view
+  if (seat === room.host) return view
   const chain = assignment(room, seat)
   // If a leg timed out, reuse the latest matching contribution. When no
   // drawing exists, a writer can improvise from the last text instead.
-  if (card.stage === 'sketch') view.prompt = chain.findLast(entry => entry.text).text
-  else {
+  if (card.stage === 'sketch') {
+    if (seat.answer === undefined) view.prompt = chain.findLast(entry => entry.text).text
+  } else {
     const sketch = chain.findLast(entry => entry.picture)
+    if (sketch && sketch.id !== seat.id) view.guessArtist = true
+    if (seat.answer !== undefined) return view
     view.picture = sketch ? unpackSketch(sketch.picture) : []
     if (!sketch) view.prompt = chain.findLast(entry => entry.text).text
   }

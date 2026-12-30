@@ -34,14 +34,16 @@ const matchOptions=[{low:0,high:0,label:'Just me'},{low:1,high:1,label:'A match'
 function Writing(props:Props&{pick?:Prediction;choose:(pick?:Prediction)=>void}){
   const {room}=props
   const guessers=room.echo!.guessers
-  const others=names(room,guessers)
+  const players=room.players.filter(p=>!p.left||p.answered)
+  const writers=players.filter(p=>!guessers.includes(p.id))
+  const active=players.filter(p=>guessers.includes(p.id))
+  const others=names(room,active.map(p=>p.id))
   if(room.me==='host')return <>
-    <div className="echo-guessers">{crew(room,guessers).map(p=><Face key={p.id} player={p}/>)}</div>
+    <div className="echo-guessers">{active.map(p=><Face key={p.id} player={p}/>)}</div>
     <Prompt title={'Write one word to help '+others} caption="Everyone else"/>
-    <p className="lead">Matching clues cancel out. Be helpful, but not obvious.</p>
-    <Responses room={{...room,players:room.players.filter(p=>!guessers.includes(p.id))}}/>
+    <p className="lead">Matching clues cancel out. Try a less obvious connection.</p>
+    <Responses room={{...room,players:writers}}/>
   </>
-  const writers=room.players.filter(p=>!guessers.includes(p.id))
   const guessing=guessers.includes(room.me)
   const waiting=<>
     {guessing&&<p className="echo-progress" role="status">{writers.filter(p=>p.answered).length} of {writers.length} clues in</p>}
@@ -57,7 +59,7 @@ function Writing(props:Props&{pick?:Prediction;choose:(pick?:Prediction)=>void})
   return <>
     <Prompt title={room.word??''} caption="Secret word"/>
     {room.answer!==undefined?<><Hint positive label={'You sent “'+room.answer+'”'}/>
-      <p className="phone-help">Stay quiet while {others} {guessers.length===1?'guesses':'guess'}.</p>{waiting}</>:<>
+      <p className="phone-help">Stay quiet while {others} {active.length>1?'guess':'guesses'}.</p>{waiting}</>:<>
       <p className="phone-help">Give {others} a one-word clue. If someone else writes it too, both vanish.</p>
       <Entry {...props} label="One-word clue" button="Send clue" limit={clueLimit}/>
     </>}
@@ -79,10 +81,11 @@ function Guessing(props:Props){
   const {room,action,busy}=props
   const {guessers,clues,echoed}=room.echo!
   const guesser=guessers.includes(room.me)
-  const others=names(room,guessers)
+  const active=crew(room,guessers).filter(p=>!p.left||p.answered)
+  const others=names(room,active.map(p=>p.id))
   const title=!clues.length?'Every clue vanished!':guesser?'What’s the word?':room.word??'What’s the word?'
   return <>
-    <Prompt title={title} caption={guesser?'Your turn':'Quiet, '+others+(guessers.length>1?' are':' is')+' guessing'}/>
+    <Prompt title={title} caption={guesser?'Your turn':'Quiet, '+others+(active.length>1?' are':' is')+' guessing'}/>
     <Clues room={room}/>
     {guesser&&(room.answer!==undefined?<Hint positive label={room.answer===''?'You passed':'Your guess: '+room.answer}/>:<>
       {!clues.length&&<p className="phone-help">Take a wild guess or pass.</p>}

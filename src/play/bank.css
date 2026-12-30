@@ -25,6 +25,7 @@
 .bank-info .bank-bonus,.bank-info>p[role=status]{color:var(--lime);margin-top:16px;font-weight:600}
 .bank-power{display:block;width:100%;margin:20px 0 5px;cursor:pointer}
 .bank-power span{justify-content:space-between;font-size:16px;font-weight:600}
+.bank-power small{color:#c3c7cf;font-size:14px;font-weight:540}
 .bank-power strong{color:var(--lime);font-size:17px}
 .bank-power input[type=range]{
   appearance:none;display:block;width:100%;height:44px;border:none;padding:0;margin:0;cursor:pointer;
@@ -52,8 +53,16 @@
 }
 .bank-ranks button[aria-pressed=true]{border-color:#d2ff54ba;background:#d2ff5414}
 .bank-ranks b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tv-game .bank-ranks b,.match.player:has(.bank-shot) .my-score .face .name{
+  white-space:normal;line-height:1.12;overflow-wrap:anywhere;text-align:left
+}
 .bank-ranks strong{margin-left:auto;color:var(--text);font-size:14px;font-weight:600;white-space:nowrap}
 .bank-ranks button>svg{width:16px;color:var(--lime)}
+.bank-ranks button>.bank-star,.bank-shot .bank-star{color:#ffcf62;fill:#ffcf62}
+.bank-info h1 .bank-star{display:inline-flex;align-items:center;gap:7px}
+.bank-info .bank-star svg{width:1em;height:1em;fill:currentColor;vertical-align:-.1em}
+.bank-info>p.bank-analysis[role=status]{display:block;margin-top:5px;color:#e4e9f4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bank-analysis .bank-star{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;margin-left:8px;font-weight:620;white-space:nowrap}
 .bank-review{justify-content:space-between;margin-top:12px;gap:10px;font-size:13px;color:var(--text);text-align:left}
 .bank-review button{font-size:14px;padding-inline:12px}
 .bank-review button svg{width:16px}

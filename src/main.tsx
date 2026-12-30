@@ -371,7 +371,8 @@ function App(){
       }else if(next.me==='host'||next.hosting){
         rememberHost()
         savePlayed(next.history)
-        if(next.custom?.progressId&&next.custom.used?.length&&prev?.phase!==next.phase){
+        if(next.custom?.progressId&&(next.custom.pending||next.custom.used?.length)&&
+          (prev?.phase!==next.phase||prev.round!==next.round||prev.gameInstance!==next.gameInstance||prev.replacement!==next.replacement)){
           void import('./customData').then(({rememberQuizPack})=>{
             const warning=rememberQuizPack(next)
             if(warning)setNotice(warning)

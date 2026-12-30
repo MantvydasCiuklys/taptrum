@@ -8,6 +8,52 @@
   width:100%;margin:16px auto 0;display:block
 }
 .relay-entry textarea:focus{border-color:var(--accent);outline:none}
+.relay-entry .relay-predict-open{
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  margin:6px auto 0;min-height:44px;color:var(--accent);font-size:15px
+}
+.relay-predict-open svg,.relay-prediction svg{width:18px;height:18px}
+.relay-predict:not(dialog){margin:22px auto 0;max-width:550px}
+.relay-predict h2{font-size:23px}
+.relay-predict p{font-size:15px;line-height:1.38;margin:8px auto 14px;text-wrap:balance}
+.relay-picks{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.relay-picks button{
+  justify-content:flex-start;min-width:0;min-height:52px;text-align:left;gap:6px;
+  padding:8px 10px;border:1px solid var(--line);border-radius:13px;background:var(--panel)
+}
+.relay-picks .face{min-width:0;gap:7px;flex:1;font-size:15px}
+.relay-picks .face .name{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.relay-picks button[aria-pressed=true]{background:#ffcc6814;color:var(--accent);border-color:var(--accent)}
+.relay-picks button>svg.lucide{width:16px;height:16px}
+.relay-prediction{
+  display:flex;align-items:center;justify-content:center;gap:6px;margin:16px auto 0;
+  font-size:16px;line-height:1.36;color:var(--accent);text-wrap:balance
+}
+.relay-prediction.right{color:var(--lime)}
+@media(max-width:400px){
+  .relay-picks{grid-template-columns:minmax(0,1fr)}
+  .relay-picks button{padding-block:6px;min-height:47px}
+}
+@media(max-height:680px){
+  .match.player .gameplay:has(.relay-entry textarea){margin-block:15px 10px}
+  .match.player .relay-entry:has(textarea) .question{margin-bottom:9px}
+  .match.player .relay-entry:has(textarea) h1{font-size:23px}
+  .match.player .relay-entry textarea{font-size:16px;min-height:62px;padding:9px 11px;margin-top:9px}
+  .match.player .relay-entry textarea+.primary{margin-top:9px}
+  .match.player .relay-entry .relay-predict-open{margin-block:0}
+  .match.player .relay-entry:has(textarea)>p{margin-top:4px}
+}
+@media(min-width:540px) and (max-width:960px) and (max-height:480px){
+  .match.player .relay-entry:has(textarea):has(canvas){
+    display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);align-items:center;column-gap:14px;
+    max-width:none
+  }
+  .match.player .relay-entry:has(textarea) .sketch-board{grid-area:1/1/6/2}
+  .match.player .relay-entry:has(textarea) .question{margin:0}
+  .match.player .relay-entry:has(textarea) h1{font-size:18px}
+  .match.player .relay-entry:has(textarea)>p{display:none}
+  .match.player .relay-entry .relay-predict-open{font-size:14px}
+}
 .gallery-frame,.page-gallery,.fragment>div{display:flex;align-items:center;justify-content:center;gap:19px}
 .gallery-frame{width:min(100%,1080px);min-height:min(350px,38vh);margin:auto}
 .fragment{flex:1;min-width:0;max-width:min(540px,72vh);text-align:center}

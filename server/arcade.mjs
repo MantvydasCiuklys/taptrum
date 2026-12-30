@@ -1,6 +1,6 @@
-import { signals } from '../shared/signals.mjs'
+import { signalRound, backupCall } from './signal.mjs'
 import { timingPoints } from '../shared/estimate.mjs'
-import { randomInt, shuffle } from './deal.mjs'
+import { randomInt } from './deal.mjs'
 import { check } from './validation.mjs'
 
 const targets = Array.from({ length: 58 }, (_, i) => 2400 + 100 * i)
@@ -40,22 +40,7 @@ export function arcadeDeal(room) {
   }
   if (room.game === 'interval') return { targetMs: nextTarget(room) }
 
-  // A single shuffled ring gives every participant one instruction to give
-  // and one to receive. A lone remaining player cannot call themselves.
-  const active = room.players.filter(p => p.socket || p.connected)
-  if (active.length < 2) return { calls: [] }
-  const order = shuffle(active.map(p => p.id))
-  const symbols = shuffle(signals)
-  const calls = order.map((from, i) => {
-    const next = (i + 1) % order.length
-    const symbol = symbols[i]
-    // The grid belongs to the recipient. Omit their outgoing instruction
-    // so they won't mistake what they are saying for what they need to tap.
-    const decoys = signals.filter(name => name !== symbol && name !== symbols[next])
-    const choices = shuffle([symbol, ...shuffle(decoys).slice(0, 5)])
-    return { from, to: order[next], symbol, choices }
-  })
-  return { calls }
+  return signalRound(room)
 }
 
 function callResults({ card, players }) {
@@ -76,8 +61,11 @@ export function arcadeView(room, seat, reveal) {
   if (reveal) return { team, calls: callResults(room) }
   const outgoing = room.card.calls.find(c => c.from === seat.id)
   const incoming = room.card.calls.find(c => c.to === seat.id)
-  if (!outgoing || !incoming) return { team }
-  return { team, call: { id: outgoing.to, symbol: outgoing.symbol }, choices: incoming.choices }
+  const { signalMode } = room.card
+  if (!outgoing || !incoming) return { team, signalMode }
+  const cover = backupCall(room, seat)
+  return { team, signalMode, call: { id: outgoing.to, symbol: outgoing.symbol }, choices: incoming.choices,
+    ...(cover ? { backupCall: cover } : {}) }
 }
 
 export function arcadeSubmit(room, player, value) {
@@ -91,7 +79,7 @@ export function arcadeSubmit(room, player, value) {
   }
   const incoming = room.card.calls.find(c => c.to === player.id)
   check(incoming, 'You can join the next round.')
-  check(Number.isInteger(value) && value >= 0 && value < incoming.choices.length, 'Choose a symbol.')
+  check(Number.isInteger(value) && value >= 0 && value < incoming.choices.length, 'Choose a signal.')
 }
 
 export function arcadeScore(room) {

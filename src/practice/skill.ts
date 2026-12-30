@@ -235,7 +235,7 @@ export const skill:Examples={
       team:{hits:0,total:0,perfect:0},
     },
     guide:room=>room.phase==='play'?'Read your cue to Maya. Jo calls to you, “Tap Pizza!”'
-      :room.team?.perfect?'You heard Jo and Maya heard you. All four signals landed!'
+      :room.team?.perfect?'All four signals landed! Later calls add a color or a second symbol.'
       :'Jo called Pizza for you. Maya got your Ghost signal.',
     move(room,move){
       if(move.type!=='answer'||typeof move.value!=='number')return

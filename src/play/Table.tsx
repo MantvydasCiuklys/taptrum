@@ -12,6 +12,16 @@ function name(room:Room,id:string){
   return room.players.find(p=>p.id===id)?.name??'Guest'
 }
 
+// The narrow rim can use first names, provided they identify one seat.
+// The list, request and accessible label always use the full name.
+function rimName(room:Room,player:Player){
+  if(player.id===room.me)return 'You'
+  const first=player.name.split(' ')[0]
+  if(first===player.name||room.players.some(p=>p.id!==player.id&&
+    p.name.split(' ')[0].toLowerCase()===first.toLowerCase()))return player.name
+  return <>{first}<span className="dinner-surname">{player.name.slice(first.length)}</span></>
+}
+
 function objective(room:Room,goal:TableGoal){
   const pair=goal.pair.includes(room.me)?
     'You and '+name(room,goal.pair.find(id=>id!==room.me)!):
@@ -85,7 +95,8 @@ function place(i:number,total:number):CSSProperties{
   }
   const [x,y]=at((i+Math.ceil(top/2))%total)
   const [u,v]=at(i)
-  return {'--seat-x':x+'%','--seat-y':y+'%','--tall-x':100-v+'%','--tall-y':u+'%'} as CSSProperties
+  return {'--seat-x':x+'%','--seat-y':y+'%','--tall-x':100-v+'%','--tall-y':u+'%',
+    '--rim-width':(y===50||top<5?20:16)+'%'} as CSSProperties
 }
 
 type SeatProps={
@@ -150,7 +161,7 @@ function Seats({room,selected,busy,available,choose}:SeatProps){
                 <Avatar index={p.avatar}/>
                 {Badge&&<span className="dinner-badge"><Badge/></span>}
               </span>
-              <span className="dinner-name">{mine?'You':p.name}
+              <span className="dinner-name">{rimName(room,p)}
                 {rows&&<small>Between {before} and {after}</small>}
               </span>
             </button>

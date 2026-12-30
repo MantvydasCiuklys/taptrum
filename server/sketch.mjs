@@ -2,6 +2,7 @@ import { randomInt, shuffle, take } from './deal.mjs'
 import { takeCustom } from './custom.mjs'
 import { takeGuestPrompt } from './guestCards.mjs'
 import { promptKey } from '../shared/guestCards.mjs'
+import { sketchTips } from '../shared/sketchTips.mjs'
 import { check } from './validation.mjs'
 
 function builtin(room, word) {
@@ -71,4 +72,31 @@ export function chooseSketch(room, index = randomInt(room.card.options.length)) 
     room.card = word
   } else builtin(room, word)
   room.extensions = 0
+}
+
+export function suggestTechnique(room, player, { round, index }) {
+  check(room.game === 'draw' && room.phase === 'play' && typeof room.card === 'string' &&
+    room.round === round && room.endAt > Date.now(), 'That sketch has ended.')
+  check(room.players.includes(player) && player.token !== null && player.id !== room.drawer && player.answer === true,
+    'Solve the word before helping the artist.')
+  check(Number.isInteger(index) && index >= 0 && index < sketchTips.length, 'Choose a drawing tip.')
+  const tips = room.sketchTips ??= {}
+  check(!Object.hasOwn(tips, player.id), 'Your tip is already in.')
+  tips[player.id] = index
+}
+
+export function sketchAdvice(room, seat) {
+  if (room.phase !== 'play' || !room.sketchTips) return {}
+  if (seat.id !== room.drawer) {
+    const sent = room.sketchTips[seat.id]
+    return sent === undefined ? {} : { sentTip: sent }
+  }
+  // Only the artist gets the leading suggestion. Break ties with the most
+  // recent tip, without exposing who proposed it or listing past choices.
+  const counts = sketchTips.map(() => 0)
+  let index = 0
+  for (const tip of Object.values(room.sketchTips)) {
+    if (++counts[tip] >= counts[index]) index = tip
+  }
+  return { artistTip: { index, count: counts[index] } }
 }

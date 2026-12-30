@@ -1,6 +1,7 @@
 import {useRef, useState} from 'react'
-import {ArrowRight, ChevronLeft, ChevronRight, FastForward, Images, Send, SkipBack} from 'lucide-react'
+import {ArrowRight, Check, ChevronLeft, ChevronRight, FastForward, Images, ScanSearch, Send, SkipBack} from 'lucide-react'
 import {LocalDrawing,Picture} from '../Drawing'
+import {Modal,ModalTitle} from '../Dialog'
 import {Face,type Props} from '../players'
 import type {ChainEntry,Stroke} from '../protocol'
 import {Responses} from './Responses'
@@ -10,6 +11,66 @@ import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
 import {StoryPrint} from './SketchPosters'
 import './relay.css'
+
+// A caption writer can try to recognize the artist. Only the writer's
+// tab remembers the guess. It never receives the artist before the reveal.
+const storage='taptrum-relay-guesses'
+type Picks={key:string;byLeg:Record<number,string>}
+let memory:Picks|undefined
+function predictions(room:Props['room']):Picks{
+  const key=[room.code,room.gameInstance,room.me].join('.')
+  if(memory?.key===key)return memory
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(storage)??'null')
+    if(saved?.key===key&&saved.byLeg&&typeof saved.byLeg==='object')return saved
+  }catch{}
+  return {key,byLeg:{}}
+}
+
+function ArtistGuess({room,sent=false}:Pick<Props,'room'>&{sent?:boolean}){
+  const [open,show]=useState(false)
+  const [pick,choose]=useState(()=>predictions(room).byLeg[room.round])
+  const selected=room.players.find(p=>p.id===pick)
+  function select(id:string){
+    const before=predictions(room)
+    const next=id===pick?'':id
+    memory={...before,byLeg:{...before.byLeg,[room.round]:next}}
+    try{sessionStorage.setItem(storage,JSON.stringify(memory))}catch{}
+    choose(next)
+    show(false)
+  }
+  const choices=<>
+    <p>Just for fun. Only you’ll see your guess in the gallery.</p>
+    <div className="relay-picks" role="group" aria-label="Guess the artist">
+      {room.players.filter(p=>p.id!==room.me).map(p=>
+        <button key={p.id} type="button" aria-pressed={p.id===pick} onClick={()=>select(p.id)}>
+          <Face player={p} small/>{p.id===pick&&<Check/>}
+        </button>)}
+    </div>
+  </>
+  if(sent)return <section className="relay-predict"><h2>Who drew it?</h2>{choices}</section>
+  return <>
+    <button type="button" className="text-button relay-predict-open" aria-haspopup="dialog"
+      onClick={()=>show(true)}><ScanSearch/>{selected?'Your guess · '+selected.name:'Who drew it? Make a guess'}</button>
+    {open&&<Modal pinned close={()=>show(false)} className="relay-predict">
+      <ModalTitle>Who drew it?</ModalTitle>{choices}
+    </Modal>}
+  </>
+}
+
+function ArtistResult({room,step,chain}:{room:Props['room'];step:number;chain:ChainEntry[]}){
+  const entry=chain[step]
+  if(!entry?.leg||!entry.text||entry.id!==room.me)return null
+  const id=predictions(room).byLeg[entry.leg]
+  const artist=chain.slice(0,step).reverse().find(item=>item.strokes)?.id
+  const actual=room.players.find(p=>p.id===artist)
+  const guessed=room.players.find(p=>p.id===id)
+  if(!actual||!guessed)return null
+  return <p role="status" className={'relay-prediction'+(id===artist?' right':'')}>
+    {id===artist?<><Check/>You recognized {actual.name}’s sketch!</>:
+      <>You picked {guessed.name}. {actual.name} drew this one.</>}
+  </p>
+}
 
 function RelayEntry({room,action,busy}:Props){
   const key=[room.code,room.me,room.gameInstance,room.round].join('.')
@@ -26,7 +87,8 @@ function RelayEntry({room,action,busy}:Props){
   useLastCall(room,answered,send)
   if(answered)return <>
     <Hint positive label={sketch?'Sketch sent':'Caption sent'}/>
-    <p className="phone-help">Keep it a secret! Wait for everyone to finish.</p>
+    {room.guessArtist?<ArtistGuess room={room} sent/>:
+      <p className="phone-help">Keep it a secret! Wait for everyone to finish.</p>}
   </>
   return <form className="relay-entry" onSubmit={e=>{e.preventDefault();send()}}>
     {sketch?<>
@@ -44,6 +106,7 @@ function RelayEntry({room,action,busy}:Props){
     <button className="primary" disabled={busy||(sketch?!ink:!text.trim())}>
       Send {sketch?'sketch':'caption'}<Send/>
     </button>
+    {room.guessArtist&&<ArtistGuess room={room}/>}
     {!room.practice&&<p>Unfinished work is sent just before time runs out.</p>}
   </form>
 }
@@ -74,6 +137,7 @@ function Gallery({room,action,busy}:Props){
       {step>0&&<ArrowRight className="arrow"/>}
       <Fragment entry={chain[step]} room={room}/>
     </div>
+    <ArtistResult room={room} step={step} chain={chain}/>
     {host&&<div className="page-gallery">
       <button className="icon" title="Previous story" aria-label="Previous story" disabled={busy||!index} onClick={()=>show(index-1)}><SkipBack/></button>
       <button className="icon" title="Previous step" aria-label="Previous step" disabled={busy||step<1} onClick={()=>show(index,step-1)}><ChevronLeft/></button>

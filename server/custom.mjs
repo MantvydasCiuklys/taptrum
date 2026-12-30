@@ -78,7 +78,7 @@ export function configureCustom(room, action, seat = room.host, paired = room.se
     owner: seat.id, mode: action.mode, cards, used,
     builtinNext: action.mode === 'mix' && !!own?.builtinNext,
     ...(own?.progressId && own.mode === action.mode && JSON.stringify(own.cards) === JSON.stringify(cards)
-      ? { progressId: own.progressId } : {}),
+      ? { progressId: own.progressId, progressStep: own.progressStep } : {}),
   }
 }
 
@@ -92,6 +92,7 @@ export function resumeQuizPack(room, progress) {
     used.every(i => Number.isInteger(i) && i >= 0 && i < pack.cards.length) && typeof builtinNext === 'boolean',
   'This saved progress is unavailable. Start the pack from the beginning.')
   pack.progressId = id
+  pack.progressStep = 0
   pack.used = [...used]
   pack.builtinNext = pack.mode === 'mix' && builtinNext
 }
@@ -106,8 +107,18 @@ export function customView(room, seat) {
     custom.remaining = pack.cards.length - pack.used.length
     custom.builtinNext = pack.builtinNext
     if (pack.owner === seat.id) {
-      if (room.phase === 'lobby' || pack.progressId) custom.used = pack.used
-      if (pack.progressId) custom.progressId = pack.progressId
+      // During play only the creator can save progress. Leave the current
+      // card's position out of the payload. Their browser can recognize
+      // the displayed question without receiving any extra clue.
+      if (room.phase === 'play' && pack.progressId && room.card?.quizCard == null && pack.used.length &&
+          pack.cards[pack.used.at(-1)].question === room.card?.question) {
+        custom.used = pack.used.slice(0, -1)
+        custom.pending = true
+      } else if (room.phase === 'lobby' || pack.progressId) custom.used = pack.used
+      if (pack.progressId) {
+        custom.progressId = pack.progressId
+        custom.progressStep = pack.progressStep
+      }
     }
   }
   if (room.phase === 'lobby' && controller(room, seat) && pack.owner === seat.id) {
@@ -175,6 +186,9 @@ export function takeCustom(room) {
   if (room.game === 'quiz' && pack.used.length === pack.cards.length) return
   let exclude
   if (room.game === 'quiz') {
+    // Within one room a late state (or a cached tab) must not roll the
+    // cursor back. The step keeps increasing even after a reshuffle.
+    if (pack.progressId) pack.progressStep = (pack.progressStep ?? 0) + 1
     const seen = new Set(room.questionsThisGame)
     exclude = card => seen.has(cardKey(card))
   }

@@ -116,8 +116,8 @@ export const games = {
     title:'Bank Shot',min:2,duration:'4 min',seconds:30,rounds:5,lengths:[3,5,7,10],
     tags:['Quick play','Skill'],color:'#ffb968',
     line:'Bounce your puck closest to the target.',
-    rules:'Tap or drag on the rink to aim. Set your power and lock in one shot. Bounce off the rails and round bumpers. When everyone locks in, the pucks slide together and pass through each other.',
-    scoring:'Stop on the center for 1,000 points. Each centimeter away costs 5 points, down to zero. The closest puck gets 250 extra. Tied players each get the bonus.',
+    rules:'Tap or drag to aim. Set your power and lock in one shot. Bounce off the rails and bumpers. All pucks slide together and pass through each other. See a star? Try a route through it.',
+    scoring:'Start at 1,000 points and lose 5 per centimeter from center, down to zero. Closest earns 250 extra, including ties. Cross a star with the center of your puck and stop inside the target for 200 extra.',
   },
   lift: {
     title:'Last Lift',min:3,duration:'3 min',seconds:20,rounds:5,lengths:[3,5,7,10],
@@ -249,7 +249,7 @@ export const games = {
     title:'Signal Swap',team:true,min:2,duration:'4 min',seconds:20,rounds:6,lengths:[3,6,9,12],
     tags:['Teamwork','Quick play'],color:'#64e5d7',
     line:'Call out clues. Get every signal through.',
-    rules:'Say the name and symbol on your phone out loud. Listen for someone to say your name, then tap the symbol they call out. Everyone plays at once.',
+    rules:'Say the name and signal on your phone out loud. Listen for your name, then tap the matching button. Everyone plays at once. Later calls add a color or a second symbol. Say both words and still tap just once.',
     scoring:'Work as one team. Each correct tap delivers a signal. Get every signal through for a perfect round.',
   },
   interval:{

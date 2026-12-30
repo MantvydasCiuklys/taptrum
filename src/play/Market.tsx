@@ -73,7 +73,7 @@ export default function Market({room,action,busy}:Props){
         <button ref={commit} className="primary market-commit" disabled={selected===undefined||busy}
           onClick={lock}>
           {selected!==undefined?<><MapPin/>Pin {board[selected]}</>:'Choose a stall'}
-        </button>:<Hint positive label={'Pinned '+board[pin!]+' · Waiting for the team'}/>)}
+        </button>:<Hint positive label={'Pinned '+board[pin!]+' · Compare clues out loud'}/>)}
     </div>
   </section>
 }

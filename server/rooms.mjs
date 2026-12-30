@@ -38,7 +38,7 @@ import { finishTiebreak, keepTie, startTiebreak, submitTiebreak, tiebreakPending
 import { replaceHolder } from './potato.mjs'
 import { sold } from './live-auction.mjs'
 import { finishGuestCards, forgetGuestCards, guestView, setGuestMode, submitGuestCards, takeGuestPrompt, validateGuestMode } from './guestCards.mjs'
-import { chooseSketch, sketchDeal } from './sketch.mjs'
+import { chooseSketch, sketchDeal, suggestTechnique } from './sketch.mjs'
 import { openClue } from './identity.mjs'
 import { reviewMatches } from './social-rounds.mjs'
 import { friendGames, questionKey, socialKey } from '../shared/custom.mjs'
@@ -340,6 +340,10 @@ export function roomState(room, seat) {
   // Personal nominations follow the player. A private pack belongs to
   // the same controller across switches between hosting and playing.
   if (phase === 'lobby' || phase === 'final') Object.assign(base, nightView(room, player), customView(room, seat))
+  else if (game === 'quiz' && seat === room.host && (phase === 'play' || phase === 'reveal') &&
+      room.customPacks?.quiz?.progressId && room.customPacks.quiz.owner === seat.id) {
+    Object.assign(base, customView(room, seat))
+  }
   if (phase === 'final' && room.players.length === 1 && room.soloRounds) base.soloRounds = room.soloRounds
   if ((seat === screenSeat || seat === room.host) && room.highlights?.position === base.position && base.night) {
     const pages = highlightPages(base.night, base.players.filter(p => !p.left).length)
@@ -441,6 +445,7 @@ function resetTurn(room) {
   room.drawer = undefined
   delete room.pendingDraw
   delete room.drawCard
+  delete room.sketchTips
   delete room.wordCards
   delete room.questionReview
   delete room.replacement
@@ -1763,7 +1768,7 @@ export function playAction(room, seat, action) {
   if (action.type === 'passHost' || action.type === 'takeHost') return changeHost(room, seat, action)
   // Phone and TV can advance at the same moment. Ignore stale button presses.
   if (action.position != null || action.type === 'cross' || action.type === 'aim' || action.type === 'tagBag' ||
-      action.type === 'challengeQuestion' || action.type === 'reviewQuestion' || action.type === 'performFix' ||
+      action.type === 'challengeQuestion' || action.type === 'reviewQuestion' || action.type === 'performFix' || action.type === 'sketchTip' ||
       (room.replacement && ['answer','next','vote','reveal'].includes(action.type)) ||
       action.type === 'tiebreakAnswer' || action.type === 'decideTie' ||
       (room.game === 'shop' && ['answer', 'reveal', 'next'].includes(action.type)) ||
@@ -1820,6 +1825,7 @@ export function playAction(room, seat, action) {
     return
   }
   if (action.type === 'openClue') return openClue(room, player, action)
+  if (action.type === 'sketchTip') return suggestTechnique(room, player, action)
   if (action.type === 'chooseWord') {
     check(room.game === 'draw' && room.phase === 'play' && room.card?.stage === 'chooseWord' &&
       room.round === action.round && room.endAt > Date.now(), 'The artist has a word already.')

@@ -15,7 +15,7 @@ export type Player = { id: string; name: string; avatar: number; score: number; 
 export type Point = [number, number] // x 0-800, y 0-500
 export type Stroke = { color:string; size:number; points:Point[] } // hex #rrggbb, 1..50
 export type Ink = {position?:string} & ({op:'start'; stroke:Stroke} | {op:'add'; points:Point[]} | {op:'undo'|'clear'})
-export type ChainEntry = {id?:string;text?:string;strokes?:Stroke[]}
+export type ChainEntry = {id?:string;text?:string;strokes?:Stroke[];leg?:number}
 export type TableGoal = {allies:string[];pair:[string,string];together:boolean;met:boolean}
 export type TableOffer = {id:number;from:string;to:string}
 export type Stock={item:string;price:number}
@@ -192,9 +192,10 @@ export type Room = {
     name:string
     level:number
     target:{x:number;y:number}
+    star?:{x:number;y:number}
     bumpers:{x:number;y:number;r:number}[]
     launchAt?:number
-    ranking?:{id:string;distance:number;closest:boolean;gain:number}[]
+    ranking?:{id:string;distance:number;closest:boolean;gain:number;star?:'won'|'crossed'}[]
   }
   display?:boolean
   turns?:number // turns for each player, in games where everyone takes one
@@ -370,6 +371,8 @@ export type Room = {
   trackTitle?:string
   unlockAt?:number
   call?: {id:string;symbol:string}
+  signalMode?:'symbol'|'color'|'pair'
+  backupCall?:{id:string;symbol:string}
   calls?: {from:string;to:string;symbol:string;chosen?:string;correct:boolean}[]
   gameInstance?: string
   remote?: string
@@ -387,6 +390,7 @@ export type Room = {
   chainIndex?: number
   chainStep?: number
   chainCount?: number
+  guessArtist?:boolean
   pace: number
   topics: string[]
   randomCategory?: boolean
@@ -463,6 +467,8 @@ export type Room = {
   drawer?:string // id
   chooseWord?:boolean
   drawWords?:string[] // only the artist during the picker
+  sentTip?:number // own suggestion after solving
+  artistTip?:{index:number;count:number} // leading tip on the artist’s phone only
   word?:string //only drawer or reveal
   guesses?:{id:string; text:string; correct:boolean}[] //draw, recent 10 attempts, correct guess text hidden
 }
@@ -542,6 +548,7 @@ export type Action = {position?:string} & (
  | {type:'start';intro?:boolean;widen?:boolean;restartPack?:boolean;sharedNames?:string[];chooseWord?:boolean}
  | {type:'openClue';round:number;index:number;cost:number}
  | {type:'chooseWord';round:number;index:number}
+ | {type:'sketchTip';round:number;index:number}
  | {type:'reviewMatches';round:number;revision:number;groups?:number[];undo?:boolean}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[];topics?:string[]}

@@ -10,8 +10,25 @@ import type {Stroke} from '../protocol'
 import Avatar from '../Avatar'
 import {GuessForm,Prompt} from './controls'
 import {secondsFor} from '../../shared/timing.mjs'
-import {ChevronDown,PencilLine,Trophy} from 'lucide-react'
+import {sketchTips} from '../../shared/sketchTips.mjs'
+import {Check,ChevronDown,Lightbulb,PencilLine,Trophy} from 'lucide-react'
 import './wordPicker.css'
+
+function Tips({room,busy,action}:Props){
+  const {artistTip,sentTip}=room
+  if(room.me===room.drawer)return <p className={'artist-hint'+(artistTip?' artist-tip':'')} role="status">
+    {artistTip?<><Lightbulb/>Tip · {sketchTips[artistTip.index]}{artistTip.count>1&&' × '+artistTip.count}</>:'No letters or numbers.'}
+  </p>
+  if(room.practice||room.me==='host'||!room.players.some(p=>p.id===room.me&&p.answered))return null
+  if(sentTip!==undefined)return <p className="artist-tip" role="status"><Check/>Tip sent · {sketchTips[sentTip]}</p>
+  if(!room.players.some(p=>p.id!==room.drawer&&!p.left&&p.connected&&!p.answered))return null
+  return <section className="sketch-tips" aria-label="Optional tip for the artist">
+    <p>Help the artist. Pick one private tip.</p>
+    <div>{sketchTips.map((tip,index)=>
+      <button type="button" className="secondary" key={tip} disabled={busy}
+        onClick={()=>action({type:'sketchTip',round:room.round,index})}>{tip}</button>)}</div>
+  </section>
+}
 
 function Solvers({room,ids}:{room:Props['room'];ids:string[]}){
   const players=ids.map(id=>room.players.find(p=>p.id===id)!)
@@ -86,7 +103,7 @@ export default function Sketch(props:Props & {socket?:Socket;onPracticeDraw?:(pi
         <Picture strokes={room.picture??[]}/>}
       <div className="guess-side">
         {!isArtist&&!isHost&&!reveal&&<GuessForm {...props}/>}
-        {isArtist&&!reveal&&<p className="artist-hint">No letters or numbers.</p>}
+        {!reveal&&<Tips {...props}/>}
         {crowd?<Solvers room={room} ids={solvers.map(g=>g.id)}/>:<>
         {isHost&&<h3>{room.phase==='reveal'?'Guesses':'Live guesses'}</h3>}
         <div className="guesses" aria-live="polite">

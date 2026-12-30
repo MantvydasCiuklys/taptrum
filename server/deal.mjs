@@ -52,6 +52,7 @@ import { spotlight } from './decks/spotlight.mjs'
 import { cities } from './decks/atlas.mjs'
 import { famousCities, obscureCities } from './decks/city-levels.mjs'
 import { isWidelyKnown } from './decks/identity-levels.mjs'
+import { identityKey } from '../shared/identityGuess.mjs'
 import { socialIndex } from './social.mjs'
 import { jobs } from './decks/jobs.mjs'
 import { trainCases } from './decks/train.mjs'
@@ -230,6 +231,7 @@ const stageKeys = {
   describe: decks.describe.map(([word]) => stageKey(word)),
   flip: decks.flip.map(({ word }) => stageKey(word)),
 }
+const identityNames = decks.identity.map(({ name, aliases }) => [name, ...aliases].map(identityKey))
 export function turnWords(turn) {
   const played = new Set(turn?.marks?.map(mark => stageKey(mark.word)))
   if (turn?.lastWord) played.add(stageKey(turn.lastWord))
@@ -556,6 +558,23 @@ export function take(room, count, filter) {
   if (stageKeys[game] && !choices.length) return []
   const draws = previous.draws.slice()
   const recent = previous.recent.slice()
+  if (game === 'bank') {
+    // Start with a normal shot. Every third rink counting back from the
+    // finale offers a star route, even when an older host has played all
+    // the original rinks and the new ones have the lowest play count.
+    const total = room.lengths?.bank ?? games.bank.rounds
+    const round = room.round ?? 1
+    const star = round > 1 && (total - round) % 3 === 0
+    const matching = choices.filter(i => !!cards[i].star === star)
+    // A new pin or mirror of the same course still feels like a repeat.
+    // Block the whole layout before looking at its four play counts.
+    const seen = new Set(recent.map(i => cards[i].name))
+    const fresh = matching.filter(i => !seen.has(cards[i].name))
+    const opening = round === 1 && fresh.filter(i => cards[i].level === 0)
+    if (opening && opening.length) choices = opening
+    else if (fresh.length) choices = fresh
+    else if (matching.length) choices = matching
+  }
   // Either cue can stay on screen longer than the recent history.
   // Exclude both displayed prompts before drawing a replacement.
   if (game === 'setlist' && room.card?.cues) {
@@ -596,7 +615,14 @@ export function take(room, count, filter) {
     const candidates = unique.length ? unique : choices
     const blocked = previousBoard ?? new Set(within ? recent.slice(-within) : [])
     const available = candidates.filter(index => !blocked.has(index))
-    const poolNow = available.length ? available : candidates
+    let poolNow = available.length ? available : candidates
+    if (game === 'identity' && thisDeal.size) {
+      // Different people may share an accepted answer, such as "Hamilton"
+      // for Alexander and Lewis. A friend's card shouldn't solve yours.
+      const seen = new Set([...thisDeal].flatMap(index => identityNames[index]))
+      const distinct = poolNow.filter(index => !identityNames[index].some(name => seen.has(name)))
+      if (distinct.length) poolNow = distinct
+    }
     let fewest = Infinity
     for (const option of poolNow) fewest = Math.min(fewest, draws[option] ?? 0)
     let leastUsed = poolNow.filter(index => (draws[index] ?? 0) === fewest)
@@ -663,11 +689,7 @@ export function take(room, count, filter) {
       else if (distinct.length) leastUsed = distinct
     }
     if (game === 'bank') {
-      // Avoid a mirrored version of a course just played. Prefer open
-      // shots first, saving the trickier banks for the end of the match.
-      const seen = new Set(recent.map(i => cards[i].name))
-      const varied = leastUsed.filter(i => !seen.has(cards[i].name))
-      if (varied.length) leastUsed = varied
+      // Prefer open shots first, saving the trickier banks for later.
       const total = room.lengths?.bank ?? games.bank.rounds
       const level = Math.floor(((room.round ?? 1) - 1) * 3 / total)
       const tier = leastUsed.filter(i => cards[i].level === level)
@@ -714,6 +736,11 @@ export function take(room, count, filter) {
       let best = Infinity
       for (const id of leastUsed) best = Math.min(best, rank[id])
       leastUsed = leastUsed.filter(id => rank[id] === best)
+    }
+    if (game === 'identity' && picked.length && selectedTopics(room).length !== 1) {
+      const categories = new Set(picked.map(person => person.category))
+      const varied = leastUsed.filter(i => !categories.has(cards[i].category))
+      if (varied.length) leastUsed = varied
     }
     const labels = game === 'echo' ? describeTopics : promptTopics[game]
     if (labels && leastUsed.length > 1) leastUsed = varyPrompts(game, labels, leastUsed, recent, thisDeal)
@@ -795,18 +822,23 @@ export function deal(room) {
 export function imposterDeal(room, card) {
   const active = room.players.filter(p => p.token !== null && (p.socket || p.connected))
   const speakers = shuffle((active.length ? active : room.players).map(p => p.id))
-  // Reduce streaks, but never let last round's imposter prove an alibi.
-  let imposter = speakers[randomInt(speakers.length)]
-  if (imposter === room.lastImposter) imposter = speakers[randomInt(speakers.length)]
-  room.lastImposter = imposter
+  // Include both partners in the rotation. Even last round's pair keeps
+  // a chance, so a previous role can never be used as a guaranteed alibi.
+  const recent = room.imposterRoles ?? []
+  const tickets = speakers.flatMap(id => {
+    const last = recent.findIndex(group => group.includes(id))
+    return Array([1, 3, 6][last] ?? Math.max(8, speakers.length)).fill(id)
+  })
+  const imposter = tickets[randomInt(tickets.length)]
   const clue = { category: card.category, word: card.word, speakers, imposter, stage: 'clues' }
   if (room.settings?.imposter?.closeWords) {
     const swap = randomInt(2)
     clue.word = swap ? card.other : card.word
     clue.other = swap ? card.word : card.other
   } else if (room.settings?.imposter?.duo && speakers.length >= 6) {
-    const partners = speakers.filter(id => id !== imposter)
+    const partners = tickets.filter(id => id !== imposter)
     clue.accomplice = partners[randomInt(partners.length)]
   }
+  room.imposterRoles = [[imposter, clue.accomplice].filter(Boolean), ...recent.slice(0, 2)]
   return clue
 }
