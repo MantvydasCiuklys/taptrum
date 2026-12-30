@@ -11,27 +11,49 @@ import './parcel.css'
 
 const routes=['Air','Rail','Sea']
 const marks=[Plane,TrainFront,Ship]
+const perks={
+  witnesses:{label:'Witnesses',short:'See up to 2 here',full:'Spot up to two others on this route.'},
+  headcount:{label:'Headcount',short:'Count all here',full:'Count everyone here, including you.'},
+  lookout:{label:'Lookout',short:'Spot 1 elsewhere',full:'Spot someone on another route, if any.'},
+}
 const roles={rogue:'You’re the rogue',inspector:'You’re the inspector',sorter:'You’re a sorter'}
 const name=(room:Room,id:string)=>room.players.find(p=>p.id===id)?.name??'Unknown'
 const names=(room:Room,ids:string[])=>ids.map(id=>name(room,id)).join(', ')
 
+function Route({index,perk,full}:{index:number;perk?:keyof typeof perks;full?:boolean}){
+  const Mark=marks[index]
+  const clue=perk&&perks[perk]
+  return <>
+    <span><Mark aria-hidden="true"/>{routes[index]}</span>
+    {clue&&<><b>{clue.label}</b><small>{full?clue.full:clue.short}</small></>}
+  </>
+}
+
+function duty(room:Room){
+  const {role,partner,stealing}=room.parcel!.file!
+  const voting=room.stage==='accuse'
+  if(role==='rogue'){
+    if(voting)return partner?'Steer the vote away from the rogues.':'Steer the vote away from yourself.'
+    return stealing?'You steal from the route you pick. Invent an alibi.':'Your partner steals this shift. Give them cover.'
+  }
+  if(voting)return 'Compare these notes with the crew.'
+  if(role==='inspector')return 'You see everyone on your route. Check who was there when a parcel vanished.'
+  return 'Look for one companion on your route. The route’s perk can reveal more.'
+}
+
 function PrivateFile({room,close}:{room:Room;close:()=>void}){
   const {file,missing,items}=room.parcel!
-  const {role,partner,stealing,clues}=file!
-  const voting=room.stage==='accuse'
-  const job=role==='rogue'?
-    voting?'Steer the vote away from the rogues.':
-    stealing?'You steal from the route you pick. Invent an alibi.':'Your partner steals this shift. Give them cover.':
-    role==='inspector'?'You see everyone on your route. Check who was there when a parcel vanished.':
-    'You spot one other person on your route, if anyone is there. Listen for a story that doesn’t fit.'
+  const {role,partner,clues}=file!
   return <Modal className="parcel-file" close={close} pinned>
     <ModalTitle>{partner?'You’re a rogue':roles[role]}</ModalTitle>
-    <p>{job}</p>
+    <p>{duty(room)}</p>
     {partner&&<p className="parcel-partner">Your partner · {name(room,partner)}</p>}
-    {clues.map(({lane,auto,seen},i)=><div key={i} className="parcel-note">
+    {clues.map(({lane,auto,seen,count,lookout},i)=><div key={i} className="parcel-note">
       <strong>{i+1} · {items[i]}</strong>
       <span>Missing on {routes[missing[i]]} · You took {routes[lane]}{auto?' (auto)':''}</span>
       <b>{seen.length?'You saw '+names(room,seen):'You were alone.'}</b>
+      {count!==undefined&&<span>Headcount · {count} including you</span>}
+      {lookout!==undefined&&<span>Lookout · {lookout?name(room,lookout.id)+' took '+routes[lookout.lane]:'No one took another route.'}</span>}
     </div>)}
     <small>Private · Hides after 15 seconds</small>
     <button className="primary" onClick={close}><EyeOff/>Hide my role</button>
@@ -53,14 +75,15 @@ function Reports({room}:{room:Room}){
 }
 
 function Play({room,busy,action}:Props){
-  const {file,crew,missing}=room.parcel!
+  const {file,crew,missing,perks}=room.parcel!
   const [open,show]=usePeek(room.pausedMs,15000)
   const [checked,mark]=useState(false)
   const [draft,pick]=useDraft(room)
   const voting=room.stage==='accuse'
   const first=missing.length===0
   const locked=room.answer!==undefined
-  const target=room.players.find(p=>p.id===draft&&crew.includes(p.id)&&p.id!==room.me)
+  const suspects=room.players.filter(p=>p.id!==room.me&&crew.includes(p.id))
+  const target=suspects.find(p=>p.id===draft)
   const choice=draft===''?-1:Number(draft)
   const value=voting?target?.id:routes[choice]?choice:undefined
   const ready=value!==undefined&&(!first||checked)
@@ -76,14 +99,14 @@ function Play({room,busy,action}:Props){
     {open&&<PrivateFile room={room} close={()=>show(false)}/>}
     {locked?<Hint positive label={voting?'Vote locked in':'Route locked in'}/>:
       <>
-        {voting?<div className="parcel-vote">
-          {room.players.filter(p=>p.id!==room.me&&crew.includes(p.id)).map(p=>
-            <button key={p.id} onClick={()=>pick(p.id)} disabled={busy} aria-pressed={p.id===draft}>
+        {voting?<div className={'parcel-vote'+(suspects.some(p=>/\S{10}/.test(p.name))?' wide-names':'')}>
+          {suspects.map(p=>
+            <button key={p.id} onClick={()=>pick(p.id)} disabled={busy} aria-pressed={p.id===draft} aria-label={p.name}>
               <Face player={p} small/>{p.id===draft&&<Check/>}
             </button>)}
         </div>:<div className="parcel-routes">
-          {marks.map((Mark,i)=><button key={i} aria-pressed={choice===i} disabled={busy} onClick={()=>pick(String(i))}>
-            <Mark/>{routes[i]}
+          {routes.map((route,i)=><button key={route} aria-pressed={choice===i} disabled={busy} onClick={()=>pick(String(i))}>
+            <Route index={i} perk={perks?.[i]}/>
           </button>)}
         </div>}
         <button className="primary parcel-lock" disabled={busy||!ready} onClick={lock}>
@@ -125,27 +148,38 @@ function Outcome({room}:{room:Room}){
   </div>
 }
 
+function PublicGuide({room}:{room:Room}){
+  const {count,perks}=room.parcel!
+  if(room.stage==='accuse')return <div className="parcel-lead">
+    <ScanSearch/>
+    <span>Who kept turning up on those routes? A tie favors the {count===1?'rogue.':'rogues.'}</span>
+  </div>
+  if(!perks)return <div className="parcel-lead"><PackageOpen/>Choose a route on your phone.</div>
+  return <div className="parcel-guide">
+    {perks.map((perk,i)=><div key={i}><Route index={i} perk={perk} full/></div>)}
+  </div>
+}
+
 export default function AfterHours(props:Props){
   const {room}=props
   const {count,missing,items,result}=room.parcel!
+  if(result)return <section className="parcel-case"><Outcome room={room}/></section>
   const big=room.me==='host'
   const voting=room.stage==='accuse'
   const task=count===1?'1 rogue':'2 rogues'
   const shift=missing.length+1
+  const item=items[shift-1]??''
+  const label=item.startsWith('Olympic')?item:item.replace(/^./,c=>c.toLowerCase())
+  const guide=big?
+    ['A rogue steals on their own route. Check your role on your phone.','The route perks rotate each shift. Choose on your phone.']:
+    ['Pick a route for a private clue.','Check your clues, then pick a route.']
   return <section className="parcel-case">
-    {result?<Outcome room={room}/>:<>
-      <div className="parcel-brief">
-        <strong className="kicker">{voting?'Final vote':'Shift '+shift+' / 3'} · {task}</strong>
-        <h1>{voting?'Who stole the parcels?':'Send the '+(items[shift-1].startsWith('Olympic')?'O':items[shift-1][0].toLowerCase())+items[shift-1].slice(1)}</h1>
-        <p>{voting?'Compare clues. Agree on one suspect.':big?'Pick a route on your phone.':missing.length?'Pick a route. Check what went missing.':'Choose your route in secret.'}</p>
-        <Reports room={room}/>
-      </div>
-      {big?<div className="parcel-lead">
-        {voting?<ScanSearch/>:<PackageOpen/>}
-        <span>{voting?'Who kept turning up on those routes? A tie lets the rogue escape.':
-          !missing.length?'The rogue steals from the route they pick. Check your role before you choose.':
-          'Compare stories. Ask who else took the '+routes[missing.at(-1)!]+' route.'}</span>
-      </div>:<Play {...props}/>}
-    </>}
+    <div className="parcel-brief">
+      <strong className="kicker">{voting?'Final vote':'Shift '+shift+' / 3'} · {task}</strong>
+      <h1>{voting?'Who stole the parcels?':'Send the '+label}</h1>
+      <p>{voting?'Compare clues. Agree on one suspect.':guide[missing.length?1:0]}</p>
+      <Reports room={room}/>
+    </div>
+    {big?<PublicGuide room={room}/>:<Play key={[room.gameInstance,room.round,room.stage].join('.')} {...props}/>}
   </section>
 }

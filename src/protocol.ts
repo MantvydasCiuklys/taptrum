@@ -79,11 +79,12 @@ export type ParcelCase={
   count:number
   items:string[]
   missing:number[]
+  perks?:('witnesses'|'headcount'|'lookout')[]
   file?:{
     role:'sorter'|'inspector'|'rogue'
     partner?:string
     stealing:boolean
-    clues:{lane:number;seen:string[];auto:boolean}[]
+    clues:{lane:number;seen:string[];auto:boolean;count?:number;lookout?:{id:string;lane:number}|null}[]
   }
   result?:{
     rogues:string[]

@@ -109,7 +109,7 @@ export const games = {
     title:'After Hours',min:5,duration:'6 min',seconds:30,rounds:2,lengths:[1,2,3,5],
     tags:['Social','Bluffing','Guessing'],color:'#69eac2',
     line:'Three missing parcels. Who’s behind it?',
-    rules:'Check your role and pick a route each shift. A rogue steals on their route. See who shared yours and compare stories. After three shifts, vote for a rogue. At 8+ players, two rogues take turns.',
+    rules:'Check your role. A rogue steals on their route each shift. Pick a route to see up to two companions, get a headcount or spot someone on another route. After three shifts, compare clues and vote for a rogue. At 8+ players, two rogues take turns.',
     scoring:'If one rogue tops the vote, crew get 500 each. A tie or miss earns each rogue 1,000. Crew get 250 extra for naming a rogue. Only voters score.',
   },
   bank: {

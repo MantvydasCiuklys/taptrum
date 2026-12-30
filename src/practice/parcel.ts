@@ -7,8 +7,10 @@ const players=['You','Maya','Finn','Jo','Alex'].map((name,i)=>({
 const crew=players.map(p=>p.id)
 const setup:ParcelCase={
   crew,count:1,items:['Space helmet','Prize pumpkin','Golden bathtub'],missing:[0,1],
+  perks:['lookout','headcount','witnesses'],
   file:{role:'inspector',stealing:false,clues:[
-    {lane:0,seen:['maya','finn'],auto:false},{lane:1,seen:['finn','jo'],auto:false},
+    {lane:0,seen:['maya','finn'],auto:false,count:3},
+    {lane:1,seen:['finn','jo'],auto:false,lookout:{id:'alex',lane:0}},
   ]},
 }
 const last:Record<string,number>={maya:0,finn:2,jo:1,alex:0}
@@ -17,13 +19,14 @@ export const parcel:Example={
   start:{players,stage:'deliver',parcel:setup},
   guide:r=>r.phase==='reveal'?'Finn took all three missing routes. Check the log to see who else was there.':
     r.stage==='accuse'?'Who appeared in both of your first two clues? Find them and lock your vote.':
-    'Two parcels are gone. Check your role and clues, then pick a route for the last shift.',
+    'Check your clues. Choose a route to spot someone elsewhere, count travelers or see two companions.',
   move:(r,m)=>{
     if(m.type!=='answer')return
     if(r.stage==='deliver'&&typeof m.value==='number'){
       const lane=m.value
-      const clue={lane,seen:Object.keys(last).filter(id=>last[id]===lane),auto:false}
-      return {patch:{stage:'accuse',parcel:{...setup,missing:[0,1,2],
+      const clue={lane,seen:Object.keys(last).filter(id=>last[id]===lane),auto:false,
+        lookout:lane===0?{id:'jo',lane:1}:undefined,count:lane===1?2:undefined}
+      return {patch:{stage:'accuse',parcel:{...setup,perks:undefined,missing:[0,1,2],
         file:{...setup.file!,clues:[...setup.file!.clues,clue]}}}}
     }
     if(r.stage!=='accuse'||typeof m.value!=='string')return
