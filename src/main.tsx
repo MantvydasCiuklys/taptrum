@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } fro
 import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
 import { CircleHelp, ExternalLink, LogOut, Maximize, Minimize, ScanLine, Volume2, VolumeX, X } from 'lucide-react'
+import {Recovery} from './Recovery'
 import {Modal,ModalTitle} from './Dialog'
 import {AlbumProvider,MyPosters} from './Album'
 import {DeliveryStatus} from './DeliveryStatus'
@@ -40,14 +41,8 @@ const loadLibrary=()=>import('./Library')
 const television=import.meta.env.VITE_TRANSPORT!=='cloud' && /^\/tv\/?$/.test(location.pathname)
 const loadLobby=()=>import('./Lobby')
 const loadStage=()=>import('./Room')
-// If a weak connection outlasts the one automatic reload, keep the room
-// shell mounted and provide a deliberate way back into the saved seat.
-const roomUnavailable={default:()=> <main className="loading">
-  <p role="alert">Couldn’t load this room.</p>
-  <button className="primary" onClick={()=>location.reload()}>Reload room</button>
-</main>}
-const Lobby=lazy(async()=>await loadLobby().catch(()=>undefined)??roomUnavailable)
-const Stage=lazy(async()=>await loadStage().catch(()=>undefined)??roomUnavailable)
+const Lobby=lazy(loadLobby)
+const Stage=lazy(loadStage)
 // The build validates the key against the selected environment. Never mount
 // Clerk on another host, including a LAN address used to join a local game.
 declare const __CLERK_ORIGIN__: string | null
@@ -58,35 +53,10 @@ const Account = import.meta.env.VITE_ACCOUNTS_ENABLED === 'true'
   ? lazy<React.ComponentType>(()=>import('./Account').catch(()=>({default:()=>null})))
   : null
 
-// A room can outlive the site version its host opened. Refresh once if the
-// old chunks disappeared during a release. The tab retains its seat.
-window.addEventListener('vite:preloadError',event=>{
-  try{
-    const key='taptrum-reloaded'
-    if(Date.now()-Number(sessionStorage.getItem(key)??0)<60000)return
-    sessionStorage.setItem(key,String(Date.now()))
-    event.preventDefault()
-    location.reload()
-  }catch{}
-})
 let joinCode = (new URLSearchParams(location.search).get('join')??'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4)
 type Panel = 'join'|'otherRoom'|'playHere'|'help'|'exit'|'lobby'|null
 
-// Keep the header interactive while the rest of the library loads. Hosts
-// usually have its modules in cache by this point from the HTTP preload.
-function Browse(props:React.ComponentProps<typeof import('./Library').default>){
-  const [Library,ready]=useState<typeof import('./Library').default>()
-  const [failed,fail]=useState(false)
-  useEffect(()=>{
-    loadLibrary().then(mod=>ready(()=>mod.default),()=>fail(true))
-  },[])
-  if(Library)return <Library {...props}/>
-  if(failed)return <main className="loading">
-    <p>Couldn’t load the games.</p>
-    <button className="secondary" onClick={()=>location.reload()}>Reload games</button>
-  </main>
-  return <main className="loading" role="status">Loading games…</main>
-}
+const Browse=lazy(loadLibrary)
 
 function App(){
   const [searchSlot,setSearchSlot]=useState<HTMLDivElement|null>(null)
@@ -108,10 +78,13 @@ function App(){
   const seated=room??reservation
   const betweenSightings=room?.game==='spotted'&&room.phase==='play'&&room.me!=='host'
   useWakeLock((!!reservation&&!reservation.resting)||!!room&&!betweenSightings&&(host||room.watchOnly||room.phase==='play'||room.phase==='reveal'||room.remote===room.me))
-  // Prepare play while guests assemble so the clock never waits on game art.
+  // Prepare the selected board while people join. At the end of a game
+  // prepare the next one in the queue, including hands-free transitions.
+  const upcoming=room?.phase==='lobby'&&!room.unpicked?room.game:
+    room?.phase==='final'?room.queue[0]:undefined
   useEffect(()=>{
-    if(room?.phase==='lobby')void loadStage().catch(()=>{})
-  },[room?.phase])
+    if(upcoming)void loadStage().then(stage=>stage.prepareGame(upcoming)).catch(()=>{})
+  },[upcoming])
 
   function show(next:Panel){
     setError('')
@@ -369,9 +342,9 @@ function App(){
       <span>{offline?'Reconnecting…':'Display only'}</span>
       <button className="icon" aria-label="Leave display" onClick={()=>action({type:'leave'})} disabled={busy}><LogOut/></button>
     </div>
-    <Suspense fallback={<main className="loading">Opening display…</main>}>
+    <Recovery label="the display"><Suspense fallback={<main className="loading">Opening display…</main>}>
       <SharedDisplay room={room} socket={socket}/>
-    </Suspense>
+    </Suspense></Recovery>
   </div>
   return <div style={{'--accent':accent} as React.CSSProperties} className={'app '+(seated?'in-room theme-'+seated.game:'')} onClickCapture={e=>{
     if((e.target as HTMLElement).closest('button:not(.mute)')) {sound.unlock();sound.play('tap')}
@@ -399,13 +372,17 @@ function App(){
     </div></header>
     {seated&&!panel&&<DeliveryStatus socket={socket} busy={busy} offline={offline}/>}
     {room?.hostOffer&&!host&&<TakeOver room={room} busy={busy||offline} action={action}/>}
+    <Recovery label={seated?'the room':'the games'} key={room?room.code+(room.phase==='lobby'?'lobby':room.gameInstance):'browse'}>
     {reservation?<Reserved seat={reservation} leave={goHome}/>:!room ? restoring ? <main className="loading" role="status">Opening the room…</main> :
-      <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy}
-        choose={create} openLobby={options=>create('quiz',options,true)}/> :
+      <Suspense fallback={<main className="loading" role="status">Loading games…</main>}>
+        <Browse key={homeVersion} tvPending={tvPending} searchSlot={searchSlot} busy={busy}
+        choose={create} openLobby={options=>create('quiz',options,true)}/>
+      </Suspense> :
       <Suspense fallback={<main className="loading" role="status">Opening {games[room.game].title}…</main>}>
         {room.phase==='lobby'?<Lobby room={room} action={action} busy={busy||offline} help={()=>show('help')} playHere={()=>show('playHere')}/> :
           <Stage room={room} socket={socket} action={action} busy={busy||offline} returnLobby={()=>show('lobby')}/>}
       </Suspense>}
+    </Recovery>
     {panel&&(panel!=='otherRoom'||seated)&&<Modal close={()=>show(null)}>
       {panel==='otherRoom'&&seated&&<>
         <ModalTitle>Join room {joinCode}?</ModalTitle>
@@ -430,6 +407,6 @@ function App(){
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(<AlbumProvider>
+createRoot(document.getElementById('root')!).render(<Recovery label="Taptrum"><AlbumProvider>
   {television?<Suspense fallback={<main className="loading">Opening TV…</main>}><TvReceiver socket={socket}/></Suspense>:<App/>}
-</AlbumProvider>)
+</AlbumProvider></Recovery>)

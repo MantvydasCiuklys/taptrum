@@ -11,7 +11,7 @@ export function receiptBallot(offers, truePrice, fillers) {
     authors.get(amount).push(id)
   }
   for (const value of fillers) {
-    if (authors.size >= 4) break
+    if (authors.size >= 6) break
     if (!authors.has(value) && validOffer(value)) authors.set(value, [])
   }
   return [...authors].map(([amount, ids]) => ({ amount, authors:ids, voters:[] }))

@@ -1,11 +1,10 @@
 import {
   Moon, Sun, Heart, Star, Pizza, Apple, Cat, Fish, Rocket, Bell, Key, Camera,
-  Ghost, Crown, Cloud, Bike, Music, Flame, X, Check, Radio, Users,
+  Ghost, Crown, Cloud, Bike, Music, Flame, X, Check, Radio,
 } from 'lucide-react'
-import {games} from '../games'
 import {Face,type Props} from '../players'
 import {Hint,Prompt} from './controls'
-import {Responses} from './Party'
+import {Responses} from './Responses'
 import './arcade.css'
 
 const symbols={Moon,Sun,Heart,Star,Pizza,Apple,Cat,Fish,Rocket,Bell,Key,Camera,Ghost,Crown,Cloud,Bike,Music,Flame}
@@ -13,27 +12,6 @@ const symbols={Moon,Sun,Heart,Star,Pizza,Apple,Cat,Fish,Rocket,Bell,Key,Camera,G
 function Symbol({name}:{name:string}){
   const Icon=symbols[name as keyof typeof symbols]
   return <span className="signal-symbol"><Icon aria-hidden="true"/>{name}</span>
-}
-
-export function TeamResult({room}:Pick<Props,'room'>){
-  const market=room.game==='market'
-  const team=room.team!
-  const pct=team.total?Math.round(team.hits/team.total*100):0
-  const train=room.game==='train'
-  const shelf=room.game==='shelf'
-  const title=shelf?(pct===100?'Perfect recall!':pct+'% remembered'):
-    train?(pct===100?'Every case solved!':team.hits+' of '+team.total+' cases solved'):
-    market?(team.perfect===room.total?'Every map solved!':team.perfect+' of '+room.total+' maps solved'):
-    pct===100?'Perfect connection!':pct+'% of signals delivered'
-  return <>
-    <Users className="trophy"/>
-    <h1>{title}</h1>
-    <p>{games[room.game].title} · Team result</p>
-    <div className="team-totals">
-      <div><strong>{team.hits} / {team.total}</strong><span>{shelf?'Correct answers':train?'Cases solved':market?'Correct pins':'Signals delivered'}</span></div>
-      <div><strong>{team.perfect} / {room.total}</strong><span>Perfect rounds</span></div>
-    </div>
-  </>
 }
 
 export default function Signal({room,action,busy}:Props){

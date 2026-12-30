@@ -5,6 +5,7 @@ import {section,shopBonus,shopValue} from '../../shared/shop.mjs'
 import {Face,type Props} from '../players'
 import type {Room,Shop as WindowStock,Stock} from '../protocol'
 import {useDraft} from './useDraft'
+import {useDisplayPages} from './useDisplayPages'
 import './shop.css'
 
 type View={room:Room}
@@ -153,6 +154,7 @@ function Receipt({room,shop}:{room:Room;shop:WindowStock}){
     <header>
       <Trader room={room} id={id}/>
       {mine&&!room.practice&&<small>You</small>}
+      {room.display&&bonus>0&&<b className="shop-bonus">{bonus===9?'Trio':'Pair'} +{bonus}</b>}
       <strong>+{points(gain)}</strong>
     </header>
     <div className="shop-display">
@@ -162,31 +164,32 @@ function Receipt({room,shop}:{room:Room;shop:WindowStock}){
         <Category card={card}/>
       </div>)}
     </div>
-    <footer>
+    {!room.display&&<footer>
       <span><Tag/>Prices {gain-bonus}</span>
       {bonus?<b>{bonus===9?'Trio':'Pair'} bonus +{bonus}</b>:<span>No bonus</span>}
-    </footer>
+    </footer>}
   </article>
 }
 
 function Reveal({room}:View){
   const shops=[...(room.shop!.shops??[])].sort((a,b)=>shopValue(b.stock)-shopValue(a.stock))
   const host=room.me==='host'
-  const pageSize=host?6:1
+  const pageSize=room.display&&room.tvDistance?4:host?6:1
+  const tv=useDisplayPages(room,shops,pageSize,4200)
   const pages=Math.ceil(shops.length/pageSize)
   const [page,show]=useState(()=>host?0:Math.max(0,shops.findIndex(shop=>shop.id===room.me)))
-  const visible=shops.slice(page*pageSize,(page+1)*pageSize)
+  const visible=room.display?tv.visible:shops.slice(page*pageSize,(page+1)*pageSize)
   const mine=visible[0]?.id===room.me
   return <div className="shop-reveal">
-    <header>
+    {room.display?<h1 className="shop-page-heading">Shop windows{pages>1&&' · '+(tv.index+1)+' / '+pages}</h1>:<header>
       <h1>{host?'Shop windows':mine?'Your shop':'Shop windows'}</h1>
       {pages>1&&<div className="shop-pages">
         <button className="icon" aria-label={host?'Previous shops':'Previous shop'} onClick={()=>show((page+pages-1)%pages)}><ChevronLeft/></button>
         <span>{page+1} / {pages}</span>
         <button className="icon" aria-label={host?'Next shops':'Next shop'} onClick={()=>show((page+1)%pages)}><ChevronRight/></button>
       </div>}
-    </header>
-    <div className="shop-windows" data-count={visible.length} aria-live="polite">
+    </header>}
+    <div className="shop-windows" data-count={room.display&&pages>1?pageSize:visible.length} aria-live="polite">
       {visible.map(shop=><Receipt key={shop.id} room={room} shop={shop}/>)}
     </div>
     {mine&&<AutoNotice room={room}/>}

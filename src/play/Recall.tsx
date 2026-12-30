@@ -3,10 +3,13 @@ import {Check, Undo2} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint,Prompt} from './controls'
 import {useDraft} from './useDraft'
+import {useDisplayPages} from './useDisplayPages'
 import {duration} from './round'
 
 function AnswerStrip({pattern,attempt='',reveal=false}:{pattern:string;attempt?:string;reveal?:boolean}){
-  return <div className="tile-order">{[...pattern].map((tile,i)=>
+  const match=[...pattern].filter((tile,i)=>tile===attempt[i]).length
+  const label=reveal?(attempt?match+' of '+pattern.length+' correct. ':'No attempt. '):''
+  return <div className="tile-order" role="img" aria-label={label+(attempt?attempt.split('').join(', '):'Empty sequence')}>{[...pattern].map((tile,i)=>
     <span key={i} className={reveal?tile===attempt[i]?'right':'miss':attempt[i]?'set':''}>{attempt[i]??'·'}</span>
   )}</div>
 }
@@ -27,13 +30,17 @@ export default function Recall({room,busy,action}:Props){
   const active=watching&&elapsed>=0&&elapsed%cadence<cadence*.78?Number(pattern[position]):null
   useEffect(()=>{
     if(reveal||!watching)return
-    const clock=window.setInterval(()=>setNow(performance.now()),50)
-    return ()=>window.clearInterval(clock)
-  },[watching,reveal])
+    // Wake at each flash boundary. A backgrounded phone can catch up
+    // immediately without replaying the ticks it missed.
+    const boundary=elapsed<0?0:cadence*(position+(active ? .78 : 1))
+    const clock=window.setTimeout(()=>setNow(performance.now()),Math.max(1,Math.ceil(start+2000+boundary-performance.now())))
+    return ()=>window.clearTimeout(clock)
+  },[active,cadence,elapsed,position,reveal,start,watching])
+  const {visible,pages,index}=useDisplayPages(room,reveal?room.players:[],room.tvDistance?4:6,4200)
   if(reveal)return <>
-    <Prompt title="The sequence" caption={pattern.length+' tiles'}/>
+    <Prompt title="The sequence" caption={pages>1?'Attempts · '+(index+1)+' / '+pages:pattern.length+' tiles'}/>
     <AnswerStrip pattern={pattern} attempt={pattern}/>
-    <div className="recall-results">{room.players.map(p=><div key={p.id}>
+    <div className="recall-results" data-paged={pages>1}>{visible.map(p=><div key={p.id}>
       <Face player={p} small/>
       <AnswerStrip pattern={pattern} attempt={String(room.answers?.[p.id]??'')} reveal/>
     </div>)}</div>

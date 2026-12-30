@@ -56,7 +56,8 @@
 .auction-reveal .profit strong{color:var(--lime)}
 .live-auction .auction-outcome{color:white;font-weight:580}
 .live-auction-usd .auction-current>strong{font-size:clamp(26px,8cqi,65px)}
-.live-auction-usd .auction-current span{white-space:nowrap;letter-spacing:-.02em}
+.live-auction-usd .auction-current span{letter-spacing:-.02em}
+.live-auction-usd .auction-current span span{display:inline;white-space:normal;text-wrap:balance}
 .live-auction-usd .auction-raise strong{font-size:clamp(17px,5.1cqi,29px)}
 .live-auction-usd .auction-reveal strong{font-size:clamp(19px,5.7cqi,45px);letter-spacing:-.04em}
 .live-auction-usd .auction-reveal span{justify-content:center}
@@ -130,7 +131,7 @@
  .player .auction-current span{font-size:14px}
 }
 @media(max-height:600px) and (orientation:portrait){
- .room.match.player:has(.live-auction) .gameplay{margin-block:14px 8px}
+ .room.match.player:has(.live-auction) .gameplay{margin-block:22px 8px}
  .player .auction-raise,.player .auction-current,.player .auction-feed{margin-top:9px}
  .player .auction-feed{padding-top:9px}
  .player .auction-feed:not(:has(ol)) p{display:none}

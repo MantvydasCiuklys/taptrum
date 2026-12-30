@@ -1,16 +1,11 @@
 import {useDraft} from './useDraft'
+import {useDisplayPages} from './useDisplayPages'
 import {Check, CheckCircle2, LockKeyhole, Send, Users} from 'lucide-react'
 import {Face, type Props} from '../players'
 import {Prompt, Hint} from './controls'
+import {Responses} from './Responses'
 import './party.css'
-
-export function Responses({room}:Pick<Props,'room'>){
-  return <div className="response-list">{room.players.map(player=>
-    <div key={player.id} className={player.answered?'done':''}>
-      <Face player={player} small/>
-      {player.answered?<CheckCircle2 aria-label="Submitted"/>:<i aria-label="Waiting"/>}
-    </div>)}</div>
-}
+import './answer-details.css'
 
 function ReadRoom({room,busy,action}:Props){
   const host=room.me==='host'
@@ -90,32 +85,50 @@ function Punchline({room,action,busy}:Props){
   const ranked=room.playoff&&!counts.some(Boolean)?room.playoff.qualified:counts
   const top=Math.max(...ranked)
   const noVote=choices.length===1 && room.mine===0
+  const indexes=choices.map((_,i)=>i)
+  // Keep the entire anonymous ballot on each phone. A distant TV can
+  // cycle through a long ballot, then focus on the two playoff lines.
+  if(reveal)indexes.sort((a,b)=>ranked[b]-ranked[a]||Number(room.playoff?.finalists.includes(b)??false)-Number(room.playoff?.finalists.includes(a)??false))
+  const primary=reveal&&choices.length>3?indexes.filter((i,index)=>
+    room.playoff&&counts.some(Boolean)?room.playoff.finalists.includes(i):index<3||ranked[i]===top&&top>0):indexes
+  if(reveal&&!host&&room.mine!=null&&!primary.includes(room.mine))primary.push(room.mine)
+  const extra=indexes.filter(i=>!primary.includes(i))
+  const {visible,index,pages}=useDisplayPages(room,primary,reveal?3:room.tvDistance?4:6,reveal?3600:5100)
+  const caption=pages>1?' · '+(index+1)+' / '+pages:''
   const heading=playoff?reveal?'Playoff results':'Final two · Pick a winner':reveal?'The votes are in':room.playoffs?'First vote · Pick the funniest reply':'Pick the funniest reply'
-  return <>
-    <Prompt title={room.prompt} caption={heading}/>
-    <div className={'reply-grid'+(playoff?' playoff-grid':'')}>
-      {choices.map((line,i)=>{
+  const panel=(list:number[])=><div className={'reply-grid'+(playoff?' playoff-grid':'')+(reveal?' reply-result':'')}>
+      {list.map(i=>{
+        const line=choices[i]
         const mine=i===room.mine
         const picked=i===room.answer
         const winner=reveal && top>0 && ranked[i]===top
         const author=room.players.find(p=>p.id===room.authors?.[i])
         const qualified=room.playoff?.qualified[i]??0
         const inFinal=room.playoff?.finalists.includes(i)
-        return <button key={i}
-          className={'vote reply'+(winner?' winner':'')+(picked?' picked':'')+(mine&&!reveal?' own':'')}
-          disabled={host||reveal||submitted||busy||mine||finalist}
-          onClick={()=>action({type:'answer',round:room.round,value:i})}>
+        if(reveal)return <section key={i} className={'vote reply'+(winner?' winner':'')}>
           <span>{line}</span>
-          {!reveal&&picked&&<Check className="chosen"/>}
-          {mine&&!reveal&&<span className="tiny-label">Your reply</span>}
-          {reveal&&author&&<div><Face player={author} small/>
-            <span className="votes">{winner&&<CheckCircle2/>}{counts[i]+qualified}<Users/></span></div>}
-          {room.playoff&&<small className="playoff-total">
-            {inFinal?qualified+' first + '+counts[i]+' playoff':'First vote'} · {((counts[i]+qualified)*500).toLocaleString()} pts
-          </small>}
+          {author&&<div><Face player={author} small/>
+            <span className="votes">{winner&&<CheckCircle2 aria-label="Winning reply"/>}{counts[i]+qualified}<Users aria-label="votes"/></span></div>}
+          <small className="playoff-total">
+            {inFinal?qualified+' first + '+counts[i]+' playoff · ':mine?'Your reply · ':''}{((counts[i]+qualified)*500).toLocaleString()} pts
+          </small>
+        </section>
+        return <button key={i} className={'vote reply'+(picked?' picked':'')+(mine?' own':'')}
+          disabled={host||submitted||busy||mine||finalist}
+          onClick={()=>action({type:'answer',round:room.round,value:i})}>
+          <span>{choices.length>4&&<b className="reply-index">{i+1}</b>}{line}</span>
+          {picked&&<Check className="chosen"/>}
+          {mine&&<span className="tiny-label">Your reply</span>}
         </button>
       })}
     </div>
+  return <>
+    <Prompt title={room.prompt} caption={heading+caption}/>
+    {panel(visible)}
+    {extra.length>0&&!room.display&&<details className="more-answers">
+      <summary>Show {extra.length} more {extra.length===1?'reply':'replies'}</summary>
+      {panel(extra)}
+    </details>}
     {reveal&&room.playoff?<p className="fact">{!counts.some(Boolean)?'No playoff votes. The first ballot stands.':
       ranked.filter(count=>count===top).length>1?'The finalists tied! Both ballots count.':'Each vote in either round earned 500 points.'}</p>:
       !reveal&&playoff?<Hint positive={submitted||finalist} label={finalist?'Your line made the final! The other players decide.':

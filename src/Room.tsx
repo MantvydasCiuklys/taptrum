@@ -1,5 +1,5 @@
-import './play/phone.css'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import {Round,useGameView} from './play/views'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ArrowLeft, ChartNoAxesColumn, ChevronRight, Clock3, Images, Pause, Play, RotateCcw, TimerReset, Trophy, Users } from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import type { Socket } from 'socket.io-client'
@@ -13,75 +13,13 @@ import {useRememberWords} from './FreshCards'
 import {QuestionReview,reviewPending,VoidResult} from './play/QuestionReview'
 import { games, isTeam } from './games'
 import { Face, finalists, ScoreList, type Props } from './players'
-import Signal,{TeamResult} from './play/Signal'
-import Circuit from './play/Circuit'
-import Spotlight,{MutualPicks} from './play/Spotlight'
-import MoodMap from './play/MoodMap'
-import LastLift from './play/LastLift'
-import WakeRace from './play/WakeRace'
-import BankShot from './play/BankShot'
-import Beacon,{BeaconResult} from './play/Beacon'
-import BaggageCheck,{BagsResult} from './play/BaggageCheck'
-import SealedBids from './play/SealedBids'
-import Callback from './play/Callback'
-import LinkPair from './play/LinkPair'
-import SameBrain from './play/SameBrain'
-import OddReceipt from './play/OddReceipt'
-import HotPotato from './play/HotPotato'
-import Alibi from './play/Alibi'
-import TheAuction from './play/TheAuction'
-import OneWordStory from './play/OneWordStory'
-import AfterHours from './play/AfterHours'
-import OneEdit from './play/OneEdit'
-import MissingMix from './play/MissingMix'
-import Market from './play/Market'
-import Atlas from './play/Atlas'
-import Jobs from './play/Jobs'
-import Press from './play/Press'
-import Train from './play/Train'
-import Table from './play/Table'
-import Vault,{VaultTotal} from './play/Vault'
-import Shop from './play/Shop'
-import Cross,{CrossResult} from './play/Cross'
-import Sky,{SkyResult} from './play/Sky'
-import Rank,{RankResult} from './play/Rank'
-import Bill,{BillResult} from './play/Bill'
-import Lens,{LensResult} from './play/Lens'
-import Mosaic,{MosaicResult} from './play/Mosaic'
-import Spotted,{SpottedResult} from './play/Spotted'
-import SamePicture,{PictureResult} from './play/SamePicture'
-import Shelf from './play/Shelf'
-import Tales from './play/Tales'
-import Buzzer from './play/Buzzer'
-import Plot,{PlotResult} from './play/Plot'
-import Setlist,{SetlistResult} from './play/Setlist'
 import {FinishGame} from './play/FinishGame'
-import Curio from './play/Curio'
 import {JoinCard} from './JoinCard'
-import Interval from './play/Interval'
-import Recall from './play/Recall'
-import Relay from './play/Relay'
-import {StoryPrint} from './play/SketchPosters'
 import {duration, nextStep, roundLabel, remaining} from './play/round'
-import Perform from './play/Perform'
-import Flip,{FlipResult} from './play/Flip'
-import Sync from './play/Sync'
-import Party from './play/Party'
-import Choices from './play/Choices'
-import Taxi,{TaxiResult} from './play/Taxi'
-import Poll from './play/Poll'
 import {hasSongs} from './music/localClips'
-import PhotoRound from './play/PhotoRound'
-import Dub from './play/Dub'
-import Intro from './play/Intro'
-import Estimate from './play/Estimate'
-import Identity from './play/Identity'
-import Imposter from './play/Imposter'
-import Sketch from './play/Sketch'
-import Split from './play/Split'
-import Timeline from './play/Timeline'
 import type { Room } from './protocol'
 import {play} from './sound'
+export {prepareGame} from './play/views'
 
 function Countdown({room,busy,action}:Props){
   const [end] = useState(()=>Date.now()+remaining(room))
@@ -123,6 +61,7 @@ function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
 
 type GameProps=Props&{socket:Socket}
 export default function Stage(props:GameProps&{returnLobby:()=>void}){
+  useGameView(props.room.game)
   // On a cold phone this module may mount seconds after the state arrived.
   // Use one corrected snapshot for the timer and all game-specific cues.
   const room=useMemo(()=>{
@@ -131,78 +70,6 @@ export default function Stage(props:GameProps&{returnLobby:()=>void}){
   },[props.room])
   return room.phase==='final'?<Results {...props} room={room}/>:<Match {...props} room={room}/>
 }
-const SoundBooth=lazy(()=>import('./play/SoundBooth'))
-export function Round(props:Props & {socket?:Socket;onPracticeDraw?:(picture:NonNullable<Room['picture']>)=>void}){
-  switch(props.room.game){
-    case 'taxi':return <Taxi {...props}/>
-    case 'poll':return <Poll {...props}/>
-    case 'soundbooth':return <Suspense fallback={<p role="status">Opening the booth…</p>}><SoundBooth {...props}/></Suspense>
-    case 'photo':return <PhotoRound {...props}/>
-    case 'dub':return <Dub {...props}/>
-    case 'mood':return <MoodMap {...props}/>
-    case 'lift':return <LastLift {...props}/>
-    case 'wake':return <WakeRace {...props}/>
-    case 'bank':return <BankShot {...props}/>
-    case 'beacon':return <Beacon {...props}/>
-    case 'bags':return <BaggageCheck {...props}/>
-    case 'bid':return <SealedBids {...props}/>
-    case 'callback':return <Callback {...props}/>
-    case 'link':return <LinkPair {...props}/>
-    case 'brain':return <SameBrain {...props}/>
-    case 'receipt':return <OddReceipt {...props}/>
-    case 'potato':return <HotPotato {...props}/>
-    case 'alibi':return <Alibi {...props}/>
-    case 'auction':return <TheAuction {...props}/>
-    case 'story':return <OneWordStory {...props}/>
-    case 'intro':return <Intro {...props}/>
-    case 'shop':return <Shop {...props}/>
-    case 'cross':return <Cross {...props}/>
-    case 'sky':return <Sky {...props}/>
-    case 'rank':return <Rank {...props}/>
-    case 'bill':return <Bill {...props}/>
-    case 'lens':return <Lens {...props}/>
-    case 'mosaic':return <Mosaic {...props}/>
-    case 'spotted':return <Spotted {...props}/>
-    case 'tales':return <Tales {...props}/>
-    case 'picture':return <SamePicture {...props}/>
-    case 'shelf':return <Shelf {...props}/>
-    case 'buzzer':return <Buzzer {...props}/>
-    case 'plot':return <Plot {...props}/>
-    case 'setlist':return <Setlist {...props}/>
-    case 'museum':return <Curio {...props}/>
-    case 'vault':return <Vault {...props}/>
-    case 'parcel':return <AfterHours {...props}/>
-    case 'atlas':return <Atlas {...props}/>
-    case 'jobs':return <Jobs {...props}/>
-    case 'press':return <Press {...props}/>
-    case 'train':return <Train {...props}/>
-    case 'table':return <Table {...props}/>
-    case 'spotlight':return <Spotlight {...props}/>
-    case 'circuit':return <Circuit {...props}/>
-    case 'edit':return <OneEdit {...props}/>
-    case 'mix':return <MissingMix {...props}/>
-    case 'market':return <Market {...props}/>
-    case 'interval':return <Interval {...props}/>
-    case 'signal':return <Signal {...props}/>
-    case 'recall':return <Recall {...props}/>
-    case 'relay':return <Relay {...props}/>
-    case 'flip':return <Flip {...props}/>
-    case 'mime':
-    case 'describe':return <Perform {...props}/>
-    case 'sync':return <Sync {...props}/>
-    case 'dilemma':return <Split {...props}/>
-    case 'readroom':
-    case 'punchline':
-    case 'whosaid':return <Party {...props}/>
-    case 'draw':return <Sketch {...props}/>
-    case 'imposter':return <Imposter {...props}/>
-    case 'identity':return <Identity {...props}/>
-    case 'estimate':return <Estimate {...props}/>
-    case 'timeline':return <Timeline {...props}/>
-    default:return <Choices {...props}/>
-  }
-}
-
 function PhoneScore({room}:{room:Room}){
   const [open,setOpen]=useState(false)
   const me=room.players.find(p=>p.id===room.me)!
@@ -273,33 +140,39 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
       {me&&scored&&<PhoneScore room={room} key={room.round}/>}
       {!reveal&&room.me===room.remote&&room.stage==='clues'&&<button className="primary remote-next" disabled={busy} onClick={()=>action({type:'vote'})}>{step.label}<ArrowRight/></button>}
     </>}
-    {reveal&&host&&scored&&<ScoreList room={room}/>}
+    {reveal&&host&&scored&&room.game!=='identity'&&<ScoreList room={room}/>}
     {reveal&&!host&&(room.remote===room.me?<button className="primary remote-next" disabled={busy||reviewPending(room)} onClick={()=>action({type:'next'})}>{step.label}<ArrowRight/></button>:!(room.flip?.next&&room.endAt)&&<p className="phone-hint">Waiting for the host…</p>)}
   </main>
 }
 
+function TeamResult({room}:Pick<Props,'room'>){
+  const market=room.game==='market'
+  const team=room.team!
+  const pct=team.total?Math.round(team.hits/team.total*100):0
+  const train=room.game==='train'
+  const shelf=room.game==='shelf'
+  const title=shelf?(pct===100?'Perfect recall!':pct+'% remembered'):
+    train?(pct===100?'Every case solved!':team.hits+' of '+team.total+' cases solved'):
+    market?(team.perfect===room.total?'Every map solved!':team.perfect+' of '+room.total+' maps solved'):
+    pct===100?'Perfect connection!':pct+'% of signals delivered'
+  return <>
+    <Users className="trophy"/>
+    <h1>{title}</h1>
+    <p>{games[room.game].title} · Team result</p>
+    <div className="team-totals">
+      <div><strong>{team.hits} / {team.total}</strong><span>{shelf?'Correct answers':train?'Cases solved':market?'Correct pins':'Signals delivered'}</span></div>
+      <div><strong>{team.perfect} / {room.total}</strong><span>Perfect rounds</span></div>
+    </div>
+  </>
+}
+
 function Outcome({room,winners}:{room:Room;winners:Room['players']}){
-  if(room.flip?.teams)return <FlipResult room={room}/>
-  switch(room.game){
-    case 'taxi':return <TaxiResult room={room}/>
-    case 'plot':return <PlotResult room={room}/>
-    case 'setlist':return <SetlistResult room={room}/>
-    case 'spotted':return <SpottedResult room={room}/>
-    case 'cross':return <CrossResult room={room}/>
-    case 'picture':return <PictureResult room={room}/>
-    case 'sky':return <SkyResult room={room}/>
-    case 'beacon':return <BeaconResult room={room}/>
-    case 'bags':return <BagsResult room={room}/>
-    case 'rank':return <RankResult room={room}/>
-    case 'bill':return <BillResult room={room}/>
-    case 'lens':return <LensResult room={room}/>
-    case 'mosaic':return <MosaicResult room={room}/>
-    case 'vault':return <VaultTotal room={room}/>
-    case 'relay':return <>
-      <Images className="trophy"/><h1>That’s a wrap!</h1>
-      <p>{room.chainCount??room.players.length} stories · {room.total} rounds</p>
-    </>
-  }
+  const {Result}=useGameView(room.game)
+  if(Result&&(room.game!=='flip'||room.flip?.teams))return <Result room={room}/>
+  if(room.game==='relay')return <>
+    <Images className="trophy"/><h1>That’s a wrap!</h1>
+    <p>{room.chainCount??room.players.length} stories · {room.total} rounds</p>
+  </>
   if(isTeam(room.game))return <TeamResult room={room}/>
   const title=!winners.length?'No points this time':winners.length>1?'It’s a tie!':
     winners[0].id===room.me?'You win!':winners[0].name+' wins!'
@@ -311,6 +184,7 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
 }
 
 export function Results({room,action,busy}:Props){
+  const {Extra}=useGameView(room.game)
   const [widen,allowWider]=useState(false)
   if(room.tiebreak&&room.tiebreak.stage!=='done')return <Tiebreak key={room.tiebreak.attempt} room={room} busy={busy} action={action}/>
   const gallery=room.game==='relay'
@@ -328,8 +202,7 @@ export function Results({room,action,busy}:Props){
     <AutoNext room={room} busy={busy} action={action}/>
     <TiebreakRecap room={room}/>
     <TournamentResult room={room}/>
-    {gallery&&<StoryPrint room={room} action={action} busy={busy}/>}
-    {room.mutual?.length?<MutualPicks room={room}/>:null}
+    {Extra&&(gallery||!!room.mutual?.length)&&<Extra room={room} action={action} busy={busy}/>}
     <NightSummary room={room} busy={busy} action={action}/>
     <ArrivalCount room={room}/>
     {away.length>0&&(host||room.me===room.remote)&&<p role="status">{away.length===1?away[0].name+' is reconnecting. Their seat is saved.':away.length+' players are reconnecting. Their seats are saved.'}</p>}

@@ -16,7 +16,14 @@ export default defineConfig(({mode,command})=>{
   const clips=readdirSync('public/motion').filter(file=>file.endsWith('.webm')).map(file=>file.slice(0,-5))
   return {
     plugins:[react()],
-    build:{manifest:true},
+    build:{
+      manifest:true,
+      // Avoid a separate HTTP request for each tiny icon shared between
+      // a few games, without pulling the whole catalog into the entry.
+      rolldownOptions:{output:{codeSplitting:{
+        inlineChunks:{maxSize:2200,maxDuplicatedSize:16000,exclude:id=>!id.includes('lucide-react')},
+      }}},
+    },
     define:{
       __MOTION_CLIPS__:JSON.stringify(clips),
       __CLERK_ORIGIN__:JSON.stringify(clerkOrigin(loadEnv(mode,process.cwd(),'VITE_'))),

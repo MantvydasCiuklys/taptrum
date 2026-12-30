@@ -1,26 +1,40 @@
 import {useEffect,useState} from 'react'
 import {createPortal} from 'react-dom'
-import {Bookmark,Check,ExternalLink,Link2,Share2,ShieldCheck} from 'lucide-react'
+import {ArrowUp,Bookmark,Check,ChevronRight,ExternalLink,Link2,Share2,ShieldCheck,X} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {GameArt} from './GameArt'
 import {games} from './games'
 import {ShareLink} from './SharePreview'
-import {loadLists,MAX,saveLists} from './lineups'
+import {durationText,lengthOf,loadLists,MAX,saveLists,type Lineup} from './lineups'
+import {fits,type Options} from './filters'
+import {isFamilyGame} from '../shared/family.mjs'
 import {currentPreset,describePreset,familyCompatible,lineupPath,parseLineup,type Preset} from './lineupLink'
 import type {LaunchOptions} from './discovery'
 import type {Game,Room} from './protocol'
 import './lineup-sharing.css'
 
-function GameOrder({ids,family}:{ids:Game[];family:boolean}){
+function GameOrder({ids,family,update}:{ids:Game[];family:boolean;update?:(ids:Game[])=>void}){
   if(!ids.length)return null
   const min=Math.max(...ids.map(id=>games[id].min))
+  function earlier(i:number){
+    if(!update||!i)return
+    const next=ids.slice()
+    next.splice(i-1,2,ids[i],ids[i-1])
+    update(next)
+  }
   return <>
     <div className="shared-stats">
       {ids.length} {ids.length===1?'game':'games'} · {min}–12 players
       {family&&<span><ShieldCheck/>Family mode</span>}
     </div>
-    <ol className="shared-order">{ids.map((id,i)=><li key={i}>
+    <ol className="shared-order" aria-live={update?'polite':undefined}>{ids.map((id,i)=><li key={i}>
       <span>{i+1}</span><GameArt id={id}/><strong>{games[id].title}</strong>
+      {update&&ids.length>1&&<div className="order-tools">
+        <button className="icon" aria-disabled={!i} aria-label={'Move '+games[id].title+' earlier'}
+          title="Move earlier" onClick={()=>earlier(i)}><ArrowUp/></button>
+        <button className="icon" aria-label={'Remove '+games[id].title} title="Remove from this order"
+          onClick={()=>update(ids.filter((_,index)=>index!==i))}><X/></button>
+      </div>}
     </li>)}</ol>
   </>
 }
@@ -74,6 +88,8 @@ export function ShareLineup({room,ids,includeOption=false}:{room:Room;ids:Game[]
   </>
 }
 
+const savedOrderEvent='taptrum-order-saved'
+
 function KeepOrder({ids}:{ids:Game[]}){
   const order=ids.slice(-MAX)
   const [error,setError]=useState(false)
@@ -82,6 +98,7 @@ function KeepOrder({ids}:{ids:Game[]}){
     const title=games[order[0]].title+(order.length>1?' + '+(order.length-1):'')
     const lists=loadLists()
     const ok=lists.some(list=>list.games.join()===order.join())||saveLists([{title,games:order},...lists])
+    if(ok)window.dispatchEvent(new Event(savedOrderEvent))
     setError(!ok)
     setSaved(ok)
   }
@@ -92,6 +109,68 @@ function KeepOrder({ids}:{ids:Game[]}){
     </button>
     {error&&<p role="alert">Couldn’t save on this device. Check your browser storage.</p>}
   </>
+}
+
+type StartPlan={
+  family:boolean
+  busy:boolean
+  launch:(id:Game,options:LaunchOptions)=>void
+}
+
+// Discovery and in-room lineups share the same order store. Rearranging
+// a draft never edits the saved version. Only games go in a share link.
+export function PlanPreview({initial,title,players,family,busy,launch,close}:StartPlan&{
+  initial:Game[];title?:string;players:number;close:()=>void
+}){
+  const [ids,update]=useState(initial)
+  const [sharing,share]=useState(false)
+  const path=lineupPath({ids,family,preset:{}})
+  function start(playHere:boolean){
+    if(path&&!busy)launch(ids[0],{family,playHere,lineup:ids.slice(1)})
+  }
+  return createPortal(<Modal pinned close={close} className="shared-lineup plan-preview">
+    <ModalTitle>{title||'Your lineup'}</ModalTitle>
+    <p>{players>0&&durationText(lengthOf(ids,players),'About ')+' for '+players+(players===1?' player.':' players.')}
+      {ids.length>1?' The first game opens in the lobby. The others wait in your queue.':' Change the settings in the lobby.'}</p>
+    <GameOrder ids={ids} family={family} update={update}/>
+    <div className="plan-options">
+      <KeepOrder key={ids.join()} ids={ids}/>
+      {path&&<button aria-haspopup="dialog" className="share-order" onClick={()=>share(true)}><Share2/>Share lineup</button>}
+    </div>
+    <div className="shared-actions">
+      <button className="secondary" disabled={!path||busy} onClick={()=>start(true)}>Host &amp; play</button>
+      <button className="primary" disabled={!path||busy} onClick={()=>start(false)}>Create room</button>
+    </div>
+    {sharing&&path&&<ShareLink path={path} close={()=>share(false)} title="Share lineup"
+      message="Here’s a game night to try on Taptrum." help="Scan to preview the lineup and start a new room."/>}
+  </Modal>,document.body)
+}
+
+export function SavedOrders({family,busy,launch,hidden,filters}:StartPlan&{hidden:Game[];filters:Options}){
+  const [lists,refresh]=useState(loadLists)
+  const [chosen,select]=useState<Lineup>()
+  useEffect(()=>{
+    const update=()=>refresh(loadLists())
+    window.addEventListener(savedOrderEvent,update)
+    window.addEventListener('storage',update)
+    return ()=>{
+      window.removeEventListener(savedOrderEvent,update)
+      window.removeEventListener('storage',update)
+    }
+  },[])
+  const eligible=lists.filter(item=>item.games.every(id=>
+    !hidden.includes(id)&&(!family||isFamilyGame(id))&&fits(id,filters)))
+  if(!eligible.length)return null
+  return <section className="saved-orders">
+    <h2>Saved lineups</h2>
+    <div>{eligible.map((item,i)=><button key={i} aria-haspopup="dialog" onClick={()=>select(item)}>
+      <GameArt id={item.games[0]}/>
+      <span><strong>{item.title}</strong><small>{item.games.length} {item.games.length===1?'game':'games'} · {Math.max(...item.games.map(id=>games[id].min))}–12 players</small></span>
+      <ChevronRight/>
+    </button>)}</div>
+    {chosen&&<PlanPreview initial={chosen.games} title={chosen.title} players={filters.size} family={family} busy={busy}
+      launch={launch} close={()=>select(undefined)}/>}
+  </section>
 }
 
 type Arrival={

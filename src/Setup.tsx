@@ -232,7 +232,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
           game==='brain'?<p>Everyone gets {showTime(secondsFor(game,pace))} to write a clue. The guesser then has {showTime(secondsFor(game,pace,'solve'))} to solve it.</p>:
           game==='receipt'?<p>Invent a price in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'vote'))} to find the real one.</p>:
           game==='potato'?<p>One timer for the whole table. A longer round gives more players time to pass the potato.</p>:
-          game==='alibi'?<p>Study the alibi or pick a question in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'interview'))} for the interview.</p>:
+          game==='alibi'?<p>Study the alibi or pick questions in {showTime(secondsFor(game,pace))}. Then take {showTime(secondsFor(game,pace,'interview'))} for the interview.</p>:
           game==='auction'?<p>Each lot gets {showTime(secondsFor(game,pace))}. A late bid leaves at least three seconds to respond.</p>:
           game==='story'?<p>Each writer gets {showTime(secondsFor(game,pace))} per word. After three turns each, everyone gets {showTime(secondsFor(game,pace,'vote'))} to find a hidden word.</p>:
           game==='parcel'?<p>Each case has three shifts of {showTime(secondsFor(game,pace))}, then {showTime(secondsFor(game,pace,'accuse'))} to discuss and vote.</p>:

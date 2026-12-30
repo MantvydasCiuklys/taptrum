@@ -10,6 +10,31 @@
 .shared-order strong{font-weight:620;letter-spacing:-.03em}
 .shared-order li span{color:var(--text);font-variant-numeric:tabular-nums;font-size:13px;width:13px;text-align:center}
 .shared-order li img.game-art{width:55px;height:36px;border-radius:7px}
+.plan-preview :is(.dialog-heading h2,.shared-order strong),.saved-orders strong{overflow-wrap:anywhere}
+.plan-preview .shared-order li{padding-right:4px}
+.order-tools{margin-left:auto;display:flex;gap:2px}
+.order-tools .icon{min-width:42px;height:44px;color:#c5c5ce}
+.order-tools .icon[aria-disabled=true]{opacity:.25;cursor:default}
+.plan-options{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:8px}
+.shared-lineup .plan-options .keep-order,.plan-options .share-order{
+  margin:0;padding:0 2px;font-size:14px;min-height:44px;gap:7px;font-weight:550
+}
+.plan-options .share-order{color:var(--light)}
+.saved-orders{margin-top:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.saved-orders h2{font-size:clamp(21px,1.66vw,26px);font-weight:730;margin-bottom:12px}
+.saved-orders>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}
+.saved-orders>div button{justify-content:flex-start;gap:12px;padding:10px;text-align:left;background:var(--panel);border-radius:12px}
+.saved-orders button img.game-art{width:62px;height:50px;border-radius:8px}
+.saved-orders button span{display:grid;gap:4px}
+.saved-orders button small{color:var(--text);font-size:13px;font-weight:490}
+.saved-orders button strong{font:680 16px/1.26 var(--display);letter-spacing:-.03em}
+.saved-orders button>svg{margin-left:auto;color:var(--text)}
+.library .saved-orders+.no-results{min-height:0;margin:22px auto}
+.saved-orders+.no-results>svg{display:none}
+@media(hover:hover){
+  .saved-orders>div button:hover{background:#242429}
+  .order-tools .icon:not([aria-disabled=true]):hover,.plan-options .share-order:hover{color:var(--lime)}
+}
 .shared-check{gap:12px;background:#ffffff05;border:1px solid var(--line);border-radius:11px;margin-top:12px;padding:12px;
   cursor:pointer;font-size:15px;font-weight:600;line-height:1.36}
 .shared-check small{display:block;color:#b8b8c2;font-size:13px;font-weight:460;margin-top:4px;text-wrap:pretty}
@@ -28,6 +53,9 @@
   .shared-actions{padding:9px 0 15px}
   .shared-actions>*,.shared-check,.shared-order li{font-size:14px}
   .shared-check,.shared-order li{gap:8px;padding-inline:9px}
+  .plan-preview .shared-order li{gap:7px;padding:4px 3px 4px 8px}
+  .shared-lineup .plan-options .keep-order,.plan-options .share-order{font-size:13px}
+  .plan-preview .shared-order li img.game-art{width:42px}
   .shared-stats,.shared-stats span{font-size:13px}
   .night .lineups .night-close .share-lineup{min-width:44px;padding-inline:8px}
   .night .lineups .night-close .share-lineup span{display:none}
@@ -35,6 +63,7 @@
 @media(max-width:350px){
   .shared-actions>*{font-size:13px}
   .shared-order li img.game-art{width:42px;height:32px}
+  .plan-preview .shared-order:has(.order-tools) li img.game-art{display:none}
 }
 @media(max-height:460px){
   .shared-actions{padding:7px 0}

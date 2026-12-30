@@ -1,3 +1,4 @@
+import './sketch-posters.css'
 import {useState} from 'react'
 import {Picker} from '../Picker'
 import type {Props} from '../players'

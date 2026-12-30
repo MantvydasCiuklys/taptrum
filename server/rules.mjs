@@ -2,6 +2,7 @@ import { secondsFor } from '../shared/timing.mjs'
 import { extensionMs } from './stages.mjs'
 import { flipPlayer, scoreFlipRelay } from './flip.mjs'
 import { clueAdjustment, identityView } from './identity.mjs'
+import { matchIdentity } from '../shared/identityGuess.mjs'
 import { canJudge, finishDebate, playoffView, scorePlayoff } from './social-rounds.mjs'
 import { trackRound } from './awards.mjs'
 
@@ -83,18 +84,6 @@ const aliases = {
 
 function normalized(value) {
   return value.normalize('NFKD').toLowerCase().replace(/^(?:a|an|the) /, '').replace(/[^\p{L}\p{N}]/gu, '')
-}
-
-// A misspelling can earn a private hint, never a point or an answer leak.
-// Include transposed neighbours as well as a single extra/missing letter.
-function almostName(value, name) {
-  if (name.length < 5 || value.length < 4 || Math.abs(value.length - name.length) > 1) return false
-  let i = 0
-  while (i < value.length && value[i] === name[i]) i++
-  if (value.length < name.length) return value.slice(i) === name.slice(i + 1)
-  if (name.length < value.length) return value.slice(i + 1) === name.slice(i)
-  return value.slice(i + 1) === name.slice(i + 1) ||
-    (value[i] === name[i + 1] && name[i] === value[i + 1] && value.slice(i + 2) === name.slice(i + 2))
 }
 
 function phraseKey(value) {
@@ -351,21 +340,22 @@ export function turnView(room, seat, reveal) {
 function guessWord(room, player, text, points) {
   const guess = cleanText(text, 60)
   check(guess, 'Enter a guess of up to 60 characters.')
-  const value = normalized(guess)
   const { card } = room
   if (room.game === 'identity') {
     const identity = card.identities[player.id]
-    const names = [identity.name, ...identity.aliases].map(normalized)
-    const correct = names.includes(value)
+    check(identity && player.token !== null, 'Wait for the next round.')
+    check(/[\p{L}\p{N}]/u.test(guess), 'Enter a name.')
+    const {correct, close} = matchIdentity(identity, guess)
     if (correct) {
       if (!room.accuracyOnly) card.first ??= player.id
       player.answer = true
       player.gain = points + (card.first === player.id ? 300 : 0) + clueAdjustment(room, player.id)
     }
-    return { correct, close: !correct && names.some(name => almostName(value, name)) }
+    return { correct, close }
   }
+  const value = normalized(guess)
   const key = normalized(card)
-  const correct = value === key || (Object.hasOwn(aliases, key) && aliases[key].includes(value))
+  const correct = key ? value === key || (Object.hasOwn(aliases, key) && aliases[key].includes(value)) : guess === card
   room.guesses.push({ id: player.id, text: correct || room.family ? '' : guess, correct })
   if (room.guesses.length > 10) room.guesses.shift()
   if (correct) {

@@ -1,0 +1,8 @@
+@media(max-height:650px) and (max-width:480px){
+  .in-room:is(.theme-punchline,.theme-dilemma,.theme-sync):has(.match.player) .topbar{height:50px}
+  :is(.theme-punchline,.theme-dilemma,.theme-sync) .room.match.player{padding-block:10px 12px}
+  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .gameplay{margin-block:24px 12px}
+  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .my-score{padding-block:9px}
+  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .phone-hint{margin-top:8px}
+  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .question{margin-bottom:14px}
+}

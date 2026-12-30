@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Fingerprint,Timer,Trophy} from 'lucide-react'
 import {Face,type Props} from '../players'
 import {Hint,Prompt} from './controls'
-import {Responses} from './Party'
+import {Responses} from './Responses'
 
 export default function Interval({room,action,busy}:Props){
   const start=useRef<{time:number;source:number|string}|null>(null)

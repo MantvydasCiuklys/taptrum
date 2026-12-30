@@ -1,4 +1,4 @@
-import { shuffle, take } from './deal.mjs'
+import { randomInt, shuffle, take } from './deal.mjs'
 import { check } from './validation.mjs'
 import { maxOffer, receiptBallot, receiptPoints, validOffer } from '../shared/receipt.mjs'
 
@@ -8,16 +8,20 @@ export function receiptDeal(room) {
   return { stage:'write', sale, unit }
 }
 
-// Fewer than three distinct bluffs? Add believable prices in the same
-// units. Keep retail endings (e.g. $399) from giving US launches away.
+// Keep four or five plausible alternatives for a small table. Mix round
+// and precise figures, including familiar $99 and $100 retail endings.
 function housePrices(amount, unit) {
-  const factors = shuffle([.25,.4,.55,.7,.85,1.15,1.35,1.65,2.1,2.5,3.8])
-  const fillers = factors.map(scale => {
-    const value = amount * scale
-    if (unit === 1 && value >= 100) return Math.round(value/50)*50 - 1
-    const step = value < 100 ? 1 : value < 1000 ? 5 : 50
-    return Math.round(value/step)*step
-  })
+  const fillers = []
+  for (let i=0; i<18; i++) {
+    const value = amount * (.4 + randomInt(171)/100)
+    if (unit === 1 && amount >= 100 && i%3!==2) {
+      const step = amount < 500 ? 25 : 50
+      fillers.push(Math.round(value/step)*step - randomInt(2))
+    } else {
+      const step = value < 100 || i%2 ? 1 : value < 1000 ? 5 : 50
+      fillers.push(Math.round(value/step)*step)
+    }
+  }
   // Guarantee enough distinct offers even at the edge of the range.
   const start = Math.max(1, Math.min(amount - 4, maxOffer - 8))
   return fillers.concat(Array.from({ length:9 }, (_, i) => start+i))
@@ -36,6 +40,7 @@ export function submitReceipt({card}, player, value) {
   else {
     check(Number.isInteger(value) && card.ballot[value], 'Choose a price.')
     check(!card.ballot[value].authors.includes(player.id) || value === card.correct, 'Choose another price.')
+    check(!card.ballot[card.correct].authors.includes(player.id) || value === card.correct, 'Tap the price you named to claim the bonus.')
   }
   player.answer = value
 }

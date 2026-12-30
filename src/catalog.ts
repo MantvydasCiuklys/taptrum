@@ -1,31 +1,38 @@
 import { gameIds, games } from './games'
 import {restore} from './preferences'
 import { minutes } from './filters'
+import { partyScore } from './recommend'
 import { customGames } from '../shared/custom.mjs'
 import type { Game } from './protocol'
 
 // Discovery is a tour through the catalog. A game can have multiple tags
 // for filtering, but occupies just one spot on the page.
 type Section = {title:string; ids:Game[]}
-const latest:Game[]=['soundbooth','alibi','auction','story','brain','receipt','potato','flip','callback','picture','wake','beacon','link','bid','bags','parcel','bank','lift','mood','taxi','poll','photo','dub','intro']
+// Only the latest release belongs in the swipeable shelf. The rest of
+// the library should be easy to browse by scrolling in one direction.
+const latest:Game[]=['potato','alibi','brain','soundbooth','auction','story','receipt','flip']
 const sections:Section[]=[
   {title:'Just added',ids:latest},
-  {title:'Quick rounds',ids:['dilemma','sync','interval','recall','estimate','mix']},
-  {title:'Get to know each other',ids:['likely','whosaid','spotlight','tales','readroom','rank']},
-  {title:'Bluff & deduce',ids:['imposter','train','museum','table','edit','market']},
-  {title:'Trivia & guessing',ids:['quiz','identity','atlas','vault','timeline','buzzer','lens']},
-  {title:'Draw, act & improvise',ids:['draw','mime','relay','punchline','plot','jobs','setlist','bill']},
-  {title:'Word games',ids:['describe','circuit','cross']},
-  {title:'Teamwork & strategy',ids:['signal','sky','shop','shelf','mosaic','press','spotted']},
+  {title:'Quick rounds',ids:['dilemma','interval','wake','recall','bank','lift']},
+  {title:'Get to know each other',ids:['likely','mood','whosaid','spotlight','tales','readroom','rank','spotted']},
+  {title:'Trivia & guessing',ids:['quiz','identity','atlas','vault','estimate','timeline','poll','buzzer','lens']},
+  {title:'Bluff & deduce',ids:['imposter','parcel','train','museum','table','edit','market','bid']},
+  {title:'Draw, act & improvise',ids:['draw','mime','callback','relay','photo','picture','plot','jobs']},
+  {title:'Words & punchlines',ids:['sync','describe','punchline','link','dub','bill','circuit','cross']},
+  {title:'Music',ids:['intro','setlist','mix']},
+  {title:'Teamwork & strategy',ids:['signal','beacon','taxi','bags','sky','shop','shelf','mosaic','press']},
 ]
-const starters:Game[]=['imposter','quiz','draw','likely','identity','dilemma','mime','sync','atlas','punchline','recall','mosaic']
 
-export function discover(eligible:Game[],played:Game[],current?:Game){
+function recommended(eligible:Game[],size:number,played:Game[]){
+  const scored=eligible.map(id=>({id,score:partyScore(id,size,played)}))
+  return scored.sort((a,b)=>b.score-a.score).map(row=>row.id)
+}
+
+export function discover(eligible:Game[],played:Game[],current?:Game,size=0){
   const pool = new Set(eligible)
-  const ranked = [...new Set([...starters,...eligible])].filter(id=>pool.has(id)&&id!==current)
   // Prefer a new opener next time. Keep recently played games in their
   // usual groups as well as in the dedicated history view.
-  const picks = ranked.sort((a,b)=>Number(played.includes(a))-Number(played.includes(b))).slice(0,4)
+  const picks = recommended(eligible.filter(id=>id!==current),size,played).slice(0,4)
   for(const id of picks)pool.delete(id)
   const groups:Section[]=[]
   if(picks.length)groups.push({title:'Party starters',ids:picks})
@@ -74,6 +81,7 @@ export function ordered(ids:Game[],order:string,size:number,saved:Game[],played:
     case 'Newest first':return rows.sort((a,b)=>latest.indexOf(a)-latest.indexOf(b))
     case 'Recently saved':return rows.sort((a,b)=>saved.indexOf(b)-saved.indexOf(a))
     case 'Recently played':return rows.sort((a,b)=>played.indexOf(a)-played.indexOf(b))
+    case 'Recommended':return recommended(rows,size,played)
     default:return rows
   }
 }

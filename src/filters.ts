@@ -18,14 +18,14 @@ export const blank:Options={size:0,maxMinutes:0,needs:[]}
 // Classify the standard game. A custom deck can change the reading level
 // or subject matter. A game's title and category alone aren't sufficient.
 const typing=new Set<Game>(['story','brain','receipt','link','dub','draw','identity','estimate','punchline','whosaid','sync','relay','museum','bill'])
-const talking=new Set<Game>(['flip','picture','callback','bags','parcel','taxi','cross','rank','imposter','mime','describe','signal','market','edit','jobs','train','table','setlist','plot','buzzer','tales'])
+const talking=new Set<Game>(['identity','flip','picture','callback','bags','parcel','taxi','cross','rank','imposter','mime','describe','signal','market','edit','jobs','train','table','setlist','plot','buzzer','tales'])
 const personal=new Set<Game>(['photo','likely','dilemma','readroom','whosaid','spotlight','mood','tales'])
 const visual=new Set<Game>(['picture','wake','beacon','bags','bank','lift','photo','signal','recall','interval','press','mosaic','plot','shelf','lens','sky','shop'])
 const spotlight=new Set<Game>(['soundbooth','flip','picture','callback','cross','imposter','mime','describe','edit','jobs','setlist','plot','buzzer','tales'])
 export function meets(id:Game,need:Need) {
   switch(need){
     case 'taps':return !typing.has(id)
-    case 'quiet':return !talking.has(id)&&!['mix','intro','dub','soundbooth'].includes(id)&&id!=='spotted'
+    case 'quiet':return !talking.has(id)&&!['mix','intro','soundbooth','spotted'].includes(id)
     case 'offstage':return !spotlight.has(id)
     case 'neutral':return !personal.has(id)
     case 'visual':return visual.has(id)
@@ -39,6 +39,7 @@ export function apartAdvice(id:Game){
   if(id==='jobs')return 'Use a voice call. Name the prop out loud before you pitch.'
   if(id==='press')return 'Play solo on each phone. No call needed.'
   if(id==='dub')return 'Read the captions on your phone. No call needed.'
+  if(id==='soundbooth')return 'Turn up the sound on each phone. If you’re on a call, mute it before recording.'
   return talking.has(id)?'Join a voice call with your group. Keep your screen private.':
     'Everyone plays on their own screen. No call needed.'
 }
@@ -58,6 +59,26 @@ export function fits(id:Game,options:Options) {
   if(size&&games[id].min>size)return false
   if(maxMinutes&&minutes(id,size)>maxMinutes)return false
   return needs.every(need=>meets(id,need))
+}
+
+// Keep a real group's head count. Offer the smallest explicit relaxation
+// that restores a result, leaving all unrelated preferences in place.
+export function recoverFilter(choices:Game[],value:Options){
+  if(!choices.length||choices.some(id=>fits(id,value)))return
+  if(value.maxMinutes){
+    const longer=choices.filter(id=>fits(id,{...value,maxMinutes:0}))
+    const limit=Math.min(...longer.map(id=>minutes(id,value.size)))
+    if(longer.length)return Number.isFinite(limit)?
+      {label:'Allow up to '+limit+' min',value:{...value,maxMinutes:limit}}:
+      {label:'Include untimed games',value:{...value,maxMinutes:0}}
+  }
+  for(const {key,name} of needs){
+    if(!value.needs.includes(key))continue
+    const next={...value,needs:value.needs.filter(k=>k!==key)}
+    if(choices.some(id=>fits(id,next)))return {label:'Remove “'+name+'”',value:next}
+  }
+  const next={...blank,size:value.size}
+  if(choices.some(id=>fits(id,next)))return {label:'Clear play filters',value:next}
 }
 export function hiddenGames(){
   const stored=restore<Game[]>('hidden',[])

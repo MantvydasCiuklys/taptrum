@@ -4,8 +4,11 @@ import {Check,Merge,Send,Undo2} from 'lucide-react'
 import {Modal,ModalTitle} from '../Dialog'
 import {Face, type Props} from '../players'
 import {Prompt,Hint} from './controls'
-import {Responses} from './Party'
+import {Responses} from './Responses'
+import {useDisplayPages} from './useDisplayPages'
+import './perform.css'
 import './social-rounds.css'
+import './answer-details.css'
 
 function Review({room,busy,action}:Props){
   const [dialog,open]=useState<{resume:boolean}>()
@@ -31,7 +34,7 @@ function Review({room,busy,action}:Props){
     select({revision,indexes:indexes.includes(index)?indexes.filter(i=>i!==index):[...indexes,index]})
   }
   return <>
-    <button className="secondary match-review-toggle" disabled={busy} onClick={show}><Merge/>Review matches</button>
+    <button className="secondary match-review-toggle" aria-haspopup="dialog" disabled={busy} onClick={show}><Merge/>Review matches</button>
     {dialog&&<Modal pinned close={close} className="match-review">
       <ModalTitle>Review matches</ModalTitle>
       <p>Pick answers that mean the same thing. Everyone in the new group scores 250 per match.</p>
@@ -61,21 +64,32 @@ export default function Sync({room,busy,action}:Props){
   const reveal=room.phase==='reveal'
   const groups=room.matches??[]
   const biggest=groups[0]?.ids.length??0
-  const all=biggest===room.players.length
-  const caption=reveal?(all?'Everyone matched!':biggest>1?'The matches':'No matches this time'):'Think alike'
+  const all=biggest>1&&biggest===room.players.length
+  const featured=groups.filter((g,i)=>g.ids.length>1||g.ids.includes(room.me)||(biggest===1&&i<2))
+  const shown=groups.length>4&&featured.length&&!host?featured:groups
+  const more=groups.filter(g=>!shown.includes(g))
+  const {visible,index,pages}=useDisplayPages(room,shown,room.tvDistance?4:6,3900)
+  const results=(items:typeof groups)=><div className="pair-groups">{items.map(group=>
+    <section key={group.ids[0]} className={group.ids.length>1?'matched':''}>
+      <h3>{room.display&&group.variants&&group.variants.join(' / ').length>72?
+        group.text+' + '+(group.variants.length-1)+' more':group.variants?.join(' / ')??group.text}</h3>
+      <div>{room.players.filter(p=>group.ids.includes(p.id)).map(p=>
+        <Face key={p.id} player={p} small/>
+      )}</div>
+      {group.ids.length>1&&<b>+{(group.ids.length-1)*250} each</b>}
+    </section>
+  )}</div>
+  const caption=reveal?(all?'Everyone matched!':biggest>1?'The matches':biggest?'No matches this time':'No answers this time'):'Think alike'
   const intro='Type what you think your friends will type.'
   return <>
-    <Prompt title={room.prompt} caption={caption}/>
+    <Prompt title={room.prompt} caption={caption+(pages>1?' · '+(index+1)+' / '+pages:'')}/>
     {reveal?<><Review room={room} busy={busy} action={action}/>
-    <div className="pair-groups">{groups.map(group=>
-      <section key={group.ids[0]} className={group.ids.length>1?'matched':''}>
-        <h3>{group.variants?.join(' / ')??group.text}</h3>
-        <div>{room.players.filter(p=>group.ids.includes(p.id)).map(p=>
-          <Face key={p.id} player={p} small/>
-        )}</div>
-        {group.ids.length>1&&<b>+{(group.ids.length-1)*250} each</b>}
-      </section>
-    )}</div></>:host?<><p className="lead">{intro}</p><Responses room={room}/></>:
+      {results(visible)}
+      {more.length>0&&<details className="more-answers">
+        <summary>Show {more.length} more {more.length===1?'answer':'answers'}</summary>
+        {results(more)}
+      </details>}
+    </>:host?<><p className="lead">{intro}</p><Responses room={room}/></>:
     room.answer!==undefined?<><Hint label="Answer locked in" positive/>
       <p className="phone-help">Waiting to see who matched…</p></>:
     <form className="sync-entry" onSubmit={e=>{

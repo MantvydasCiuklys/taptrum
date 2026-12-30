@@ -50,9 +50,12 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
         if(!ack.close)setGuess(value=>value.trim()===answer?'':value)
       })
     }}>
-      <input ref={field} maxLength={60} placeholder="Type your guess" aria-label="Your guess"
-        autoComplete="off" autoCorrect="off" value={guess} onChange={e=>setGuess(e.target.value)}/>
-      <button className="primary" aria-label="Submit guess" disabled={busy||!guess.trim()}><Send/></button>
+      <input ref={field} maxLength={60} placeholder={names?'Guess your identity':'Type your guess'} aria-label="Your guess"
+        autoComplete="off" autoCorrect="off" enterKeyHint="send" value={guess} onChange={e=>{
+          setGuess(e.target.value)
+          if(rejected)setRejected('')
+        }}/>
+      <button className="primary" aria-label="Submit guess" disabled={busy||!guess.trim()||(names&&!/[\p{L}\p{N}]/u.test(guess))}><Send/></button>
     </form>
     {rejected&&<p className={'try-again'+(close?' close-name':'')} role="status">{close?'Very close. Check the spelling and try again.':'“'+rejected+'” isn’t it. Try again.'}</p>}
   </>

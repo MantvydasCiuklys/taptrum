@@ -1,3 +1,7 @@
+export function validQuestions(value) {
+  return typeof value === 'string' && /^[0-5]{3}$/.test(value) && new Set(value).size === 3
+}
+
 export function validInterview(value, suspect) {
   return typeof value === 'string' && (suspect ? /^[0-3]{3}$/ : /^[01]{3}$/).test(value)
 }

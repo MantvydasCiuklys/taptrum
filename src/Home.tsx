@@ -9,12 +9,12 @@ import { restore } from './preferences'
 import { previousPlayer } from './seats'
 import Avatar, {avatarNames} from './Avatar'
 
-export function HowTo({game,players,options={},children}:{game?:Game;options?:import('./games').Variants;players?:number;children?:React.ReactNode}){
+export function HowTo({game,players,best,options={},children}:{game?:Game;players?:number;best?:string;options?:import('./games').Variants;children?:React.ReactNode}){
   const {closeWords,accuracyOnly}=options
   if(game)return <>
     <ModalTitle aria-live="polite">{games[game].title}</ModalTitle>
     <GameArt key={game} id={game} priority animated/>
-    <GameMeta id={game} players={players}/>
+    <GameMeta id={game} players={players} best={best}/>
     {children}
     <h3>{closeWords?'Close words':'How to play'}</h3>
     <p>{rulesFor(game,options)}</p>

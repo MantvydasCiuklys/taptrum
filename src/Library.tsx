@@ -1,23 +1,24 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {createPortal} from 'react-dom'
-import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X, Sparkles, Plus, UserRoundPlus,ShieldCheck } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X, Sparkles, Plus, UserRoundPlus,ShieldCheck,Play } from 'lucide-react'
 import {Picker} from './Picker'
 import {GameTile,PreviewDetails} from './GameTile'
+import {bestWith} from './gameProfiles'
 import GameFinder from './GameFinder'
 import NewGames from './NewGames'
 import LibraryNav from './LibraryNav'
 import {discover,defaultOrder,ordered,inCollection,personalList} from './catalog'
 import {Modal,ModalTitle} from './Dialog'
 import FilterGames,{ActiveFilters,PlayerCount} from './FilterGames'
-import {apartAdvice,hiddenGames,blank,fits,type Options} from './filters'
+import {apartAdvice,hiddenGames,blank,fits,recoverFilter,type Options} from './filters'
 import {HowTo} from './Home'
-import {discoveryResults,parseDiscovery,spellingSuggestion,type LaunchOptions} from './discovery'
+import {asksForFamily,discoveryResults,parseDiscovery,spellingSuggestion,withoutPhones,type LaunchOptions} from './discovery'
 import {returnView,useLibraryReturn} from './libraryReturn'
 import {suggestNext} from './suggest'
 import {linkedGame,syncPreview} from './previewLinks'
 import SharePreview from './SharePreview'
 import {TakeQuizHistory,ImportQuizHistory} from './QuizTransfer'
-import {LineupArrival} from './LineupSharing'
+import {LineupArrival,SavedOrders} from './LineupSharing'
 import { games,gameIds } from './games'
 import {isFamilyGame} from '../shared/family.mjs'
 import { restore, store } from './preferences'
@@ -57,7 +58,7 @@ function BackToTop(){
   },[])
   if(!visible)return null
   return <button className="return-to-top" onClick={()=>{
-    document.querySelector<HTMLElement>('.library h1')?.focus({preventScroll:true})
+    document.querySelector<HTMLElement>('.library .searching-games input,.library .catalog:not(.searching-games) h1')?.focus({preventScroll:true})
     window.scrollTo({top:0,behavior:window.scrollY>innerHeight*2||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   }}><ArrowUp/>Back to top</button>
 }
@@ -104,10 +105,12 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
   },[trying])
   const [initial]=useState(()=>changing||linked?undefined:returnView())
   const [query, setQuery] = useState(initial?.query??'')
+  const [editing,edit]=useState(initial?.editing===true)
+  const searchingGames=!wide&&editing
   const [tag, setTag] = useState(family&&initial?.tag==='Custom packs'?'Discover':initial?.tag??'Discover')
   const [sort,setSort]=useState(initial?.sort??'')
   const [preferences,saveFilters] = useState<Options>(initial?.preferences??{...blank,size:joined===1&&picking&&!current?0:joined})
-  const remember=useLibraryReturn(!changing,initial,{query,tag,sort,preferences},busy)
+  const remember=useLibraryReturn(!changing,initial,{query,tag,sort,preferences,editing:searchingGames},busy)
   const [finding,find]=useState(false)
   const [finderSize,setFinderSize]=useState(0)
   const [tuning,tune] = useState(false)
@@ -130,7 +133,18 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
   const [saved, setSaved] = useState(()=>personalList('saved'))
   const [compact,setCompact]=useState(()=>restore('compact',false))
   const [recents]=useState(()=>personalList('recents'))
+  const allowed=(id:Game)=>!family||isFamilyGame(id)
+  const visibleHidden=hidden.filter(allowed)
   const search = useRef<HTMLInputElement>(null)
+  function focusGames(){
+    const first=document.querySelector<HTMLElement>('.library .game-card .cover,.library .no-results button')
+    first?.focus()
+  }
+  function finishSearch(){
+    edit(false)
+    search.current?.blur()
+    window.scrollTo(0,0)
+  }
   useEffect(()=>{
     function shortcut(e:KeyboardEvent){
       if(e.key==='/' && !document.querySelector('dialog[open]') && !(e.target as HTMLElement)?.closest('input,textarea,[contenteditable]') && !e.ctrlKey && !e.metaKey && !e.altKey){
@@ -153,6 +167,10 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
     remember()
     openLobby?.({family,playHere})
   }
+  function startPlan(id:Game,options:LaunchOptions){
+    remember()
+    choose(id,options)
+  }
   const eligible=tooMany?[]:matches.filter(id=>fits(id,options))
   const belongs=(category:string,id:Game)=>!(family&&category==='Custom packs')&&inCollection(category,id,saved,recents,hidden)
   const count=(category:string)=>eligible.filter(id=>belongs(category,id)).length
@@ -164,14 +182,15 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
   }
   const suggestions=library.filter(id=>id!==current)
   const searching=!!query.trim()
-  const grouped=tag==='Discover'&&!searching&&!extras
+  const grouped=tag==='Discover'&&!searching&&!extras&&!searchingGames
   const standard=defaultOrder(tag,parsed.text)
   const order=sort||standard
   const viewTitle=tag==='Discover'?'All games':tag
-  const groups=grouped?discover(library,recents,current):[
+  const groups=grouped?discover(library,recents,current,size):[
     {title:searching?'Search results':viewTitle,ids:ordered(library,order,size,saved,recents)},
   ]
   function navigate(name:string){
+    edit(false)
     setTag(name)
     setSort('')
     window.scrollTo(0,0)
@@ -200,7 +219,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
     setHidden(list)
     store('hidden',list)
     setLooking(undefined)
-    if(!list.length&&tag==='Hidden')navigate('Discover')
+    if(!list.some(allowed)&&tag==='Hidden')navigate('Discover')
   }
   function finishChange(undo:boolean){
     if(change&&undo){
@@ -208,7 +227,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
       if(change.key==='saved')setSaved(change.previous)
       else{
         setHidden(change.previous)
-        if(!change.previous.length&&tag==='Hidden')navigate('Discover')
+        if(!change.previous.some(allowed)&&tag==='Hidden')navigate('Discover')
       }
     }
     setChange(undefined)
@@ -219,33 +238,91 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
     setQuery('')
     tune(false)
   }
+  function toggleFamily(){
+    savedFamily=!family
+    setFamily(savedFamily)
+    store('family',savedFamily)
+    if(savedFamily&&(tag==='Custom packs'||tag==='Hidden'&&!hidden.some(isFamilyGame)||
+      (tag==='Recently played'||tag==='Unplayed')&&!recents.some(isFamilyGame)))navigate('Discover')
+  }
+  function restoreVisible(){
+    const left=hidden.filter(id=>!allowed(id))
+    setChange({key:'hidden',previous:hidden,message:'Hidden games restored'})
+    setHidden(left)
+    store('hidden',left)
+    clear()
+  }
   const field=<div className="search-field catalog-search">
     <Search/>
-    <input ref={search} type="search" autoComplete="off" enterKeyHint="search" placeholder="Search games"
-      aria-label="Search games" value={query} onChange={event=>{
+    <input ref={search} type="search" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
+      enterKeyHint="search" placeholder="Search games" maxLength={150}
+      aria-label="Search games" aria-keyshortcuts="/" aria-description="Press the down arrow to move to the first result."
+      value={query} onChange={event=>{
         setQuery(event.target.value)
         setSort('')
         window.scrollTo(0,0)
       }}
-      onFocus={e=>{e.target.placeholder='Try “hard NBA trivia”'}}
+      onFocus={e=>{
+        e.target.placeholder=family?'Try “easy science”':'Try “hard NBA trivia”'
+        if(!wide){edit(true);window.scrollTo(0,0)}
+      }}
       onBlur={e=>{e.target.placeholder='Search games'}}
-      onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing)e.currentTarget.blur()}}/>
-    {query?<button aria-label="Clear search" onClick={()=>{setQuery('');setSort('');search.current?.focus()}}><X/></button>:<kbd>/</kbd>}
+      onKeyDown={e=>{
+        if(e.nativeEvent.isComposing)return
+        if(e.key==='Escape'){
+          e.preventDefault()
+          setQuery('')
+          setSort('')
+          finishSearch()
+        }else if(e.key==='ArrowDown'||e.key==='Enter'&&wide){
+          e.preventDefault()
+          focusGames()
+        }else if(e.key==='Enter')finishSearch()
+      }}/>
+    {query?<button aria-label="Clear search" onClick={()=>{
+      setQuery('')
+      setSort('')
+      if(!wide)finishSearch()
+      else search.current?.focus()
+    }}><X/></button>:<kbd>/</kbd>}
   </div>
   const random=<button className="surprise" aria-label="Suggest a game" title="Surprise me"
     disabled={!suggestions.length||tag==='Hidden'} onClick={shuffle}><Shuffle/><span>Surprise me</span></button>
   const hasScope=tag!=='Discover'&&tag!=='All games'
   const unscopedCount=hasScope?count('All games'):0
   const correction=searching&&!tooMany&&!matches.length?spellingSuggestion(query,family):undefined
-  const navigation=<LibraryNav tag={tag} select={navigate} count={count} hasPlayed={!!recents.length} hasHidden={!!hidden.length} family={family}/>
-  return <main className="library shell">
+  const empty=!library.length
+  const hiddenMatches=empty&&tag!=='Hidden'&&matches.some(id=>hidden.includes(id)&&fits(id,options))
+  const blockedTopic=empty&&!matches.length&&family&&!!discoveryResults(parsed.text,false).ids.length
+  const recovery=empty&&!tooMany?recoverFilter(choices,options):undefined
+  const required=empty&&choices.length&&size?Math.min(...choices.map(id=>games[id].min)):0
+  const smallGroup=required>size
+  const noSaved=tag==='Saved'&&!saved.some(allowed)&&!searching
+  const familyPrompt=!family&&!changing&&asksForFamily(parsed.text)
+  const needsPhone=withoutPhones(parsed.text)
+  const headline=tooMany?'Up to 12 players per room':noSaved?'Save your favorite games':
+    familyPrompt?'Try Family mode':needsPhone?'One phone is enough':
+    smallGroup?'Needs '+required+' or more players':blockedTopic?'Outside Family mode':'No matching games'
+  const help=tooMany?'Split into teams and share one phone per team.':
+    noSaved&&family&&saved.length?'Only family games appear here while Family mode is on.':
+    noSaved?'Tap the bookmark on a game to keep it here.':
+    familyPrompt?'Limit games and topics for the room. Player messages aren’t filtered.':
+    needsPhone?'You’ll need at least one device. Pass a phone around or share it in pairs.':
+    smallGroup?(choices.length===1?games[choices[0]].title:'These games')+' won’t work for your group size.':
+    blockedTopic?'Try a different game or topic from the family collection.':
+    hiddenMatches?'A matching game is hidden on this device.':
+    recovery?'Try changing one filter to find a match.':
+    correction?'Did you mean this?':'Try a different game, topic or group size.'
+  const navigation=<LibraryNav tag={tag} select={navigate} count={count} hasPlayed={recents.some(allowed)} hasHidden={!!visibleHidden.length} family={family}/>
+  return <main className="library shell" aria-label="Game library">
+    <button className="skip-catalog" onClick={focusGames}>Skip to games</button>
     {wide&&navigation}
-    <div className={'catalog'+(searchSlot&&wide?' header-search':'')+(changing?' changing':'')}>
+    <div className={'catalog'+(searchSlot&&wide?' header-search':'')+(changing?' changing':'')+(searchingGames?' searching-games':'')}>
       <div className="catalog-intro">
         <div>
-          <h1 tabIndex={-1}>{current?'Change game':'Pick a game'}</h1>
+          <h1 tabIndex={-1}>{current?'Change game':<><span>Pick a game</span><span className="plural-games">Games</span></>}</h1>
           <p role="status" className={tvPending?'cast-ready':undefined}>{changing?'Keep the room and everyone in it.':
-            tvPending?'Host a game to connect your TV.':openLobby?'Invite friends by QR before choosing a game.':'Host here. Friends scan a QR code to join.'}</p>
+            tvPending?'Host a game to connect your TV.':openLobby?'Friends join by QR. Pick a game now or later.':'Host here. Friends scan a QR code to join.'}</p>
         </div>
         {changing?<button className="cancel-library secondary" onClick={cancel}><X/>Cancel</button>:openLobby&&
           <section className="instant-room" aria-label="Start a room">
@@ -255,6 +332,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
       </div>
       <div className="catalog-controls">
         {searchSlot&&wide?createPortal(field,searchSlot):field}
+        {searchingGames&&<button className="search-done" onClick={finishSearch}>Done</button>}
         <button className="find-game" aria-haspopup="dialog" onClick={()=>find(true)}><Sparkles/>Pick for us</button>
         <PlayerCount size={size} change={n=>filter({...options,size:n})}/>
         <button className="tune-mode" aria-label="Filter games" aria-haspopup="dialog" title="Filter games"
@@ -262,44 +340,66 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
         {random}
         {changing?family&&<span className="family-lock"><ShieldCheck/>Family mode</span>:
           <button role="switch" aria-checked={family} className="family-mode" title="Use family-friendly games and topics"
-            onClick={()=>{
-              savedFamily=!family
-              setFamily(savedFamily)
-              store('family',savedFamily)
-              if(savedFamily&&tag==='Custom packs')navigate('Discover')
-            }}>
+            onClick={toggleFamily}>
             Family mode<i/>
           </button>}
       </div>
-      {family&&<p role="status" className="family-note">Family games and topics only. Player messages aren’t filtered.</p>}
-      {!wide&&navigation}
-      <ActiveFilters value={options} change={filter} count={library.length}/>
-      {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
-        <button onClick={()=>{setChange(undefined);setHidden([]);store('hidden',[]);clear()}}>Restore all</button>
+      {family&&!searchingGames&&<p role="status" className="family-note">Family games and topics only. Player messages aren’t filtered.</p>}
+      {!wide&&!searchingGames&&navigation}
+      {!searchingGames&&<ActiveFilters value={options} change={filter} count={library.length}/>}
+      {searchingGames&&<div className="search-summary">
+        {!searching&&<div className="sample-searches" aria-label="Example searches">
+          {[family?'Easy science':'Hard NBA trivia','No typing','5 min'].map(example=>
+            <button key={example} onClick={()=>{setQuery(example);setSort('');search.current?.focus()}}>{example}</button>)}
+        </div>}
+        <p role="status">{[
+          library.length+(library.length===1?' game':' games'),hasScope?tag:'',size?size+(size===1?' player':' players'):'',
+          options.maxMinutes?'Up to '+options.maxMinutes+' min':'',family?'Family mode':'',
+        ].filter(Boolean).join(' · ')}</p>
       </div>}
-      {library.length===0?
+      {tag==='Hidden'&&<div className="excluded-note"><span>Hidden on this device. Preview a game to restore it.</span>
+        <button onClick={restoreVisible}>Restore all</button>
+      </div>}
+      {!changing&&!searching&&!searchingGames&&tag==='Saved'&&
+        <SavedOrders family={family} busy={busy} launch={startPlan} hidden={hidden} filters={options}/>}
+      {empty?
         <section className="no-results">
-          {tag==='Saved' && !saved.length?<Bookmark/>:<SearchX/>}
-          <h2>{tooMany?'Up to 12 players per room':tag==='Saved'&&!saved.length?'No saved games yet':'No matching games'}</h2>
-          <p>{tooMany?'Split into teams and share one phone per team.':tag==='Saved'&&!saved.length?'Tap the bookmark on a game to keep it here.':'Try another search, group size or filter.'}</p>
+          {noSaved?<Bookmark/>:<SearchX/>}
+          <h2><span role="status">{headline}</span></h2>
+          <p>{help}</p>
+          {familyPrompt&&<button className="search-correction" onClick={()=>{toggleFamily();clear()}}>
+            <ShieldCheck/>Turn on Family mode
+          </button>}
+          {needsPhone&&<button className="search-correction" onClick={()=>{clear();setQuery('one phone')}}>
+            <Search/>Games for one phone
+          </button>}
+          {recovery&&<button className="search-correction" onClick={()=>{filter(recovery.value);finishSearch()}}>
+            <SlidersHorizontal/>{recovery.label}
+          </button>}
           {correction&&<button className="search-correction" onClick={()=>{setQuery(correction);navigate('Discover')}}>
             <Search/>Search “{correction}”
           </button>}
           {unscopedCount>0&&(searching||extras>0||size>0)?
             <button className="secondary" onClick={()=>navigate('All games')}>Show {unscopedCount} {unscopedCount===1?'match':'matches'} in all games</button>:
+            smallGroup?<button className="secondary" onClick={()=>{
+              setQuery('')
+              saveFilters({...blank,size})
+              navigate('Discover')
+            }}>Show games for {size}</button>:
             <button className="secondary" onClick={()=>clear()}>Browse games</button>}
-          {hidden.length>0&&tag!=='Hidden'&&<button className="view-excluded" onClick={()=>clear('Hidden')}><EyeOff/>View hidden games ({hidden.length})</button>}
+          {visibleHidden.length>0&&tag!=='Hidden'&&<button className="view-excluded" onClick={()=>hiddenMatches?navigate('Hidden'):clear('Hidden')}><EyeOff/>View hidden games ({visibleHidden.length})</button>}
         </section>:
         groups.map(({title,ids},index)=>{
           const featured=grouped&&index===0&&ids.length===4
-          const tiles=ids.map((id,i)=><GameTile key={id} id={id} players={size} saved={saved.includes(id)} priority={index===0&&i<6}
+          const tiles=ids.map((id,i)=><GameTile key={id} id={id} players={size} saved={saved.includes(id)} priority={index===0&&i<4}
+            paused={!!looking||blocked}
             busy={busy} changing={changing} settings={preset(id)} choose={()=>launch(id)} preview={()=>setLooking(id)} save={()=>toggleSaved(id)}/>)
           if(!compact&&grouped&&index>0&&title==='Just added'&&ids.length>2)return (
             <NewGames key={title} count={ids.length} all={()=>navigate('New games')}>{tiles}</NewGames>
           )
-          const cards=featured||!grouped?'posters':'rows'
+          const cards=searchingGames?'rows':compact?'compact':featured||!grouped?'posters':'rows'
           return <section className="shelf" key={title} aria-labelledby={'shelf-'+index}>
-            <div className="shelf-heading">
+            <div className="shelf-heading" hidden={searchingGames}>
               <h2 id={'shelf-'+index}>{title}{!featured&&!extras&&<span aria-live="polite">{ids.length}</span>}</h2>
               {!index&&<div className="catalog-options">
                 {!grouped&&<Picker label="Sort games" icon={<ArrowDownUp/>} className="catalog-sort" value={order}
@@ -313,7 +413,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
                 </div>
               </div>}
             </div>
-            <div className={'deck '+(compact?'compact':cards)}>{tiles}</div>
+            <div className={'deck '+cards}>{tiles}</div>
           </section>
         })}
       {change&&!looking&&!tuning&&!finding?<UndoChange change={change} finish={finishChange}/>:<BackToTop/>}
@@ -324,14 +424,12 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
       <div className="dialog-actions"><button className="primary" onClick={()=>setBlocked(false)}>Browse family games</button></div>
     </Modal>}
     {!changing&&!looking&&!blocked&&<ImportQuizHistory preview={()=>setLooking('quiz')}/>}
-    {!changing&&!looking&&!blocked&&<LineupArrival family={family} busy={busy} launch={(id,options)=>{
-      remember()
-      choose(id,options)
-    }}/>}
+    {!changing&&!looking&&!blocked&&<LineupArrival family={family} busy={busy} launch={startPlan}/>}
     {finding&&<GameFinder current={current} initial={options} played={recents} family={family}
-      choices={gameIds.filter(id=>!hidden.includes(id)&&(!family||isFamilyGame(id)))}
+      busy={busy} launch={changing?undefined:startPlan}
+      choices={gameIds.filter(id=>!hidden.includes(id)&&allowed(id))}
       close={()=>find(false)} preview={(id,n)=>{setFinderSize(n);setLooking(id)}}/>}
-    {tuning&&<FilterGames value={options} choices={choices} hidden={hidden.length} category={viewTitle} search={parsed.text}
+    {tuning&&<FilterGames value={options} choices={choices} hidden={visibleHidden.length} category={viewTitle} search={parsed.text}
       seeHidden={()=>clear('Hidden')} apply={value=>{filter(value);tune(false)}} close={()=>tune(false)}/>}
     {looking&&trying?<Modal key="practice" close={()=>rehearse(false)} className="practice-modal">
       <Suspense fallback={<ModalTitle>Opening practice…</ModalTitle>}>
@@ -345,8 +443,10 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
         <Bookmark fill={saved.includes(looking)?'currentColor':'none'}/>
       </button></>
     }>
-      <HowTo game={looking} players={finding?finderSize:size}>
-        <PreviewDetails id={looking} settings={preset(looking)}/>
+      <HowTo game={looking} players={finding?finderSize:size} best={bestWith(looking)}>
+        <PreviewDetails id={looking} settings={preset(looking)}>
+          <button ref={tryButton} className="try-round" onClick={()=>rehearse(true)} aria-haspopup="dialog"><Play/>Try a round</button>
+        </PreviewDetails>
       </HowTo>
       {apart&&apartAdvice(looking)&&<p className="variant-hint"><b>Play apart</b> · {apartAdvice(looking)}</p>}
       {(looking==='quiz'||looking==='vault')&&<TakeQuizHistory/>}
@@ -358,7 +458,6 @@ export default function Library({busy,choose,openLobby,current,joined=0,cancel,s
         <SharePreview key={looking} id={looking}/>
       </div>
       <div className="launch-from-preview">
-        <button ref={tryButton} className="secondary try-round" onClick={()=>rehearse(true)}>Try a round</button>
         {!changing&&<button className="secondary join-host" disabled={busy} onClick={()=>launch(looking,true)}>Host &amp; play</button>}
         <button className="primary" disabled={busy} onClick={()=>launch(looking)}>{changing?'Choose game':'Host game'}<ArrowRight/></button>
       </div>

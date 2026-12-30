@@ -28,10 +28,11 @@ export default function LibraryNav({tag,select,count,hasPlayed,hasHidden,family}
   if(hasHidden)other.push(['Hidden',EyeOff])
   const menu=[...categories,...browse.slice(3),...other]
   const activeMenu=menu.some(([item])=>item===tag)
+  const caption=tag==='Recently played'?'Recent':tag==='Custom packs'?'Packs':tag
   function link([name,Icon]:Destination){
     const n=count(name)
     return <button type="button" key={name} onClick={()=>select(name)}
-      aria-label={name} aria-pressed={name===tag}>
+      aria-label={name} aria-description={name!=='Discover'?n+(n===1?' game':' games'):undefined} aria-pressed={name===tag}>
       <Icon/><span>{name}</span>{name!=='Discover'&&<small>{n}</small>}
     </button>
   }
@@ -43,7 +44,7 @@ export default function LibraryNav({tag,select,count,hasPlayed,hasHidden,family}
     </div>
     {!!other.length&&<div className="nav-extra">{other.map(link)}</div>}
     <Picker className={'nav-more'+(activeMenu?' active':'')} label="Game category"
-      value={tag} caption={activeMenu?tag:'Categories'} icon={<Gamepad2/>} onChange={select}
+      value={tag} caption={activeMenu?caption:'Categories'} icon={<Gamepad2/>} onChange={select}
       options={menu.map(([name])=>({value:name,label:name}))}/>
   </aside>
 }

@@ -1,5 +1,5 @@
 import type {Example} from './model'
-import {brainClue,brainGuess,brainHit,mergeClues} from '../../shared/brain.mjs'
+import {brainClue,brainGuess,brainHintPoints,brainHit,mergeClues} from '../../shared/brain.mjs'
 
 const first={guesser:'maya',category:'Wild things',word:'penguin'}
 const second={guesser:'you',category:'In your bag',word:'pencil'}
@@ -31,9 +31,10 @@ export const brain:Example={
       return {patch:{phase:'reveal',brain:{...brain,word:first.word,guess:hit?first.word:'parrot',hit}},gain:hit?500:0}
     }
     if(m.type!=='answer')return
+    if(m.value===0)return {patch:{brain:{...brain,first:second.word[0],hint:true}}}
     const guess=brainGuess(m.value)
     if(!guess)return
     const hit=brainHit(guess,second.word)
-    return {patch:{phase:'reveal',brain:{...brain,word:second.word,guess,hit}},gain:hit?1000:0}
+    return {patch:{phase:'reveal',brain:{...brain,word:second.word,guess,hit}},gain:hit?(brain.hint?brainHintPoints:1000):0}
   }
 }

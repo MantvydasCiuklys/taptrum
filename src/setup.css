@@ -111,6 +111,8 @@
 .category-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:17px;border-top:1px solid var(--line)}
 .category-footer strong{font-size:16px;line-height:1.25;font-weight:630;display:block}
 .category-footer button{min-width:110px}
+.compact-picker .dialog-content{height:auto;max-height:91dvh}
+.compact-picker .category-list{flex:0 1 auto;min-height:0;margin-top:0}
 @media (hover:hover){
   .category-list button:hover,.category-modes button:hover{border-color:#ffffff60}
 }
@@ -127,6 +129,7 @@
 }
 @media(max-height:600px){
   .category-picker .dialog-content{padding-block:16px;min-height:450px}
+  .compact-picker .dialog-content{min-height:0}
   .category-picker .dialog-content h2{margin-bottom:13px;font-size:23px}
   .category-modes button{min-height:55px;padding:8px}
   .category-modes svg.lucide{display:none}
@@ -142,6 +145,13 @@
   .category-tools button{font-size:13px}
   .category-trigger svg:first-child{display:none}
   .room .with-categories .category-trigger{padding-inline:8px}
+}
+@media(max-height:600px) and (max-width:540px){
+  .compact-picker .category-tools{min-height:33px;margin-top:3px}
+  .compact-picker .category-list{gap:4px;padding-block:0}
+  .compact-picker .category-list button{min-height:44px;padding-block:6px}
+  .compact-picker .category-modes button{padding-inline:5px}
+  .compact-picker .category-footer{padding-top:8px}
 }
 /* Keep the selection summary and search visible while browsing categories
    on a rotated phone. Only the list needs to scroll. */
@@ -185,6 +195,8 @@
   .flip-picker .flip-adult-note{grid-area:3/1;align-self:center;font-size:13px;margin:4px 0}
   .flip-picker .category-tools{grid-area:1/2;margin-right:44px}
   .flip-picker .category-list{grid-area:2/2/5/3}
+  .compact-picker .category-tools{grid-area:1/2;margin-right:44px}
+  .compact-picker .category-list{grid-area:2/2/5/3}
 }
 
 .quiz-level{

@@ -1,6 +1,7 @@
 import {instruments,mixSeconds,pause,styleFor} from '../../shared/music.mjs'
 import {positionOf,distanceKm,pointsForKm} from '../../shared/geography.mjs'
 import {clueOffer,clueScore} from '../../shared/hints.mjs'
+import {matchIdentity} from '../../shared/identityGuess.mjs'
 import type {Example,Examples,Frame} from './model'
 import type {Room} from '../protocol'
 
@@ -108,9 +109,8 @@ export const core:Examples={
         const {cost}=clueOffer(r.endAt-r.serverNow,r.endAt-Date.now(),opened)
         return {patch:{clues:escapeClues.slice(0,opened+1),clueSpent:spent+cost}}
       }
-      const guess=m.type==='answer'?String(m.value).toLowerCase().replace(/[^a-z]/g,''):''
-      const correct=['harryhoudini','houdini','erikweisz','ehrichweiss'].includes(guess)
-      if(!correct&&m.type!=='continue')return {patch:{},ack:{correct:false,close:guess.endsWith('houdni')}}
+      const {correct,close}=matchIdentity({name:escapeArtist,aliases:['Houdini','Erik Weisz','Ehrich Weiss']},m.type==='answer'?String(m.value):'')
+      if(!correct&&m.type!=='continue')return {patch:{},ack:{correct,close}}
       return {...reveal({identities:{...r.identities,you:escapeArtist},first:correct?'you':'maya',
         unaided:correct&&!opened?['you']:[]},correct?speed(r)+300+clueScore(opened,spent):0),ack:{correct}}
     },

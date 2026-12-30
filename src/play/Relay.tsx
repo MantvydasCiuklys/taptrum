@@ -3,7 +3,7 @@ import {ArrowRight, ChevronLeft, ChevronRight, FastForward, Images, Send, SkipBa
 import {LocalDrawing,Picture} from '../Drawing'
 import {Face,type Props} from '../players'
 import type {ChainEntry,Stroke} from '../protocol'
-import {Responses} from './Party'
+import {Responses} from './Responses'
 import {Hint,Prompt} from './controls'
 import {remaining} from './round'
 import {useDraft} from './useDraft'

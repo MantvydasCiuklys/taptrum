@@ -20,6 +20,7 @@ dialog.filter-games{width:min(520px,94vw)}
 .filter-games .dialog-content{padding-bottom:0}
 .filter-games .group-row,.filter-games legend{font-size:17px;font-weight:630;letter-spacing:-.025em}
 .filter-games .group-row{display:flex;align-items:center;justify-content:space-between}
+.filter-games .group-row .size-filter{height:44px}
 .filter-games fieldset{padding:0;border:none;min-width:0;margin:21px 0 0}
 .filter-games legend{padding:0;margin-bottom:10px}
 .game-time,.need-list{display:grid;gap:8px}
@@ -45,6 +46,8 @@ dialog.filter-games{width:min(520px,94vw)}
 .apply-filters>div{display:flex;align-items:center;gap:10px}
 .apply-filters .primary{flex:1}
 .apply-filters p{margin:0 0 9px;overflow-wrap:anywhere}
+.apply-filters .filter-scope{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apply-filters .filter-recovery{color:var(--lime);font-weight:550;font-size:14px;min-height:44px}
 .apply-filters p[role=status]{color:#ffd79d}
 .library .exclude-game,.library .view-excluded,.excluded-note button{
   color:var(--text);font-size:14px;font-weight:530;margin-top:10px;min-height:37px;gap:7px
@@ -83,7 +86,7 @@ dialog.filter-games{width:min(520px,94vw)}
 .active-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-5px 0 20px;font-size:14px}
 .active-filters span{margin-right:7px;font-weight:600}
 .active-filters button{
-  gap:8px;font-size:13px;color:var(--lime);padding:6px 10px;min-height:32px;
+  gap:8px;font-size:13px;color:var(--lime);padding:6px 10px;min-height:38px;
   border-radius:10px;background:#d2ff5413;font-weight:520
 }
 .active-filters button svg.lucide{width:14px;height:14px}
@@ -91,7 +94,7 @@ dialog.filter-games{width:min(520px,94vw)}
 @media(max-width:760px){
   .active-filters{margin:-3px 0 16px;gap:6px}
   .active-filters span{font-size:13px;margin-right:3px}
-  .active-filters button{font-size:12px;padding-inline:8px;gap:6px}
+  .active-filters button{font-size:13px;padding-inline:9px;min-height:42px;gap:6px}
   .library .excluded-note{font-size:13px}
 }
 @media(max-width:510px){

@@ -1,7 +1,7 @@
 import {ModalTitle} from '../Dialog'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {ArrowRight, CheckCircle2, Lightbulb, Monitor, RotateCcw, Smartphone} from 'lucide-react'
-import {Round} from '../Room'
+import {Round} from '../play/views'
 import {games,isTeam} from '../games'
 import type {Ack,Game,Room} from '../protocol'
 import {initial,type Example,type Move} from './model'
@@ -33,7 +33,7 @@ import {alibi} from './alibi'
 import {auction} from './auction'
 import {story} from './story'
 import {play} from '../sound'
-import './practice.css'
+import practiceStyles from './practice.css?inline'
 
 const examples={...core,...creative,...skill,...social,taxi,poll,photo,soundbooth,dub,intro,picture,mood,lift,wake,bank,parcel,beacon,bags,bid,link,callback,brain,receipt:receiptGame,potato,alibi,auction,story}
 
@@ -111,7 +111,12 @@ export default function Rehearsal(props:Props){
     <ModalTitle>{games[props.game].title}</ModalTitle>
     <p>{games[props.game].rules}</p><button className="primary" onClick={props.close}>Back to rules</button>
   </>
-  return <Take key={take} {...props} example={example} retry={()=>again(n=>n+1)}/>
+  // Practice needs its compact layout to win even when the game board
+  // stylesheet finishes loading after the rehearsal module.
+  return <>
+    <style>{practiceStyles}</style>
+    <Take key={take} {...props} example={example} retry={()=>again(n=>n+1)}/>
+  </>
 }
 
 function Take({game,example,retry,launch,current,busy}:Props&{example:Example;retry:()=>void}){

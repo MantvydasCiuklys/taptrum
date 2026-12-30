@@ -36,7 +36,7 @@
 .tile-order{gap:7px;margin:12px auto;font-size:19px;font-weight:670;font-variant-numeric:tabular-nums}
 .tile-order span{background:var(--raised);width:38px;min-width:0;height:42px;border-radius:9px;display:grid;place-items:center}
 .tile-order span.set{color:var(--accent)}
-.tile-order span.miss{background:#ff72661c;color:var(--red)}
+.tile-order span.miss{background:#ff72661c;color:var(--red);text-decoration:line-through}
 .tile-order span.right{color:var(--lime)}
 .recall-results{margin-top:24px}
 .recall-results .tile-order{font-size:15px;margin:0;gap:4px;max-width:65%}

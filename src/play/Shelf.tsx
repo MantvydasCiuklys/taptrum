@@ -3,7 +3,7 @@ import {ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Check,CheckCircle2,Search,Smartph
 import {itemArt,objectLabel} from '../../shared/shelf.mjs'
 import type {Props} from '../players'
 import type {ShelfQuestion} from '../protocol'
-import {Responses} from './Party'
+import {Responses} from './Responses'
 import {Hint} from './controls'
 import './shelf.css'
 

@@ -130,7 +130,7 @@ export type Room = {
     result?:{scene:CallbackScene;correct:number;votes:number[];speaker?:string}
   }
   alibi?:{
-    place:string;suspects:string[];complete?:boolean;detectives?:number
+    place:string;suspects:string[];complete?:boolean;detectives?:number;solo?:boolean
     details?:{topic:string;question:string;remember?:string;options?:string[]}[]
     report?:{topic:string;question:string;original:string;replies:(string|null)[];both:boolean;predicted:number}[]
   }

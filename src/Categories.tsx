@@ -103,7 +103,8 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
   }
   const offer=trivia&&picked.length>0&&totalFresh>fresh
   const next={topics:picked,randomCategory:random,widen:offer&&widen}
-  return <Modal className={'category-picker'+(game==='flip'?' flip-picker':'')} close={close}>
+  const compact=['auction','potato','receipt'].includes(game)&&all.length<=6
+  return <Modal className={'category-picker'+(game==='flip'?' flip-picker':compact?' compact-picker':'')} close={close}>
     <ModalTitle>{mixed?'Built-in categories':'Categories'}</ModalTitle>
     <div className="category-modes">
       <button aria-pressed={!random&&!picked.length} onClick={()=>automatic(false)}>
@@ -115,12 +116,12 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
     </div>
     {game==='flip'&&<p className="flip-adult-note">Party mix and Random both skip the 18+ deck.</p>}
     <div className="category-tools">
-      <span>{difficulty&&difficulty!=='mixed'?difficultyLabels[difficulty]+' questions':'Pick one or more'}</span>
-      {picked.length>0&&<button aria-label={review?'Show all categories':'Review '+picked.length+' selected'} aria-pressed={review} onClick={()=>{showPicked(!review);search('')}}>
+      <span>{game==='auction'?'Pick one or mix both':difficulty&&difficulty!=='mixed'?difficultyLabels[difficulty]+' questions':'Pick one or more'}</span>
+      {picked.length>0&&!compact&&<button aria-label={review?'Show all categories':'Review '+picked.length+' selected'} aria-pressed={review} onClick={()=>{showPicked(!review);search('')}}>
         {review?'Show all':picked.length+' selected'}
       </button>}
     </div>
-    {game!=='flip'&&<div className="search-field">
+    {game!=='flip'&&!compact&&<div className="search-field">
       <Search/>
       <input type="search" ref={input} placeholder="Search categories" aria-label="Search categories"
         value={query} onChange={e=>{search(e.target.value);showPicked(false)}}/>
@@ -131,7 +132,7 @@ export default function Categories({room,value,rounds,mixed,busy,close,apply,emb
         const active=picked.includes(name)
         return <button key={name} aria-pressed={active} onClick={()=>toggle(name)}>
           <span>{name}</span>
-          <small>{fresh?fresh.toLocaleString()+' new':size.toLocaleString()+' seen'}</small>
+          <small>{game==='auction'&&(name==='Real auctions'?'USD · ':'Coins · ')}{fresh?fresh.toLocaleString()+' new':size.toLocaleString()+' seen'}</small>
           <i>{active&&<Check/>}</i>
         </button>
       })}

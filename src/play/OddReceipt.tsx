@@ -57,7 +57,8 @@ function Ballot({room,busy,action}:Props){
       const picked=room.answer===index
       const price=money(amount,unit)
       if(host)return <span key={index}>{price}</span>
-      return <button key={index} aria-label={dollars(amount*unit)+(own?' · Your price':'')}
+      return <button key={index} aria-label={dollars(amount*unit)+(own?exact?' · Claim bonus':' · Your bluff':'')}
+        aria-pressed={picked}
         className={(picked?'picked ':'')+(own?'owned ':'')+(own&&exact?'exact':'')}
         disabled={busy||locked||(own&&!exact)||(!own&&exact)}
         onClick={()=>action({type:'answer',round:room.round,value:index})}>

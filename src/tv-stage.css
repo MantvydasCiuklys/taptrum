@@ -195,6 +195,17 @@
   .tv-game .reply-grid .reply .face,.tv-game .reply-grid .votes{font-size:17px}
   .tv-game .host .poll-grid:has(>:nth-child(9)){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .tv-game .poll-grid .vote{padding:9px 10px;gap:8px}
+  .tv-game :is(.shop-stall,.shop-receipt,.poll-grid,.scores,.estimate-guesses,.recall-results) .face .name,
+  .tv-game .wake-lane>b{white-space:normal;overflow-wrap:anywhere;line-height:1.13}
+  .tv-game .wake-course.fleet :is(.wake-labels,.wake-lane){gap:7px;padding-inline:10px}
+  .tv-game .wake-course.fleet{--columns:minmax(0,32%) minmax(0,1fr) 3em}
+  .tv-game .wake-course.fleet.later{--columns:minmax(0,32%) 4em minmax(0,1fr) 3em}
+  .tv-game .wake-course.fleet.sailed{--columns:minmax(0,30%) 3.2em 2.4em minmax(0,1fr) 2em}
+  .tv-game .cab-board{grid-template-columns:1fr 1.08fr;gap:26px}
+  .tv-game .cab-crew{margin-top:16px}
+  .tv-game .cab-crew>div{gap:7px;padding-inline:9px}
+  .tv-game .cab-crew b{font-size:19px;white-space:normal;overflow-wrap:anywhere}
+  .tv-game .cab-crew small{font-size:17px}
   .tv-game .votes:has(.hidden-badge){display:grid;grid-template-columns:auto auto;gap:2px 4px}
   .tv-game .votes .hidden-badge{grid-column:1/-1;font-size:15px}
   .tv-game .recall-results .tile-order{gap:3px}
@@ -277,14 +288,20 @@
   .tv-game .shop-stall .face{font-size:19px;gap:7px}
   .tv-game .shop-stall .avatar{width:29px!important}
   .tv-game .shop-stall>div:not(.shop-awning){padding-inline:12px}
-  .tv-game:has(.tv-listen) .shop-reveal>header{display:none}
-  .tv-game .shop-windows .shop-window .shop-price{font-size:16px}
-  .tv-game .shop-windows .shop-window strong,.tv-game .shop-windows .shop-window .shop-category{font-size:17px}
-  .tv-game .shop-windows .shop-window .shop-art{width:64px}
-  .tv-game .shop-windows .shop-receipt footer{font-size:17px}
+  .tv-game .shop-windows .shop-receipt .shop-window .shop-price{font-size:17px}
+  .tv-game .shop-windows .shop-receipt .shop-window strong,
+  .tv-game .shop-windows .shop-receipt .shop-window .shop-category{font-size:17px}
+  .tv-game .shop-windows .shop-receipt .shop-window .shop-art{width:62px}
   .tv-game .shop-windows .shop-receipt header{padding-block:6px}
+  .tv-game .shop-windows .shop-receipt .shop-display{padding-bottom:10px}
+  .tv-game .shop-windows .shop-receipt .shop-window>div{padding-block:4px 2px}
+  .tv-game .shop-windows .shop-receipt .shop-awning{height:10px}
+  .tv-game .shop-receipt .shop-bonus{font-size:17px;color:var(--accent);white-space:nowrap;margin-left:auto}
+  .tv-game .shop-receipt .shop-bonus+strong{margin-left:0}
   .tv-game .shop-windows .shop-receipt .face{font-size:19px}
-  .tv-game:has(.shop-reveal) .tv-listen{margin-top:9px}
+  .tv-game .shop-reveal .shop-page-heading{font-size:22px;margin:0 0 12px;color:var(--accent)}
+  .tv-game .recall-results[data-paged="true"]{grid-template-rows:repeat(3,52px)}
+  .tv-game .estimate-guesses[data-paged="true"]{grid-template-rows:repeat(2,43px)}
 
   .tv-game .bill-members .face{gap:5px;letter-spacing:-.027em}
   .tv-game .room.host .bag-stage{max-width:1050px}
@@ -344,8 +361,25 @@
   .tv-distance .tv-game .scores.final-scores.score-pages{grid-template-rows:repeat(4,64px) auto}
   .tv-distance .tv-game .scores>div,.tv-distance .tv-game .scores .face{font-size:24px}
   .tv-distance .tv-game .scores b{font-size:23px}
+  .tv-distance .tv-game .scores:not(.final-scores) .earned{font-size:19px}
+  .tv-distance .tv-game .scores:not(.final-scores) .rank{font-size:20px}
+  .tv-distance .tv-game .host .poll-grid:has(>:nth-child(9)){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tv-distance .tv-game .poll-grid :is(.face,.votes){font-size:20px}
+  .tv-distance .tv-game :is(.cab-flight,.cab-crew small,.cab-label,.cab-leads){font-size:19px}
+  .tv-distance .tv-game :is(.cab-crew b,.signal-results>div,.signal-results .face){font-size:21px}
+  .tv-distance .tv-game :is(.lift-fare small,.lift-stop-label>span,.market-hints small,.market-grid button,
+    .instrument-list button span,.instrument-list button b,.picture-wall b,.curio-kicker){font-size:18px}
   .tv-distance .tv-game .scores .avatar{width:36px!important;height:36px!important}
   .tv-distance .tv-game .results h1{font-size:66px}
+  .tv-distance .tv-game :is(.estimate-guesses,.recall-results){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tv-distance .tv-game :is(.estimate-guesses,.recall-results)[data-paged="true"]{grid-template-rows:repeat(2,56px)}
+  .tv-distance .tv-game :is(.estimate-guesses,.recall-results) :is(.face,b,.tile-order),
+  .tv-distance .tv-game .estimate-guesses>div>span:last-child{font-size:22px}
+  .tv-distance .tv-game .estimate-guesses>div{padding-inline:13px;gap:12px}
+  .tv-distance .tv-game .recall-results .tile-order span{width:26px;height:34px}
+  .tv-distance .tv-game .shop-windows .shop-receipt .shop-window :is(strong,.shop-category),
+  .tv-distance .tv-game .shop-receipt .shop-bonus{font-size:20px}
+  .tv-distance .tv-game .shop-windows .shop-receipt .face{font-size:23px}
   .tv-distance .tv-game .results>p{font-size:24px}
   .tv-distance .tv-ready>span,.tv-distance .tv-ready h2 span,.tv-distance .tv-feature p{font-size:23px}
   .tv-distance .tv-guests li{font-size:24px}

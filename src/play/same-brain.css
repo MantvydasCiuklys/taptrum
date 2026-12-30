@@ -6,6 +6,7 @@
  letter-spacing:-.043em;text-wrap:balance
 }
 .match .same-brain h1.brain-word{font-size:clamp(28px,10.7cqi,72px);text-transform:capitalize}
+.match .same-brain h1.brain-word.long{font-size:clamp(25px,9.3cqi,64px)}
 .same-brain p{line-height:1.35;color:var(--text);font-size:clamp(15px,4.2cqi,22px);margin:12px auto 0;text-wrap:balance}
 .brain-tag,.brain-locked b,.brain-writers,.brain-clues,.brain-report strong,.brain-form>div{
  display:flex;gap:9px;justify-content:center;align-items:center
@@ -21,6 +22,16 @@
 .brain-form button{width:54px;height:54px;padding:0;flex:none}
 .brain-form p{font-size:14px;margin-top:10px;text-wrap:pretty}
 .brain-form .brain-error{color:#ffb198}
+.same-brain .brain-letter{color:white}
+.brain-letter strong{color:var(--accent)}
+.brain-hint{
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+ color:var(--accent);font-size:15px;font-weight:590;margin-top:8px;padding:8px 12px;
+ background:transparent;border:1px solid var(--line);border-radius:14px
+}
+@media(hover:hover){
+ .brain-hint:enabled:hover{border-color:var(--accent)}
+}
 .brain-writers{gap:16px;flex-wrap:wrap;margin-top:clamp(24px,4dvh,50px)}
 .brain-writers>div{position:relative}
 .brain-writers>div:not(.done){opacity:.42}
@@ -41,6 +52,10 @@
 .brain-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .brain-report>div{display:grid;align-content:center;gap:5px;padding:12px 8px}
 .brain-report>div:only-child{grid-column:1/-1}
+@container brain (max-width:470px){
+ .brain-report>.wide{grid-column:1/-1}
+ .brain-report>.wide strong{font-size:clamp(16px,4.7cqi,22px)}
+}
 .brain-report .mine{border-color:var(--accent)}
 .brain-report span{color:var(--text);font-size:clamp(13px,3.8cqi,17px)}
 .brain-report .gone strong{color:#ffad98;gap:6px}

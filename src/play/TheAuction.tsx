@@ -29,7 +29,7 @@ function Price({room}:{room:Room}){
     <strong key={price}>{!unit&&<Coins/>}{bidLabel(price,unit)}</strong>
     <div><b>{label}</b>
       <span>{tip&&<LockKeyhole aria-label="Private estimate"/>}
-        {unit?<span>{bidLabel(low,unit)}–{bidLabel(high,unit)}</span>:<>Worth {low}–{high} coins</>}
+        {unit?<span>Worth {bidLabel(low,unit)}–{bidLabel(high,unit)}</span>:<>Worth {low}–{high} coins</>}
       </span>
     </div>
   </div>
@@ -50,7 +50,7 @@ function BidControls({room,busy,action}:Props){
       <><Check/>You’re ahead. Watch for a higher bid.</>}
   </p>
   return <div className="auction-raise">
-    <p>{unit?'Bid · '+bidLabel(1,unit)+' per step':'Raise the bid to'}</p>
+    <p>{unit?'Earn 100 pts per '+bidLabel(1,unit)+' of profit':'Raise the bid to'}</p>
     <div>{bids.map(amount=>
       <button key={amount} aria-label={'Bid '+(unit?dollars(amount,unit):amount+' coins')} disabled={busy}
         onClick={()=>action({type:'answer',value:amount,round:room.round})}>

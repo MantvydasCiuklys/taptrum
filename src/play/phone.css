@@ -1,3 +1,14 @@
+.action-buttons{display:flex;align-items:center;justify-content:center;gap:12px;flex:none}
+.theme-whosaid .question,.match .question,.match .lead{overflow-wrap:anywhere}
+.action-buttons .extend{padding-inline:15px;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .action-buttons{gap:8px}
+  .action-buttons .extend{padding-inline:10px}
+  .host-action{justify-content:center}
+  .host-action .text-button{order:1;width:100%}
+}
+.gallery-symbol{color:var(--accent);margin:0 auto 15px}
+svg.lucide.gallery-symbol{width:49px;height:49px;stroke-width:1.55}
 /* Keep results in one piece while allowing a name and its answer to share
    the row when both fit. */
 .first-place span,.signal-results .signal-symbol,.closest-pins button>b,.setlist-number{white-space:nowrap;flex:none}

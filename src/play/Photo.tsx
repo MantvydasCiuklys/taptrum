@@ -3,7 +3,7 @@ import {Camera,CheckCircle2,ChevronLeft,ChevronRight,Crown,Images,LockKeyhole,Se
 import {Modal,ModalTitle} from '../Dialog'
 import {Face,type Props} from '../players'
 import {Prompt,Hint} from './controls'
-import {Responses} from './Party'
+import {Responses} from './Responses'
 import './photo.css'
 
 const jpegPrefix='data:image/jpeg;base64,'

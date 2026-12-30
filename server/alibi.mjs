@@ -1,6 +1,6 @@
 import { randomInt, shuffle, take } from './deal.mjs'
 import { alibis, details } from './decks/alibi.mjs'
-import { alibiResult, validInterview } from '../shared/alibi.mjs'
+import { alibiResult, validInterview, validQuestions } from '../shared/alibi.mjs'
 import { check } from './validation.mjs'
 
 // Balance both the number of turns and the number of times a pair has
@@ -24,16 +24,26 @@ function nextPair(room) {
 export function alibiDeal(room) {
   const [incident] = take(room, 1)
   const suspects = nextPair(room)
-  const facts = shuffle(details).slice(0,6).map(({topic, question, answers}) => {
-    const [original, ...decoys] = shuffle(answers)
+  // Avoid the last three case files, and never repeat the same answer
+  // the next time a topic turns up in this room.
+  const recent = room.recentAlibis ??= {topics:[], answers:{}, places:[]}
+  const choices = details.filter(d => !recent.topics.includes(d.topic))
+  const facts = shuffle(choices).slice(0,6).map(({topic, question, answers}) => {
+    const [original, ...decoys] = shuffle(answers.filter(a => a !== recent.answers[topic]))
+    recent.answers[topic] = original
     return { topic, question, original, decoys:decoys.slice(0,3) }
   })
-  return { stage:'memorize', incident, place:alibis[randomInt(alibis.length)], suspects, facts }
+  const places = alibis.filter(place => !recent.places.includes(place))
+  const place = places[randomInt(places.length)]
+  recent.topics = [...recent.topics.slice(-12), ...facts.map(f => f.topic)]
+  recent.places = [...recent.places.slice(-11), place]
+  const solo = room.players.filter(p => p.token !== null).length === 3
+  return { stage:'memorize', incident, place, suspects, solo, facts }
 }
 
 export function openAlibi({card,players}) {
   const detectives = players.filter(p => !card.suspects.includes(p.id))
-  const votes = card.facts.map((_,i) => detectives.filter(p => p.answer === i).length)
+  const votes = card.facts.map((_,i) => detectives.filter(p => card.solo ? p.answer?.includes(String(i)) : p.answer === i).length)
   const ranked = shuffle(card.facts.map((fact,i) => ({...fact, count:votes[i]})))
   card.facts = ranked.sort((a,b) => b.count-a.count).slice(0,3)
   // Separate option order makes calling out button numbers useless.
@@ -46,6 +56,7 @@ export function submitAlibi({card}, player, value) {
   const suspect = card.suspects.includes(player.id)
   if (card.stage === 'memorize') {
     if (suspect) check(value === 'ready', 'Memorize your alibi first.')
+    else if (card.solo) check(validQuestions(value), 'Choose three different details.')
     else check(Number.isInteger(value) && value >= 0 && value < 6, 'Choose one detail to test.')
   } else check(validInterview(value, suspect), 'Answer all three questions.')
   player.answer = value
@@ -69,11 +80,11 @@ export function scoreAlibi({card,players}) {
 export function alibiView({card}, seat, reveal) {
   const { suspects, stage, incident, place } = card
   const suspect = suspects.includes(seat.id)
-  const alibi = { suspects, place }
+  const alibi = { suspects, place, solo:card.solo }
   if (reveal) Object.assign(alibi, card.result)
   else alibi.details = card.facts.map(({topic, question, original},i) => {
     const detail = { topic, question }
-    if (suspect && stage === 'memorize') detail.remember = original
+    if (suspect && stage === 'memorize' && seat.answer === undefined) detail.remember = original
     if (suspect && stage === 'interview') detail.options = card.hands[seat.id][i]
     return detail
   })

@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Check,ChevronRight,Fingerprint,LockKeyhole,ScanSearch,X} from 'lucide-react'
-import {validInterview} from '../../shared/alibi.mjs'
+import {validInterview,validQuestions} from '../../shared/alibi.mjs'
 import type {Props} from '../players'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
@@ -17,30 +17,46 @@ function Case({room}:{room:Room}){
     <p>{suspects.map(id=>nameOf(room,id)).join(' and ')} say they were at {place}.</p>
     <div className="alibi-clues">{room.alibi!.details?.map(({topic,question})=>
       <div key={topic}>{studying?<><LockKeyhole/>{topic}</>:question}</div>)}</div>
-    <p>{studying?'Detectives, pick a detail to test. The top three make the interview.':
-      'Suspects, answer in silence. Detectives, will both remember each detail?'}</p>
+    <p>{studying?(room.alibi!.solo?'Detective, choose all three details to test.':'Detectives, pick a detail to test. The top three make the interview.'):
+      'Suspects, answer in silence. Will both remember each detail?'}</p>
   </>
 }
 
 function Memorize({room,busy,action}:Props){
-  const {details=[],place,suspects}=room.alibi!
+  const {details=[],place,suspects,solo}=room.alibi!
+  const [draft,setDraft]=useDraft(room)
   const suspect=suspects.includes(room.me)
   const done=room.answer!==undefined
   const partner=suspects.find(id=>id!==room.me)!
+  const selected=done?String(room.answer):draft
+  const picked=(i:number)=>selected.includes(String(i))
+  function choose(i:number){
+    if(!solo)return action({type:'answer',value:i,round:room.round})
+    setDraft(picked(i)?selected.replace(String(i),''):selected+i)
+  }
+  if(done&&suspect)return <>
+    <span className="alibi-role"><LockKeyhole/>Suspect</span>
+    <h1>Ready for the interview</h1>
+    <p role="status">Keep your alibi to yourself until the questions arrive.</p>
+  </>
   return <>
     <span className="alibi-role">{suspect?<><LockKeyhole/>Suspect</>:<><ScanSearch/>Detective</>}</span>
-    <h1>{suspect?'Remember these details':'Which detail should we test?'}</h1>
+    <h1>{suspect?'Remember these details':solo?'Pick three details to test':'Which detail should we test?'}</h1>
     <p className="alibi-incident">{room.prompt}</p>
     <p>{suspect?'You and '+nameOf(room,partner)+' were at '+place+'. Study in silence.':
       suspects.map(id=>nameOf(room,id)).join(' and ')+' say they were at '+place+'.'}</p>
     <div className={'alibi-clues'+(suspect?' private':'')}>
       {details.map(({topic,remember},i)=>suspect?<div key={topic}><small>{topic}</small>{remember}</div>:
-        <button key={topic} disabled={busy||done} aria-pressed={i===room.answer}
-          onClick={()=>action({type:'answer',value:i,round:room.round})}>{topic}{i===room.answer&&<Check/>}</button>)}
+        <button key={topic} disabled={busy||done||solo&&selected.length===3&&!picked(i)} aria-pressed={picked(i)}
+          onClick={()=>choose(i)}>{topic}{picked(i)&&<Check/>}</button>)}
     </div>
-    {done?<p className="alibi-done" role="status"><Check/>{suspect?'Ready for the interview':'Pick locked. The top three details get tested.'}</p>:
+    {done?<p className="alibi-done" role="status"><Check/>{solo?'Three questions locked':'Pick locked. The top three details get tested.'}</p>:
       suspect?<button className="primary alibi-submit" disabled={busy}
         onClick={()=>action({type:'answer',value:'ready',round:room.round})}>I’m ready <ChevronRight/></button>:
+      solo?<button className="primary alibi-submit" disabled={busy||!validQuestions(selected)}
+        onClick={()=>action({type:'answer',value:selected,round:room.round})}>
+        <span aria-live="polite">{validQuestions(selected)?'Lock questions':selected.length+' of 3 picked'}</span><ChevronRight/>
+      </button>:
         <p>Pick one. The top three details get tested.</p>}
   </>
 }
@@ -68,14 +84,14 @@ function Interview({room,busy,action}:Props){
       <p>Keep it to yourself until the reveal.</p>
     </>:<>
       <div className="alibi-steps" role="group" aria-label="Interview questions">
-        {details.map(({topic},i)=><button key={topic} aria-label={'Question '+(i+1)+' · '+topic}
+        {details.map(({topic},i)=><button key={topic} aria-label={'Question '+(i+1)+' · '+topic+' · '+(choices(i)[Number(value[i])]??'Unanswered')}
           className={value[i]!=='-'?'answered':''} aria-current={index===i?'step':undefined} onClick={()=>show(i)}>
           <span>{value[i]!=='-'?<Check/>:i+1}</span><small>{topic}</small>
         </button>)}
       </div>
       <h1 aria-live="polite">{detail.question}</h1>
       <p>{suspect?'Choose the detail you saw.':'Will both suspects remember this one?'}</p>
-      <div className="alibi-options" key={index}>{choices(index).map((text,i)=>
+      <div className="alibi-options" role="group" aria-label={detail.question}>{choices(index).map((text,i)=>
         <button key={i} aria-pressed={value[index]===String(i)} disabled={busy} onClick={()=>select(index,i)}>{text}</button>)}</div>
       <button className="primary alibi-submit" disabled={!complete||busy}
         onClick={()=>action({type:'answer',value,round:room.round})}>

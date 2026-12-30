@@ -3,7 +3,7 @@ import {Check,CheckCircle2,Landmark,LockKeyhole,Send,List} from 'lucide-react'
 import {Modal,ModalTitle} from '../Dialog'
 import Avatar from '../Avatar'
 import type {Props} from '../players'
-import {Responses} from './Party'
+import {Responses} from './Responses'
 import {useDraft} from './useDraft'
 import './curio.css'
 

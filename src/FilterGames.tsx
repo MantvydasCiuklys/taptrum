@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {Check,EyeOff,Users,X} from 'lucide-react'
 import {Picker} from './Picker'
 import {Modal,ModalTitle} from './Dialog'
-import {blank,fits,needs,type Options,type Need} from './filters'
+import {blank,fits,needs,recoverFilter,type Options,type Need} from './filters'
 import type {Game} from './protocol'
 
 const groupSizes=Array.from({length:13},(_,n)=>({
@@ -18,9 +18,9 @@ export function ActiveFilters({value,change,count}:{value:Options;change:(v:Opti
   if(!value.needs.length&&!value.maxMinutes)return null
   return <div className="active-filters">
     <span role="status">{count} {count===1?'game':'games'}</span>
-    {value.maxMinutes>0&&<button onClick={()=>change({...value,maxMinutes:0})}>Up to {value.maxMinutes} min<X/></button>}
+    {value.maxMinutes>0&&<button title="Remove time limit" onClick={()=>change({...value,maxMinutes:0})}>Up to {value.maxMinutes} min<X/></button>}
     {needs.filter(rule=>value.needs.includes(rule.key)).map(rule=>
-      <button key={rule.key} onClick={()=>change({...value,needs:value.needs.filter(k=>k!==rule.key)})}>
+      <button key={rule.key} title={'Remove '+rule.name} onClick={()=>change({...value,needs:value.needs.filter(k=>k!==rule.key)})}>
         {rule.name}<X/>
       </button>)}
     {value.needs.length+Number(!!value.maxMinutes)>1&&
@@ -42,6 +42,7 @@ export default function FilterGames({value,choices,apply,close,hidden,seeHidden,
   const [draft,update]=useState(value)
   const lengths=[...new Set([0,5,10,15,value.maxMinutes])].sort((a,b)=>a-b)
   const count=choices.filter(id=>fits(id,draft)).length
+  const recovery=count?undefined:recoverFilter(choices,draft)
   const constrained=category!=='All games'||!!search.trim()
   function toggle(key:Need){
     const active=draft.needs
@@ -69,8 +70,9 @@ export default function FilterGames({value,choices,apply,close,hidden,seeHidden,
     </fieldset>
     {hidden>0&&<button className="view-excluded" onClick={seeHidden}><EyeOff/>View hidden games ({hidden})</button>}
     <div className="apply-filters">
-      {constrained&&<p>Searching {category==='All games'?'all games':category}{search.trim()?' for “'+search.trim()+'”':''}</p>}
-      {!count&&<p role="status">{constrained?'Try fewer filters or clear your search and category.':'Remove a filter to find a match.'}</p>}
+      {constrained&&<p className="filter-scope">Searching {category==='All games'?'all games':category}{search.trim()?' for “'+search.trim()+'”':''}</p>}
+      {!count&&<p role="status">{recovery?<button className="filter-recovery" onClick={()=>update(recovery.value)}>{recovery.label}</button>:
+        !choices.length?'Close filters and try a different search or category.':'Try a different group size or category.'}</p>}
       <div>
         <button className="secondary" onClick={()=>update(blank)}>Reset</button>
         <button className="primary" disabled={!count} onClick={()=>apply(draft)}>

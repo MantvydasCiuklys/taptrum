@@ -1,3 +1,4 @@
+@import './social-phone.css';
 .split-note{font-size:15px;margin-top:12px;text-wrap:balance}
 .split-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:auto;max-width:980px}
 .split-sides .choice{
@@ -11,9 +12,16 @@
 .split-votes small{color:var(--text);font-size:inherit}
 .split-sides .choice.picked{border-color:var(--accent)}
 .split-sides .choice.winner strong{color:var(--lime)}
-.playoff-total{font-weight:550;font-size:14px;color:var(--text);letter-spacing:0}
-.winner .playoff-total{color:var(--lime)}
 .pair-groups h3{overflow-wrap:anywhere;line-height:1.25}
+.tv-game .pair-groups{margin-top:12px}
+.tv-game .pair-groups section{gap:9px;padding:12px}
+.tv-game .pair-groups section h3{font-size:23px}
+.tv-game .pair-groups section b,.tv-game .pair-groups section .face{font-size:18px}
+.tv-game .host:has(.pair-groups) .gameplay{margin-block:20px}
+.tv-game .host:has(.pair-groups) .scores{margin-top:16px}
+.tv-distance .tv-game .pair-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tv-distance .tv-game .pair-groups section h3{font-size:28px}
+.tv-distance .tv-game .pair-groups section b,.tv-distance .tv-game .pair-groups section .face{font-size:21px}
 .match-review-toggle.secondary{min-height:44px;font-size:15px;gap:8px;padding:8px 18px}
 .match-review-toggle svg,.match-review svg{width:18px;height:18px}
 .theme-sync .question:has(+.match-review-toggle){margin-bottom:15px}
@@ -45,11 +53,5 @@
   .split-votes,.split-sides .choice strong{font-size:15px;gap:6px}
 }
 @media(max-height:650px) and (max-width:480px){
-  .in-room:is(.theme-punchline,.theme-dilemma,.theme-sync):has(.match.player) .topbar{height:50px}
-  :is(.theme-punchline,.theme-dilemma,.theme-sync) .room.match.player{padding-block:10px 12px}
-  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .gameplay{margin-block:24px 12px}
-  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .my-score{padding-block:9px}
-  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .phone-hint{margin-top:8px}
-  :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .question{margin-bottom:14px}
   .split-debate .hint{margin-top:14px;font-size:15px}
 }

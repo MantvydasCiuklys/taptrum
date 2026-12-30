@@ -1,4 +1,5 @@
 import {useDraft} from './useDraft'
+import {useDisplayPages} from './useDisplayPages'
 import {Face,type Props} from '../players'
 import {Hint, Prompt} from './controls'
 
@@ -10,13 +11,14 @@ export default function Estimate({room,busy,action}:Props){
     .map(p=>({p,n:Number(room.answers![p.id])}))
     .sort((a,b)=>Math.abs(a.n-room.correct!)-Math.abs(b.n-room.correct!))
 
+  const {visible,pages,index}=useDisplayPages(room,scores,room.tvDistance?4:6,4200)
   return <>
-    <Prompt title={room.prompt} caption="Closest guess wins"/>
+    <Prompt title={room.prompt} caption={pages>1?'Closest guesses · '+(index+1)+' / '+pages:'Closest guess wins'}/>
     {reveal?<>
       <div className="answer-number"><strong>{room.correct?.toLocaleString()}</strong> {room.unit}</div>
       <p className="fact">{room.fact}</p>
-      <div className="identity-list">
-        {scores.map(({p,n})=><div key={p.id} className={p.gain?'winner':''}>
+      <div className="identity-list estimate-guesses" data-paged={pages>1}>
+        {visible.map(({p,n})=><div key={p.id} className={p.gain?'winner':''}>
           <Face player={p} small/><b>{n.toLocaleString()}</b><span>{n===room.correct?'Exact':Math.abs(n-room.correct!).toLocaleString()+' off'}</span>
         </div>)}
       </div>

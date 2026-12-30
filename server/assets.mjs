@@ -28,7 +28,7 @@ export async function libraryHints(dist) {
     const hint = '</'+chunk.file+'>; rel=modulepreload'
     if (links.has(hint)) return
     links.add(hint)
-    for (const style of chunk.css ?? []) links.add('</'+style+'>; rel=preload; as=style')
+    for (const style of chunk.css ?? []) links.add('</'+style+'>; rel=preload; as=style; crossorigin')
     for (const dependency of chunk.imports ?? []) visit(dependency)
   }
   visit('src/Library.tsx')

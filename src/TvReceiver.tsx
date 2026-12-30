@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState,useSyncExternalStore} from 'react'
+import {lazy,Suspense,useEffect,useRef,useState,useSyncExternalStore} from 'react'
 import {Cast,Maximize,Minimize,MonitorOff,Volume2,VolumeX} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import type {Socket} from 'socket.io-client'
@@ -7,9 +7,11 @@ import {useWakeLock} from './useWakeLock'
 import {sendTvCode} from './presentation'
 import * as sound from './sound'
 import {games} from './games'
-import TvStage from './TvStage'
+import {Recovery} from './Recovery'
 import type {Room} from './protocol'
 import './tv-receiver.css'
+
+const TvStage=lazy(()=>import('./TvStage'))
 
 const key='taptrum-tv'
 function stored(){
@@ -121,7 +123,11 @@ export default function TvReceiver({socket}:{socket:Socket}){
           if(err||!reply?.ok)warn('Couldn’t disconnect. Try again.')
         })}><MonitorOff/></button>}
     </nav>
-    {room?<TvStage room={room} socket={socket}/>:code?<PairScreen code={code}/>:!error&&<main className="loading">Opening TV…</main>}
+    {room?<Recovery label="the board" key={room.code+(room.phase==='lobby'?'lobby':room.gameInstance)}>
+      <Suspense fallback={<main className="loading" role="status">Opening room…</main>}>
+        <TvStage room={room} socket={socket}/>
+      </Suspense>
+    </Recovery>:code?<PairScreen code={code}/>:!error&&<main className="loading">Opening TV…</main>}
     {error&&<div className="toast" role="status">{error}</div>}
   </div>
 }

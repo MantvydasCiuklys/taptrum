@@ -1,5 +1,5 @@
 import {Bookmark,Captions,Clock3,Mic,Play,Smartphone,Users,Volume2} from 'lucide-react'
-import {GameArt} from './GameArt'
+import {CatalogArt} from './GameArt'
 import {games} from './games'
 import {gameLines} from './gameLines'
 import {minutes} from './filters'
@@ -7,7 +7,7 @@ import {profiles,bestWith} from './gameProfiles'
 import {challengeFor} from './previewChallenges'
 import {presetLabel,type LaunchOptions} from './discovery'
 import type {Game} from './protocol'
-import type {CSSProperties} from 'react'
+import type {CSSProperties,ReactNode} from 'react'
 
 type Props={
   id:Game
@@ -16,6 +16,7 @@ type Props={
   busy:boolean
   changing:boolean
   priority:boolean
+  paused:boolean
   settings?:LaunchOptions
   preview:()=>void
   choose:()=>void
@@ -29,29 +30,26 @@ function EquipmentBadge({id}:{id:Game}){
   return <span className="gear-badge" title={equipment}><Icon/><span>{equipment}</span></span>
 }
 
-export function PreviewDetails({id,settings}:{id:Game;settings?:LaunchOptions}){
+export function PreviewDetails({id,settings,children}:{id:Game;settings?:LaunchOptions;children?:ReactNode}){
   const label=presetLabel(settings,true)
   return <>
-    <div className="preview-badges">
-      <span><Users/>Best with {bestWith(id)}</span>
-      <EquipmentBadge id={id}/>
-    </div>
+    {profiles[id].equipment&&<div className="preview-badges"><EquipmentBadge id={id}/></div>}
     {label&&<p className="matched-preset">Starts with <b>{label}</b></p>}
     <div className="sample-challenge">
-      <strong>Example challenge</strong>
+      <div><strong>Example<span> challenge</span></strong>{children}</div>
       <p>{challengeFor(id,settings)}</p>
     </div>
   </>
 }
 
-export function GameTile({id,saved,players,busy,changing,priority,preview,choose,save,settings}:Props){
+export function GameTile({id,saved,players,busy,changing,priority,paused,preview,choose,save,settings}:Props){
   const game=games[id]
   const action=(changing?'Choose ':'Host ')+game.title
   const preset=presetLabel(settings)
   return <article className="game-card" data-game={id} style={{'--art-color':game.color} as CSSProperties}>
     <button className="cover" title="Preview rules and try a round" aria-label={'Preview '+game.title} aria-haspopup="dialog" onClick={preview}
       aria-describedby={'game-'+id+'-summary game-'+id+'-meta'}>
-      <div className="art"><GameArt id={id} priority={priority}/><EquipmentBadge id={id}/></div>
+      <div className="art"><CatalogArt id={id} priority={priority} paused={paused}/><EquipmentBadge id={id}/></div>
       <div className="card-copy">
         <h3>{game.title}</h3>
         <p id={'game-'+id+'-summary'}>{gameLines[id]}</p>

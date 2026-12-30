@@ -21,7 +21,7 @@ export const receiptGame:Example={
     const {amounts,mine,exact}=room.receipt!
     const ballot=ballotFor(amounts![mine!])
     const correct=amounts!.indexOf(price)
-    if(!ballot[m.value]||(!exact&&m.value===mine))return
+    if(!ballot[m.value]||(exact?m.value!==mine:m.value===mine))return
     const decoy=ballot.findIndex(line=>!line.authors.includes('maya')&&line.amount!==price)
     const votes=[m.value,amounts![mine!]===35?decoy:mine!,correct,amounts!.indexOf(35)]
     const results=ballot.map((line,i)=>({...line,voters:room.players.filter((_,p)=>votes[p]===i).map(p=>p.id)}))

@@ -1,8 +1,7 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useRef} from 'react'
 import {Check,Coffee,Headphones,ScanLine,Users,LockKeyhole} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import type {Socket} from 'socket.io-client'
-import {shopValue} from '../shared/shop.mjs'
 import {GameArt} from './GameArt'
 import {Stamp} from './Postcards'
 import {TournamentBanner} from './GameNight'
@@ -11,7 +10,7 @@ import {games,rulesFor} from './games'
 import {atCapacity,Face} from './players'
 import {useWaves,WaveBadge} from './Wave'
 import {useRoomOrigin} from './useRoomOrigin'
-import Stage from './Room'
+import Stage,{prepareGame} from './Room'
 import { ReadyCheck } from './Pacing'
 import {roundLabel} from './play/round'
 import type {Room} from './protocol'
@@ -105,21 +104,7 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
   const label=room.tiebreak?.stage==='answer'?'Sudden death':room.phase==='final'?'Final results':roundLabel(room)+
     (room.pausedMs?' · Paused':room.phase==='reveal'?' · Results':'')
   const music=room.game==='mix'
-  // Larger groups normally page through six shops at a time. Cycle those
-  // same pages on the display while keeping the full score table in view.
-  const shops=room.game==='shop'&&room.phase==='reveal'?room.shop?.shops:undefined
-  const rotate=!!shops&&shops.length>6
-  const [offset,setOffset]=useState(0)
-  useEffect(()=>{
-    if(!rotate)return
-    const handle=window.setInterval(()=>setOffset(n=>n?0:6),6500)
-    return ()=>{clearInterval(handle);setOffset(0)}
-  },[rotate])
-  let view=music?{...room,audio:undefined}:room
-  if(rotate&&room.shop){
-    const ranked=shops.slice().sort((a,b)=>shopValue(b.stock)-shopValue(a.stock))
-    view={...room,shop:{...room.shop,shops:ranked.slice(offset,offset+6)}}
-  }
+  const view=music?{...room,audio:undefined}:room
   return <>
     <main className="tv-transcript">
       <h1 aria-live="polite" aria-atomic="true">{games[room.game].title} · {label}</h1>
@@ -129,7 +114,6 @@ function TvGame({room,socket}:{room:Room;socket:Socket}){
     <div inert className="tv-game" ref={screen}>
       <Stage room={{...view,display:true}} socket={socket}
         busy action={()=>{}} returnLobby={()=>{}}/>
-      {rotate&&<p className="tv-listen">Shop windows · {offset?2:1} / 2</p>}
       {music&&room.phase==='play'&&<p className="tv-listen"><Headphones/>Sound plays on the host’s device</p>}
     </div>
   </>
@@ -145,6 +129,10 @@ function TvInvite({room}:{room:Room}){
 }
 
 export default function TvStage({room,socket}:{room:Room;socket:Socket}){
+  const upcoming=room.phase==='lobby'&&!room.unpicked?room.game:room.phase==='final'?room.queue[0]:undefined
+  useEffect(()=>{
+    if(upcoming)void prepareGame(upcoming)
+  },[upcoming])
   const frame=useRef<HTMLDivElement>(null)
   const board=useRef<HTMLDivElement>(null)
   // Refit whenever fonts, game content or fullscreen dimensions change.

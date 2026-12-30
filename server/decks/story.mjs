@@ -7,6 +7,10 @@ const openings = [
   'On a very slow elevator,', 'At the world championships,', 'In the hotel lobby,', 'When the music stopped,',
   'At a picnic on the moon,', 'On a rainy Tuesday,', 'On the last bus home,', 'At the annual village festival,',
   'Just as the movie began,', 'During our first lesson,', 'On a tiny island,', 'At the end of the treasure hunt,',
+  'On the first day of my new job,', 'Just before the curtain fell,', 'At the grand opening of the zoo,', 'On a floating restaurant,',
+  'During the school play,', 'At a royal banquet,', 'On a crowded train,', 'Just before the countdown ended,',
+  'Under the giant circus tent,', 'When the wind changed direction,', 'On the way to the dentist,', 'Inside an ancient pyramid,',
+  'At the midnight market,', 'During the world’s longest speech,', 'As the final whistle blew,', 'At a robot convention,',
 ]
 
 const twists = [
@@ -48,6 +52,22 @@ const words = `
   bowling medallion soccer trampoline hockey golf chess darts puzzle skating tennis juggling
   lighthouse meteor snowflake ship asteroid backpack firework chimney telescope kite potion shadow
   money fortune luck surprise riddle clip crystal letter message button ticket clock
+  trembled tiptoed promised shouted waved remembered whispered forgot yawned gasped wobbled announced
+  carefully usually mysteriously gently quickly strangely nervously honestly happily easily finally silently
+  impossible ordinary gigantic jealous hilarious magical curious famous last confused clever sleepy
+  immediately almost never again tonight tomorrow yesterday instead maybe once twice already
+  chanted smiled cried jumped sang ran flew swam hopped clapped spun winked
+  stumbled fell tumbled slid rolled crawled marched dashed followed nodded snored skipped
+  green orange pink blue yellow golden silver red spotted striped shiny fluffy
+  second enormous silly handsome calm proud brave clumsy damp serious foolish lucky
+  under behind beside outside inside across above through around beyond between near
+  everybody somebody nobody anyone nothing something everything myself ourselves them friends family
+  wanted asked decided called knew believed tried needed loved found heard saw
+  carried watched brought dropped threw caught grabbed opened closed locked pushed pulled
+  cheerfully sadly kindly eagerly patiently clearly probably really very too more absolutely
+  because but while whenever unless before after though since until and yet
+  strange brilliant beautiful delicious terrible perfect wonderful dangerous ridiculous surprised friendly cheerful
+  finale ending question answer truth promise memory breakfast dinner party holiday adventure
 `.trim().split(/\s+/)
 
 export const storyCards = words.map((target,i) => ({

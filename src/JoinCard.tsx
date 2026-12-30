@@ -1,11 +1,12 @@
-import {useEffect, useState} from 'react'
+import {lazy, Suspense, useEffect, useState} from 'react'
 import {Check, Copy, RefreshCw, ScanLine, MonitorCheck, Share2, Wifi, WifiOff, LockKeyhole} from 'lucide-react'
 import {QRCodeSVG} from 'qrcode.react'
 import {Modal,ModalTitle} from './Dialog'
-import {Picker} from './Picker'
 import {useRoomOrigin} from './useRoomOrigin'
 import type {Room} from './protocol'
 import {atCapacity} from './players'
+
+const NetworkPicker=lazy(()=>import('./Picker').then(module=>({default:module.Picker<string>})))
 
 function InviteLink({url,full,lan}:{url:string;full:boolean;lan:boolean}){
   const [copy,setCopy]=useState<'ready'|'copied'|'manual'>('ready')
@@ -81,9 +82,9 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
     <div className="code">{code}</div>
     {origin&&<InviteLink key={url} url={url} lan={lan} full={full}/>}
     {lan&&origin&&<div className="network-tip"><Wifi/>Same Wi-Fi
-      {addresses.length>1&&<Picker label="Network address for phones" className="network-address" value={origin}
+      {addresses.length>1&&<Suspense fallback={null}><NetworkPicker label="Network address for phones" className="network-address" value={origin}
         options={addresses.map(link=>({value:link,label:new URL(link).hostname}))}
-        onChange={select}/>}
+        onChange={select}/></Suspense>}
     </div>}
     {large&&<Modal className="zoom" close={()=>setLarge(false)}>
       <button onClick={()=>setLarge(false)} aria-label="Shrink QR code">{qr}</button>

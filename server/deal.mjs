@@ -58,6 +58,7 @@ import { screenIdentities } from './decks/identity-screen.mjs'
 import { historyIdentities } from './decks/identity-history.mjs'
 import { stageIdentities } from './decks/identity-stage.mjs'
 import { moreIdentities as recognizableIdentities } from './decks/recognizable.mjs'
+import { partyIdentities } from './decks/identity-party.mjs'
 import { expandedQuiz } from './decks/expanded.mjs'
 import { nbaExtra } from './decks/nba-extra.mjs'
 import { historyTrivia } from './decks/history-extra.mjs'
@@ -112,7 +113,7 @@ const decks = {
   imposter: [...imposterWords, ...extraImposterWords, ...imposterPairs, ...newSecrets, ...newPairs],
   identity: [
     ...[...identities, ...moreIdentities].map(card => ({...card, category:identityCategory(card)})),
-    ...screenIdentities, ...historyIdentities, ...stageIdentities, ...recognizableIdentities,
+    ...screenIdentities, ...historyIdentities, ...stageIdentities, ...recognizableIdentities, ...partyIdentities,
   ],
   estimate: estimates,
   dilemma: dilemmas,
@@ -412,7 +413,7 @@ export function take(room, count, filter) {
   // Blocking all but one card in a small category forces the same
   // sequence forever. Keep a short cooldown between games, and exclude
   // the current match separately so a reshuffle cannot repeat a round.
-  const flexible = game === 'quiz' || game === 'intro' || game === 'flip' || game === 'potato'
+  const flexible = game === 'quiz' || game === 'intro' || game === 'flip' || game === 'potato' || game === 'identity'
   // Picture uses up to 60 distinct pieces in one game. Preserve every
   // current piece, but only half the pool between games to vary the order.
   // An Odd Receipt category can be as short as a single match. Let the
@@ -421,7 +422,12 @@ export function take(room, count, filter) {
     game === 'receipt' ? Math.min(historyLength(game), Math.max((room.round ?? 1)-1, Math.floor(choices.length/2))) :
     historyLength(game)
   const within = Math.min(cooldown, flexible ? Math.floor(choices.length / 2) : choices.length - 1)
-  const currentSongs = game === 'intro' && room.round > 1 ? new Set(recent.slice(1 - room.round)) : undefined
+  // A full six-round table can use 72 identities. Keep those cards out of
+  // this match even if the category runs out of fresh names midway. The
+  // roster retains departed seats, so this also covers larger early rounds.
+  const priorRounds = (room.round ?? 1) - 1
+  const dealt = game === 'identity' ? priorRounds * (room.players?.length ?? count) : game === 'intro' ? priorRounds : 0
+  const thisMatch = dealt > 0 ? new Set(recent.slice(-dealt)) : undefined
   // A close-up board is seen all at once. Hold back the entire previous
   // set until the new board is full, even when the deck wraps mid-deal.
   const previousBoard = game === 'lens' ? new Set(recent) : undefined
@@ -429,7 +435,7 @@ export function take(room, count, filter) {
   const thisDeal = new Set()
   const rank = wordRanks(room, cards)
   for (let i = 0; i < count; i++) {
-    const unique = choices.filter(index => !thisDeal.has(index) && !currentSongs?.has(index))
+    const unique = choices.filter(index => !thisDeal.has(index) && !thisMatch?.has(index))
     const candidates = unique.length ? unique : choices
     const blocked = previousBoard ?? new Set(within ? recent.slice(-within) : [])
     const available = candidates.filter(index => !blocked.has(index))

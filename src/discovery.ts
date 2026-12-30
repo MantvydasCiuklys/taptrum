@@ -33,7 +33,7 @@ const synonyms:Record<Game,string>={
   photo:'pictures photos camera roll gallery competition challenge photo contest anonymous voting',
   dub:'someone say something sounds sound effects dubbing movie film animation video clip voice captions voiceover jokes writing funny lines',
   intro:'playlist local hits decades mp3 music guess song musical instruments sound audio melody tunes genre classical eras notes listening',
-  quiz: 'family kids children junior odd but true weird facts fun surprising strange unusual nba basketball football soccer olympics formula 1 f1 books movies geography capitals technology animals quizzes quiz questions general knowledge multiple choice history sports sport music food drink world travel movie cinema television puzzles science language',
+  quiz: 'family kids children junior odd but true weird facts fun surprising strange unusual nba basketball football soccer olympics formula 1 f1 books movies geography capitals technology animals quizzes quiz questions general knowledge multiple choice history sports sport music food drink world travel movie cinema television puzzles science language speed',
   imposter:'impostor undercover who is the imposter secret traitor spy lie lying hidden roles deception social deduction odd one out',
   draw:'family kids children junior silly scenes animals doodle draw drawing pictures art sketching artist guess the drawing',
   identity:'nba historical figures movie celebrities tv stars scientists famous celebrity people person characters guess who name clues film directors olympians bands duos musicians jobs occupations animals',
@@ -49,8 +49,8 @@ const synonyms:Record<Game,string>={
   sync:'matching minds think alike word association categories same answer mind reading',
   relay:'drawing draw telephone whispers chain story captions sketches doodle art',
   signal:'communication teamwork co op coop cooperative group symbols listening',
-  interval:'timing reaction timer stopwatch hold release reflex concentration',
-  recall:'memory remember sequence tiles lights order pattern',
+  interval:'timing reaction timer stopwatch hold release reflex concentration speed',
+  recall:'memory remember sequence tiles lights order pattern speed',
   market:'market puzzle co-op cooperative coop pair partner two players map deduction team mystery',
   circuit:'race letters word chain connect spelling path logic tiles puzzle solo',
   tales:'two truths and a lie 2 truths 1 lie two lies truth lying stories icebreaker ice breaker get to know personal friends bluff speaking spoken story guess',
@@ -73,10 +73,22 @@ const synonyms:Record<Game,string>={
   bill:'movie title film posters cinema captains pictures clues association 2 teams two teams versus team vs team compete groups guess',
   lens:'photo quiz picture pictures close up closeup zoom in out warmup warm up arrivals detail eyes hidden observation objects drop in early cooperative kids family quiet',
   shelf:'visual memory pictures tray disappearing objects missing thing attention details remember shelf photo items observation teamwork puzzle cooperative',
-  buzzer:'buzzer buzz button fastest finger first custom quiz host trivia master score keeper scoreboard teams your questions live game show general knowledge',
+  buzzer:'buzzer buzz button fastest finger first custom quiz host trivia master score keeper scoreboard teams your questions live game show general knowledge speed',
   plot:'storytelling any language picture game story chain tell stories make believe role play improv characters twist illustrate vote pictures family creative',
   setlist:'singing karaoke sing name that tune hum humming music songs international any language listening challenge melody',
 }
+// Short, ambiguous searches should lead with the actual activity. For
+// instance "talking" also appears in instructions to play in silence.
+const activities=new Map<string,Game[]>([
+  ['charades',['mime','callback','flip']],
+  ['drawing',['draw','relay']],
+  ['talking',['tales','rank','edit','table','imposter','jobs','describe','plot']],
+  ['two teams',['cross','bill','buzzer']],
+  ['office party',['quiz','draw','dilemma','mosaic','interval','intro','estimate']],
+  ['board games',['sky','shop','cross','table','bid','auction','bank']],
+  ['brain teasers',['circuit','beacon','recall','market','train','timeline']],
+  ['friendship',['spotlight','whosaid','likely','mood','readroom','tales']],
+])
 function normalize(text:string){
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
 }
@@ -149,7 +161,7 @@ const preferences:Record<Need,RegExp>={
   offstage:/\b(?:no|without) (?:performing|acting|performances?|public speaking)\b/g,
   visual:/\b(?:(?:mostly )?visual|little reading|less reading)\b/g,
   together:/\b(?:co ?op(?:erative)?|collaborative|work together)\b/g,
-  apart:/\b(?:(?:play(?:ing)? )?(?:apart|online|remotely)|remote|(?:on|over) (?:a )?(?:video|voice) call|long distance|(?:no|without)(?: a)? shared screen)\b/g,
+  apart:/\b(?:(?:play(?:ing)? )?(?:apart|online|remotely)|remote|(?:on|over) (?:a )?(?:video|voice) call|long distance|(?:no|without)(?: a)? (?:shared screen|tv|television))\b/g,
 }
 
 export function parseDiscovery(query:string):Options & {text:string}{
@@ -160,6 +172,8 @@ export function parseDiscovery(query:string):Options & {text:string}{
     return ' '
   }
   let text=normalize(query)
+    .replace(/\b(?:for )?me and (\d{1,2}) (?:friends|players|guests)\b/g,(_,n:string)=>Number(n)+1+' players')
+    .replace(/\b(?:2|two) teams\b/g,'two teams')
     .replace(timeLimit,(_,n:string)=>{maxMinutes=quantity(n);return ' '})
     .replace(playerCount,count)
     .replace(groupSize,count)
@@ -173,8 +187,12 @@ export function parseDiscovery(query:string):Options & {text:string}{
   }
   text=text.replace(/\b(?:party )?games?\b(?! (?:show|night|(?:and )?music))/g,(word,offset)=>/(?:video|toys and) $/.test(text.slice(0,offset))?word:' ')
     .replace(/^(?:i want |we want |can we |lets |please )?(?:to )?(?:play |find |show me |give me |suggest )/,'')
-    .replace(/^something /,'')
-    .replace(/^(?:something|all)\s*$/,'')
+    .replace(/^(?:something|anything) /,'')
+    .replace(/^(?:something|anything|all|a|an)\s*$/,'')
+    .replace(/\b(?:how well do (?:we|you) know (?:each other|your friends)|who knows (?:me|you) best)\b/g,'friendship')
+    .replace(/\b(?:work|company|office) part(?:y|ies)\b/g,'office party')
+    .replace(/^board\s*$/,'board games')
+  if(selected.includes('together'))text=text.replace(/^couch\s*$/,'')
   if(size||maxMinutes||selected.length)text=text.replace(/\b(?:and(?! games)|or|for|with|required|needed)\b/g,' ')
   return {text:normalize(text),size,maxMinutes,needs:selected}
 }
@@ -187,7 +205,7 @@ const index=gameIds.map(id=>{
   const aliases=[synonyms[id],!game.seconds?'untimed':'',game.min===1?'solo':'',
     customGames.includes(id)?'custom packs own prompts':''].join(' ')
   const fields=[title,game.tags.join(' '),aliases,game.line+' '+gameLines[id],game.rules].map(field=>normalize(field).split(' '))
-  return {id,title,fields,topics:topicNames(id)}
+  return {id,title,fields,topics:topicNames(id),tags:game.tags.map(normalize)}
 })
 
 const skip=new Set(['the','is','a','an','game','games','with','for','and'])
@@ -200,21 +218,26 @@ function relevance(fields:string[][],term:string){
   return term.length>=3&&fields.slice(1,3).some(words=>words.some(word=>word.startsWith(term)))?1:0
 }
 
+export const asksForFamily=(text:string)=>/^(?:family|kids?|child|children) friendly$/.test(text)
+export const withoutPhones=(text:string)=>/\b(?:no|zero|without) (?:a )?(?:phones?|devices?)\b/.test(text)
+
 export function discoveryResults(keywords:string,family=false){
   const text=keywords
     .replace(/\b(?:(?:no|without)(?: a)? (?:timer|time limit|clock)|timer free)\b/g,'untimed')
     .replace(/\bsingle player\b/g,'solo')
-    .replace(/\b(?:single|shared|1) (?:phone|device|screen)\b/g,'one phone')
-    .replace(/\bone (?:device|screen)\b/g,'one phone')
+    .replace(/\b(?:only )?(?:one|single|shared|1) (?:phone|device|screen)\b/g,'one phone')
     .replace(/\b(?:share|sharing) (?:a |one )?phone\b/g,'one phone')
   const settings:Partial<Record<Game,LaunchOptions>>={}
-  if(!text)return {ids:family?gameIds.filter(isFamilyGame):gameIds,settings}
+  if(!text||family&&asksForFamily(text))return {ids:family?gameIds.filter(isFamilyGame):gameIds,settings}
+  const activity=activities.get(text)
+  if(activity)return {ids:activity.filter(id=>gameIds.includes(id)&&(!family||isFamilyGame(id))),settings}
+  if(withoutPhones(text))return {ids:[],settings}
   const level=text.match(/\b(easy|beginner|simple|medium|normal|intermediate|hard|difficult|expert|tough|challenging|mixed|adaptive|dynamic)\b(?: (?:mode|difficulty|level))?/)
   const difficulty=level?levelAliases[level[1]]:undefined
   const singlePhone=/\bone phone\b/.test(text)
   const base=(level?text.replace(level[0],' '):text).replace(/\b(?:on |using )?one phone(?: only)?\b/g,' ')
   const results:{id:Game;score:number}[]=[]
-  for(const {id,title,fields,topics} of index){
+  for(const {id,title,fields,topics,tags} of index){
     if(family&&!isFamilyGame(id))continue
     if(singlePhone&&id!=='flip'&&id!=='press')continue
     if(difficulty&&id!=='quiz'&&id!=='vault')continue
@@ -240,7 +263,7 @@ export function discoveryResults(keywords:string,family=false){
     if(difficulty||selection.size)settings[id]={
       ...(difficulty?{difficulty}:{}),...(selection.size?{topics:selected}:{}),
     }
-    const bonus=(title===text?100:title.startsWith(text)?15:0)+(selection.size?9:0)
+    const bonus=(title===text?100:title.startsWith(text)?15:0)+(selection.size?9:0)+(tags.includes(text)?12:0)
     results.push({id,score:scores.reduce((sum,value)=>sum+value,bonus)})
   }
   return {ids:results.sort((a,b)=>b.score-a.score).map(item=>item.id),settings}

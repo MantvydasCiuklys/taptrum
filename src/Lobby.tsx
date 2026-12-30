@@ -12,9 +12,7 @@ import ErrandButton from './Errands'
 import {PlayerMenu, RemoteHint} from './Remote'
 import {NightButton} from './Night'
 import {TournamentBanner} from './GameNight'
-import LocalSongs,{hasSongs} from './music/LocalSongs'
-import GameSettings from './Setup'
-import FlipRoster from './FlipRoster'
+import {hasSongs} from './music/localClips'
 import {replayPack} from './QuizSupply'
 import FreshCards from './FreshCards'
 import { games,rulesFor,scoringFor,resultHeading } from './games'
@@ -26,6 +24,9 @@ import {useWaves,WaveBadge} from './Wave'
 import './lobby.css'
 
 const Library=lazy(()=>import('./Library'))
+const GameSettings=lazy(()=>import('./Setup'))
+const FlipRoster=lazy(()=>import('./FlipRoster'))
+const LocalSongs=lazy(()=>import('./music/LocalSongs'))
 
 function EditGuest({room,me,action,busy,close}:Props&{me:Player;close:()=>void}){
   const [name,rename]=useState(me.name)

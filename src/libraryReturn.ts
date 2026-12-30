@@ -4,7 +4,7 @@ import {needs,type Options} from './filters'
 // Keep return navigation private to this tab. The in-room picker is a
 // different view and must never overwrite where the host was browsing.
 const key='taptrum-library-return'
-type View={query:string;tag:string;sort:string;preferences:Options}
+type View={query:string;tag:string;sort:string;preferences:Options;editing?:boolean}
 type Snapshot=View & {top:number;left:number}
 let fallback:Snapshot|undefined
 
@@ -46,6 +46,6 @@ export function useLibraryReturn(home:boolean,initial:Snapshot|undefined,view:Vi
     if(busy)remember()
     window.addEventListener('pagehide',remember)
     return ()=>window.removeEventListener('pagehide',remember)
-  },[home,busy,view.query,view.tag,view.sort,view.preferences])
+  },[home,busy,view.query,view.tag,view.sort,view.preferences,view.editing])
   return remember
 }

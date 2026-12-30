@@ -10,39 +10,41 @@ import './one-word.css'
 const nameOf=(room:Room,id:string)=>room.players.find(p=>p.id===id)?.name??'Guest'
 
 function Transcript({room}:{room:Room}){
-  const {words,report}=room.story!
-  const list=useRef<HTMLParagraphElement>(null)
+  const {words,report,hand}=room.story!
+  const list=useRef<HTMLDivElement>(null)
   const live=room.stage==='compose'
   useEffect(()=>{
     const node=list.current
     if(live&&node)node.scrollTop=node.scrollHeight
   },[words.length,live])
-  return <p className="story-page" ref={list} tabIndex={0} aria-label="Story so far">
+  return <div className="story-page" ref={list} tabIndex={0} role="log" aria-label={report?'Finished story':'Story so far'}>
     {room.prompt}
     {words.map(({text,id},i)=>{
       const secret=report?.some(line=>line.author===id&&line.target===bare(text))
-      return <span key={i} title={nameOf(room,id)}> {secret?<mark>{text}</mark>:text}</span>
+      return <span key={i} title={nameOf(room,id)}> {secret||hand?.author===id?<mark>{text}</mark>:text}</span>
     })}
     {live&&<i aria-hidden="true"/>}
-  </p>
+  </div>
 }
 
 function AddWord({room,busy,action}:Props){
   const [draft,setDraft]=useDraft(room)
   const text=storyEntry(draft)
-  const {target,words}=room.story!
+  const {target,words,writer}=room.story!
+  const mine=writer===room.me
   const played=words.some(w=>w.id===room.me&&bare(w.text)===target)
   useEffect(()=>{
-    if(!room.practice)play('ready')
-  },[room.practice])
+    if(mine&&!room.practice)play('ready')
+  },[mine,room.practice])
   return <form className="story-add" onSubmit={event=>{
     event.preventDefault()
-    if(text&&!busy)action({type:'answer',value:text,round:room.round})
+    if(mine&&text&&!busy)action({type:'answer',value:text,round:room.round})
   }}>
-    <label htmlFor="next-word">Your turn. Add one word.</label>
+    <label htmlFor="next-word">{mine?'Your turn. Add one word.':'You’re next. Draft a word now.'}</label>
     <div><input id="next-word" autoComplete="off" autoCorrect="off" autoCapitalize="none" maxLength={wordLimit}
-      enterKeyHint="send" placeholder="Next word" value={draft} onChange={event=>setDraft(event.currentTarget.value)}/>
-      <button className="primary" aria-label="Add word" title="Add word" disabled={!text||busy}><Send/></button>
+      enterKeyHint={mine?'send':'done'} aria-invalid={!!draft.trim()&&!text}
+      placeholder="Next word" value={draft} onChange={event=>setDraft(event.currentTarget.value)}/>
+      <button className="primary" aria-label={mine?'Add word':'Wait for your turn'} title={mine?'Add word':'Wait for your turn'} disabled={!mine||!text||busy}><Send/></button>
     </div>
     {!!draft.trim()&&!text&&<p role="status">Use one word. You can end it with punctuation.</p>}
     {played?<span className="story-safe"><Check/>You slipped in “{target}”.</span>:
@@ -64,12 +66,11 @@ function Compose(props:Props){
     <span className="story-label"><Feather/>Pass {Math.floor(step/order.length)+1} of {circuits}</span>
     <h1 aria-live="polite">{mine?'It’s your word':nameOf(room,writer!)+' is writing'}</h1>
     <Transcript room={room}/>
-    {mine?<AddWord key={step} {...props}/>:<>
+    {mine||upcoming===room.me?<AddWord key={mine?step:step+1} {...props}/>:<>
       {target&&<p className={'story-mission'+(done?' done':'')}>
         {done?<Check/>:<LockKeyhole/>}{done?'You used “'+target+'”':noTurns?'Your word stayed hidden':'Slip in “'+target+'”'}
       </p>}
-      <p className="story-next">{upcoming===room.me?'You’re next. Get a word ready!':
-        upcoming?'Up next · '+nameOf(room,upcoming):'Last word, then find the secrets.'}</p>
+      <p className="story-next">{upcoming?'Up next · '+nameOf(room,upcoming):'Last word, then find the secrets.'}</p>
     </>}
   </>
 }
@@ -83,13 +84,13 @@ function Detect({room,action,busy}:Props){
     <h1>{hand?'Which word was '+nameOf(room,hand.author)+' hiding?':'Can you spot the secret words?'}</h1>
     <Transcript room={room}/>
     {hand?<><div className="story-picks">
-      {[...hand.choices,'None of these'].map((word,i)=><button key={i}
+      {[...hand.choices,'None of these'].map((word,i)=><button key={i} className={word.split(' ').some(part=>part.length>=14)?'long':''}
         aria-pressed={i===room.answer} disabled={busy||locked}
         onClick={()=>action({type:'answer',round:room.round,value:i})}>
         {i===room.answer&&<Check/>}{word}
       </button>)}
     </div>
-    <p className="story-next">{locked?'Guess locked. Waiting for the room.':
+    <p className="story-next" role="status">{locked?'Guess locked. Waiting for the room.':
       last===1?'Only one word made it in. Was it the secret?':'Their secret word might be missing.'}</p></>:
       <p className="story-next">{room.me==='host'?'Pick a word on your phone. The writer may have left it out.':'Watch for the rest of the guesses.'}</p>}
   </>
@@ -108,7 +109,8 @@ function Report({room}:{room:Room}){
     {list.map(({author,target,played,hidden,readers})=><div key={author} className={played?'played':''}>
       <span>{author===room.me?'You':nameOf(room,author)}</span>
       <strong>{target}</strong>
-      <small>{!played?'Left out':hidden?'Got away with it':readers.length?'Caught':'No guesses'}</small>
+      <small>{!played?'Left out':hidden?'Got away with it':!readers.length?'No guesses':
+        author===room.me?'Caught by '+readers.filter(r=>r.hit).map(r=>nameOf(room,r.id)).join(' · '):'Caught'}</small>
     </div>)}
   </div>
   const text=[room.prompt,...words.map(w=>w.text)].join(' ')
@@ -125,7 +127,7 @@ function Report({room}:{room:Room}){
         if(page)window.getSelection()?.selectAllChildren(page)
         setCopy('select')
       }
-    }}>{copy==='copied'?<><Check/>Story copied</>:<><Copy/>{copy==='select'?'Selected · use Copy':'Copy story'}</>}</button>}
+    }} aria-live="polite">{copy==='copied'?<><Check/>Story copied</>:<><Copy/>{copy==='select'?'Selected · use Copy':'Copy story'}</>}</button>}
   </>
 }
 

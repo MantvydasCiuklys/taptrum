@@ -19,7 +19,7 @@ const lists = [
   ['Snack break', `
     pizza spaghetti dumpling burger/hamburger taco burrito hotdog nachos sushi noodles ramen falafel
     couscous lasagna/lasagne curry sandwich toast baguette bagel pretzel croissant pancake waffle
-    sausage bacon omelet/omelette meatball kebab soup salad steak popcorn fries chips/crisps cheese
+    sausage bacon omelet/omelette meatball kebab/kabob soup salad steak popcorn fries/frenchfries crisps/chips cheese
     butter yogurt/yoghurt milk ketchup mustard mayonnaise/mayo vinegar pepper garlic pickle olive
     mushroom potato tomato avocado broccoli carrot cucumber onion cabbage spinach pumpkin celery
     corn peas peanut almond coconut pineapple strawberry banana watermelon lemon apple orange kiwi
@@ -38,12 +38,12 @@ const lists = [
     hammer ladder drill screwdriver paintbrush tape broom mop vacuum bucket sink shower bathtub/bath
     towel soap toothbrush toothpaste shampoo razor sponge tissue toilet plunger laundry iron kettle
     teapot mug toaster blender microwave oven fridge/refrigerator freezer dishwasher whisk spatula
-    fork spoon knife chopsticks ladle apron corkscrew saucepan napkin coaster straw tray
+    fork spoon knife chopsticks ladle apron corkscrew saucepan napkin/serviette coaster straw tray
   `],
   ['In your bag', `
     wallet purse padlock passport ticket money coin receipt notebook diary pencil eraser/rubber pen
     ruler scissors marker crayon chalk paperclip sticker stamp envelope postcard letter book comic
-    map compass binoculars flashlight/torch camera tripod film battery charger cable phone/mobile
+    map compass binoculars flashlight/torch camera tripod film battery charger cable phone/mobile/cellphone/smartphone
     tablet laptop keyboard mouse headphones earphones speaker microphone radio watch ring bracelet
     necklace earring sunglasses glasses lipstick comb hairbrush perfume sunscreen/sunblock
     umbrella water bottle lunchbox whistle bandage medicine floss gum badge calculator
@@ -94,6 +94,71 @@ const lists = [
     detective spy cowboy astronaut alien mummy scientist genius magician angel devil
     potion wand spell treasure chest sword shield arrow wish dream
     nightmare curse luck secret mystery riddle adventure rescue maze trap poison dungeon
+  `],
+  ['Wild things', `
+    horse chimp/chimpanzee orangutan baboon gibbon lemur gazelle impala wildebeest warthog aardvark
+    anteater jaguar puma/cougar lynx panther bobcat jackal coyote dingo reindeer elk
+    alpaca weasel mink chipmunk groundhog chinchilla rat gerbil shrew lamb calf
+    foal fawn piglet cub bull ram yak
+  `],
+  ['Wings & waves', `
+    puffin goose raven macaw stork heron falcon hawk kingfisher robin canary
+    albatross emu chicken hen parakeet magpie hummingbird condor narwhal orca manta
+    anchovy sardine herring scallop seabird manatee newt toad slug
+  `],
+  ['Snack break', `
+    dip salsa guacamole hummus rice aubergine/eggplant lettuce leek cauliflower asparagus radish
+    lentil bean chickpea meatloaf roast tortilla sauce pita crust basil parsley
+  `],
+  ['Sweet tooth', `
+    macaron eclair pastry jam marmalade molasses sherbet meringue mousse flan shortbread
+    sprinkles icing/frosting date praline bonbon crumble taffy butterscotch peppermint parfait cobbler
+    tart strudel baklava crepe churro gumdrop jellybean scone wafer honeycomb fondue
+    glaze pistachio hazelnut raisin nougat marzipan latte mocha trifle fritter boba
+    punch blackberry plum apricot nectarine fig lychee papaya pomegranate honeydew cranberry
+    currant
+  `],
+  ['At home', `
+    bookshelf dresser doorknocker windowsill doorknob lock keyhole doorstep radiator heater furnace
+    fan detergent bleach basket
+  `],
+  ['In your bag', `
+    lipgloss hairpin handkerchief keychain bookmark compact powder brush folder binder pouch
+    journal calendar sharpener stapler highlighter ink stencil magnet glue sketchbook earbuds
+    notepad earplug touchscreen selfie cash change blusher tag snack
+  `],
+  ['Out & about', `
+    skyscraper carousel rollercoaster playhouse funfair campfire bonfire lane plaza square city
+    village town street suburb florist barbershop salon dentist nursery workshop alley
+    cottage mansion
+  `],
+  ['On the move', `
+    boat gondola catamaran dinghy steamboat lifeboat hovercraft speedway freighter paddleboard cruise
+    hangar biplane blimp airship shuttle pilot cockpit forklift bulldozer steamroller tanker
+    van minivan convertible minibus motorhome monorail locomotive railway platform caboose cart
+    chariot stroller/pushchair ski unicycle tricycle skate bobsled kart moped pickup accelerator
+    clutch pedal
+  `],
+  ['Dress up', `
+    turtleneck vest/waistcoat overcoat tuxedo blazer raincoat poncho robe miniskirt gown trunks
+    blush slacks loafer suspender corset clog sari moccasin stocking tights leggings
+    tracksuit brooch pendant pearls ruby emerald headband beret bonnet veil hood
+    turban beanie cuff
+  `],
+  ['Great outdoors', `
+    slope coast thunderstorm snowflake snowman puddle raindrop sandcastle wave tide creek
+    marsh dune oasis breeze mist dawn
+  `],
+  ['After hours', `
+    jigsaw handball squash archery kickball jump skateboarding hiking fishing camping cycling
+    workout banjo cello harmonica clarinet ukulele music melody rhythm chorus canvas
+    sketch art director backstage actor
+  `],
+  ['Tall tales', `
+    ogre gremlin pegasus sorcerer demon cyclops centaur phoenix griffin outlaw dagger
+    armor/armour throne fortress jewel door labyrinth cauldron broomstick cloak feather wings
+    kingdom warlock enchantment fairyland voyage empress oracle goblet scroll lantern spellbook
+    spellcaster gargoyle tooth destiny paladin
   `],
 ]
 

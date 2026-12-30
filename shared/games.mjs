@@ -22,10 +22,10 @@ export const games = {
     scoring:'Earn 500 points for a correct guess. The clue giver earns 500 if more than half the guesses are right.',
   },
   alibi: {
-    title:'Alibi',min:4,duration:'6 min',seconds:25,rounds:6,lengths:[3,4,6,8],
+    title:'Alibi',min:3,duration:'6 min',seconds:20,rounds:6,lengths:[3,4,6,8],
     tags:['Guessing','Social','Skill'],color:'#ff9aba',
     line:'Two suspects. One story. Can they both remember the details?',
-    rules:'Two suspects secretly study the same six details. Detectives choose which to test. The three most popular questions come up. Suspects answer separately in silence while detectives predict whether both will get each one right.',
+    rules:'Two suspects secretly study six details. Detectives vote for three to test. A lone detective chooses all three. Suspects answer separately in silence while detectives predict whether both will get each one right.',
     scoring:'Suspects earn 100 per correct answer and 200 more if both got it. Detectives earn 300 per correct prediction. Score 900 for a perfect round and get 100 extra.',
   },
   auction: {
@@ -53,7 +53,7 @@ export const games = {
     title:'Odd Receipt',min:3,duration:'5 min',seconds:30,rounds:5,lengths:[3,5,7,10],
     tags:['Bluffing','Guessing','Trivia'],color:'#7ce7ba',
     line:'Make up a price convincing enough to pass for the real thing.',
-    rules:'Invent a believable price for a real purchase. Then pick the real price from the bluffs. Matching prices share a spot. Taptrum fills any gaps to give you at least four choices.',
+    rules:'Invent a believable price for a real purchase. Then pick the real price from the bluffs. Matching prices share a spot. Taptrum fills any gaps to give you at least six choices.',
     scoring:'Earn 500 points for spotting the real price and 250 per player you fool. Matching bluffs earn the same points. Naming the exact price in the first step earns a 500-point bonus.',
   },
   potato: {

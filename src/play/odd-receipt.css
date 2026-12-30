@@ -115,6 +115,7 @@
 @media(max-height:700px){
  .player .receipt-instruction{margin-top:12px;padding-top:12px}
  .player .receipt-prices{margin-top:14px;gap:7px}
+ .player .receipt-prices:has(>:nth-child(5))>*{min-height:57px;padding-block:6px;gap:3px}
  .player .receipt-prices:has(>:nth-child(7))>*{min-height:52px;padding-block:4px;gap:2px}
  .player .receipt-total{padding-block:11px}
  .player .receipt-total p{font-size:14px;margin-top:5px}

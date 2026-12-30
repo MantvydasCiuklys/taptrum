@@ -29,6 +29,8 @@
  padding:9px 5px;font:680 clamp(16px,4.65cqi,28px)/1.17 var(--display);letter-spacing:-.024em;text-wrap:balance
 }
 .alibi-clues svg{color:var(--accent)}
+.alibi-clues button{display:flex;align-items:center;justify-content:center}
+.alibi-clues button svg{width:1em;height:1em;stroke-width:3}
 .alibi-clues.private>div,.alibi-game button[aria-pressed=true],.alibi-steps button[aria-current]{
  background:var(--alibi-fill);border-color:var(--alibi-line);color:#fff
 }
@@ -97,6 +99,14 @@
  .in-room .host .alibi-game p{font-size:18px}
  .in-room .host:has(.alibi-report) .scores{gap:6px;margin-top:12px}
  .in-room .host:has(.alibi-report) .scores>div{padding-block:5px}
+}
+@media(max-height:600px) and (orientation:portrait){
+ .room.match.player:has(.alibi-game) .gameplay{margin-block:22px 8px}
+ .player .alibi-clues{gap:6px;margin-top:10px}
+ .player .alibi-clues>*{min-height:49px;gap:3px;padding-block:5px;font-size:15px}
+ .player .alibi-game p{margin-top:7px;line-height:1.26}
+ .player .alibi-incident+p{margin-top:4px}
+ .player .alibi-submit{min-height:45px;padding-block:9px;margin-top:10px}
 }
 .sample-side.match .alibi-game h1{font-size:21px}
 .sample-side .alibi-game p{font-size:14px}
