@@ -1,5 +1,5 @@
 import {reduceMotion as reduced} from './device'
-import {games,isTeam} from './games'
+import {games,hasSpeedBonus,isTeam} from './games'
 import type {Room} from './protocol'
 import {restore,store} from './preferences'
 import * as sound from './sound'
@@ -75,17 +75,42 @@ export function standing(room:Room){
 }
 
 type Best={score:number;instance:string;before?:number}
-// Nobody to beat but yourself. A phone keeps its owner's best for each game
-// and length. Reloading the final screen compares with the same old best.
+function bests(){
+  const all=restore<Record<string,Best>>('solo-bests',{})
+  return all&&typeof all==='object'&&!Array.isArray(all)?all:{}
+}
+
+// Preserve the original keys for standard games. The old closest-player
+// rules gave full marks for any solo attempt, so track those games afresh.
+function bestKey(room:Room){
+  const flags=[room.game+'-'+room.total]
+  if(room.game==='estimate'||room.game==='interval')flags.push('precision')
+  if(room.pace&&room.pace!==1)flags.push(String(room.pace))
+  if(room.difficulty&&room.difficulty!=='mixed')flags.push(room.difficulty)
+  if(room.accuracyOnly&&hasSpeedBonus(room.game))flags.push('accuracy')
+  if(room.family)flags.push('family')
+  if(room.playlist||room.custom)flags.push('custom')
+  return flags.join('-')
+}
+
+// A paired display, spectator or shortened game can't set a device record.
+// A reload of the same result still compares against the previous best.
 export function soloResult(room:Room){
-  if(room.players.length!==1)return
   const {id,score}=room.players[0]
-  if(room.me!==id||!score)return {score}
-  const key=room.game+'-'+room.total
-  const bests=restore<Record<string,Best>>('solo-bests',{})
-  const saved=bests[key]
-  const instance=room.gameInstance??''
-  const before=saved?.instance===instance?saved.before:saved?.score
-  if(saved?.instance!==instance&&score>(before??0))store('solo-bests',{...bests,[key]:{score,instance,before}})
-  return {score,before,record:score>(before??0)}
+  const instance=room.gameInstance
+  if(room.phase!=='final'||room.practice||room.display||room.watchOnly||room.me!==id||!instance||
+    room.players.length!==1||room.round!==room.total||room.teams||room.sharedPhone||room.players[0].left||
+    (room.game!=='quiz'&&room.soloRounds?.length!==room.total))return {score}
+  const key=bestKey(room)
+  const saved=bests()[key]
+  const prior=saved?.instance===instance?saved.before:saved?.score
+  const before=typeof prior==='number'&&Number.isSafeInteger(prior)&&prior>0?prior:undefined
+  const record=score>(before??0)
+  const save=()=>{
+    const all=bests()
+    const current=all[key]
+    if(current?.instance===instance||current?.score>=score)return true
+    return store('solo-bests',{...all,[key]:{score,instance,before}})
+  }
+  return {score,before,record,save:record?save:undefined}
 }

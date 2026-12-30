@@ -36,7 +36,8 @@ button.belt-case:disabled{opacity:1}
 }
 .bag-ticket strong{font-weight:740;flex:none;white-space:nowrap}
 .bag-ticket b{min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-weight:560;font-size:.95em}
-.bag-ticket svg{width:1em;height:1em;stroke-width:3}
+.bag-ticket>svg{width:1em;height:1em;stroke-width:3}
+.bag-ticket .avatar{display:none}
 .belt-case.mine{border-color:var(--lime);background:#272d1c;color:var(--lime);box-shadow:inset 0 0 0 1px}
 .belt-case.taken{border-color:#777582;background:#2a2a30}
 .belt-case.taken .suitcase{opacity:.67;transform:scale(.88)}
@@ -66,10 +67,15 @@ button.belt-case:active .suitcase{transform:scale(.93)}
 .sample-side .belt-head h1{font-size:21px}
 .sample-side .belt-head .cart-count{font-size:15px}
 .sample-side .belt-meter{margin-top:10px}
+@container bags (max-width:440px){
+ /* A 12-player luggage grid leaves as little as 36px for a name.
+    Show each owner’s avatar here and full name on the transfer offer. */
+ .bag-ticket{min-height:20px}
+ .bag-ticket b{display:none}
+ .bag-ticket .avatar{display:inline-flex}
+}
 @container bags (max-width:345px){
- .belt-case.mine .bag-ticket b{display:none}
  .bag-ticket{letter-spacing:-.03em}
- .bag-ticket b{font-size:12px}
  .belt-head .cart-count{font-size:15px}
 }
 @media(max-height:690px){

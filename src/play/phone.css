@@ -1,3 +1,4 @@
+@import './social-phone.css';
 .action-buttons{display:flex;align-items:center;justify-content:center;gap:12px;flex:none}
 .theme-whosaid .question,.match .question,.match .lead{overflow-wrap:anywhere}
 .action-buttons .extend{padding-inline:15px;font-variant-numeric:tabular-nums}

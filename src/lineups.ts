@@ -4,9 +4,10 @@ import type {Game,Room} from './protocol'
 import {restore,store} from './preferences'
 import {holidayGames,holidayTopic,inHolidaySeason} from './season'
 import {hiddenGames,meets,minutes,needs} from './filters'
+import {MAX,restorePlan,type Preset} from './lineupLink'
 export {minutes} from './filters'
+export {MAX} from './lineupLink'
 
-export const MAX=6
 export const budgets=[10,20,30,45]
 export type MixStyle={name:string;hint:string;allows:(game:Game)=>boolean;topics?:string[]}
 export const styles:MixStyle[]=[
@@ -20,16 +21,30 @@ export const styles:MixStyle[]=[
     name:tag,hint:'Only games in '+tag+'.',allows:(id:Game)=>games[id].tags.includes(tag)
   }))
 ]
-export type Lineup={title:string;games:Game[]}
+export type Lineup={title:string;games:Game[];family?:boolean;preset?:Preset}
+function storedLists(){
+  const saved=restore<Lineup[]>('lineups',[])
+  return Array.isArray(saved)?saved:[]
+}
+function readList(item:Lineup):Lineup|undefined{
+  if(typeof item?.title!=='string'||!item.title.trim())return
+  const plan=restorePlan(item.games,item.family===undefined?false:item.family,item.preset)
+  if(!plan)return
+  return {title:item.title,games:plan.ids,...(plan.family?{family:true}:{}),
+    ...(Object.keys(plan.preset).length?{preset:plan.preset}:{})}
+}
+export const unavailableLists=()=>storedLists().filter(item=>!readList(item)).length
 export function loadLists(){
-  const data=restore<Lineup[]>('lineups',[])
-  if(!Array.isArray(data))return []
-  return data.filter(item=>typeof item?.title==='string'&&Array.isArray(item.games)&&item.games.length>0
-    &&item.games.length<=MAX&&item.games.every((id:Game)=>gameIds.includes(id)))
+  return storedLists().flatMap(item=>readList(item)??[])
 }
 export function saveLists(lists:Lineup[]){
-  store('lineups',lists)
-  return JSON.stringify(loadLists())===JSON.stringify(lists)
+  const clean=lists.map(readList)
+  if(clean.some(item=>!item))return false
+  // Retain unsupported lineups if a newer device or a temporary deployment
+  // wrote them, even when saving and deleting unrelated orders.
+  const stale=storedLists().filter(item=>!readList(item))
+  store('lineups',[...clean,...stale])
+  return JSON.stringify(loadLists())===JSON.stringify(clean)
 }
 export function connected(room:Room){
   return room.players.filter(p=>p.connected&&!p.resting&&!p.left).length

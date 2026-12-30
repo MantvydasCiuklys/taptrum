@@ -1,4 +1,3 @@
-@import './social-phone.css';
 .reply>div,.privacy,.write-entry>div,.binary,.tally-pips{display:flex;align-items:center;justify-content:center;gap:12px}
 .privacy{margin:18px auto;color:var(--text);font-size:17px}
 .privacy svg{width:17px}
@@ -29,7 +28,7 @@
 .fact-idea:hover{border-color:var(--accent)}
 .fact-entry textarea{display:block;margin:10px 0;font-size:18px;padding:12px 14px;min-height:0;line-height:1.35}
 .fact-entry textarea:has(+textarea){height:76px}
-@media(pointer:coarse){.fact-entry textarea{resize:none}}
+@media(pointer:coarse){.write-entry textarea{resize:none}}
 .fact-entry p{font-size:15px;line-height:1.4}
 .fact-entry p[role=alert]{color:#ffb677;margin:8px 0}
 .fact-entry>div span{font-size:13px}

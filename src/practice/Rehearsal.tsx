@@ -61,6 +61,7 @@ function sharedView(room:Room):Room{
   if(shared.story)shared.story={...shared.story,target:undefined,hand:undefined}
   if(shared.alibi)shared.alibi={...shared.alibi,details:shared.alibi.details?.map(({topic,question})=>({topic,question}))}
   if(shared.booth)shared.booth={...shared.booth,mine:undefined}
+  if(shared.dub)shared.dub={...shared.dub,myCue:undefined}
   if(shared.photo)shared.photo={...shared.photo,mine:undefined}
   if(shared.shop){
     const {pick,traders,shops}=shared.shop

@@ -12,6 +12,7 @@ import { setWordHints, wordHintView } from './replayHints.mjs'
 import { challengeQuestion, decideReview, prepareReview, questionPending, reviewView } from './questionReview.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
 import { refereeFor } from './classics.mjs'
+import { noteSoloRound } from './solo.mjs'
 import { rulesFor } from './registry.mjs'
 import { tableMove, tableSettled } from './table.mjs'
 import { mosaicColumns, mosaicMove } from './mosaic.mjs'
@@ -29,7 +30,7 @@ import { setPlaylist } from './intro.mjs'
 import { aimBeacon } from './beacon.mjs'
 import { retireBagRequests, tagBag } from './bags.mjs'
 import { crossMove, customGrid, refreshCrossRoles } from './cross.mjs'
-import { beginQuiz, configureCustom, customView, quizSpent, takeCustom } from './custom.mjs'
+import { beginQuiz, configureCustom, customView, quizSpent, resumeQuizPack, takeCustom } from './custom.mjs'
 import { addFriendCard, dealFriendCard, dropAuthor, friendView, removeFriendCards } from './friends.mjs'
 import { changeTeams, seatTeams, teamsPlaying, teamsView } from './teams.mjs'
 import { assignClub, editTournament } from './tournament.mjs'
@@ -339,6 +340,7 @@ export function roomState(room, seat) {
   // Personal nominations follow the player. A private pack belongs to
   // the same controller across switches between hosting and playing.
   if (phase === 'lobby' || phase === 'final') Object.assign(base, nightView(room, player), customView(room, seat))
+  if (phase === 'final' && room.players.length === 1 && room.soloRounds) base.soloRounds = room.soloRounds
   if ((seat === screenSeat || seat === room.host) && room.highlights?.position === base.position && base.night) {
     const pages = highlightPages(base.night, base.players.filter(p => !p.left).length)
     if (pages.length) base.highlight = pages.includes(room.highlights.page) ? room.highlights.page : pages[0]
@@ -760,7 +762,9 @@ export function revealRound(room, now = Date.now()) {
   room.endAt = 0
   endWithoutAbsent(room, now)
   prepareReview(room, total(room))
-  finishScoring(room, countsDouble(room.game, room.round, total(room)))
+  const doubled = countsDouble(room.game, room.round, total(room))
+  finishScoring(room, doubled)
+  noteSoloRound(room, doubled)
   adjustDifficulty(room)
   noteRound(room)
   // Rotate automatically to the next player's untimed ready screen.
@@ -981,6 +985,14 @@ export function createRoom(game, history, options) {
   if (action.options?.family === true) room.family = true
   if (action.unpicked === true) room.unpicked = true
   else selectGame(room, game, action.options ?? {topics:action.topics}, host)
+  // A prepared pack is sent only when its creator confirms a new lobby.
+  // Rebuild the cards with the same validation and ownership as Settings.
+  const custom = action.options?.custom
+  if (custom !== undefined) {
+    check(!room.unpicked && custom && (custom.mode === 'only' || custom.mode === 'mix'), 'Choose a game and a pack.')
+    configureCustom(room, custom, host)
+    if (custom.progress !== undefined) resumeQuizPack(room, custom.progress)
+  }
   if (action.options?.playHere === true) {
     hostAction(room, { type: 'playHere', name: cleanText(action.name, 16) || 'Host',
       avatar: action.avatar ?? 0, autoAvatar: action.autoAvatar === true }, host)
@@ -1266,8 +1278,8 @@ function hostAction(room, action, seat) {
     }
     case 'reviewMatches':
       reviewMatches(room, action)
-      if (room.flow && room.endAt) {
-        room.flow.held = true
+      if ((room.flow || room.autoNext) && room.endAt) {
+        if (room.flow) room.flow.held = true
         setDeadline(room, 0)
       }
       break
@@ -1489,6 +1501,7 @@ function hostAction(room, action, seat) {
       room.frame = undefined
       room.echo = undefined
       room.usedTargets = undefined
+      delete room.soloRounds
       room.lastRules = undefined
       room.questionsThisGame = undefined
       delete room.adaptive

@@ -5,24 +5,40 @@ import { check } from './validation.mjs'
 
 const targets = Array.from({ length: 58 }, (_, i) => 2400 + 100 * i)
 
+// Give every short game a mix of short, medium and long holds. Avoid
+// near-identical back-to-back targets, including when a group plays again.
+function nextTarget(room) {
+  const range = ms => ms < 4300 ? 0 : ms < 6300 ? 1 : 2
+  const used = room.usedTargets ??= []
+  const recent = room.recentTargets ??= []
+  const counts = [0, 0, 0]
+  for (const ms of used) counts[range(ms)]++
+  const fewest = Math.min(...counts)
+  const fresh = targets.filter(ms => counts[range(ms)] === fewest && !used.includes(ms) && !recent.includes(ms))
+  const varied = fresh.filter(ms => !recent.length || Math.abs(ms - recent.at(-1)) >= 950)
+  const pool = varied.length ? varied : fresh
+  check(pool.length, 'All time targets have been played.')
+  const target = pool[randomInt(pool.length)]
+  used.push(target)
+  room.recentTargets = [...recent, target].slice(-12)
+  return target
+}
+
 export function arcadeDeal(room) {
   if (room.game === 'recall') {
     const sequence = []
     const length = Math.min(9, 3 + room.round)
     while (sequence.length < length) {
       const tile = randomInt(9) + 1
-      if (tile !== sequence.at(-1)) sequence.push(tile)
+      // The opening sequence teaches four distinct taps. Longer patterns
+      // can revisit earlier tiles, but never flash one twice in a row.
+      if (!sequence.length && tile === room.previousTile) continue
+      if (sequence.length < 4 ? !sequence.includes(tile) : tile !== sequence.at(-1)) sequence.push(tile)
     }
+    room.previousTile = sequence[0]
     return { pattern: sequence.join('') }
   }
-  if (room.game === 'interval') {
-    room.usedTargets ??= []
-    const available = targets.filter(ms => !room.usedTargets.includes(ms))
-    check(available.length, 'All time targets have been played.')
-    const targetMs = available[randomInt(available.length)]
-    room.usedTargets.push(targetMs)
-    return { targetMs }
-  }
+  if (room.game === 'interval') return { targetMs: nextTarget(room) }
 
   // A single shuffled ring gives every participant one instruction to give
   // and one to receive. A lone remaining player cannot call themselves.
@@ -92,7 +108,7 @@ export function arcadeScore(room) {
     const distance = p => Math.abs(p.answer - room.card.targetMs)
     const guesses = room.players.filter(p => Number.isInteger(p.answer))
     const best = Math.min(...guesses.map(distance))
-    for (const p of guesses) p.gain = timingPoints(distance(p), best)
+    for (const p of guesses) p.gain = timingPoints(distance(p), best, room.players.length === 1)
     return
   }
 

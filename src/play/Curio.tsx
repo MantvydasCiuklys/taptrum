@@ -7,31 +7,46 @@ import {Responses} from './Responses'
 import {useDraft} from './useDraft'
 import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
+import {useDisplayPages} from './useDisplayPages'
 import './curio.css'
 
 const letter=(index:number)=>String.fromCharCode(65+index)
 const limit=80
+
+// Demonstrate the bluff with a familiar, unrelated object. Rotate the
+// examples so players have different starting points on the same round.
+const examples=[
+  ['a binder clip','A clamp for pressing the seams of doll-sized shoes'],
+  ['a tea strainer','A silver sieve for dusting wigs with scented powder'],
+  ['a corkscrew','A tool for pulling wooden pegs from a ship’s deck'],
+  ['a rolling pin','A cylinder for smoothing the creases out of old maps'],
+  ['a thimble','A tiny bell worn on a falcon’s ankle during training'],
+  ['a whisk','A wire brush for lifting soot from the neck of an oil lamp'],
+  ['a shoehorn','A polished slide for guiding coins into a narrow safe'],
+]
 
 function Write({room,busy,action}:Props){
   const [draft,edit]=useDraft(room)
   const host=room.me==='host'
   const submitted=room.answer!==undefined
   const text=draft.trim()
+  const seat=Math.max(0,room.players.findIndex(p=>p.id===room.me))
+  const [object,example]=examples[(Math.max(0,room.round-1)+seat)%examples.length]
   const send=()=>{if(!busy&&!submitted&&text)action({type:'answer',round:room.round,value:text})}
   useLastCall(room,submitted,send)
   return <section className="curio curio-write">
     <header>
       <span className="curio-kicker"><Landmark/>Exhibit {String(room.round).padStart(2,'0')}</span>
       <h1>{room.prompt}</h1>
-      {(host||!submitted)&&<p>Invent a believable fake use for this object.{host?' Write your label on your phone.':' If time runs out, we send what you have.'}</p>}
+      {(host||!submitted)&&<p>Invent a believable fake use.{host?' Write your label on your phone.':' Your draft goes in when time runs out.'}</p>}
     </header>
     {!host&&submitted?<div className="curio-sent" role="status">
       <strong><CheckCircle2/>Label sent</strong>
       <p>Keep it secret. Next, everyone votes for the real label.</p>
     </div>:<>
       <div className="curio-example">
-        <span>Example for a binder clip</span>
-        <q>A small metal clamp for holding loose pages together</q>
+        <span>Example bluff for {object}</span>
+        <q>{example}</q>
       </div>
       {host?<Responses room={room}/>:<form className="curio-form" onSubmit={e=>{
         e.preventDefault()
@@ -63,9 +78,10 @@ export function Labels({room,busy,action,highlights=false,noun='label',locked=fa
   const entries=choices.map((label,i)=>({label,i,count:votes.filter(v=>v===i).length}))
   const shown=highlights?entries.filter(({i,count})=>i!==room.correct&&count>0)
     .sort((a,b)=>b.count-a.count).slice(0,4):entries
+  const {visible,index,pages}=useDisplayPages(room,shown,noun==='title'||room.tvDistance?4:6,4200)
   if(!shown.length)return null
-  return <div className={'curio-labels'+(highlights?' curio-highlights':'')} role="group" aria-label={heading(noun)+'s'}>
-    {shown.map(({label,i,count})=>{
+  return <><div className={'curio-labels'+(highlights?' curio-highlights':'')} role="group" aria-label={heading(noun)+'s'}>
+    {visible.map(({label,i,count})=>{
       const real=reveal&&room.correct===i
       const authorId=reveal?room.authors?.[i]:undefined
       const author=authorId?room.players.find(p=>p.id===authorId):undefined
@@ -92,6 +108,8 @@ export function Labels({room,busy,action,highlights=false,noun='label',locked=fa
           onClick={()=>action({type:'answer',round:room.round,value:i})}>{contents}</button>
     })}
   </div>
+    {pages>1&&<p className="curio-page">{heading(noun)}s · {index+1} / {pages}</p>}
+  </>
 }
 
 export default function Curio(props:Props){
@@ -101,7 +119,9 @@ export default function Curio(props:Props){
   const reveal=room.phase==='reveal'
   const voted=!host&&room.answer!==undefined
   const summary=reveal&&host&&(room.choices?.length??0)>3
-  const right=Object.values(room.answers??{}).filter(vote=>vote===room.correct).length
+  const votes=Object.values(room.answers??{})
+  const right=votes.filter(vote=>vote===room.correct).length
+  const fooled=votes.filter(vote=>vote===room.mine).length
   if(!reveal&&room.stage==='write')return <Write {...props}/>
   return <section className={'curio '+(reveal?'curio-reveal':'curio-vote')}>
     {reveal?<header className="curio-truth">
@@ -112,6 +132,10 @@ export default function Curio(props:Props){
         </span>
         <h1>{room.prompt}</h1>
         {room.correct!==undefined&&<strong>{room.choices?.[room.correct]}</strong>}
+        {!host&&<span className="curio-outcome">
+          {typeof room.answer!=='number'?'No vote':room.answer===room.correct?'You found it!':'You picked '+letter(room.answer)}
+          {room.mine!==undefined&&' · '+fooled+(fooled===1?' vote':' votes')+' for your bluff'}
+        </span>}
       </div>
       {room.fact&&<p>{room.fact}</p>}
     </header>:<header>

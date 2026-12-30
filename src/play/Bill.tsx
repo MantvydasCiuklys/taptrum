@@ -7,6 +7,7 @@ import {useDraft} from './useDraft'
 import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
 import {useVisibleAction} from './controls'
+import {warmups} from './billWarmups'
 import './bill.css'
 
 type View={room:Room}
@@ -60,21 +61,21 @@ function Artwork({picture,n}:{picture:string;n:number}){
   </>
 }
 
-type GridProps=View&{matches?:Pair;active?:number;pick?:(slot:number)=>void;busy?:boolean}
-function Posters({room,matches,active,pick,busy}:GridProps){
+type GridProps=View&{matches?:Pair;active?:number;pick?:(slot:number)=>void;busy?:boolean;trial?:number}
+function Posters({room,matches,active,pick,busy,trial}:GridProps){
   return <div className="bill-posters" role="group" aria-label="Movie posters">
     {room.bill!.pictures.map((picture,n)=>{
       const team=matches?.indexOf(n)??-1
       const Mark=marks[team]
       const assigned=team>=0
       const label='Poster '+(n+1)+', '+pictureName(picture)+(assigned?', '+names[team]+' pick':'')
-      const classes='bill-poster'+(assigned?' paired '+theme(team):'')
+      const classes='bill-poster'+(assigned?' paired '+theme(team):'')+(trial===n?' tried':'')
       const art=<>
         <Artwork n={n} picture={picture}/>
         {assigned&&<span className="bill-seal"><Mark aria-hidden="true"/></span>}
       </>
       return pick?<button type="button" key={picture} className={classes} aria-label={label}
-        aria-pressed={team===active} disabled={busy||assigned&&team!==active}
+        aria-pressed={trial===n||team===active} disabled={busy||assigned&&team!==active}
         onClick={()=>pick(n)}>{art}</button>:
         <div key={picture} className={classes} role="img" aria-label={label}>{art}</div>
     })}
@@ -86,16 +87,29 @@ function Posters({room,matches,active,pick,busy}:GridProps){
 function Marquee({room}:View){
   const writing=room.stage==='write'
   const host=room.me==='host'
-  return <div className="bill-marquee">
-    <header>
+  const [trial,tryPoster]=useState<number>()
+  const {pictures}=room.bill!
+  const seat=room.players.findIndex(p=>p.id===room.me)
+  // Pick from the public posters alone. The directors' actual assignments
+  // play no part in the warm-up, even if a director has finished writing.
+  const example=(seat+room.round)%pictures.length
+  const title=writing&&!host&&!room.practice&&seat>=0?warmups[pictures[example]]:undefined
+  const solved=trial===example
+  return <div className={'bill-marquee'+(solved?' solved':'')}>
+    {title?<header className="bill-warmup">
+      <strong>Optional warm-up · Directors are writing</strong>
+      <h1>“{title}”</h1>
+      <p role="status">{solved?'You got it! The real titles come next.':
+        trial===undefined?'Tap the poster that fits this practice title.':'Try another poster.'}</p>
+    </header>:<header>
       <h1>{writing?'Study the posters':'Match the titles'}</h1>
       <p>{writing?host?'Each director is naming a secret poster.':
         'When both titles are in, match each one to a poster.':
         'Choose different posters on your phone. Directors only guess the other crew’s title.'}</p>
-    </header>
+    </header>}
     <div className="bill-lineup">
       <Roster room={room} side={0}/>
-      <Posters room={room}/>
+      <Posters room={room} pick={title?tryPoster:undefined} trial={trial} busy={solved}/>
       <Roster room={room} side={1}/>
     </div>
   </div>

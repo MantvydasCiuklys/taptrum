@@ -138,7 +138,9 @@
 .pack-answers label input:focus-visible+span {outline:2px solid var(--lime);outline-offset:3px}
 .pack-answers label svg {width:15px;height:15px;stroke-width:3}
 .pack-mode {margin-top:4px}
-.pack-mode .segmented button {font-size:15px;min-height:40px}
+.pack-mode .segmented{display:flex;background:var(--bg);border-radius:13px;border:1px solid var(--line);padding:4px;gap:4px}
+.pack-mode .segmented button {flex:1;font-size:15px;min-height:44px;border-radius:9px;font-weight:590;color:var(--text)}
+.pack-mode .segmented button[aria-pressed=true]{background:var(--raised);color:white;box-shadow:inset 0 0 0 1px var(--line-hi)}
 .pack-mode [aria-pressed=true]::before {content:'';display:inline-block;width:6px;height:6px;background:var(--lime);border-radius:100%}
 .pack-mode .segmented button {flex-direction:row;gap:7px}
 .pack-mode p {font-size:13px;margin-top:8px}
@@ -220,3 +222,41 @@
 }
 .cards-held {display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);margin:0}
 .cards-held svg {flex:none;width:17px;height:17px}
+
+dialog.pack-picker{width:min(610px,calc(100vw - 24px));text-align:left}
+.pack-picker .import-any{font-size:15px;min-height:44px;gap:8px;color:var(--lime);margin-bottom:-10px}
+.pack-picker .import-any svg{width:17px;height:17px}
+.pack-picker [role=alert]{color:var(--red);margin-top:8px}
+.pack-games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.pack-games button{display:flex;align-items:center;gap:10px;padding:9px;background:#ffffff07;
+  border:1px solid var(--line);border-radius:12px;text-align:left}
+.pack-games button:hover{background:var(--raised);border-color:var(--line-hi)}
+.pack-games button .game-art{width:54px;height:44px;object-fit:cover;border-radius:8px}
+.pack-games button svg{margin-left:auto;width:16px;flex:none;color:var(--text)}
+.pack-games button span,.pack-summary{display:grid;gap:4px}
+.pack-games button b{font-weight:620;font-size:15px}
+.pack-games button small,.pack-summary span,.pack-continue small{font-size:13px;font-weight:460;color:var(--text)}
+.pack-summary b{font-size:19px;font-weight:620;line-height:1.25;overflow-wrap:anywhere}
+.pack-privacy,.pack-continue{display:flex;align-items:flex-start;gap:10px}
+.pack-privacy svg,.pack-answers-toggle svg,.pack-review button svg{width:17px;height:17px;flex:none}
+.pack-privacy svg{margin-top:2px}
+.pack-continue{cursor:pointer;font-size:15px;line-height:1.4;background:#ffffff06;padding:11px;border:1px solid var(--line);border-radius:12px}
+.pack-continue small{display:block;margin-top:3px}
+.pack-answers-toggle{color:var(--lime);align-self:flex-start;gap:7px;font-size:14px;min-height:44px;margin:-8px 0}
+.pack-rows{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.pack-rows li{display:flex;gap:10px;align-items:center;border-radius:10px;background:#ffffff06;padding:10px 12px}
+.pack-rows li:has(button){padding:6px 4px 6px 12px}
+.pack-rows li span{font-size:14px;color:var(--text);font-variant-numeric:tabular-nums}
+.pack-rows li div{font-size:15px;font-weight:530;line-height:1.38;overflow-wrap:anywhere;flex:1;min-width:0}
+.pack-rows li small{display:block;margin-top:4px;font-size:14px;color:var(--lime)}
+.pack-review-actions button{flex:1;font-size:15px;padding-inline:8px;white-space:nowrap}
+@media(max-width:540px){
+  .pack-games{grid-template-columns:1fr}
+  .pack-picker .dialog-content{padding-inline:16px}
+  .pack-review-actions button{font-size:14px}
+}
+@media(max-width:380px){
+  .pack-bottom button{font-size:13px;min-height:44px}
+  .pack-review-actions .primary{padding-inline:7px}
+  .pack-review-actions .primary svg{display:none}
+}

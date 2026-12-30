@@ -55,6 +55,12 @@
 /* The same six pictures stay in reading order as the two title cards open. */
 .bill-marquee header{margin-bottom:clamp(14px,2.3dvh,27px)}
 .bill-marquee header p{margin:7px auto 0}
+.bill-warmup strong{display:block;font-size:14px;font-weight:620;line-height:1.4;color:var(--accent);margin-bottom:8px}
+.bill-marquee .bill-warmup h1{font-size:clamp(21px,6.4cqi,30px);text-wrap:balance}
+.bill-marquee .bill-warmup p{font-size:15px;line-height:1.35}
+.bill-marquee .bill-poster.tried{box-shadow:0 0 0 3px var(--accent)}
+.bill-marquee.solved .bill-poster.tried{box-shadow:0 0 0 3px var(--lime)}
+.bill-marquee.solved .bill-warmup p{color:var(--lime)}
 .bill-lineup,.bill-pair,.bill-scores{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2.5cqi,22px)
 }

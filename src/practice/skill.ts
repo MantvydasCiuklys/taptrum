@@ -272,7 +272,7 @@ export const skill:Examples={
       if(room.phase==='play')return 'Count to three, hold a beat longer, then lift your finger.'
       const gap=Number(room.answer)-room.targetMs!
       return gap===0?'Right on the dot! You earned 1,000 points.'
-        :`You let go ${Math.abs(gap)} ms ${gap<0?'early':'late'}. Closest wins, including ties.`
+        :`You let go ${Math.abs(gap)} ms ${gap<0?'early':'late'}. Closest wins. Playing solo, aim for within 100 ms.`
     },
     move(room,move){
       if(move.type!=='answer'||typeof move.value!=='number'||!Number.isInteger(move.value)||move.value<0)return

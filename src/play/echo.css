@@ -1,6 +1,10 @@
 .echo .question{margin-bottom:18px}
+.echo .echo-progress{color:var(--accent);text-align:center;font-size:15px;line-height:1.35;margin:14px auto 0;font-weight:620}
+.echo .private-result{margin-bottom:15px}
 .echo-guessers{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
 .echo-guessers .face{padding:9px 18px 9px 10px;border-radius:40px;background:var(--panel);border:1px solid var(--accent);font-size:20px}
+.echo .response-list .face .name{white-space:normal;line-height:1.15;text-align:left}
+.tv-game .echo .response-list>div{padding-inline:9px;gap:7px}
 .echo-entry{display:grid;gap:11px;max-width:440px;margin:20px auto 0}
 .echo-entry input{
   width:100%;min-height:56px;padding:0 17px;border-radius:14px;background:var(--panel);
@@ -28,10 +32,12 @@
 .echo-lost svg{color:var(--accent)}
 .echo-verdicts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:20px}
 .echo-verdicts>div{
-  display:flex;align-items:center;gap:18px;padding:9px 17px 9px 10px;border-radius:14px;
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:8px 18px;max-width:100%;padding:9px 17px 9px 10px;border-radius:14px;
   background:#ff8c8810;border:1px solid #ff8c8845;font-size:18px;font-weight:600
 }
-.echo-verdicts>div>span:last-child{display:flex;align-items:center;gap:7px;color:var(--red);overflow-wrap:anywhere}
+.echo-verdicts>div>span:last-child{display:flex;align-items:center;gap:7px;min-width:0;color:var(--red);overflow-wrap:anywhere}
+.echo-verdicts svg{flex:none}
 .echo-verdicts>.right{background:#d2ff540c;border-color:#d2ff5466}
 .echo-verdicts>.right>span:last-child{color:var(--lime)}
 .echo-clues.gone{margin-top:12px}
@@ -42,5 +48,6 @@
   .echo-clues li{padding:9px 15px;gap:5px}
   .echo-clues .face{font-size:14px}
   .echo-lost{font-size:15px;margin-top:12px}
-  .echo-verdicts>div{font-size:16px;gap:12px}
+  .echo-verdicts>div{font-size:16px;gap:7px 11px;padding-inline:10px}
+  .echo-verdicts .face{gap:6px;font-size:15px}
 }

@@ -30,6 +30,7 @@
 .parcel-vote button:focus-visible{outline-offset:-3px}
 .parcel-vote button>svg,.parcel-lock svg{flex:none}
 .parcel-vote button .face{min-width:0;margin-right:auto;gap:7px;font-size:15px}
+.parcel-vote .face .name{white-space:normal;overflow-wrap:anywhere;line-height:1.16}
 .parcel-controls button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#69eac212;box-shadow:inset 0 0 0 1px var(--accent)}
 @media(hover:hover){
   .parcel-case button[aria-pressed]:hover{border-color:var(--accent)}

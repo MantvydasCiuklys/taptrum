@@ -2,6 +2,7 @@ import { canRevote } from '../shared/votes.mjs'
 import { secondsFor } from '../shared/timing.mjs'
 import { extensionMs } from './stages.mjs'
 import { rulesFor } from './registry.mjs'
+import { revealedAnswers } from './ballots.mjs'
 import { trackRound } from './awards.mjs'
 import { check, InvalidAction } from './validation.mjs'
 export { check, cleanText, InvalidAction } from './validation.mjs'
@@ -9,16 +10,15 @@ export { check, cleanText, InvalidAction } from './validation.mjs'
 // Show each player only information they are allowed to see. In particular,
 // the big screen never sees private words until the vote finishes.
 export function turnView(room, seat, reveal) {
-  const { card, players } = room
+  const { card } = room
   const { view, detail, blank } = rulesFor(room)
   if (!card && !blank) return { prompt: '' }
   if (view) return view(room, seat, reveal)
-  const submitted = players.filter(p => p.answer !== undefined).map(p => [p.id, p.answer])
   return {
     prompt: '',
     ...(seat.answer !== undefined ? { answer: seat.answer } : {}),
     ...(card.stage ? { stage: card.stage } : {}),
-    ...(reveal ? { answers: Object.fromEntries(submitted) } : {}),
+    ...(reveal ? { answers: revealedAnswers(room) } : {}),
     ...detail?.(room, seat, reveal),
   }
 }

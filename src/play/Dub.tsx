@@ -1,27 +1,29 @@
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react'
-import {BellRing,Bot,Bubbles,Check,Clapperboard,Play,RotateCcw,Send,TrendingDown,Trophy,Volume2,VolumeX,Waves} from 'lucide-react'
+import {BellRing,Bird,Bot,Bubbles,Check,Clapperboard,Clock,Drum,Play,RadioTower,RotateCcw,Send,Sparkles,TrendingDown,Trophy,Vibrate,Volume2,VolumeX,Waves,Wind,Zap} from 'lucide-react'
+import type {Socket} from 'socket.io-client'
 import {cleanText} from '../../shared/input.mjs'
 import {Face,type Props} from '../players'
 import * as sound from '../sound'
 import {Hint} from './controls'
 import {DubFilm} from './DubFilm'
-import {effects,playEffect} from './DubEffects'
+import {playEffect,soundBank} from './DubEffects'
 import {useDraft} from './useDraft'
 import {returnCloses} from './returnKey'
 import {useLastCall} from './useLastCall'
+import {takeMs,useScreenCue} from './useScreenCue'
 import {synth as engine,localVoices,useLocalVoice} from './localVoices'
 import './dub.css'
 
 const synth=engine
-const takeMs=5000
 const length=52
+type LiveProps=Props & {socket?:Socket}
 
 // Keep speech synthesis on the device. Some browsers expose only network
 // voices or require a gesture for speech. Captions play in either case.
-function usePlayback(line:string,index:number,enabled:boolean,repeat:number,effect:number){
+function usePlayback(line:string,index:number,enabled:boolean,repeat:number,effect:number,set:string){
   useEffect(()=>{
-    if(enabled&&effect&&line)return playEffect(effect)
-  },[enabled,line,index,repeat,effect])
+    if(enabled&&effect&&line)return playEffect(effect,set)
+  },[enabled,line,index,repeat,effect,set])
   const [unavailable,fail]=useState(false)
   const [speaking,talk]=useState(false)
   const ready=useLocalVoice()
@@ -64,9 +66,13 @@ function usePlayback(line:string,index:number,enabled:boolean,repeat:number,effe
   return {speaking,ready,unavailable}
 }
 
-const icons=[BellRing,Waves,Bubbles,Bot,TrendingDown]
+const icons={
+  Bell:BellRing,Boing:Waves,Pop:Bubbles,Bleep:Bot,Womp:TrendingDown,
+  Zap,Rattle:Drum,Tick:Clock,Buzz:Vibrate,Crash:Sparkles,
+  Splash:Waves,Wind,Clunk:Drum,Chirp:Bird,Laser:RadioTower,
+}
 
-function Effects({value,choose}:{value:number;choose:(id:number)=>void}){
+function Effects({value,choose,set}:{value:number;choose:(id:number)=>void;set:string}){
   const enabled=useSyncExternalStore(sound.onChange,sound.isEnabled)
   const preview=useRef<(()=>void)|undefined>(undefined)
   useEffect(()=>()=>{preview.current?.()},[enabled])
@@ -75,14 +81,14 @@ function Effects({value,choose}:{value:number;choose:(id:number)=>void}){
     choose(value===id?0:id)
     if(enabled&&value!==id){
       sound.unlock()
-      preview.current=playEffect(id)
+      preview.current=playEffect(id,set)
     }
   }
   return <section className="dub-effects" aria-label="Optional sound effect">
     <span>Sound for another line <small>{!enabled?'Preview muted':value?'Tap again to clear':'Optional'}</small></span>
-    <div>{effects.map((name,i)=>{
+    <div>{soundBank(set).map((name,i)=>{
       const active=value===i+1
-      const Icon=active?Check:icons[i]
+      const Icon=active?Check:icons[name]
       return <button key={name} type="button" aria-pressed={active} onClick={()=>pick(i+1)}><Icon/>{name}</button>
     })}</div>
   </section>
@@ -119,17 +125,17 @@ function Write({room,action,busy}:Props){
           <textarea {...returnCloses} aria-label="Your line" placeholder="Give them a line…" rows={2}
             autoComplete="off" maxLength={length} value={text}
             onChange={e=>edit(e.target.value.replace(/\n+/g,' '))}/>
-          <Effects value={effect} choose={setEffect}/>
+          <Effects value={effect} choose={setEffect} set={scene.set}/>
           <div><small>{text.length} / {length}</small>
             <button type="submit" className="primary" disabled={!filled||busy}>Send line<Send/></button>
           </div>
-          <p>Lines may be read aloud. Keep yours anonymous. If time runs out, we send what you have.</p>
+          <p>Lines may play aloud. Stay anonymous. We send your draft when time runs out.</p>
         </form>}
     </div>
   </section>
 }
 
-function Reel({room,busy,action}:Props){
+function Reel({room,busy,action,socket}:LiveProps){
   const scene=room.dub!
   const choices=room.choices??[]
   const n=choices.length
@@ -149,7 +155,8 @@ function Reel({room,busy,action}:Props){
   // sleeping phone resumes at the same take as the presenter.
   const [origin]=useState(()=>Date.now()-Math.max(0,room.serverNow-(scene.startedAt??room.serverNow)))
   const [cursor,seek]=useState(()=>reveal?best:Math.floor((Date.now()-origin)/takeMs))
-  const [manual,choose]=useState<{index:number;repeat:number}>()
+  const {selection:manual,show}=useScreenCue(room,socket,n)
+  const projection=useRef<HTMLDivElement>(null)
   useEffect(()=>{
     if(reveal||cursor>=n)return
     const handle=window.setTimeout(()=>{
@@ -157,26 +164,25 @@ function Reel({room,busy,action}:Props){
     },Math.max(0,origin+(cursor+1)*takeMs-Date.now()))
     return ()=>window.clearTimeout(handle)
   },[cursor,reveal,n,origin])
-  useEffect(()=>{
-    if(!manual||reveal)return
-    const handle=window.setTimeout(()=>choose(undefined),takeMs)
-    return ()=>window.clearTimeout(handle)
-  },[manual,reveal])
   const index=manual?.index??(cursor<n?cursor:n-1)
   const rolling=!!manual||cursor<n
   const line=choices[index]
   const writer=room.players.find(p=>p.id===room.authors?.[index])
-  const audible=enabled&&(speaker||!!manual)
+  const audible=enabled&&!display&&(speaker||!!manual)
   const effect=scene.effects?.[index]??0
-  const voice=usePlayback(rolling?line:'',index,audible,manual?.repeat??0,effect)
+  const effects=soundBank(scene.set)
+  const voice=usePlayback(rolling?line:'',index,audible,manual?.repeat??0,effect,scene.set)
   if(!n)return <Hint label="No lines this time. Try a new scene."/>
   function replay(i:number){
     sound.unlock()
-    choose(prev=>({index:i,repeat:(prev?.repeat??0)+1}))
+    show(i)
+    // In a long ballot the captions are off screen when replay is tapped.
+    const film=projection.current
+    if(film&&film.getBoundingClientRect().top<0)film.scrollIntoView({block:'nearest'})
   }
   const heading=reveal?!high?'No votes this time':ties>1?'Tied for first':'Best line':locked?'Vote locked in':alone?'Waiting for votes':'Pick the funniest take'
-  return <section className={'dub-stage dub-reel'+(n>6?' dub-long':'')}>
-    <div className="dub-projection">
+  return <section className={'dub-stage dub-reel'+(n>6?' dub-long':'')+(reveal&&n>8?' dub-credits':'')}>
+    <div className="dub-projection" ref={projection}>
       <h2>{room.prompt}</h2>
       <div className="dub-screen">
         <DubFilm scene={scene} key={[index,manual?.repeat].join('.')} speaking={voice.speaking}
@@ -205,10 +211,11 @@ function Reel({room,busy,action}:Props){
             <button className="dub-vote" disabled={host||mine||locked||reveal||busy}
               onClick={()=>action({type:'answer',stage:'vote',value:i,round:room.round})}
               aria-label={reveal?undefined:mine?'Your line, '+text:'Vote for take '+(i+1)+', '+text}>
-              <b>{i+1}</b><span>{text}
+              <b>{i+1}</b><span><span className="dub-quote">{text}</span>
                 {reveal&&author?<span className="dub-credit"><Face player={author} small/>
                   <span>{winner&&<Trophy/>}{counts[i]} {counts[i]===1?'vote':'votes'}</span>
                 </span>:mine?<small>Your line</small>:picked?<small><Check/>Your vote</small>:null}
+                {reveal&&scene.myCue===i&&<small className="dub-credit-cue"><Volume2/>Your sound · {effects[(scene.effects?.[i]??0)-1]}</small>}
               </span>
             </button>
             {!display&&<button className="dub-replay" title="Play take" aria-label={'Play take '+(i+1)} onClick={()=>replay(i)}>
@@ -221,8 +228,9 @@ function Reel({room,busy,action}:Props){
   </section>
 }
 
-export default function Dub(props:Props){
+export default function Dub(props:LiveProps){
   const {room}=props
   if(!room.dub)return null
-  return room.stage==='write'&&room.phase==='play'?<Write {...props}/>:<Reel key={room.phase} {...props}/>
+  const key=[room.gameInstance,room.round,room.phase].join('.')
+  return room.stage==='write'&&room.phase==='play'?<Write key={key} {...props}/>:<Reel key={key} {...props}/>
 }

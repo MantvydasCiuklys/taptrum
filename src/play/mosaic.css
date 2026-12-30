@@ -70,6 +70,11 @@
 }
 .mosaic-tile.fixed>span svg.lucide{width:78%;height:78%;stroke-width:3}
 .mosaic-tile.fresh{animation:mosaic-set .78s ease-out both}
+.mosaic-row-hint{
+  position:absolute;left:0;width:100%;z-index:2;pointer-events:none;
+  background:#d2ff5415;box-shadow:inset 0 0 0 3px var(--lime),0 0 0 100vmax #07071066
+}
+.mosaic-surface:has(.mosaic-row-hint){overflow:hidden}
 .mosaic-tile.missed{animation:mosaic-retry .54s ease-out}
 @keyframes mosaic-set{
   from{box-shadow:inset 0 0 0 4px var(--lime);background:#e3ff8c55}
@@ -108,16 +113,40 @@
 .mosaic-picture img{display:block;aspect-ratio:3/2;width:100%;border-radius:var(--frame);margin:18px auto 14px}
 .mosaic-picture p{font-size:clamp(15px,3.6cqi,20px);color:var(--light);text-wrap:balance}
 .mosaic-picture .save-poster{margin-top:14px}
-.mosaic-picture .credit-link{font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.mosaic-picture .mosaic-clean{display:flex;gap:7px;justify-content:center;align-items:center;margin-top:7px;color:var(--lime)}
+.mosaic-picture .mosaic-clean svg{width:18px}
+.mosaic-picture .credit-link{font:inherit;min-height:44px;margin-block:-9px;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
 .mosaic-credits .dialog-content>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .mosaic-credits .dialog-content>div:last-child{padding-bottom:0;font-weight:700;color:var(--accent)}
 .mosaic-credits .dialog-content h2{margin-bottom:18px;text-align:left}
 .results .mosaic-picture{max-width:min(100%,max(380px,60dvh))}
 .results .mosaic-picture h1{font-size:clamp(27px,7.7cqi,41px);margin:0}
 @container mosaic (max-width:455px){
+  .mosaic-tools:has(.mosaic-hint) svg{display:none}
+  .mosaic-tools:has(.mosaic-hint){gap:6px}
+  .mosaic-tools:has(.mosaic-hint) button{padding-inline:3px}
   .mosaic-stage header b{display:block;margin:0 0 1px;font-size:16px}
   .mosaic-stage header>span{font-size:13px;line-height:1.15}
   .mosaic-meter{margin:11px auto 13px}
+}
+@media(min-width:540px) and (max-width:960px) and (max-height:480px){
+  .room.match.player:has(.mosaic-stage) .gameplay{margin-block:12px 10px}
+  .match.player .mosaic-stage{display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);align-items:center;gap:7px 14px}
+  .match.player .mosaic-window{grid-area:1/1/6/2}
+  .match.player .mosaic-window.zoomed{height:60svh}
+  .match.player .mosaic-stage header{gap:7px}
+  .match.player .mosaic-stage h1{font-size:17px}
+  .match.player .mosaic-stage header>span{font-size:12px}
+  .match.player .mosaic-stage header b{display:block}
+  .match.player .mosaic-meter{width:100%;margin:0}
+  .match.player .mosaic-instructions{margin:0;gap:8px}
+  .match.player .mosaic-instructions strong{font-size:15px}
+  .match.player .mosaic-instructions p{font-size:13px}
+  .match.player :is(.mosaic-swatch,.mosaic-symbol){width:40px}
+  .match.player .mosaic-tools{gap:5px}
+  .match.player .mosaic-tools button{font-size:14px;min-height:44px;padding-inline:5px}
+  .match.player .mosaic-tools button svg{display:none}
+  .match.player .mosaic-pan{font-size:13px;margin:0}
 }
 @container mosaic (max-width:320px){
   .mosaic-tools{gap:6px}
@@ -125,6 +154,8 @@
   .mosaic-instructions{gap:10px}
   .mosaic-instructions p{font-size:13px}
   .mosaic-symbol,.mosaic-swatch{width:46px}
+  .mosaic-instructions{margin-block:12px}
+  .mosaic-pan{font-size:13px;margin-top:7px}
 }
 @media(max-height:820px){
   .room.host .mosaic-stage,.room.host .mosaic-picture{width:min(100%,max(370px,calc(150dvh - 525px)))}

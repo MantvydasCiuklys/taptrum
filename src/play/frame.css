@@ -11,9 +11,10 @@
 .gilded .sketch-board{max-width:none}
 .gilded canvas{border-radius:3px;box-shadow:0 0 0 2px #6b4310}
 .frame-show figcaption{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:13px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:13px;
   color:var(--text);font-size:16px;font-weight:570
 }
+.frame-show figcaption .face{font-size:inherit;gap:6px}
 .frame-titles header{margin:0}
 .match .frame-titles h1{font-size:clamp(24px,2.7vw,39px);text-wrap:balance}
 .curio.frame-titles header p{margin:8px 0 0;display:flex;align-items:center;gap:7px;font-size:clamp(16px,1.4vw,20px)}

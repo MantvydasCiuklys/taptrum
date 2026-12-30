@@ -1,7 +1,7 @@
 import {Layers} from 'lucide-react'
 import type {Room} from './protocol'
-import type {CustomPack, QuizCard} from './customData'
-import {questionKey} from '../shared/custom.mjs'
+import type {CustomPack} from './customData'
+import {matchingQuizCards} from '../shared/custom.mjs'
 import {freshParty,specialistRisk} from './quizLevels'
 
 // The host and the remote can see the remaining count. Only the editor
@@ -10,8 +10,7 @@ export function leftInPack(previous?:CustomPack, next?:CustomPack|null){
   if(!next)return 0
   if(next===previous)return next.remaining??next.count
   if(!previous?.cards||!previous.used||!next.cards)return next.count
-  const seen=new Set(previous.used.map(i=>questionKey((previous.cards![i] as QuizCard).question)))
-  return next.cards.filter(card=>!seen.has(questionKey((card as QuizCard).question))).length
+  return next.count-matchingQuizCards(previous.cards,previous.used,next.cards).length
 }
 
 export function replayPack(room:Room){

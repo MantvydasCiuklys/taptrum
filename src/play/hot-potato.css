@@ -70,6 +70,11 @@
 @container potato (max-width:375px){
  .potato-holder{padding:9px 8px;gap:6px}
  .potato-holder .avatar{width:30px!important;height:30px!important}
+ /* Reserve the same two lines on every pass so the answers stay put. */
+ .potato-holder b{
+   white-space:normal;overflow-wrap:anywhere;min-height:2.32em;
+   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2
+ }
  .potato-buttons>*{font-size:clamp(15px,4.9cqi,18px)}
 }
 @media(hover:hover){

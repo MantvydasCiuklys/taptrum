@@ -1,6 +1,7 @@
 import { games } from '../shared/games.mjs'
 import { deal, randomInt } from './deal.mjs'
 import { check } from './validation.mjs'
+import { unlinkedVotes } from './ballots.mjs'
 
 export function vaultDeal(room) {
   room.vault ??= { bank: 0, pot: 0 }
@@ -16,7 +17,9 @@ export function vaultView(room, seat, reveal) {
   const guess = card.stage === 'guess' ? seat.answer : card.guesses[seat.id]
   if (guess !== undefined) vault.guess = guess
   if (Object.hasOwn(card.ballots, seat.id)) vault.banking = card.ballots[seat.id]
-  if (reveal) Object.assign(vault, card.outcome, { guesses: card.guesses, ballots: card.ballots })
+  if (reveal) Object.assign(vault, card.outcome, {
+    guesses: card.guesses, ballots: unlinkedVotes(Object.values(card.ballots)),
+  })
   return { vault, team }
 }
 

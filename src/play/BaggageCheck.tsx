@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {ArrowLeftRight,Check,Luggage,ShoppingCart,Star,X} from 'lucide-react'
 import type {Props} from '../players'
+import Avatar from '../Avatar'
 import type {Room} from '../protocol'
 import {play} from '../sound'
 import {luggageColours as colours,stickerSets} from '../../shared/bags.mjs'
@@ -179,7 +180,9 @@ export default function BaggageCheck({room,action,busy}:Props){
         const exchanging=request?.slot===i||asking&&tip.index===i
         const style='belt-case'+(mine?' mine':owner?' taken':'')+(miss&&tip?.index===i?' invalid':'')+(exchanging?' trading':'')
         const content=<><Suitcase bag={bag} sticker={sticker}/><span className="bag-ticket"><strong>{i+1}</strong>
-          {owner&&<b>{mine?'You':owner.name}</b>}{exchanging?<ArrowLeftRight/>:mine&&<Check/>}</span></>
+          {owner&&<><b title={owner.name}>{mine?'You':owner.name}</b>
+            {!mine&&!exchanging&&<Avatar index={owner.avatar} size={20}/>}</>}
+          {exchanging?<ArrowLeftRight/>:mine&&<Check/>}</span></>
         return playing?<button key={i} className={style} disabled={busy} aria-pressed={mine}
           aria-label={label+(request?.slot===i?', view request':mine?', release':owner?', tagged by '+owner.name+(full||room.practice?'':', ask for bag'):', tag')}
           onClick={()=>tag(i)}>{content}</button>:

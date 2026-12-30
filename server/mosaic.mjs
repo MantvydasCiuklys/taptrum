@@ -19,7 +19,7 @@ export function mosaicDeal(room) {
   for (let i = 0; i < size; i++) {
     if (tiles[i] === i) exchange(tiles, i, (i + 1 + randomInt(size - 1)) % size)
   }
-  return { prompt: scene.title, mosaic: { scene: scene.id, tiles, placed: {} } }
+  return { prompt: scene.title, clean: true, mosaic: { scene: scene.id, tiles, placed: {} } }
 }
 
 export function mosaicMove(room, player, { round, slots, pieces }) {
@@ -34,7 +34,12 @@ export function mosaicMove(room, player, { round, slots, pieces }) {
   const [a, b] = slots
   check(board.tiles[a] === pieces[0] && board.tiles[b] === pieces[1], 'Those pieces moved. Pick again.')
   check(board.tiles[a] !== a && board.tiles[b] !== b, 'That piece is already in place.')
-  if (pieces[0] !== b && pieces[1] !== a) return { correct: false }
+  if (pieces[0] !== b && pieces[1] !== a) {
+    // Hints are free. Only a rejected fit breaks a clean solve. Never
+    // identify who missed, or count a stale tap on a teammate's move.
+    room.card.clean = false
+    return { correct: false }
+  }
 
   const tiles = [...board.tiles]
   exchange(tiles, a, b)
@@ -52,5 +57,6 @@ export function mosaicScore(room) {
   const total = mosaic.tiles.length
   const hits = mosaic.tiles.filter((piece, i) => piece === i).length
   if (hits < total) room.card.mosaic = { ...mosaic, missed: total - hits }
+  else if (room.card.clean) room.card.mosaic = { ...mosaic, clean: true }
   room.team = { hits, total, perfect: Number(hits === total) }
 }

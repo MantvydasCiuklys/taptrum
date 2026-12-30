@@ -47,6 +47,6 @@ export function AllTime({room}:{room:Room}){
   return <>
     <p>Everyone who has played with {room.group?.name}, by wins. Team games count as games played.</p>
     <Table standings={standings} me={me}/>
-    <PastNights nights={nights}/>
+    <PastNights nights={nights} family={!!room.family}/>
   </>
 }

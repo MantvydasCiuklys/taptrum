@@ -22,7 +22,8 @@ import {Announcer} from './Announcer'
 import {CheerBar,CheerStage} from './Cheers'
 import { Face, ScoreList, type Props } from './players'
 import Avatar from './Avatar'
-import {finale,hidesStandings,placeOf,podium,pairResult,soloResult,standing} from './finale'
+import {finale,hidesStandings,placeOf,podium,pairResult,standing} from './finale'
+import {SoloFinish} from './SoloFinish'
 import {useHostKeys} from './useHostKeys'
 import {isWaitingOnMe,nudge} from './haptics'
 import {FinishGame} from './play/FinishGame'
@@ -54,8 +55,8 @@ function Countdown({room,busy,action}:Props){
   },[seconds,room.me,room.hosting,room.game])
   const mine=room.me!=='host'&&isWaitingOnMe(room)
   useEffect(()=>{
-    if(mine&&seconds===5)nudge([30,60,30])
-  },[mine,seconds])
+    if(mine&&seconds===5&&room.game!=='interval')nudge([30,60,30])
+  },[mine,seconds,room.game])
   const time=duration(room)+30*room.extensions
   const gone=(left:number)=>'translateX('+(Math.min(100,Math.max(0,left/time/10))-100)+'%)'
   if(room.game==='interval')return <span className="hold-note">{seconds<=4?'Finish now':'One try'}</span>
@@ -240,7 +241,7 @@ export function Match(props:GameProps & {returnLobby:()=>void}){
     {room.fromFriend&&!room.pausedMs&&<p className="from-friend"><PenLine/>Written by someone in this room</p>}
     <div className="gameplay" hidden={!!room.pausedMs} inert={!!room.pausedMs}>
       {room.questionReview?.state==='void'?<VoidResult room={room}/>:
-        <Round key={room.gameInstance+'-'+room.round+'-'+(room.game==='tales'||room.game==='brain'?room.me:room.stage)+(room.replacement?'-replacement':'')} {...props}/>}
+        <Round key={room.gameInstance+'-'+room.round+'-'+(['tales','brain','story','echo'].includes(room.game)?room.me:room.stage)+(room.replacement?'-replacement':'')} {...props}/>}
       {reveal&&room.questionReview&&<QuestionReview key={room.position} {...props}/>}
       {untimed&&room.game!=='buzzer'&&host&&!reveal&&<JoinCard room={room} live/>}
     </div>
@@ -316,11 +317,8 @@ function Outcome({room,winners}:{room:Room;winners:Room['players']}){
     <p>{room.chainCount??room.players.length} stories · {room.total} rounds</p>
   </>
   if(isTeam(room.game))return <TeamResult room={room}/>
-  const solo=soloResult(room)
-  if(solo?.score)return <>
-    <Trophy className="trophy"/><h1>{solo.score.toLocaleString()} points</h1>
-    <p>{games[room.game].title} · {solo.before===undefined?room.total+' rounds':solo.record?'New personal best! It was '+solo.before.toLocaleString()+'.':'Your best is '+solo.before.toLocaleString()+'.'}</p>
-  </>
+  if(room.players.length===1&&games[room.game].min===1&&room.game!=='buzzer')
+    return <SoloFinish room={room} key={room.gameInstance}/>
   const pair=pairResult(room)
   const title=room.teams?teamResult(room):pair?pair:!winners.length?'No points this time':winners.length===2?winners.map(p=>p.id===room.me?'You':p.name).sort((a,b)=>Number(b==='You')-Number(a==='You')).join(' & ')+' win!':winners.length>1?'It’s a tie!':
     winners[0].id===room.me?'You win!':winners[0].name+' wins!'

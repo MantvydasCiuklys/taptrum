@@ -22,13 +22,16 @@ function Review({room,busy,action}:Props){
   if(!canEdit||(!room.canUndoMatch&&groups.length<2))return null
   function show(){
     select(undefined)
-    if(room.flow&&room.endAt&&!room.flow.held){
-      action({type:'holdAdvance',held:true},()=>open({resume:true}))
+    if(room.endAt&&(room.autoNext||room.flow?.kind==='next')){
+      action({type:'hold'},()=>open({resume:true}))
     }else open({resume:false})
   }
   function close(){
     if(busy)return
-    if(dialog?.resume&&room.flow?.held)action({type:'holdAdvance',held:false})
+    if(dialog?.resume){
+      if(room.flow?.held)action({type:'holdAdvance',held:false})
+      else if(room.autoNext&&!room.endAt)action({type:'autoNext',on:true})
+    }
     open(undefined)
   }
   function toggle(index:number){

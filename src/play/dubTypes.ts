@@ -1,5 +1,6 @@
-export type DubState = (typeof import('../../shared/dub.mjs').scenes)[number]['dub'] & {
+export type DubState = typeof import('../../shared/dubScene.mjs').pilotScene.dub & {
   startedAt?:number
   effects?:number[]
+  myCue?:number
   drawing?:import('../protocol').Stroke[]
 }

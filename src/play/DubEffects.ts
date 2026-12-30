@@ -1,10 +1,17 @@
 import * as sound from '../sound'
+import {makePad,sampleRate,type Pad} from './boothAudio'
 
 // One-based indices travel with the shuffled lines. Zero means no cue.
 // Keep even the longest effect inside the pause before the line is read.
-export const effects=['Bell','Boing','Pop','Bleep','Womp'] as const
+const effects=['Bell','Boing','Pop','Bleep','Womp'] as const
+const stage=['Zap','Rattle','Tick','Buzz','Crash'] as const satisfies readonly Pad[]
+const reef=['Splash','Wind','Clunk','Chirp','Laser'] as const satisfies readonly Pad[]
 
-export function playEffect(id:number){
+const foley=(set:string)=>set==='stage'?stage:set==='reef'?reef:undefined
+export const soundBank=(set:string)=>foley(set)??effects
+
+export function playEffect(id:number,set:string){
+  const pad=foley(set)?.[id-1]
   const ctx=sound.getContext()
   if(!effects[id-1]||!ctx||ctx.state==='closed'||!sound.enabled||document.hidden)return
   const bus=ctx.createGain()
@@ -27,7 +34,15 @@ export function playEffect(id:number){
     osc.start(at)
     osc.stop(at+duration)
   }
-  switch(id){
+  if(pad){
+    const frames=makePad(pad)
+    const src=ctx.createBufferSource()
+    src.buffer=ctx.createBuffer(1,frames.length,sampleRate)
+    src.buffer.getChannelData(0).set(frames)
+    bus.gain.value=.16
+    src.connect(bus)
+    src.start(start)
+  }else switch(id){
     case 1:
       // Inharmonic overtones give a struck brass bell its bright attack.
       tone('sine',0,.6,.11,[988])

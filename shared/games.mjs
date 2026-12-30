@@ -180,7 +180,7 @@ export const games = {
     tags:['Trivia','Guessing'], color:'#ff94cf',
     line:'The closest number wins.',
     rules:'Estimate the answer to a numerical question. Enter a whole number on your phone before the timer runs out. You can go over or under.',
-    scoring:'The closest guess gets 1,000 points, and ties all score. Other guesses within 10% get 500, or 250 within 25%. The final question counts double.',
+    scoring:'Closest wins 1,000 points, including ties. Playing solo, get within 5% to earn 1,000. Other guesses within 10% earn 500, or 250 within 25%. The final question counts double.',
   },
   dilemma:{
     title:'Split Decision',min:3,duration:'4 min',seconds:20,rounds:6,lengths:[3,6,9,12],
@@ -257,7 +257,7 @@ export const games = {
     tags:['Quick play','Skill'],color:'#ff9dcc',
     line:'Can you feel exactly five seconds?',
     rules:'Press and hold the button on your phone. Let go when you think the target time has passed. You have one attempt per round.',
-    scoring:'The closest time earns 1,000 points, and ties all score. Other times within a quarter of a second get 500, or 250 within half a second.',
+    scoring:'Closest wins 1,000 points, including ties. Playing solo, get within 0.10 seconds to earn 1,000. Other times within 0.25 seconds earn 500, or 250 within half a second.',
   },
   recall:{
     title:'Afterglow',min:1,duration:'4 min',seconds:28,rounds:5,lengths:[3,5,8],
@@ -277,7 +277,7 @@ export const games = {
     title:'Word Circuit',min:1,duration:'4 min',seconds:40,rounds:4,lengths:[2,4,6,8],
     tags:['Words','Skill','Quick play'],color:'#ffdc65',
     line:'Chain nine words, one letter at a time.',
-    rules:'Start anywhere. Tap a word starting with the last letter of the previous one. Use each tile once. Try a different route with Undo or lock in a shorter chain.',
+    rules:'Start anywhere. Each word must start with the last letter of the previous one. Use each tile once. If you get stuck, tap an earlier word to rewind or lock in a shorter chain.',
     scoring:'Earn 100 per link and 200 for using all nine tiles. With two or more submissions, each link only you found adds 50.',
   },
   edit:{
@@ -347,8 +347,8 @@ export const games = {
     title:'Mosaic',min:1,duration:'Untimed',seconds:0,rounds:1,lengths:[1],
     tags:['Teamwork','Skill'],color:'#6edcd1',team:true,
     line:'Piece together a scene. Drop in whenever you like.',
-    rules:'Tap a piece, then tap where you think it belongs. If either piece lands in the right spot, they swap. Hold the reference button to see the finished picture. Anyone can scan in as you play.',
-    scoring:'Correct pieces lock in place for everyone. Complete the picture together, at your own pace.',
+    rules:'Tap a piece, then tap where it belongs. The pieces swap if either one fits. Hold See picture for a quick look, or select a piece and tap Show row for a hint. Anyone can join.',
+    scoring:'Correct pieces lock for everyone. Take as long as you like. If every swap fits, it’s a clean solve. Hints are free.',
   },
   museum:{
     title:'Curio',min:2,duration:'6 min',seconds:50,rounds:3,lengths:[1,3,5,7],
@@ -424,8 +424,8 @@ export const games = {
     title:'Star Chart',min:2,duration:'5 min',seconds:40,rounds:3,lengths:[1,3,5],
     tags:['Teamwork','Skill','Quick play'],color:'#a6adff',team:true,
     line:'Play three cards in silence. Match the sky together.',
-    rules:'Place one card under each symbol without talking. The highest card in each column sets its symbol for the whole group. Miss one and everyone gets a clue for a second try.',
-    scoring:'Earn a point for each matching column on your final try. Match all three for a perfect round. If you run out of time, your cards play in their starting order or repeat your first try.',
+    rules:'Play in silence. Tap a card for the highlighted column, or choose a column first. The highest number in each column decides its symbol. Miss one and everyone gets a clue for a second try.',
+    scoring:'Each matching symbol on the final try earns a point. Match all three for a perfect round. Lock in after two cards to fill the last spot. If no order arrives, your cards play as dealt or repeat your first try.'
   },
   cross:{
     title:'Word Crossing',min:2,duration:'5 min',seconds:18,rounds:14,lengths:[14],
@@ -500,6 +500,11 @@ const accuracyScoring = {
 }
 export function hasSpeedBonus(id){ return Object.hasOwn(accuracyScoring,id) }
 export function scoringFor(id,accuracyOnly=false,options={}){
+  if(options.players?.length===1){
+    if(id==='interval')return 'Get within 0.10 seconds for 1,000 points, 0.25 seconds for 500, or half a second for 250.'
+    if(id==='estimate')return 'Get within 5% for 1,000 points, 10% for 500, or 25% for 250. The final question counts double.'
+    if(id==='circuit')return 'Each link earns 100 points. Use all nine tiles to get a 200-point bonus and reach 1,000.'
+  }
   if(id==='flip'&&options.teamRelay)return 'Each correct guess adds one point to your team, including steals. Passing is free. Both teams get the same number of turns.'
   if(id==='punchline'&&options.playoffs)return 'Every vote for your line earns you 500 points. Both ballots count, even if your line misses the playoff.'
   if(id==='dilemma'&&options.debate)return 'Win 500 points if your final side wins or ties. If you skip the second vote, your first pick stands.'

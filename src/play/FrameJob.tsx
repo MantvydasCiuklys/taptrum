@@ -9,6 +9,7 @@ import {Hint,Prompt} from './controls'
 import {useDraft} from './useDraft'
 import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
+import {PrivatePick,PickResult,ranges,type Prediction} from './PrivatePick'
 import './relay.css'
 import './frame.css'
 
@@ -47,8 +48,9 @@ function WriteTitles({room,action,busy}:Props){
     action({type:'answer',round:room.round,value:text})
   }
   useLastCall(room,!strokes,send)
-  if(!strokes)return room.answer===undefined?<Hint label="Sit back. Others are inventing titles."/>:<>
-    <Hint positive label={count>1||step>1?'Titles sent':'Title sent'}/>
+  if(!strokes)return room.answer===undefined?<><Hint label="Others are inventing titles."/>
+    <p className="phone-help">You’ll vote for the real title when the gallery opens.</p></>:<>
+    <Hint positive label="Titles sent"/>
     <p className="phone-help">Keep them secret. The gallery opens next.</p>
   </>
   return <form className="relay-entry frame-entry" onSubmit={e=>{e.preventDefault();send()}}>
@@ -74,6 +76,7 @@ function Studio({room}:Pick<Props,'room'>){
 
 function Exhibit(props:Props){
   const {room}=props
+  const [pick,choose]=useState<Prediction>()
   const strokes=room.frame?.strokes
   const host=room.me==='host'
   const reveal=room.phase==='reveal'
@@ -81,6 +84,7 @@ function Exhibit(props:Props){
   const mine=!host&&artist?.id===room.me
   const voted=!host&&room.answer!==undefined
   const right=Object.values(room.answers??{}).filter(vote=>vote===room.correct).length
+  const voters=room.players.filter(p=>p.id!==artist?.id)
   const status=mine?'Your drawing is on show. No hints!':voted?'Vote locked in':
     host?'Which title was the artist given? Vote on your phone.':'Tap the title you think is real.'
   return <section className={'frame-show'+(reveal?' revealed':'')}>
@@ -97,6 +101,9 @@ function Exhibit(props:Props){
           {reveal?'The real title':<>{voted&&<Check/>}{status}</>}
         </p>
       </header>
+      {mine&&!room.practice&&(!reveal?
+        <PrivatePick prompt="How many will spot your real title?" options={ranges(voters.length)} pick={pick} choose={choose}/>:
+        pick&&<PickResult pick={pick} actual={right}>{right} found the real title.</PickResult>)}
       <Labels {...props} noun="title" locked={mine}/>
     </div>
   </section>

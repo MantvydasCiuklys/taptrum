@@ -131,7 +131,7 @@ export const core:Examples={
   },
   estimate:{
     start:{prompt:'How many minutes pass in the month of April?',unit:'minutes'},
-    guide:r=>r.phase==='play'?'Give it a shot. The other three players have made their guesses.':'The closest guess gets 1,000 points. Others within 10% still get 500.',
+    guide:r=>r.phase==='play'?'Give it a shot. The other three players have made their guesses.':'Closest wins 1,000. Others within 10% get 500, or 250 within 25%. Aim for 5% when playing solo.',
     move:(_,m)=>{
       if(m.type!=='answer')return
       const correct=43200
@@ -144,7 +144,7 @@ export const core:Examples={
   describe:perform(true),
   mix:{
     start:{audio:{track:3,missing:0},trackTitle:styleFor(3).name,choices:instruments},
-    guide:r=>r.phase==='play'?'Turn up the volume. In a live game, music plays on the host’s device.':'Listen to the missing part on its own, then bring back the full band.',
+    guide:r=>r.phase==='play'?'Turn up the volume. In a live game, music plays on the host’s device.':'Hear the missing part on its own, then replay both mixes to spot the difference.',
     move:(_,m)=>{
       if(m.type!=='answer')return
       return reveal({answer:m.value,correct:0,answers:{you:m.value,maya:0,finn:2,jo:0}},m.value===0?1000:0)

@@ -19,6 +19,22 @@ function objective(room:Room,goal:TableGoal){
   return pair+(goal.together?' must sit together.':' must sit apart.')
 }
 
+// A locked player can still negotiate out loud. Suggest a legal swap
+// using only their own goal and the seating plan everyone already sees.
+function coaching(room:Room,hidden:boolean){
+  const {goal,seats}=room.table!
+  if(hidden||!goal)return 'Keep negotiating out loud. Only the final seats count.'
+  const open=room.players.filter(p=>seats.includes(p.id)&&p.connected&&!p.answered)
+  const partners=open.filter(p=>goal.pair.includes(p.id))
+  if(!partners.length)return 'Neither guest can move right now. Watch the remaining deals.'
+  if(goal.met)return 'Talk your guests into staying put. Only the final seats count.'
+  for(const guest of partners){
+    const other=open.find(p=>p.id!==guest.id&&tableMet(swappedSeats(seats,p.id,guest.id),goal))
+    if(other)return 'Try talking '+guest.name+' and '+other.name+' into a swap.'
+  }
+  return 'One swap won’t do it. See who else is open to a deal.'
+}
+
 function Secret({room,goal,hidden,hide}:{room:Room;goal:TableGoal;hidden:boolean;hide:(value:boolean)=>void}){
   const allies=goal.allies.filter(id=>id!==room.me)
   return <div className="dinner-secret">
@@ -234,7 +250,7 @@ export default function Table(props:Props){
     {reveal?<Outcome room={room}/>:host||watching?null:locked?
       <div className="dinner-done" role="status">
         <strong><LockKeyhole/>Your seat is locked</strong>
-        <p>Others can still move. Your goal counts at the end.</p>
+        <p>{coaching(room,hidden)}</p>
       </div>:
       <div ref={controls} className="dinner-controls">
         {outgoing?<div className="dinner-pending">

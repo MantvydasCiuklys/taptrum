@@ -634,3 +634,12 @@
 .topic-note{margin:-6px 0 16px;color:var(--text);font-size:15px}
 
 .game-card .game-meta .needs-more,.game-card .game-meta .needs-more svg{color:#ffcf95}
+.prepare-cards{display:flex;align-items:center;width:100%;gap:13px;padding:14px 16px;margin:20px 0;
+  border-radius:14px;border:1px solid var(--line-hi);background:var(--panel);text-align:left}
+.prepare-cards span{display:grid;gap:3px;flex:1;min-width:0}
+.prepare-cards strong{font-size:16px;font-weight:640}
+.prepare-cards small{font-size:14px;font-weight:470;color:var(--text);line-height:1.38}
+.prepare-cards>svg:first-child,.preview-pack.text-button{color:var(--lime)}
+.prepare-cards:hover{background:var(--raised)}
+.preview-pack.text-button{margin-top:8px;min-height:44px;gap:7px;font-size:14px}
+.preview-pack.text-button svg{width:17px;height:17px}

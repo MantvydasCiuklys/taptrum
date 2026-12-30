@@ -38,6 +38,7 @@
 .mix-list .suggestions{color:var(--lime);font-size:14px}
 .current-mix:only-child .mix-total{margin:0 0 8px}
 .current-mix .mix-hint{margin-bottom:10px}
+.current-mix .queue-settings{margin-bottom:12px}
 .current-mix .mix-hint:has(+.mix-list .mix-warning){color:#ffb677}
 .save-mix label{display:block;margin-bottom:9px}
 .save-mix input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;flex:1;min-width:0}

@@ -6,12 +6,19 @@ import {Hint,Prompt} from './controls'
 import {Responses} from './Responses'
 import {useDisplayPages} from './useDisplayPages'
 
+function difference(ms:number,target:number){
+  const gap=Math.abs(ms-target)
+  if(!gap)return 'Exact'
+  return (gap<1000?gap+' ms':(gap/1000).toFixed(2)+' s')+(ms<target?' early':' late')
+}
+
 export default function Interval({room,action,busy}:Props){
   const start=useRef<{time:number;source:number|string}|null>(null)
   const [pressed,hold]=useState(false)
   const [slipped,slip]=useState(false)
   const target=room.targetMs??0
   const time=(target/1000).toFixed(1)+' seconds'
+  const solo=room.players.length===1
   useEffect(()=>{
     function cancel(){
       start.current=null
@@ -24,18 +31,27 @@ export default function Interval({room,action,busy}:Props){
     const ms=room.answers?.[player.id]
     return {player,ms,diff:typeof ms==='number'?Math.abs(ms-target):Infinity}
   }).sort((a,b)=>a.diff-b.diff):[]
-  const {visible,pages,index}=useDisplayPages(room,result,room.tvDistance?4:12,4200)
+  const {visible,pages,index}=useDisplayPages(room,result,room.tvDistance?4:6,4200)
   if(room.phase==='reveal'){
+    if(solo){
+      const {ms,player}=result[0]
+      return <div className="hold-result">
+        <Prompt caption={'Target · '+time} title={typeof ms==='number'?difference(ms,target):'No hold recorded'}/>
+        {typeof ms==='number'&&<p>{player.id===room.me?'You':player.name} held for <b>{(ms/1000).toFixed(3)} s</b></p>}
+        <p>{player.gain===1000?'Within 0.10 seconds · Full points':
+          player.gain?'Get within 0.10 seconds for full points.':'Finish within half a second to score.'}</p>
+      </div>
+    }
     return <>
       <Prompt title={time} caption={pages>1?'Target · Times '+(index+1)+' / '+pages:'Target'}/>
       {room.me==='host'&&<GuessLine answer={target} ends={['Too short','Too long']}
         scores={result.flatMap(({player,ms})=>typeof ms==='number'?[{p:player,n:ms}]:[])}/>}
-      <div className="timing-results" data-paged={pages>1}>{visible.map(({player,ms,diff})=>
+      <div className="timing-results" data-paged={pages>1}>{visible.map(({player,ms})=>
         <div key={player.id} className={player.gain>=1000?'winner':''}>
           <Face player={player} small me={room.me}/>
           {typeof ms==='number'?<>
             <span>{(ms/1000).toFixed(3)}s</span>
-            <strong>{diff===0?'Exact':(diff/1000).toFixed(diff<10?3:2)+' s off'}{player.gain>=1000&&<Trophy/>}</strong>
+            <strong>{difference(ms,target)}{player.gain>=1000&&<Trophy/>}</strong>
           </>:<span>Missed</span>}
         </div>)}</div>
     </>
@@ -93,7 +109,7 @@ export default function Interval({room,action,busy}:Props){
         <Fingerprint/>{pressed?'Release to stop':'Hold here'}
       </button>
       {slipped&&!pressed?<p className="phone-help too-short" role="alert">Too short. Press and hold the button.</p>:
-        <p className="phone-help">One try. Release when the time feels right.</p>}
+        <p className="phone-help">{solo?'Release within 0.10 seconds of the target for full points.':'One try. Release when the time feels right.'}</p>}
     </>}
   </div>
 }

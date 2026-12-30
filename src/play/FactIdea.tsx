@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useId,useState} from 'react'
 import {Lightbulb, Shuffle} from 'lucide-react'
 
 // These are private nudges, never prefilled facts. Only their positions are
@@ -79,12 +79,13 @@ const ideas=[
 ]
 const key='taptrum-fact-ideas'
 let memory:number[]=[]
+let saveLocally=true
 function nextIdea(){
   let seen=memory
-  try{
+  if(saveLocally)try{
     const saved:unknown=JSON.parse(localStorage.getItem(key)??'null')
     if(Array.isArray(saved))seen=saved.slice(-ideas.length).filter(i=>Number.isInteger(i)&&!!ideas[i])
-  }catch{/* Keep shuffling in memory when device storage is unavailable. */}
+  }catch{saveLocally=false}
   const ids=ideas.map((_,i)=>i)
   let available=ids.filter(i=>!seen.includes(i))
   if(!available.length){
@@ -93,16 +94,19 @@ function nextIdea(){
   }
   const picked=available[Math.floor(Math.random()*available.length)]
   memory=[...seen,picked]
-  try{localStorage.setItem(key,JSON.stringify(memory))}catch{/* This tab still remembers. */}
+  // Reading can succeed while writing fails on a full device. Use the
+  // latest in-memory deck instead of rolling back to the same saved draw.
+  if(saveLocally)try{localStorage.setItem(key,JSON.stringify(memory))}catch{saveLocally=false}
   return ideas[picked]
 }
 
 export default function FactIdea(){
+  const description=useId()
   const [idea,show]=useState('')
   return <button className="fact-idea" type="button" onClick={()=>show(nextIdea())}
-    aria-label={idea?'Get another fact idea':'Get a fact idea'}>
+    aria-label={idea?'Get another fact idea':'Get a fact idea'} aria-describedby={description}>
     <Lightbulb aria-hidden="true"/>
-    <span aria-live="polite">{idea||'Need an idea? Only you can see it.'}</span>
+    <span id={description} aria-live="polite">{idea||'Need an idea? Only you can see it.'}</span>
     <Shuffle aria-hidden="true"/>
   </button>
 }

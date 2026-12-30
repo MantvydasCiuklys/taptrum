@@ -10,6 +10,7 @@ export default function Estimate({room,busy,action}:Props){
   const [number,setNumber]=useDraft(room)
   const [note,warn]=useState('')
   const host=room.me==='host'
+  const solo=room.players.length===1
   const reveal=room.phase==='reveal'
   const locked=room.answer!==undefined
   const send=()=>{if(number&&!busy&&!locked)action({type:'answer',round:room.round,value:Number(number)})}
@@ -21,17 +22,17 @@ export default function Estimate({room,busy,action}:Props){
 
   const {visible,pages,index}=useDisplayPages(room,scores,room.tvDistance?4:6,4200)
   return <>
-    <Prompt title={room.prompt} caption={pages>1?'Closest guesses · '+(index+1)+' / '+pages:'Closest guess wins'}/>
+    <Prompt title={room.prompt} caption={solo?'Within 5% for full points':pages>1?'Closest guesses · '+(index+1)+' / '+pages:'Closest guess wins'}/>
     {reveal?<>
       <div className="answer-number"><strong>{room.correct?.toLocaleString()}</strong> {room.unit}</div>
-      {own&&<p className="own-guess">You guessed <b>{own.n.toLocaleString()}</b>{own.n===room.correct?'. Exact!':' · '+Math.abs(own.n-room.correct!).toLocaleString()+' off'}</p>}
+      {own&&<p className="own-guess">You guessed <b>{own.n.toLocaleString()}</b>{own.n===room.correct?'. Exact!':' · '+Math.abs(own.n-room.correct!).toLocaleString()+(own.n>room.correct!?' over':' under')}</p>}
       <p className="fact">{room.fact}</p>
       {host&&<GuessLine scores={scores} answer={room.correct!}/>}
-      <div className="identity-list estimate-guesses" data-paged={pages>1}>
+      {solo&&!host?null:<div className="identity-list estimate-guesses" data-paged={pages>1}>
         {visible.map(({p,n})=><div key={p.id} className={p.gain>=1000?'winner':''}>
           <Face player={p} small me={room.me}/><b>{n.toLocaleString()}</b><span>{n===room.correct?'Exact':Math.abs(n-room.correct!).toLocaleString()+' off'}{p.gain>0&&' · +'+p.gain.toLocaleString()}</span>
         </div>)}
-      </div>
+      </div>}
     </>:host?<div className="estimate-placeholder">
       <span>?</span> {room.unit}<Hint label="Enter your best estimate on your phone"/>
     </div>:locked?

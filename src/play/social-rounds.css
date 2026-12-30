@@ -1,4 +1,3 @@
-@import './social-phone.css';
 .split-note{font-size:15px;margin-top:12px;text-wrap:balance}
 .split-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:auto;max-width:980px}
 .split-sides .choice{
@@ -54,4 +53,6 @@
 }
 @media(max-height:650px) and (max-width:480px){
   .split-debate .hint{margin-top:14px;font-size:15px}
+  .player .split-sides .choice{padding:12px;gap:7px;grid-template-rows:auto auto}
+  .player .split-sides .choice strong{top:15px;right:12px}
 }

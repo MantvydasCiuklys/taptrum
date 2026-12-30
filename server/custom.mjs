@@ -1,5 +1,5 @@
 import { games } from '../shared/games.mjs'
-import { customGames, customLimits, friendGames, questionKey, socialKey, twoOptions } from '../shared/custom.mjs'
+import { customGames, customLimits, friendGames, matchingQuizCards, questionKey, socialKey, twoOptions } from '../shared/custom.mjs'
 import { imposterDeal, randomInt, shuffle, stageKey, take, turnWords } from './deal.mjs'
 import { check, cleanText } from './validation.mjs'
 
@@ -71,12 +71,29 @@ export function configureCustom(room, action, seat = room.host, paired = room.se
   // controller replacing the pack starts with a clean slate.
   const old = room.customPacks?.[game]
   const own = old?.owner === seat.id ? old : undefined
-  const used = (own?.used ?? []).map(i => keys.indexOf(key(own.cards[i]))).filter(i => i >= 0)
+  const used = own && game === 'quiz' ? matchingQuizCards(own.cards, own.used, cards) :
+    (own?.used ?? []).map(i => keys.indexOf(key(own.cards[i]))).filter(i => i >= 0)
   room.customPacks ??= {}
   room.customPacks[game] = {
     owner: seat.id, mode: action.mode, cards, used,
     builtinNext: action.mode === 'mix' && !!own?.builtinNext,
+    ...(own?.progressId && own.mode === action.mode && JSON.stringify(own.cards) === JSON.stringify(cards)
+      ? { progressId: own.progressId } : {}),
   }
+}
+
+// Only an explicit launch from this device's saved packs brings a cursor
+// to a fresh room. In-room edits use the server's own list of played cards.
+export function resumeQuizPack(room, progress) {
+  const pack = room.customPacks?.quiz
+  const { id, used, builtinNext } = progress ?? {}
+  check(room.game === 'quiz' && !room.family && pack && typeof id === 'string' && /^[0-9a-f]{32}$/.test(id) &&
+    Array.isArray(used) && used.length < pack.cards.length && used.length === new Set(used).size &&
+    used.every(i => Number.isInteger(i) && i >= 0 && i < pack.cards.length) && typeof builtinNext === 'boolean',
+  'This saved progress is unavailable. Start the pack from the beginning.')
+  pack.progressId = id
+  pack.used = [...used]
+  pack.builtinNext = pack.mode === 'mix' && builtinNext
 }
 
 export function customView(room, seat) {
@@ -88,7 +105,10 @@ export function customView(room, seat) {
   if (room.game === 'quiz' && controller(room, seat)) {
     custom.remaining = pack.cards.length - pack.used.length
     custom.builtinNext = pack.builtinNext
-    if (room.phase === 'lobby' && pack.owner === seat.id) custom.used = pack.used
+    if (pack.owner === seat.id) {
+      if (room.phase === 'lobby' || pack.progressId) custom.used = pack.used
+      if (pack.progressId) custom.progressId = pack.progressId
+    }
   }
   if (room.phase === 'lobby' && controller(room, seat) && pack.owner === seat.id) {
     custom.cards = pack.cards

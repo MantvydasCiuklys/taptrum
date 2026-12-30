@@ -1,3 +1,29 @@
+/* Give each name the width of its whole button on crowded ballots. With
+   the count on the avatar row, similar names remain distinguishable. */
+@media(max-width:540px){
+  :is(.theme-likely,.theme-whosaid) .room.match.player .poll-grid:has(>:nth-child(9)){
+    gap:8px;
+    .vote{padding:5px 9px}
+    .vote .face{width:100%;flex:1 0 100%;flex-wrap:wrap;row-gap:4px}
+    .vote .name{order:2;flex:1 0 100%;white-space:normal;line-height:1.2;overflow-wrap:anywhere;text-align:center}
+    .vote:has(.votes) .face{justify-content:flex-start}
+    .votes,.chosen{position:absolute;right:9px;top:10px}
+    .your-choice{right:4px;top:-8px;font-size:11px;padding:2px 6px}
+  }
+}
+
+/* Eleven votes should never squeeze the author’s name out of a reply. */
+@media(max-width:760px){
+  .theme-punchline .match .reply-result .reply>div{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px
+  }
+  .theme-punchline .match .reply-result .reply .face{justify-content:flex-start}
+  .theme-punchline .match .reply-result .reply .voters{
+    grid-column:1/-1;grid-row:2;justify-self:start;margin:0;padding-left:6px
+  }
+  .theme-punchline .match .reply-result .reply .name{white-space:normal;overflow-wrap:anywhere}
+}
+
 @media(max-height:650px) and (max-width:480px){
   .in-room:is(.theme-punchline,.theme-dilemma,.theme-sync):has(.match.player) .topbar{height:50px}
   :is(.theme-punchline,.theme-dilemma,.theme-sync) .room.match.player{padding-block:10px 12px}
@@ -5,4 +31,31 @@
   :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .my-score{padding-block:9px}
   :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .phone-hint{margin-top:8px}
   :is(.theme-punchline,.theme-dilemma,.theme-sync) .match.player .question{margin-bottom:14px}
+}
+
+/* A short phone should show the outcome beneath the vote without a long
+   stretch of empty space. Larger ballots still scroll at their normal size. */
+@media(max-height:730px) and (max-width:480px){
+  :is(.theme-likely,.theme-dilemma,.theme-readroom,.theme-whosaid,.theme-punchline,.theme-sync) .room.match.player:has(.my-result){
+    padding-block:10px 12px;
+    .gameplay{margin-block:15px 10px}
+    .my-result{padding-block:6px}
+    .question{margin-bottom:14px}
+    .question .kicker{margin-bottom:7px;font-size:14px;line-height:1.35}
+    .question h1{font-size:clamp(20px,5.6vw,24px)}
+    .fact{margin-top:13px;font-size:15px;line-height:1.35}
+    .poll-grid .vote{min-height:52px;padding-block:8px}
+    .split-reveal .tally-pips{margin-block:8px 12px}
+    .split-reveal .tally-pips i{height:9px}
+    .split-reveal>p{margin-bottom:8px}
+    .split-reveal .identity-list{gap:6px}
+    .split-reveal .identity-list>div{padding:8px 11px}
+    .split-reveal .identity-list b{display:flex;align-items:center;gap:6px}
+    .split-reveal .identity-list b small{margin:0}
+    .pair-groups{gap:8px;margin-top:14px}
+    .pair-groups section{padding:10px 12px;gap:8px}
+    .pair-groups h3{font-size:19px}
+    .pair-groups section:not(.matched){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+    .pair-groups section:not(.matched) h3{text-align:left}
+  }
 }

@@ -93,7 +93,7 @@ export default function Choices({room,busy,action}:Props){
   const label=level?[room.replacement&&'Replacement',room.category,room.difficulty==='adaptive'&&'Adaptive',difficultyLabels[level]].filter(Boolean).join(' · '):room.category
   const headline=quiz&&reveal?quizMoment(room,counts,total):undefined
   // Who chose what is half the fun, but ballots about a person stay secret.
-  const faces=reveal&&(room.game==='dilemma'||quiz&&host)
+  const faces=reveal&&(room.game==='dilemma'&&!room.debate||quiz&&host)
   const picked = room.answer!==undefined
   const locked = reveal||picked
   const revote = picked&&!reveal&&canRevote(room.game,room.stage)
@@ -145,7 +145,7 @@ export default function Choices({room,busy,action}:Props){
       {reveal&&room.correct!=null&&'Correct answer, '+choices[room.correct]+'. '+(headline??'')}
     </div>}
     {reveal&&quiz&&<p className="fact">{headline&&<strong className="quiz-highlight">{headline} </strong>}{room.fact}</p>}
-    {reveal&&!quiz&&!hidden&&<p className="fact">{most===0?'No votes this round.':winners>1?'It’s a tie. Every top pick scores 500.':poll?'Everyone who picked '+lastWord(room.players[counts.indexOf(most)].name)+' scores 500.':Math.round(most*100/total)+'% chose option '+('AB'[counts.indexOf(most)])+'. They score 500 each.'}</p>}
+    {reveal&&!quiz&&!hidden&&<p className="fact">{most===0?'No votes this round.':winners>1?'It’s a tie. Everyone who voted for a top pick scores 500.':poll?'Everyone who picked '+lastWord(room.players[counts.indexOf(most)].name)+' scores 500.':Math.round(most*100/total)+'% chose option '+('AB'[counts.indexOf(most)])+'. They score 500 each.'}</p>}
     {!reveal&&(room.game==='vault'?
       <Hint label={picked?'Answer locked in. Keep it secret.':'Answer privately. Next, decide whose answer to trust.'} positive={picked}/>:
       host?<Hint label={poll?'Vote on your phone':quiz?'Pick an answer on your phone':'Choose on your phone. The bigger side scores.'}/>:

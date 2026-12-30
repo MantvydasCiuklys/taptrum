@@ -1,4 +1,5 @@
-import {useCallback,useEffect,useRef,useState} from 'react'
+import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react'
+import * as sound from '../sound'
 import {decode,downsample,encode,sampleRate} from './boothAudio'
 
 const quietMic='That take was too quiet. Move closer to the mic or try the sound pads.'
@@ -7,6 +8,7 @@ const noSound='Can’t play audio here. Listen on another device in the room.'
 type Meter={seconds:number;bars:number[]}
 
 export function useBooth(paused:boolean){
+  const enabled=useSyncExternalStore(sound.onChange,sound.isEnabled)
   const context=useRef<AudioContext|null>(null)
   const processor=useRef<AudioWorkletNode|null>(null)
   const controller=useRef<AbortController|null>(null)
@@ -48,10 +50,15 @@ export function useBooth(paused:boolean){
   }
 
   async function play(clips:string[],start=0){
+    if(!sound.enabled||document.hidden)return
     let request:AbortSignal|undefined
     try{
       const {ctx,ready,signal}=activate()
       request=signal
+      // The booth has its own audio context. Follow this device's mute
+      // control for playback while leaving a recording undisturbed.
+      const unwatch=sound.onChange(()=>{if(!sound.enabled)stop()})
+      signal.addEventListener('abort',unwatch,{once:true})
       await ready
       function next(offset:number){
         if(signal.aborted)return
@@ -137,5 +144,5 @@ export function useBooth(paused:boolean){
       if(!signal?.aborted){stop();warn(micUnavailable)}
     }
   }
-  return {record,finish:()=>processor.current?.port.postMessage('stop'),meter,stop,playing,play,problem}
+  return {record,finish:()=>processor.current?.port.postMessage('stop'),meter,stop,playing,play,problem,enabled}
 }

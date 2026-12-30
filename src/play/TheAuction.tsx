@@ -59,7 +59,7 @@ function BidControls({room,busy,action}:Props){
     previous.current=leading
   },[leading,out])
   if(out||leading)return <p className="auction-standing" role="status">
-    {out?'You’re out for this lot. If the buyer overpays, you earn 300.':
+    {out?'You’re out. Talk up this lot! If the buyer overpays, you earn 300 pts.':
       <><Check/><span>You’re ahead. {tip?outlook(price,tip,unit):'Watch for a higher bid.'}</span></>}
   </p>
   return <div className="auction-raise">

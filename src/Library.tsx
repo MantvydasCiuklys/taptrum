@@ -1,6 +1,6 @@
 import { lazy, Suspense, startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {createPortal} from 'react-dom'
-import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X, Snowflake, Sparkles, Plus, UserRoundPlus,ShieldCheck,Play } from 'lucide-react'
+import { ArrowRight, ArrowUp, ArrowDownUp, Bookmark, Layers, LayoutGrid, List, Search, SearchX, Shuffle, EyeOff, Eye, SlidersHorizontal, X, Snowflake, Sparkles, Plus, UserRoundPlus,ShieldCheck,Play } from 'lucide-react'
 import {Picker} from './Picker'
 import {reduceMotion} from './device'
 import {GameTile,PreviewDetails} from './GameTile'
@@ -8,6 +8,7 @@ import {bestWith} from './gameProfiles'
 import GameFinder from './GameFinder'
 import NewGames from './NewGames'
 import {PocketLink} from './PocketAccess'
+import {customGames} from '../shared/custom.mjs'
 import LibraryNav from './LibraryNav'
 import {discover,defaultOrder,ordered,inCollection,personalList} from './catalog'
 import {Modal,ModalTitle} from './Dialog'
@@ -29,6 +30,7 @@ import { familyRooms, rememberFamily, restore, store } from './preferences'
 import type { Game } from './protocol'
 
 const Rehearsal=lazy(()=>import('./practice/Rehearsal'))
+const MyPacks=lazy(()=>import('./MyPacks'))
 type LibraryProps={
   busy:boolean
   choose:(id:Game,options?:LaunchOptions)=>void
@@ -100,6 +102,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const [looking,setLooking] = useState<Game|undefined>(blocked?undefined:linked)
   useEffect(()=>{if(!changing)syncPreview(looking)},[changing,looking])
   const [trying,rehearse]=useState(false)
+  const [preparing,prepare]=useState<Game|'choose'>()
   // The details dialog is remounted when practice closes.
   const tryButton=useRef<HTMLButtonElement>(null)
   const wasTrying=useRef(false)
@@ -412,6 +415,10 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
       </div>}
       {!changing&&!searching&&!searchingGames&&tag==='Saved'&&
         <SavedOrders family={family} busy={busy} launch={startPlan} hidden={hidden} filters={options}/>}
+      {!changing&&!family&&!searching&&!searchingGames&&(tag==='Custom packs'||tag==='Saved')&&
+        <button className="prepare-cards" aria-haspopup="dialog" onClick={()=>prepare('choose')}>
+          <Layers/><span><strong>My packs</strong><small>Make, edit or import cards before hosting.</small></span><ArrowRight/>
+        </button>}
       {pocket&&<PocketLink/>}
       {empty&&pocket?null:empty?
         <section className="no-results">
@@ -478,7 +485,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
       <div className="dialog-actions"><button className="primary" onClick={()=>setBlocked(false)}>Browse family games</button></div>
     </Modal>}
     {!changing&&!looking&&!blocked&&<ImportQuizHistory preview={()=>setLooking('quiz')}/>}
-    {!changing&&!looking&&!blocked&&<LineupArrival family={family} busy={busy} launch={startPlan}/>}
+    {!changing&&!looking&&!blocked&&!preparing&&<LineupArrival family={family} busy={busy} launch={startPlan}/>}
     {finding&&<GameFinder current={current} initial={{...options,size:size||joined}} played={recents} family={family}
       busy={busy} launch={changing?undefined:startPlan}
       choices={gameIds.filter(id=>!hidden.includes(id)&&allowed(id))}
@@ -504,6 +511,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
       </HowTo>
       {apart&&apartAdvice(looking)&&<p className="variant-hint"><b>Play apart</b> · {apartAdvice(looking)}</p>}
       {(looking==='quiz'||looking==='vault')&&<TakeQuizHistory/>}
+      {!changing&&!family&&customGames.includes(looking)&&<button className="preview-pack text-button" aria-haspopup="dialog"
+        onClick={()=>prepare(looking)}><Layers/>Make or open a custom pack</button>}
       <div className="preview-options">
         <button className="exclude-game" onClick={()=>toggleHidden(looking)}
           aria-label={hidden.includes(looking)?'Restore to library':'Hide on this device'}>
@@ -516,5 +525,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
         <button className="primary" disabled={busy} onClick={()=>launch(looking)}>{changing?'Choose game':'Host game'}<ArrowRight/></button>
       </div>
     </Modal>}
+    {!changing&&!family&&preparing&&<Suspense fallback={null}>
+      <MyPacks initial={preparing} busy={busy} launch={startPlan} close={()=>prepare(undefined)}/>
+    </Suspense>}
   </main>
 }

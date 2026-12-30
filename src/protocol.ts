@@ -4,7 +4,8 @@ export type WordGame = 'identity'|'imposter'|'flip'
 export type History = Partial<Record<Game,{draws:number[];recent:number[];packed?:string} | number[]>>
 export type QuizLevel = 'easy'|'medium'|'hard'
 export type Difficulty = QuizLevel|'mixed'|'adaptive'
-export type LaunchOptions={topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;rounds?:number;pace?:number;family?:boolean;playHere?:boolean;lineup?:Game[]}
+export type LaunchOptions={topics?:string[];randomCategory?:boolean;difficulty?:Difficulty;rounds?:number;pace?:number;family?:boolean;playHere?:boolean;lineup?:Game[];
+  custom?:import('./customData').PreparedPack}
 type Supply = {size:number;fresh:number;party?:number}
 export type Topic = Supply & {name:string;levels?:Record<QuizLevel,Supply>}
 export type Deck = {size:number;fresh:number;topics:Topic[];alternate?:Deck}
@@ -113,6 +114,7 @@ export type Room = {
   hostOffer?:{id:string;key:string;until:number}
   // Seconds the running turn started with, before any extensions.
   clock?:number
+  soloRounds?:{score:number;max:number;hits?:number;total?:number;off?:number}[]
   // Frame Job: one drawing at a time, and which of the player's own titles comes next.
   frame?:{artist?:string;strokes?:Stroke[];step?:number;count?:number}
   // No Echo: surviving clues, and at the reveal who wrote what and who solved it.
@@ -262,6 +264,7 @@ export type Room = {
     placed:Record<string,number>
     last?:{id:string;slots:number[]}
     missed?:number
+    clean?:boolean
   }
   vault?:{
     bank:number
@@ -272,7 +275,7 @@ export type Room = {
     selected?:string
     tied?:string[]
     guesses?:Record<string,number>
-    ballots?:Record<string,boolean>
+    ballots?:Record<string,boolean> // Anonymous bank/risk tally
     banked?:boolean
     stake?:number
     previousPot?:number
@@ -456,7 +459,7 @@ export type Room = {
   correct?:number //quiz reveal
   fact?:string //quiz reveal
   answer?:number|string //own quiz index, likely vote id if answered
-  answers?:Record<string,number|string> //quiz or likely at reveal mapped from player id to vote/choice 
+  answers?:Record<string,number|string> // Public answers by player ID, or anonymous votes by index
   drawer?:string // id
   chooseWord?:boolean
   drawWords?:string[] // only the artist during the picker

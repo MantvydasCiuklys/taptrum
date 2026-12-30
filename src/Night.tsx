@@ -21,6 +21,7 @@ import ErrandButton from './Errands'
 const NextPicks=lazy(()=>import('./NightPicks'))
 const Lineups=lazy(()=>import('./Lineups'))
 const Planner=lazy(()=>import('./NightQueue'))
+const HistoryLineup=lazy(()=>import('./LineupSharing').then(module=>({default:module.HistoryLineup})))
 const Arrival=lazy(()=>import('./LineupSharing').then(module=>({default:module.LineupArrival})))
 function LineupArrival({family}:{family:boolean}){
   const [linked,update]=useState(()=>location.hash.startsWith('#lineup='))
@@ -90,6 +91,9 @@ export function Tonight({room,ended}:{room:Room;ended?:boolean}){
         </div>
       })}
     </div>
+    {admin(room)&&!!results.length&&<Suspense fallback={null}>
+      <HistoryLineup ids={results.map(result=>result.game).reverse()} family={!!room.family}/>
+    </Suspense>}
   </>
 }
 

@@ -62,7 +62,7 @@ import { describeTopics } from './decks/describe-more.mjs'
 import { mimeTopics } from './decks/mime-more.mjs'
 import { relayScenes, relayTopics } from './decks/relay-scenes.mjs'
 import { setlist } from './decks/setlist.mjs'
-import {mixes,mixSeconds,pause} from '../shared/music.mjs'
+import {instruments,mixes,mixSeconds,pause} from '../shared/music.mjs'
 import { likely, trivia, words } from './content.mjs'
 import { identities } from './decks/identities.mjs'
 import { screenIdentities } from './decks/identity-screen.mjs'
@@ -215,7 +215,8 @@ export function shuffle(items) {
 
 const quizKeys = decks.quiz.map(card=>questionKey(card.question))
 const socialKeys = new Map(friendGames.map(game => [game, decks[game].map(card => socialKey(game, card))]))
-const social = new Map(['likely', 'readroom', 'sync', 'dilemma', 'punchline'].map(game => [game, socialIndex(game, decks[game])]))
+const social = new Map(['likely', 'readroom', 'sync', 'dilemma', 'punchline', 'photo', 'soundbooth']
+  .map(game => [game, socialIndex(game, decks[game])]))
 const promptTopics = {
   draw: drawingTopics, mime: mimeTopics, describe: describeTopics, relay: relayTopics,
   flip: decks.flip.map(card => card.category),
@@ -617,6 +618,15 @@ export function take(room, count, filter) {
         if (fresh.length) leastUsed = fresh
       }
     }
+    if (game === 'dub' && recent.length) {
+      // Change the scenery and prop together. Honor the most recent
+      // scene first as the supply of equally fresh takes runs low.
+      for (const prior of recent.slice(-4).reverse()) {
+        const { set, prop } = cards[prior].dub
+        const fresh = leastUsed.filter(i => cards[i].dub.set !== set && cards[i].dub.prop !== prop)
+        if (fresh.length) leastUsed = fresh
+      }
+    }
     if (game === 'link' && recent.length) {
       // Any run of 26 authored boards has no repeated place, even across
       // the end. Start at random and move one board at a time. After a
@@ -759,7 +769,13 @@ export function deal(room) {
   }
   if (room.game === 'mix') {
     const unlockAt=Date.now()+Math.round(1000*(mixSeconds(card)+pause+1.6))
-    return {track:card,missing:randomInt(4),unlockAt}
+    // Favor parts that haven't dropped out recently, without a predictable
+    // four-round rotation. Never ask for the same part twice in a row.
+    const recent = room.recentParts ?? []
+    const choices = instruments.flatMap((_,i) => i === recent.at(-1) ? [] : recent.includes(i) ? [i] : [i,i,i])
+    const missing = choices[randomInt(choices.length)]
+    room.recentParts = [...recent, missing].slice(-4)
+    return {track:card,missing,unlockAt}
   }
   if (room.game === 'mime') return { word: card }
   if (room.game === 'describe') return { word: card[0], avoid: card.slice(1) }

@@ -1,5 +1,5 @@
 import {Ban,CheckCircle2,EyeOff,Send,Waves,XCircle} from 'lucide-react'
-import {useId} from 'react'
+import {useId,useState} from 'react'
 import {clueLimit,echoClue} from '../../shared/echo.mjs'
 import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
@@ -7,6 +7,7 @@ import {Responses} from './Party'
 import {Hint,Prompt} from './controls'
 import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
+import {PrivatePick,PickResult,ranges,type Prediction} from './PrivatePick'
 import './echo.css'
 
 const crew=(room:Room,ids:string[])=>ids.flatMap(id=>room.players.find(p=>p.id===id)??[])
@@ -29,7 +30,8 @@ function Entry({room,busy,action,label,button,limit}:Props&{label:string;button:
   </form>
 }
 
-function Writing(props:Props){
+const matchOptions=[{low:0,high:0,label:'Just me'},{low:1,high:1,label:'A match'}]
+function Writing(props:Props&{pick?:Prediction;choose:(pick?:Prediction)=>void}){
   const {room}=props
   const guessers=room.echo!.guessers
   const others=names(room,guessers)
@@ -39,14 +41,23 @@ function Writing(props:Props){
     <p className="lead">Matching clues cancel out. Be helpful, but not obvious.</p>
     <Responses room={{...room,players:room.players.filter(p=>!guessers.includes(p.id))}}/>
   </>
-  if(guessers.includes(room.me))return <>
+  const writers=room.players.filter(p=>!guessers.includes(p.id))
+  const guessing=guessers.includes(room.me)
+  const waiting=<>
+    {guessing&&<p className="echo-progress" role="status">{writers.filter(p=>p.answered).length} of {writers.length} clues in</p>}
+    {!room.practice&&<PrivatePick prompt={guessing?'How many clues will survive?':'Did anyone else write your clue?'}
+      options={guessing?ranges(writers.length):matchOptions} pick={props.pick} choose={props.choose}/>}
+  </>
+  if(guessing)return <>
     <EyeOff className="gallery-symbol"/>
     <Prompt title="You’re guessing" caption="No peeking"/>
-    <p className="phone-help">Your friends each write a one-word clue. You’ll see the ones that don’t match.</p>
+    <p className="phone-help">Matching clues vanish. Use the rest to guess one word.</p>
+    {waiting}
   </>
   return <>
     <Prompt title={room.word??''} caption="Secret word"/>
-    {room.answer!==undefined?<Hint positive label={'Your clue: '+room.answer}/>:<>
+    {room.answer!==undefined?<><Hint positive label={'You sent “'+room.answer+'”'}/>
+      <p className="phone-help">Stay quiet while {others} {guessers.length===1?'guesses':'guess'}.</p>{waiting}</>:<>
       <p className="phone-help">Give {others} a one-word clue. If someone else writes it too, both vanish.</p>
       <Entry {...props} label="One-word clue" button="Send clue" limit={clueLimit}/>
     </>}
@@ -74,6 +85,7 @@ function Guessing(props:Props){
     <Prompt title={title} caption={guesser?'Your turn':'Quiet, '+others+(guessers.length>1?' are':' is')+' guessing'}/>
     <Clues room={room}/>
     {guesser&&(room.answer!==undefined?<Hint positive label={room.answer===''?'You passed':'Your guess: '+room.answer}/>:<>
+      {!clues.length&&<p className="phone-help">Take a wild guess or pass.</p>}
       <Entry {...props} label="Your guess" button="Guess" limit={40}/>
       <button className="text-button echo-pass" disabled={busy}
         onClick={()=>action({type:'answer',round:room.round,value:''})}><Ban/>Pass</button>
@@ -82,8 +94,10 @@ function Guessing(props:Props){
   </>
 }
 
-function Reveal({room}:Pick<Props,'room'>){
+function Reveal({room,pick}:Pick<Props,'room'>&{pick?:Prediction}){
   const {guessers,echoes=[],solved=[]}=room.echo!
+  const guessing=guessers.includes(room.me)
+  const {clues,echoed}=room.echo!
   return <>
     <Prompt title={room.word??''} caption="The word was"/>
     <div className="echo-verdicts">{crew(room,guessers).map(player=>{
@@ -94,6 +108,9 @@ function Reveal({room}:Pick<Props,'room'>){
         <span>{right?<CheckCircle2 aria-label="Correct"/>:<XCircle aria-label="Not solved"/>}{guess||'No guess'}</span>
       </div>
     })}</div>
+    {pick&&<PickResult pick={pick} actual={guessing?clues.length:Number(!!echoed)}>
+      {guessing?counted(clues.length,'clue')+' survived.':echoed?'Your clue matched.':'Your clue made it through.'}
+    </PickResult>}
     <Clues room={room}/>
     {echoes.length>0&&<ul className="echo-clues gone" aria-label="Clues that vanished">{echoes.map(({text,by})=>
       <li key={text}><s>{text}</s><span>{names(room,by)}</span></li>)}</ul>}
@@ -102,8 +119,10 @@ function Reveal({room}:Pick<Props,'room'>){
 
 export default function NoEcho(props:Props){
   const {room}=props
+  const [pick,choose]=useState<Prediction>()
   if(!room.echo)return null
   return <section className="echo">
-    {room.phase==='reveal'?<Reveal room={room}/>:room.stage==='write'?<Writing {...props}/>:<Guessing {...props}/>}
+    {room.phase==='reveal'?<Reveal room={room} pick={pick}/>:room.stage==='write'?
+      <Writing {...props} pick={pick} choose={choose}/>:<Guessing {...props}/>}
   </section>
 }

@@ -19,4 +19,8 @@ export const scenes = [
   {id:'safari',title:'The Watering Hole'},
   {id:'bakery',title:'The Bear Bakery'},
   {id:'umbrellas',title:'Rainy Day Parade'},
+  {id:'trams',title:'Sunset Streetcar',vector:true},
+  {id:'windmills',title:'Tulip Canal',vector:true},
+  {id:'observatory',title:'Stargazer Hill',vector:true},
+  {id:'lanterns',title:'Lantern River',vector:true},
 ]

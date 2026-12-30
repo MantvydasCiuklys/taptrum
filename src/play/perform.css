@@ -183,7 +183,7 @@
 }
 /* In landscape, put the card beside the scoring buttons and the referee's buzzer. */
 @media(min-width:540px) and (max-width:960px) and (max-height:500px){
-  .match.player .gameplay:has(.who-got-it,.call-foul){
+  .match.player .gameplay:not([hidden]):has(.who-got-it,.call-foul){
     display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);grid-template-rows:auto auto auto 1fr;
     align-items:start;column-gap:11px
   }

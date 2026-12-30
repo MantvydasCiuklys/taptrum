@@ -23,7 +23,7 @@ function playBuffer(context:AudioContext, samples:Float32Array, sampleRate:numbe
   return buffer
 }
 
-type Part='both'|'solo'|'all'
+type Part='both'|'solo'
 type Segment={data:Float32Array;label:string}
 export default function Deck({room}:{room:Room}){
   const {track,missing}=room.audio!
@@ -42,7 +42,6 @@ export default function Deck({room}:{room:Room}){
   const length=full.length/sampleRate
   const tracks=useMemo<Segment[]>(()=>{
     const band={data:full,label:'Full band'}
-    if(part==='all')return [band]
     if(part==='solo')return [{data:solo,label:instruments[missing]+' only'}]
     return [band,{data:reduced,label:'One part missing'}]
   },[part,full,reduced,solo,missing])
@@ -134,7 +133,7 @@ export default function Deck({room}:{room:Room}){
     <div className="transport">
       {playing?<button className="secondary" onClick={()=>start(0)}><Pause/>Stop</button>:
         reveal?<><button className="primary" onClick={()=>replay('solo')}><Play/>Hear {instruments[missing].toLowerCase()}</button>
-          <button className="secondary" onClick={()=>replay('all')}><Headphones/>Full band</button></>:
+          <button className="secondary" onClick={()=>replay('both')}><RotateCcw/>Replay both</button></>:
         <button className={enabled&&!locked?'secondary':'primary'} onClick={()=>replay('both')}>
           {!enabled?<Volume2/>:completed?<RotateCcw/>:<Play/>}{action}
         </button>}

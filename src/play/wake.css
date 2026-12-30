@@ -54,7 +54,8 @@
   background:linear-gradient(112deg,#19202c,#111e2a 64%,#182c39);font-weight:580;line-height:1.17
 }
 .wake-lane.aboard{order:-1;box-shadow:inset 0 0 0 1px var(--hull)}
-.wake-lane>b{color:var(--hull);font-weight:690;text-align:left;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.wake-lane>b{color:var(--hull);font-weight:690;text-align:left;line-height:1.08;
+  overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .wake-lane>strong{font:800 1.15em/1 var(--display)}
 .wake-speed,.wake-history{white-space:nowrap;font-variant-numeric:tabular-nums}
 .wake-history{font-size:.91em;color:#d4dfef}
@@ -106,7 +107,10 @@
 }
 @container wake (max-width:510px){
  .wake-course.fleet{--lane:34px;--span:32px;row-gap:4px}
- .wake-course.sailed{--columns:minmax(0,23%) 3em 2.3em minmax(0,1fr) 2em}
+ .wake-course{--columns:minmax(0,35%) minmax(0,1fr) 3em}
+ .wake-course.later{--columns:minmax(0,31%) 3.8em minmax(0,1fr) 2.7em}
+ .wake-course.sailed{--columns:minmax(0,31%) 2.9em 2.3em minmax(0,1fr) 2em}
+ .wake-lane>b{letter-spacing:-.025em}
  .wake-course.sailed :is(.wake-labels,.wake-lane){padding-inline:6px}
 }
 @media(max-height:660px){

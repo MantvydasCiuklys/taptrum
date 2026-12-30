@@ -24,6 +24,13 @@
 .timing-results strong{min-width:106px;justify-content:flex-end;gap:7px;font-size:15px;font-weight:600;color:var(--text)}
 .timing-results>div.winner{border-color:var(--lime);background:#ccff5415}
 .timing-results strong svg{width:17px}
+.timing-results strong{white-space:nowrap}
+.hold-result p,.recall-check p{color:var(--text);font-size:17px;line-height:1.4;margin-top:18px;text-wrap:balance}
+.hold-result b{color:var(--light);font-variant-numeric:tabular-nums}
+.hold-result p+p{margin-top:10px;color:var(--accent)}
+.recall-check .tile-order{margin-top:9px}
+.recall-check p{margin-top:24px}
+.tile-matrix button:disabled{opacity:1}
 .hold-game{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .press-pad{border:1px solid var(--accent);border-radius:100%;width:min(243px,31vh,68vw);aspect-ratio:1;flex-direction:column;gap:13px;color:var(--accent);font-size:20px;touch-action:none;transition:background .12s,transform .12s;margin-bottom:12px;background:color-mix(in srgb,var(--accent) 8%,var(--bg));box-shadow:0 0 0 9px color-mix(in srgb,var(--accent) 8%,var(--bg))}
 .press-pad svg{width:53px;height:53px;stroke-width:1.5}
@@ -57,6 +64,25 @@
 @media(min-width:600px) and (max-width:900px){
   .match.host .timing-results>div{gap:8px;padding-inline:12px}
   .match.host .timing-results strong{min-width:84px}
+}
+@media(max-width:540px) and (max-height:700px){
+  .match.player .gameplay:has(.hold-game,.tile-matrix){margin-block:17px 12px}
+  .match.player .tile-matrix{margin-block:12px;width:min(100%,39svh,300px)}
+  .match.player .tile-order{margin-block:10px}
+  .match.player .tile-order span{height:31px}
+  .match.player .tile-matrix+.tile-order+.sequence-controls{margin-top:10px}
+}
+@media(min-width:540px) and (max-width:960px) and (max-height:480px){
+  .match.player .gameplay:has(.hold-game,.tile-matrix){margin-block:14px 10px}
+  .match.player .gameplay:not([hidden]):has(.tile-matrix),.match.player .hold-game:has(.press-pad){
+    display:grid;grid-template-columns:47fr 53fr;align-items:center;gap:10px 20px
+  }
+  .match.player .tile-matrix,.match.player .press-pad{grid-area:1/1/4/2;margin:0 auto}
+  .match.player .press-pad{width:min(55svh,205px)}
+  .match.player .tile-matrix{width:min(60svh,100%,252px);gap:6px}
+  .match.player .hold-game .question{margin:0}
+  .match.player .gameplay:has(.tile-matrix)>:not(.tile-matrix),.match.player .hold-game:has(.press-pad)>:not(.press-pad){grid-column:2;margin:0}
+  .match.player .tile-matrix+.tile-order+.sequence-controls button{font-size:15px;padding:0 10px}
 }
 
 /* Signal: the call and the tap behind each miss. */

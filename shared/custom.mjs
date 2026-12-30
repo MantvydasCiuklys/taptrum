@@ -14,6 +14,15 @@ export function questionKey(text) {
   return normalized.replace(/[\s?!.…¿！？]+$/u,'') || normalized
 }
 
+// Detect duplicate questions by their wording, but remember a played card
+// only when the question, all four choices and the correct answer still match.
+export const quizCardKey = card => JSON.stringify([card.question, card.choices, card.correct])
+
+export function matchingQuizCards(before, used, after) {
+  const keys = after.map(quizCardKey)
+  return used.map(i => keys.indexOf(quizCardKey(before[i]))).filter(i => i >= 0)
+}
+
 export const customLimits = {
   cards: 60,
   quiz: 120, choice: 60,

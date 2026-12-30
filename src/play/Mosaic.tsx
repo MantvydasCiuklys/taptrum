@@ -1,5 +1,5 @@
 import {useLayoutEffect,useRef,useState,type CSSProperties,type KeyboardEvent} from 'react'
-import {Check,CheckCircle2,Image as Picture,Puzzle,RotateCw,X,ZoomIn,ZoomOut} from 'lucide-react'
+import {Check,CheckCircle2,Image as Picture,Lightbulb,Puzzle,RotateCw,Sparkles,X,ZoomIn,ZoomOut} from 'lucide-react'
 import {scenes} from '../../shared/mosaic.mjs'
 import {atCapacity,Face,type Props} from '../players'
 import {Modal,ModalTitle} from '../Dialog'
@@ -13,9 +13,10 @@ type Notice={placed:number}|{miss:number}
 
 function sceneInfo(room:Room){
   const {scene,tiles,placed}=room.mosaic!
+  const art=scenes.find(s=>s.id===scene)
   return {
-    image:'/scenes/'+scene+'.webp',
-    title:room.prompt||scenes.find(s=>s.id===scene)?.title||'Mosaic',
+    image:'/scenes/'+scene+(art?.vector?'.svg':'.webp'),
+    title:room.prompt||art?.title||'Mosaic',
     fixed:tiles.filter((piece,i)=>piece===i).length,
     total:tiles.length,
     helpers:Object.values(placed).filter(count=>count>0).length,
@@ -61,6 +62,7 @@ function PuzzleBoard({room,action,busy}:Props){
   const rows=total/columns
   const host=room.me==='host'
   const [choice,select]=useState<Selection>()
+  const [hint,guide]=useState<Selection>()
   const [notice,notify]=useState<Notice>()
   const [preview,show]=useState(false)
   const [zoomed,zoom]=useState(false)
@@ -70,6 +72,7 @@ function PuzzleBoard({room,action,busy}:Props){
   const viewport=useRef<HTMLDivElement>(null)
   const keyboard=useRef(false)
   const source=choice&&tiles[choice.slot]===choice.piece?choice:undefined
+  const row=source&&source===hint?Math.floor(source.piece/columns):undefined
   const moved=!!choice&&!source
   const tabStop=tiles[cursor]===cursor?tiles.findIndex((piece,i)=>piece!==i):cursor
   const url=retry?image+'?retry='+retry:image
@@ -88,6 +91,19 @@ function PuzzleBoard({room,action,busy}:Props){
     view.scrollLeft=zoomed?x*view.scrollWidth-view.clientWidth/2:0
     view.scrollTop=zoomed?y*view.scrollHeight-view.clientHeight/2:0
   },[zoomed])
+
+  // Keep the whole highlighted row visible after rotating the phone. Let
+  // players pan along it without moving their selection or losing their spot.
+  useLayoutEffect(()=>{
+    const view=viewport.current
+    if(!view||!zoomed||row===undefined)return
+    const center=()=>{view.scrollTop=(row+.5)*view.scrollHeight/rows-view.clientHeight/2}
+    center()
+    if(typeof ResizeObserver==='undefined')return
+    const observer=new ResizeObserver(center)
+    observer.observe(view)
+    return ()=>observer.disconnect()
+  },[row,rows,zoomed])
 
   // When the focused piece snaps into place it becomes a disabled button.
   // Leave keyboard players on the next loose piece instead of losing focus.
@@ -138,7 +154,8 @@ function PuzzleBoard({room,action,busy}:Props){
   const heading=preview?'Complete picture':moved&&busy?'Checking the fit…':moved?'A teammate moved that piece.':
     missed!==undefined?'Try a different spot.':source?'Where does this piece fit?':
     placed===2?'Two pieces in one move!':placed?'Piece placed!':'Tap a loose piece.'
-  const detail=preview?'Return to keep playing.':source?'Tap a spot or clear your choice.':
+  const detail=preview?'Return to keep playing.':row!==undefined?'Look in row '+(row+1)+' of '+rows+'.':
+    source?'Tap a spot or show the row for a hint.':
     moved||placed?'Pick another loose piece.':'Then tap where it belongs. Checked pieces stay put.'
   return <section className="mosaic-stage" style={art}
     onKeyDown={e=>{if(e.key==='Escape'&&(preview||choice)){e.preventDefault();if(preview)show(false);else clear()}}}>
@@ -171,6 +188,8 @@ function PuzzleBoard({room,action,busy}:Props){
                 onPointerDown={()=>{keyboard.current=false}}
                 onKeyDown={e=>{keyboard.current=true;navigate(e,slot)}} onClick={()=>tap(slot)}>{badge}</button>
           })}
+          {row!==undefined&&<div aria-hidden="true" className="mosaic-row-hint"
+            style={{top:100*row/rows+'%',height:100/rows+'%'}}/>}
         </div>}
         {load!=='ready'&&<div className="mosaic-loading" role="status">
           {load==='loading'?'Loading picture…':<button className="secondary" onClick={()=>{state('loading');reload(n=>n+1)}}>
@@ -191,6 +210,8 @@ function PuzzleBoard({room,action,busy}:Props){
       </div>
       <div className="mosaic-tools">
         <Reference open={preview} show={show}/>
+        {source&&!preview&&<button type="button" className="secondary mosaic-hint" aria-pressed={row!==undefined}
+          onClick={()=>guide(row===undefined?source:undefined)}><Lightbulb/>{row===undefined?'Show row':'Hide row'}</button>}
         <button type="button" className="secondary" aria-pressed={zoomed} onClick={()=>zoom(!zoomed)}>
           {zoomed?<><ZoomOut/>Zoom out</>:<><ZoomIn/>Zoom in</>}
         </button>
@@ -225,6 +246,7 @@ export function MosaicResult({room}:Pick<Props,'room'>){
     <h1>{title}</h1>
     <img src={image} alt={title} draggable={false}/>
     <p>{fixed} of {total} pieces placed{helpers>1&&<> · <button className="credit-link" onClick={()=>show(true)}>{helpers} contributors</button></>}</p>
+    {room.mosaic!.clean&&<p className="mosaic-clean"><Sparkles/>Clean solve · Every swap fit</p>}
     <Poster name={'Taptrum-'+room.mosaic!.scene} describe={title}
       create={()=>makePuzzle(image,title,total,fixed,helpers)}/>
     {credits&&<Modal className="mosaic-credits" close={()=>show(false)}>

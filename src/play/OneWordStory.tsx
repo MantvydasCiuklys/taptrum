@@ -10,7 +10,9 @@ import './one-word.css'
 
 const nameOf=(room:Room,id:string)=>room.players.find(p=>p.id===id)?.name??'Guest'
 
-function Transcript({room}:{room:Room}){
+type Notes={marks:number[];toggle:(index:number)=>void}
+
+function Transcript({room,notes}:{room:Room;notes?:Notes}){
   const {words,report,hand}=room.story!
   const list=useRef<HTMLDivElement>(null)
   const live=room.stage==='compose'
@@ -30,6 +32,9 @@ function Transcript({room}:{room:Room}){
     {room.prompt}
     {words.map(({text,id},i)=>{
       const secret=report?.some(line=>line.author===id&&line.target===bare(text))
+      if(notes&&id!==room.me)return <span key={i}> <button type="button" className="story-suspect"
+        aria-label={'Mark “'+text+'” by '+nameOf(room,id)} aria-pressed={notes.marks.includes(i)}
+        title={nameOf(room,id)} onClick={()=>notes.toggle(i)}>{text}</button></span>
       return <span key={i} title={nameOf(room,id)}> {secret||hand?.author===id?<mark>{text}</mark>:text}</span>
     })}
     {live&&<i aria-hidden="true"/>}
@@ -66,7 +71,7 @@ function AddWord({room,busy,action,ahead}:Props&{ahead:number}){
   </form>
 }
 
-function Compose(props:Props){
+function Compose(props:Props&{notes:Notes}){
   const {room}=props
   const {order,step,writer,target,words}=room.story!
   const mine=writer===room.me
@@ -76,10 +81,15 @@ function Compose(props:Props){
     .filter(id=>room.players.some(p=>p.id===id&&p.connected&&!p.left))
   const upcoming=line[0]
   const done=words.some(w=>w.id===room.me&&bare(w.text)===target)
+  const canMark=!room.practice&&!mine&&!!target&&words.some(w=>w.id!==room.me)
+  const last=words[props.notes.marks.at(-1)??-1]
   return <>
     <span className="story-label"><Feather/>Pass {Math.floor(step/order.length)+1} of {circuits} · Word {step%order.length+1}/{order.length}</span>
     <h1 aria-live="polite">{mine?'It’s your word':nameOf(room,writer!)+' is writing'}</h1>
-    <Transcript room={room}/>
+    <Transcript room={room} notes={canMark?props.notes:undefined}/>
+    {canMark&&<p className="story-notes" role="status">
+      {last?'Marked “'+last.text+'” by '+nameOf(room,last.id)+' · One per writer':'For fun, tap suspected secrets. Marks stay private.'}
+    </p>}
     {turn!==undefined&&target?<AddWord key={turn} {...props} ahead={line.indexOf(room.me)+1}/>:<>
       {target&&<p className={'story-mission'+(done?' done':'')}>
         {done?<Check/>:<LockKeyhole/>}{done?'You used “'+target+'”':'You left “'+target+'” out'}
@@ -89,10 +99,11 @@ function Compose(props:Props){
   </>
 }
 
-function Detect({room,action,busy}:Props){
-  const {hand}=room.story!
+function Detect({room,action,busy,marks}:Props&{marks:number[]}){
+  const {hand,words}=room.story!
   const locked=room.answer!==undefined
   const last=hand?.choices.length
+  const note=marks.map(i=>words[i]).find(w=>w?.id===hand?.author)
   return <>
     <span className="story-label"><EyeOff/>Find the secret</span>
     <h1>{hand?'Which word was '+nameOf(room,hand.author)+' hiding?':'Can you spot the secret words?'}</h1>
@@ -105,18 +116,20 @@ function Detect({room,action,busy}:Props){
       </button>)}
     </div>
     <p className="story-next" role="status">{locked?'Guess locked. Waiting for the room.':
+      note?'You marked “'+note.text+'”. Tap your guess to lock it in.':
       last===1?'Only one word made it in. Was it the secret?':'Their words are underlined. The secret might be missing.'}</p></>:
       <p className="story-next">{room.me==='host'?'Pick a word on your phone. The writer may have left it out.':'Watch for the rest of the guesses.'}</p>}
   </>
 }
 
-function Report({room}:{room:Room}){
+function Report({room,marks}:{room:Room;marks:number[]}){
   const {words,report=[]}=room.story!
   const [copy,setCopy]=useState<'ready'|'copied'|'select'>('ready')
   const played=report.filter(line=>line.played)
   const read=report.find(line=>line.readers.some(reader=>reader.id===room.me))
   const guess=read?.readers.find(reader=>reader.id===room.me)
   const own=report.find(line=>line.author===room.me)
+  const spotted=marks.filter(i=>report.some(line=>line.author===words[i]?.id&&line.target===bare(words[i].text)))
   const names=room.me==='host'?report:[...report].sort((a,b)=>Number(b===own)-Number(a===own)||Number(b===read)-Number(a===read))
   const {visible,index,pages}=useDisplayPages(room,names,4,3900)
   const limit=room.me==='host'?visible.length:4
@@ -134,6 +147,7 @@ function Report({room}:{room:Room}){
     <h1>{played.length} of {report.length} secrets made it in</h1>
     <Transcript room={room}/>
     {guess&&<p className="story-next">{guess.hit?'You called it!':'You guessed '+(guess.pick?'“'+guess.pick+'”':'none')+'.'} {nameOf(room,read!.author)} {read!.played?'used':'left out'} “{read!.target}”.</p>}
+    {!!marks.length&&<p className="story-notes">Your private marks · {spotted.length} of {marks.length} correct</p>}
     {rows(visible.slice(0,limit))}
     {visible.length>limit&&<details><summary>More secrets</summary>{rows(visible.slice(limit))}</details>}
     {!room.display&&!room.practice&&!!words.length&&<button className="story-copy" onClick={async event=>{
@@ -148,7 +162,14 @@ function Report({room}:{room:Room}){
 
 export default function OneWordStory(props:Props){
   const {room}=props
+  const [marks,mark]=useState<number[]>([])
+  function toggle(index:number){
+    const {words}=room.story!
+    mark(saved=>saved.includes(index)?saved.filter(i=>i!==index):
+      [...saved.filter(i=>words[i]?.id!==words[index].id),index])
+  }
   return <section className="one-story">
-    {room.phase==='reveal'?<Report room={room}/>:room.stage==='compose'?<Compose {...props}/>:<Detect {...props}/>}
+    {room.phase==='reveal'?<Report room={room} marks={marks}/>:room.stage==='compose'?
+      <Compose {...props} notes={{marks,toggle}}/>:<Detect {...props} marks={marks}/>}
   </section>
 }

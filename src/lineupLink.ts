@@ -2,9 +2,10 @@ import {isFamilyGame,isFamilyTopic} from '../shared/family.mjs'
 import {paceOptions} from '../shared/timing.mjs'
 import {categoryGames,gameIds,games} from './games'
 import {presetLabel,publicTopics,type LaunchOptions} from './discovery'
-import {MAX} from './lineups'
 import type {Difficulty,Game,Room} from './protocol'
 
+// A new room holds a first game plus six games in the queue.
+export const MAX=6
 export type Preset=Pick<LaunchOptions,'difficulty'|'topics'|'randomCategory'|'rounds'|'pace'>
 export type SharedLineup={ids:Game[];family:boolean;preset:Preset}
 const levels:Difficulty[]=['easy','medium','hard','mixed','adaptive']
@@ -60,6 +61,20 @@ export function lineupPath({ids,family,preset}:SharedLineup){
   for(const name of preset.topics??[])params.append('topic',name)
   const hash='#'+params.toString()
   return parseLineup(hash)?'/'+hash:undefined
+}
+
+// Restore only public setup choices. A saved copy from another build may
+// have a stale topic or game. Never silently start it with different rules.
+export function restorePlan(ids:Game[],family:boolean,preset:Preset={}):SharedLineup|undefined{
+  if(!Array.isArray(ids)||typeof family!=='boolean'||!preset||typeof preset!=='object'||Array.isArray(preset))return
+  if(Object.keys(preset).some(key=>!['topics','randomCategory','difficulty','rounds','pace'].includes(key)))return
+  if(preset.topics!==undefined&&(!Array.isArray(preset.topics)||!preset.topics.every(t=>typeof t==='string')))return
+  if(preset.randomCategory!==undefined&&typeof preset.randomCategory!=='boolean')return
+  if(preset.difficulty!==undefined&&!isLevel(preset.difficulty))return
+  if(preset.rounds!==undefined&&(!Number.isInteger(preset.rounds)||preset.rounds<1))return
+  if(preset.pace!==undefined&&(!Number.isFinite(preset.pace)||preset.pace<=0))return
+  const path=lineupPath({ids,family,preset})
+  return path&&parseLineup(path.slice(1))||undefined
 }
 
 export function parseLineup(hash:string):SharedLineup|null|undefined{

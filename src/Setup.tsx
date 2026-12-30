@@ -146,7 +146,7 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       debate:game==='dilemma'?debate:undefined,
       playoffs:game==='punchline'?playoffs:undefined,
       teamRelay:game==='flip'?teamRelay:undefined,
-      accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},()=>{dropDraft(game);close()})
+      accuracyOnly:hasSpeedBonus(game)?accuracyOnly:undefined},()=>{if(selected!==undefined)dropDraft(game);close()})
   }
   // A stray tap outside shouldn't throw away a pack someone just picked.
   const now=JSON.stringify([rounds,turns,columns,pace,accuracyOnly,difficulty,closeWords,selection,selected,reshuffle,
@@ -249,7 +249,8 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
         {game==='quiz'&&pack?.mode==='only'&&usable<rounds&&
           <p className="fresh-cards">The game will end after {usable===1?'one round':usable+' rounds'} to avoid repeating questions.</p>}
         {friendGames.includes(game)&&deck&&!topics.length&&pack?.mode!=='only'&&<p className="fresh-cards">
-          {deck.fresh.toLocaleString()} of {deck.size.toLocaleString()} {room.family?'family':'built-in'} prompts unseen on this device.
+          {deck.fresh!==deck.size&&deck.fresh.toLocaleString()+' of '}
+          {deck.size.toLocaleString()} {room.family?'family':'built-in'} prompts {deck.fresh===deck.size?'ready to play.':'new to the host.'}
           {deck.fresh<needed&&' The deck reshuffles after the last one.'}
         </p>}
       </fieldset>

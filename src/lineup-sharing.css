@@ -20,6 +20,10 @@
   margin:0;padding:0 2px;font-size:14px;min-height:44px;gap:7px;font-weight:550
 }
 .plan-options .share-order{color:var(--light)}
+.shared-lineup .reset-order,.history-lineup.text-button{min-height:44px;gap:7px;color:var(--lime);font-size:14px;margin-right:12px}
+.history-lineup.text-button svg{width:17px;height:17px}
+.saved-orders>p{font-size:14px;color:var(--text);margin-block:10px}
+.saved-orders small{overflow-wrap:anywhere}
 .saved-orders{margin-top:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
 .saved-orders h2{font-size:clamp(21px,1.66vw,26px);font-weight:730;margin-bottom:12px}
 .saved-orders>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}

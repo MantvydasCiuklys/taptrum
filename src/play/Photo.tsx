@@ -1,13 +1,16 @@
 import {useEffect,useRef,useState} from 'react'
-import {Camera,CheckCircle2,ChevronLeft,ChevronRight,Crown,EyeOff,Images,LockKeyhole,Send,Users,X} from 'lucide-react'
+import {Camera,CheckCircle2,ChevronLeft,ChevronRight,Crown,EyeOff,Images,LockKeyhole,Send,Tv,Users,X} from 'lucide-react'
+import type {Socket} from 'socket.io-client'
 import {Modal,ModalTitle} from '../Dialog'
 import {Face,type Props} from '../players'
 import {Prompt,Hint} from './controls'
 import {Responses} from './Responses'
+import {useScreenCue} from './useScreenCue'
 import PhotoCover from './PhotoCover'
 import './photo.css'
 
 const jpegPrefix='data:image/jpeg;base64,'
+type LiveProps=Props & {socket?:Socket}
 
 // Some canvas encoders add their own EXIF block. Discard these extra
 // headers before previewing. Keep JFIF, ICC and Adobe color information.
@@ -115,7 +118,7 @@ function PickPhoto({room,action,busy}:Props){
   </section>
 }
 
-function Gallery({room,action,busy}:Props){
+function Gallery({room,action,busy,socket}:LiveProps){
   const [opened,open]=useState<number>()
   const swipe=useRef<{x:number;y:number;id:number}|null>(null)
   const reveal=room.phase==='reveal'
@@ -123,6 +126,12 @@ function Gallery({room,action,busy}:Props){
   const entries=room.photo?.entries??[]
   const mine=host?undefined:room.photo?.mine
   const count=entries.length
+  const {selection,show,canCast}=useScreenCue(room,socket,count)
+  // A host must explicitly choose each photo. Swiping, closing or using
+  // the arrows returns the TV to the ballot without casting the next one.
+  useEffect(()=>{
+    if(canCast&&selection&&opened!==selection.index)show(-1)
+  },[canCast,selection,opened,show])
   useEffect(()=>{
     if(opened===undefined||count<2||room.pausedMs)return
     function move(event:KeyboardEvent){
@@ -143,8 +152,17 @@ function Gallery({room,action,busy}:Props){
   const vote=(value:number|'pass')=>action({type:'answer',round:room.round,stage:'vote',value},()=>open(undefined))
   const caption=reveal?(highest?tied?'A tie for first':'The room’s favorite':'The photographers'):'Which photo fits best?'
   if(!count)return <><Prompt title={room.prompt} caption="Photo Finish"/><Hint label="No photos this round. Try the next prompt."/></>
+  if(room.display&&selection&&!room.pausedMs&&entries[selection.index]){
+    const photo=entries[selection.index]
+    const owner=reveal&&room.players.find(p=>p.id===photo.author)
+    return <section className="photo-feature" aria-live="polite">
+      <Prompt title={room.prompt} caption={'Photo '+(selection.index+1)+' of '+count+(owner?' · '+owner.name:'')}/>
+      <img src={photo.src} alt={'Photo '+(selection.index+1)} draggable={false}/>
+    </section>
+  }
   const active=opened!==undefined?entries[opened]:undefined
-  const hint=onlyMine?'Yours was the only photo. The others can still vote.':room.answer==='pass'?'You passed on voting.':
+  const hint=canCast?'Vote on phones. Open a photo, then tap Show on TV.':
+    onlyMine?'Yours was the only photo. The others can still vote.':room.answer==='pass'?'You passed on voting.':
     room.answer!==undefined?'Vote locked in':host?'Vote on your phone. Names appear after voting.':'Tap a photo to see it full size and vote.'
   return <section className="photo-gallery">
     <Prompt title={room.prompt} caption={caption}/>
@@ -155,7 +173,7 @@ function Gallery({room,action,busy}:Props){
         const picked=i===room.answer
         const owner=reveal&&room.players.find(p=>p.id===author)
         return <button key={i} className={'photo-tile'+(winner?' best':'')+(picked?' picked':'')}
-          disabled={host} onClick={()=>open(i)}>
+          disabled={room.display||(host&&room.practice)} onClick={()=>open(i)}>
           <img alt={'Photo '+(i+1)} src={src} draggable={false}/>
           <span className="photo-label">
             {owner?<Face player={owner} small/>:<b>{i===mine?'Yours':'#'+(i+1)}</b>}
@@ -186,7 +204,9 @@ function Gallery({room,action,busy}:Props){
         }}/>
       <div className="photo-flip">
         {count>1&&<button className="secondary" aria-label="Previous photo" onClick={()=>open((opened+count-1)%count)}><ChevronLeft/></button>}
-        {canVote&&opened!==mine?<button className="primary" disabled={busy} onClick={()=>vote(opened)}>Vote for #{opened+1}</button>:
+        {canCast?<button className={selection?'secondary photo-stop':'primary'} onClick={()=>show(selection?-1:opened)}>
+          <Tv/>{selection?'Stop showing':'Show #'+(opened+1)+' on TV'}
+        </button>:canVote&&opened!==mine?<button className="primary" disabled={busy} onClick={()=>vote(opened)}>Vote for #{opened+1}</button>:
           <span>{reveal?room.players.find(p=>p.id===active.author)?.name:opened===mine?'Your photo':room.answer===opened?'Your vote':'Photo #'+(opened+1)}</span>}
         {count>1&&<button className="secondary" aria-label="Next photo" onClick={()=>open((opened+1)%count)}><ChevronRight/></button>}
       </div>
@@ -194,9 +214,9 @@ function Gallery({room,action,busy}:Props){
   </section>
 }
 
-export default function Photo(props:Props){
+export default function Photo(props:LiveProps){
   const {room}=props
-  if(room.stage!=='write'||room.phase==='reveal')return <Gallery key={room.phase} {...props}/>
+  if(room.stage!=='write'||room.phase==='reveal')return <Gallery key={[room.gameInstance,room.round,room.phase].join('.')} {...props}/>
   const host=room.me==='host'
   return <section className="photo-round">
     <Prompt title={room.prompt} caption="Find a photo"/>

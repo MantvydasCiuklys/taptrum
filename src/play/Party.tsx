@@ -90,7 +90,7 @@ function Write({room,action,busy}:Props){
       e.preventDefault()
       send()
     }}>
-      <p>{fact?'Leave out your name. Nothing is shared until you tap Send.':help+' If time runs out, we send what you have.'}</p>
+      <p>{fact?'Leave out your name. Nothing is shared until you tap Send.':'The room votes next. When time runs out, we send what you have.'}</p>
       {fact&&<FactIdea/>}
       <textarea {...pair?returnMovesOn:fact?returnCloses:returnSends} value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))} rows={3}
         aria-label={fact?'Your fact':'Your reply'} maxLength={max} autoComplete="off"

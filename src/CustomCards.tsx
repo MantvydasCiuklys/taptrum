@@ -7,10 +7,12 @@ import {
 import {customGames, customLimits as max, friendGames} from '../shared/custom.mjs'
 import {pastedQuiz,pastedSecrets} from '../shared/paste.mjs'
 import {games} from './games'
+import {closeOnBack} from './backButton'
+import PackReview,{type PackReviewInfo} from './PackReview'
 import type {Game} from './protocol'
 import {
-  blankCard, CardError, downloadPack, dropDraft, examples, importPack, keepDraft, makePack, readDraft, readLibrary, writeLibrary,
-  type CustomCard, type CustomPack, type FullPack, type QuizCard, type SavedPack, type SecretCard,
+  blankCard, CardError, dropDraft, examples, importPack, keepDraft, makePack, packWarning, readDraft, readLibrary, savedCopy, writeLibrary,
+  type CustomCard, type CustomPack, type FullPack, type PreparedPack, type QuizCard, type SavedPack, type SecretCard,
 } from './customData'
 import './custom.css'
 
@@ -105,13 +107,15 @@ const isBlank=(card:CustomCard)=>typeof card!=='string'&&('question' in card
 type View='edit'|'saved'|'save'|'paste'
 type Confirmation={title:string;detail:string;label:string;run:()=>void}
 
-function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {close:()=>void}){
+export function PackEditor({game,value,needed,busy,onChange,close,closeWords,host,startSaved,incoming}:Omit<Props,'onChange'> & {
+  close:()=>void;onChange?:Props['onChange'];host?:(pack:PreparedPack,playHere:boolean)=>void;startSaved?:boolean;incoming?:SavedPack
+}){
   const dialog=useRef<HTMLDialogElement>(null)
   const title=useRef<HTMLHeadingElement>(null)
   const file=useRef<HTMLInputElement>(null)
   const heading=useId()
-  const [view,setView]=useState<View>('edit')
   const [confirm,ask]=useState<Confirmation>()
+  const [review,preview]=useState<PackReviewInfo|undefined>(incoming?{kind:'import',pack:incoming}:undefined)
   const [saved,setSaved]=useState(()=>readLibrary(game))
   const [name,setName]=useState('')
   const [source,follow]=useState('')
@@ -122,6 +126,8 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
     return found&&JSON.stringify(found.text?lines(found.text):found.list)===JSON.stringify(value?.cards)?undefined:found
   })
   const [notice,setNotice]=useState(draft?'Your unfinished cards are back.':'')
+  const [view,setView]=useState<View>(startSaved&&!draft&&saved.length?'saved':'edit')
+  const warning=view==='saved'?packWarning(game):undefined
   const [dirty,setDirty]=useState(!!draft)
   const [index,select]=useState(draft?.index??0)
   const [mode,setMode]=useState(draft?.mode??value?.mode??'mix')
@@ -141,16 +147,20 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
     mode==='mix'?friendGames.includes(game)?
       'Alternate with built-in cards. When your pack runs out, built-in cards fill the remaining rounds.':
       'Your cards alternate with built-in cards.':'Only the cards in this pack will appear.'
-  const titleText=confirm?.title??(view==='save'?'Save pack':view==='saved'?'Saved packs':view==='paste'?'Paste a list':'Custom pack')
+  const titleText=confirm?.title??(review?review.kind==='download'?'Download pack':review.kind==='import'?'Review import':'Review pack':
+    view==='save'?'Save pack':view==='saved'?'Saved packs':view==='paste'?'Paste a list':'Custom pack')
 
   useLayoutEffect(()=>{
     const node=dialog.current!
     node.showModal()
     return ()=>node.close()
   },[])
+  const latest=useRef(dismiss)
+  latest.current=dismiss
+  useLayoutEffect(()=>closeOnBack(()=>latest.current()),[])
   useEffect(()=>{
     if(view!=='save' || confirm)title.current?.focus({preventScroll:true})
-  },[view,confirm])
+  },[view,confirm,review])
 
   useEffect(()=>{
     if(dirty)keepDraft(game,{mode,list,text,index})
@@ -165,6 +175,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
   }
   function dismiss() {
     if(confirm)return ask(undefined)
+    if(review)return preview(undefined)
     if(view!=='edit')return navigate('edit')
     const list=!!pasted.trim()
     if(!dirty&&!list)return close()
@@ -204,13 +215,13 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
     ask({title:'Delete card '+(index+1)+'?',detail:'This removes it from the pack you’re editing.',
       label:'Delete',run:discard})
   }
-  function open(pack:FullPack, imported=false) {
+  function open(pack:SavedPack, imported=false) {
     function replace(){
+      preview(undefined)
       if(single)setText(pack.cards.join('\n'))
       else setList(pack.cards)
       if(!imported)dropDraft(game)
-      const from=imported?'':(pack as SavedPack).name
-      follow(from);setName(from)
+      follow(imported?'':pack.name);setName(pack.name)
       select(0);setMode(pack.mode);setDirty(imported);navigate('edit')
       if(imported)setNotice('Imported. Save a copy to keep it on this device.')
     }
@@ -219,18 +230,18 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
       label:'Replace',run:replace})
   }
   function save() {
-    const clean=name.normalize('NFKC').trim().replace(/\s+/gu,' ')
+    const clean=name.normalize('NFKC').replace(/[\p{Cc}\p{Cf}]/gu,'').trim().replace(/\s+/gu,' ')
     if(!clean)return setError('Enter a pack name.')
     const library=readLibrary(game)
     const older=library.find(pack=>pack.name.toLowerCase()===clean.toLowerCase())
     const write=()=>checked(pack=>{
-      const next=[{...pack,game,name:clean},...library.filter(saved=>saved!==older)]
+      const next=[savedCopy(game,clean,pack,older),...library.filter(saved=>saved!==older)]
       writeLibrary(game,next)
       dropDraft(game)
       setSaved(next);setDirty(false);setName(clean);follow(clean);navigate('edit')
-      setNotice((older?'Updated':'Saved')+' on this device. Choose Use pack to play it.')
+      setNotice((older?'Updated':'Saved')+' on this device. '+(host?'Ready to review when you are.':'Choose Use pack to play it.'))
     })
-    if(!older||older.name===source)return write()
+    if(!older||older.name===source&&JSON.stringify(older)===JSON.stringify(saved.find(pack=>pack.name===source)))return write()
     ask({title:'Replace “'+older.name+'”?',detail:'You already have a pack with this name. Its '+countText(older.count)+' will be replaced.',label:'Replace',run:write})
   }
   function forget(pack:SavedPack) {
@@ -249,28 +260,35 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
       const room=max.cards-kept.length
       if(found.length>room)return setError('A pack holds '+max.cards+' cards. There’s room for '+room+' more, and this list has '+found.length+'.')
       const {cards:added}=makePack(game,mode,found)
+      makePack(game,mode,[...kept,...added])
       setList([...kept,...added]);select(kept.length);setPasted('');setDirty(true);navigate('edit')
-      setNotice(countText(added.length)+' added. Check '+(added.length===1?'it':'them')+' here, then choose Use pack.')
+      setNotice(countText(added.length)+' added. Check '+(added.length===1?'it':'them')+' here before playing.')
     } catch(err) {setError((err as Error).message)}
   }
   async function load(selected:File){
-    try {open(await importPack(game,selected),true)}
+    try {preview({kind:'import',pack:await importPack(game,selected)})}
     catch(err) {setError((err as Error).message)}
+  }
+  function submit(pack:FullPack){
+    if(!host)return onChange?.(pack)
+    const copy=readLibrary(game).find(saved=>saved.name===source&&saved.mode===pack.mode&&
+      JSON.stringify(saved.cards)===JSON.stringify(pack.cards))
+    preview({kind:'host',pack:{...pack,game,name:copy?.name??''},saved:copy})
   }
 
   return createPortal(<dialog className="pack-editor" ref={dialog} aria-labelledby={heading}
     onCancel={e=>{e.preventDefault();e.stopPropagation();dismiss()}}
     onClick={e=>{if(e.target===dialog.current)dismiss()}}>
     <div className="pack-head">
-      {view!=='edit'&&!confirm&&<button className="icon" aria-label="Back to editor" onClick={dismiss}><ArrowLeft/></button>}
+      {(view!=='edit'||review)&&!confirm&&<button className="icon" aria-label={review&&view==='saved'?'Back to saved packs':'Back to editor'} onClick={dismiss}><ArrowLeft/></button>}
       <div>
         <span>{games[game].title}</span>
         <h2 tabIndex={-1} ref={title} id={heading}>{titleText}</h2>
       </div>
-      {view==='edit'&&!confirm&&<button className="text-button pack-saved" onClick={()=>navigate('saved')}>
+      {view==='edit'&&!review&&!confirm&&<button className="text-button pack-saved" onClick={()=>navigate('saved')}>
         <FolderOpen aria-hidden="true"/>Saved{saved.length?' ('+saved.length+')':''}
       </button>}
-      {view==='edit'&&!confirm&&<button className="icon" aria-label="Close custom pack" onClick={dismiss}><X/></button>}
+      {view==='edit'&&!review&&!confirm&&<button className="icon" aria-label="Close custom pack" onClick={dismiss}><X/></button>}
     </div>
     {confirm?<div className="pack-content">
       <p>{confirm.detail}</p>
@@ -278,8 +296,10 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
         <button className="secondary" onClick={dismiss}>Cancel</button>
         <button className="primary" onClick={()=>{ask(undefined);confirm.run()}}>{confirm.label}</button>
       </div>
-    </div>:view==='edit'?<>
+    </div>:review?<PackReview review={review} busy={busy} back={dismiss} host={host} open={pack=>open(pack,true)}
+      edit={i=>{select(i);preview(undefined)}}/>:view==='edit'?<>
       <div className="pack-content pack-form">
+        {host&&<p>{source?'Editing “'+source+'”. ':''}Cards stay on this device until you create a room or download a file.</p>}
         {value&&!value.cards&&<p>Only the creator can edit the current pack. Using this one replaces it.</p>}
         {single?<label className="pack-field">
           <span>{examples[game as keyof typeof examples][0]}<small>{cards.length} / {max.cards}</small></span>
@@ -311,7 +331,7 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
         {error?<p role="alert">{error}</p>:notice&&<p role="status">{notice}</p>}
         <div>
           <button className="text-button" onClick={()=>checked(()=>navigate('save'))}><Bookmark/>{source?'Save changes':'Save a copy'}</button>
-          <button className="primary" disabled={busy} onClick={()=>checked(onChange)}>Use pack</button>
+          <button className="primary" disabled={busy} onClick={()=>checked(submit)}>{host?'Review pack':'Use pack'}</button>
         </div>
       </div>
     </>:view==='save'?<form className="pack-content" onSubmit={e=>{e.preventDefault();save()}}>
@@ -331,12 +351,15 @@ function PackEditor({game,value,needed,busy,onChange,close,closeWords}:Props & {
       <button className="primary" type="submit" disabled={!pasted.trim()}><Plus/>Add to pack</button>
     </form>:<div className="pack-content">
       <p>{saved.length?'Saved in this browser for '+games[game].title+'.':'No saved packs for this game yet. Create a pack and choose Save a copy to keep it here.'}</p>
+      {warning&&<p role="status">{warning}</p>}
+      {host&&!dirty&&!source&&<button className="secondary" onClick={dismiss}><Plus/>Create a new pack</button>}
       {saved.map(pack=><div key={pack.name} className="pack-item">
         <button onClick={()=>open(pack)}>
           <span>{pack.name}</span>
-          <small>{countText(pack.count)} · {pack.mode==='mix'?'Mixed':'Custom only'}</small>
+          <small>{countText(pack.count)} · {pack.mode==='mix'?'Mixed':'Custom only'}
+            {host&&!!pack.used?.length&&(pack.used.length===pack.count?' · Complete':' · '+(pack.count-pack.used.length)+' unseen')}</small>
         </button>
-        <button className="icon" aria-label={'Download '+pack.name+' as JSON'} title="Download JSON" onClick={()=>downloadPack(pack)}><Download/></button>
+        <button className="icon" aria-label={'Download '+pack.name+' as JSON'} title="Download JSON" onClick={()=>preview({kind:'download',pack})}><Download/></button>
         <button className="icon" aria-label={'Delete '+pack.name} title="Delete pack" onClick={()=>forget(pack)}><Trash2/></button>
       </div>)}
       <input type="file" ref={file} hidden accept=".json,application/json" onChange={e=>{

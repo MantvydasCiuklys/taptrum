@@ -1,8 +1,9 @@
 import {memo,useEffect,useMemo,useState} from 'react'
-import {CheckCircle2,ChevronRight,Crown,Grid2x2,Mic,Play,RotateCcw,Send,Square,Undo2,Users,Volume2,X} from 'lucide-react'
+import {CheckCircle2,Crown,Grid2x2,Mic,Play,RotateCcw,Send,Square,Undo2,Users,Volume2,X} from 'lucide-react'
 import type {Socket} from 'socket.io-client'
 import type {Room} from '../protocol'
 import {Face,type Props} from '../players'
+import * as sound from '../sound'
 import {Prompt,Hint} from './controls'
 import {Responses} from './Responses'
 import {banks,compose,effects,sampleRate,transform,waveform,type Effect,type Pad} from './boothAudio'
@@ -25,12 +26,12 @@ const Wave=memo(function Wave({clip,active}:{clip:string;active:boolean}){
 
 function Recorder({room,action,busy}:Props){
   const [mixing,mix]=useState(!!room.practice)
-  const [bank,select]=useState(0)
+  const [bank,select]=useState(Math.max(0,room.round-1)%banks.length)
   const {name,pads}=banks[bank]
   const [sequence,arrange]=useState<Pad[]>([])
   const [take,save]=useState('')
   const [effect,apply]=useState<Effect>('Original')
-  const {playing,play,stop,meter,record,finish,problem}=useBooth(!!room.pausedMs)
+  const {playing,play,stop,meter,record,finish,problem,enabled}=useBooth(!!room.pausedMs)
   const raw=useMemo(()=>mixing?compose(sequence):take,[mixing,sequence,take])
   const clip=useMemo(()=>raw?transform(raw,effect):'',[raw,effect])
   function send(value:string){
@@ -62,15 +63,15 @@ function Recorder({room,action,busy}:Props){
       <button className="text-button" onClick={stop}>Cancel</button>
     </div>:mixing?<div className="booth-deck">
       <div className="booth-sequence">
-        <button className="booth-bank" onClick={()=>select((bank+1)%banks.length)}
-          aria-label={'Next sound bank. '+name+', '+(bank+1)+' of '+banks.length} title="Next sound bank">
-          {name}<ChevronRight/>
-        </button>
-        <strong aria-live="polite">{sequence.length?sequence.join(' · '):'Tap up to five sounds'}</strong>
+        <div role="group" aria-label="Sound bank" className="booth-banks">
+          {banks.map((entry,i)=><button className="booth-bank" key={entry.name} aria-pressed={bank===i}
+            onClick={()=>select(i)}>{entry.name}</button>)}
+        </div>
         <button className="icon" disabled={!sequence.length} onClick={()=>change()} aria-label="Undo last sound"><Undo2/></button>
       </div>
       <div className="booth-pads" role="group" aria-label={name+' sound pads'}>{pads.map(pad=>
         <button key={pad} disabled={sequence.length>=5} onClick={()=>change(pad)}>{pad}</button>)}</div>
+      <strong className="booth-order" aria-live="polite">{sequence.length?sequence.join(' · '):'Tap up to five sounds'}</strong>
     </div>:!take?<div className="booth-start">
       {access?<><p>Record a sound for this scene. Listen back before sharing.</p>
         <button className="primary" disabled={busy} onClick={()=>record(save)}><Mic/>Record 3 seconds</button>
@@ -80,15 +81,19 @@ function Recorder({room,action,busy}:Props){
     {problem&&<p className="form-error" role="alert">{problem}</p>}
     {!meter&&clip&&<>
       <div className="booth-monitor">
-        <button className="booth-monitor-play" onClick={()=>playing===0?stop():play([clip])}>
-          {playing===0?<><Square/>Stop</>:<><Play/>Preview</>}
+        <button className="booth-monitor-play" onClick={()=>{
+          if(!enabled)sound.toggle()
+          else if(playing===0)stop()
+          else void play([clip])
+        }}>
+          {!enabled?<><Volume2/>Enable sound</>:playing===0?<><Square/>Stop</>:<><Play/>Preview</>}
           <Wave key={effect} clip={clip} active={playing===0}/>
         </button>
         <div className="booth-fx" role="group" aria-label="Sound effect">
           {effects.map(fx=><button key={fx} aria-pressed={fx===effect} onClick={()=>{apply(fx);void play([transform(raw,fx)])}}>{fx}</button>)}
         </div>
       </div>
-      <p className="booth-consent">{room.practice?'This sample stays in practice.':'Only share sounds you have permission to use. The room can hear your clip. Your name appears after voting.'}</p>
+      <p className="booth-consent">{room.practice?'This sample stays in practice.':'Share only with permission. Everyone hears your clip. Names appear after voting.'}</p>
       <button className="primary" onClick={()=>send(clip)} disabled={busy}><Send/>{room.practice?'Share sample':'Share with room'}</button>
     </>}
     {!meter&&<div className="booth-actions">
@@ -126,7 +131,7 @@ function usePlayhead(room:Room,socket:Socket|undefined,playing?:number){
 
 function Ballot({room,busy,action,socket}:LiveProps){
   const {media,retry}=useAlbum(room,socket)
-  const {playing,play,stop,problem}=useBooth(!!room.pausedMs)
+  const {playing,play,stop,problem,enabled}=useBooth(!!room.pausedMs)
   const listening=usePlayhead(room,socket,playing)
   const {entries,mine,samples}=room.booth!
   const clips=samples??media
@@ -147,6 +152,7 @@ function Ballot({room,busy,action,socket}:LiveProps){
   return <div className="booth-ballot">
     <div className="booth-transport">
       {room.display?<span><Volume2/>{listening==null?'Listen on the host’s device':'Playing clip '+(listening+1)}</span>:
+        !enabled?<button className="secondary" onClick={()=>sound.toggle()}><Volume2/>Enable sound</button>:
         <button className="secondary" onClick={()=>playing!=null?stop():play(clips)}>
           {playing!=null?<><Square/>Stop · Clip {playing+1}</>:<><Play/>Play all</>}
         </button>}
@@ -159,8 +165,8 @@ function Ballot({room,busy,action,socket}:LiveProps){
         const best=reveal&&high>0&&votes===high
         const picked=room.answer===i
         return <div key={i} className={'booth-entry'+(listening===i?' listening':'')+(best?' best':'')+(picked?' picked':'')}>
-          <button className="booth-listen" disabled={room.display}
-            aria-label={(playing===i?'Stop':'Play')+' clip '+(i+1)}
+          <button className="booth-listen" disabled={room.display||!enabled}
+            aria-label={(playing===i?'Stop':'Play')+' clip '+(i+1)+(owner?' by '+owner.name:'')}
             onClick={()=>playing===i?stop():play([clips[i]],i)}>
             <span className="booth-number">{i+1}</span>
             {!room.display&&(playing===i?<Square/>:<Play/>)}

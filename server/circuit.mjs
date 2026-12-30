@@ -1,67 +1,109 @@
-import {circuitWords as words} from './decks/circuit.mjs'
-import {shuffle,randomInt} from './deal.mjs'
-import {check} from './validation.mjs'
+import { circuitWords as words } from './decks/circuit.mjs'
+import { shuffle, randomInt } from './deal.mjs'
+import { check } from './validation.mjs'
 
-// A tile is a directed edge between the two letters on its ends. Build
-// three loops from one shared letter so the whole board is always solvable
-// from any start tile, while the connecting choices can differ by player.
-const edges=new Map()
-const adjacency=new Map()
-for(const [i,word] of words.entries()){
-  const start=word[0],end=word.at(-1)
-  if(!edges.has(start+end))edges.set(start+end,[])
-  edges.get(start+end).push(i)
-  if(!adjacency.has(start))adjacency.set(start,new Set())
-  adjacency.get(start).add(end)
+// Each word connects its first letter to its last. Splice smaller loops
+// into a closed path so that any of its nine words can be the start.
+const edges = new Map()
+for (const [i, word] of words.entries()) {
+  const pair = word[0] + word.at(-1)
+  if (!edges.has(pair)) edges.set(pair, [])
+  edges.get(pair).push(i)
 }
 
-const plans=[]
-for(const [anchor,first] of adjacency) {
-  const loops=[]
-  for(const a of first){
-    if(a===anchor)continue
-    for(const b of adjacency.get(a)??[]){
-      if(b===anchor||b===a||!edges.has(b+anchor))continue
-      loops.push([anchor+a,a+b,b+anchor])
+// Find cycles of one to four letters. Include self-links (like "arena")
+// and words that need a longer route to get back to their first letter.
+function buildPlans() {
+  const next = new Map()
+  const loops = new Map()
+  for (const [a,b] of edges.keys()) {
+    if (!next.has(a)) next.set(a, [])
+    next.get(a).push(b)
+  }
+  for (const start of next.keys()) {
+    const bySize = [[], [], [], [], []]
+    function visit(path) {
+      const last = path.at(-1)
+      if (edges.has(last + start)) {
+        const pairs = [...path].map((c, i) => c + (path[i+1] ?? start))
+        bySize[path.length].push(pairs)
+      }
+      if (path.length < 4) {
+        for (const letter of next.get(last) ?? []) if (!path.includes(letter)) visit(path + letter)
+      }
+    }
+    visit(start)
+    loops.set(start, bySize)
+  }
+
+  // A few alternatives for every starting loop. Change the junctions as
+  // well as the letters, and keep pairs distinct to avoid duplicate words.
+  function splice(path, size, start) {
+    for (let step = 0; step < path.length; step++) {
+      const at = (start + step) % path.length
+      const candidates = loops.get(path[at][0])[size]
+      for (let i = 0; i < candidates.length; i++) {
+        const loop = candidates[(start * 17 + i) % candidates.length]
+        if (loop.some(pair => path.includes(pair))) continue
+        path.splice(at, 0, ...loop)
+        return
+      }
     }
   }
-  for(const firstLoop of loops){
-    const choices=loops.filter(entry=>!entry.some(pair=>firstLoop.includes(pair)))
-    if(choices.length<2)continue
-    for(const step of [1,3,7]){
-      const second=choices[step%choices.length]
-      const rest=choices.filter(entry=>!entry.some(pair=>second.includes(pair)))
-      if(!rest.length)continue
-      const third=rest[(step*3)%rest.length]
-      plans.push([...firstLoop,...second,...third])
+
+  // The lengths of the remaining loops must add up to nine minus the
+  // first loop's length. Four-letter loops are ten times as numerous as
+  // the others, so take a spread of them rather than biasing every board.
+  const tails = [[], [[4,4],[3,3,2]], [[3,4],[3,2,2]], [[3,3],[4,2],[3,2,1]], [[3,2],[4,1]]]
+  const plans = []
+  let cursor = 0
+  for (const bySize of loops.values()) {
+    for (const first of bySize.flat()) {
+      if (first.length === 4 && ++cursor % 11) continue
+      for (const sizes of tails[first.length]) {
+        const path = first.slice()
+        for (const size of sizes) splice(path, size, cursor++)
+        if (path.length === 9) plans.push(path)
+      }
     }
   }
+  return plans
 }
+
+let plans
 
 export function circuitDeal(room) {
-  const old=room.history?.circuit
-  const draws=old?.draws.slice()??Array(words.length).fill(0)
-  const recent=new Set(old?.recent)
-  let winner,cost=Infinity
-  const rank=i=>draws[i]+(recent.has(i)?12:0)
-  // Prefer paths that avoid recently seen tiles and give rarer words a turn.
-  for(let turn=0;turn<16;turn++){
-    const path=[]
-    let penalty=0
-    for(const pair of plans[randomInt(plans.length)]){
-      const bank=edges.get(pair)
-      const minimum=Math.min(...bank.map(rank))
-      const options=bank.filter(i=>rank(i)===minimum)
-      path.push(options[randomInt(options.length)])
-      penalty+=minimum
-    }
-    if(penalty<cost){winner=path;cost=penalty}
-    if(!cost)break
+  plans ??= buildPlans()
+  const old = room.history?.circuit
+  const draws = old?.draws.slice() ?? Array(words.length).fill(0)
+  const recent = new Set(old?.recent)
+  const rank = i => draws[i] + (recent.has(i) ? 12 : 0)
+  const costs = new Map()
+  function cost(pair) {
+    if (!costs.has(pair)) costs.set(pair, Math.min(...edges.get(pair).map(rank)))
+    return costs.get(pair)
   }
-  for(const i of winner)draws[i]++
-  room.history.circuit={draws,recent:[...(old?.recent??[]),...winner].slice(-54)}
-  const board=shuffle(winner)
-  return {words:board.map(i=>words[i]),example:winner.map(i=>board.indexOf(i)).join('')}
+  let winner, best = Infinity
+  // Prefer fresh words. Only pick the nine actual words once the plan is
+  // chosen, so a long history doesn't need a random draw per candidate tile.
+  for (let turn = 0; turn < 80; turn++) {
+    const path = plans[randomInt(plans.length)]
+    let penalty = 0
+    for (const pair of path) {
+      penalty += cost(pair)
+      if (penalty >= best) break
+    }
+    if (penalty < best) { winner = path; best = penalty }
+    if (!best) break
+  }
+  const ids = winner.map(pair => {
+    const options = edges.get(pair).filter(i => rank(i) === cost(pair))
+    return options[randomInt(options.length)]
+  })
+  for (const i of ids) draws[i]++
+  room.history.circuit = { draws, recent: [...(old?.recent ?? []), ...ids].slice(-54) }
+  const board = shuffle(ids)
+  return { words: board.map(i => words[i]), example: ids.map(i => board.indexOf(i)).join('') }
 }
 
 export function validatePath(card,value) {

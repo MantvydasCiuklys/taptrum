@@ -1,15 +1,15 @@
 import {useEffect,useState} from 'react'
 import {createPortal} from 'react-dom'
-import {ArrowUp,Bookmark,Check,ChevronRight,ExternalLink,Link2,Share2,ShieldCheck,X} from 'lucide-react'
+import {ArrowUp,Bookmark,Check,ChevronRight,ExternalLink,Link2,RotateCcw,Share2,ShieldCheck,X} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import {dismissLink} from './backButton'
 import {GameArt} from './GameArt'
 import {games} from './games'
 import {ShareLink} from './SharePreview'
-import {durationText,lengthOf,loadLists,MAX,saveLists,type Lineup} from './lineups'
+import {durationText,lengthOf,loadLists,MAX,saveLists,unavailableLists,type Lineup} from './lineups'
 import {fits,type Options} from './filters'
 import {isFamilyGame} from '../shared/family.mjs'
-import {currentPreset,describePreset,familyCompatible,lineupPath,parseLineup,type Preset} from './lineupLink'
+import {currentPreset,describePreset,familyCompatible,lineupPath,parseLineup,type Preset,type SharedLineup} from './lineupLink'
 import type {LaunchOptions} from './discovery'
 import type {Game,Room} from './protocol'
 import './lineup-sharing.css'
@@ -91,14 +91,16 @@ export function ShareLineup({room,ids,includeOption=false}:{room:Room;ids:Game[]
 
 const savedOrderEvent='taptrum-order-saved'
 
-function KeepOrder({ids}:{ids:Game[]}){
-  const order=ids.slice(-MAX)
+function KeepOrder({ids,family,preset}:SharedLineup){
+  const path=lineupPath({ids,family,preset})
+  const matches=(list:Lineup)=>lineupPath({ids:list.games,family:!!list.family,preset:list.preset??{}})===path
   const [error,setError]=useState(false)
-  const [saved,setSaved]=useState(()=>loadLists().some(list=>list.games.join()===order.join()))
+  const [saved,setSaved]=useState(()=>loadLists().some(matches))
+  if(!path)return null
   function save(){
-    const title=games[order[0]].title+(order.length>1?' + '+(order.length-1):'')
+    const title=games[ids[0]].title+(ids.length>1?' + '+(ids.length-1):'')
     const lists=loadLists()
-    const ok=lists.some(list=>list.games.join()===order.join())||saveLists([{title,games:order},...lists])
+    const ok=lists.some(matches)||saveLists([{title,games:ids,family,preset},...lists])
     if(ok)window.dispatchEvent(new Event(savedOrderEvent))
     setError(!ok)
     setSaved(ok)
@@ -106,7 +108,7 @@ function KeepOrder({ids}:{ids:Game[]}){
   return <>
     <button className="keep-order" disabled={saved} onClick={save} aria-live="polite">
       {saved?<Check/>:<Bookmark/>}
-      {saved?'Order saved on this device':ids.length>MAX?'Save the six upcoming games':'Save game order'}
+      {saved?'Order saved on this device':Object.keys(preset).length?'Save order & settings':'Save game order'}
     </button>
     {error&&<p role="alert">Couldn’t save on this device. Check your browser storage.</p>}
   </>
@@ -120,31 +122,60 @@ type StartPlan={
 
 // Discovery and in-room lineups share the same order store. Rearranging
 // a draft never edits the saved version. Only games go in a share link.
-export function PlanPreview({initial,title,players,family,busy,launch,close}:StartPlan&{
-  initial:Game[];title?:string;players:number;close:()=>void
+export function PlanPreview({initial,title,players,family,busy,launch,close,preset={},arrival,history}:Omit<StartPlan,'launch'>&{
+  initial:Game[];title?:string;players:number;close:()=>void;preset?:Preset;arrival?:boolean;launch?:StartPlan['launch'];history?:boolean
 }){
   const [ids,update]=useState(initial)
   const [sharing,share]=useState(false)
-  const path=lineupPath({ids,family,preset:{}})
+  const [settings,include]=useState(true)
+  const sameFirst=ids[0]===initial[0]
+  const selected=settings&&sameFirst?preset:{}
+  const path=lineupPath({ids,family,preset:selected})
+  const changed=initial.join()!==ids.join()
+  const excess=ids.length-MAX-1
   function start(playHere:boolean){
-    if(path&&!busy)launch(ids[0],{family,playHere,lineup:ids.slice(1)})
+    if(!path||busy||!launch)return
+    if(arrival)close()
+    launch(ids[0],{...selected,family,playHere,lineup:ids.slice(1)})
   }
   return createPortal(<Modal pinned close={close} className="shared-lineup plan-preview">
     <ModalTitle>{title||'Your lineup'}</ModalTitle>
-    <p>{players>0&&durationText(lengthOf(ids,players),'About ')+' for '+players+(players===1?' player.':' players.')}
-      {ids.length>1?' The first game opens in the lobby. The others wait in your queue.':' Change the settings in the lobby.'}</p>
+    {history?<p>Keep the game order in Saved for next time. Players, scores, settings and custom content stay out.</p>:
+      !launch?<p>You’re already in a room. Save this order or open it in a new tab to host separately.</p>:
+      <p>{players>0&&durationText(lengthOf(ids,players),'About ')+' for '+players+(players===1?' player.':' players.')}
+        {ids.length>1?' The first game opens in the lobby. The others wait in your queue.':' Change the settings in the lobby.'}</p>}
     <GameOrder ids={ids} family={family} update={update}/>
+    {excess>0&&<p role="status">A new room fits seven games. Remove {excess===1?'one game':excess+' games'} to save this order.</p>}
+    {excess>0&&<button className="reset-order text-button" onClick={()=>update(ids.slice(0,MAX+1))}>Keep the first seven</button>}
+    {changed&&<button className="reset-order text-button" onClick={()=>update(initial)}><RotateCcw/>Reset order</button>}
+    {sameFirst?<IncludeSettings preset={preset} value={settings} change={include}/>:
+      describePreset(preset)&&<p role="status">{games[initial[0]].title} is no longer first. This order uses default settings.</p>}
     <div className="plan-options">
-      <KeepOrder key={ids.join()} ids={ids}/>
+      <KeepOrder key={path} ids={ids} family={family} preset={selected}/>
       {path&&<button aria-haspopup="dialog" className="share-order" onClick={()=>share(true)}><Share2/>Share lineup</button>}
     </div>
     <div className="shared-actions">
-      <button className="secondary" disabled={!path||busy} onClick={()=>start(true)}>Host &amp; play</button>
-      <button className="primary" disabled={!path||busy} onClick={()=>start(false)}>Create room</button>
+      {history?<button className="secondary" onClick={close}>Done</button>:
+        launch?<><button className="secondary" disabled={!path||busy} onClick={()=>start(true)}>Host &amp; play</button>
+        <button className="primary" disabled={!path||busy} onClick={()=>start(false)}>Create room</button></>:
+        <a className="primary" href={path} target="_blank" rel="noopener noreferrer">Open separately<ExternalLink/></a>}
     </div>
     {sharing&&path&&<ShareLink path={path} close={()=>share(false)} title="Share lineup" card={{kind:'lineup',ids}}
-      message="Here’s a game night to try on Taptrum." help="Scan to preview the lineup and start a new room."/>}
+      message="Here’s a game night to try on Taptrum." help={describePreset(selected)?
+        'Includes the order and first game settings. No players, room code or custom cards.':
+        'Includes the game order. No players, room code or custom cards.'}/>}
   </Modal>,document.body)
+}
+
+export function HistoryLineup({ids,family}:{ids:Game[];family:boolean}){
+  const [open,show]=useState(false)
+  if(!ids.length)return null
+  if(ids.some(id=>!Object.hasOwn(games,id)))return <p>This night includes an unavailable game.</p>
+  if(family&&!ids.every(isFamilyGame))return <p>This order includes games outside Family mode.</p>
+  return <>
+    <button className="history-lineup text-button" aria-haspopup="dialog" onClick={()=>show(true)}><Bookmark/>Save as a lineup</button>
+    {open&&<PlanPreview initial={ids} family={family} title="Save as a lineup" players={0} busy={false} history close={()=>show(false)}/>}
+  </>
 }
 
 export function SavedOrders({family,busy,launch,hidden,filters}:StartPlan&{hidden:Game[];filters:Options}){
@@ -159,18 +190,21 @@ export function SavedOrders({family,busy,launch,hidden,filters}:StartPlan&{hidde
       window.removeEventListener('storage',update)
     }
   },[])
-  const eligible=lists.filter(item=>item.games.every(id=>
-    !hidden.includes(id)&&(!family||isFamilyGame(id))&&fits(id,filters)))
-  if(!eligible.length)return null
+  const eligible=lists.filter(item=>(!family||familyCompatible({ids:item.games,family,preset:item.preset??{}}))&&
+    item.games.every(id=>!hidden.includes(id)&&fits(id,filters)))
+  const skipped=unavailableLists()
+  if(!eligible.length&&!skipped)return null
   return <section className="saved-orders">
     <h2>Saved lineups</h2>
+    {!!skipped&&<p role="status">Some saved lineups use unavailable games or settings. They’re still on this device.</p>}
     <div>{eligible.map((item,i)=><button key={i} aria-haspopup="dialog" onClick={()=>select(item)}>
       <GameArt id={item.games[0]} size="thumb"/>
-      <span><strong>{item.title}</strong><small>{item.games.length} {item.games.length===1?'game':'games'} · {Math.max(...item.games.map(id=>games[id].min))}–12 players</small></span>
+      <span><strong>{item.title}</strong><small>{item.games.length} {item.games.length===1?'game':'games'} · {Math.max(...item.games.map(id=>games[id].min))}–12 players{item.family?' · Family':''}</small>
+        {item.preset&&<small>{describePreset(item.preset)}</small>}</span>
       <ChevronRight/>
     </button>)}</div>
-    {chosen&&<PlanPreview initial={chosen.games} title={chosen.title} players={filters.size} family={family} busy={busy}
-      launch={launch} close={()=>select(undefined)}/>}
+    {chosen&&<PlanPreview initial={chosen.games} title={chosen.title} players={filters.size} family={family||!!chosen.family} busy={busy}
+      preset={chosen.preset} launch={launch} close={()=>select(undefined)}/>}
   </section>
 }
 
@@ -181,9 +215,8 @@ type Arrival={
 }
 export function LineupArrival({family,busy,launch}:Arrival){
   const [hash,setHash]=useState(location.hash)
-  const [settings,setSettings]=useState(true)
   useEffect(()=>{
-    function update(){setHash(location.hash);setSettings(true)}
+    function update(){setHash(location.hash)}
     window.addEventListener('hashchange',update)
     return ()=>window.removeEventListener('hashchange',update)
   },[])
@@ -193,30 +226,12 @@ export function LineupArrival({family,busy,launch}:Arrival){
     dismissLink(hash)
     setHash('')
   }
-  const allowed=plan&&(!family||familyCompatible(plan))
-  function host(playHere:boolean){
-    if(!launch||!plan||!allowed||busy)return
-    close()
-    launch(plan.ids[0],{...(settings?plan.preset:{}),lineup:plan.ids.slice(1),family:family||plan.family,playHere})
-  }
+  if(plan&&(!family||familyCompatible(plan)))return <PlanPreview key={hash} initial={plan.ids} preset={plan.preset}
+    family={family||plan.family} title="Shared lineup" players={0} launch={launch} busy={!!busy} close={close} arrival/>
   return createPortal(<Modal pinned close={close} className="shared-lineup">
-    {allowed?<><ModalTitle>Shared lineup</ModalTitle>
-      <p>{launch?'Start a new room with these games in order. Change any settings in the lobby.':
-        'You’re already in a room. Save this order or open it in a new tab to host separately.'}</p>
-      <GameOrder ids={plan.ids} family={family||plan.family}/>
-      {launch&&<IncludeSettings preset={plan.preset} value={settings} change={setSettings}/>}
-      <KeepOrder key={hash} ids={plan.ids}/>
-      <div className="shared-actions">
-        {launch?<><button className="secondary" disabled={busy} onClick={()=>host(true)}>Host &amp; play</button>
-          <button className="primary" disabled={busy} onClick={()=>host(false)}>Create room</button></>:
-          <a className="primary" href={lineupPath({...plan,family:family||plan.family})}
-            target="_blank" rel="noopener noreferrer">Open separately<ExternalLink/></a>}
-      </div>
-    </>:<>
       <ModalTitle>{plan?'Family mode is on':'Invalid lineup link'}</ModalTitle>
       <p>{plan?'This lineup includes a game or topic outside the family collection.':
         'This link is incomplete or includes an unavailable game or setting. Ask for a new link.'}</p>
       <div className="shared-actions"><button className="primary" onClick={close}>Close lineup</button></div>
-    </>}
   </Modal>,document.body)
 }

@@ -43,11 +43,14 @@ export function setEffect(card, player, effect = 0) {
 }
 
 export function dubBallot(card, entries) {
-  // The text order is already random. Rotating by one hands every
+  // The text order is already random. A non-zero rotation hands every
   // submitted sound to someone else without revealing the pairing.
   const sounds = entries.map(({author}) => card.sounds[author])
   const shift = entries.length > 1 ? 1 + randomInt(entries.length - 1) : 0
   const effects = sounds.slice(shift).concat(sounds.slice(0, shift))
+  // Only the submitter sees their own pairing, and only at reveal.
+  if (shift) card.cueTargets = Object.fromEntries(entries.flatMap(({author}, i) =>
+    sounds[i] ? [[author, (i + entries.length - shift) % entries.length]] : []))
   card.dub = { ...card.dub, startedAt: Date.now(), effects }
   delete card.sounds
 }

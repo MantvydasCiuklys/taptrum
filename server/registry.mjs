@@ -121,7 +121,7 @@ export const registry = {
     answer: refuse('Choose a bag to tag or release.'),
   },
   parcel: {
-    crew: true, deal: parcelDeal, view: parcelView, submit: parcelSubmit, again: nextShift, score: parcelScore,
+    crew: true, secret: always, deal: parcelDeal, view: parcelView, submit: parcelSubmit, again: nextShift, score: parcelScore,
     eligible: ({ card }, player) => here(player) && card.crew.includes(player.id),
   },
   bank: {
@@ -181,7 +181,7 @@ export const registry = {
   interval: { lateJoin: true, unpausable: true, deal: arcadeDeal, detail: arcadeView, submit: arcadeSubmit, score: arcadeScore },
   recall: { lateJoin: true, unpausable: true, deal: arcadeDeal, detail: arcadeView, submit: arcadeSubmit, score: arcadeScore },
   market: {
-    lateJoin: true, deal: marketDeal, detail: marketView, score: marketScore,
+    lateJoin: true, secret: always, deal: marketDeal, detail: marketView, score: marketScore,
     submit: (room, player, value) => marketSubmit(value),
   },
   circuit: {
@@ -200,7 +200,7 @@ export const registry = {
   },
   atlas: { lateJoin: true, detail: atlasView, submit: atlasSubmit, score: atlasScore },
   jobs: {
-    lateJoin: true, rotates: true, detail: classic.jobsView, submit: classic.jobsSubmit, score: classic.jobsScore,
+    lateJoin: true, rotates: true, secret: always, detail: classic.jobsView, submit: classic.jobsSubmit, score: classic.jobsScore,
     eligible: ({ card }, player) => (player.id === card.featured) === (card.stage === 'pitch'),
   },
   press: {

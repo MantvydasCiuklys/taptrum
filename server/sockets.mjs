@@ -332,6 +332,24 @@ export function attachRooms(io, limits = venue, recorded = undefined, narrowed =
       }
       room.tv?.socket?.volatile.emit('sound:cue',{index,instance,round})
     }))
+    // The TV already has the public ballot. Send a pointer only, never
+    // the photo or line. A playing host's photo viewer stays private.
+    for (const game of ['dub','photo']) {
+      const channel = game + ':cue'
+      socket.on(channel, request => contain(channel, () => {
+        tick()
+        const { room, seat } = socket.data.session ?? {}
+        if (!room || seat !== room.host || seat.socket !== socket || room.game !== game ||
+            (game === 'photo' && seat.playerId) || room.card?.stage !== 'vote' ||
+            room.pausedAt != null || !['play','reveal'].includes(room.phase) || ++actions > 30 ||
+            request?.game !== game || request.instance !== room.gameInstance ||
+            request.round !== room.round || request.phase !== room.phase) return
+        const { instance, round, phase, index } = request
+        const close = game === 'photo' && index === -1
+        if (!close && (!Number.isInteger(index) || index < 0 || !room.card.entries?.[index])) return
+        room.tv?.socket?.volatile.emit(channel, { game, instance, round, phase, index })
+      }))
+    }
     for (const [channel,game] of [['photo:read','photo'],['sound:read','soundbooth']]) {
       socket.on(channel, (request, callback) => {
         if (typeof callback !== 'function') return

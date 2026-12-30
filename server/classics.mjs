@@ -362,7 +362,7 @@ export function estimateScore({ card, players }) {
   const guesses = players.filter(p => p.answer !== undefined)
   const distance = p => Math.abs(p.answer - card.answer)
   const best = Math.min(...guesses.map(distance))
-  for (const p of guesses) p.gain = estimatePoints(distance(p), best, card.answer)
+  for (const p of guesses) p.gain = estimatePoints(distance(p), best, card.answer, players.length === 1)
 }
 
 export function timelineView({ card, players }, seat, reveal) {

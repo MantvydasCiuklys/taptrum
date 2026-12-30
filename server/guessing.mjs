@@ -82,9 +82,15 @@ const act = new Map(doing.flatMap(verb => {
   return [base + 'ing', base + base.at(-1) + 'ing'].map(word => [word, verb])
 }))
 function ideaOf(text) {
-  const words = text.toLowerCase().split(/[\s-]+/).map(word => act.get(word) ?? word)
+  // Compare actions before dropping separators. A final exclamation mark
+  // shouldn't stop “going swimming!” from matching “swim”.
+  const tokens = text.toLowerCase().split(/[^\p{L}\p{M}\p{N}'’]+/u).filter(Boolean)
+  const words = tokens.map(word => act.get(word) ?? word)
   const small = ['a', 'an', 'the', 'my', 'your', 'some']
-  if (words.length > 1 && (words[0] === 'go' || words[0] === 'going') && act.has(text.toLowerCase().split(/\s+/).at(-1))) words.shift()
+  if (words.length > 1 && (words[0] === 'go' || words[0] === 'going')) {
+    if (act.has(tokens[1])) words.shift()
+    else if (words[1] === 'for' || words[1] === 'to') words[0] = 'go'
+  }
   const kept = words.filter((word, i) => !small.includes(word) || (i && i === words.length - 1))
   const phrase = kept.join(' ') || text
   return idea.get(phraseKey(phrase)) ?? idea.get(answerKey(phrase)) ?? phrase

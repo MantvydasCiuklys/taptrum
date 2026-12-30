@@ -9,13 +9,17 @@ const pick = options => options[randomInt(options.length)]
 const symbolSet = row => [...row].sort().join('')
 
 function nextTargets(room) {
-  room.usedTargets ??= []
   // Start with one of each symbol, then alternate with a repeated symbol.
-  // There are six distinct permutations and eighteen mixed pairs.
+  // The six permutations and eighteen pairs have independent cycles. A
+  // rematch in this room continues both without repeating the last layout.
   const kinds = room.round % 2 ? 3 : 2
-  const targets = pick(patterns.filter(row =>
-    new Set(row).size === kinds && !room.usedTargets.includes(row.join(''))))
-  room.usedTargets.push(targets.join(''))
+  const history = room.skyHistory ??= {}
+  const used = history[kinds] ??= []
+  const pool = patterns.filter(row => new Set(row).size === kinds)
+  const fresh = pool.filter(row => !used.includes(row.join('')))
+  const targets = pick(fresh.length ? fresh : pool.filter(row => row.join('') !== used.at(-1)))
+  if (!fresh.length) used.length = 0
+  used.push(targets.join(''))
   return targets
 }
 

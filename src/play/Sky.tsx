@@ -1,5 +1,5 @@
 import {startOver} from './startOver'
-import {useId} from 'react'
+import {useId,useState} from 'react'
 import {ArrowRight,Check,CheckCircle2,Lightbulb,MicOff,RotateCcw,X} from 'lucide-react'
 import {skyHits,validSkyOrder} from '../../shared/sky.mjs'
 import type {Props} from '../players'
@@ -96,7 +96,9 @@ function CardRow({title,cards,targets,mine}:RowProps){
               {hit?<Check aria-label="Match"/>:<X aria-label="Miss"/>}
             </span>}
           </div>
-          {mine&&<small>Yours · {mine[i].number}</small>}
+          {mine&&<small className={mine[i].number===card.number?'sky-winning':''}>
+            {mine[i].number===card.number?'Your card':'Yours · '+mine[i].number}
+          </small>}
         </div>
       })}
     </div>
@@ -106,7 +108,7 @@ function CardRow({title,cards,targets,mine}:RowProps){
 function Header({sky,retry}:{sky:SkyPuzzle;retry:boolean}){
   return <header className="sky-heading">
     <h1>{retry?'One more try':'Match the sky together'}</h1>
-    <p>Highest card wins each column <span>· Cards 1–{sky.max}</span></p>
+    <p>Highest card wins<span className="sky-each"> each column</span> <span>· Cards 1–{sky.max}</span></p>
   </header>
 }
 
@@ -137,36 +139,50 @@ function readDraft(text:string){
 
 function Arrange({room,action,busy}:Props){
   const [draft,save]=useDraft(room)
+  const [column,choose]=useState<number>()
   const sky=room.sky!
   const {targets,first,clue,previous}=sky
   const hand=sky.hand!
   const retry=room.stage==='retry'
   const locked=typeof room.answer==='string'
   const slots=locked?String(room.answer):readDraft(draft)
-  const open=slots.indexOf('-')
+  const open=column!==undefined&&slots[column]==='-'?column:slots.indexOf('-')
   const same=retry&&slots===empty&&previous
-  const value=same||slots
+  const last=open>=0&&slots.indexOf('-')===slots.lastIndexOf('-')
+  const value=same||(last?slots.replace('-', [...'012'].find(n=>!slots.includes(n))!):slots)
   const ready=validSkyOrder(value)
   const lock=()=>{if(ready&&!locked&&!busy)action({type:'answer',round:room.round,value})}
   useLastCall(room,locked,lock)
   const hinted=clue&&slots[clue.slot]===String(clue.index)
   const before=previous?handInOrder(hand,previous):undefined
+  const best=hand.find(card=>card.number===sky.max)
 
   // A returned card opens just its own slot. A clue can also fill the
   // middle or right slot first without shifting an earlier placement.
   function tap(index:number){
     if(locked||busy)return
     const key=String(index)
-    save(slots.includes(key)?slots.replace(key,'-'):slots.replace('-',key))
+    const old=slots.indexOf(key)
+    if(old>=0){
+      save(slots.replace(key,'-'))
+      choose(old)
+    }else if(open>=0){
+      save(slots.slice(0,open)+key+slots.slice(open+1))
+      choose(undefined)
+    }
   }
   function applyClue(){
     if(!clue||busy||locked)return
     const key=String(clue.index)
-    const old=slots.indexOf(key)
-    const next=[...slots]
+    // Start from the first attempt if no edits have been made. A clue
+    // swaps the two affected cards but never submits the hand.
+    const baseline=same||slots
+    const old=baseline.indexOf(key)
+    const next=[...baseline]
     if(old>=0)next[old]=next[clue.slot]
     next[clue.slot]=key
     save(next.join(''))
+    choose(undefined)
   }
   return <div className={'sky-play'+(retry?' retry':'')}>
     <Header sky={sky} retry={retry}/>
@@ -186,11 +202,14 @@ function Arrange({room,action,busy}:Props){
             <button key={i} className={'sky-chip'+tone(card.symbol)} disabled={busy}
               aria-label={'Return '+card.number+' '+names[card.symbol]+' from '+columns[i]+' column'}
               onClick={()=>tap(Number(key))}><Face card={card}/></button>:
-            <span key={i} className={'sky-blank'+(open===i?' next':'')}>{columns[i]}</span>
+            <button key={i} className={'sky-blank'+(open===i?' next':'')} disabled={busy}
+              aria-label={'Choose '+columns[i]+' column for '+names[targets[i]]}
+              aria-pressed={open===i} onClick={()=>choose(i)}>{columns[i]}</button>
         })}
       </div>
       <p className="sky-guide" role="status">
-        {open===-1?'Tap a placed card to take it back.':'Tap a card for the '+columns[open]+' column.'}
+        {open===-1?'Tap a placed card to take it back.':last?'One card left. Tap it or lock in.':
+          'Tap a card for the '+columns[open]+' column.'}
       </p>
     </>}
     <div className="sky-row sky-hand" role="group" aria-label={locked?'Cards played':'Your hand'}>
@@ -206,29 +225,33 @@ function Arrange({room,action,busy}:Props){
       })}
     </div>
     {!locked&&<div className="sky-actions">
-      <button className="secondary" disabled={busy||slots===empty} onClick={e=>{save('');startOver(e)}}><RotateCcw/>Reset</button>
+      <button className="secondary" disabled={busy||slots===empty} onClick={e=>{save('');choose(undefined);startOver(e)}}><RotateCcw/>Reset</button>
       <button className={same?'secondary':'primary'} disabled={busy||!ready}
         onClick={lock}>
         {same?'Keep first order':'Lock in cards'}<Check/>
       </button>
     </div>}
-    {!retry&&<p className="sky-direction"><MicOff/>Play in silence. Keep your cards private.</p>}
+    {!retry&&<p className="sky-direction"><MicOff/>{!locked&&best?
+      'Your '+best.number+' can’t lose. Match it to '+names[best.symbol]+'.':
+      'Play in silence. Match your high cards.'}</p>}
   </div>
 }
 
 function Reveal({room}:{room:Room}){
-  const {targets,tops,solution,hand,order}=room.sky!
+  const {targets,tops,solution,hand,order,first}=room.sky!
   if(!tops)return null
   const hits=skyHits(targets,tops)
   const retry=room.stage==='retry'
   const mine=room.me!=='host'&&hand&&order?handInOrder(hand,order):undefined
+  const played=hand&&typeof room.answer==='string'?handInOrder(hand,room.answer):undefined
   return <div className="sky-reveal">
     <header className="sky-heading">
       <h1>{hits===3?'Perfect sky!':hits+' of 3 matched'}</h1>
-      <p>{retry?'Second try':'First try'}{hits===3?' · All three symbols matched':''}</p>
+      <p>{retry&&first?'First try '+skyHits(targets,first)+'/3 · Second try '+hits+'/3':
+        hits===3?'All three matched on the first try':'First try'}</p>
     </header>
     <Targets targets={targets} tops={tops}/>
-    <CardRow title="Highest cards" cards={tops} targets={targets}/>
+    <CardRow title="Highest cards" cards={tops} targets={targets} mine={played}/>
     {solution&&<CardRow title="One solution · Highest cards" cards={solution}/>}
     {mine&&<CardRow title="Your cards for that solution" cards={mine}/>}
   </div>

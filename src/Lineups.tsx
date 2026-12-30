@@ -1,10 +1,10 @@
 import {ModalTitle} from './Dialog'
-import {roomAllows} from '../shared/family.mjs'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {ArrowLeft,ArrowRight,Bookmark,Check,Clock3,Heart,RefreshCw,Shuffle,Trash2,X} from 'lucide-react'
 import {GameArt} from './GameArt'
 import {Picker} from './Picker'
 import {ShareLineup} from './LineupSharing'
+import {describePreset,familyCompatible} from './lineupLink'
 import {games} from './games'
 import {suggestion} from './discovery'
 import type {Props} from './players'
@@ -50,12 +50,13 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
   const [style,setStyle]=useState(styles[0])
   const choices=room.family?styles.filter(item=>!item.topics):styles
   const [collection,remember]=useState(loadLists)
-  const eligible=(item:typeof collection[number])=>item.games.every(id=>roomAllows(room,id))
+  const eligible=(item:typeof collection[number])=>!room.family||familyCompatible({ids:item.games,preset:item.preset??{},family:true})
   const lists=collection.filter(eligible)
   const [title,rename]=useState('')
   const [note,message]=useState('')
   const [remove,deleting]=useState<number>()
   const [selected,open]=useState<number>()
+  const [orderOnly,accept]=useState(false)
   const body=useRef<HTMLDivElement>(null)
   const backButton=useRef<HTMLButtonElement>(null)
   const previous=useRef<number|undefined>(undefined)
@@ -78,7 +79,9 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
   const conflictPlan=plan.some(id=>conflict(room,id))
   const current=mixing?room.queue:[]
   const warning=current.length+plan.length>MAX
-  const same=lists.some(list=>list.games.join()===room.queue.join())
+  const same=lists.some(list=>list.games.join()===room.queue.join()&&!list.preset&&!!list.family===!!room.family)
+  const needsFamily=!!list?.family&&!room.family
+  const acknowledge=!!list?.preset&&!orderOnly
   function change(ids:Game[]){set(ids);message('')}
   function generate(n:number,next=style){
     value(n)
@@ -96,7 +99,8 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
   function close(){if(list){open(undefined);change([])}else back()}
   const suggested=room.queue.length?games[room.queue[0]].title+(room.queue.length>1?' + '+(room.queue.length-1):''):''
   const actionText=mixing?'Add to queue':room.queue.length?'Replace queue':'Use lineup'
-  const hint=warning?'The queue changed. Remove a game to fit the six-game limit.':
+  const hint=needsFamily?'This lineup needs Family mode. Open it from Saved on the home page to start a new Family room.':
+    warning?'A queue holds six games. Remove a game here or start the full lineup from Saved on the home page.':
     !plan.length?mixing?'Try more time or another play style.':'Go back to choose another lineup.':
     conflictPlan?'Swap or remove the highlighted games to fit your group.':
     mixing&&total>budget?'The group size changed. Shuffle again to fit your time.':
@@ -125,12 +129,16 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
         {mixing&&<button className="text-button" onClick={()=>generate(budget)}><Shuffle/>Shuffle</button>}
       </div>
       {hint&&<p className="mix-hint" role="status">{hint}</p>}
+      {list?.preset&&!needsFamily&&<label className="shared-check queue-settings">
+        <input type="checkbox" checked={orderOnly} onChange={e=>accept(e.target.checked)}/>
+        <span>Queue the games without saved settings<small>{describePreset(list.preset)} applies only when starting a new room from Saved.</small></span>
+      </label>}
       <Draft ids={plan} change={change} room={room} budget={mixing?budget:undefined} style={style}/>
     </div>:<>
       <div className="lineup-save">
       {room.queue.length>0&&!same?<form className="save-mix" onSubmit={e=>{
         e.preventDefault()
-        save([{title:title.trim()||suggested,games:room.queue},...lists],'Lineup saved on this device.')
+        save([{title:title.trim()||suggested,games:room.queue,...(room.family?{family:true}:{})},...lists],'Lineup saved on this device.')
       }}>
         <label htmlFor="mix-name">Save your queue</label>
         <div><input id="mix-name" value={title} onChange={e=>rename(e.target.value)} placeholder={suggested} maxLength={32}/>
@@ -143,9 +151,10 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
       {!lists.length&&<p>{room.queue.length?'Save this queue to play it again.':'Add games to the queue, then come back to save them.'}</p>}
       <div className="saved-lineups">{lists.map((list,i)=>
         <div key={i}>
-          <button className="open-lineup" disabled={busy} onClick={()=>{open(i);change(list.games);deleting(undefined)}}>
+          <button className="open-lineup" disabled={busy} onClick={()=>{open(i);accept(false);change(list.games);deleting(undefined)}}>
             <GameArt id={list.games[0]} size="thumb"/><div><b>{list.title}</b>
-              <span>{list.games.length} {list.games.length===1?'game':'games'} · {durationText(lengthOf(list.games,count),'About ')}</span></div>
+              <span>{list.games.length} {list.games.length===1?'game':'games'} · {durationText(lengthOf(list.games,count),'About ')}{list.family?' · Family':''}</span>
+              {list.preset&&<span>{describePreset(list.preset)}</span>}</div>
             <ArrowRight/>
           </button>
           {remove===i?<button className="text-button confirm-delete" onClick={()=>save(lists.filter((_,j)=>i!==j),'Removed from this device.')}>Delete</button>:
@@ -156,8 +165,8 @@ export default function Lineups({room,busy,action,kind,back}:Screen){
     </>}
     </div>
     <div className="night-close">
-      {(mixing||list)&&<ShareLineup room={room} ids={plan}/>}
-      {mixing||list?<button className="primary" disabled={busy||!plan.length||conflictPlan||warning}
+      {(mixing||list)&&!needsFamily&&!acknowledge&&<ShareLineup room={room} ids={plan}/>}
+      {mixing||list?<button className="primary" disabled={busy||!plan.length||conflictPlan||warning||needsFamily||acknowledge}
         onClick={()=>action({type:'queue',games:[...current,...plan],topics:mixing?style.topics:undefined},back)}>{actionText}<ArrowRight/></button>:
         <button className="secondary" onClick={back}>Back to queue</button>}
     </div>

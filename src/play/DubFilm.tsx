@@ -2,7 +2,7 @@ import {memo,useId} from 'react'
 import {outline} from '../ink'
 import type {DubState} from './dubTypes'
 
-// All six sets share the same camera. Keeping props in stage coordinates
+// All sets share the same camera. Keeping props in stage coordinates
 // means the take can be replayed as a single shot on phones and TVs.
 const sets:Record<string,string[]>={
   space:['#101039','#494781','#8ebeef','#58669c','#a799ff'],
@@ -11,9 +11,35 @@ const sets:Record<string,string[]>={
   diner:['#953f56','#ff9d67','#a9dbc9','#589b98','#fe954a'],
   palace:['#41182c','#b24b49','#ffc160','#ac5538','#ef757d'],
   news:['#16234f','#5552b2','#99afe8','#5963a2','#79dce8'],
+  stage:['#1e1438','#54368a','#bb79a3','#502a69','#e5a2e9'],
+  reef:['#30c5da','#085485','#54c0ba','#18757f','#ffbe64'],
 }
 
 function Skyline({set}:{set:string}){
+  if(set==='stage')return <>
+    <path className="dub-spot" d="M467 -12L344 246H634L516 -12Z" fill="#fff2b7" opacity=".25"/>
+    <path d="M313 0L85 245H296L362 0Z" fill="#dfcaff" opacity=".2"/>
+    {Array.from({length:19},(_,i)=><circle key={i} cx={90+i*30} cy="17" r="5" fill="#fff4a9"/>)}
+    {[false,true].map(right=><g key={+right} transform={right?'translate(720 0) scale(-1 1)':undefined}>
+      <path d="M0 0H217Q183 104 68 141Q103 159 91 248H0Z" fill="#a0214c"/>
+      <path d="M63 0Q69 93 32 143Q42 187 35 249H58Q61 173 42 145Q90 112 108 0M156 0Q123 96 59 135Q164 80 183 0" fill="#d74665"/>
+      <path d="M0 138L73 140M201 0Q163 102 69 139" fill="none" stroke="#ffcb68" strokeWidth="7"/>
+      <circle cx="68" cy="142" r="11" fill="#ffdd82"/>
+    </g>)}
+  </>
+  if(set==='reef')return <>
+    <path d="M325 0L152 211L380 0H437L315 169L505 0H557L386 238L669 0Z" fill="#c7ffec" opacity=".21"/>
+    <path d="M0 169Q35 115 118 176T290 185T457 211T609 190T720 151V260H0Z" fill="#115478"/>
+    {[0,1,2].map(i=><g transform={['translate(39 231)','translate(632 239) scale(.57)','translate(693 232) scale(1.3)'][i]} key={i}>
+      <path d="M0 22V-80M0 -29Q-30 -27 -30 -63M0 -47Q24 -51 24 -82" fill="none" stroke={i===2?'#e87780':'#44b4b6'} strokeWidth="15" strokeLinecap="round"/>
+      <circle cy="-83" r="10" fill="#ffcc81"/>
+    </g>)}
+    <path d="M0 220Q72 204 177 232Q266 192 374 224Q433 246 606 225T720 232V255H0Z" fill="#368e99"/>
+    <g className="dub-bubbles" fill="#f3ffff" fillOpacity=".15" stroke="#c2fffb" strokeWidth="3" opacity=".74">
+      {[[56,117,10],[82,94,6],[54,82,4],[598,50,14],[611,17,7],[657,127,9],[671,95,6],[330,195,6],[356,170,11]].map(([x,y,r])=>
+        <circle key={x} cx={x} cy={y} r={r}/>)}
+    </g>
+  </>
   if(set==='space')return <>
     {Array.from({length:45},(_,i)=><circle key={i} cx={(i*137)%746} cy={i*i*31%241} r={i%3*.55+1} fill="#e2ecff" opacity={i%2?.5:.8}/>)}
     <circle cx="613" cy="73" r="44" fill="#ec8882"/>
@@ -78,6 +104,19 @@ function Skyline({set}:{set:string}){
 
 function Costume({set}:{set:string}){
   switch(set){
+    case 'stage':return <g>
+      <path d="M-54 -77L-66 -130Q0 -141 66 -130L54 -77Z" fill="#221632" stroke="#9868bd" strokeWidth="4"/>
+      <path d="M-58 -103Q0 -94 58 -103L54 -79H-54Z" fill="#db3569"/>
+      <ellipse cy="-77" rx="85" ry="10" fill="#17112c"/>
+      <path d="M-32 61L0 77L32 61V92L0 78L-32 92Z" fill="#d62155"/>
+      <circle cy="77" r="9" fill="#ff5b77"/>
+    </g>
+    case 'reef':return <g>
+      <path d="M-74 38H-93Q-122 37 -122 4V-94" fill="none" stroke="#ffa741" strokeWidth="15" strokeLinecap="round"/>
+      <path d="M-122 -98V-80" stroke="#ff5658" strokeWidth="15" strokeLinecap="round"/>
+      <rect x="-87" y="-70" width="183" height="119" rx="39" fill="none" stroke="#ffbe47" strokeWidth="9"/>
+      <path d="M-61 -55Q-45 -57 -20 -57H36" fill="none" stroke="#d5fffd" strokeWidth="5" strokeLinecap="round"/>
+    </g>
     case 'diner':return <path d="M-52 -65L-61 -92C-100 -120 -44 -149 -27 -131Q0 -166 27 -131C64 -153 94 -105 58 -92L49 -65Z" fill="#fff5ed" stroke="#d6e0e6" strokeWidth="5"/>
     case 'palace':return <g><path d="M-53 -72L-69 -122L-31 -103L-4 -141L30 -103L66 -122L48 -72Z" fill="#ffce55" stroke="#f19843" strokeWidth="6"/><path d="M0 -88L-11 -103L0 -119L11 -103Z" fill="#dc3668"/></g>
     case 'beach':return <g><path d="M-66 -80C-48 -152 34 -146 64 -80" fill="#e64755"/><path d="M-68 -79Q8 -98 119 -83L66 -64Z" fill="#ff7566"/><path d="M-4 -105h28m-14 -14v28" stroke="white" strokeWidth="9"/></g>
@@ -114,6 +153,69 @@ function Star({set,uid}:{set:string;uid:string}){
 
 function Prop({prop}:{prop:string}){
   switch(prop){
+    case 'clock':return <>
+      <path d="M-30 36L-41 59M30 36L41 59" stroke="#29213e" strokeWidth="14" strokeLinecap="round"/>
+      <g className="dub-alarm">
+        <path d="M-44 -54L-23 -39M44 -54L23 -39M0 -66V-76" stroke="#762a43" strokeWidth="10"/>
+        <path d="M-12 -75H12" stroke="#ffe18c" strokeWidth="8" strokeLinecap="round"/>
+        <path d="M-72 -39Q-79 -99 -20 -77ZM72 -39Q79 -99 20 -77Z" fill="#ef495b"/>
+        <circle cy="-5" r="60" fill="#e63f59"/>
+        <circle cy="-5" r="48" fill="#fff6d8"/>
+        <path d="M-41 -5H-32M32 -5H41M0 -46V-37M0 27V36" stroke="#50294a" strokeWidth="6"/>
+        <path d="M-19 -19L0 -5L22 -27" fill="none" stroke="#272346" strokeWidth="7" strokeLinecap="round"/>
+        <circle cy="-5" r="6" fill="#ef495b"/>
+      </g>
+    </>
+    case 'snail':return <>
+      <path d="M-60 5L-80 -43M-51 -3L-31 -58" fill="none" stroke="#a1d25c" strokeWidth="9" strokeLinecap="round"/>
+      <path d="M-75 0Q-96 52 -51 63H92Q95 44 52 34L-30 12Q-37 -29 -75 0" fill="#b6e96d"/>
+      <circle cx="29" cy="-4" r="56" fill="#e66d45"/>
+      <path d="M39 44C-24 35 -36 -24 14 -43C57 -56 91 -5 57 19C31 36 -8 9 16 -14Q33 -28 41 -7" fill="none" stroke="#ffbc65" strokeWidth="13" strokeLinecap="round"/>
+      <path d="M-75 14Q-63 24 -55 13" fill="none" stroke="#32596a" strokeWidth="5" strokeLinecap="round"/>
+      {[[-80,-43],[-31,-58]].map(([x,y])=><g key={x}>
+        <circle cx={x} cy={y} r="16" fill="#fff"/>
+        <circle cx={x-6} cy={y} r="8" fill="#23213b"/>
+      </g>)}
+    </>
+    case 'teapot':return <>
+      <path className="dub-steam" d="M-83 -52C-100 -64 -67 -68 -82 -85M-65 -58Q-75 -68 -64 -77" opacity=".73" fill="none" stroke="#f0faff" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M30 -19Q94 -59 94 -7Q92 31 44 24" fill="none" stroke="#50c2ce" strokeWidth="15"/>
+      <path d="M-48 -5Q-77 -12 -72 -37H-101Q-91 29 -39 31" fill="#75e2e0"/>
+      <ellipse cy="5" rx="63" ry="58" fill="#5ccdd6"/>
+      <path d="M-42 -34Q-28 -68 0 -64Q28 -68 42 -34Z" fill="#b2f1e1"/>
+      <circle cy="-68" r="12" fill="#ffba54"/>
+      <path d="M-43 -33H43M-26 58H26" stroke="#ffcb66" strokeWidth="12" strokeLinecap="round"/>
+      <path d="M-39 -8Q-29 32 2 42" fill="none" stroke="#9bf1e3" strokeWidth="8" strokeLinecap="round"/>
+    </>
+    case 'gift':return <>
+      <rect x="-62" y="-31" width="124" height="94" rx="8" fill="#ea4065"/>
+      <rect x="-62" y="-35" width="124" height="19" fill="#ad285b"/>
+      <path d="M0 -27V63" stroke="#ffc253" strokeWidth="26"/>
+      <g className="dub-bow">
+        <path d="M0 -48C-30 -116 -90 -60 0 -48C90 -60 30 -116 0 -48Z" fill="none" stroke="#ffe78b" strokeWidth="12"/>
+        <rect x="-71" y="-53" width="142" height="32" rx="7" fill="#ff6180"/>
+        <rect x="-13" y="-53" width="26" height="32" fill="#ffe78b"/>
+      </g>
+    </>
+    case 'camera':return <>
+      <rect x="-68" y="-56" width="33" height="18" rx="5" fill="#e84662"/>
+      <path d="M-26 -46L-13 -70H42L56 -46Z" fill="#d8dfe8"/>
+      <rect x="-81" y="-48" width="162" height="109" rx="15" fill="#29223b"/>
+      <rect x="-81" y="-48" width="162" height="34" rx="10" fill="#d8dfe8"/>
+      <rect x="-66" y="-38" width="30" height="15" rx="4" fill="#fff8b8"/>
+      <circle cx="13" cy="4" r="48" fill="#627792"/>
+      <circle cx="13" cy="4" r="40" fill="#101534"/>
+      <circle cx="13" cy="4" r="28" fill="#375e9c"/>
+      <circle cx="5" cy="-4" r="10" fill="#c7f6fa"/>
+      <path className="dub-glint" d="M-52 -68L-44 -39L-14 -31L-44 -23L-52 7L-60 -23L-90 -31L-60 -39Z" fill="#fffad1" opacity=".55"/>
+    </>
+    case 'book':return <>
+      <path d="M-87 -56L0 -40L87 -56V51L0 63L-87 51Z" fill="#c23954" stroke="#761d52" strokeWidth="7" strokeLinejoin="round"/>
+      <path d="M-78 -67Q-38 -75 0 -46Q38 -75 78 -67V38Q44 34 0 53Q-44 34 -78 38Z" fill="#fff1cb"/>
+      <path d="M0 -46V52" stroke="#e2b291" strokeWidth="8"/>
+      <path d="M-57 -57V-4L-46 -16L-36 0V-55Z" fill="#ea4f58"/>
+      <path d="M19 -27L59 -43M19 -8L59 -24M19 11L59 -5M-17 11L-61 2M-17 28L-61 19" stroke="#90667a" strokeWidth="6" strokeLinecap="round"/>
+    </>
     case 'duck':return <>
       <path fill="#fba634" d="M-56 -19L-94 -24Q-89 2 -51 -5Z"/>
       <path fill="#ffd638" d="M-53 -4A41 41 0 1 1 4 -12Q51 -3 77 -29Q88 58 2 63Q-83 62 -53 -4Z"/>
@@ -179,12 +281,13 @@ export function DubFilm({scene,speaking,subtitled=false}:{scene:DubState;speakin
   const painting=scene.drawing?.length?scene.drawing:undefined
   return <svg viewBox="0 0 720 314" className={'dub-film'+(speaking?' dub-speaking':subtitled?' dub-subtitled':'')} aria-hidden="true">
     <defs>
+      <clipPath id={uid+'frame'}><rect width="720" height="314"/></clipPath>
       <linearGradient id={uid+'sky'} x2="0" y2="1"><stop stopColor={sky}/><stop offset="1" stopColor={horizon}/></linearGradient>
       <linearGradient id={uid+'shell'} x2=".7" y2="1"><stop stopColor="#ffffff"/><stop offset=".52" stopColor="#d2ddeb"/><stop offset="1" stopColor={tint}/></linearGradient>
       <linearGradient id={uid+'face'} x2=".3" y2="1"><stop stopColor="#294260"/><stop offset="1" stopColor="#101324"/></linearGradient>
       <linearGradient id={uid+'table'} x2="0" y2="1"><stop stopColor={table}/><stop offset="1" stopColor={edge}/></linearGradient>
     </defs>
-    <g className="dub-shot">
+    <g clipPath={'url(#'+uid+'frame)'}><g className="dub-shot">
       <rect width="720" height="314" fill={'url(#'+uid+'sky)'}/>
       <Skyline set={scene.set}/>
       <rect y="242" width="720" height="80" fill={'url(#'+uid+'table)'}/>
@@ -198,6 +301,6 @@ export function DubFilm({scene,speaking,subtitled=false}:{scene:DubState;speakin
         </g>
       </g>
       <path className="dub-surprise" d="M321 123L345 107M308 104L319 76M330 143H365" fill="none" stroke="#ffec9e" strokeWidth="9" strokeLinecap="round"/>
-    </g>
+    </g></g>
   </svg>
 }

@@ -371,6 +371,12 @@ function App(){
       }else if(next.me==='host'||next.hosting){
         rememberHost()
         savePlayed(next.history)
+        if(next.custom?.progressId&&next.custom.used?.length&&prev?.phase!==next.phase){
+          void import('./customData').then(({rememberQuizPack})=>{
+            const warning=rememberQuizPack(next)
+            if(warning)setNotice(warning)
+          }).catch(()=>setNotice('Couldn’t save pack progress on this device.'))
+        }
       }else{
         rememberPlayer(next)
         rememberQuestion(next)

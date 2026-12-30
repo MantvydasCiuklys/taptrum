@@ -2,11 +2,13 @@ import {ChevronDown} from 'lucide-react'
 import {GameArt} from './GameArt'
 import {games,isTeam} from './games'
 import type {PastNight} from './groups'
+import {familyRooms} from './preferences'
+import {HistoryLineup} from './LineupSharing'
 
 const day=new Intl.DateTimeFormat(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})
 const list=new Intl.ListFormat(undefined)
 
-export function PastNights({nights}:{nights:PastNight[]}){
+export function PastNights({nights,family=familyRooms()}:{nights:PastNight[];family?:boolean}){
   if(!nights.length)return null
   return <section className="past-nights">
     <h3>Nights</h3>
@@ -22,6 +24,7 @@ export function PastNights({nights}:{nights:PastNight[]}){
           <GameArt id={game} size="thumb"/><strong>{games[game].title}</strong>
           <span>{isTeam(game)?'Team game':game==='relay'?'Gallery':winners.length?winners.join(', '):'No winner'}</span>
         </div>)}</div>
+        <HistoryLineup ids={night.games.map(entry=>entry.game)} family={family}/>
       </details>
     })}
   </section>

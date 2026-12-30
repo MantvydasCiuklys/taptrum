@@ -94,6 +94,7 @@
 .sky-chip .sky-glyph{width:1.37em;height:1.37em;flex:none}
 .sky-chip b{font:780 1.31em/1 var(--display);color:#fff;letter-spacing:-.033em}
 .sky-cards small{display:block;font:510 clamp(12px,3.78cqi,15px)/1.16 var(--body);margin-top:5px;color:var(--text)}
+.sky-cards .sky-winning{color:var(--light);font-weight:650}
 .sky-verdict{
   position:absolute;right:-4px;top:-8px;
   display:grid;place-items:center;width:1.5em;aspect-ratio:1;
@@ -110,6 +111,7 @@
   text-transform:capitalize
 }
 .sky-blank.next{color:#d8dbff;background:#a6adff12;border-color:var(--accent)}
+.sky-slots :is(.sky-chip,.sky-blank){min-height:max(44px,var(--sky-chip))}
 
 /* The clue fills a slot without submitting the rest of the hand. */
 .sky-clue{
@@ -263,3 +265,50 @@
 .sample-side .sky-target strong{font-size:16px}
 .sample-side .sky-heading p{margin-top:4px}
 .sample-side .sky-reveal:has(.sky-cards+.sky-cards){--sky-gap:9px;--sky-chip:38px;--sky-orb:58px}
+
+@media(max-height:680px){
+  .room.match.player:has(.sky-stage) .gameplay{margin-block:13px 8px}
+  .match.player .sky-stage .sky-clue{min-height:44px}
+}
+/* Keep the target columns and private hand side by side on a rotated
+   phone. The cards never jump between sides as the slots fill. */
+@media(min-width:540px) and (max-width:960px) and (max-height:480px){
+  .match.player .sky-stage{max-width:740px}
+  .match.player .sky-stage>div{
+    --sky-orb:min(16svh,72px);--sky-lane:7px;--sky-gap:5px;
+    --sky-card:clamp(90px,28svh,123px);--sky-chip:38px
+  }
+  .match.player .sky-stage .sky-play,.match.player .sky-reveal:has(.sky-cards+.sky-cards){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 17px;align-items:center
+  }
+  .match.player .sky-stage .sky-heading h1{font-size:clamp(19px,3.55vw,24px)}
+  .match.player .sky-stage .sky-heading p{font-size:13px;margin-top:2px}
+  .match.player .sky-heading .sky-each{display:none}
+  .match.player .sky-stage .sky-cards h2{margin-bottom:6px;font-size:13px}
+  .match.player .sky-cards small{margin-top:3px;font-size:12px}
+  .match.player .sky-play>*{grid-column:1;min-width:0;margin-block:0}
+  .match.player .sky-stage .sky-chip{font-size:12px}
+  .match.player .sky-stage .sky-target strong{font-size:15px}
+  .match.player .sky-stage .sky-blank{font-size:14px}
+  .match.player .sky-stage .sky-guide{font-size:14px;margin-block:0}
+  .match.player .sky-stage .sky-hand{grid-area:1/2/3/3}
+  .match.player .sky-card{padding-block:6px}
+  .match.player .sky-actions{grid-area:3/2;gap:6px}
+  .match.player .sky-actions button{min-height:44px;padding-inline:8px;font-size:14px;gap:5px}
+  .match.player .sky-stage .sky-direction{grid-area:4/2;font-size:13px;margin:0}
+  .match.player .sky-play.retry .sky-heading{display:none}
+  .match.player .sky-play.retry .sky-target{flex-direction:row;justify-content:center;gap:3px}
+  .match.player .sky-play.retry .sky-dial,.match.player .sky-play.retry .sky-target::after{display:none}
+  .match.player .sky-play.retry .sky-emblem{width:26px}
+  .match.player .sky-play.retry .sky-emblem .sky-glyph{width:22px;height:22px}
+  .match.player .sky-play.retry .sky-clue{grid-area:1/2;font-size:13px;padding:4px;gap:4px}
+  .match.player .sky-clue strong{font-size:13px;padding-inline:5px}
+  .match.player .sky-play.retry .sky-hand{grid-area:2/2/4/3}
+  .match.player .sky-play.retry .sky-actions{grid-row:4}
+  .match.player .sky-play.retry .sky-slots{grid-row:4}
+  .match.player .sky-play.retry .sky-guide{grid-row:3}
+  .match.player .sky-play:has(.sky-locked) .sky-hand{grid-row:1/4}
+  .match.player .sky-reveal:has(.sky-cards+.sky-cards) .sky-targets+.sky-cards{grid-area:3/1}
+  .match.player .sky-reveal:has(.sky-cards+.sky-cards) .sky-targets{grid-area:2/1;margin:0}
+  .match.player .sky-reveal:has(.sky-cards+.sky-cards) .sky-cards{grid-column:2;margin-top:0}
+}
