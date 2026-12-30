@@ -333,7 +333,15 @@ const solution = c => phrase(c.choices[c.correct]).replace(/^(a|an|the) /u, '')
 function referenceTask(c) {
   if (c.priority !== 0) return ''
   // Group alternate wordings of the same reference question.
-  if (/^(Who won Olympic gold|Which team won Olympic gold|At the \d+ Olympics)/u.test(c.question)) return 'Olympics winner'
+  if (c.category === 'Born the same year') {
+    if (/headline|Which event/u.test(c.question)) return 'headline'
+    if (/^Which pair|^Look up births/u.test(c.question)) return 'pair'
+    if (/\b(earlier|later|before|after|more recently)\b/u.test(c.question)) return 'comparison'
+    if (/\bdecade\b/u.test(c.question)) return 'decade'
+    if (/^\d{4}$/u.test(c.choices[c.correct])) return 'year'
+    return 'peer'
+  }
+  if (c.category === 'Olympics' && /won (?:Olympic )?gold in/u.test(c.question)) return 'Olympics winner'
   if (/^(Who is the author|Which author published|Who wrote)/u.test(c.question)) return 'author'
   if (/^(Who had a US hit|Which act charted|Whose “)/u.test(c.question)) return 'chart artist'
   return c.question.split(' ', 2).join(' ').replace(/[0-9]+|“.+/gu, '#')
@@ -349,13 +357,19 @@ function variedPick(cards, ids, recent, randomInt, turn) {
   const visible = prior.map(c => ' '+phrase(c.question)+' '+phrase(c.fact ?? '')+' ').join('|')
   const last = prior.at(-1)
   const previous = referenceTask(last)
+  const before = prior.at(-2)
+  const earlier = before && before.category === last.category && referenceTask(before)
   function score(id) {
     const card = cards[id]
     const answer = solution(card)
     let penalty = 0
     if (answer && answered.includes(answer)) penalty += 12
     if (answer.length >= 5 && visible.includes(' '+answer+' ')) penalty += 6
-    if (previous && card.category === last.category && referenceTask(card) === previous) penalty += 4
+    if ((previous || earlier) && card.category === last.category) {
+      const task = referenceTask(card)
+      if (task && task === previous) penalty += 4
+      else if (task && task === earlier) penalty += 1
+    }
     const question = ' '+phrase(card.question)+' '
     if (mentions.some(word => question.includes(word))) penalty += 3
     // Repeated titles or names such as Home Alone and Michael Jordan
