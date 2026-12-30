@@ -27,29 +27,48 @@ button.host-choice:hover{border-color:var(--line-hi);background:#ffffff0a}
 .pick-first button.secondary b{font-weight:640;font-size:16px;display:block;color:white}
 .pick-first button.secondary .game-art{width:60px;height:42px;border-radius:8px}
 .pick-first button.secondary svg{margin-left:auto}
-@media(min-width:761px) and (max-width:980px){
-  .room-tools span{display:none}
+.in-room .topbar .head-help::after,.topbar .music-switch>span{display:none}
+.in-room .head-exit,.in-room .head-help{white-space:nowrap}
+@media(min-width:761px){
+  .in-room .topbar{gap:16px}
+  .in-room .topbar .head-help{margin-right:0}
 }
-@media(max-width:760px){
+@media(min-width:761px) and (max-width:1080px){
+  .in-room .topbar nav>.head-help span{display:none}
+  .in-room .topbar nav>.head-help{padding:0}
+  .in-room .topbar:has(.library-tools) .cast-button{padding-inline:12px}
+  .in-room .topbar:has(.library-tools) .cast-button span{display:inline}
+}
+@media(max-width:1080px){
   .in-room .topbar:has(.library-tools){position:relative}
   .in-room .topbar:has(.library-tools) nav{gap:2px}
   .in-room .topbar .tools-button,.in-room .topbar .room-tools{display:inline-flex;min-width:44px;min-height:44px;padding:0}
   .in-room .topbar .cast-button,.in-room .topbar .invite-button{min-width:44px;min-height:44px;margin-right:0}
-  .in-room .topbar .room-tools span{display:none}
   .in-room .topbar .tools-button[aria-expanded=true]{background:var(--raised);color:white}
   .in-room .tool-actions{
-    display:none;position:absolute;right:0;top:calc(100% - 5px);width:218px;z-index:60;
+    display:none;position:absolute;right:0;top:calc(100% - 5px);width:min(274px,100%);z-index:60;
     padding:6px;border-radius:16px;border:1px solid var(--line-hi);background:#212124;
     box-shadow:0 12px 35px #0007;max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain
   }
   .in-room .tool-actions.open{display:grid}
-  .in-room .tool-actions :is(.head-help,.icon){
+  .in-room .topbar .library-tools .tool-actions :is(.head-help,.icon){
     display:flex;justify-content:flex-start;gap:12px;padding:0 13px;height:46px;color:var(--light);
     font-size:15px;font-weight:550;letter-spacing:-.02em;outline-offset:-2px;margin:0
   }
+  .in-room .topbar .library-tools .tool-actions .music-switch{height:auto;min-height:46px;text-align:left}
+  .in-room .tool-actions .music-switch[aria-pressed=true] svg{color:var(--lime)}
   .in-room .tool-actions .head-help::after{display:none}
   .in-room .topbar .tool-actions :is(.head-help,.icon)>span{display:inline}
   .in-room .tool-actions :is(.head-help,.icon)>svg{color:#bcbcc5}
+}
+@media(min-width:520px) and (max-width:1080px) and (max-height:380px){
+  .in-room .tool-actions{grid-template-columns:1fr 1fr;width:min(530px,100%)}
+}
+@media(max-width:760px){
+  .in-room .topbar .room-tools span{display:none}
+}
+@media(max-width:455px){
+  .in-room .topbar:has(.phone-remote) .brand{font-size:0;gap:0}
 }
 @media(max-width:600px){
   .in-room .topbar:has(.library-tools):has(.invite-button,.phone-remote) .brand{font-size:0;gap:0}

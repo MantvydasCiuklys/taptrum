@@ -13,5 +13,5 @@ export default function BackgroundMusic({room}:{room:Room}){
   useEffect(()=>music.setMood(mood),[mood])
   useEffect(()=>()=>music.setMood(null),[])
   const label=on?'Turn off background music':'Play background music'
-  return <button className="icon music-switch" aria-label={label} title={label} aria-pressed={on} onClick={()=>music.turn(!on)}><Music/></button>
+  return <button className="icon music-switch" aria-label={label} title={label} aria-pressed={on} onClick={()=>music.turn(!on)}><Music/><span>{label}</span></button>
 }

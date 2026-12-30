@@ -13,7 +13,8 @@ export default function HeaderTools({children,compact}:{children:ReactNode;compa
     const dismiss=(e:Event)=>{
       if(!group.current?.contains(e.target as Node))setOpen(false)
     }
-    const wide=matchMedia('(min-width:761px)')
+    const inRoom=!!group.current?.closest('.in-room')
+    const wide=matchMedia(inRoom?'(min-width:1081px)':'(min-width:761px)')
     const reset=()=>setOpen(false)
     document.addEventListener('pointerdown',dismiss)
     document.addEventListener('focusin',dismiss)
