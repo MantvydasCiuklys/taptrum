@@ -113,11 +113,17 @@ export default function TvReceiver({socket}:{socket:Socket}){
       timer=window.setTimeout(()=>reveal(false),3000)
     }
     discover()
-    window.addEventListener('pointermove',discover)
+    // A touch can dispatch its compatibility click to the element that is
+    // under the finger *after* pointerup. Wait for that click to finish
+    // before putting a control such as Disconnect under the same finger.
+    const hover=(event:PointerEvent)=>{if(event.pointerType!=='touch')discover()}
+    window.addEventListener('pointermove',hover)
+    window.addEventListener('click',discover)
     window.addEventListener('keydown',discover)
     return ()=>{
       clearTimeout(timer)
-      window.removeEventListener('pointermove',discover)
+      window.removeEventListener('pointermove',hover)
+      window.removeEventListener('click',discover)
       window.removeEventListener('keydown',discover)
     }
   },[room?.code])

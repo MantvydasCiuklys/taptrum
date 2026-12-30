@@ -539,6 +539,7 @@ function App(){
         </Suspense>}
         {import.meta.env.VITE_TRANSPORT!=='cloud'&&!restoring&&(!seated||host)&&
           <TvButton socket={socket} room={room} notify={setNotice} onPending={setTvPending} music={on=>action({type:'music',on})}
+            changing={busy||offline} invite={(enabled,failed)=>action({type:'tvInvite',enabled},undefined,failed)}
             create={(code,failed)=>hostGame('quiz',{family:familyRooms(),playHere:true},true,{code,failed})}/>}
         {host&&room&&!room.sharedPhone&&<Suspense fallback={null}><RoomControls room={room} action={action} busy={busy||offline}/></Suspense>}
         <HeaderTools compact={(!seated&&!restoring)||!!host||!!room?.errands}>

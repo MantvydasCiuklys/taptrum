@@ -3,6 +3,7 @@ import {Check, Crown, Lock, RotateCcw, Star, Target} from 'lucide-react'
 import {width,height,radius,hz,start,maxAngle,minPower,shoot,validShot,packShot,readShot,starRadius,targetRadius,starPoints} from '../../shared/bank.mjs'
 import Avatar,{avatarColors,avatarMarks} from '../Avatar'
 import {play} from '../sound'
+import {nudge} from '../haptics'
 import {reduceMotion} from '../device'
 import type {Props} from '../players'
 import type {Room} from '../protocol'
@@ -42,6 +43,7 @@ function RinkView({rink,children,angle,change}:{rink:Rink;children:ReactNode;ang
     if(typeof values[e.key]!=='number')return
     e.preventDefault()
     change?.(aimLimit(values[e.key]))
+    if(!e.repeat)nudge(10)
   }
   const direction=(p:Point)=>(start.y-p.y)+' cm ahead'+(p.x===start.x?'':
     ' and '+Math.abs(start.x-p.x)+' cm '+(start.x>p.x?'left':'right'))+'.'
@@ -57,6 +59,7 @@ function RinkView({rink,children,angle,change}:{rink:Rink;children:ReactNode;ang
           aim(e)
         },
         onPointerMove:(e:PointerEvent<SVGSVGElement>)=>{if(e.currentTarget.hasPointerCapture(e.pointerId)&&e.isPrimary)aim(e)},
+        onPointerUp:(e:PointerEvent<SVGSVGElement>)=>{if(e.currentTarget.hasPointerCapture(e.pointerId)&&e.isPrimary)nudge(12)},
       }:{role:'img','aria-label':rink.name+'. '+detail})}>
       <defs>
         <pattern id={id+'grid'} width="20" height="20" patternUnits="userSpaceOnUse">
@@ -124,6 +127,8 @@ function Setup({room,busy,action}:Props){
         <label className="bank-power"><span>Power <small>{angleText(angle)}</small><strong>{power}%</strong></span>
           <input type="range" aria-label="Shot power" aria-valuetext={power+' percent'}
             min={minPower} max={100} value={power} style={{'--power':(power-minPower)*100/(100-minPower)+'%'} as CSSProperties}
+            onPointerUp={e=>{if(e.isPrimary&&e.button===0)nudge(10)}}
+            onKeyDown={e=>{if(!e.repeat&&/^(Arrow(Up|Down|Left|Right)|Home|End|PageUp|PageDown)$/.test(e.key))nudge(10)}}
             onChange={e=>setDraft(String(packShot(angle,Number(e.target.value))))}/>
         </label>
         <button className="primary bank-lock" disabled={busy}

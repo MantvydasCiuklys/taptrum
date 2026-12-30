@@ -4,6 +4,7 @@ import Avatar from '../Avatar'
 import type {Props} from '../players'
 import type {Room} from '../protocol'
 import {play} from '../sound'
+import {nudge} from '../haptics'
 import './hot-potato.css'
 
 function nameOf(room:Room,id:string){
@@ -39,7 +40,7 @@ function Live({room,action,busy}:Props){
     return ()=>window.clearTimeout(handle)
   },[frozen,readyAt,room.serverNow])
   useEffect(()=>{
-    if(mine&&turn>1&&!room.practice)play('ready')
+    if(mine&&turn>1&&!room.practice){play('ready');nudge(27)}
   },[mine,turn,room.practice])
   const practice=next===room.me
     ?(picked?'Pick saved · You’re next!':'Play along · You’re next!')
@@ -63,7 +64,7 @@ function Live({room,action,busy}:Props){
         const content=<>{miss&&<X aria-label="Wrong"/>}<span>{word}</span></>
         return mine?<button key={i} className={miss?'missed':''} disabled={busy||miss||frozen||!next}
           onClick={()=>action({type:'answer',round:room.round,value:i},ack=>{
-            if(ack.ok)play(ack.correct?'correct':'wrong')
+            if(ack.ok){play(ack.correct?'correct':'wrong');nudge(ack.correct?12:[15,38,15])}
           })}>{content}</button>:watching?
           <button key={i} className={'potato-practice'+(miss?' missed':'')} disabled={picked||miss}
             aria-label={'Play along with '+word} aria-pressed={picked&&word===pick.text}

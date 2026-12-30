@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {hidesStandings,placeOf} from './finale'
 import {games} from './games'
-import {roundLabel} from './play/round'
+import {roleResult,roundLabel} from './play/round'
 import type {Room} from './protocol'
 
 // Rounds change on their own, and a screen reader's place on the page goes
@@ -18,6 +18,9 @@ export function Announcer({room}:{room:Room}){
         document.querySelector<HTMLElement>('main .picture-hold .picture-directions p')?.innerText:undefined
       const gain=room.players.find(p=>p.id===room.me)?.gain??0
       const scored=room.players.some(p=>p.score>0)&&room.players.some(p=>p.id===room.me)
+      // Tall Tales already announces a passed turn in its heading.
+      const result=room.tale?.passed&&heading?undefined:
+        gain>0?'+'+gain.toLocaleString()+' points':roleResult(room)??(scored&&'No points for you this round')
       const place=hidesStandings(room)?undefined:placeOf(room,room.me)
       const answer=room.correct===undefined?undefined:
         room.game==='quiz'?room.choices?.[room.correct]:
@@ -25,7 +28,7 @@ export function Announcer({room}:{room:Room}){
       const parts=
         room.phase==='intro'?[heading,'Read the rules']:
         room.phase==='final'?['Final scores',heading]:
-        room.phase==='reveal'?['Results',heading,answer&&'The answer is '+answer,gain>0?'+'+gain.toLocaleString()+' points':scored&&'No points for you this round',place]:
+        room.phase==='reveal'?['Results',heading,answer&&'The answer is '+answer,result,place]:
         paused?[heading]:[games[room.game].title,roundLabel(room),heading,directions]
       setText(parts.filter(Boolean).map(part=>/[.!?…]$/.test(String(part))?part:part+'.').join(' '))
     },400)

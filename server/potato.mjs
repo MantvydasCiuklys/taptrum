@@ -24,14 +24,23 @@ export function potatoDeal(room) {
   return card
 }
 
-// A deliberate exit immediately hands the potato on. A brief loss of
-// signal does not forfeit a turn while the player is still in the room.
+// A handoff needs both a new holder and someone to pass to.
+export function handoffTarget(room) {
+  const next = nextInLine(room, room.card.holder)
+  return next && nextInLine(room, next) ? next : undefined
+}
+
+// An ordinary disconnect pauses the timer. Only an explicit departure or
+// a host choosing to resume without the holder can move the potato on.
 export function replaceHolder(room) {
   const { card } = room
-  if (room.players.some(p => p.id === card.holder && p.token !== null)) return true
-  const next = nextInLine(room, card.holder)
-  if (next) passTo(room, card, next)
-  return !!next
+  const holder = room.players.find(p => p.id === card.holder && p.token !== null)
+  if (holder && (holder.connected || holder.socket || room.skipPause !== holder.id)) return true
+  const next = handoffTarget(room)
+  if (!next) return false
+  // Keep scores, streaks and the remaining clock. A handoff is not a pass.
+  passTo(room, card, next)
+  return true
 }
 
 export function submitPotato(room, player, value) {
@@ -68,6 +77,6 @@ export function potatoView(room, reveal) {
   const { holder, prompt, turn, buttons, misses, readyAt, count, last, passes, correct } = room.card
   const potato = { holder, turn, buttons, count, misses, last, run:room.card.run }
   if (reveal) Object.assign(potato, { correct, passes, bestRun:room.card.bestRun })
-  else Object.assign(potato, { next:nextInLine(room, holder), readyAt })
+  else Object.assign(potato, { next:room.missingPlayer ? handoffTarget(room) : nextInLine(room, holder), readyAt })
   return { prompt, potato }
 }

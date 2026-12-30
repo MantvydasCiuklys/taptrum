@@ -1,9 +1,10 @@
-import {useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {ArrowRight,Check,CheckCircle2,ChartNoAxesColumn,LockKeyhole,Mic2,Minus,Plus,Radio,SkipForward,Undo2,WifiOff,X,Zap} from 'lucide-react'
 import Avatar from '../Avatar'
 import {Modal,ModalTitle} from '../Dialog'
 import {Face,type Props} from '../players'
 import type {Room} from '../protocol'
+import {nudge} from '../haptics'
 import './buzzer.css'
 
 function floor(room:Room){
@@ -27,17 +28,21 @@ function Status({room}:Pick<Props,'room'>){
   const win=correct===room.me
   const speaking=front===room.me
   const name=speaker?.name??'Guest'
-  const title=ready?referee?'Ask your question':'Get ready':
+  const judge=referee&&!room.display
+  const title=ready?judge?'Ask your question':'Get ready':
     closed?correct?(win?'You':name)+' got it!':'Question closed':
     speaking?'Your turn':front?name+(room.practice&&name==='You'?' answer':' answers'):
     host?'Waiting for a buzz':'Buzzers open'
   let hint
-  if(ready)hint=referee?'Ask out loud, then open the buzzers.':'Listen for the question. Your buzzer will light up.'
+  if(ready)hint=judge?'Ask out loud, then open the buzzers.':'Listen for the question. Your buzzer will light up.'
   else if(closed)hint=correct?'One point for the correct answer.':'No point awarded for this question.'
+  else if(referee&&speaker&&!speaker.connected)hint=judge?
+    'Their phone is offline. Hear their answer or tap Pass.':'Their phone is offline. They can answer out loud.'
   else if(speaking)hint='Say your answer out loud.'
   else if(self?.result==='pass')hint='Passed this time. Listen for the next question.'
   else if(waiting>0)hint=waiting===1?'You’re next in line.':waiting+' people ahead of you.'
-  else if(host)hint=front?'Judge the answer. Others can still buzz in.':'Buzz in on your phone to answer out loud.'
+  else if(host&&!front)hint='Buzz in on your phone to answer out loud.'
+  else if(judge&&front)hint='Judge the answer. Others can still buzz in.'
   else hint=front?'You can still buzz in to join the line.':'Tap once to get in line.'
   return <header className="buzz-heading" role="status" aria-atomic="true">
     {host&&<span className="buzz-state">
@@ -57,11 +62,16 @@ function Pad({room,action,busy}:Props){
   const won=correct===room.me
   const speaking=front===room.me
   const passed=self?.result==='pass'
+  const queued=useRef<number|undefined>(undefined)
+  useEffect(()=>{
+    if(speaking&&queued.current===number)nudge(35)
+    queued.current=open&&!!self&&!passed&&!speaking?number:undefined
+  },[number,open,self,passed,speaking])
   const label=canBuzz?'Buzz':ready?'Wait':won?'+1':!open?'Closed':
     speaking?'Answer':passed?'Passed':'#'+(entries.findIndex(e=>e.id===room.me)+1)
   const Icon=canBuzz?Zap:speaking?Mic2:won?CheckCircle2:passed?SkipForward:open?Check:LockKeyhole
   function buzz(){
-    if(live)action({type:'buzz',number,op:'buzz'})
+    if(live)action({type:'buzz',number,op:'buzz'},ack=>{if(ack.ok)nudge(22)})
   }
   return <div className={'buzz-pad'+(canBuzz?' live':won?' won':speaking?' speaking':'')}>
     <button disabled={!live} aria-label={canBuzz?'Buzz in':label}
@@ -146,8 +156,18 @@ function Order(props:Props){
   const {room}=props
   const [scores,show]=useState(false)
   const {entries}=room.buzzer!
-  const {front,referee,ready,closed,host}=floor(room)
+  const {front,correct,referee,ready,closed,host}=floor(room)
   const connected=room.players.filter(p=>p.connected&&!p.left&&!p.resting)
+  const list=useRef<HTMLOListElement>(null)
+  useLayoutEffect(()=>{
+    const box=list.current
+    const current=box?.querySelector<HTMLElement>('.answering,.correct')
+    if(!box||!current||box.clientHeight>=box.scrollHeight)return
+    // Follow the speaker without scrolling the buzzer off the phone.
+    const end=current.offsetTop+current.offsetHeight
+    if(box.scrollTop>current.offsetTop)box.scrollTop=current.offsetTop
+    else if(end>box.scrollTop+box.clientHeight)box.scrollTop=end-box.clientHeight
+  },[front,correct])
   return <section className="buzz-order">
     <header>
       <h2>Buzz order <span>{entries.length}</span></h2>
@@ -155,7 +175,7 @@ function Order(props:Props){
         <ChartNoAxesColumn/>{referee?'Adjust scores':'Scores'}
       </button>
     </header>
-    {entries.length?<ol aria-label="Buzzes in the order received">
+    {entries.length?<ol ref={list} aria-label="Buzzes in the order received">
       {entries.map(({id,result},i)=>{
         const player=room.players.find(p=>p.id===id)
         if(!player)return null

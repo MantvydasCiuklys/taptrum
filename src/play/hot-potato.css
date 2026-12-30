@@ -104,6 +104,7 @@
  .in-room .host:has(.potato-report) .scores{gap:6px;margin-top:16px}
  .in-room .host:has(.potato-report) .scores>div{padding-block:6px}
 }
+.theme-potato .take-break .primary{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @media(max-height:700px){
  .player .potato-cue{margin:14px auto}
  .player .potato-buttons>*{min-height:72px}
@@ -121,7 +122,7 @@
  .player .potato-holder{padding:6px;gap:5px}
  .player .potato-rail{gap:4px;width:100%}
  .player .potato-holder .avatar{width:24px!important;height:24px!important}
- .player .potato-holder b{font-size:14px}
+ .player .potato-holder b{font-size:14px;white-space:normal;min-height:2.32em;overflow-wrap:anywhere}
  .player .potato-holder small{font-size:12px}
  .player .potato-cue{margin:0}
  .player .potato-cue>span,.player .potato-feed{font-size:14px}

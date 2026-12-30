@@ -66,7 +66,7 @@
 .bank-info>p.bank-analysis[role=status]{display:block;margin-top:5px;color:#e4e9f4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .bank-analysis .bank-star{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;margin-left:8px;font-weight:620;white-space:nowrap}
 .bank-review{justify-content:space-between;margin-top:12px;gap:10px;font-size:13px;color:var(--text);text-align:left}
-.bank-review button{font-size:14px;padding-inline:12px}
+.bank-review button{min-height:44px;font-size:14px;padding-inline:12px}
 .bank-review button svg{width:16px}
 .match:has(.bank-results.rolling) :is(.my-score,.phone-hint,.scores,.remote-next){visibility:hidden}
 @container (min-width:540px){

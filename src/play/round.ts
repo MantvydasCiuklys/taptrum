@@ -14,6 +14,32 @@ export function remaining(room:Room) {
   return room.pausedMs??Math.max(0,room.endAt-room.serverNow)
 }
 
+// Some roles set the target or participate only as a voter. Give the
+// phone and the spoken recap the same result when no points were possible.
+export function roleResult(room:Room){
+  if(room.phase!=='reveal'||!room.players.some(p=>p.id===room.me))return
+  switch(room.game){
+    case 'whosaid':
+      if(room.isAuthor)return 'Your fact'
+      break
+    case 'mood':
+      if(room.featured===room.me)return room.answers?.[room.me]===undefined?'No pin':'Your pin'
+      break
+    case 'flip':
+      if(!room.sharedPhone&&!room.flip?.teams&&room.players.length===2&&room.performer&&room.performer!==room.me)return 'Clue giver'
+      break
+    case 'tales':
+      if(room.tale?.passed)return room.tale.speaker===room.me?'Passed':'Turn passed'
+      break
+    case 'edit':
+      if(room.automatic&&room.editor===room.me)return 'Auto edit'
+      break
+    case 'photo':
+    case 'soundbooth':
+      if((room.photo??room.booth)?.mine===undefined&&typeof room.answer==='number')return 'Voted'
+  }
+}
+
 export function nextStep(room:Room){
   const progress=()=>{
     switch(room.stage){

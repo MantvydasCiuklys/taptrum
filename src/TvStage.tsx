@@ -133,11 +133,30 @@ function TvGame({room,socket,sideScores}:{room:Room;socket:Socket;sideScores:boo
 
 function TvInvite({room}:{room:Room}){
   const {origin}=useRoomOrigin()
+  const label='Join next '+(room.lateJoin?'round':'game')
   return <aside className="tv-invite">
     {origin&&<QRCodeSVG value={origin+'/?join='+room.code} marginSize={4}
-      size={512} level="M" fgColor="#101012" aria-label="Scan for the next game"/>}
-    <div><h2>Join next {room.lateJoin?'round':'game'}</h2><strong>{room.code}</strong></div>
+      size={512} level="M" fgColor="#101012" aria-label={label}/>}
+    <div><h2>{label}</h2><strong>{room.code}</strong></div>
   </aside>
+}
+
+function LargeInvite({room}:{room:Room}){
+  const {origin,checking}=useRoomOrigin()
+  const count=room.players.filter(player=>!player.left).length+(room.waitingCount??0)
+  const label=room.phase==='lobby'||room.phase==='final'?'Scan to join':room.lateJoin?'Join next round':'Join next game'
+  return <main className="tv-big-invite">
+    <div>
+      <img className="pair-brand" alt="Taptrum" src="/wordmark.svg" width="534" height="118"/>
+      <h1>{origin||checking?label:'Join with code'}</h1>
+      {origin&&<p>{new URL(origin).host}</p>}
+      <strong aria-label={'Room code '+room.code}>{room.code}</strong>
+      <span role="status"><Users/>{count} / 12 in the room</span>
+    </div>
+    {origin?<QRCodeSVG value={origin+'/?join='+room.code} marginSize={4}
+      size={960} level="M" fgColor="#101012" title="Scan to join the room"/>:
+      checking&&<span className="tv-qr-space" aria-hidden="true"/>}
+  </main>
 }
 
 // The lobby and the pause screen show the code large. During a game a small
@@ -194,12 +213,14 @@ export default function TvStage({room,socket}:{room:Room;socket:Socket}){
       cancelAnimationFrame(frameId)
     }
   },[room.game,room.phase,room.round,room.stage,room.pausedMs,room.tvDistance,room.highlight])
-  const invite=!room.highlight&&(room.phase==='reveal'||room.phase==='final')&&!room.locked&&!room.sharedPhone&&!atCapacity(room)
+  const invite=!room.highlight&&(room.phase==='reveal'||room.phase==='final'||!!room.pausedMs)&&!room.locked&&!room.sharedPhone&&!atCapacity(room)
+  const large=room.tvInvite==='showing'
   const sideScores=!!room.tvDistance&&invite&&room.phase==='reveal'&&hasRoundScores(room)&&room.game!=='identity'
   return <div className={'tv-stage'+(room.tvDistance?' tv-distance':'')+(room.unpicked?' tv-unpicked':'')}>
     {room.hostOffline&&<p className="tv-host-away" role="status"><WifiOff/>{room.players.some(p=>p.connected)&&!room.sharedPhone?'Host reconnecting. A player can take over soon.':'Host reconnecting…'}</p>}
     <LateCode room={room}/>
-    <div ref={frame} className="tv-frame">
+    {large&&<LargeInvite room={room}/>}
+    <div ref={frame} className="tv-frame" aria-hidden={large||undefined}>
       <div ref={board} className={'tv-board'+(sideScores?' with-rail':invite?' with-invite':'')}>
         {room.highlight?<Suspense fallback={null}><Highlights room={room}/></Suspense>:
           room.flow?.kind==='ready'?<ReadyCheck room={{...room,display:true}} busy action={()=>{}}/>:

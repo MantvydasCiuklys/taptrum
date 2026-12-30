@@ -107,6 +107,7 @@ export type Room = {
   family?: boolean
   locked?: boolean
   tvDistance?: boolean
+  tvInvite?: 'available'|'showing'
   errands?:{
     mine?:{key:string;kind:string;text:string}
     scores:{id:string;total:number}[]
@@ -511,6 +512,7 @@ export type Action = {position?:string} & (
  | {type:'game'; game:Game;topics?:string[];options?:LaunchOptions}
  | {type:'lock'; locked:boolean}
  | {type:'tvDistance'; enabled:boolean}
+ | {type:'tvInvite'; enabled:boolean}
  | {type:'highlight';page:string|null}
  | {type:'errands'; enabled:boolean}
  | {type:'dealErrand'; request:'draw'|'swap'|'leave'; key?:string}

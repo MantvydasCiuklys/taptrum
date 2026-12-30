@@ -28,7 +28,7 @@ import {useHostKeys} from './useHostKeys'
 import {isWaitingOnMe,nudge} from './haptics'
 import {FinishGame} from './play/FinishGame'
 import {JoinCard} from './JoinCard'
-import {duration, nextStep, roundLabel, remaining} from './play/round'
+import {duration, nextStep, roleResult, roundLabel, remaining} from './play/round'
 import {hasSongs} from './music/localClips'
 import type { Room } from './protocol'
 import {play} from './sound'
@@ -74,13 +74,16 @@ function Break({room,busy,action,returnLobby}:Props&{returnLobby:()=>void}){
   const control=room.me==='host'||room.me===room.remote
   const sec=Math.ceil(remaining(room)/1000)
   const missing=room.players.find(player=>player.id===room.missingPlayer)
+  const potato=missing&&room.game==='potato'
+  const receiver=potato?room.players.find(p=>p.id===room.potato?.next):undefined
+  const resume=potato?receiver?'Pass to '+receiver.name:'End round':missing?'Resume anyway':'Resume game'
   const scored=!room.teams&&!isTeam(room.game)&&room.players.length>1&&room.players.some(p=>p.score>0)
   return <section className="take-break" aria-live="polite">
     <span><Pause/></span>
     <h1>{missing?'Waiting for '+missing.name:'Game paused'}</h1>
     {missing&&<p>The clock will restart when their phone reconnects.</p>}
     <p>{sec===1?'1 second':sec<60?sec+' seconds':Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')} left in this {room.stage?'stage':'round'}.</p>
-    {control?<><button className="primary" disabled={busy} onClick={()=>action({type:'unpause'})}><Play/>{missing?'Resume anyway':'Resume game'}</button>
+    {control?<><button className="primary" disabled={busy} onClick={()=>action({type:'unpause'})}><Play/>{resume}</button>
       <button className="text-button" onClick={returnLobby}><ArrowLeft/>Back to lobby</button></>:
       !missing&&<p className="phone-hint">{room.hostOffline?'Host reconnecting…':(room.players.find(p=>p.id===room.remote)?.name??'The host')+' will resume the game.'}</p>}
     {scored&&<div className="break-scores"><h2>Scores so far</h2><ScoreList room={room}/></div>}
@@ -164,7 +167,7 @@ function PhoneScore({room}:{room:Room}){
     {reveal?<section className={'my-score my-result'+(me.gain>0?' gained':'')} aria-label="Your result">
       <span className="my-gain">
         {verdict&&<small>{verdict}</small>}
-        <strong>{me.gain>0?'+'+me.gain.toLocaleString():room.game==='whosaid'&&room.isAuthor?'Your fact':'No points'}</strong>
+        <strong>{me.gain>0?'+'+me.gain.toLocaleString():roleResult(room)??'No points'}</strong>
       </span>
       <span className="my-total">
         <b>{me.score.toLocaleString()} pts</b>

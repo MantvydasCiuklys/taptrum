@@ -76,6 +76,8 @@
 .tv-game .room.match.host .host-action{position:static;padding:0;margin:0;background:none}
 .tv-game .host-action>span{font-size:20px}
 .tv-game .take-break{margin-block:90px}
+.tv-board.with-invite .take-break{margin-block:32px}
+.tv-board.with-invite .break-invite{display:none}
 .tv-game .gameplay{margin-block:44px 24px}
 .tv-game .round-bar~.gameplay:not([hidden]){padding-top:calc(var(--tv-spare,0px)*.42)}
 .tv-board:has(.round-bar~.gameplay:not([hidden])){padding-bottom:calc(var(--tv-spare,0px)*.58)}

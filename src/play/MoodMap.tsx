@@ -6,6 +6,7 @@ import Avatar from '../Avatar'
 import type {Room} from '../protocol'
 import {useDraft} from './useDraft'
 import {useLastCall} from './useLastCall'
+import {nudge} from '../haptics'
 import './mood.css'
 
 type Position={x:number;y:number}
@@ -59,7 +60,8 @@ function PinSurface({axes,point,move}:{axes:string[];point?:Position;move:(x:num
         drag(e)
       }}
       onPointerMove={drag}
-      onClick={e=>{if(e.detail===0)move(x,y)}}
+      onPointerUp={e=>{if(e.isPrimary&&e.currentTarget.hasPointerCapture(e.pointerId))nudge(12)}}
+      onClick={e=>{if(e.detail===0){move(x,y);nudge(12)}}}
       onKeyDown={e=>{
         const step=e.shiftKey?1:5
         switch(e.key){
@@ -71,6 +73,7 @@ function PinSurface({axes,point,move}:{axes:string[];point?:Position;move:(x:num
           default:return
         }
         e.preventDefault()
+        if(!e.repeat)nudge(10)
       }}/>
     <span id={description} className="mood-sr" aria-live="polite">
       {point?'Pin at '+x+' across, '+y+' up. ':'Press Enter to start at the center. '}
@@ -101,8 +104,7 @@ export default function MoodMap({room,busy,action}:Props){
   const chosen=guesses.find(g=>g.player.id===highlight)||guesses.find(g=>g.player.id===room.me)||guesses[0]
   const together=chosen?guesses.filter(g=>g.distance===chosen.distance):[]
   const title=mine?'Your take':reveal?star.name+'’s take':'Predict '+star.name+'’s pin'
-  const hint=mine?'Rate it on both scales. Friends guess your pin.':
-    'How would '+star.name+' rate it on both scales?'
+  const hint=mine?'Rate it on both scales. Friends guess your pin.':'Guess both ratings with one pin.'
   return <section className={'mood-map'+(reveal?' revealed':'')}>
     <div className="mood-heading">
       <div className="mood-person"><Face player={star} small/>{title}</div>

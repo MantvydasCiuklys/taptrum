@@ -35,7 +35,7 @@ import { addFriendCard, dealFriendCard, dropAuthor, friendView, removeFriendCard
 import { changeTeams, seatTeams, teamsPlaying, teamsView } from './teams.mjs'
 import { assignClub, editTournament } from './tournament.mjs'
 import { finishTiebreak, keepTie, startTiebreak, submitTiebreak, tiebreakPending } from './tiebreak.mjs'
-import { replaceHolder } from './potato.mjs'
+import { handoffTarget, replaceHolder } from './potato.mjs'
 import { sold } from './live-auction.mjs'
 import { finishGuestCards, forgetGuestCards, guestView, setGuestMode, submitGuestCards, takeGuestPrompt, validateGuestMode } from './guestCards.mjs'
 import { chooseSketch, sketchDeal, suggestTechnique } from './sketch.mjs'
@@ -134,7 +134,12 @@ function position(room) {
   if (room.game === 'shop') parts.push(room.card?.pick)
   if (room.performance?.stealer) parts.push('bonus')
   if (room.tiebreak) parts.push('tie', room.tiebreak.attempt, room.tiebreak.stage)
-  if (room.game === 'potato') parts.push(room.card?.turn)
+  if (room.game === 'potato') {
+    parts.push(room.card?.turn)
+    // Never turn “Pass to…” into an early end or a different handoff
+    // if another phone leaves or rejoins as the host taps.
+    if (room.missingPlayer) parts.push(handoffTarget(room) ?? 'end')
+  }
   if (room.game === 'story') parts.push(room.card?.step)
   // If a player leaves or rejoins as the host taps Next, never turn an
   // instruction to advance into an instruction to finish, or vice versa.
@@ -143,6 +148,16 @@ function position(room) {
   // in the same millisecond or a phone misses the paused view altogether.
   if (room.clockRevision) parts.push(room.clockRevision)
   return parts.join('.')
+}
+
+// A distant guest can scan from the couch. A large invite must never cover
+// a timed turn, a ready check, highlights or a private handoff. It belongs
+// just to the paired screen and the break in which the host requested it.
+function canShowInvite(room) {
+  return !!room.tv?.socket && online(room.host) && !room.locked && !room.sharedPhone &&
+    !checking(room) && !room.highlights && room.tiebreak?.stage !== 'answer' &&
+    (room.phase === 'lobby' || room.phase === 'reveal' || room.phase === 'final' || room.pausedAt != null) &&
+    reservedSeats(room).length < 12
 }
 
 function total(room) {
@@ -312,6 +327,10 @@ export function roomState(room, seat) {
   const invitation = handoffView(room, seat)
   if (invitation) base.hostOffer = invitation
   if ((seat === screenSeat || seat === room.host) && room.tvDistance) base.tvDistance = true
+  if ((seat === screenSeat || seat === room.host) && canShowInvite(room)) {
+    if (room.tv.inviteAt === base.position) base.tvInvite = 'showing'
+    else if (seat === room.host) base.tvInvite = 'available'
+  }
   if (seat === screenSeat) base.waitingCount = room.waiting?.length ?? 0
   if (phase === 'final' && room.finishers) base.finishers = room.finishers
   if (player !== seat) base.hosting = true
@@ -402,6 +421,7 @@ export function socketState(room, seat) {
 export function publish(room) {
   refreshPresence(room)
   if (room.highlights && room.highlights.position !== position(room)) delete room.highlights
+  if (room.tv?.inviteAt && (!canShowInvite(room) || room.tv.inviteAt !== position(room))) delete room.tv.inviteAt
   for (const seat of participants(room)) seat.socket?.emit('state', socketState(room, seat))
   room.tv?.socket?.emit('state', roomState(room, screenSeat))
   // Avoid exposing the timing of private submissions to waiting phones.
@@ -1308,6 +1328,12 @@ function hostAction(room, action, seat) {
       check(typeof action.enabled === 'boolean', 'Choose a display size.')
       room.tvDistance = action.enabled
       break
+    case 'tvInvite':
+      check(seat === room.host && canShowInvite(room), 'Show the room code in the lobby or during a break.')
+      check(typeof action.enabled === 'boolean', 'Choose whether to enlarge the room code.')
+      if (action.enabled) room.tv.inviteAt = position(room)
+      else delete room.tv.inviteAt
+      break
     case 'highlight': {
       check(seat === room.host, 'Only the host can present highlights.')
       if (action.page === null) {
@@ -1771,7 +1797,7 @@ export function playAction(room, seat, action) {
   // Phone and TV can advance at the same moment. Ignore stale button presses.
   if (action.position != null || action.type === 'cross' || action.type === 'aim' || action.type === 'tagBag' ||
       action.type === 'challengeQuestion' || action.type === 'reviewQuestion' || action.type === 'performFix' || action.type === 'sketchTip' ||
-      action.type === 'guideClues' ||
+      action.type === 'guideClues' || action.type === 'tvInvite' ||
       (room.replacement && ['answer','next','vote','reveal'].includes(action.type)) ||
       action.type === 'tiebreakAnswer' || action.type === 'decideTie' ||
       (room.game === 'shop' && ['answer', 'reveal', 'next'].includes(action.type)) ||
@@ -1780,7 +1806,7 @@ export function playAction(room, seat, action) {
     check(action.position === position(room), 'The game has moved on.')
   }
   if (room.pausedAt != null) {
-    check(['unpause','lobby','wrapUp','lock','tvDistance','offerHost','answerHost'].includes(action.type), 'The game is paused.')
+    check(['unpause','lobby','wrapUp','lock','tvDistance','tvInvite','offerHost','answerHost'].includes(action.type), 'The game is paused.')
   }
   const player = playingSeat(room, seat)
   if (checking(room)) {
