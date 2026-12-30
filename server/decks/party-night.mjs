@@ -204,7 +204,7 @@ export const partyNight = [
     ['In an Olympic dressage event, what animal accompanies the human athlete?', 'Horse', 'Dog', 'Camel', 'Llama', 'In a dressage freestyle, horse and rider perform a routine set to music.'],
   ], [
     ['Which Olympic running race includes a water jump that can leave athletes with soggy shoes?', 'Steeplechase', '400 m hurdles', '4 × 100 m relay', '800 m', 'The 3,000-meter race includes seven jumps over the water pit.'],
-    ['In Olympic weightlifting, what’s the other lift besides the snatch?', 'Clean and jerk', 'Deadlift', 'Bench press', 'Overhead squat', 'First the bar goes to the shoulders. Then the lifter drives it overhead.'],
+    ['In Olympic weightlifting, how many chances does each lifter get at the snatch?', 'Three', 'Two', 'Four', 'Six', 'Each lifter also gets three attempts at the clean and jerk. Their best successful lift in each contributes to the total.'],
   ], [
     ['Which Pacific island nation made its Winter Olympic debut in 2014 with a luger named after underwear?', 'Tonga', 'Fiji', 'Samoa', 'Vanuatu', 'The athlete legally changed his name to Bruno Banani, also the name of a German underwear brand.'],
     ['In Olympic fencing, which weapon allows a valid hit on an opponent’s shoe?', 'Épée', 'Foil', 'Sabre', 'All three', 'Épée makes the whole body a target. A well-timed toe touch can earn a point.'],

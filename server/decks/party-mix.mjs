@@ -1047,7 +1047,7 @@ export const partyMix = [
     ['A huge glass pyramid marks the entrance to which Paris museum?', 'Louvre', 'Prado', 'British Museum', 'Uffizi Gallery', 'Visitors descend beneath the courtyard before heading into the galleries.'],
   ]),
   ...set('Landmarks', 'medium', [
-    ['When Tower Bridge in London lifts, what does it let pass underneath?', 'Tall ships', 'A cable car', 'Buses', 'A steam train', 'The rising sections have to clear the masts of vessels sailing along the Thames.'],
+    ['In 1952, what did driver Albert Gunter manage to get across London’s Tower Bridge as it started to open?', 'A double-decker bus', 'An armored van', 'A fire engine', 'A wedding carriage', 'Gunter accelerated his number 78 bus across the widening gap. He was awarded £10 for his quick thinking.'],
     ['The giant sculpture called Cloud Gate in Chicago has a nickname borrowed from what food?', 'A bean', 'A hot dog', 'A dumpling', 'A pretzel', 'The curved, polished surface turns the city skyline into a funhouse mirror.'],
     ['A visitor at the top of Rio’s Sugarloaf Mountain may have traveled up the final stretch by what?', 'Cable car', 'Subway', 'Escalator', 'Funicular train', 'Cars hang from cables above the water on the journey between two peaks.'],
     ['The decorative blue pattern on Lisbon’s famous tiles is usually painted on which material?', 'Ceramic', 'Leather', 'Steel', 'Silk', 'Many buildings display the glazed tiles known as azulejos.'],

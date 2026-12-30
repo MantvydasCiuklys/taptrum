@@ -325,9 +325,9 @@ export const screenQuiz = [
   },
   {
     category: "Screen",
-    question: "Which film earned Leonardo DiCaprio his first acting Oscar?",
-    choices: ["The Aviator", "Blood Diamond", "The Revenant", "The Wolf of Wall Street"], correct: 2,
-    fact: "DiCaprio had received four previous Oscar nominations for acting.",
+    question: "The original 1969 version of The Italian Job turned which tiny cars into getaway vehicles?",
+    choices: ["Fiat 500s", "VW Beetles", "Minis", "Citroën 2CVs"], correct: 2,
+    fact: "A red, a white and a blue Mini race through Turin, even taking a detour through the sewers.",
   },
   {
     category: "Screen",

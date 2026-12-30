@@ -1412,9 +1412,9 @@ export const extraTrivia = [
   },
   {
     category: "History",
-    question: "What did Galileo discover circling Jupiter in 1610?",
-    choices: ["A second planet", "A ring of ice", "Two comets", "Four moons"], correct: 3,
-    fact: "The moons are named Io, Europa, Ganymede and Callisto.",
+    question: "What did Galileo spend the last years of his life under after his 1633 trial?",
+    choices: ["A vow of silence", "A teaching contract in London", "A false name in Paris", "House arrest"], correct: 3,
+    fact: "He still completed a major work on motion and the strength of materials while confined near Florence.",
   },
   {
     category: "History",
