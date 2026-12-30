@@ -1,11 +1,12 @@
 import {games} from './games'
+import {publicNight,type NightIdea} from './nightIdeas'
 import type {Game} from './protocol'
 import {loadArt} from './play/Poster'
 
 export type CardSource =
   | {kind:'room';code:string;game?:Game}
   | {kind:'game';game:Game;info?:string}
-  | {kind:'lineup';ids:Game[]}
+  | {kind:'lineup';ids:Game[];idea?:NightIdea}
 type Context=CanvasRenderingContext2D
 
 // Keep the game IDs distinct from any personal details about this night.
@@ -63,8 +64,8 @@ export function paintInvite(ctx:Context,source:CardSource,assets:Awaited<ReturnT
   const top=story?180:0
   const room=source.kind==='room'
   const game=source.kind==='game'?games[source.game]:null
-  const title=room?'You’re invited':game?.title??'Game night'
   const lineup=source.kind==='lineup'
+  const title=room?'You’re invited':lineup?publicNight(source.idea,source.ids)??'Game night':games[source.game].title
   const label=room?'LIVE ROOM':lineup?source.ids.length+(source.ids.length===1?' GAME':' GAMES'):'GAME PREVIEW'
   ctx.fillStyle='#0f0f12'
   ctx.fillRect(0,0,1080,ctx.canvas.height)

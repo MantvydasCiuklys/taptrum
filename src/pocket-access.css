@@ -16,5 +16,12 @@
 .device-options .save-app p,.device-options .save-app p[role=status]{display:block;color:var(--text);margin:10px 0 4px;font-size:14px}
 .save-app p svg{display:inline-block;vertical-align:text-bottom;width:17px;height:17px}
 .save-app .secondary{width:100%;margin-top:11px}
+.save-app div[role=status]{scroll-margin-block:14px}
+.catalog>.save-app{
+  max-width:465px;width:100%;padding:16px 18px;margin:16px 0 6px;border:1px solid var(--line);
+  border-radius:16px;background:var(--panel)
+}
+.catalog>.save-app p{font-size:14px;line-height:1.44;color:var(--text);margin-top:12px}
+.catalog>.save-app .pocket-link b{font:740 18px/1.3 var(--display);color:var(--light)}
 @media(max-width:360px){.save-app .pocket-mark{display:none}.save-app .pocket-link{grid-template-columns:1fr auto}}
 @media(hover:hover){.pocket-link:hover{border-color:var(--line-hi)}.pocket-link:hover b{color:var(--lime)}}

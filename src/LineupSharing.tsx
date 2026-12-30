@@ -12,6 +12,7 @@ import {fits,type Options} from './filters'
 import {isFamilyGame} from '../shared/family.mjs'
 import {currentPreset,describePreset,familyCompatible,lineupPath,parseLineup,type Preset,type SharedLineup} from './lineupLink'
 import type {LaunchOptions} from './discovery'
+import {publicNight,type NightIdea} from './nightIdeas'
 import type {Game,Room} from './protocol'
 import './lineup-sharing.css'
 
@@ -123,9 +124,10 @@ export type StartPlan={
 
 // Discovery and in-room lineups share the same order store. Rearranging
 // a draft never edits the saved version. Only games go in a share link.
-export function PlanPreview({initial,title,players,family,busy,launch,close,preset={},choiceSettings,arrival,history,replayGroup,omitted=0}:Omit<StartPlan,'launch'>&{
+export function PlanPreview({initial,title,players,family,busy,launch,close,preset={},choiceSettings,arrival,history,replayGroup,omitted=0,guide}:Omit<StartPlan,'launch'>&{
   initial:Game[];title?:string;players:number;close:()=>void;preset?:Preset;arrival?:boolean;launch?:StartPlan['launch'];history?:boolean;replayGroup?:Group;omitted?:number
   choiceSettings?:(id:Game)=>Preset|undefined
+  guide?:{idea:NightIdea;tip:string}
 }){
   const [ids,update]=useState(initial)
   const [sharing,share]=useState(false)
@@ -141,6 +143,7 @@ export function PlanPreview({initial,title,players,family,busy,launch,close,pres
   const laterSettings=choiceSettings&&ids.slice(1).some(id=>!!choiceSettings(id))
   const path=lineupPath({ids,family,preset:selected})
   const changed=initial.join()!==ids.join()
+  const occasion=publicNight(guide?.idea,ids)
   const excess=ids.length-MAX-1
   function start(playHere:boolean){
     if(!path||busy||!launch)return
@@ -150,9 +153,10 @@ export function PlanPreview({initial,title,players,family,busy,launch,close,pres
     if(group)chosenGroup.set(withGroup?group:null)
     launch(ids[0],{...selected,family,playHere,lineup:ids.slice(1)})
   }
-  return createPortal(<Modal pinned close={close} className="shared-lineup plan-preview">
+  return createPortal(<Modal pinned close={close} className={'shared-lineup plan-preview'+(guide&&!group?' guided-plan':'')}>
     <ModalTitle>{title||'Your lineup'}</ModalTitle>
-    {history?<p>{launch?'Start a fresh room or save this order for later.':'Keep the game order in Saved for next time.'} Players, scores, settings and custom content stay out.</p>:
+    {guide&&occasion?<p className="night-tip">{guide.tip}</p>:
+      history?<p>{launch?'Start a fresh room or save this order for later.':'Keep the game order in Saved for next time.'} Players, scores, settings and custom content stay out.</p>:
       !launch?<p>You’re already in a room. Save this order or open it in a new tab to host separately.</p>:
       <p>{players>0&&durationText(lengthOf(ids,players),'About ')+' for '+players+(players===1?' player.':' players.')}
         {ids.length>1?' The first game opens in the lobby. The others wait in your queue.':' Change the settings in the lobby.'}</p>}
@@ -181,8 +185,9 @@ export function PlanPreview({initial,title,players,family,busy,launch,close,pres
         <button className="primary" disabled={!path||busy} onClick={()=>start(false)}>Create room</button></>:
         <a className="primary" href={path} target="_blank" rel="noopener noreferrer">Open separately<ExternalLink/></a>}
     </div>
-    {sharing&&path&&<ShareLink path={path} close={()=>share(false)} title="Share lineup" card={{kind:'lineup',ids}}
-      message="Here’s a game night to try on Taptrum." help={describePreset(selected)?
+    {sharing&&path&&<ShareLink path={path} close={()=>share(false)} title={occasion||'Share lineup'}
+      card={{kind:'lineup',ids,idea:guide?.idea}}
+      message={occasion?occasion+' · '+ids.length+' games on Taptrum.':'Here’s a game night to try on Taptrum.'} help={describePreset(selected)?
         'Includes the order and first game settings. No players, room code or custom cards.':
         'Includes the game order. No players, room code or custom cards.'}/>}
   </Modal>,document.body)

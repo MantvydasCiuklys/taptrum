@@ -1,6 +1,7 @@
 import {games, gameIds, categoryGames} from './games'
 import {gameInfo} from './gameInfo'
 import {holidayGames,holidayTopic} from './season'
+import {searchNights} from './nightIdeas'
 import {knownNames,respell,similarTo} from '../shared/known-games.mjs'
 import {searchedSubjects,searchedTopic} from '../shared/search-topics.mjs'
 import {fits, needs, type Need, type Options} from './filters'
@@ -119,7 +120,7 @@ const playerCount=new RegExp('\\b(?:for )?(?:(?:a )?(?:group|party|table) of )?'
 const groupSize=new RegExp('\\b(?:(?:for )?(?:a )?(?:group|party|table) of|we are|there are|for) '+amount+'\\b(?! (?:teams?|truths?|lies?|phones?|edit|in a row))','g')
 const preferences:Record<Need,RegExp>={
   taps:/\b(?:(?:no|without) (?:typing|writing|(?:a )?keyboard|text entry)|taps? only|typing free)\b/g,
-  quiet:/\b(?:(?:no|without) (?:talking|speaking|sound|audio)|(?:play )?quiet(?:ly)?|silent(?= games?\b|\s*$))\b/g,
+  quiet:/\b(?:(?:no|without) (?:talking|speaking|sound|audio)|(?:play )?quiet(?:ly)?(?! (?:night|table|party|game night)\b)|silent(?= games?\b|\s*$))\b/g,
   neutral:/\b(?:(?:no|without) personal(?: questions?| stories| topics)?|nothing personal)\b/g,
   offstage:/\b(?:no|without) (?:performing|acting|performances?|public speaking)\b/g,
   visual:/\b(?:(?:mostly )?visual|little reading|less reading)\b/g,
@@ -160,6 +161,7 @@ export function parseDiscovery(query:string):Options & {text:string}{
     .replace(/^board\s*$/,'board games')
   if(selected.includes('together'))text=text.replace(/^couch\s*$/,'')
   if(size||maxMinutes||selected.length)text=text.replace(/\b(?:and(?! games)|or|for|with|required|needed)\b/g,' ')
+  if(selected.includes('apart')&&/^(team|friends|party|happy hour|game night)$/.test(text.trim()))text='virtual '+text.trim()
   return {text:normalize(text),size,maxMinutes,needs:selected}
 }
 
@@ -198,6 +200,16 @@ function literalResults(keywords:string,family:boolean){
   const settings:Partial<Record<Game,LaunchOptions>>={}
   if(!text||family&&asksForFamily(text))return {ids:family?gameIds.filter(isFamilyGame):gameIds,settings}
   const activity=activities.get(text)
+  const plans=searchNights(text)
+  if(plans){
+    const ids=[...new Set([...plans.flatMap(plan=>plan.ids),...(activity??[])])]
+    // This exact phrase is also a Spotted category.
+    if(text==='game night'&&!family){
+      ids.unshift('spotted')
+      settings.spotted={topics:['Game night']}
+    }
+    return {ids:ids.filter(id=>gameIds.includes(id)&&(!family||isFamilyGame(id))),settings}
+  }
   if(activity)return {ids:activity.filter(id=>gameIds.includes(id)&&(!family||isFamilyGame(id))),settings}
   if(withoutPhones(text))return {ids:[],settings}
   const level=text.match(/\b(easy|beginner|simple|medium|normal|intermediate|hard|difficult|expert|tough|challenging|mixed|adaptive|dynamic)\b(?: (?:mode|difficulty|level))?/)

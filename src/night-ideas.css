@@ -1,0 +1,60 @@
+dialog.night-ideas{width:min(448px,calc(100vw - 24px))}
+.night-ideas .dialog-heading{margin-bottom:7px}
+.night-ideas p{font-size:14px}
+.idea-list{display:grid;gap:5px;margin-top:13px}
+.idea-list button{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:13px;align-items:center;
+  padding:7px 9px;background:#ffffff06;border-radius:13px;text-align:left;color:#fff
+}
+.night-ideas .idea-list img.game-art{width:69px;height:50px;border-radius:9px;object-fit:cover}
+.idea-list b{display:flex;align-items:center;gap:6px;font:720 17px/1.25 var(--display);letter-spacing:-.03em}
+.idea-list b svg.lucide{width:16px;height:16px;color:var(--lime)}
+.idea-list small{display:block;font-size:14px;margin-top:4px;font-weight:480;color:var(--text)}
+.idea-list button>svg.lucide{width:17px;height:17px;color:var(--text)}
+.plan-preview .night-tip{border-left:2px solid #d2ff548c;padding-left:12px;color:var(--light)}
+@media(hover:hover){
+  .idea-list button:hover{background:#ffffff0f}
+  .idea-list button:hover>svg.lucide{color:var(--lime)}
+}
+@media(max-width:400px){
+  .night-ideas>.dialog-content{padding-inline:14px;padding-bottom:14px}
+  .idea-list button{gap:9px;padding:7px}
+  .night-ideas .idea-list img.game-art{width:50px;height:43px}
+  .idea-list b{font-size:16px}
+  .idea-list small{font-size:13px}
+}
+@media(max-width:350px){
+  .idea-list button>svg.lucide{display:none}
+  .idea-list button{grid-template-columns:auto minmax(0,1fr)}
+  .guided-plan .dialog-heading{margin-bottom:8px}
+}
+@media(max-height:500px) and (min-width:540px){
+  dialog.night-ideas,dialog.guided-plan{width:min(94vw,700px)}
+  .night-ideas>.dialog-content{padding-inline:13px;padding-bottom:10px}
+  .night-ideas .dialog-heading,.guided-plan .dialog-heading{padding-top:8px;margin-bottom:4px}
+  .night-ideas p,.idea-list button>svg.lucide{display:none}
+  .idea-list{grid-template-columns:1fr 1fr;gap:5px;margin-top:0}
+  .idea-list button{grid-template-columns:auto minmax(0,1fr);gap:8px;padding:5px 8px}
+  .night-ideas .idea-list img.game-art{width:46px;height:39px}
+  .idea-list b{font-size:15px}
+  .idea-list small{font-size:13px;margin-top:2px}
+  .guided-plan>.dialog-content{
+    display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);column-gap:12px;padding-inline:14px;
+    grid-template-areas:'head head' 'stats order' 'intro order' 'reset order' 'options order' 'actions actions'
+  }
+  .guided-plan .dialog-heading{grid-area:head}
+  .guided-plan .shared-stats,.guided-plan .shared-stats span{font-size:13px}
+  .guided-plan .shared-stats{grid-area:stats;min-height:20px;margin-top:2px}
+  .guided-plan .dialog-content>p{grid-area:intro;margin:5px 0;font-size:13px;line-height:1.38}
+  .guided-plan .night-tip{padding-left:8px}
+  .guided-plan .shared-order{grid-area:order;align-self:center;gap:4px}
+  .guided-plan .shared-order li{padding:3px 2px 3px 6px;gap:7px;font-size:14px}
+  .guided-plan .shared-order li img.game-art{width:40px}
+  .guided-plan .reset-order{grid-area:reset}
+  .guided-plan .plan-options{grid-area:options;margin:0}
+  .guided-plan .plan-options button{font-size:13px}
+  .guided-plan .shared-actions{grid-area:actions}
+}
+@media(max-height:500px) and (min-width:540px) and (max-width:650px){
+  .guided-plan .plan-options button svg{display:none}
+}

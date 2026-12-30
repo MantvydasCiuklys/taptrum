@@ -1,5 +1,5 @@
 import './pocket.css'
-import {savePack,supported} from './register'
+import {dataSaver,savePack,stored,supported} from './register'
 import {begin,button,command,icon,setHome,show,title} from './ui'
 import {sceneSprint,nameThree} from './timed'
 import {oddQuestion} from './odd'
@@ -11,7 +11,7 @@ const status=document.querySelector<HTMLDivElement>('#status')!
 const connected=()=>navigator.onLine!==false
 let checking=false
 let issue=!direct
-let saved=false
+let pack:'checking'|'ready'|'manual'|'saving'|'failed'='checking'
 const list=[
   {name:'Name Three',players:'1+',detail:'Beat the clock in five quick rounds.',cover:'potato',run:nameThree},
   {name:'Scene Sprint',players:'2+',detail:'Act it out in silence. Try a twist.',cover:'mime',run:sceneSprint},
@@ -26,7 +26,21 @@ function network(){
   status.textContent=!online?'Reconnect to play in live rooms.':
     !direct?'Connection available. Reconnect when you’re ready.':''
   const note=document.querySelector('#available')
-  if(note)note.innerHTML=icon('phone')+'One phone'+(saved?' · Saved offline':!online?' · Play offline':' · Play together')
+  const action=document.querySelector<HTMLButtonElement>('#save-pack')
+  if(!note||!action)return
+  action.hidden=!online||!['manual','saving','failed'].includes(pack)
+  action.disabled=pack==='saving'
+  action.textContent=pack==='saving'?'Saving…':pack==='failed'?'Retry save':'Save offline'
+  note.innerHTML=icon('phone')+(pack==='failed'&&online?'Couldn’t save':
+    'One phone'+(pack==='ready'?' · Saved offline':!online?' · Play offline':action.hidden?' · Play together':''))
+}
+async function prepare(manual=false){
+  if(!supported()||pack==='saving')return
+  if(manual){pack='saving';network()}
+  const inspect=!manual&&(dataSaver()||!connected()||issue)
+  const ready=await (inspect?stored():savePack())
+  pack=ready?'ready':inspect?'manual':'failed'
+  network()
 }
 back.addEventListener('click',async()=>{
   if(checking)return
@@ -64,7 +78,8 @@ function home(){
   }
   const game=hand?.game==='three'?'Name Three':hand?.game==='scene'?'Scene Sprint':'Odd Question'
   show(()=>'<section class="menu">'+title('','Pocket games')+
-    '<p id="available"></p>'+
+    '<div class="pack-control"><p id="available" role="status"></p>'+
+    '<button hidden id="save-pack" '+command(()=>void prepare(true))+'></button></div>'+
     (hand?button('Resume '+game,()=>begin(resume),'resume','play'):'')+
     '<div class="list">'+list.map(item=>
       '<button class="tile" '+command(()=>begin(item.run))+'>'+
@@ -76,4 +91,5 @@ function home(){
 }
 setHome(discard=>{endHand(discard);home()})
 home()
-if(supported())void savePack().then(ready=>{saved=ready;network()})
+void prepare()
+window.addEventListener('pageshow',event=>{if(event.persisted)void prepare()})

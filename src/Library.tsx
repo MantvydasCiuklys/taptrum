@@ -7,7 +7,8 @@ import {GameTile,PreviewDetails} from './GameTile'
 import {bestWith} from './gameProfiles'
 import GameFinder from './GameFinder'
 import NewGames from './NewGames'
-import {PocketLink} from './PocketAccess'
+import {PocketLink,pocketSearch,SaveApp} from './PocketAccess'
+import {nights,searchNights} from './nightIdeas'
 import {customGames} from '../shared/custom.mjs'
 import LibraryNav from './LibraryNav'
 import {discover,defaultOrder,ordered,inCollection,personalList} from './catalog'
@@ -32,6 +33,7 @@ import type { Game } from './protocol'
 
 const Rehearsal=lazy(()=>import('./practice/Rehearsal'))
 const MyPacks=lazy(()=>import('./MyPacks'))
+const NightIdeas=lazy(()=>import('./NightIdeas'))
 type LibraryProps={
   busy:boolean
   choose:(id:Game,options?:LaunchOptions)=>void
@@ -150,6 +152,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const [preferences,saveFilters] = useState<Options>(initial?.preferences??blank)
   const remember=useLibraryReturn(!changing,initial,{query,tag,sort,preferences,editing:searchingGames},busy)
   const [finding,find]=useState(false)
+  const [exploring,explore]=useState(false)
   const [found,foundGame]=useState<{size:number;joined:number;options?:LaunchOptions}>()
   // A headcount change resets the picks. While a preview is open, defer
   // remounting its parent dialog so the preview remains on top.
@@ -179,7 +182,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const visibleHidden=hidden.filter(allowed)
   const search = useRef<HTMLInputElement>(null)
   function focusGames(){
-    const first=document.querySelector<HTMLElement>('.library .game-card .cover,.library .no-results button,.library .pocket-link')
+    const first=document.querySelector<HTMLElement>('.library .game-card .cover,.library .no-results button,.library .pocket-link,.library .ideas-entry')
     first?.focus()
   }
   function finishSearch(){
@@ -249,6 +252,13 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const suggestions=playable.length?playable:available
   const searching=!!query.trim()
   const grouped=tag==='Discover'&&!searching&&!extras&&!searchingGames
+  const occasions=grouped?nights:searching&&['Discover','All games'].includes(tag)?searchNights(parsed.text):undefined
+  const ideas=changing||tvPending?[]:occasions?.filter(idea=>(!idea.pair||!size||size===2)&&
+    idea.ids.every(id=>library.includes(id)))??[]
+  const entry=!!ideas.length&&<button type="button" className="ideas-entry" aria-haspopup="dialog" onClick={()=>explore(true)}>
+    <Layers/><span>{ideas.length===1?ideas[0].title:'Game night ideas'}</span>
+    <small>{ideas.length===1?'3 games':ideas.length+' lineups'}</small><ArrowRight/>
+  </button>
   const standard=defaultOrder(tag,parsed.text)
   const order=sort||standard
   const viewTitle=tag==='Discover'?'All games':tag
@@ -374,7 +384,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
   const correction=searching&&!tooMany&&!matches.length?spellingSuggestion(query,family):undefined
   const empty=!library.length
   const pocketAvailable=!changing&&!tvPending&&import.meta.env.VITE_TRANSPORT!=='cloud'
-  const pocket=pocketAvailable&&!tooMany&&/\b(offline|pocket|without (wi.?fi|internet)|name (3|three)|scene sprint|odd question)\b/i.test(query)
+  const pocket=pocketAvailable&&!tooMany&&!hasScope&&pocketSearch(parsed.text)
   const hiddenMatches=empty&&tag!=='Hidden'&&matches.some(id=>hidden.includes(id)&&fits(id,options))
   const blockedTopic=empty&&!matches.length&&family&&!!discoveryResults(parsed.text,false).ids.length
   const recovery=empty&&!tooMany?recoverFilter(choices,options):undefined
@@ -440,7 +450,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
             <button key={example} onClick={()=>{setQuery(example);setSort('');search.current?.focus()}}>{example}</button>)}
         </div>}
         <p role="status">{[
-          pocket&&empty?'3 games for one phone':library.length+(library.length===1?' game':' games'),hasScope?tag:'',size?size+(size===1?' player':' players'):'',
+          pocket==='install'?'Get Taptrum':pocket&&empty?'3 games for one phone':library.length+(library.length===1?' game':' games'),hasScope?tag:'',size?size+(size===1?' player':' players'):'',
           options.maxMinutes?'Up to '+options.maxMinutes+' min':'',family?'Family mode':'',
         ].filter(Boolean).join(' · ')}</p>
       </div>}
@@ -455,7 +465,8 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
         <button className="prepare-cards" aria-haspopup="dialog" onClick={()=>prepare('choose')}>
           <Layers/><span><strong>My packs</strong><small>Make, edit or import cards before hosting.</small></span><ArrowRight/>
         </button>}
-      {pocket&&<PocketLink/>}
+      {pocket&&(pocket==='phone'?<PocketLink/>:<SaveApp search={pocket}/>)}
+      {!grouped&&entry}
       {empty&&pocket?null:empty?
         <section className="no-results">
           {noSaved?<Bookmark/>:<SearchX/>}
@@ -511,6 +522,7 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
             <div className={'deck '+cards} data-shelf={title}>{tiles}</div>
           </section>
           {!wide&&index===0&&holiday}
+          {index===0&&grouped&&entry}
           </Fragment>
         })}
       {pocketAvailable&&grouped&&allShelves&&<PocketLink/>}
@@ -533,6 +545,9 @@ export default function Library({busy,choose,openLobby,current,joined=0,wanted=[
     </Modal>}
     {!changing&&!looking&&!blocked&&<ImportQuizHistory preview={()=>setLooking('quiz')}/>}
     {!changing&&!looking&&!blocked&&!preparing&&<LineupArrival family={family} busy={busy} launch={startPlan}/>}
+    {exploring&&!!ideas.length&&<Suspense fallback={<Modal close={()=>explore(false)}><ModalTitle>Opening ideas…</ModalTitle></Modal>}>
+      <NightIdeas choices={ideas} size={size} family={family} busy={busy} launch={startPlan} close={()=>explore(false)}/>
+    </Suspense>}
     <GameFinder key={JSON.stringify([tag,query,family,current,finderCount,options])} open={finding}
       current={current} initial={{...options,size:size||joined}} played={recents} family={family}
       busy={busy} launch={changing?undefined:startPlan}

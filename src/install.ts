@@ -17,7 +17,8 @@ function subscribe(cb:()=>void){
   return ()=>{listeners.delete(cb)}
 }
 function current(){
-  if(!supported()||installed)return 'hidden'
+  if(!supported())return 'hidden'
+  if(installed)return 'installed'
   if(running)return 'installing'
   if(prompt)return 'available'
   if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return 'apple'
@@ -40,7 +41,7 @@ export function listenForInstall(){
 }
 export function useInstall(){return useSyncExternalStore(subscribe,current)}
 export async function requestInstall(){
-  if(!prompt||installed||running)return false
+  if(!prompt||installed||running)return
   const request=prompt
   prompt=undefined
   running=true
@@ -49,7 +50,7 @@ export async function requestInstall(){
     await request.prompt()
     const response=await request.userChoice
     if(response.outcome==='accepted')installed=true
-    return true
-  }catch{return false}
+    return response.outcome
+  }catch{return}
   finally{running=false;notify()}
 }

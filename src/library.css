@@ -670,6 +670,20 @@
   border:1px solid #8fd6ff40;border-radius:14px;background:#8fd6ff12;color:#b9d3e2;font-size:15px;line-height:1.4
 }
 .season-shelf:hover{background:#8fd6ff20}
+.catalog .ideas-entry{
+  display:flex;align-items:center;gap:11px;width:100%;margin-top:19px;padding:14px 16px;
+  background:#ffffff05;border:1px solid var(--line);border-radius:14px;text-align:left;
+  font:670 16px/1.35 var(--display);letter-spacing:-.026em
+}
+.ideas-entry svg.lucide{width:19px;height:19px;color:var(--lime);flex-shrink:0}
+.ideas-entry small{margin-left:auto;color:var(--text);font:500 14px/1.35 var(--body);letter-spacing:-.015em;white-space:nowrap}
+.catalog .season-shelf+.ideas-entry,.catalog.searching-games .ideas-entry{margin-top:9px}
+@media(hover:hover){.catalog .ideas-entry:hover{background:#ffffff0b;border-color:var(--line-hi)}}
+@media(max-width:420px){
+  .catalog .ideas-entry{gap:8px;padding:12px;font-size:15px}
+  .ideas-entry small{font-size:13px}
+}
+@media(max-width:350px){.ideas-entry svg.lucide:first-child{display:none}}
 .season-shelf svg{flex-shrink:0;width:20px;height:20px;color:#8fd6ff}
 .season-shelf span{flex:1;min-width:0}
 .season-shelf b{display:block;color:#e4f5ff;font-size:16px;font-weight:600}

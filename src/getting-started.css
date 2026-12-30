@@ -54,9 +54,21 @@
   .guide-copy strong svg.lucide{width:16px;height:16px}
 }
 @media(max-height:665px){
+  .dialog-content:has(>.getting-started) h2{margin-bottom:14px}
   .guide-steps{margin-top:8px;gap:1px}
   .guide-steps button{padding-block:7px}
   .guide-scene>svg{max-height:112px}
+}
+@media(min-width:540px) and (max-height:490px){
+  dialog:has(.getting-started){width:min(94vw,740px)}
+  .dialog-content:has(>.getting-started){padding:14px 18px 9px}
+  .dialog-content:has(>.getting-started) h2{font-size:21px;margin:2px 0 9px}
+  .getting-started{display:grid;grid-template-columns:minmax(0,34%) 1fr;gap:13px;align-items:start}
+  .guide-scene{position:sticky;top:60px}
+  .guide-steps{margin:0 -7px 0 0}
+  .guide-steps button{padding:6px 8px;gap:8px;font-size:13.5px;line-height:1.32}
+  .guide-copy strong{font-size:15px;margin:1px 0 3px}
+  .guide-number{width:22px;height:22px;font-size:13px}
 }
 @media(prefers-reduced-motion:no-preference){
   .guide-picture{animation:guide-in .23s ease-out}

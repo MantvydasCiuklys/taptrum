@@ -5,17 +5,17 @@ import './getting-started.css'
 const steps=[
   {
     title:'Open a room',Icon:MonitorPlay,
-    text:<>Choose <b>Create room</b> for a shared screen or <b>Host &amp; play</b> to join in on this phone. Pick a game now or in the lobby.</>,
+    text:<>Use <b>Create room</b> on a shared screen or <b>Host &amp; play</b> to take a seat on this phone.</>,
     illustration:'The same game selected in the Taptrum library on a monitor or a phone.',
   },
   {
     title:'Join from your phones',Icon:Scan,
-    text:<>Open the invite link, scan the QR code or enter the code in <b>Join room</b>.{import.meta.env.VITE_TRANSPORT!=='cloud'&&<> Hosting on a phone? Tap <b>Play on TV</b> for a bigger screen.</>}</>,
+    text:<>Scan the QR, open the link or enter four letters in <b>Join room</b>. No account needed.</>,
     illustration:'A phone scans the room invitation and a player icon appears on the shared screen.',
   },
   {
     title:'Play together',Icon:Smartphone,
-    text:<>When everyone’s ready, tap <b>Start game</b>. Follow the prompts on your phone. Stay in the room for the next game.</>,
+    text:<>Pick a game and tap <b>Start game</b>. Follow your phone. Stay for the next game.{import.meta.env.VITE_TRANSPORT!=='cloud'&&<> To add a screen, tap <b>Play on TV</b>.</>}</>,
     illustration:'Two phones show different answers to the same question on the shared screen.',
   },
 ]

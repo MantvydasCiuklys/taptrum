@@ -29,6 +29,10 @@ header button,.bare,.text{background:none;color:var(--text);font-size:15px;min-h
 .offline #status{color:#ffbe8a}
 #available{display:flex;align-items:center;justify-content:center;gap:6px}
 #available svg{color:var(--lime);height:1.25em}
+.pack-control{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px 12px;margin-top:10px}
+.menu .pack-control #available{margin:0}
+#save-pack{min-height:44px;color:var(--lime);font-size:15px;padding:8px 13px}
+#save-pack[hidden]{display:none}
 h1{font-size:clamp(33px,6.6vw,59px);letter-spacing:-.064em;line-height:1.12;margin:0;
   font-weight:790;outline:0;overflow-wrap:break-word;text-wrap:balance}
 p{font-size:clamp(16px,2.6vw,19px);letter-spacing:-.026em;line-height:1.48;margin:.85em auto 0;
