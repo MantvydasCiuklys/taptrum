@@ -5,6 +5,7 @@ import {Modal,ModalTitle} from './Dialog'
 import {displayRequest,tvChannel,type DisplayConnection} from './presentation'
 import {useRoomOrigin} from './useRoomOrigin'
 import type {Room} from './protocol'
+import {ScanButton} from './ScanButton'
 import './cast.css'
 
 type Props={
@@ -41,7 +42,7 @@ function TvAddress(){
 export default function TvButton({socket,room,notify,onPending,music,create}:Props){
   const [channel]=useState(tvChannel)
   const [tabCode,fromTab]=useState('')
-  const [scan]=useState(scanned)
+  const [scan,setScan]=useState(scanned)
   const [code,edit]=useState(scan)
   const [open,show]=useState(!!code)
   const [pending,prepare]=useState('')
@@ -194,10 +195,13 @@ export default function TvButton({socket,room,notify,onPending,music,create}:Pro
           })
         }}>
           <label htmlFor="tv-code">{prefilled?'TV code':'Enter the 6 digits shown on the TV'}</label>
+          <div className="code-row tv-entry">
           <input id="tv-code" type="text" inputMode="numeric" placeholder="000000" autoComplete="off" readOnly={busy}
             aria-invalid={!!error} aria-describedby={error?'cast-error':undefined}
             onFocus={event=>event.currentTarget.select()}
             value={code} onChange={event=>{edit(digits(event.target.value));warn('')}}/>
+          <ScanButton kind="tv" busy={busy} accept={value=>{setScan(value);edit(value);warn('')}}/>
+          </div>
           {problem||<p className="tv-privacy"><ShieldCheck/>Only the shared game appears on TV.</p>}
           <button className="primary" disabled={busy||code.length!==6}>
             <Cast/>{busy?'Connecting…':room?'Connect TV':'Host & play on TV'}

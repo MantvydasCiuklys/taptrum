@@ -56,3 +56,27 @@
 @media(pointer:coarse) and (max-width:760px){.tv-help,.tv-links{display:none}}
 .cast-button.away svg{color:#ffc46b}
 .cast-dialog .cast-away{padding:11px 14px;border-radius:12px;background:#ffc46b1a;color:var(--text);margin-bottom:14px}
+.tv-tab{min-height:44px;margin:3px 0 0}
+.tv-help{padding-top:6px}
+.tv-help summary{min-height:44px}
+@media(min-width:545px) and (max-height:512px){
+  dialog.cast-dialog:has(form){width:min(96vw,804px);max-height:97dvh}
+  .cast-dialog>.dialog-content:has(form){
+    display:grid;grid-template-columns:1fr 1.07fr;align-content:start;
+    grid-auto-rows:max-content;column-gap:clamp(17px,4vw,34px);padding:14px 17px 12px
+  }
+  .cast-dialog>.dialog-content:has(form) .dismiss{right:9px;top:7px}
+  .cast-dialog>.dialog-content:has(form)>*{grid-column:1}
+  .cast-dialog>.dialog-content:has(form)>h2{grid-column:1/-1;font-size:21px;margin-bottom:14px}
+  .cast-dialog>.dialog-content:has(form)>form{grid-area:2/2/10/3;min-width:0;margin:0}
+  .cast-dialog>.dialog-content:has(form) p{font-size:14px;line-height:1.38}
+  .cast-dialog .tv-address{margin:10px 0;min-height:48px}
+  .cast-dialog .tv-address strong{font-size:14px}
+  .cast-dialog .tv-help{margin:10px 0 0;padding-top:0}
+  .cast-dialog .tv-tab{margin-top:0}
+  .cast-dialog .code-row.tv-entry{margin:8px 0}
+  .cast-dialog .code-row.tv-entry #tv-code{font-size:22px;letter-spacing:.23em;padding-left:.23em}
+  .cast-dialog .scan-button{padding-inline:11px}
+  .cast-dialog .scan-button span{display:none}
+  .cast-dialog .primary{margin-top:12px;min-height:44px}
+}

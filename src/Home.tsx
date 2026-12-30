@@ -1,4 +1,6 @@
 import {ModalTitle} from './Dialog'
+import {ScanButton} from './ScanButton'
+import {parseScan} from './scanCode'
 import { useEffect, useRef, useState } from 'react'
 import { Check, ExternalLink, Pencil, RotateCcw } from 'lucide-react'
 import type { Action } from './protocol'
@@ -67,7 +69,23 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
     const choice=restore<number|null>('avatar',null)
     return choice!==null&&Number.isInteger(choice)&&choice>=0&&choice<12?choice:null
   })
-  const [digits,sawDigits]=useState(false)
+  const [codeNote,tell]=useState('')
+  function fillCode(value:string){
+    setCode(value)
+    tell('')
+    switchPlayer(false)
+    if(error||back)clearError()
+  }
+  function enter(value:string){
+    if(/:\/\/|[?]join=/.test(value)){
+      const parsed=parseScan(value,'room')
+      if(parsed.value)fillCode(parsed.value)
+      else{setCode('');tell(parsed.problem??'Check your room link.')}
+      return
+    }
+    setCode(value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))
+    tell(/[0-9]/.test(value)?'Room codes have letters only.':'')
+  }
   const [edit,editCode]=useState(!linked||initialCode.length!==4)
   const [alternate,switchPlayer]=useState(false)
   const resume=hosting?undefined:previousPlayer(code)
@@ -107,8 +125,19 @@ export function Join({initialCode,onSubmit,busy,error,clearError,hosting,linked,
       <ModalTitle>{hosting?'Host and play':'Join a room'}</ModalTitle>}
     {linked&&!edit&&!back&&(!resume||alternate)&&<p className="invite-note" role="status">{!error&&hint||'Play from this phone. No app or account needed.'}</p>}
     {hosting?<p className="hosting-explainer">You’ll control the game and play here. Keep this screen private once you start.</p>:
-      edit&&<label>Room code<input autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()} autoCapitalize="characters" autoComplete="off" placeholder="ABCD" value={code} onChange={e=>{sawDigits(/[0-9]/.test(e.target.value));setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4))}} aria-invalid={wrong==='code'||undefined} aria-describedby="code-help"/>
-        {!(wrong==='code'&&problem)&&<small id="code-help" className="code-help" role="status">{digits?'Room codes have letters only.':hint||'4 letters, shown on the host’s screen'}</small>}</label>}
+      edit&&<div className="code-field">
+        <label htmlFor="join-code">Room code</label>
+        <div className="code-row">
+          <input id="join-code" autoFocus={linked||!initialCode} className="code-input" onFocus={e=>e.currentTarget.select()}
+            autoCapitalize="characters" spellCheck={false} autoCorrect="off" autoComplete="off" placeholder="ABCD"
+            value={code} onChange={e=>enter(e.target.value)} aria-invalid={wrong==='code'||undefined}
+            aria-describedby={wrong==='code'&&problem?undefined:'code-help'}/>
+          <ScanButton kind="room" busy={busy} accept={fillCode}/>
+        </div>
+        {!(wrong==='code'&&problem)&&<small id="code-help" className="code-help" role="status">
+          {codeNote||hint||'4 letters, shown on the host’s screen'}
+        </small>}
+      </div>}
     {wrong==='code'&&!hosting&&edit&&problem}
     {resume&&!alternate?<div className="returning">
       <p>Your spot is saved on this device.</p>

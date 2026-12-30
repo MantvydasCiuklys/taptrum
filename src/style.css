@@ -448,3 +448,46 @@ fieldset,legend{border:0;padding:0;min-width:0}
 @media(max-width:399px){
   .in-room .topbar:not(:has(.library-tools)) .brand{font-size:0;gap:0}
 }
+/* Keep room and TV codes editable alongside the local QR reader. */
+.code-row{display:flex;gap:9px;align-items:stretch}
+.code-row .scan-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:54px;
+  background:var(--raised);border:1px solid var(--line-hi);color:var(--light);
+  border-radius:11px;padding:0 15px;line-height:1;font-size:15px;font-weight:630
+}
+.code-row .scan-button svg.lucide{color:var(--lime);width:19px;height:19px}
+.join-form .code-row{margin:7px 0 18px}
+.join-form .code-row input{margin:0;flex:1}
+.join-form .code-field+.form-error{margin:-6px 0 16px}
+.code-row.tv-entry{margin:10px 0 14px}
+.code-row.tv-entry #tv-code{margin:0;flex:1}
+@media(hover:hover){.code-row .scan-button:enabled:hover{border-color:var(--lime);color:white}}
+@media(max-width:440px){
+  .code-row.tv-entry #tv-code{font-size:clamp(21px,6vw,27px);letter-spacing:.27em;padding-left:.27em}
+  .code-row .scan-button{padding-inline:11px}
+}
+@media(max-width:365px){
+  .code-row.tv-entry .scan-button{min-width:48px}
+  .code-row.tv-entry .scan-button span{display:none}
+}
+@media(min-width:545px) and (max-height:512px){
+  dialog:has(.join-form fieldset){width:min(96vw,764px);max-height:97dvh}
+  .dialog-content:has(.join-form fieldset){padding:14px 17px 15px}
+  .dialog-content:has(.join-form fieldset)>.dismiss{top:7px;right:9px}
+  .dialog-content .join-form:has(fieldset){
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto;
+    align-content:start;column-gap:22px
+  }
+  .dialog-content .join-form:has(fieldset)>*{grid-column:1}
+  .dialog-content .join-form:has(fieldset)>h2{grid-column:1/-1;font-size:21px;margin-bottom:14px}
+  .dialog-content .join-form:has(fieldset)>fieldset{grid-area:2/2/6/3}
+  .dialog-content .join-form .avatars{
+    margin:8px 0;grid-template-columns:repeat(4,minmax(0,47px));gap:7px 10px;justify-content:space-between
+  }
+  .dialog-content .join-form .code-row{margin:4px 0 13px}
+  .dialog-content .join-form .code-help{margin-bottom:8px;font-size:13px}
+  .dialog-content .join-form .code-input{padding:9px 12px}
+  .dialog-content .join-form .name-input{margin-block:4px 10px;padding-block:10px}
+  .dialog-content .join-form .primary{min-height:44px}
+  .dialog-content .join-form .hosting-explainer{margin:0 0 10px;font-size:14px}
+}
