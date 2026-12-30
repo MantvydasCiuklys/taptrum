@@ -1,6 +1,6 @@
 import {createContext,useContext,useId,useLayoutEffect,useRef,type ComponentProps,type ReactNode} from 'react'
 import {X} from 'lucide-react'
-import {closeOnBack} from './backButton'
+import {closeOnBack,protectChanges} from './backButton'
 
 const Heading=createContext<{id?:string;tools?:ReactNode}>({})
 
@@ -10,8 +10,8 @@ export function ModalTitle(props:ComponentProps<'h2'>){
   return tools?<div className="dialog-heading">{title}{tools}</div>:title
 }
 
-type DialogProps={children:ReactNode;close:()=>void;className?:string;pinned?:boolean;tools?:ReactNode}
-export function Modal({children,close,className,pinned,tools}:DialogProps){
+type DialogProps={children:ReactNode;close:()=>void;className?:string;pinned?:boolean;tools?:ReactNode;dirty?:boolean}
+export function Modal({children,close,className,pinned,tools,dirty}:DialogProps){
   const ref = useRef<HTMLDialogElement>(null)
   const id=useId()
   const backdrop=useRef(false)
@@ -30,6 +30,7 @@ export function Modal({children,close,className,pinned,tools}:DialogProps){
   const latest=useRef(close)
   latest.current=close
   useLayoutEffect(()=>closeOnBack(()=>latest.current()),[])
+  useLayoutEffect(()=>dirty?protectChanges():undefined,[dirty])
   const dismiss=<button type="button" className="dismiss icon" aria-label="Close" onClick={close}><X/></button>
   return <dialog ref={ref} className={className} aria-labelledby={id} data-pinned={pinned||undefined}
     onCancel={e=>{

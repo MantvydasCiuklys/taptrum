@@ -35,7 +35,7 @@ function ChooseGames({choices,ids,filters,family,close,add}:ChoiceProps){
     search(text)
     results.current?.scrollTo(0,0)
   }
-  return createPortal(<Modal pinned close={()=>picking?ask(true):close()} className="shared-lineup pick-lineup">
+  return createPortal(<Modal pinned dirty={picking} close={()=>picking?ask(true):close()} className="shared-lineup pick-lineup">
     <ModalTitle>{name}</ModalTitle>
     <div className="order-search">
       <Search/>
@@ -124,7 +124,7 @@ export default function LineupEditor({before,choices,filters,family,save,close}:
   const picker=adding&&<ChooseGames choices={valid} ids={ids} filters={filters} family={familyOnly}
     add={change} close={firstPick?close:()=>add(false)}/>
   if(firstPick)return picker
-  return createPortal(<Modal pinned close={()=>dirty?ask('discard'):close()} className="shared-lineup plan-preview lineup-editor">
+  return createPortal(<Modal pinned dirty={dirty} close={()=>dirty?ask('discard'):close()} className="shared-lineup plan-preview lineup-editor">
     <ModalTitle>{before?'Edit lineup':'New lineup'}</ModalTitle>
     <label className="order-title">
       <span>Lineup name <small>Private to this device</small></span>

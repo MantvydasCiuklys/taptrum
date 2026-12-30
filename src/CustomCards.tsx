@@ -7,7 +7,7 @@ import {
 import {customGames, customLimits as max, friendGames} from '../shared/custom.mjs'
 import {pastedQuiz,pastedSecrets} from '../shared/paste.mjs'
 import {games} from './games'
-import {closeOnBack} from './backButton'
+import {closeOnBack,protectChanges} from './backButton'
 import PackReview,{type PackReviewInfo} from './PackReview'
 import type {Game} from './protocol'
 import {
@@ -128,13 +128,19 @@ export function PackEditor({game,value,needed,busy,onChange,close,closeWords,hos
   const [notice,setNotice]=useState(draft?'Your unfinished cards are back.':'')
   const [view,setView]=useState<View>(startSaved&&!draft&&saved.length?'saved':'edit')
   const warning=view==='saved'?packWarning(game):undefined
-  const [dirty,setDirty]=useState(!!draft)
   const [index,select]=useState(draft?.index??0)
   const [mode,setMode]=useState(draft?.mode??value?.mode??'mix')
   const [list,setList]=useState<CustomCard[]>(()=>draft?.list??value?.cards??[blankCard(game)])
   const [text,setText]=useState(()=>draft?.text??value?.cards?.join('\n')??'')
   const [pasted,setPasted]=useState('')
   const single=game in examples
+  // Reverting the last change should release the draft and its Back guard.
+  // Keep the raw input here so saving a normalized pack doesn't look dirty.
+  const content=JSON.stringify([mode,single?text:list])
+  const [savedContent,setSavedContent]=useState(()=>JSON.stringify([
+    value?.mode??'mix',single?value?.cards?.join('\n')??'':value?.cards??[blankCard(game)],
+  ]))
+  const dirty=content!==savedContent
   const cards=single ? lines(text) : list
   const current=list[index]
   const target=mode==='mix'?friendGames.includes(game)?0:Math.ceil((needed??0)/2):needed??0
@@ -158,12 +164,15 @@ export function PackEditor({game,value,needed,busy,onChange,close,closeWords,hos
   const latest=useRef(dismiss)
   latest.current=dismiss
   useLayoutEffect(()=>closeOnBack(()=>latest.current()),[])
+  const unsaved=dirty||!!pasted.trim()
+  useLayoutEffect(()=>unsaved?protectChanges():undefined,[unsaved])
   useEffect(()=>{
     if(view!=='save' || confirm)title.current?.focus({preventScroll:true})
   },[view,confirm,review])
 
   useEffect(()=>{
     if(dirty)keepDraft(game,{mode,list,text,index})
+    else dropDraft(game)
   },[game,dirty,mode,list,text,index])
 
   function navigate(next:View) {
@@ -171,7 +180,7 @@ export function PackEditor({game,value,needed,busy,onChange,close,closeWords,hos
     if(next==='saved')setSaved(readLibrary(game))
   }
   function change() {
-    setDirty(true);setError('');setNotice('')
+    setError('');setNotice('')
   }
   function dismiss() {
     if(confirm)return ask(undefined)
@@ -222,7 +231,8 @@ export function PackEditor({game,value,needed,busy,onChange,close,closeWords,hos
       else setList(pack.cards)
       if(!imported)dropDraft(game)
       follow(imported?'':pack.name);setName(pack.name)
-      select(0);setMode(pack.mode);setDirty(imported);navigate('edit')
+      setSavedContent(imported?'':JSON.stringify([pack.mode,single?pack.cards.join('\n'):pack.cards]))
+      select(0);setMode(pack.mode);navigate('edit')
       if(imported)setNotice('Imported. Save a copy to keep it on this device.')
     }
     if(!dirty)return replace()
@@ -238,7 +248,7 @@ export function PackEditor({game,value,needed,busy,onChange,close,closeWords,hos
       const next=[savedCopy(game,clean,pack,older),...library.filter(saved=>saved!==older)]
       writeLibrary(game,next)
       dropDraft(game)
-      setSaved(next);setDirty(false);setName(clean);follow(clean);navigate('edit')
+      setSaved(next);setSavedContent(content);setName(clean);follow(clean);navigate('edit')
       setNotice((older?'Updated':'Saved')+' on this device. '+(host?'Ready to review when you are.':'Choose Use pack to play it.'))
     })
     if(!older||older.name===source&&JSON.stringify(older)===JSON.stringify(saved.find(pack=>pack.name===source)))return write()
@@ -261,7 +271,7 @@ export function PackEditor({game,value,needed,busy,onChange,close,closeWords,hos
       if(found.length>room)return setError('A pack holds '+max.cards+' cards. There’s room for '+room+' more, and this list has '+found.length+'.')
       const {cards:added}=makePack(game,mode,found)
       makePack(game,mode,[...kept,...added])
-      setList([...kept,...added]);select(kept.length);setPasted('');setDirty(true);navigate('edit')
+      setList([...kept,...added]);select(kept.length);setPasted('');navigate('edit')
       setNotice(countText(added.length)+' added. Check '+(added.length===1?'it':'them')+' here before playing.')
     } catch(err) {setError((err as Error).message)}
   }
