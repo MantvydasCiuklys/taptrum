@@ -87,8 +87,9 @@ function Compose(props:Props&{notes:Notes}){
     <span className="story-label"><Feather/>Pass {Math.floor(step/order.length)+1} of {circuits} · Word {step%order.length+1}/{order.length}</span>
     <h1 aria-live="polite">{mine?'It’s your word':nameOf(room,writer!)+' is writing'}</h1>
     <Transcript room={room} notes={canMark?props.notes:undefined}/>
-    {canMark&&<p className="story-notes" role="status">
-      {last?'Marked “'+last.text+'” by '+nameOf(room,last.id)+' · One per writer':'For fun, tap suspected secrets. Marks stay private.'}
+    {canMark&&<p className="story-notes">
+      <span role="status">{last?'Marked privately':'For fun, tap suspected secrets. Marks stay private.'}</span>
+      {last&&<> · “{last.text}” by {nameOf(room,last.id)} · One per writer</>}
     </p>}
     {turn!==undefined&&target?<AddWord key={turn} {...props} ahead={line.indexOf(room.me)+1}/>:<>
       {target&&<p className={'story-mission'+(done?' done':'')}>

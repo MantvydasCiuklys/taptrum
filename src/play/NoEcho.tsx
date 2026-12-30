@@ -60,8 +60,8 @@ function Writing(props:Props&{pick?:Prediction;choose:(pick?:Prediction)=>void})
   </>
   return <>
     <Prompt title={room.word??''} caption="Secret word"/>
-    {room.answer!==undefined?<><Hint positive label={'You sent “'+room.answer+'”'}/>
-      <p className="phone-help">Stay quiet while {others} {active.length>1?'guess':'guesses'}.</p>{waiting}</>:<>
+    {room.answer!==undefined?<><Hint positive label="Clue sent"/>
+      <p className="phone-help">“{room.answer}” · Stay quiet while {others} {active.length>1?'guess':'guesses'}.</p>{waiting}</>:<>
       <p className="phone-help">Give {others} a one-word clue. If someone else writes it too, both vanish.</p>
       <Entry {...props} label="One-word clue" button="Send clue" limit={clueLimit}/>
     </>}
@@ -101,7 +101,8 @@ function Guessing(props:Props){
   return <>
     <Prompt title={title} caption={guesser?'Your turn':'Quiet, '+others+(active.length>1?' are':' is')+' guessing'}/>
     <Clues room={room}/>
-    {guesser&&(room.answer!==undefined?<Hint positive label={room.answer===''?'You passed':'Your guess: '+room.answer}/>:<>
+    {guesser&&(room.answer!==undefined?<><Hint positive label={room.answer===''?'You passed':'Guess sent'}/>
+      {room.answer!==''&&<p className="phone-help">“{room.answer}”</p>}</>:<>
       {!clues.length&&!rescue&&<p className="phone-help">Take a wild guess or pass.</p>}
       <Entry {...props} label="Your guess" button="Guess" limit={40}/>
       <button className="text-button echo-pass" disabled={busy}

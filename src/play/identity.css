@@ -54,7 +54,30 @@
 .theme-identity .identity-controls .identity-roster{flex-shrink:0;margin:0;gap:6px;padding:0 10px;border-radius:12px;border:1px solid var(--line-hi)}
 .identity-helpers{margin-top:26px;text-align:left}
 .identity-helpers p{font-size:15px;margin:8px auto 14px}
+.identity-guard{display:grid;justify-items:center;gap:14px;text-align:center;margin:auto}
+.identity-guard>svg{width:34px;height:34px;color:var(--accent)}
+.identity-guard p{margin:0 0 6px;font-size:16px;max-width:34ch;text-wrap:balance}
+.identity-guard button{min-width:min(100%,240px)}
+.identity-round[hidden]{display:none!important}
+.identity-peeks{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;min-width:0}
+.identity-peeks button{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;
+  min-width:0;min-height:53px;padding:9px 11px;background:var(--raised);border:1px solid var(--line);border-radius:12px
+}
+.identity-peeks .face{min-width:0;font-size:15px}
+.identity-peeks button>span:not(.face),.identity-peeks b{
+  display:flex;align-items:center;gap:6px;color:var(--accent);font-weight:610;font-size:15px
+}
+.identity-peeks button>span:not(.face){flex:none}
+.identity-peeks button[aria-pressed=true]{border-color:var(--accent)}
+.identity-peeks b{text-align:right;max-width:57%;overflow-wrap:anywhere;color:var(--light)}
+.identity-peeks svg{width:17px;height:17px;flex:none}
+@media(max-width:380px){
+  .identity-peeks button[aria-pressed=true] .avatar{display:none}
+  .identity-peeks b{max-width:63%}
+}
 dialog.identity-details{padding:0;text-align:left}
+.identity-details .dialog-heading h2{font-size:21px}
 .identity-details p{margin-bottom:14px;font-size:15px;line-height:1.45}
 .identity-details .identity-list{gap:7px}
 .identity-details .identity-list>div{padding:10px 12px;gap:10px;background:var(--raised)}
@@ -108,6 +131,11 @@ dialog.identity-details{padding:0;text-align:left}
   .theme-identity .match.player .phone-hint{margin-top:10px}
 }
 @media(max-height:460px) and (min-width:540px) and (orientation:landscape){
+  .identity-guard{gap:7px}
+  .identity-guard>svg{display:none}
+  .identity-guard p{max-width:none}
+  .identity-peeks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .identity-peeks .avatar{display:none}
   .identity-notebook .dialog-heading{padding-top:8px;margin-bottom:3px}
   .identity-notebook p{font-size:14px}
   .identity-notebook h3{font-size:18px;margin-block:8px}

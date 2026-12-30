@@ -96,7 +96,7 @@ function PrivateCard({room,edit}:{room:Props['room'];edit?:()=>void}){
         <Sparkles/>Twists<i/>
       </button>
     </div>
-    <div key={index} className="act-card" ref={card} aria-live="polite">
+    <div key={index} className="act-card" ref={card}>
       <span>{talk?'Describe the word':'Act it out without speaking'}</span>
       <h1>{word}</h1>
       {enabled&&<div className="act-twist"><Sparkles/>{cue}</div>}

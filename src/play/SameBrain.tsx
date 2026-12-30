@@ -94,9 +94,9 @@ function Write(props:Props&Prediction){
   return <>
     <span className="brain-tag"><LockKeyhole/>Help {nameOf(room,guesser)} guess</span>
     <h1 className={'brain-word'+(word.length>11?' long':'')}>{word}</h1>
-    {room.answer!==undefined?<div className="brain-locked" role="status">
+    {room.answer!==undefined?<div className="brain-locked">
       <b><Check/>{room.answer}</b>
-      <p>Clues sent. Keep quiet until the guess is in.</p>
+      <p role="status">Clues sent. Keep quiet until the guess is in.</p>
     </div>:<PairEntry {...props}/>}
   </>
 }

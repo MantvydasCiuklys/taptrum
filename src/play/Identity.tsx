@@ -1,11 +1,12 @@
 import {useEffect, useState} from 'react'
-import {CheckCircle2, Lightbulb, NotebookPen, Trophy, Undo2, Users} from 'lucide-react'
+import {CheckCircle2, Eye, EyeOff, Lightbulb, LockKeyhole, NotebookPen, Trophy, Undo2, Users} from 'lucide-react'
 import {clueOffer, clueWaitMs, unaidedBonus} from '../../shared/hints.mjs'
 import {extensionMs} from '../../shared/timing.mjs'
 import {Face,type Props} from '../players'
 import {Modal,ModalTitle} from '../Dialog'
 import type {Room} from '../protocol'
 import {useDisplayPages} from './useDisplayPages'
+import {useConceal} from './usePeek'
 import {duration} from './round'
 import {useDialogClock} from './TurnBoard'
 import {conversation,fallbackQuestions} from './identityQuestions'
@@ -14,6 +15,8 @@ import './identity.css'
 
 type Notes={next:number; replies:[number,boolean][]}
 const storage='taptrum-identity-notes'
+const lastRound='taptrum-identity-round'
+const noteKey=(room:Room)=>[room.code,room.me,room.gameInstance,room.round,room.replacement].join('.')
 
 function readNotes(room:Room,key:string,size:number):Notes{
   // Only this tab keeps the question numbers and spoken yes/no replies.
@@ -29,12 +32,14 @@ function readNotes(room:Room,key:string,size:number):Notes{
   return {next:seed%2?0:3+seed%(size-3),replies:[]}
 }
 
-function Notebook({room,compact}:{room:Room;compact:boolean}){
+function Notebook({room,compact,concealed}:{room:Room;compact:boolean;concealed:boolean}){
   const questions=conversation[room.category??'']??fallbackQuestions
-  const key=[room.code,room.me,room.gameInstance,room.round,room.replacement].join('.')
+  const key=noteKey(room)
   const [open,show]=useState(false)
   const [{next,replies},setNotes]=useState(()=>readNotes(room,key,questions.length))
   const clock=useDialogClock(room)
+  useEffect(()=>{if(concealed)show(false)},[concealed])
+  if(concealed)return null
   const complete=replies.length===questions.length
   function save(notes:Notes){
     setNotes(notes)
@@ -81,28 +86,57 @@ function Notebook({room,compact}:{room:Room;compact:boolean}){
   </>
 }
 
-function Identities({room,helping=false}:{room:Room;helping?:boolean}){
+function Friends({room,helping=false}:{room:Room;helping?:boolean}){
+  const [selected,pick]=useState('')
   const [open,show]=useState(false)
-  const reveal=room.phase==='reveal'
-  const people=room.players.filter(p=>!p.left&&(reveal||p.id!==room.me)&&(!helping||!p.answered))
-  const rows=<div className="identity-list">{people.map(p=><div key={p.id} className={reveal&&p.answered?'winner':''}>
-    <Face player={p} small me={room.me}/>
-    <b>{room.identities?.[p.id]}{reveal&&!p.answered&&<small className="unsolved">Unsolved</small>}{reveal&&room.unaided?.includes(p.id)&&<small>No clues +{unaidedBonus}</small>}</b>
-  </div>)}</div>
-  if(helping)return people.length?<section className="identity-helpers">
-    <h2>Still guessing</h2>
-    <p>Answer their questions with yes or no. Keep the names secret.</p>
-    {rows}
-  </section>:null
-  if(reveal&&people.length<=4)return rows
+  const clock=useDialogClock(room)
+  const people=room.players.filter(p=>!p.left&&p.id!==room.me&&!p.answered)
+  useEffect(()=>{
+    if(!selected)return
+    const timer=window.setTimeout(()=>pick(''),10000)
+    return ()=>window.clearTimeout(timer)
+  },[selected])
   if(!people.length)return null
-  return <>
-    <button className="identity-roster text-button" aria-haspopup="dialog" aria-label={reveal?undefined:'See friends’ identities'} onClick={()=>show(true)}>
-      <Users/>{reveal?'See all identities':'Friends’ cards'}
+  const rows=<div className="identity-peeks">{people.map(player=>{
+    const visible=player.id===selected
+    return <button type="button" key={player.id} aria-pressed={visible}
+      onClick={()=>pick(visible?'':player.id)}>
+      <Face player={player} small/>
+      {visible?<b>{room.identities?.[player.id]}<EyeOff aria-label="Hide"/></b>:<span><Eye/>Show</span>}
     </button>
-    {open&&!room.pausedMs&&<Modal pinned className="identity-details" close={()=>show(false)}>
-      <ModalTitle>{reveal?'All identities':'Friends’ identities'}</ModalTitle>
-      {!reveal&&<p>Answer your friends’ questions without saying their names.</p>}
+  })}</div>
+  const hint=<p>Tap a friend’s card to peek. Answer yes or no without saying the name.</p>
+  if(helping)return <section className="identity-helpers">
+    <h2>Still guessing</h2>
+    {hint}
+    {rows}
+  </section>
+  return <>
+    <button className="identity-roster text-button" aria-haspopup="dialog" aria-label="See friends’ identities" onClick={()=>show(true)}>
+      <Users/>Friends’ cards
+    </button>
+    {open&&!room.pausedMs&&<Modal pinned tools={clock} className="identity-details" close={()=>{show(false);pick('')}}>
+      <ModalTitle>Friends’ cards</ModalTitle>
+      {hint}
+      {rows}
+    </Modal>}
+  </>
+}
+
+function Identities({room}:{room:Room}){
+  const [open,show]=useState(false)
+  const people=room.players.filter(p=>!p.left)
+  const rows=<div className="identity-list">{people.map(p=><div key={p.id} className={p.answered?'winner':''}>
+    <Face player={p} small me={room.me}/>
+    <b>{room.identities?.[p.id]}{!p.answered&&<small className="unsolved">Unsolved</small>}{room.unaided?.includes(p.id)&&<small>No clues +{unaidedBonus}</small>}</b>
+  </div>)}</div>
+  if(people.length<=4)return rows
+  return <>
+    <button className="identity-roster text-button" aria-haspopup="dialog" onClick={()=>show(true)}>
+      <Users/>See all identities
+    </button>
+    {open&&<Modal pinned className="identity-details" close={()=>show(false)}>
+      <ModalTitle>All identities</ModalTitle>
       {rows}
     </Modal>}
   </>
@@ -161,6 +195,17 @@ export default function Identity(props:Props){
   const clues=room.clues??[]
   const count=room.clueCount??clues.length
   const first=room.players.find(p=>p.id===room.first)
+  const privateTurn=!host&&!reveal&&!room.practice
+  const key=noteKey(room)
+  const [covered,cover]=useState(()=>{
+    if(!privateTurn)return false
+    if(solved||clues.length||document.hidden)return true
+    try{return sessionStorage.getItem(lastRound)===key}catch{return false}
+  })
+  useEffect(()=>{
+    if(privateTurn)try{sessionStorage.setItem(lastRound,key)}catch{}
+  },[privateTurn,key])
+  useConceal(privateTurn,room.pausedMs,()=>cover(true))
   if(host||reveal) return <>
     <Prompt title={reveal?host?'Identities & scores':'You were '+room.identities?.[room.me]:'Guess your identity'} caption={reveal?host?'Round complete':solved?'You got it!':'Time’s up':room.topics?.length===1?room.topics[0]:room.accuracyOnly?'Accuracy only':'Race to solve'}/>
     {!reveal&&<p className="lead">Ask yes-or-no questions out loud. Guess your name on your phone. {!room.accuracyOnly?'Solve without opening a clue for +'+unaidedBonus+'.':'Open clues whenever you like.'}</p>}
@@ -174,30 +219,39 @@ export default function Identity(props:Props){
       </div>)}
     </div>}
   </>
-  if(solved)return <>
+  const masked=covered&&privateTurn
+  const guard=masked&&<section className="identity-guard">
+    <LockKeyhole/>
+    <h1>Cards hidden</h1>
+    <p>Keep your screen to yourself. The clock is running.</p>
+    <button type="button" className="primary" onClick={()=>{if(!document.hidden)cover(false)}}>
+      {solved?'Help friends':'Back to my guess'}
+    </button>
+  </section>
+  if(solved)return guard||<>
     <GuessForm {...props} names/>
     {room.first===room.me&&<p className="clue-bonus">First to solve · +300</p>}
     {!room.accuracyOnly&&!clues.length&&<p className="clue-bonus">No clues · +{unaidedBonus}</p>}
     {!!room.clueSpent&&<p className="clue-summary">Early clues · −{room.clueSpent} points</p>}
-    <Identities room={room} helping/>
+    <Friends room={room} helping/>
   </>
-  return <div className="identity-round">
-    <div className="identity-controls">
+  return <>{guard}<div className="identity-round" hidden={masked} inert={masked}>
+    {!masked&&<div className="identity-controls">
       <h1>{room.category||'Who am I?'}</h1>
-      <Identities room={room}/>
-    </div>
+      <Friends room={room}/>
+    </div>}
     <div className="identity-help">
       {room.practice?!clues.length&&<p className="clue-intro">In a live game, ask friends yes-or-no questions out loud.</p>:
-        <Notebook room={room} compact={!!clues.length}/>}
+        <Notebook room={room} compact={!!clues.length} concealed={masked}/>}
       <div className="clue-list">
-        {clues.map((text,index)=><div key={index}><b>{index+1}</b>{text}</div>)}
+        {!masked&&clues.map((text,index)=><div key={index}><b>{index+1}</b>{text}</div>)}
         {clues.length<count&&<ClueButton {...props}/>}
       </div>
     </div>
     <div className="identity-entry">
       {!room.accuracyOnly&&!clues.length&&<p className="clue-bonus">Solve without clues for +{unaidedBonus} extra</p>}
       {!!room.clueSpent&&<p className="clue-summary">Early clues · −{room.clueSpent} from a correct guess</p>}
-      <GuessForm {...props} names/>
+      <GuessForm {...props} names concealed={masked}/>
     </div>
-  </div>
+  </div></>
 }

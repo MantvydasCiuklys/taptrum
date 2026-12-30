@@ -9,6 +9,7 @@ import type {Room} from '../protocol'
 import {play} from '../sound'
 import {duration} from './round'
 import {useFlipTilt} from './useFlipTilt'
+import {useConceal} from './usePeek'
 import {useDisplayPages} from './useDisplayPages'
 import TurnBoard,{useSeconds} from './TurnBoard'
 import './flip.css'
@@ -106,7 +107,7 @@ function Scoreboard({room}:Props){
   const mine=teamOf(room,room.me)
   const clues=needsHelp(room)?'One teammate short. Everyone can give clues.':
     mine<0?'Only '+teamNames[team]+' gives clues.':
-    team===mine?'Give clues without saying the word.':'You’re on '+teamNames[mine]+'. Stay quiet this time.'
+    team===mine?'Look at the phone on their forehead. Give clues without saying the word.':'You’re on '+teamNames[mine]+'. Stay quiet this time.'
   // Scores are committed once, at reveal. Show the provisional total as
   // friends make guesses, without ever sending this device the word.
   const board={...room,players:room.players.map(p=>p===actor?{...p,score:p.score+(room.solved??0)}:p)}
@@ -195,10 +196,19 @@ function Guesser({room,busy,action}:Props){
   const [tapping,taps]=useState(false)
   const [asking,request]=useState(false)
   const [flash,highlight]=useState('')
+  // A player who reloads in the middle of a turn is probably looking
+  // straight at their phone. Let a friend uncover it when it is raised.
+  const [covered,cover]=useState(()=>step!=='ready'&&!room.practice)
+  const pending=useRef(0)
   const actor=room.players.find(p=>p.id===room.performer)!
   const control=room.me==='host'||room.me===room.remote
   const live=step==='live'&&!room.pausedMs&&seconds>0
-  const tilt=useFlipTilt(live&&!tapping&&!options,mark)
+  useConceal(step!=='ready'&&!room.practice,room.pausedMs,()=>{
+    show(false)
+    cover(true)
+  })
+  const observing=step!=='ready'&&!room.pausedMs&&!tapping&&!options&&!covered
+  const tilt=useFlipTilt(observing,observing&&live&&!busy,mark)
   const manual=tapping||tilt.status==='unavailable'||tilt.status==='idle'
   useEffect(()=>{
     if(!flash)return
@@ -212,20 +222,26 @@ function Guesser({room,busy,action}:Props){
     if(step==='live'&&!room.practice)play('ready')
   },[step,room.practice])
   function mark(solved:boolean){
-    if(!live||busy||options||!room.turnIndex)return
+    if(!live||busy||options||covered||!room.turnIndex)return
     action({type:'perform',round:room.round,turnIndex:room.turnIndex,solved},()=>{
       play(solved?'correct':'knock')
       highlight((solved?'hit':'pass')+room.turnIndex)
     })
   }
+  function tap(solved:boolean){
+    tilt.tap()
+    mark(solved)
+  }
   async function ready(manualOnly:boolean){
-    if(asking||busy)return
+    if(asking&&!manualOnly||busy)return
+    const id=++pending.current
     taps(manualOnly)
     if(!manualOnly){
       request(true)
       await tilt.enable()
-      request(false)
+      if(id!==pending.current)return
     }
+    request(false)
     action({type:'flipReady',round:room.round})
   }
   if(step==='ready')return <section className="flip-ready">
@@ -241,15 +257,17 @@ function Guesser({room,busy,action}:Props){
         <span><ArrowUp/>Tilt up to pass</span>
         <span><ArrowDown/>Tilt down if right</span>
       </div>
-      <p>Return upright after each tilt.</p>
-      <button className="primary" disabled={busy||asking} onClick={()=>ready(false)}><Play fill="currentColor"/>{room.practice?'Try two cards':'Start my '+duration(room)+(stealing?'s steal':'s turn')}</button>
-      <button className="text-button" disabled={busy||asking} onClick={()=>ready(true)}><Hand/>Play with taps only</button>
+      <p>Hold upright between tilts. Friends can tap too.</p>
+      <button className="primary" disabled={busy||asking} onClick={()=>ready(false)}><Play fill="currentColor"/>{asking?'Allow motion to start':room.practice?'Try two cards':'Start my '+duration(room)+(stealing?'s steal':'s turn')}</button>
+      <button className="text-button" disabled={busy} onClick={()=>ready(true)}><Hand/>Play with taps only</button>
       {stealing&&control&&<button className="text-button" disabled={busy||asking} onClick={()=>action({type:'reveal'})}><SkipForward/>Skip steal</button>}
     </div>
     {teams&&<Teams room={room} roster/>}
   </section>
   const countdown=step==='countdown'
-  const hint=manual?'Tap to score':tilt.status==='waiting'?'Checking motion…':tilt.status==='center'?'Return upright':'Tilt or tap'
+  const resetting=!manual&&!covered&&tilt.status==='reset'
+  const hint=manual?'Friends, tap to score':tilt.status==='waiting'?'Checking motion…':tilt.status==='center'?'Hold upright or tap':'Tilt or tap'
+  const feedback=flash.startsWith('hit')?<b><Check/>Got it</b>:<b className="skip"><SkipForward/>Passed</b>
   const category=room.category==='Voices & accents'?'Do the voice or sound':room.category==='Actions'?'Act it out':
     room.category==='Perfect pairs'?'Guess both':room.category==='Sayings'?'Guess the phrase':room.category
   return <section className={'flip-screen'+(room.practice?' demo':'')+(countdown?' counting':'')}>
@@ -261,21 +279,27 @@ function Guesser({room,busy,action}:Props){
       <div className="flip-meter">
         {!room.practice&&<strong role="timer" className={seconds<=5?'urgent':''}><Clock3/>{seconds}s</strong>}
         {stealing?<span>Steal</span>:<span><Check/>{room.solved}</span>}
-        {!room.practice&&<button className="icon" aria-label="Turn controls" onClick={()=>show(true)}><Ellipsis/></button>}
+        {!room.practice&&<button className="icon" aria-label="Turn controls" onClick={()=>{cover(true);show(true)}}><Ellipsis/></button>}
       </div>
-      <div className="flip-card">
+      {covered||resetting?<div className="flip-cover" role="status">
+        {resetting&&flash?<span className="flip-motion">{feedback}</span>:<Smartphone/>}
+        <h1>{resetting?'Back upright':'Screen facing out'}</h1>
+        <p>{resetting?'Raise the phone for the next card.':'Ask a friend to show the card.'}</p>
+      </div>:<div className="flip-card">
         <span data-club={team}>{teams?teamNames[team]+' · ':''}{category}</span>
         <BigWord word={room.word!}/>
-        <div className="flip-motion" role="status">{flash?
-          flash.startsWith('hit')?<b><Check/>Got it</b>:<b className="skip"><SkipForward/>Passed</b>:
-          manual&&tilt.status==='unavailable'?'Tilt unavailable · Tap to score':hint}</div>
-      </div>
-      <div className="flip-mark">
-        <button disabled={busy||!live} onClick={()=>mark(false)}>{manual?<SkipForward/>:<ArrowUp/>}Pass</button>
-        <button disabled={busy||!live} onClick={()=>mark(true)}>{manual?<Check/>:<ArrowDown/>}Got it</button>
-      </div>
+        <div className="flip-motion" role="status">{flash?feedback:
+          manual&&tilt.status==='unavailable'?'Tilt unavailable · Friends, tap below':hint}</div>
+      </div>}
+      {covered||resetting?<button className="primary flip-uncover" disabled={busy||!live}
+        onClick={()=>{if(document.hidden)return; if(resetting)taps(true); cover(false)}}>
+        <Hand/>{resetting?'Use taps instead':'Show card'}
+      </button>:<div className="flip-mark">
+        <button disabled={busy||!live} onClick={()=>tap(false)}>{manual?<SkipForward/>:<ArrowUp/>}Pass</button>
+        <button disabled={busy||!live} onClick={()=>tap(true)}>{manual?<Check/>:<ArrowDown/>}Got it</button>
+      </div>}
     </>}
-    {options&&<Modal close={()=>show(false)} className="flip-menu">
+    {options&&!room.pausedMs&&<Modal close={()=>show(false)} className="flip-menu">
       <ModalTitle>Turn controls</ModalTitle>
       <p>{seconds}s left · The clock is running</p>
       {control&&room.canPause&&<button className="secondary" disabled={busy} onClick={()=>action({type:'pause'},()=>show(false))}><Pause/>Pause game</button>}

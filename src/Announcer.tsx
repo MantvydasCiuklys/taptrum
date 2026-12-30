@@ -4,6 +4,35 @@ import {games} from './games'
 import {roleResult,roundLabel} from './play/round'
 import type {Room} from './protocol'
 
+// Screen readers can still read the actual heading on request. When it
+// holds a secret, automatically announce only what the player should do.
+function privateCue(room:Room){
+  if(room.phase!=='play'||room.pausedMs)return
+  switch(room.game){
+    case 'flip':return room.performer===room.me?'You’re guessing. Keep the screen facing out.':undefined
+    case 'draw':return room.drawer===room.me&&room.word?'Draw the word on your phone.':undefined
+    case 'mime':return room.word?'Act out your card without speaking.':undefined
+    case 'describe':
+      if(!room.word)return
+      return room.referee===room.me?'You’re the referee. Listen for a slip.':'Describe the word on your phone.'
+    case 'echo':
+      if(!room.word)return
+      return room.stage==='write'&&room.answer===undefined?'Write one clue for your secret word.':'Stay quiet while your friends guess.'
+    case 'brain':
+      if(!room.brain?.word)return
+      return room.answer===undefined?'Write two clues for your secret word.':'Stay quiet while your friend guesses.'
+    case 'jobs':return room.stage==='pitch'&&room.featured===room.me?'Pitch the secret use on your phone.':undefined
+    case 'frame':return room.stage==='sketch'?'Draw your secret title.':undefined
+    case 'relay':return room.stage==='sketch'?'Draw the scene on your phone.':'Write a caption on your phone.'
+    case 'edit':return room.stage==='edit'&&room.editor===room.me?'Change one detail in the story.':undefined
+    case 'bill':{
+      const crew=room.bill?.crews.find(team=>team.director===room.me)
+      if(room.stage!=='write'||!crew)return
+      return crew.ready?'Title sent. Wait for the other director.':'Name your secret poster.'
+    }
+  }
+}
+
 // Rounds change on their own, and a screen reader's place on the page goes
 // with the old one. Read out each new step on phones, the way others see it.
 export function Announcer({room}:{room:Room}){
@@ -13,7 +42,7 @@ export function Announcer({room}:{room:Room}){
   useEffect(()=>{
     // Let the new screen settle, so its heading is there to read.
     const timer=window.setTimeout(()=>{
-      const heading=document.querySelector<HTMLElement>('main h1')?.innerText.replace(/\s+/g,' ').trim()??''
+      const heading=privateCue(room)??document.querySelector<HTMLElement>('main h1')?.innerText.replace(/\s+/g,' ').trim()??''
       const directions=room.game==='picture'&&room.phase==='play'&&!paused?
         document.querySelector<HTMLElement>('main .picture-hold .picture-directions p')?.innerText:undefined
       const gain=room.players.find(p=>p.id===room.me)?.gain??0

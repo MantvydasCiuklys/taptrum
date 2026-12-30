@@ -28,7 +28,7 @@ export function Hint({label,positive}:{label:string;positive?:boolean}){
   return <div className={'hint'+(positive?' positive':'')} role="status">{positive?<CheckCircle2/>:/\bon your phones?\b/.test(label)&&<Smartphone/>}<span>{label}</span></div>
 }
 
-export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean}){
+export function GuessForm({room,busy,action,names=false,concealed=false}:Props & {names?:boolean;concealed?:boolean}){
   const [guess,setGuess]=useDraft(room)
   const [rejected,setRejected]=useState('')
   const [hint,setHint]=useState<'close'|'shown'|'part'|''>('')
@@ -50,7 +50,7 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
       input.removeEventListener('focus',showEntry)
       viewport.removeEventListener('resize',showEntry)
     }
-  },[room.practice,solved,rejected])
+  },[room.practice,solved,rejected,concealed])
   function send(){
     const answer=guess.trim()
     if(!answer||busy||solved||names&&!/[\p{L}\p{N}]/u.test(answer))return
@@ -65,6 +65,9 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
     })
   }
   useLastCall(room,!!solved,send)
+  // Keep a draft and its last-call submission active without leaving an
+  // input or a spoken hint in the document while a phone is covered.
+  if(concealed)return null
   if(solved)return <Hint label={(names&&room.first===room.me?'You got it first!':'You got it!')+(names?' You’re '+room.identities?.[room.me]+'.':'')} positive/>
   return <div className="guess-entry">
     <form className="guess" onSubmit={e=>{
@@ -79,11 +82,12 @@ export function GuessForm({room,busy,action,names=false}:Props & {names?:boolean
         }}/>
       <button className="primary" aria-label="Submit guess" disabled={busy||!guess.trim()||(names&&!/[\p{L}\p{N}]/u.test(guess))}><Send/></button>
     </form>
-    {rejected&&<p className={'try-again'+(hint==='close'||hint==='part'?' close-name':'')} role="status">
-      {hint==='close'?'Very close. Check the spelling and try again.':
-        hint==='part'?'“'+rejected+'” is part of the name. Type all of it.':
-        hint==='shown'?'You’re close! Try the full name that goes with “'+rejected+'”.':
-        '“'+rejected+'” isn’t it. Try again.'}
+    {rejected&&<p className={'try-again'+(hint==='close'||hint==='part'?' close-name':'')}>
+      {names&&hint!=='close'&&hint!=='part'&&<>“<bdi>{rejected}</bdi>” · </>}
+      <span role="status">{hint==='close'?'Very close. Check the spelling and try again.':
+        hint==='part'?'That’s part of the name. Type all of it.':
+        hint==='shown'?'You’re close! Try the full name.':
+        names?'Not quite. Try again.':'“'+rejected+'” isn’t it. Try again.'}</span>
     </p>}
   </div>
 }

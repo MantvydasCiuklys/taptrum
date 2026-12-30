@@ -68,7 +68,7 @@ function LastGuess(props:Props){
   </div>
   return <div className="last-guess">
     <Prompt title="They caught you!" caption={'One last guess · '+room.category}/>
-    {room.answer!==undefined?<Hint positive label={'Your guess: '+room.answer}/>:<>
+    {room.answer!==undefined?<><Hint positive label="Guess sent"/><p className="phone-help">“{room.answer}”</p></>:<>
       <p className="phone-help">{room.closeWords?'You had the odd word, '+room.word+'. What did everyone else have?':room.duo?'Name the secret word to win 500 points for each imposter.':'Name the secret word to take 500 points.'}</p>
       <form className="guess" onSubmit={e=>{e.preventDefault();send()}}>
         <input value={draft} maxLength={customLimits.imposter} placeholder="The word was…" aria-label="Your guess" autoComplete="off" enterKeyHint="send" autoCorrect="off"
@@ -116,9 +116,11 @@ export default function Imposter(props:Props){
     </p>}
     <Choices {...props} room={!allVotes&&omitted>0?{...room,speakers:tallies}:room}/>
     {canMark&&room.phase==='play'&&room.answer===undefined&&<RoleCard room={room} reminder/>}
-    {room.phase==='reveal'&&<div className="clue-verdict" role="status">
-      <strong>{verdict(room)}</strong>
-      {room.lastGuess&&<p className={'steal-result'+(room.lastGuess.right?' stolen':'')}><KeyRound/>{guessResult(room)}</p>}
+    {room.phase==='reveal'&&<div className="clue-verdict">
+      <div role="status">
+        <strong>{verdict(room)}</strong>
+        {room.lastGuess&&<p className={'steal-result'+(room.lastGuess.right?' stolen':'')}><KeyRound/>{guessResult(room)}</p>}
+      </div>
       {hunch&&room.me!==room.imposter&&room.me!==room.accomplice&&room.answer&&<p>{hunchResult(room,suspect,hunch.name)}</p>}
       {omitted>0&&!room.display&&<button className="text-button imposter-tallies" aria-expanded={allVotes} onClick={()=>showAll(v=>!v)}>
         {allVotes?'Hide players with no votes':'Show '+omitted+(omitted===1?' player':' players')+' with no votes'}
@@ -171,9 +173,10 @@ export default function Imposter(props:Props){
       <div><Sparkles/><span>Optional twist</span><strong>{style}</strong></div>
       <p>{hint}</p>
     </div>}
-    {canMark&&<p className="clue-hunch" role="status">{hunch?
-      <>Private hunch · <strong>{hunch.name}</strong> · Tap again to clear</>:
-      'Tap a name to save a private hunch. Vote later.'}</p>}
+    {canMark&&<p className="clue-hunch">
+      <span role="status">{hunch?'Private hunch saved':'Tap a name to save a private hunch. Vote later.'}</span>
+      {hunch&&<> · <strong>{hunch.name}</strong> · Tap again to clear</>}
+    </p>}
     <div className="speaker-order" role="list" aria-label="Clue order">
       {speakers.map((p,i)=>{
         const mine=p.id===room.me

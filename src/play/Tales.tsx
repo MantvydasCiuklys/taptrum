@@ -163,9 +163,12 @@ function Story({room,busy,action}:Props){
       {host||!audience?<><Numbers/>
         <p className="tale-guide">Two statements are true. After all three, vote for the one that’s made up.</p></>:<>
         <Numbers hunch={hunch} mark={i=>mark(previous=>previous===i?undefined:i)}/>
-        <p className="tale-guide" role="status">{hunch===undefined?
-          'Tap to mark a private hunch. You’ll vote after all three.':
-          'Your hunch is #'+(hunch+1)+'. No vote sent yet.'}</p>
+        <p className="tale-guide">
+          {hunch!==undefined&&<strong>Statement {hunch+1}</strong>}
+          <span role="status">{hunch===undefined?
+            'Tap to mark a private hunch. You’ll vote after all three.':
+            'Hunch saved. No vote sent.'}</span>
+        </p>
         <details className="tale-notes">
           <summary><NotebookPen/>Private notes<ChevronDown/></summary>
           <p>Only you see these. They disappear after voting.</p>
