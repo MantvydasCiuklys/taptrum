@@ -1,5 +1,6 @@
 import {randomInt,take} from './deal.mjs'
-import {check,cleanText} from './validation.mjs'
+import {check} from './validation.mjs'
+import {editText} from '../shared/editText.mjs'
 
 export function editDeal(room) {
   const [story]=take(room,1)
@@ -9,7 +10,7 @@ export function editDeal(room) {
 export function editView(room,seat,reveal){
   const {editor,template,fills,decoys,swapped,modified,stage,auto,fact}=room.card
   const editing=stage==='edit'
-  if(editing&&seat.id!==editor)return {editor}
+  if(editing&&seat.id!==editor)return {editor,prompt:template}
   const view={editor,prompt:template,choices:editing?fills:modified}
   if(editing)view.decoys=decoys
   if(!editing&&auto)view.automatic=true
@@ -23,9 +24,8 @@ export function editSubmit({card},player,value,replacement) {
   if(card.stage==='edit'){
     check(player.id===card.editor,'The storyteller is choosing an edit.')
     if(replacement!==undefined){
-      const text=cleanText(replacement,36)
-      const plain=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')
-      check(plain(text)&&plain(text)!==plain(card.fills[value]),'Write a different detail, up to 36 characters.')
+      const text=editText(replacement,card.fills[value])
+      check(text,'Write a different detail, up to 36 characters.')
       card.alternative=text
     }
   }else check(player.id!==card.editor,'Leave the vote to the others.')

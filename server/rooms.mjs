@@ -11,7 +11,7 @@ import { isFamilyTopic, roomAllows } from '../shared/family.mjs'
 import { setWordHints, wordHintView } from './replayHints.mjs'
 import { challengeQuestion, decideReview, prepareReview, questionPending, reviewView } from './questionReview.mjs'
 import { nightView, editQueue, nextGame, nominate, skipTonight, recordGame, clearNominations } from './night.mjs'
-import { refereeFor } from './classics.mjs'
+import { guideClues, refereeFor, refreshClueGuide } from './classics.mjs'
 import { noteSoloRound } from './solo.mjs'
 import { rulesFor } from './registry.mjs'
 import { tableMove, tableSettled } from './table.mjs'
@@ -547,6 +547,7 @@ export function refreshPresence(room, now = Date.now()) {
     return true
   }
   if (room.phase !== 'play') return false
+  if (room.game === 'imposter' && refreshClueGuide(room)) return true
   if (room.missingPlayer) {
     const missing = room.players.find(p => p.id === room.missingPlayer)
     if (missing && missing.token !== null && !online(missing)) return false
@@ -1769,6 +1770,7 @@ export function playAction(room, seat, action) {
   // Phone and TV can advance at the same moment. Ignore stale button presses.
   if (action.position != null || action.type === 'cross' || action.type === 'aim' || action.type === 'tagBag' ||
       action.type === 'challengeQuestion' || action.type === 'reviewQuestion' || action.type === 'performFix' || action.type === 'sketchTip' ||
+      action.type === 'guideClues' ||
       (room.replacement && ['answer','next','vote','reveal'].includes(action.type)) ||
       action.type === 'tiebreakAnswer' || action.type === 'decideTie' ||
       (room.game === 'shop' && ['answer', 'reveal', 'next'].includes(action.type)) ||
@@ -1826,6 +1828,7 @@ export function playAction(room, seat, action) {
   }
   if (action.type === 'openClue') return openClue(room, player, action)
   if (action.type === 'sketchTip') return suggestTechnique(room, player, action)
+  if (action.type === 'guideClues') return guideClues(room, seat, player, action)
   if (action.type === 'chooseWord') {
     check(room.game === 'draw' && room.phase === 'play' && room.card?.stage === 'chooseWord' &&
       room.round === action.round && room.endAt > Date.now(), 'The artist has a word already.')

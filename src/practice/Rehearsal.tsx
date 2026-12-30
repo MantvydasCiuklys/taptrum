@@ -96,12 +96,15 @@ function sharedView(room:Room):Room{
     if(shared.lens)shared.lens={...shared.lens,tiles:shared.lens.tiles.map(tile=>({...tile,choices:[]}))}
     if(shared.collage)shared.collage={...shared.collage,target:undefined,rows:undefined}
     if(shared.shelf)shared.shelf={items:shared.shelf.items}
-    if(shared.plot)shared.plot={...shared.plot,vote:undefined}
+    if(shared.plot)shared.plot={...shared.plot,vote:undefined,cue:undefined}
     if(shared.spotted)shared.spotted={stats:shared.spotted.stats,last:shared.spotted.last}
     if(shared.vault)shared.vault={bank:shared.vault.bank,pot:shared.vault.pot,eligible:shared.vault.eligible}
     if(shared.game==='market'&&shared.market)shared.market={...shared.market,hints:[]}
     if(shared.train)shared.train={tickets:shared.train.tickets,stops:shared.train.stops,clues:[]}
-    if(shared.game==='edit'&&shared.stage==='edit')shared.prompt=''
+    if(shared.game==='edit'&&shared.stage==='edit'){
+      shared.choices=undefined
+      shared.decoys=undefined
+    }
   }
   return shared
 }

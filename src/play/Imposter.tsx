@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {customLimits} from '../../shared/custom.mjs'
 import {usePeek} from './usePeek'
-import { Eye, EyeOff, Fingerprint, KeyRound, ScanSearch, Send, Sparkles } from 'lucide-react'
+import { Check, ChevronRight, Eye, EyeOff, Fingerprint, KeyRound, Mic, ScanSearch, Send, Sparkles, Undo2 } from 'lucide-react'
 import { Face,type Props } from '../players'
 import { Hint, Prompt } from './controls'
 import {useDraft} from './useDraft'
@@ -103,9 +103,9 @@ export default function Imposter(props:Props){
   const {suspect,mark}=useHunch(room)
   const hunch=canMark?speakers.find(p=>p.id===suspect):undefined
   const [allVotes,showAll]=useState(false)
-  // Keep the entire ballot during voting. On a crowded phone reveal, show
-  // both imposters and every vote first, with zero-vote insiders one tap away.
-  const tallies=!host&&room.phase==='reveal'&&speakers.length>5?
+  // Keep every suspect on the ballot. A crowded reveal only needs the
+  // imposters and people who received votes. Phones can expand the rest.
+  const tallies=(!host||room.display)&&room.phase==='reveal'&&speakers.length>5?
     room.speakers.filter(id=>id===room.imposter||id===room.accomplice||Object.values(room.answers??{}).includes(id)):
     room.speakers
   const omitted=speakers.length-tallies.length
@@ -120,26 +120,54 @@ export default function Imposter(props:Props){
       <strong>{verdict(room)}</strong>
       {room.lastGuess&&<p className={'steal-result'+(room.lastGuess.right?' stolen':'')}><KeyRound/>{guessResult(room)}</p>}
       {hunch&&room.me!==room.imposter&&room.me!==room.accomplice&&room.answer&&<p>{hunchResult(room,suspect,hunch.name)}</p>}
-      {omitted>0&&<button className="text-button imposter-tallies" aria-expanded={allVotes} onClick={()=>showAll(v=>!v)}>
+      {omitted>0&&!room.display&&<button className="text-button imposter-tallies" aria-expanded={allVotes} onClick={()=>showAll(v=>!v)}>
         {allVotes?'Hide players with no votes':'Show '+omitted+(omitted===1?' player':' players')+' with no votes'}
       </button>}
     </div>}
   </>
   const [style,hint]=clueTwist(room)
-  const opener=speakers.find(p=>p.connected)
-  const previous=turn>0?speakers.slice(0,turn).reverse().find(p=>p.connected):undefined
-  const title=room.practice?'You go first':opener?opener.name+' goes first':'Waiting for speakers'
+  const guide=room.clueGuide?.order.length?room.clueGuide:undefined
+  const present=(p:typeof speakers[number])=>p.connected&&!p.left
+  const [current,next]=speakers.slice(guide?.spoken??0).filter(present)
+  const mine=current?.id===room.me
+  const previous=turn>0?speakers.slice(0,turn).reverse().find(present):undefined
+  const title=guide?current?mine?'Your turn to speak':current.name+'’s turn':'Time to discuss':
+    room.practice?'You go first':current?current.name+' goes first':'Waiting for speakers'
+  const hostGuide=host||room.me===room.remote
+  const advance=(op:'start'|'done'|'stop'|'undo')=>props.action({type:'guideClues',op,round:room.round,
+    revision:room.clueGuide?.revision??0,speaker:current?.id})
+  const guidance=!current?'Everyone online has had a turn. Discuss, then vote.':
+    mine?'Say your clue out loud. Keep your card hidden.':
+    next?.id===room.me?'You’re next. Get your clue ready.':
+    next?'Up next · '+next.name:'Last clue. Then discuss and vote.'
+  const controls=room.stage==='clues'&&!room.display&&!room.practice&&(hostGuide||guide&&mine)&&
+    <div className={'clue-guide'+(guide&&current?' active':'')}>
+      {!guide?<button type="button" className="secondary" disabled={props.busy} onClick={()=>advance('start')}>
+        <Mic/>Guide turns
+      </button>:<>
+        {hostGuide&&<button type="button" className="icon" aria-label="Undo last turn" title="Undo last turn"
+          disabled={props.busy||!guide.spoken} onClick={()=>advance('undo')}><Undo2/></button>}
+        {current&&<button type="button" className="primary" disabled={props.busy} onClick={()=>advance('done')}>
+          {mine?<><Check/>I gave my clue</>:<>{next?'Next speaker':'Finish clues'}<ChevronRight/></>}
+        </button>}
+        {hostGuide&&<button type="button" className="text-button" disabled={props.busy} onClick={()=>advance('stop')}>Stop guide</button>}
+      </>}
+    </div>
   return <div className="clue-round">
     {watching?<><Prompt title={room.stage==='clues'?'Listen to the clues':'The speakers are voting'} caption="Watching this round"/>
       <p className="lead">Roles were dealt while you were away. {room.round<room.total?'Stay connected to play next round.':'You’ll see the answer after the vote.'}</p>
     </>:host?<><Prompt title={title} caption={'Category · '+room.category}/>
-      <p className="lead">{room.closeWords?'One person has a different word. Give one clue each and listen for the odd one out.':room.duo?'Two imposters are working together. Give one clue each. Catch either one.':'Give one clue each without saying the word.'} {speakers.some(p=>!p.connected)?'Skip anyone offline.':'Discuss, then vote.'}</p>
+      <p className="lead">{guide?guidance:<>{room.closeWords?'One person has a different word. Give one clue each and listen for the odd one out.':room.duo?'Two imposters are working together. Give one clue each. Catch either one.':'Give one clue each without saying the word.'} {speakers.some(p=>!p.connected)?'Skip anyone offline.':'Discuss, then vote.'}</>}</p>
     </>:<div className="role">
-      <RoleCard room={room}/>
-      <h2>{previous?'You go after '+previous.name:'You go first'}</h2>
-      <p>{room.closeWords?'Give a clue without saying your word. One person has a different word.':room.duo?'Two imposters. Give one clue each, then vote for one suspect.':'Say one short clue out loud. Discuss after everyone speaks.'}</p>
+      <RoleCard room={room} key={guide&&turn<guide.spoken?'spoken':'ready'}/>
+      <div className={'clue-status'+(guide&&current?' live':'')}>
+        <h2 aria-live="polite">{guide?title:previous?'You go after '+previous.name:'You go first'}</h2>
+        <p>{guide?guidance:room.closeWords?'Give a clue without saying your word. One person has a different word.':room.duo?'Two imposters. Give one clue each, then vote for one suspect.':'Say one short clue out loud. Discuss after everyone speaks.'}</p>
+        {controls}
+      </div>
     </div>}
-    {room.stage==='clues'&&<div className="clue-twist">
+    {(host||watching)&&controls}
+    {room.stage==='clues'&&(!guide||current)&&<div className="clue-twist">
       <div><Sparkles/><span>Optional twist</span><strong>{style}</strong></div>
       <p>{hint}</p>
     </div>}
@@ -149,8 +177,10 @@ export default function Imposter(props:Props){
     <div className="speaker-order" role="list" aria-label="Clue order">
       {speakers.map((p,i)=>{
         const mine=p.id===room.me
-        const face=<><b>{i+1}</b><Face player={p} small/>{mine&&<small className="speaker-you">You</small>}</>
-        return <div key={p.id} role="listitem" className={mine?'mine':''}>
+        const speaking=guide&&current?.id===p.id
+        const finished=guide&&i<guide.spoken
+        const face=<><b>{speaking?<Mic aria-label="Speaking"/>:finished?<Check aria-label="Spoken"/>:i+1}</b><Face player={p} small/>{mine&&<small className="speaker-you">You</small>}</>
+        return <div key={p.id} role="listitem" className={mine?'mine':''} aria-current={speaking?'step':undefined}>
           {canMark&&!mine?<button onClick={()=>mark(p.id)} aria-pressed={p.id===suspect} aria-label={'Mark '+p.name+' as your hunch'}>
             {face}{p.id===suspect&&<ScanSearch/>}
           </button>:face}

@@ -15,7 +15,18 @@
 .echo-entry input[aria-invalid=true]{border-color:var(--red)}
 .echo-entry p[role=status]{margin:0;color:var(--red);font-size:15px;line-height:1.35}
 .echo-entry .primary{width:100%}
-.echo-pass{margin:9px auto 0;color:var(--text)}
+.echo-pass{margin:9px auto 0;min-height:44px;color:var(--text)}
+.echo-rescue{
+  display:grid;justify-items:center;gap:6px;max-width:460px;margin:0 auto 12px;
+  border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:16px;
+  background:color-mix(in srgb,var(--accent) 8%,var(--panel));padding:16px 12px
+}
+.echo-rescue span{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:16px;font-weight:620}
+.echo-rescue svg.lucide{width:19px;height:19px}
+.echo-rescue b{font:730 clamp(25px,3vw,38px)/1.2 var(--display);letter-spacing:-.03em;overflow-wrap:anywhere}
+.echo-rescue strong{font-size:16px;font-weight:580;margin-bottom:4px}
+.echo-rescue small{font-size:15px;color:var(--text);text-wrap:balance}
+.echo-rescue+.echo-lost{display:none}
 .echo-clues{
   display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(9px,1.1vw,16px);
   list-style:none;margin:0 auto;padding:0;max-width:960px
@@ -40,14 +51,59 @@
 .echo-verdicts svg{flex:none}
 .echo-verdicts>.right{background:#d2ff540c;border-color:#d2ff5466}
 .echo-verdicts>.right>span:last-child{color:var(--lime)}
-.echo-clues.gone{margin-top:12px}
-.echo-clues.gone li{flex-direction:row;padding:8px 14px;gap:10px;border-style:dashed;background:none;border-color:var(--line-hi);color:var(--text);font-size:15px}
-.echo-clues.gone s{font-size:17px;font-weight:620;color:var(--light)}
+.echo-clues .gone{max-width:min(470px,100%);justify-content:center;border-style:dashed;background:none;border-color:var(--line-hi);color:var(--text);font-size:15px;overflow-wrap:anywhere}
+.echo-clues .gone s{font-size:18px;font-weight:620;color:var(--light)}
+.echo .score-index{margin-top:12px;font-weight:580;color:var(--text)}
+.tv-game .echo-clues li{padding:10px 14px}
+.tv-game .echo-clues :is(.face,.gone),.tv-game .echo-rescue :is(span,small,strong){font-size:18px}
+.tv-game .echo-clues .gone:only-child{max-width:760px;text-wrap:balance}
+.tv-game .echo-clues .name{white-space:normal;overflow-wrap:anywhere}
+.tv-game .echo-clues .gone s{font-size:23px}
+.tv-game .echo-clues:has(>:nth-child(4)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tv-game .echo-clues:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.tv-game .echo-clues:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.tv-game .echo-clues:has(>:nth-child(7)) b{font-size:clamp(21px,2.1vw,29px)}
 @media(max-width:760px){
+  .echo-rescue{padding:12px 9px}
+  .echo-rescue small{font-size:14px}
   .echo-guessers .face{font-size:17px}
   .echo-clues li{padding:9px 15px;gap:5px}
   .echo-clues .face{font-size:14px}
   .echo-lost{font-size:15px;margin-top:12px}
   .echo-verdicts>div{font-size:16px;gap:7px 11px;padding-inline:10px}
   .echo-verdicts .face{gap:6px;font-size:15px}
+}
+@media(max-width:600px),(max-height:480px) and (max-width:960px){
+  .echo:has(.echo-entry) .echo-clues:has(>:nth-child(5)){
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px
+  }
+  .echo:has(.echo-entry) .echo-clues:has(>:nth-child(5)) li{padding:7px;justify-content:center;border-radius:12px}
+  .echo:has(.echo-entry) .echo-clues:has(>:nth-child(5)) b{font-size:17px}
+  .echo:has(.echo-entry) .echo-clues:has(>:nth-child(5)) .long b{font-size:14px}
+  .echo:has(.echo-entry) .echo-clues:has(>:nth-child(5)) .wide{grid-column:1/-1}
+}
+@media(max-height:680px) and (max-width:960px){
+  .theme-echo .match.player .gameplay{margin-block:16px}
+  .theme-echo .match.player .question{margin-bottom:12px}
+  .theme-echo .echo-entry{grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+  .theme-echo .echo-entry input{min-width:0;min-height:48px;padding-inline:7px;font-size:17px}
+  .theme-echo .echo-entry .primary{min-height:48px;padding-inline:11px;font-size:15px}
+  .theme-echo .echo-entry p{grid-column:1/-1;grid-row:2}
+  .theme-echo .echo-pass{margin-top:5px}
+}
+@media(min-width:540px) and (max-width:960px) and (max-height:480px){
+  .theme-echo .room.match.player .echo:has(.echo-pass){
+    display:grid;align-items:start;grid-template-columns:minmax(0,11fr) minmax(0,9fr);
+    column-gap:14px;grid-template-rows:auto auto auto 1fr
+  }
+  .theme-echo .echo:has(.echo-pass) :is(.echo-clues,.echo-rescue){
+    grid-area:1/1/5/2;width:100%;margin:0
+  }
+  .theme-echo .echo:has(.echo-pass) .echo-lost{grid-column:1;grid-row:5}
+  .theme-echo .room.match.player .echo:has(.echo-pass) .question{margin:0;grid-column:2}
+  .theme-echo .room.match.player .echo:has(.echo-pass) h1{font-size:21px}
+  .theme-echo .echo:has(.echo-pass) .echo-entry{width:100%;margin-top:8px}
+  .theme-echo .echo:has(.echo-pass) .echo-entry svg{display:none}
+  .theme-echo .echo:has(.echo-pass) .echo-rescue{padding:9px 6px}
+  .theme-echo .echo:has(.echo-pass) .echo-rescue small{font-size:13px}
 }

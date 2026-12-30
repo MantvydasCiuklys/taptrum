@@ -1,5 +1,6 @@
 import type {Point,Stroke} from '../protocol'
 import type {Examples} from './model'
+import {editText} from '../../shared/editText.mjs'
 
 // The same 800 × 500 drawing space as the live canvas.
 const ink='#211934', pink='#f33a66', gold='#ffb624', violet='#8751ef'
@@ -181,7 +182,8 @@ export const creative:Examples={
       if(r.phase!=='play')return
       if(r.stage==='edit'&&m.type==='answer'&&typeof m.value==='number'){
         const correct=m.value
-        const replacement=m.replacement?.trim()||r.decoys![correct]
+        const replacement=m.replacement===undefined?r.decoys![correct]:editText(m.replacement,truth[correct])
+        if(!replacement)return
         const choices=truth.map((text,i)=>i===correct?replacement:text)
         return {patch:{stage:'dispute',correct,choices,decoys:undefined}}
       }

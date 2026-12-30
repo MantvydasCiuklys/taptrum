@@ -1,5 +1,6 @@
 import { instruments, styleFor } from '../shared/music.mjs'
 import { customLimits } from '../shared/custom.mjs'
+import { clueOrder } from '../shared/imposter.mjs'
 import { liftPayout } from '../shared/lift.mjs'
 import { sellLots, validBid } from '../shared/bids.mjs'
 import { results as shotResults, validShot } from '../shared/bank.mjs'
@@ -7,6 +8,7 @@ import { moodPoints } from '../shared/mood.mjs'
 import { estimatePoints } from '../shared/estimate.mjs'
 import { flipPlayer } from './flip.mjs'
 import { sketchAdvice } from './sketch.mjs'
+import { controller } from './custom.mjs'
 import { nextTurnIndex } from './pacing.mjs'
 import { canJudge, finishDebate, playoffView, scorePlayoff } from './social-rounds.mjs'
 export { identityView } from './identity.mjs'
@@ -235,6 +237,55 @@ export function syncScore({ card, players }) {
 
 const isImposter = (card, id) => id === card.imposter || (!!card.accomplice && id === card.accomplice)
 
+const availableSpeaker = p => p.token !== null && (p.socket || p.connected)
+
+// Keep the spoken prefix fixed. Move absent speakers to the back so a
+// reconnect can rejoin the queue without interrupting whoever has the mic.
+export function refreshClueGuide({ card, players }) {
+  const guide = card?.clueGuide
+  if (card?.stage !== 'clues' || !guide?.order.length) return false
+  const { order, spoken } = guide
+  const online = new Set(players.filter(availableSpeaker).map(p => p.id))
+  const pending = order.slice(spoken)
+  const sorted = [...pending.filter(id => online.has(id)), ...pending.filter(id => !online.has(id))]
+  if (sorted.every((id, i) => id === pending[i])) return false
+  guide.order = [...order.slice(0, spoken), ...sorted]
+  guide.revision++
+  return true
+}
+
+export function guideClues(room, seat, player, { round, op, revision, speaker }) {
+  const { card } = room
+  check(room.game === 'imposter' && room.phase === 'play' && card?.stage === 'clues' &&
+    room.round === round && room.endAt > Date.now(), 'The clue round has ended.')
+  const guide = card.clueGuide
+  check(revision === (guide?.revision ?? 0), 'The speaking order changed.')
+  const host = controller(room, seat)
+  if (op === 'start') {
+    check(host && !guide?.order.length, 'Only the host can start guiding the clues.')
+    const order = clueOrder(card.speakers, room.gameInstance ?? room.code, room.round)
+    card.clueGuide = { order, spoken: 0, revision: revision + 1 }
+  } else {
+    check(guide?.order.length, 'Start the turn guide first.')
+    if (op === 'done') {
+      const active = guide.order[guide.spoken]
+      check(active && speaker === active && room.players.some(p => p.id === active && availableSpeaker(p)),
+        'The next speaker is up.')
+      check(host || player.id === active, 'Wait for your turn to speak.')
+      guide.spoken++
+    } else if (op === 'undo') {
+      check(host && guide.spoken > 0, 'Only the host can go back a turn.')
+      guide.spoken--
+    } else {
+      check(host && op === 'stop', 'Only the host can stop guiding the clues.')
+      guide.order = []
+      guide.spoken = 0
+    }
+    guide.revision++
+  }
+  refreshClueGuide(room)
+}
+
 export function imposterView({ card }, seat, reveal) {
   // A phone that missed the deal can follow the clues until the
   // next round. Only the original speakers hold roles.
@@ -253,6 +304,7 @@ export function imposterView({ card }, seat, reveal) {
   else if (speaking) role = odd ? { role: 'imposter' } : { role: 'insider', word: card.word }
   return {
     category: card.category, speakers: card.speakers, duo, ...role,
+    ...(card.clueGuide ? { clueGuide: { ...card.clueGuide } } : {}),
     ...(speaking && odd && duo ? { partner: seat.id === card.imposter ? card.accomplice : card.imposter } : {}),
     ...(card.lastGuess ? { lastGuess: card.lastGuess } : {}),
     ...(reveal ? { word: card.word, imposter: card.imposter, caught: card.caught, accomplice: card.accomplice } : {}),

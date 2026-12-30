@@ -1,9 +1,14 @@
-.story-wait{padding-block:7vh}
-.story-wait .story-symbol{margin:0 auto 23px;width:62px;height:62px;color:var(--accent);stroke-width:1.55}
+.story-wait{max-width:960px;margin-inline:auto}
+.story-wait .hint{max-width:45ch;margin:1.25em auto 0;text-wrap:balance}
+.story-gap{
+  display:inline-block;vertical-align:.14em;width:4em;text-align:center;color:var(--accent);
+  background:#ff985410;border-bottom:2px solid;border-radius:.2em .2em 0 0;
+  font:680 .63em/1.6 var(--body);letter-spacing:0
+}
 .story-line mark{display:inline;padding:0 .14em .025em;background:#ff985414;color:var(--accent);border-radius:.2em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .story-line mark.featured{color:var(--bg);background:var(--accent)}
 .story-line sup{font:670 .43em var(--body);margin-right:.16em;vertical-align:super}
-.match h1.story-line{font-size:clamp(28px,2.77vw,50px);line-height:1.48;text-wrap:pretty;letter-spacing:-.032em}
+.match h1.story-line{font-size:clamp(28px,2.77vw,50px);line-height:1.48;text-wrap:pretty;letter-spacing:-.032em;overflow-wrap:anywhere}
 .original-story .story-line mark{background:transparent;color:inherit;padding:0}
 .original-story .story-line mark.featured{color:var(--lime)}
 .original-story .story-line sup{display:none}
@@ -12,11 +17,13 @@
 .edit-final,.edit-options button,.edit-votes button,.edit-votes button>span:not(.voters),.edit-options button>span{display:flex;align-items:center;justify-content:center;gap:12px}
 .edit-options button,.edit-votes button{padding:14px 18px;font-size:clamp(19px,1.54vw,29px);border:1px solid var(--line);border-radius:16px;background:var(--panel);text-align:left;min-height:84px;justify-content:flex-start}
 .edit-votes button>span:not(.voters),.edit-options button>span{width:1.92em;height:1.92em;flex-shrink:0;background:#ffffff0d;font-size:.95em;font-weight:650;border-radius:10px}
-.edit-votes b,.edit-options b{font-weight:620;letter-spacing:-.02em}
+.edit-votes b,.edit-options b{font-weight:620;letter-spacing:-.02em;overflow-wrap:anywhere}
+.edit-votes button>svg{flex:none;width:1em}
 .edit-votes small{margin-left:auto;font-size:.81em;white-space:nowrap;color:var(--text);font-weight:540}
 .edit-options button[aria-pressed=true],.edit-votes .ballot-picked{border-color:var(--accent);background:#ff935a11}
 .edit-votes .real-edit{border-color:#ff9d7585;background:#ff9d750c}
 .edit-votes .real-edit s{color:var(--accent);text-decoration-thickness:2px}
+.edit-votes .real-edit strong{display:block;margin-top:.17em;color:var(--lime);font-weight:650}
 .edit-votes .real-edit>span:not(.voters){background:var(--accent);color:var(--bg)}
 .edit-votes .ballot-picked>span:not(.voters),.edit-options [aria-pressed=true]>span{background:var(--accent);color:var(--bg)}
 .edit-options s{color:var(--text);font-weight:510;text-decoration-thickness:1px}
@@ -24,8 +31,10 @@
 .edit-options button>svg{width:17px}
 .edit-instruction,.edit-final{margin:24px auto 18px;font-size:19px;color:var(--text)}
 .edit-final .face{color:#fff}
+.host .edit-final .face{font-size:clamp(19px,1.65vw,25px)}
 .edit-custom{display:block;text-align:left;font-size:15px;margin-top:18px}
 .edit-custom input{margin-top:7px}
+.edit-custom #edit-error{color:var(--accent);font-size:14px;margin:6px 0}
 .edit-custom button{margin-top:3px}
 .share-story{width:100%;margin-top:13px}
 .player .edit-options,.player .edit-votes{grid-template-columns:1fr}
@@ -33,6 +42,14 @@
 .player h1.story-line{font-size:clamp(22px,5.75vw,29px);line-height:1.48}
 .player .edit-instruction,.player .edit-final{font-size:16px;flex-wrap:wrap}
 .player .edit-final{margin:17px auto 0}
+@media(min-width:901px){
+  .original-story .edit-votes button{flex-wrap:wrap;gap:7px 11px}
+  .original-story .edit-votes b{flex:1}
+  .original-story .edit-votes small{flex:1 0 100%;text-align:right;font-size:clamp(18px,1.35vw,24px)}
+  .original-story .edit-votes button:has(.voters){padding-bottom:19px}
+}
+.tv-columns .edit-votes button{font-size:clamp(21px,2.9dvh,28px);padding-inline:12px}
+.tv-columns .edit-votes button>span:not(.voters){font-size:18px}
 @media(max-width:900px){.edit-votes{grid-template-columns:1fr}}
 @media(max-width:760px){
   .edit-votes{grid-template-columns:1fr}
@@ -42,6 +59,21 @@
   .player .edit-options button{font-size:15px}
   .player .story-vote .fact{margin-top:15px}
 }
+@media(max-width:760px) and (max-height:750px){
+  .match.player :is(.story-edit,.story-vote) h1.story-line{font-size:20px;line-height:1.34}
+  .player :is(.edit-options,.edit-votes){gap:8px;margin:14px auto 7px}
+  .player .edit-options button,.player .edit-votes button{min-height:50px;padding-block:7px}
+  .player .edit-votes button:has(.voters){margin-bottom:5px}
+  .player .share-story,.player .edit-custom{margin-top:6px}
+  .player .edit-instruction{margin:12px auto}
+  .match.player .story-edit:has(.edit-custom) .edit-options{display:none}
+}
+
+@media(max-width:480px){
+  .room.player .original-story{display:flex;flex-direction:column}
+  .room.player .original-story .edit-votes{width:100%}
+  .room.player .original-story .fact{order:1;margin-top:13px}
+}
 
 /* The longest place names still fit on one line on a 320 px phone. */
 @media(max-width:350px){
@@ -50,3 +82,23 @@
 }
 
 .story-vote .read-aloud{color:var(--accent);font-weight:600;font-size:clamp(17px,1.7vw,24px);margin-top:14px}
+
+@media(min-width:540px) and (max-width:960px) and (max-height:500px){
+  .room.match.player:has(.story-edit,.story-vote,.story-wait) .gameplay{margin-block:17px 6px}
+  .room.match.player :is(.story-edit,.story-vote:not(.original-story):has(.edit-votes)){
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;
+    grid-template-areas:"heading options" "story options" "compose share";gap:6px 13px
+  }
+  .player .story-wait .hint{font-size:15px;margin-top:12px}
+  .room.player :is(.story-edit,.story-vote) .kicker{grid-area:heading;font-size:14px;margin:0}
+  .room.match.player :is(.story-edit,.story-vote,.story-wait) h1.story-line{grid-area:story;font-size:17px;line-height:1.36;margin:0}
+  .room.match.player :is(.edit-options,.edit-votes){
+    grid-area:options;grid-template-columns:minmax(0,1fr);gap:5px;margin:0
+  }
+  .room.match.player :is(.edit-options,.edit-votes) button{font-size:14px;min-height:44px;padding:5px 9px;gap:7px}
+  .room.match.player :is(.edit-votes,.edit-options) button>span:not(.voters){font-size:14px}
+  .room.match.player :is(.edit-instruction,.story-edit>.text-button){grid-area:compose;font-size:14px;margin:0}
+  .room.match.player .edit-custom{grid-area:options;margin-top:0}
+  .room.match.player .story-edit:has(.edit-custom) .edit-options{display:none}
+  .room.match.player .share-story{grid-area:share;min-height:44px;margin:0;font-size:15px}
+}

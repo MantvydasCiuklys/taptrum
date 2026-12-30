@@ -120,6 +120,8 @@ export type Room = {
   // No Echo: surviving clues, and at the reveal who wrote what and who solved it.
   echo?:{
     guessers:string[];clues:Clue[];lost:number;echoed?:boolean
+    rescue?:{hint:string;lengths:number[]}
+    also?:string[] // Answer alternatives, only for writers while typing.
     echoes?:{text:string;by:string[]}[];solved?:string[]
   }
   postcards?:{offers:Trip[];wall:Postcard[]}
@@ -228,6 +230,8 @@ export type Room = {
   plot?:{
     chapters:{id:string;pictures:string[]}[]
     next?:string
+    cue?:string
+    ending?:string
     options:string[]
     vote?:number
     credits?:string
@@ -403,6 +407,7 @@ export type Room = {
   unit?: string // estimate
   years?: number[] // timeline reveal: years in order of choices as dealt
   imposter?: string // reveal only
+  clueGuide?: {order:string[];spoken:number;revision:number}
   closeWords?: boolean
   duo?: boolean
   lastChance?: boolean
@@ -549,6 +554,7 @@ export type Action = {position?:string} & (
  | {type:'openClue';round:number;index:number;cost:number}
  | {type:'chooseWord';round:number;index:number}
  | {type:'sketchTip';round:number;index:number}
+ | {type:'guideClues';round:number;op:'start'|'done'|'stop'|'undo';revision:number;speaker?:string}
  | {type:'reviewMatches';round:number;revision:number;groups?:number[];undo?:boolean}
  | {type:'reveal'|'next'|'lobby'|'end'|'leave'}
  | {type:'queue';games:Game[];topics?:string[]}

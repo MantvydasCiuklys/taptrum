@@ -171,8 +171,9 @@ export const social:Examples={
       const {chapters,options}=r.plot
       if(r.round===1&&m.index!=null)return {patch:{round:2,plot:{
         chapters:[...chapters,{id:'you',pictures:[options[m.index]]}],options:['comet','camera','balloon'],votes:1,
+        cue:['Open the locked door at the lighthouse.','Give the fox a ride to shore.','What’s at the other end?'][m.index],
       }}}
-      if(r.round===2)return {patch:{phase:'reveal',plot:{chapters,options:[],votes:1,credits:'comet'}}}
+      if(r.round===2)return {patch:{phase:'reveal',plot:{chapters,options:[],votes:1,credits:'comet',ending:'Ten years later…'}}}
     },
   },
   setlist:{

@@ -189,7 +189,7 @@ export const registry = {
     submit: ({ card }, player, value) => validatePath(card, value),
   },
   edit: {
-    lateJoin: true, rotates: true, deal: editDeal, detail: editView, ballot: publishEdit, score: editScore,
+    lateJoin: true, rotates: true, secret: always, deal: editDeal, detail: editView, ballot: publishEdit, score: editScore,
     submit: (room, player, value, { replacement }) => editSubmit(room, player, value, replacement),
     eligible: ({ card }, player) => (player.id === card.editor) === (card.stage === 'edit'),
   },

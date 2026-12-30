@@ -28,6 +28,30 @@
 }
 .clue-round .question{margin-bottom:22px}
 .clue-round .lead{margin-bottom:0}
+.clue-guide{display:flex;justify-content:center;align-items:center;gap:10px;margin:15px auto 0}
+.clue-guide button{min-height:44px;font-size:15px;gap:7px;line-height:1.2}
+.theme-imposter .room:has(.clue-guide.active) :is(.remote-next,.host-action .primary){
+  background:var(--panel);color:var(--light);border:1px solid var(--line-hi)
+}
+.clue-guide .icon{flex:none;width:44px;height:44px;border:1px solid var(--line)}
+.clue-guide .text-button{padding:0 4px}
+.clue-guide svg.lucide,.clue-round .speaker-order b svg{width:18px;height:18px}
+.clue-round .speaker-order b svg{display:block;color:var(--lime)}
+.clue-round .speaker-order [aria-current=step]{outline:2px solid var(--accent);outline-offset:1px}
+.clue-round .speaker-order [aria-current=step] b svg{color:var(--accent)}
+.clue-round .speaker-order b{flex:none}
+.theme-imposter .room.match.host :is(.speaker-order,.poll-grid) .face .name{
+  overflow-wrap:anywhere;white-space:normal;line-height:1.2
+}
+.clue-round .speaker-order:not(:first-child){margin-top:14px}
+.clue-round .role h2{overflow-wrap:anywhere}
+.theme-imposter .tv-game .clue-verdict strong,.theme-imposter .tv-game .clue-verdict p{font-size:20px}
+.theme-imposter .tv-game .word-pair-result{max-width:990px}
+.theme-imposter .tv-game .word-pair-result>div{padding:10px 12px}
+.theme-imposter .tv-game .word-pair-result span{font-size:18px}
+.theme-imposter .tv-game .speaker-order>div{padding:10px 12px}
+.theme-imposter .tv-game .speaker-order .face{font-size:19px}
+.theme-imposter .tv-game .speaker-order b svg{width:23px;height:23px}
 .clue-twist{
   padding:15px;margin:22px auto;max-width:660px;border-radius:16px;
   background:color-mix(in srgb,var(--accent) 8%,var(--panel));
@@ -58,7 +82,7 @@
 .theme-imposter .tv-game .poll-grid .votes:has(.hidden-badge){display:flex;gap:4px}
 .theme-imposter .tv-game .poll-grid .hidden-badge{
   position:absolute;top:-8px;right:9px;padding:1px 7px;border-radius:20px;
-  background:var(--red);color:var(--bg);font-size:14px;line-height:1.2;font-weight:700
+  background:var(--red);color:var(--bg);font-size:16px;line-height:1.2;font-weight:700
 }
 .clue-verdict,.theme-imposter .secret-reveal,.last-guess,.clue-round .role-card span{overflow-wrap:anywhere}
 .match.player .clue-twist,.sample-side .clue-twist{padding:12px;margin:16px auto}
@@ -68,6 +92,9 @@
   .clue-round .speaker-order button[aria-pressed=false]:hover{border-color:var(--line-hi);background:var(--raised)}
 }
 @media(max-width:760px){
+  .clue-guide{margin-top:10px;gap:7px}
+  .clue-guide .secondary,.clue-guide .primary{font-size:15px;padding:7px 12px;min-height:45px}
+  .clue-guide .text-button{font-size:14px}
   .clue-round .speaker-order button{font-size:15px;gap:5px;padding:8px}
   .theme-imposter .match.player .poll-grid:has(.votes):not(:has(>:nth-child(6))){grid-template-columns:1fr;gap:9px}
   .theme-imposter .match.player .poll-grid:has(.votes):not(:has(>:nth-child(6))) .vote{padding:10px;min-height:51px;gap:5px}
@@ -76,7 +103,41 @@
   .clue-verdict strong{font-size:16px}
   .clue-verdict p{font-size:14px}
 }
+@media(max-width:760px) and (orientation:portrait){
+  .match.player .clue-round .role{display:contents}
+  .clue-round .clue-status.live{
+    position:sticky;z-index:2;top:0;background:var(--bg);padding:10px 0;
+    margin:2px 0 -8px;box-shadow:0 4px 6px var(--bg)
+  }
+  .theme-imposter .clue-round .role .clue-status.live h2{margin-top:0}
+}
+@media(min-width:540px) and (max-height:480px) and (orientation:landscape){
+  .theme-imposter .room.match.player .gameplay:has(.role){margin-block:14px}
+  .room.match.player .clue-round:has(.role){
+    display:grid;align-items:center;grid-template-columns:minmax(0,9fr) minmax(0,11fr);column-gap:14px
+  }
+  .room.match.player .clue-round .role{display:contents}
+  .room.match.player .clue-round :is(.clue-twist,.clue-hunch,.speaker-order){grid-column:1/-1}
+  .room.match.player .clue-round .role-card{min-height:125px;padding:9px;gap:6px}
+  .room.match.player .clue-round .role-card b{font-size:20px}
+  .room.match.player .clue-round .role-card span{font-size:13px}
+  .room.match.player .clue-round .clue-status h2{margin:0 0 4px;font-size:20px}
+  .clue-guide .primary{font-size:14px;padding-inline:8px}
+  .clue-guide .primary svg{display:none}
+  .clue-guide .text-button{padding-inline:2px;font-size:14px}
+}
+@media(min-width:950px) and (max-height:850px){
+  .theme-imposter .room.match.host:has(.clue-guide){padding-block:10px}
+  .theme-imposter .room.match.host .gameplay:has(.clue-guide){margin-block:14px}
+  .theme-imposter .room.host .clue-round:has(.clue-guide) .question{margin-bottom:8px}
+  .room.host .clue-round .clue-guide{margin-top:9px}
+  .room.host .clue-round:has(.clue-guide) .clue-twist{padding:8px 12px;margin-block:11px}
+  .room.host .clue-round:has(.clue-guide) .speaker-order{gap:8px}
+  .room.host .clue-round:has(.clue-guide) .speaker-order>div{padding:9px 11px}
+}
 @media(max-width:359px){
+  .clue-guide .secondary,.clue-guide .primary{padding-inline:9px;font-size:14px}
+  .clue-guide .text-button{padding-inline:0}
   .clue-round .speaker-order button{gap:4px;padding:6px}
   .clue-round .speaker-order button[aria-pressed=true] b{color:var(--lime)}
   .clue-round .speaker-order button[aria-pressed=true]>svg{display:none}

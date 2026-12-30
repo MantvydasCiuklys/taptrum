@@ -56,6 +56,15 @@ export function solvesWord(guess, word) {
   return [word, ...names].some(name => sameWord(guess, name))
 }
 
+// A writer in No Echo already knows the answer. Their phone can flag
+// accepted alternatives without receiving dictionaries for other words.
+export function alternateAnswers(word) {
+  const key = normalized(word)
+  const names = Object.hasOwn(wordAliases, key) ? wordAliases[key] : []
+  const choices = [key, ...names].flatMap(name => Object.hasOwn(aliases, name) ? [name, ...aliases[name]] : [name])
+  return [...new Set(choices)].filter(name => name !== key)
+}
+
 export { clueKey, phraseKey }
 
 const spellings = { gray: 'grey', mum: 'mom', pyjamas: 'pajamas', colour: 'color', favourite: 'favorite' }

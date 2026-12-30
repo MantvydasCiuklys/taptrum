@@ -1,4 +1,5 @@
 import type {Room} from '../protocol'
+import {clueHash,clueOrder as ordered} from '../../shared/imposter.mjs'
 import {lastWord} from './round'
 
 // Each turn uses a different style, even in a five-round game. These are
@@ -50,30 +51,17 @@ const twists=[
   ],
 ]
 
-function hash(value:string){
-  let h=0
-  for(const char of value)h=Math.imul(h,31)+char.charCodeAt(0)
-  h=Math.imul(h^(h>>>16),0x45d9f3b)
-  return (h^(h>>>16))>>>0
-}
-
 export function clueTwist(room:Room){
   if(room.practice)return oneWord
   const seed=room.gameInstance??room.code
-  const style=twists[(hash(seed)+room.round-1)%twists.length]
-  return style[hash(seed+'-'+room.round)%style.length]
+  const style=twists[(clueHash(seed)+room.round-1)%twists.length]
+  return style[clueHash(seed+'-'+room.round)%style.length]
 }
 
-// The server shuffles the speakers every round. Rotate that circle so
-// everyone opens once before anyone opens twice with the same group.
-// Use the original deal (including offline phones) through the vote.
 export function clueOrder(room:Room){
   const ids=room.speakers??[]
-  if(room.practice||ids.length<2)return ids
-  const stable=ids.slice().sort()
-  const first=stable[(hash('first-'+(room.gameInstance??room.code))+room.round-1)%ids.length]
-  const index=ids.indexOf(first)
-  return [...ids.slice(index),...ids.slice(0,index)]
+  if(room.clueGuide?.order.length)return room.clueGuide.order
+  return room.practice?ids:ordered(ids,room.gameInstance??room.code,room.round)
 }
 
 const votes=(n:number)=>n===1?'1 vote':n+' votes'

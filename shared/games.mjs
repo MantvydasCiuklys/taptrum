@@ -11,7 +11,7 @@ export const games = {
     title:'No Echo',min:4,duration:'6 min',seconds:45,rounds:0,lengths:[],
     tags:['Guessing','Words','Quick play'],color:'#86d4ff',
     line:'One-word clues. If two match, both vanish.',
-    rules:'Everyone but the guesser sees a secret word and writes one clue. Clues that match cancel out before the guesser sees them, so be helpful but not obvious. Everyone guesses once. Groups of eight or more guess in pairs.',
+    rules:'Everyone but the guesser sees the word and writes a one-word clue. Matching clues vanish. If every clue matches, Taptrum gives one rescue clue. Everyone guesses once. Groups of eight or more guess in pairs.',
     scoring:'A correct guess is worth 300 points and earns 200 for the writer of each clue that survived. With two guessers, each correct guess earns the writers 100.',
   },
   flip: {
@@ -284,7 +284,7 @@ export const games = {
     title:'One Edit',min:2,duration:'8 min',seconds:40,rounds:0,lengths:[],
     tags:['Bluffing','Social','Trivia'],color:'#ff9d75',
     line:'Change one detail in a true story. Sell the lie.',
-    rules:'Take turns as storyteller. Secretly change one of three details in a true story. Pick a suggestion or write your own, then defend the story out loud. Everyone else votes for the changed detail.',
+    rules:'The storyteller changes one detail in a true story, using a suggestion or their own bluff. Everyone else sees three blanks. Read the edited story out loud, then let the room vote on which detail is false.',
     scoring:'Earn 500 points for spotting the edit. The storyteller earns 500 per person fooled. If time runs out, Taptrum makes the edit and only voters can score.',
   },
   mix:{
@@ -375,7 +375,7 @@ export const games = {
     title:'Plot Twist',min:2,duration:'3 min',seconds:30,rounds:1,lengths:[],
     tags:['Creative','Teamwork','Social'],color:'#ef9cc9',team:true,
     line:'Tell a story. Let the room choose the next twist.',
-    rules:'Start a story out loud using the first two pictures. Everyone else votes on a picture for the next storyteller. Pass it on when you’re ready or let the timer run out.',
+    rules:'Start a story out loud with both pictures. Each storyteller gets a private idea to use or ignore. Listeners vote for the next picture. Pass the story on when you’re ready or let the timer run out.',
     scoring:'Tell each chapter in any language. The last storyteller wraps it up. Then use the final picture to add one last line together.',
   },
   buzzer:{
