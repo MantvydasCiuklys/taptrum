@@ -220,10 +220,10 @@ function Builder({room,busy,action,close}:Props&{close:()=>void}){
       {game==='flip'&&<fieldset>
         <legend>Flip It mode</legend>
         <div className="segmented scoring-options">
-          <button aria-pressed={!teamRelay} onClick={()=>setTeamRelay(false)}>Individual</button>
+          <button aria-pressed={!teamRelay} onClick={()=>setTeamRelay(false)}>{room.teams?'All give clues':'Individual'}</button>
           <button aria-pressed={teamRelay} onClick={()=>setTeamRelay(true)}>Team relay</button>
         </div>
-        <p aria-live="polite">{teamRelay?'With 4+ players, two teams take turns. When time runs out, the other team gets '+showTime(secondsFor(game,pace,'steal'))+' to steal a point on a fresh card. Smaller groups play individually.':'Everyone gives clues. Each correct guess earns a point. With 3+ players, the guesser can give 2 bonus points for the best clues.'}</p>
+        <p aria-live="polite">{teamRelay?'With 4+ players, two teams take turns. When time runs out, the other team gets '+showTime(secondsFor(game,pace,'steal'))+' to steal a point on a fresh card. In smaller groups, everyone gives clues.':'Everyone gives clues. Each correct guess earns a point. With 3+ players, the guesser can give 2 bonus points for the best clues.'}</p>
         {teamRelay&&pack?.mode==='only'&&<p>Steals need an unused card in the pack.</p>}
       </fieldset>}
       {categories&&pack?.mode!=='only'&&<fieldset>

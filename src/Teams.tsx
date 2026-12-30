@@ -1,5 +1,5 @@
 import {Crown,Shuffle,Users} from 'lucide-react'
-import {leadingTeams,takesTeams,teamNames,teamScores} from '../shared/teams.mjs'
+import {leadingTeams,relayPlan,takesTeams,teamNames,teamScores,teamsFrom} from '../shared/teams.mjs'
 import {TeamMark} from './TeamMark'
 import {games} from './games'
 import {standing} from './finale'
@@ -50,24 +50,46 @@ export function TeamRules({room}:{room:Room}){
     <span>The team with the higher average score wins.</span></p>
 }
 
+function relayLobby(room:Room){
+  if(room.game!=='flip'||!room.teamRelay||room.night?.tournament?.active)return
+  const active=room.players.filter(p=>p.connected&&!p.resting&&!p.left)
+  if(active.length<teamsFrom)return
+  return {plan:room.teams?relayPlan(active):undefined}
+}
+
 // For whoever runs the lobby.
 export function TeamsControl({room,busy,action}:Props){
   if(room.teams===undefined)return null
+  const relay=relayLobby(room)
+  const plan=relay?.plan
   const here=room.players.filter(p=>p.connected&&!p.resting)
   const empty=room.teams&&here.length>1?teamNames.find((_,team)=>!here.some(p=>p.team===team)):undefined
   return <><div className="teams-control">
     <button className="text-button" aria-pressed={room.teams} disabled={busy}
-      onClick={()=>action({type:'teams',op:room.teams?'off':'on'})}><Users/>{room.teams?'Playing in two teams':'Play in two teams'}
+      onClick={()=>action({type:'teams',op:room.teams?'off':'on'})}><Users/>{relay?'Choose relay teams':room.teams?'Playing in two teams':'Play in two teams'}
       <i aria-hidden="true"/></button>
     {room.teams&&<button className="text-button" disabled={busy} onClick={()=>action({type:'teams',op:'shuffle'})}><Shuffle/>Shuffle</button>}
   </div>
-  {empty&&<p className="team-empty" role="status">{empty} has nobody yet. Shuffle, or you’ll play without teams.</p>}</>
+  {relay?<p className="relay-team-preview" role="status">
+    {plan?<>{plan.sides.map((side,i)=><b key={i} className={'team-'+i}>
+      <TeamMark team={i} silent/>{teamNames[i]} · {side.length}
+    </b>)}
+    {!!plan.moved.length&&<span>{new Intl.ListFormat('en').format(plan.moved.map(p=>p.name))}
+      {plan.moved.length===1?' joins ':' join '}{teamNames[plan.target]} to balance this relay only.</span>}</>:
+    'Teams will be drawn at the start.'}
+  </p>:empty&&<p className="team-empty" role="status">{empty} has nobody yet. Shuffle, or you’ll play without teams.</p>}</>
 }
 
 // A guest's own side while they wait.
 export function MyTeam({room,busy,action}:Props){
   const team=room.players.find(p=>p.id===room.me)?.team
+  const relay=relayLobby(room)
+  if(relay&&!relay.plan)return room.me===room.remote?null:<p className="relay-team-auto">Relay teams will be drawn at the start.</p>
   if(!room.teams||team===undefined||!takesTeams(room.game))return null
-  return <p className={'my-team team-'+team}><TeamMark team={team} silent/>You’re on {teamNames[team]} for {games[room.game].title}
-    <button className="text-button" disabled={busy} onClick={()=>action({type:'teams',op:'switch'})}>Switch</button></p>
+  const moved=relay?.plan?.moved.some(p=>p.id===room.me)
+  return <p className={'my-team team-'+team}><TeamMark team={team} silent/>
+    {moved?'Lobby team · '+teamNames[team]:'You’re on '+teamNames[team]+' for '+games[room.game].title}
+    <button className="text-button" disabled={busy} onClick={()=>action({type:'teams',op:'switch'})}>Switch</button>
+    {moved&&<span role="status">To balance this relay, you’ll play for <b className={'team-'+(1-team)}>{teamNames[1-team]}</b> this game.</span>}
+  </p>
 }

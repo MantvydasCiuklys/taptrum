@@ -19,15 +19,25 @@
 .match.fitted>.team-board{margin-top:10px}
 .finale .team-board{animation:winner-in .5s cubic-bezier(.2,.9,.3,1.3) var(--winner) both}
 .teams-control{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-10px 0 12px}
-.teams-control .text-button{font-size:14px;color:var(--text);min-height:40px;padding-inline:0}
+.teams-control .text-button{font-size:14px;color:var(--text);min-height:44px;padding-inline:0;text-wrap:balance}
+.teams-control .text-button+.text-button{flex:none;white-space:nowrap}
 .teams-control .text-button[aria-pressed=true]{color:var(--lime)}
-.teams-control svg{width:17px;height:17px}
-.teams-control i{width:32px;height:19px;border-radius:12px;background:#ffffff22;padding:3px;margin-left:4px}
+.teams-control svg{width:17px;height:17px;flex:none}
+.teams-control i{flex:none;width:32px;height:19px;border-radius:12px;background:#ffffff22;padding:3px;margin-left:4px}
 .teams-control i::before{content:'';display:block;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .15s}
 .teams-control [aria-pressed=true] i{background:var(--lime)}
 .teams-control [aria-pressed=true] i::before{transform:translateX(13px);background:#16171a}
 .my-team{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;font-size:15px;color:var(--team);margin:2px 0 8px}
-.my-team .text-button{font-size:14px;color:var(--light);min-height:40px}
+.my-team .text-button{font-size:14px;color:var(--light);min-height:44px}
+.relay-team-preview,.relay-team-auto,.my-team>span{
+  color:var(--text);font-size:14px;line-height:1.4;overflow-wrap:anywhere;text-wrap:balance
+}
+.relay-team-preview{display:flex;flex-wrap:wrap;gap:4px 15px;margin:-8px 0 14px}
+.relay-team-preview b{display:flex;align-items:center;gap:5px}
+.relay-team-preview b,.my-team b{color:var(--team);font-weight:620}
+.relay-team-preview span,.my-team>span{flex-basis:100%}
+.my-team>span{text-align:center;margin-top:-6px}
+.relay-team-auto{text-align:center;margin:6px auto 14px}
 @media(max-width:480px){
   .team-board{gap:8px}
   .team-board>div{padding:9px 11px;column-gap:6px}
@@ -35,7 +45,10 @@
   .team-board span .team-mark{display:none}
   .team-board strong{font-size:19px}
 }
-@media(max-width:360px){.team-board span svg{display:none}}
+@media(max-width:360px){
+  .team-board span svg,.teams-control .text-button:first-child svg{display:none}
+  .teams-control i{margin-left:0}
+}
 .team-empty{color:#ffc46b;font-size:14px;margin:-4px 0 12px}
 .briefing .team-rules{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin-top:14px;padding:10px 14px;border-radius:12px;background:#ffffff0d;color:var(--light)}
 .briefing .team-rules strong{display:flex;align-items:center;gap:7px;color:var(--team)}

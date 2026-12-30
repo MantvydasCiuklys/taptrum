@@ -20,6 +20,20 @@
 .flip-tally span,.flip-summary{color:var(--text)}
 .flip-tally svg{width:.9em;height:.9em}
 .flip-next{font-size:17px;font-weight:630;color:var(--accent)}
+.flip-board.predicting{gap:10px}
+.flip-board.predicting>.avatar{width:44px;height:44px;margin:0}
+.flip-board.predicting .flip-tally{margin:2px 0}
+.flip-predict{width:min(100%,340px);margin:3px auto 6px}
+.flip-predict .private-pick{margin:0}
+.flip-predict .private-pick p{font-size:15px}
+.flip-predict small{display:block;margin-top:7px;font-size:14px;color:var(--text)}
+.flip-predict .right{color:var(--lime)}
+.flip-review .flip-called{margin-top:10px}
+@media(max-height:640px){
+ .flip-board.predicting>.avatar{display:none}
+ .flip-board.predicting{gap:8px}
+ .flip-board.predicting h1{font-size:clamp(23px,7vw,28px)}
+}
 .flip-summary{gap:20px;margin-top:12px;font-size:18px}
 .flip-summary svg,.flip-motion b.skip{color:var(--accent)}
 .flip-review p{margin-top:14px;font-size:15px}
@@ -45,7 +59,7 @@
 .flip-teams .current{color:white;font-weight:680}
 .flip-review .flip-teams,.results .flip-teams{margin-top:18px}
 .flip-bonus{display:grid;justify-items:center;gap:6px;max-width:100%;overflow-wrap:anywhere}
-.flip-bonus button{height:auto;min-height:44px;padding-block:8px;white-space:normal;flex-wrap:wrap}
+.flip-bonus button.small{height:auto;min-height:44px;padding-block:8px;white-space:normal;flex-wrap:wrap}
 .flip-bonus button span{font-weight:570;color:var(--accent)}
 .flip-ready>.flip-teams{grid-column:1/-1}
 .flip-brief,.flip-start{display:contents}

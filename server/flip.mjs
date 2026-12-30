@@ -3,6 +3,7 @@ import { takeGuestPrompt } from './guestCards.mjs'
 import { takeCustom } from './custom.mjs'
 import { deal } from './deal.mjs'
 import { tournamentCrews } from './tournament.mjs'
+import { relayPlan } from '../shared/teams.mjs'
 
 // These seats belong to one handset. They have no credentials or heartbeat
 // of their own and never enter the QR roster when the lobby reopens.
@@ -18,7 +19,10 @@ export function sharedPlayers(room, seat, input) {
 
 export function startFlipRelay(room, lap) {
   if (!room.settings?.flip?.teamRelay || lap.length < 4) return
-  const teams = tournamentCrews(room) ?? [0, 1].map(side => lap.filter((_, i) => i % 2 === side))
+  const plan = room.teams && !room.tournament?.active && !room.sharedPhone ? relayPlan(room.players) : undefined
+  const teams = plan
+    ? plan.sides.map(side => lap.filter(id => side.some(p => p.id === id)))
+    : tournamentCrews(room) ?? [0, 1].map(side => lap.filter((_, i) => i % 2 === side))
   room.flipTeams = teams
   // Both teams get equal time. Keep cycling through the smaller side
   // across laps so the same player doesn't always get the extra turn.

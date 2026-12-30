@@ -11,6 +11,7 @@ import {duration} from './round'
 import {useFlipTilt} from './useFlipTilt'
 import {useConceal} from './usePeek'
 import {useDisplayPages} from './useDisplayPages'
+import {PrivatePick,type Prediction} from './PrivatePick'
 import TurnBoard,{useSeconds} from './TurnBoard'
 import './flip.css'
 
@@ -97,7 +98,25 @@ export function FlipResult({room}:{room:Room}){
   </>
 }
 
-function Scoreboard({room}:Props){
+const calls:Prediction[]=[
+  {label:'They’ll get it',low:1,high:1},
+  {label:'They’ll pass',low:0,high:0},
+]
+type Picks=Record<number,{call:Prediction;before:number}|undefined>
+
+// The other side can play along silently. These calls never leave the
+// phone, and spectators only use the card number and public score.
+function Predict({room,picks,choose}:{room:Room;picks:Picks;choose:(call?:Prediction)=>void}){
+  const card=room.turnIndex!
+  const last=picks[card-1]
+  const right=last&&last.call.low===(room.solved??0)-last.before
+  return <div className="flip-predict">
+    <PrivatePick key={card} prompt={'Predict card '+card} options={calls} pick={picks[card]?.call} choose={choose}/>
+    <small className={right?'right':''}>{last?right?'You called it!':'Missed that one.':'Private picks · No points'}</small>
+  </div>
+}
+
+function Scoreboard({room,picks,choose}:Props&{picks:Picks;choose:(call?:Prediction)=>void}){
   const actor=room.players.find(p=>p.id===room.performer)!
   const next=room.players.find(p=>p.id===room.flip?.next)
   const {step,teams,stealing}=room.flip!
@@ -105,13 +124,18 @@ function Scoreboard({room}:Props){
   const live=step==='live'
   const team=teamOf(room)
   const mine=teamOf(room,room.me)
-  const clues=needsHelp(room)?'One teammate short. Everyone can give clues.':
+  const helping=needsHelp(room)
+  const opposing=mine>=0&&mine!==team&&!helping
+  const predict=opposing&&live&&!stealing&&actor.connected&&!!room.turnIndex&&!room.practice&&!room.display
+  const canSteal=opposing&&!stealing&&room.players.filter(p=>p.connected&&!p.left&&teamOf(room,p.id)===mine).length>1
+  const clues=helping?'One teammate short. Everyone can give clues.':
     mine<0?'Only '+teamNames[team]+' gives clues.':
-    team===mine?'Look at the phone on their forehead. Give clues without saying the word.':'You’re on '+teamNames[mine]+'. Stay quiet this time.'
+    team===mine?'Look at the phone on their forehead. Give clues without saying the word.':
+    canSteal?'Stay quiet for now. '+teamNames[mine]+' may get a steal.':'You’re on '+teamNames[mine]+'. Stay quiet this time.'
   // Scores are committed once, at reveal. Show the provisional total as
   // friends make guesses, without ever sending this device the word.
   const board={...room,players:room.players.map(p=>p===actor?{...p,score:p.score+(room.solved??0)}:p)}
-  return <div className="flip-board">
+  return <div className={'flip-board'+(predict?' predicting':'')}>
     <Avatar index={actor.avatar} size={66}/>
     {teams&&<span className="flip-next" data-club={team}>{teamNames[team]} · {stealing?'One card to steal':'Team relay'}</span>}
     <h1>{room.practice?'You’re guessing':actor.name+(live?' is guessing':' is up')}</h1>
@@ -122,14 +146,19 @@ function Scoreboard({room}:Props){
     {live&&!stealing&&(room.me==='host'&&!room.practice?<TurnBoard room={room} scored="right"/>:<Tally room={room}/>)}
     {live&&stealing&&<strong className="steal-time" role="timer">{seconds}s</strong>}
     {next&&<span className="flip-next">{next===actor?'Then a full turn on the same phone':next.id===room.me?'You’re up next':'Up next · '+next.name}</span>}
+    {predict&&<Predict room={room} picks={picks} choose={choose}/>}
     {teams?<Teams room={room} roster/>:!room.practice&&room.me==='host'&&<ScoreList room={board}/>}
   </div>
 }
 
-function Review({room,action,busy,mine}:Props&{mine:boolean}){
+function Review({room,action,busy,mine,picks}:Props&{mine:boolean;picks:Picks}){
   const actor=room.players.find(p=>p.id===room.performer)!
   const next=room.players.find(p=>p.id===room.flip?.next)
   const cards=room.performance??[]
+  // An unfinished card doesn't count. A correction on the guesser's
+  // phone also updates the private result for that card.
+  const predicted=cards.filter((_,i)=>picks[i+1]).length
+  const called=cards.filter((card,i)=>picks[i+1]?.call.low===Number(card.solved)).length
   const size=room.tvDistance?4:6
   const {visible,index:page,pages}=useDisplayPages(room,cards,size,3900)
   const {stealer,stealResult,teams}=room.flip!
@@ -154,6 +183,7 @@ function Review({room,action,busy,mine}:Props&{mine:boolean}){
       {longest>1&&<span><Flame/>{longest} in a row</span>}
       {pages>1&&<span>Page {page+1} / {pages}</span>}
     </div>}
+    {!!predicted&&<p className="flip-called">Your predictions · <b>{called} of {predicted} right</b></p>}
     {next&&<div className="flip-handoff">
       <span className="flip-next" data-club={teamOf(room,next.id)}>{next.id===room.me?'You’re up next':room.sharedPhone?'Pass to '+next.name:'Up next · '+next.name}{!!room.endAt&&!room.flow&&' in '+seconds+'s'}</span>
       {canHold&&!!room.endAt&&<button className="small secondary" disabled={busy}
@@ -315,9 +345,19 @@ function Guesser({room,busy,action}:Props){
   </section>
 }
 
-export default function Flip(props:Props){
+function HandView(props:Props){
   const {room}=props
+  const [picks,save]=useState<Picks>({})
   const mine=room.sharedPhone?!room.display:room.me===room.performer
-  if(room.phase==='reveal')return <Review {...props} mine={mine}/>
-  return mine?<Guesser key={room.performer} {...props}/>:<Scoreboard {...props}/>
+  function choose(call?:Prediction){
+    if(!room.turnIndex||room.pausedMs)return
+    const card=room.turnIndex
+    save(prev=>({...prev,[card]:call&&{call,before:room.solved??0}}))
+  }
+  if(room.phase==='reveal')return <Review {...props} mine={mine} picks={picks}/>
+  return mine?<Guesser key={room.performer} {...props}/>:<Scoreboard {...props} picks={picks} choose={choose}/>
+}
+
+export default function Flip(props:Props){
+  return <HandView key={props.room.me} {...props}/>
 }
