@@ -78,7 +78,8 @@ export function JoinCard({room,compact=false,live=false}:{room:Room;compact?:boo
     <b>{full?'Rejoin':'Join in'}</b><span>{code}</span>
     {enlarged}
   </aside>:null
-  return <section className="scan panel">
+  const onTV=room.tvConnected&&!room.tvAway&&!full&&!compact
+  return <section className={'scan panel'+(onTV?' paired-scan':'')}>
     {!compact&&(room.tvConnected&&!full?<h2 className="cast-ready" role="status">{room.tvAway?<><WifiOff/>TV reconnecting…</>:<><MonitorCheck/>TV connected</>}</h2>:
       <h2><ScanLine/>{full?'Room full · Rejoin':'Scan to join'}</h2>)}
     {origin?<button className="qr-link" aria-label="Enlarge QR code" onClick={()=>setLarge(true)}>{qr}</button>:

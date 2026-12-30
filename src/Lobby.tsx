@@ -2,7 +2,7 @@ import { lazy, useEffect, useState } from 'react'
 import { Pencil, Coffee, ArrowLeftRight, Check, Ellipsis, MonitorPlay, Info, Play, QrCode, Smartphone, Users, UserPlus, Monitor, Hand,WifiOff} from 'lucide-react'
 import {Modal,ModalTitle} from './Dialog'
 import { ReadyCheck } from './Pacing'
-import { ArrowRight, Gamepad2, LockKeyhole, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ChevronDown, Gamepad2, LockKeyhole, ShieldCheck } from 'lucide-react'
 import { cleanText } from '../shared/input.mjs'
 import { IconPicker } from './Home'
 import {Nickname} from './Nickname'
@@ -37,7 +37,7 @@ function FamilyLabel(){
   return <small className="family-label"><ShieldCheck aria-hidden="true"/>Family mode</small>
 }
 
-function EditGuest({room,me,action,busy,close}:Props&{me:Player;close:()=>void}){
+function EditGuest({room,me,action,busy,close,display}:Props&{me:Player;close:()=>void;display?:()=>void}){
   const [name,rename]=useState(me.name)
   const [avatar,select]=useState(me.avatar)
   const displayName=cleanText(name,16)
@@ -53,6 +53,7 @@ function EditGuest({room,me,action,busy,close}:Props&{me:Player;close:()=>void})
       {taken&&<p role="alert" className="form-error">That name is taken. Try another.</p>}
       <button className="primary" disabled={busy||taken||!displayName}>Save changes</button>
     </form>
+    {display&&<button className="text-button switch-display" onClick={display}><Monitor/>Switch to display only</button>}
   </Modal>
 }
 
@@ -176,6 +177,7 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   const [changing,setChanging] = useState(false)
   const [person,manage] = useState('')
   const [switching,ask]=useState(false)
+  const [folded,fold]=useState(false)
   const [qr,showQR]=useState(false)
   const game=games[room.game]
   const count=room.players.filter(p=>p.connected&&!p.resting).length
@@ -200,6 +202,10 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
   const suggestion=room.suggestions.find(s=>!room.excluded?.includes(s.game))
   // Someone hosting from a phone almost always wants to play too.
   const phoneHost=!room.hosting&&!room.sharedPhone&&room.players.length<12&&handheld.matches
+  const canFold=room.hosting&&room.players.length>1
+  const collapsed=canFold&&folded
+  const label=room.players.some(p=>p.resting)?'Playing':'Players'
+  const heading=<>{label} <span>{count} / 12</span></>
   const hostButton=room.players.length<12&&<button className={(phoneHost?'primary':'secondary')+' small here-button'} disabled={busy} onClick={playHere}><UserPlus/>{phoneHost?'Join as a player':'Play on this device'}</button>
   return <main className={'room lobby'+(room.hosting?' host-phone':'')}>
     <div className="lobby-title">
@@ -220,7 +226,10 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
       <JoinCard room={room}/>
       <section className="panel roster">
         <div className="roster-head">
-          <h2>{room.players.some(p=>p.resting)?'Playing':'Players'} <span>{count} / 12</span></h2>
+          <h2>{canFold?<button className="roster-toggle" onClick={()=>fold(!folded)}
+            aria-controls="lobby-players" aria-expanded={!collapsed}>
+            {heading}<ChevronDown/>
+          </button>:heading}</h2>
           {room.unpicked?room.family&&<span className="family-tag"><ShieldCheck/>Family mode</span>:
             <button className="text-button" aria-label="Game rules" onClick={help}><Info/><span>Game rules</span></button>}
         </div>
@@ -231,13 +240,17 @@ export default function Lobby({room,action,busy,help,playHere}: Props & {help:()
             <p>{room.locked?'Unlock the room to let others join.':'Scan the QR code or send the invite link.'}</p>
             {hostButton}
           </div>:
-          <div className="players" aria-live="polite">{room.players.map(p=>
+          <div className="players" id="lobby-players" hidden={collapsed} aria-live="polite">{room.players.map(p=>
             <button key={p.id} className={p===me?'own-seat':p.resting?'rest-seat':''} onClick={()=>manage(p.id)} aria-label={'Manage '+p.name+(p.resting?' · Sitting out':'')}>
-              <Face player={p} small={room.players.length>6}/>{p.resting?<span className="rest-status"><Coffee/>Sitting out</span>:p===me?<span>You</span>:p===remote?<MonitorPlay aria-label="Runs the game"/>:<Ellipsis/>}
+              <Face player={p} small={room.players.length>6}/>{p.resting?<span className="rest-status"><Coffee/>Sitting out</span>:p===me?<span>You <Pencil/></span>:p===remote?<MonitorPlay aria-label="Runs the game"/>:<Ellipsis/>}
               {waving.includes(p)&&<WaveBadge name={p.name}/>}
             </button>)}
           </div>}
-        {selected===me&&me&&<EditGuest room={room} me={me} busy={busy} action={action} close={()=>manage('')}/>}
+        {collapsed&&waving.length>0&&<button className="text-button roster-wave" onClick={()=>fold(false)}>
+          <Hand/>{waving[0].name} waved
+        </button>}
+        {selected===me&&me&&<EditGuest room={room} me={me} busy={busy} action={action} close={()=>manage('')}
+          display={()=>{manage('');ask(true)}}/>}
         {selected&&selected!==me&&<PlayerMenu room={room} action={action} busy={busy} player={selected} close={()=>manage('')}/>}
         {room.players.length>0&&(room.hosting?
           <button className="text-button screen-switch" onClick={()=>ask(true)}><Monitor/>Switch to display only</button>:

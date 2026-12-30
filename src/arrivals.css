@@ -47,6 +47,13 @@
 .invite-now .pass-on>div{justify-content:center}
 .invite-now .arrival-count + .text-button,.invite-now .text-button:last-child{margin:16px auto 0}
 .invite-now .pass-on{margin:20px 0 4px}
+.remove-dialog .dialog-heading h2{overflow-wrap:anywhere;text-align:left}
+.remove-dialog .dialog-content>p{color:var(--text);text-align:left}
+.remove-dialog .pass-on{margin:16px 0 0}
+.remove-dialog .pass-on>div{display:grid}
+.remove-dialog .pass-on button{justify-content:flex-start;min-width:0}
+.remove-dialog .face{min-width:0;text-align:left}
+@media(max-width:380px){.remove-dialog .dialog-actions{flex-direction:column;align-items:stretch}}
 .pass-on button[aria-pressed=true]{border-color:var(--lime);background:#d2ff5414}
 .pass-on .pass-now{width:100%;margin-top:12px;padding:8px 14px}
 .room.reserved{max-width:460px;margin:auto;text-align:center;padding:clamp(10px,4vh,42px) 0}

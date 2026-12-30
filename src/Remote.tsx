@@ -21,7 +21,7 @@ export function PlayerMenu({player,room,action,busy,close}:Props&{player:Player;
   const other=room.players.find(p=>p.id===room.remote)
   return <Modal close={close} className="person-menu">
     {leaving?<><ModalTitle>Remove {player.name}?</ModalTitle>
-      <p>They’ll leave this room. They can join again with the same room code.</p>
+      <p>They’ll leave this room. {room.locked?'Unlock the room if you want them to join again.':'They can join again with the same room code.'}</p>
       <div className="dialog-actions">
         <button className="secondary" onClick={()=>remove(false)}>Cancel</button>
         <button className="primary danger" disabled={busy} onClick={()=>action({type:'kick',id:player.id},close)}>Remove player</button>

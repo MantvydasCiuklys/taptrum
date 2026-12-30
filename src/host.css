@@ -1,8 +1,9 @@
 .room-tools{min-width:44px;min-height:44px;border-radius:12px;padding:0 12px;color:#ceced4;font-size:15px;gap:8px}
 .room-tools:has(.lucide-lock-keyhole){color:var(--lime)}
 .room-tools:hover{color:white;background:#ffffff0d}
-.room-controls .dialog-content>.primary{width:100%;margin-top:22px}
-.host-controls{display:grid;gap:10px;margin-top:22px}
+.room-controls>.dialog-content>.primary{width:100%;margin-top:16px}
+.room-controls>.dialog-content>.remove-player{margin:10px auto 0;min-height:44px}
+.host-controls{display:grid;gap:10px;margin-top:12px}
 .host-choice{background:#ffffff06;border:1px solid var(--line);border-radius:16px;padding:15px 16px;display:flex;align-items:center;text-align:left;gap:14px}
 button.host-choice:hover{border-color:var(--line-hi);background:#ffffff0a}
 .host-choice>svg{flex:none;color:#c5c6cf;width:22px}
@@ -82,6 +83,19 @@ button.host-choice:hover{border-color:var(--line-hi);background:#ffffff0a}
   .host-choice{padding:14px;gap:10px}
   .host-choice>svg{display:none}
   .in-room .topbar:has(.library-tools) .brand{font-size:0;gap:0}
+}
+@media(max-width:600px),(max-height:835px){
+  .room-controls>.dialog-content{padding-inline:16px;padding-bottom:16px}
+  .room-controls>.dialog-content>.dialog-heading{padding-block:12px 6px;margin-bottom:8px}
+  .room-controls>.dialog-content>.dialog-heading h2{font-size:23px}
+  .host-controls{margin-top:8px;gap:8px}
+  .host-controls .host-choice{padding:10px 12px;gap:10px}
+  .host-controls .host-choice span{gap:2px}
+  .host-controls .host-choice small{line-height:1.38}
+  .host-controls .host-pace{margin-bottom:5px}
+  .host-controls .host-pace p{font-size:14px;line-height:1.4;margin:4px 0 10px}
+  .room-controls .pass-host.secondary{margin-top:10px;min-height:44px}
+  .room-controls>.dialog-content>.primary{margin-top:12px;min-height:46px}
 }
 .pass-host.secondary{width:100%;margin-top:14px;min-height:48px;gap:10px;font-size:15px}
 .pass-host svg:first-child{width:19px;color:var(--lime)}
