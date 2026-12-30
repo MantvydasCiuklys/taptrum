@@ -83,11 +83,11 @@ export function GuessForm({room,busy,action,names=false,concealed=false}:Props &
       <button className="primary" aria-label="Submit guess" disabled={busy||!guess.trim()||(names&&!/[\p{L}\p{N}]/u.test(guess))}><Send/></button>
     </form>
     {rejected&&<p className={'try-again'+(hint==='close'||hint==='part'?' close-name':'')}>
-      {names&&hint!=='close'&&hint!=='part'&&<>“<bdi>{rejected}</bdi>” · </>}
+      {hint!=='close'&&hint!=='part'&&<>“<bdi>{rejected}</bdi>” · </>}
       <span role="status">{hint==='close'?'Very close. Check the spelling and try again.':
-        hint==='part'?'That’s part of the name. Type all of it.':
+        hint==='part'?names?'That’s part of the name. Type all of it.':'That’s part of it. Try the full phrase.':
         hint==='shown'?'You’re close! Try the full name.':
-        names?'Not quite. Try again.':'“'+rejected+'” isn’t it. Try again.'}</span>
+        'Not quite. Try again.'}</span>
     </p>}
   </div>
 }

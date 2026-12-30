@@ -115,6 +115,51 @@ function readFromClue(identity, value, left, opened) {
     identity.clues.slice(0, shown).some(clue => words(clue).includes(words(alias.replace(/^the /i, '')))))
 }
 
+// Drawing aliases are deliberately more generous than a one-try word
+// game. "Planes" still describes the same sketch as "plane".
+const sketchPlural = word => /[^aeiou]y$/.test(word) ? word.slice(0, -1) + 'ies'
+  : word + (/(?:s|x|z|ch|sh)$/.test(word) ? 'es' : 's')
+const connectors = new Set(['a', 'an', 'the', 'or', 'and', 'on', 'in', 'at', 'by', 'to', 'of', 'for', 'from', 'with', 'is', 'my', 'your'])
+const sketchWords = text => (text.normalize('NFKD').replace(/\p{M}/gu, '').match(/[\p{L}\p{N}]+/gu) ?? []).map(normalized)
+
+// Whole words only. "Hot air" is part of "hot air balloon", but
+// spotting "cat" inside "catch" should reveal nothing.
+function includesPhrase(words, phrases) {
+  const limit = Math.max(0, ...phrases.map(value => value.length))
+  const wanted = new Set(phrases)
+  for (let i = 0; i < words.length; i++) {
+    let value = ''
+    for (let j = i; j < words.length && value.length < limit; j++) {
+      value += words[j]
+      if (wanted.has(value)) return true
+    }
+  }
+  return false
+}
+
+function privateSketchMiss(guess, value, card, names) {
+  const words = sketchWords(card)
+  const parts = words.length > 1 ? words.filter(word => !connectors.has(word)) : []
+  if (value && !connectors.has(value) && parts.some(part =>
+    (value.includes(part) && includesPhrase(words, [value])) ||
+    sketchPlural(part) === value || sketchPlural(value) === part)) {
+    return { correct: false, part: true }
+  }
+  if (names.some(name => almostName(value, name))) return { correct: false, close: true }
+  // Never put an answer inside a longer sentence into the public feed.
+  // Give no extra hint for a list of guesses.
+  if (!names[0]) return guess.includes(card) ? { correct: false } : undefined
+  const privateWords = [...names, ...parts]
+  // A plural prompt can also be solved in the singular.
+  const key = names[0]
+  if (key.endsWith('s')) privateWords.push(key.slice(0, -1))
+  if (key.endsWith('es')) privateWords.push(key.slice(0, -2))
+  if (key.endsWith('ies')) privateWords.push(key.slice(0, -3) + 'y')
+  if (includesPhrase(sketchWords(guess), [...privateWords, ...privateWords.map(sketchPlural)])) {
+    return { correct: false }
+  }
+}
+
 export function guessWord(room, player, text, points, left = 1) {
   const guess = cleanText(text, 60)
   check(guess, 'Enter a guess of up to 60 characters.')
@@ -146,10 +191,14 @@ export function guessWord(room, player, text, points, left = 1) {
   const key = normalized(card)
   // A drawing of “crying” can be guessed with “tears”. Keep these broader
   // clues out of exact-answer rounds, particularly close-word Imposter.
-  const variants = Object.hasOwn(extraSpellings, key) ? extraSpellings[key] : []
-  const correct = key ? sameWord(guess, card) || variants.includes(value) : guess === card
-  // Show a near miss to nobody else, or it gives the word away.
-  if (!correct && almostName(value, key)) return { correct, close: true }
+  const variants = [...(Object.hasOwn(aliases, key) ? aliases[key] : []),
+    ...(Object.hasOwn(extraSpellings, key) ? extraSpellings[key] : [])]
+  const correct = key ? sameWord(guess, card) ||
+    variants.some(name => value === name || sketchPlural(name) === value || slipped(value, name)) : guess === card
+  if (!correct) {
+    const hint = privateSketchMiss(guess, value, card, [key, ...variants])
+    if (hint) return hint
+  }
   room.guesses.push({ id: player.id, text: correct || room.family ? '' : guess, correct })
   // The results list everyone who solved it, so let go of old misses first.
   if (room.guesses.length > 10) {
