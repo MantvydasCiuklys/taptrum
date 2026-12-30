@@ -17,10 +17,10 @@ import { callbackActions } from './decks/callback.mjs'
 import { links } from './decks/links.mjs'
 import { brainWords } from './decks/brain.mjs'
 import { receipts } from './decks/receipts.mjs'
-import { potatoCards } from './decks/potato.mjs'
+import { potatoCards, varyPotato } from './decks/potato.mjs'
 import { cases } from './decks/alibi.mjs'
 import { mysteryLots, realLots } from './decks/auction.mjs'
-import { storyCards } from './decks/story.mjs'
+import { storyCards, varyStory } from './decks/story.mjs'
 import { lots } from './decks/lots.mjs'
 import { bidLimit } from '../shared/bids.mjs'
 import { parcels } from './decks/parcel.mjs'
@@ -613,6 +613,10 @@ export function take(room, count, filter) {
   // A close-up board is seen all at once. Hold back the entire previous
   // set until the new board is full, even when the deck wraps mid-deal.
   const previousBoard = game === 'lens' ? new Set(recent) : undefined
+  // The first card of each story is the opener. Track it separately when
+  // seats change. For an old history, use the current table size as a guide.
+  const starters = game === 'story' ? room.recentStoryStarts ??
+    recent.filter((_, j) => (recent.length-j) % count === 0).slice(-8) : undefined
   const offered = game === 'draw' && room.sketchOffers ? new Set(room.sketchOffers) : undefined
   const picked = []
   const thisDeal = new Set()
@@ -639,10 +643,11 @@ export function take(room, count, filter) {
       const unseen = leastUsed.filter(index => !offered.has(index))
       if (unseen.length) leastUsed = unseen
     }
-    if (recent.length && (game === 'potato' || game === 'receipt' || game === 'brain' || game === 'auction')) {
+    if (game === 'potato') leastUsed = varyPotato(leastUsed, recent)
+    if (recent.length && (game === 'receipt' || game === 'brain' || game === 'auction')) {
       // Vary the kind of challenge without sacrificing unseen answers.
-      const field = game === 'potato' ? 'prompt' : game === 'receipt' ? 'source' : 'category'
-      const previous = new Set(recent.slice(game === 'potato' ? -6 : game === 'auction' ? -1 : -2).map(i => cards[i][field]))
+      const field = game === 'receipt' ? 'source' : 'category'
+      const previous = new Set(recent.slice(game === 'auction' ? -1 : -2).map(i => cards[i][field]))
       const varied = leastUsed.filter(i => !previous.has(cards[i][field]))
       if (varied.length) leastUsed = varied
       if (game === 'auction') {
@@ -743,7 +748,9 @@ export function take(room, count, filter) {
     }
     const labels = game === 'echo' ? describeTopics : promptTopics[game]
     if (labels && leastUsed.length > 1) leastUsed = varyPrompts(game, labels, leastUsed, recent, thisDeal)
+    if (starters) leastUsed = varyStory(leastUsed, starters, picked[0])
     const index = game === 'quiz' ? quiz.pick(room, leastUsed, recent, quick, i) : leastUsed[randomInt(leastUsed.length)]
+    if (starters && !i) room.recentStoryStarts = [...starters, index].slice(-8)
     if (room.phase === 'play' && promptGames.includes(game)) (room.wordCards ??= []).push(index)
     draws[index] = (draws[index] ?? 0) + 1
     thisDeal.add(index)

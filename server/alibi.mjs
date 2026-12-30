@@ -1,4 +1,4 @@
-import { randomInt, shuffle, take } from './deal.mjs'
+import { shuffle, take } from './deal.mjs'
 import { alibis, details } from './decks/alibi.mjs'
 import { alibiResult, validInterview, validQuestions } from '../shared/alibi.mjs'
 import { check } from './validation.mjs'
@@ -21,22 +21,38 @@ function nextPair(room) {
   return pair
 }
 
+const topics = new Map(details.map(detail => [detail.topic, detail]))
+
+// Finish the pool before starting a new cycle, even when an old save
+// leaves fewer than six unused details. Keep the last cases out of the
+// refill so a rematch never opens with the same interview.
+function drawBatch(pool, used, count) {
+  const batch = shuffle(pool.filter(item => !used.includes(item))).slice(0,count)
+  if (batch.length < count) {
+    used.splice(0, Math.max(0, used.length - Math.max(12, count*3)))
+    const refill = pool.filter(item => !used.includes(item) && !batch.includes(item))
+    batch.push(...shuffle(refill).slice(0, count-batch.length))
+  }
+  used.push(...batch)
+  return batch
+}
+
 export function alibiDeal(room) {
   const [incident] = take(room, 1)
   const suspects = nextPair(room)
-  // Avoid the last three case files, and never repeat the same answer
-  // the next time a topic turns up in this room.
   const recent = room.recentAlibis ??= {topics:[], answers:{}, places:[]}
-  const choices = details.filter(d => !recent.topics.includes(d.topic))
-  const facts = shuffle(choices).slice(0,6).map(({topic, question, answers}) => {
-    const [original, ...decoys] = shuffle(answers.filter(a => a !== recent.answers[topic]))
+  const previous = new Set(Object.values(recent.answers))
+  const used = new Set()
+  const facts = drawBatch([...topics.keys()], recent.topics, 6).map(topic => {
+    const {question, answers} = topics.get(topic)
+    const options = shuffle(answers.filter(a => a !== recent.answers[topic]))
+    // A few classic questions share options (a whistle, a sneeze).
+    const original = options.find(a => !used.has(a) && !previous.has(a)) ?? options.find(a => !used.has(a))
+    used.add(original)
     recent.answers[topic] = original
-    return { topic, question, original, decoys:decoys.slice(0,3) }
+    return { topic, question, original, decoys:options.filter(a => a !== original).slice(0,3) }
   })
-  const places = alibis.filter(place => !recent.places.includes(place))
-  const place = places[randomInt(places.length)]
-  recent.topics = [...recent.topics.slice(-12), ...facts.map(f => f.topic)]
-  recent.places = [...recent.places.slice(-11), place]
+  const [place] = drawBatch(alibis, recent.places, 1)
   const solo = room.players.filter(p => p.token !== null).length === 3
   return { stage:'memorize', incident, place, suspects, solo, facts }
 }
