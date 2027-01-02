@@ -4,6 +4,7 @@ import {Check, CheckCircle2, ChevronDown, Coins, Landmark, LockKeyhole, Trending
 import {Face,type Props} from '../players'
 import {Hint} from './controls'
 import Choices from './Choices'
+import {QuizArt} from './QuizArt'
 import './vault.css'
 
 type View=Pick<Props,'room'>
@@ -37,7 +38,7 @@ function Council({room,action,busy}:Props){
   return <div className="council">
     <h1>{players.length===1?'Only '+players[0].name+' answered':'Whose answer do you trust?'}</h1>
     <p className="council-help">{room.category} · {host?'Vote for one player on your phone.':room.practice||guess!=null?'Vote for one player. You can back yourself.':'You didn’t answer in time. Trust someone who did.'}</p>
-    <p className="council-question">{room.prompt}</p>
+    <p className="council-question"><QuizArt id={room.quizArt}/>{room.prompt}</p>
     {guess!=null&&<p className="sealed-guess">Your answer: <b>{room.choices?.[guess]}</b></p>}
     <div className="backers">
       {players.map(p=><button key={p.id} disabled={locked||busy||host}
@@ -85,7 +86,7 @@ function Recap({room}:View){
     <h1>{value}</h1>
     {!!previousPot&&<p>{banked?'Banked '+previousPot.toLocaleString()+' first':'Risked '+previousPot.toLocaleString()}{votes.length>0?' · '+banks+' bank, '+(votes.length-banks)+' risk':''}</p>}
     <div className="final-answer">
-      <h2>{room.prompt}</h2>
+      <h2><QuizArt id={room.quizArt}/>{room.prompt}</h2>
       {expert&&answer!=null?<div className={'expert'+(won?' correct':'')}>
         <Face player={expert} small/><span>{room.choices![answer]}</span>{won?<CheckCircle2/>:<X/>}
       </div>:<p>No one submitted an answer.</p>}

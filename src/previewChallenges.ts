@@ -14,6 +14,8 @@ const trivia:Record<string,string>={
   Capitals:'Which national capital sits on both banks of the Danube and was once two cities?',
   'Chart hits':'Which band performed at the opening of Live Aid in London?',
   Chemistry:'What’s the only metal that’s liquid at a room temperature of 20 °C?',
+  'Country outlines':'Which island country in the Mediterranean is shaped like a pan with a long handle pointing northeast?',
+  Flags:'Which Caribbean flag has a black trident on a gold stripe between bands of blue?',
   Culture:'Which country gives the UK a Christmas tree for Trafalgar Square each year?',
   Directors:'Who directed both a blockbuster about a luxury liner and a documentary about its wreck?',
   Dogs:'Which spotted dog breed gets its name from a region of Croatia?',

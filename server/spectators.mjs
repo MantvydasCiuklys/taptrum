@@ -31,6 +31,7 @@ export function spectatorView(room, total, teams) {
   if ((game === 'quiz' || game === 'vault') && card.quizCard != null && room.questionReview?.decision !== 'void') {
     live.quiz = {
       question: card.question, choices: card.choices,
+      ...(card.quizArt ? {quizArt: card.quizArt} : {}),
       ...(reveal ? { correct: card.correct, fact: card.fact } : {}),
     }
   } else if (game === 'timeline') {

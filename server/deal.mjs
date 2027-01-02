@@ -4,6 +4,7 @@ import { promptGames, wordHistoryLength } from '../shared/replayHints.mjs'
 import { gradedQuiz } from './decks/graded-quiz.mjs'
 import { partyMore } from './decks/party-more.mjs'
 import { partyMix } from './decks/party-mix.mjs'
+import { pictureQuiz } from './decks/picture-quiz.mjs'
 import { partyTrivia } from './decks/party-trivia.mjs'
 import { partyNight } from './decks/party-night.mjs'
 import { family } from './decks/family.mjs'
@@ -127,7 +128,7 @@ const flipTopics = {
   voices: 'Voices & accents', actions: 'Actions', things: 'Objects', afterdark: flipAdult,
 }
 export const decks = {
-  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz, ...partyMore, ...moreHolidayQuiz, ...partyMix]),
+  quiz: gradedQuiz(originals, expandedQuiz, [...partyTrivia, ...partyNight, ...family, ...geographic, ...oddButTrue, ...holidayQuiz, ...partyMore, ...moreHolidayQuiz, ...partyMix, ...pictureQuiz]),
   likely: [...likely, ...likelyExtra, ...holidayLikely, ...familyLikely],
   draw: [...words, ...moreWords],
   // Append both modes together to preserve saved indexes in either deck.

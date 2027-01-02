@@ -11,6 +11,8 @@ const subjects=[
   ['history','History','Historical Figures'],
   ['geography|countries|world','World'],
   ['capitals|capital cities','Capitals'],
+  ['flag|flags|world flags|national flags','Flags'],
+  ['country outlines|country shapes|outlines|silhouettes|country maps|maps','Country outlines'],
   ['travel','World travel'],
   ['books|literature|novels','Literature','Literature'],
   ['movies|movie|films|film|cinema','Movies','Movie Celebrities'],

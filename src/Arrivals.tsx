@@ -4,6 +4,7 @@ import Avatar from './Avatar'
 import {Modal,ModalTitle} from './Dialog'
 import {atCapacity,Face,type Props} from './players'
 import {games,rulesFor} from './games'
+import {QuizArt} from './play/QuizArt'
 import type {Held,Reservation,Room} from './protocol'
 import './arrivals.css'
 
@@ -139,7 +140,7 @@ function TryQuestion({quiz,paused}:{quiz:NonNullable<Live['quiz']>;paused?:boole
     quiz.choices.every(choice=>choice.length<=24&&!/\S{12}/u.test(choice))?'short':''
   return <section className="watch-quiz">
     {quiz.period&&<span className="watch-period">Pick the top response · {quiz.period}</span>}
-    <h3>{quiz.question}</h3>
+    <h3><QuizArt id={quiz.quizArt}/>{quiz.question}</h3>
     <div className={'watch-options '+layout}>{quiz.choices.map((choice,i)=><button disabled={paused||locked} aria-pressed={pick===i} key={i}
       className={right(i)?'correct':''} onClick={()=>select(i)}>
       <span>{choice}</span>

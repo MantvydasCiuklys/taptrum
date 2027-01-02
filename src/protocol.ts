@@ -62,7 +62,7 @@ export type Reservation = {
     hold?:boolean
     scores?:(Pick<Player,'name'|'score'|'avatar'>&{winner?:boolean})[]
     quiz?:{
-      question:string;choices:string[];correct?:number;fact?:string
+      question:string;choices:string[];correct?:number;fact?:string;quizArt?:string
       years?:number[];period?:string;percentages?:number[]
       credit?:{source:string;url:string;license?:string;note?:string}
     }
@@ -418,6 +418,7 @@ export type Room = {
   randomCategory?: boolean
   difficulty?: Difficulty
   questionDifficulty?: QuizLevel
+  quizArt?:string
   deck?: Deck
   history?: History // only on host
   finishers?: string[]

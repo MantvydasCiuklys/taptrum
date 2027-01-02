@@ -64,6 +64,7 @@ const keywords:Record<string,string>={
   'Chart hits':'music songs pop', Albums:'music recordings', Bands:'music groups',
   Directors:'movies film', Movies:'cinema film actors', Oscars:'academy awards movies film',
   'TV shows':'television series', 'World cities':'geography', Capitals:'geography countries',
+  Flags:'picture image visual geography countries world flags', 'Country outlines':'picture image visual geography maps countries shapes silhouettes',
   'World travel':'geography countries', Islands:'geography', Landmarks:'geography architecture buildings',
   'Human body':'biology anatomy science', 'Born the same year':'history birthdays',
   'Video games':'gaming', 'Word meanings':'words language dictionary', 'Nobel Prizes':'history science',

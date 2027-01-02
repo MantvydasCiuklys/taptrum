@@ -7,6 +7,7 @@ import {Hint, Prompt} from './controls'
 import {hidesStandings} from '../finale'
 import {lastWord} from './round'
 import {useReadTrivia} from './useReadTrivia'
+import {QuizArt} from './QuizArt'
 import './trivia.css'
 
 // Keep the same suspects in clue order even if their phones go offline.
@@ -102,7 +103,10 @@ export default function Choices({room,busy,action}:Props){
     hidden&&reveal?(!total?'No votes this round':bluffers+(room.lastGuess?.right?' stole the round':room.caught?' caught':' escaped')):prompt
 
   return <>
-    <Prompt title={title} caption={quiz?label:room.game==='dilemma'?reveal?'The room has spoken':'Choose one':poll&&!hidden&&reveal&&winners===1?prompt:hidden&&!reveal?'Secret vote':undefined}/>
+    {quiz&&room.quizArt?<div className="question illustrated">
+      <QuizArt id={room.quizArt}/>
+      <div><strong className="kicker">{label}</strong><h1>{title}</h1></div>
+    </div>:<Prompt title={title} caption={quiz?label:room.game==='dilemma'?reveal?'The room has spoken':'Choose one':poll&&!hidden&&reveal&&winners===1?prompt:hidden&&!reveal?'Secret vote':undefined}/>}
     {hidden&&reveal&&(room.oddWord?<div className={'word-pair-result'+
       ([room.oddWord,room.word].some(text=>text&&/\S{12}/u.test(text))?' long-pair':'')}>
       <div><span>Group word</span><strong>{room.word}</strong></div>

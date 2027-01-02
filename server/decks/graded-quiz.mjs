@@ -28,13 +28,13 @@ export function gradedQuiz(originals, reference, party) {
   for (const [pack, codes] of Object.entries(keys)) {
     if (offsets.get(pack) !== codes.length) throw Error('Unexpected quiz rating count for '+pack)
   }
-  for (const [category,difficulty,question,answer,b,c,d,fact] of party) {
+  for (const [category,difficulty,question,answer,b,c,d,fact,quizArt] of party) {
     if (!Object.values(grade).includes(difficulty)) throw Error('Missing party rating for '+question)
     const correct = cards.length % 4
     const choices = [b,c,d]
     choices.splice(correct, 0, answer)
     // Seasonal questions come early only when the host picks their category.
-    cards.push({category,difficulty,question,correct,choices,fact,priority:category===holidayTopic?1:2})
+    cards.push({category,difficulty,question,correct,choices,fact,...(quizArt ? {quizArt} : {}),priority:category===holidayTopic?1:2})
   }
   return cards
 }

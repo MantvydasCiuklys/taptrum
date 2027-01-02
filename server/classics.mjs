@@ -193,6 +193,7 @@ export function quizView({ card }, seat, reveal) {
     prompt: card.question,
     category: card.category ?? 'General knowledge',
     ...(card.difficulty ? { questionDifficulty: card.difficulty } : {}),
+    ...(card.quizArt ? { quizArt: card.quizArt } : {}),
     choices: card.choices,
     // Record the current question on guest devices even if someone
     // returns to the lobby early. Answers still wait for the reveal.

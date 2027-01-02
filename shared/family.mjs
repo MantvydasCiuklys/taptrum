@@ -1,7 +1,7 @@
 // Family mode is opt-in. Newly released games and topical packs have to be
 // included here before the picker, suggestions and server will offer them.
 const trivia = [
-  'Family', 'Animals', 'Books', 'Capitals', 'Chemistry', 'Dogs', 'Everyday objects',
+  'Family', 'Animals', 'Books', 'Capitals', 'Chemistry', 'Country outlines', 'Dogs', 'Everyday objects', 'Flags',
   'Food', 'Football', 'Islands', 'Jobs', 'Landmarks', 'Language', 'Mountains & lakes',
   'Nature', 'NBA', 'Olympics', 'Plants & materials', 'Puzzles', 'Science', 'Sport',
   'Vocabulary', 'World', 'World cities', 'World food', 'World travel',
