@@ -9,6 +9,7 @@ import {Hint,Prompt} from './controls'
 import {useDraft} from './useDraft'
 import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
+import {useKeyboardEntry} from './useKeyboardEntry'
 import {useDialogClock} from './TurnBoard'
 import {StoryPrint} from './SketchPosters'
 import './relay.css'
@@ -81,6 +82,7 @@ function RelayEntry({room,action,busy}:Props){
   const [text,setText]=useDraft(room)
   const sketch=room.stage==='sketch'
   const answered=room.players.some(p=>p.id===room.me&&p.answered)
+  const caption=useKeyboardEntry<HTMLTextAreaElement>(!sketch&&!answered)
   function send(){
     if(answered||busy)return
     if(sketch && strokes.current.length)action({type:'relay',round:room.round,strokes:strokes.current})
@@ -102,7 +104,7 @@ function RelayEntry({room,action,busy}:Props){
     </>:<>
       {room.picture?.length?<><Prompt title="What’s happening here?"/><Picture strokes={room.picture}/></>:
         <><Prompt title={room.prompt} caption="No sketch arrived"/><p className="phone-help">Give this scene a twist for the next artist.</p></>}
-      <textarea {...returnSends} rows={2} placeholder="Write a short caption" aria-label="Your caption" maxLength={80}
+      <textarea ref={caption} {...returnSends} rows={2} placeholder="Write a short caption" aria-label="Your caption" maxLength={80}
         value={text} onChange={e=>setText(e.target.value.replace(/\n+/g,' '))}/>
     </>}
     <button className="primary" disabled={busy||(sketch?!ink:!text.trim())}>

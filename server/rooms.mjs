@@ -3,6 +3,7 @@ import { decodeDraws } from '../shared/quiz-codec.mjs'
 import { countsDouble, games, hasSpeedBonus } from '../shared/games.mjs'
 import { highlightPages } from '../shared/highlights.mjs'
 import { cheerGap, cheers } from '../shared/cheers.mjs'
+import { liveDrawingLimits } from '../shared/drawingLimits.mjs'
 import { activeFlipId, nextFlipCard, offerFlipSteal, startFlipRelay, sharedPlayers, flipPlayer, correctFlip, thankClueGiver } from './flip.mjs'
 import { factsEach, paceOptions, reviewSeconds, secondsFor, turnOptions, usualTurns } from '../shared/timing.mjs'
 import { browseDeck, chooseCategory, cleanHistory, deal, deckKey, randomInt, selectedTopics, shuffle, validDrawIds, validQuizIds, validTopics, validWordIds } from './deal.mjs'
@@ -960,11 +961,11 @@ export function ink({ room, seat }, event) {
   } else {
     if (op !== 'start' && op !== 'add') return
     const points = op === 'start' ? stroke?.points : event.points
-    if (!validPoints(points, 100)) return
-    if (room.pointCount + points.length > 20_000) return
+    if (!validPoints(points, liveDrawingLimits.batch)) return
+    if (room.pointCount + points.length > liveDrawingLimits.points) return
     if (op === 'start') {
       const { color, size } = stroke
-      if (room.strokes.length >= 1000 || !validBrush(stroke)) return
+      if (room.strokes.length >= liveDrawingLimits.strokes || !validBrush(stroke)) return
       update.stroke = { color, size, points }
       room.strokes.push(update.stroke)
     } else {

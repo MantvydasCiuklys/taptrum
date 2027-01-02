@@ -9,6 +9,7 @@ import {Hint,Prompt} from './controls'
 import {useDraft} from './useDraft'
 import {returnSends} from './returnKey'
 import {useLastCall} from './useLastCall'
+import {useKeyboardEntry} from './useKeyboardEntry'
 import {PrivatePick,PickResult,ranges,type Prediction} from './PrivatePick'
 import './relay.css'
 import './frame.css'
@@ -42,6 +43,7 @@ function DrawTitle({room,action,busy}:Props){
 function WriteTitles({room,action,busy}:Props){
   const [draft,edit]=useDraft(room)
   const {strokes,step=1,count=1}=room.frame??{}
+  const title=useKeyboardEntry<HTMLTextAreaElement>(!!strokes)
   const text=draft.trim()
   function send(){
     if(!strokes||busy||!text)return
@@ -56,7 +58,7 @@ function WriteTitles({room,action,busy}:Props){
   return <form className="relay-entry frame-entry" onSubmit={e=>{e.preventDefault();send()}}>
     <Prompt title="Invent a title people will believe" caption={'Drawing '+step+' of '+count}/>
     <Picture strokes={strokes}/>
-    <textarea {...returnSends} rows={2} maxLength={titleLimit} autoComplete="off" value={draft} aria-label="Your fake title"
+    <textarea ref={title} {...returnSends} rows={2} maxLength={titleLimit} autoComplete="off" value={draft} aria-label="Your fake title"
       placeholder="A penguin learning to fly" onChange={e=>edit(e.target.value.replace(/[\r\n]+/g,' '))}/>
     <button className="primary" disabled={busy||!text}>{step===count?'Send title':'Send and see the next one'}<Send/></button>
   </form>

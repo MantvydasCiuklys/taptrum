@@ -89,8 +89,8 @@
 
 .sketch-actions {
   display: grid;
-  grid-template-columns: 3fr repeat(3, 1fr);
-  gap: 2%;
+  grid-template-columns: 3fr repeat(4, 1fr);
+  gap: clamp(3px,1.2vw,7px);
 }
 
 .sketch-widths {
@@ -132,6 +132,8 @@
 
 .sketch-confirm button { display:flex }
 
+.relay-entry textarea, .relay-entry textarea + .primary { scroll-margin-block: 8px; }
+
 /* People turn their phone to draw. Fit the whole board on screen, because a
    drag on it draws instead of scrolling, and put everything else beside it. */
 @media (max-height: 480px) and (min-width: 540px) and (orientation: landscape) {
@@ -152,7 +154,16 @@
     margin: 0;
   }
 
-  .match.player .gameplay:has(:is(.draw-grid, .sketch-tools)) { margin-block: 22px 6px; }
+  .match.player .gameplay:not([hidden]):has(:is(.draw-grid, .sketch-tools)) { margin-block: 22px 6px; }
+
+  /* Keep the colors under the picture. This leaves enough space beside
+     the board for both rows of tools and the send button on short phones. */
+  .match.player .gameplay:has(> .draw-grid .sketch-tools),
+  .match.player .relay-entry:has(.sketch-tools) {
+    --board: min(max(256px, calc((100dvh - 116px) * 1.6)), 56vw);
+    position: relative;
+    min-height: calc(var(--board) * .625 + 50px);
+  }
 
   /* The last line explains what the timer already does. */
   .match.player .relay-entry:has(.sketch-tools) > .primary ~ p { display: none; }
@@ -185,11 +196,21 @@
   }
 
   .match.player .sketch-tools { gap: 4px; }
-  .match.player .sketch-colors { grid-template-columns: repeat(4, 1fr); }
+  .match.player .sketch-colors {
+    position: absolute;
+    top: calc(var(--board) * .625 + 4px);
+    left: 0;
+    width: var(--board);
+  }
   .match.player .sketch-colors span { width: 30px; }
-  .match.player .sketch-actions { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .match.player .sketch-actions { grid-template-columns: repeat(4, 1fr); gap: 4px; }
   .match.player .sketch-widths { grid-column: 1 / -1; }
   .match.player .sketch-confirm { grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .match.player .sketch-confirm span { grid-column: 1 / -1; }
-  .match.player .relay-entry:has(.sketch-tools) > .primary { min-height: 44px; padding-block: 8px; }
+  .match.player .relay-entry:has(.sketch-tools) > .primary { min-height: 44px; padding: 8px 10px; gap: 6px; font-size: 16px; }
+}
+
+@media (max-height: 360px) and (min-width: 540px) and (orientation: landscape) {
+  .match.player .relay-entry:has(.sketch-tools) .kicker { display: none; }
+  .match.player .relay-entry:has(.sketch-tools) h1 { font-size: 17px; }
 }

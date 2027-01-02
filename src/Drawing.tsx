@@ -1,5 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import { Check, Eraser, Trash2, Undo2 } from 'lucide-react'
+import { Check, Eraser, Redo2, Trash2, Undo2 } from 'lucide-react'
+import { liveDrawingLimits } from '../shared/drawingLimits.mjs'
 import type { Socket } from 'socket.io-client'
 import { paint, settle, tip } from './ink'
 import type { Ink, Point, Stroke } from './protocol'
@@ -57,6 +58,11 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
   // Everything but the tip of the newest stroke. The tip moves with the finger.
   const settled = useRef<CanvasRenderingContext2D | null>(null)
   const strokes = useRef<Stroke[]>([])
+  const pointCount = useRef(0)
+  // Only the artist keeps undone strokes. No draft, poster or submission
+  // includes them. A new stroke starts a fresh branch of the drawing.
+  const undone = useRef<Stroke[]>([])
+  const [canRedo, setCanRedo] = useState(false)
   const pointer = useRef<{ id: number; type: string } | null>(null)
   const lastPen = useRef(-Infinity)
   const queued = useRef<Point[]>([])
@@ -77,8 +83,13 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
 
   useLayoutEffect(() => { notify.current = onChange }, [onChange])
 
+  function full(length: number) {
+    return socket ? length >= liveDrawingLimits.strokes || pointCount.current >= liveDrawingLimits.points : length >= MAX_STROKES
+  }
+
   function updateStatus(length: number) {
-    setStatus(!length ? 'empty' : !socket && length >= MAX_STROKES ? 'full' : 'open')
+    setStatus(!length ? 'empty' : full(length) ? 'full' : 'open')
+    if (!length) setErasing(false)
   }
 
   function show(lines: Stroke[]) {
@@ -108,17 +119,25 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
       if (!line || !settled.current) return
       const from = line.points.length - 1
       line.points.push(...ink.points)
+      pointCount.current += ink.points.length
+      if (socket && pointCount.current >= liveDrawingLimits.points) updateStatus(lines.length)
       settle(settled.current, line, from)
       show(lines)
       return
     }
     if (ink.op === 'start') {
       if (line && settled.current) tip(settled.current, line)
+      // A redo starts with a whole stroke, or the first batch thereof.
+      if (ink.stroke.points.length > 1 && settled.current) settle(settled.current, ink.stroke)
       lines.push({ ...ink.stroke, points: [...ink.stroke.points] })
+      pointCount.current += ink.stroke.points.length
       show(lines)
     } else {
-      if (ink.op === 'undo') lines.pop()
-      else lines.length = 0
+      if (ink.op === 'undo') pointCount.current -= lines.pop()?.points.length ?? 0
+      else {
+        lines.length = 0
+        pointCount.current = 0
+      }
       repaint(lines)
     }
     updateStatus(lines.length)
@@ -137,7 +156,12 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
     function sync() { socket?.emit('sync') }
     function restore(lines: Stroke[]) {
       resetPointer()
+      if (undone.current.length && JSON.stringify(lines) !== JSON.stringify(strokes.current)) {
+        undone.current = []
+        setCanRedo(false)
+      }
       strokes.current = lines
+      pointCount.current = lines.reduce((sum, line) => sum + line.points.length, 0)
       repaint(lines)
       updateStatus(lines.length)
       setReady(true)
@@ -202,12 +226,32 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
     queued.current = []
   }
 
-  function send(ink: Ink) {
+  function send(ink: Ink, replay = false) {
     if (!ready || !editable || socket?.connected === false || pointer.current !== null) return
+    if (ink.op === 'undo') {
+      const last = strokes.current.at(-1)
+      if (!last) return
+      undone.current.push(last)
+    } else if (replay) undone.current.pop()
+    else undone.current = []
+    setCanRedo(undone.current.length > 0)
     apply(ink)
-    if (socket) socket.emit('ink', {...ink,position})
-    else if (ink.op === 'start') timer.current = window.setTimeout(flush, 250)
+    if (socket && ink.op === 'start' && replay) {
+      // Replay a long stroke through the existing validated ink events.
+      const { points } = ink.stroke
+      const { batch } = liveDrawingLimits
+      socket.emit('ink', { op: 'start', stroke: { ...ink.stroke, points: points.slice(0, batch) }, position })
+      for (let i = batch; i < points.length; i += batch) {
+        socket.emit('ink', { op: 'add', points: points.slice(i, i + batch), position })
+      }
+    } else if (socket) socket.emit('ink', {...ink,position})
+    else if (ink.op === 'start' && !replay) timer.current = window.setTimeout(flush, 250)
     else flush()
+  }
+
+  function redo() {
+    const stroke = undone.current.at(-1)
+    if (stroke) send({ op: 'start', stroke }, true)
   }
 
   function begin(event: PointerEvent<HTMLCanvasElement>) {
@@ -220,8 +264,7 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
       resetPointer()
       send({ op: 'undo' })
     }
-    if (pointer.current || (!socket && (strokes.current.length >= MAX_STROKES ||
-      (erasing && !strokes.current.length)))) return
+    if (pointer.current || full(strokes.current.length) || (erasing && !strokes.current.length)) return
     setConfirming(false)
     event.currentTarget.setPointerCapture(event.pointerId)
     send({ op: 'start', stroke: {
@@ -234,6 +277,7 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
 
   function move(event: PointerEvent<HTMLCanvasElement>) {
     if (pointer.current?.id !== event.pointerId || !editable) return
+    if (socket && pointCount.current >= liveDrawingLimits.points) return
     const p = point(event)
     const last = strokes.current.at(-1)?.points.at(-1)
     if (last && last[0] === p[0] && last[1] === p[1]) return
@@ -262,7 +306,7 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
         onPointerDown={begin} onPointerMove={move} onPointerUp={finish}
         onPointerCancel={finish} onLostPointerCapture={finish} />
       {(editable || !socket) && <fieldset className="sketch-tools" disabled={!editable} aria-label="Drawing tools">
-        {status === 'full' && <p role="status">Stroke limit reached. Undo a stroke or clear to keep drawing.</p>}
+        {status === 'full' && <p role="status">Canvas full. Undo or clear to keep drawing.</p>}
         <div className="sketch-colors">
           {palette.map(([name, value], i) => (
             <button type="button" key={value} title={name} aria-label={name}
@@ -294,9 +338,11 @@ function Board({ socket, canDraw, active, draftKey, onChange, position, finished
               ))}
             </div>
             <button type="button" aria-label="Eraser" title="Eraser"
-              aria-pressed={erasing} onClick={() => setErasing(!erasing)}><Eraser /></button>
+              disabled={!ready || !hasInk} aria-pressed={erasing} onClick={() => setErasing(!erasing)}><Eraser /></button>
             <button type="button" aria-label="Undo" title="Undo"
               disabled={!ready || !hasInk} onClick={() => send({ op: 'undo' })}><Undo2 /></button>
+            <button type="button" aria-label="Redo" title="Redo"
+              disabled={!ready || !canRedo} onClick={redo}><Redo2 /></button>
             <button type="button" aria-label="Clear drawing" title="Clear drawing"
               disabled={!ready || !hasInk} onClick={() => setConfirming(true)}><Trash2 /></button>
           </div>
