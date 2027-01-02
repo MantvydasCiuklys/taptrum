@@ -3,6 +3,7 @@ import {pictureName} from '../../shared/plot.mjs'
 import {itemArt,objectLabel} from '../../shared/shelf.mjs'
 import type {CallbackScene} from '../protocol'
 import type {Props} from '../players'
+import {callbackStart} from './callbackStarts'
 import './callback.css'
 
 type Choice=CallbackScene|{animal:string}
@@ -29,31 +30,35 @@ export default function Callback({room,busy,action}:Props){
   const picked=typeof room.answer==='number'?room.answer:undefined
   const send=(value:number|string)=>action({type:'answer',round:room.round,value})
   const icon=mime?<Hand aria-hidden="true"/>:<MessageCircle aria-hidden="true"/>
+  const sameAnimal=!mime&&choices.every(c=>c.animal===choices[0].animal)
   if(result){
     const {correct,scene,votes}=result
     const hits=votes[correct],count=votes.reduce((sum,n)=>sum+n)
     const score=!count?'No guesses this turn':count===1?(hits?'One correct guess':'Nobody guessed it'):hits+' of '+count+' guessed it'
     const success=picked===undefined?hits*2>count:picked===correct
     const speaker=room.players.find(p=>p.id===result.speaker)
-    const verdict=host||mine?.id===actor||picked===undefined?score:
-      picked===correct?'You got it!':'You picked '+pictureName(choices[picked].animal)
-    const remember=room.round===room.total/2?'Next up, mime the actions in silence.':'Remember this scene for the mime round.'
+    const choice=picked!==undefined?choices[picked]:undefined
+    const verdict=host||mine?.id===actor||!choice?score:
+      picked===correct?'You got it!':'You picked '+(sameAnimal&&'action' in choice?'“'+choice.action+'”':pictureName(choice.animal))
+    const handoff=room.round===room.total/2
     return <section className="callback cb-result">
       <strong className="cb-focus">{success?<Check aria-hidden="true"/>:<RotateCcw aria-hidden="true"/>}{verdict}</strong>
       <Spotlight scene={scene}/>
-      {!mime&&<p>{remember}</p>}
+      {!mime&&(handoff?<p className="cb-transition"><Hand aria-hidden="true"/>Next, watch the mime and pick the animal.</p>:
+        <p>Remember this scene for the mime round.</p>)}
       {host&&speaker&&<p>First clue by {speaker.name} · Mime by {player.name}</p>}
       {mime&&!host&&!room.practice&&picked!==undefined&&<p>{score}</p>}
     </section>
   }
   if(cue)return <section className="callback cb-cue">
-    <strong className="cb-focus">{icon}{mime?'Mime the action':'Give one sentence'}</strong>
+    <strong className="cb-focus">{icon}{mime?'Mime the action':sameAnimal?'One animal, three actions':'Give one sentence'}</strong>
     <Spotlight scene={cue}/>
     {mime?<><p>Stay silent. Keep the animal secret.</p><p className="cb-tip">{cue.hint}</p></>:
-      <p>Describe the scene without saying <b>{pictureName(cue.animal).toLowerCase()}</b> or <b>{objectLabel(cue.item).toLowerCase()}</b>.</p>}
+      <><p>{sameAnimal?'Describe the action in one sentence':'Describe the scene'} without naming the <b>{pictureName(cue.animal).toLowerCase()}</b> or <b>{objectLabel(cue.item).toLowerCase()}</b>.</p>
+        {!room.practice&&<p className="cb-starter">Try <b>“{callbackStart(room.gameInstance??room.code,room.round)}”</b></p>}</>}
   </section>
   const watching=mine?.eligible===false
-  const prompt=mime?'Who did that?':'Which scene?'
+  const prompt=mime?'Who did that?':sameAnimal?'Which action?':'Which scene?'
   return <section className={'callback cb-ballot'+(mime?' cb-recall':'')}>
     <strong className="cb-focus">{icon}
       <span>{room.practice&&actor==='you'?'Your friends are listening':player.left?player.name+' left':
@@ -63,20 +68,21 @@ export default function Callback({room,busy,action}:Props){
     <div className="cb-options" role="group" aria-label={prompt}>
       {choices.map((choice,i)=>{
         const selected=picked===i
+        const key='item' in choice?choice.item:choice.animal
         const body=<>
           <Art choice={choice}/>
           <span className="cb-caption">{pictureName(choice.animal)}{'action' in choice?' '+choice.action:''}</span>
           {selected&&<Check className="cb-tick" aria-hidden="true"/>}
         </>
-        return host||watching?<div key={choice.animal}>{body}</div>:
-          <button key={choice.animal} disabled={busy||picked!==undefined} aria-pressed={selected}
+        return host||watching?<div key={key}>{body}</div>:
+          <button key={key} disabled={busy||picked!==undefined} aria-pressed={selected}
             onClick={()=>send(i)}>{body}</button>
       })}
     </div>
     <p role="status" className={picked!==undefined?'cb-confirm':''}>
       {picked!==undefined?'Guess locked in':watching?'A friend took over your clue.':
-        host?(mime?'Pick the animal on your phone.':'Pick the scene on your phone.'):
-          mime?'Tap the animal you remember.':'Tap a scene to lock it in.'}
+        host?(mime?'Pick the animal on your phone.':sameAnimal?'Same animal. Pick the action on your phone.':'Pick the scene on your phone.'):
+          mime?'Tap the animal you remember.':sameAnimal?'Same animal. Tap the action you heard.':'Tap a scene to lock it in.'}
     </p>
   </section>
 }

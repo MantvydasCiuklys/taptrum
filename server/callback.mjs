@@ -24,27 +24,65 @@ function recallOrder(actors) {
   return match([], shuffle(Array.from({length:size}, (_, i) => i)))
 }
 
+// On a rematch, people who have given fewer clues go first. Break ties
+// in favor of anyone who spent the last game entirely in the audience.
+function performerOrder(room) {
+  const last = room.callbackActors ?? []
+  const turns = id => room.callbackTurns?.[id] ?? 0
+  const recent = id => id === last.at(-1) ? 2 : last.includes(id) ? 1 : 0
+  return shuffle(room.players.map(p => p.id)).sort((a,b) =>
+    turns(a) - turns(b) || recent(a) - recent(b))
+}
+
+// Keep a familiar prop out of a new scene when another equally fresh
+// action is available. Unplayed actions still come first near deck end.
+function drawAction(room, used, seen) {
+  const draws = room.history?.callback?.draws
+  const least = draws ? Math.min(...draws) : 0
+  let pool = callbackActions.filter(({item}, i) => (draws?.[i] ?? 0) === least && !used.has(item))
+  // When the deck runs low, split pairs of actions with the same prop
+  // across games. Otherwise the final two cards can force a repeat.
+  if (pool.length <= 2 * Math.max(...games.callback.lengths)) {
+    const items = pool.map(a => a.item)
+    const pairs = pool.filter(a => items.indexOf(a.item) !== items.lastIndexOf(a.item))
+    if (pairs.length) pool = pairs
+  }
+  const fresh = pool.filter(a => !seen.has(a.item))
+  const candidates = new Set(fresh.length ? fresh : pool)
+  const [card] = take(room, 1, a => candidates.size ? candidates.has(a) : !used.has(a.item))
+  used.add(card.item)
+  return card
+}
+
 function plan(room) {
   const rounds = room.lengths?.callback ?? games.callback.rounds
   const size = rounds / 2
-  const players = shuffle(room.players.map(p => p.id))
+  const players = performerOrder(room)
   const actors = Array.from({length:rounds}, (_, i) => players[i % players.length])
-  const animals = shuffle(cast)
+  const past = room.callbackScenes ?? []
+  const prior = new Set(past.map(s => s.animal))
+  const animals = shuffle(cast).sort((a,b) => Number(prior.has(b)) - Number(prior.has(a)))
   // Use a throwaway history for planning. Commit each action only on its
   // first reveal so the host cannot read future answers from saved draws.
-  // Two scenes share each object, so deal one at a time and never let the
+  // Some scenes share an object, so deal one at a time and never let the
   // same object into a game twice.
   const rehearsal = {...room}
-  const cards = []
-  for (let i = 0; i < size; i++) cards.push(...take(rehearsal, 1, a => !cards.some(card => card.item === a.item)))
-  const recent = new Set(room.history?.callback?.recent)
+  const seen = new Set(past.flatMap(s => s.items))
+  for (const id of room.history?.callback?.recent ?? []) seen.add(callbackActions[id].item)
+  const used = new Set()
+  const cards = Array.from({length:size}, () => drawAction(rehearsal, used, seen))
   // A wrong answer with the right object would make a perfectly good clue
   // ambiguous, and so would two wrong answers that look alike.
-  const used = new Set(cards.map(card => card.item))
-  const decoys = shuffle(callbackActions.filter((_, i) => !recent.has(i)))
+  const decoys = shuffle(callbackActions.filter(a => !seen.has(a.item)))
     .filter(a => !used.has(a.item) && used.add(a.item))
   const scenes = cards.map(card => scene(animals.pop(), card))
-  const distractors = scenes.map(() => [scene(animals.pop(), decoys.pop()), scene(animals.pop(), decoys.pop())])
+  // Start with a regular scene. Later, give the same animal three jobs
+  // so a clue about its appearance alone cannot solve the round.
+  const later = shuffle(scenes.map((_,i) => i).slice(1))
+  const challenge = [later[0]]
+  if (size >= 5) challenge.push(later.find(i => Math.abs(i - later[0]) > 1))
+  const distractors = scenes.map(({animal}, i) => Array.from({length:2}, () =>
+    scene(challenge.includes(i) ? animal : animals.pop(), decoys.pop())))
   return {actors, scenes, distractors, returns:recallOrder(actors)}
 }
 
@@ -94,7 +132,19 @@ export function callbackSubmit(room, player, value) {
 export function callbackScore(room) {
   const {card, players} = room
   const target = card.choices[card.correct]
-  if (!card.mime) take(room, 1, a => a.action === target.action)
+  // Only completed turns affect the next game. Dropping an unfinished
+  // script never consumes its scenes or a future performer's turn.
+  if (room.round === 1 || !room.callbackActors || !room.callbackTurns) {
+    room.callbackActors = []
+    room.callbackTurns = Object.fromEntries(players.map(p => [p.id, room.callbackTurns?.[p.id] ?? 0]))
+  }
+  room.callbackActors.push(card.actor)
+  room.callbackTurns[card.actor]++
+  if (!card.mime) {
+    take(room, 1, a => a.action === target.action)
+    const shown = {animal:target.animal, items:card.choices.map(c => c.item)}
+    room.callbackScenes = [...(room.callbackScenes ?? []), shown].slice(-12)
+  }
   card.votes = card.choices.map((_, i) => players.filter(p => p.answer === i).length)
   const majority = card.votes[card.correct] * 2 > card.votes.reduce((sum, n) => sum + n)
   for (const p of players) {

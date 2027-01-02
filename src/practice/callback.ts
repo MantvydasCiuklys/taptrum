@@ -9,7 +9,7 @@ const choices=[
 const recall={actor:'maya',mime:true,choices:choices.map(({animal})=>({animal}))}
 export const callback:Example={
   start:{total:6,callback:{actor:'you',mime:false,cue:scene,choices}},
-  guide:room=>room.phase==='reveal'?'In a game, every scene comes back with a different clue giver.':
+  guide:room=>room.phase==='reveal'?'Sometimes all three scenes show the same animal. Describe the action too.':
     room.round===1?'Try “A bird in a tuxedo is getting ready for a holiday.” Remember the scene.':
     'Later, Maya presses a lid down and zips it shut. Pick the animal from the first clue.',
   advance:room=>room.round===1?'Try the mime round':undefined,

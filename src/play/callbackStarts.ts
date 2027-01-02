@@ -1,0 +1,58 @@
+// A way into the sentence for anyone who goes blank. These contain no
+// answer words and stay the same if the performer reloads or hands over.
+const starts=[
+  'Breaking news from the zoo…',
+  'Dear diary, today I saw…',
+  'My client pleads guilty to…',
+  'Footage clearly shows…',
+  'Nobody at the wedding expected…',
+  'My new roommate just…',
+  'Police are looking for…',
+  'The crowd went wild when…',
+  'Guess what woke me up…',
+  'In the wild, you might see…',
+  'I left for one minute and…',
+  'The final event tonight is…',
+  'My boss wants to know why…',
+  'Last night I dreamt…',
+  'Our next act features…',
+  'The tour stops here to watch…',
+  'My grandma swears she saw…',
+  'You’re live on air with…',
+  'The neighbors complained about…',
+  'My first wish is to see…',
+  'The prize for bravery goes to…',
+  'The only witness saw…',
+  'I missed my bus because…',
+  'Today’s lesson is about…',
+  'There’s a queue outside to see…',
+  'You can blame the mess on…',
+  'My new tattoo shows…',
+  'I want a refund because…',
+  'We interrupt this show for…',
+  'A tourist just spotted…',
+  'The last thing I remember is…',
+  'The best part of the parade was…',
+  'We had to close the beach when…',
+  'My album is full of photos of…',
+  'The jury needs to hear about…',
+  'The king has just banned…',
+  'Here comes trouble, it’s…',
+  'I called for help when…',
+  'Our security team reports…',
+  'I won a bet by filming…',
+  'Welcome to the world of…',
+  'I knew I was late when…',
+  'The winner of the talent show is…',
+  'Every morning at six I hear…',
+  'I would pay to see…',
+  'The first rule here is never let…',
+  'For my next trick, I need…',
+  'The apology starts with…',
+]
+
+export function callbackStart(game:string,turn:number){
+  let seed=0
+  for(const c of game)seed=(seed*31+c.charCodeAt(0))%starts.length
+  return starts[(seed+turn*7)%starts.length]
+}
