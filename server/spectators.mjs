@@ -1,19 +1,27 @@
 import { isTeam } from '../shared/games.mjs'
+import { hidesStandings } from '../shared/standings.mjs'
+import { tiebreakPending } from './tiebreak.mjs'
 
 // A reservation isn't a player or a second TV. Keep its projection deliberately
 // small and independent of all game-specific private views. No individual
 // answers, uploads, player-written text, deck IDs, roles or host controls.
-export function spectatorView(room, total) {
+export function spectatorView(room, total, teams) {
   const { phase, game, round, card } = room
   const members = room.players.filter(player => player.token !== null)
-  const scored = !isTeam(game) && !['bill','relay','cross'].includes(game)
+  const scored = !isTeam(game) && !room.flipTeams && !['bill','relay','cross'].includes(game)
+  const hold = scored && (hidesStandings(room, total) || tiebreakPending(room))
+  // Sudden death leaves the original points tied. Only the public result
+  // belongs in this view, never a player's guess or the list of IDs.
+  const winners = phase === 'final' && room.tiebreak?.stage === 'done' ? room.tiebreak.leaders : []
   /** @type {Record<string, any>} */
   const live = {
     phase, round, total,
     count: members.length,
     ...(room.pausedAt != null ? {paused:true} : {}),
-    ...(scored ? {scores:members.map(({name, avatar, score}) => ({name, avatar, score}))
-      .sort((a,b) => b.score - a.score)} : {}),
+    ...(teams ? {teams:true} : {}),
+    ...(hold ? {hold:true} : scored ? {scores:members.map(({id, name, avatar, score}) => ({
+      name, avatar, score, ...(winners.includes(id) ? {winner:true} : {}),
+    })).sort((a,b) => b.score - a.score || Number(!!b.winner) - Number(!!a.winner))} : {}),
   }
   // Offer a short, private challenge using only public, built-in prompts.
   // Do not reuse a player's view here. Even an empty seat can receive secret

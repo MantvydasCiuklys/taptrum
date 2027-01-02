@@ -379,7 +379,7 @@ function FinalStandings({room,action,busy}:Props){
     {away.length>0&&(host||room.me===room.remote)&&<p role="status">{away.length===1?away[0].name+' is reconnecting. Their seat is saved.':away.length+' players are reconnecting. Their seats are saved.'}</p>}
     {!review&&(host||room.me===room.remote)&&<QuizSupply room={room} widen={widen} change={allowWider}/>}
     {(host||room.me===room.remote)?<div className="result-actions">
-      {review?<button className={room.queue.length&&!needsSongs?'secondary':'primary'} disabled={busy} onClick={()=>action({type:'lobby'})}><Users/>{needsSongs?'Review playlist':'Let the new players in'}</button>:<>
+      {review?<button className={room.queue.length&&!needsSongs?'secondary':'primary'} disabled={busy} onClick={()=>action({type:'lobby'})}><Users/>{needsSongs?'Review playlist':'Open lobby'}</button>:<>
         <button className="secondary" disabled={busy} onClick={()=>action({type:'lobby'})}><ArrowLeft/>Back to lobby</button>
         <button className={room.queue.length?"secondary":"primary"} disabled={!ready||busy} onClick={()=>action({type:'start',intro:true,widen:widen||undefined,restartPack:replayPack(room)})}><RotateCcw/>{replayPack(room)?'Replay pack':'Play again'}</button>
       </>}

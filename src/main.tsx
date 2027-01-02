@@ -135,6 +135,7 @@ function App(){
   const saving=saver.use()
   const [restoring,setRestoring] = useState(!!currentSeat())
   const last = useRef<Room|null>(null)
+  const awaitingSeat=useRef('')
   // The latest view with the night's results, kept for after the room closes.
   const results = useRef<Room|null>(null)
   const [farewell,setFarewell]=useState<Room|null>(null)
@@ -295,6 +296,7 @@ function App(){
     retireDraft()
     setRestoring(false)
     last.current=null
+    awaitingSeat.current=''
     setRoom(null)
     reserve(null)
     show(null)
@@ -323,6 +325,7 @@ function App(){
       retireDraft(next.phase==='waiting'?undefined:next)
       if(next.phase==='waiting'){
         last.current=null
+        awaitingSeat.current=next.code
         rememberPlayer(next)
         reserve(next)
         setRoom(null)
@@ -330,6 +333,10 @@ function App(){
         return
       }
       receiveRoom(socket,next)
+      const arriving=awaitingSeat.current===next.code
+      awaitingSeat.current=''
+      // Don't leave the how-to sheet over a late player's first timed turn.
+      if(arriving)setPanel(current=>current==='help'?null:current)
       reserve(null)
       const prev = last.current
       if(next.hosting&&prev&&!prev.hosting&&prev.me!=='host'){
@@ -376,7 +383,7 @@ function App(){
         window.scrollTo(0,0)
         sound.play('ready')
       }
-      if(prev&&(newStep||prev.phase!==next.phase||prev.round!==next.round))void import('./haptics').then(m=>m.nudgeForTurn(next)).catch(()=>{})
+      if(arriving||prev&&(newStep||prev.phase!==next.phase||prev.round!==next.round))void import('./haptics').then(m=>m.nudgeForTurn(next)).catch(()=>{})
       if(next.phase==='play'&&(next.gameInstance!==prev?.gameInstance||prev?.phase==='intro'))rememberGame(next.game)
       if(next.watchOnly){
         const credentials=currentSeat()
@@ -609,13 +616,16 @@ function App(){
         </div>
       </>}
       {panel==='help'&&<Suspense fallback={<ModalTitle>How to play</ModalTitle>}>
-        {room&&!room.unpicked?<HowTo game={room.game} options={room}/>:<><ModalTitle>How to play</ModalTitle><GettingStarted/></>}
+        {reservation?<HowTo game={reservation.game} options={reservation.live?.variants}/>:
+          room&&!room.unpicked?<HowTo game={room.game} options={room}/>:<><ModalTitle>How to play</ModalTitle><GettingStarted/></>}
       </Suspense>}
       {panel==='join'&&<Join openTv={openTv} checkInvite={checkInvite} back={back} askBack={askBack} giveUp={stopAsking} error={error} clearError={clearError} initialCode={prefill.room??joinCode} busy={busy} onSubmit={action}/>}
       {panel==='playHere'&&room&&<Join hosting error={error} clearError={()=>setError('')} initialCode={room.code} busy={busy} onSubmit={action}/>}
       {seated&&(panel==='lobby'||panel==='exit')&&<>
         <ModalTitle>{panel==='lobby'?'Back to lobby?':exitText+'?'}</ModalTitle>
-        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This game’s scores won’t count. Everyone stays in the room and keeps their game night wins.'):reservation?'This gives up your spot in the next game.':host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':room?.night&&room.night.played>0?'This closes the room. Everyone gets to see how the night went.':'This closes the room for all players.':(room&&room.players.some(p=>p.id===room.me&&(p.score>0||room.night?.wins[p.id]>0))?'You’ll give up your seat and your points.':'You’ll give up your seat.')+' To come back, use code '+seated.code+'.'}</p>
+        <p>{panel==='lobby'?(room?.sharedPhone?'This ends the current game and clears the scores.':'This game’s scores won’t count. Everyone stays in the room and keeps their game night wins.'):
+          reservation?'This gives up your spot in the next '+(reservation.nextRound?'round.':'game.'):
+          host?room?.group?'This closes the room for all players. Wins are saved with '+room.group.name+'.':room?.night&&room.night.played>0?'This closes the room. Everyone gets to see how the night went.':'This closes the room for all players.':(room&&room.players.some(p=>p.id===room.me&&(p.score>0||room.night?.wins[p.id]>0))?'You’ll give up your seat and your points.':'You’ll give up your seat.')+' To come back, use code '+seated.code+'.'}</p>
         {panel==='exit'&&room&&(room.phase==='lobby'||room.phase==='final')&&room.night.played>1&&
           <button className="text-button exit-recap" onClick={()=>show('recap')}><Trophy/>See tonight’s recap first</button>}
         {panel==='exit'&&room&&(room.hosting||host&&!room.sharedPhone&&!room.practice)&&<PassOn room={room} busy={busy||offline} action={action} held={onHold.current}/>}

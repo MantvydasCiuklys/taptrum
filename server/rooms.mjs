@@ -242,16 +242,32 @@ function setFreshDraw(room, seat, { seen, recent = [] }) {
 export function roomState(room, seat) {
   const { code, game, phase, round, endAt } = room
   if (isDisplay(seat)) return {...roomState(room, screenSeat), display:true, watchOnly:true}
+  // Only public rule switches belong in a waiting player's instructions.
+  // Never forward the host's settings, private packs or the current card.
+  const variants = {
+    accuracyOnly: !!room.accuracyOnly,
+    ...(game === 'imposter' ? {
+      closeWords: !!room.settings?.imposter?.closeWords, duo: !!room.settings?.imposter?.duo,
+      lastChance: room.settings?.imposter?.lastChance !== false,
+    } : {}),
+    ...(game === 'draw' ? { chooseWord: room.settings?.draw?.chooseWord !== false } : {}),
+    ...(game === 'dilemma' ? { debate: !!room.settings?.dilemma?.debate } : {}),
+    ...(game === 'punchline' ? { playoffs: !!room.settings?.punchline?.playoffs } : {}),
+    ...(game === 'flip' ? { teamRelay: phase === 'lobby' ? !!room.settings?.flip?.teamRelay : !!room.flipTeams } : {}),
+  }
+  const teams = teamsPlaying(room)
   if (isWaiting(room, seat)) {
     const { id, name, avatar } = seat
+    const live = spectatorView(room, total(room), teams)
+    const resting = seat.resting && !(seat.missedStart && online(seat))
+    live.variants = variants
     return { code, game, me: id, waiting: true, guest: { id, name, avatar }, serverNow: Date.now(),
-      phase: 'waiting', live: spectatorView(room, total(room)), ...(seat.resting ? { resting: true } : joinsNextRound(room) ? { nextRound: true } : {}) }
+      phase: 'waiting', live, ...(resting ? { resting: true } : joinsNextRound(room) ? { nextRound: true } : {}) }
   }
   const reveal = phase === 'reveal' || phase === 'final'
   const player = playingSeat(room, seat)
   // Relay assigns a private prompt to every non-host during play. Use its
   // shared view then, and only the revealed steps of the gallery afterward.
-  const teams = teamsPlaying(room)
   const viewer = seat === screenSeat && (game === 'lens' || (game === 'relay' && phase === 'play'))
     ? room.host : player
   /** @type {Record<string, any>} */
@@ -262,18 +278,10 @@ export function roomState(room, seat) {
     ...(room.locked ? { locked: true } : {}),
     ...pacingView(room),
     pace: room.settings?.[game]?.pace ?? 1, topics: selectedTopics(room),
-    accuracyOnly: !!room.accuracyOnly,
+    ...variants,
     ...(room.autoNext ? { autoNext: true } : {}),
     widen: !room.activeCategory && room.settings?.[game]?.widen === true,
     randomCategory: !!room.settings?.[game]?.randomCategory,
-    ...(game === 'imposter' ? {
-      closeWords: !!room.settings?.imposter?.closeWords, duo: !!room.settings?.imposter?.duo,
-      lastChance: room.settings?.imposter?.lastChance !== false,
-    } : {}),
-    ...(game === 'draw' ? { chooseWord: room.settings?.draw?.chooseWord !== false } : {}),
-    ...(game === 'dilemma' ? { debate: !!room.settings?.dilemma?.debate } : {}),
-    ...(game === 'punchline' ? { playoffs: !!room.settings?.punchline?.playoffs } : {}),
-    ...(game === 'flip' ? { teamRelay: phase === 'lobby' ? !!room.settings?.flip?.teamRelay : !!room.flipTeams } : {}),
     ...(deckKey(game) === 'quiz' ? {difficulty:selectedDifficulty(room)} : {}),
     remote: room.remote, position: position(room), me: player.id, gameInstance: room.gameInstance ?? code,
     ...(game === 'relay' ? relayView(room, viewer) : turnView(room, viewer, reveal)),
@@ -331,7 +339,15 @@ export function roomState(room, seat) {
     if (room.tv.inviteAt === base.position) base.tvInvite = 'showing'
     else if (seat === room.host) base.tvInvite = 'available'
   }
-  if (seat === screenSeat) base.waitingCount = room.waiting?.length ?? 0
+  if (seat === screenSeat || seat === room.host || seat.id === room.remote) {
+    base.waitingCount = room.waiting?.length ?? 0
+    if (joinsNextRound(room) || (phase === 'lobby' && rulesFor(room).lateJoin && !room.sharedPhone)) {
+      base.lateJoin = true
+      // Resting or disconnected seats count for capacity, but won't be
+      // brought into play automatically at the next change of round.
+      if (base.waitingCount) base.joiningCount = room.waiting.filter(joinsOnAdvance).length
+    }
+  }
   if (phase === 'final' && room.finishers) base.finishers = room.finishers
   if (player !== seat) base.hosting = true
   if (quizPreferenceAvailable(room, seat)) base.freshQuiz = seat.seenQuiz !== undefined
@@ -372,9 +388,7 @@ export function roomState(room, seat) {
     base.canSaveGroup = true
   }
   if (seat === room.host || seat.id === room.remote) {
-    base.waitingCount = room.waiting?.length ?? 0
     if (canWrapUp(room) && !questionPending(room)) base.canWrapUp = true
-    if (joinsNextRound(room) || (phase === 'lobby' && rulesFor(room).lateJoin && !room.sharedPhone)) base.lateJoin = true
     const returning = pendingClaims(room)
     if (returning.length) base.returning = returning
     if (phase === 'lobby' || (phase === 'final' && deckKey(game) === 'quiz')) base.deck = browseDeck(room)
@@ -629,16 +643,17 @@ function startClock(room, from = Date.now()) {
 // Whether somebody arriving now gets to play before this game ends.
 const joinsNextRound = room => !!rulesFor(room).lateJoin && !room.sharedPhone &&
   (room.phase === 'intro' || ((room.phase === 'play' || room.phase === 'reveal') && room.round < total(room)))
+const joinsOnAdvance = p => (!p.resting || p.missedStart) && p.token !== null && online(p)
 
 // Give anyone who arrived during the last round a place in this one. In
 // games with turns, theirs comes after everyone else's.
 function seatLatecomers(room) {
   if (!rulesFor(room).lateJoin || !room.waiting?.length) return
-  for (const p of room.waiting) if (p.missedStart && online(p)) comeBack(p)
-  const arrivals = room.waiting.filter(p => !p.resting && p.token !== null && online(p))
+  const arrivals = room.waiting.filter(joinsOnAdvance)
   if (!arrivals.length) return
   room.waiting = room.waiting.filter(p => !arrivals.includes(p))
   for (const p of arrivals) {
+    if (p.missedStart) comeBack(p)
     clearTimeout(p.grace)
     room.players.push(p)
     if (rulesFor(room).rotates) room.order.push(p.id)

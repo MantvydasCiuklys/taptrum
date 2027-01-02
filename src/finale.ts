@@ -1,20 +1,10 @@
 import {reduceMotion as reduced} from './device'
-import {games,hasSpeedBonus,isTeam} from './games'
+import {hasSpeedBonus,isTeam} from './games'
 import type {Room} from './protocol'
 import {restore,store} from './preferences'
 import * as sound from './sound'
 
-// These boards show live positions or running totals all the way through,
-// so there is nothing left to hold back in the last round.
-const open=new Set(['flip','wake','shop','relay','cross','bill'])
-
-// The last round's results show what everyone just earned but not who won.
-// The final screen does that, so the ending isn't given away a tap early.
-export function hidesStandings(room:Room){
-  return room.phase==='reveal'&&!room.practice&&room.round===room.total&&room.total>1&&
-    room.players.length>2&&!!games[room.game].seconds&&!isTeam(room.game)&&!open.has(room.game)
-}
-
+export {hidesStandings} from '../shared/standings.mjs'
 
 // Final scores appear from last place up. Returns the wait before each row
 // and before the winner's name, in seconds.

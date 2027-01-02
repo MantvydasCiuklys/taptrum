@@ -57,7 +57,10 @@ export type Reservation = {
     total:number
     count:number
     paused?:boolean
-    scores?:Pick<Player,'name'|'score'|'avatar'>[]
+    variants?:Pick<Room,'closeWords'|'duo'|'lastChance'|'chooseWord'|'accuracyOnly'|'debate'|'playoffs'|'teamRelay'>
+    teams?:boolean
+    hold?:boolean
+    scores?:(Pick<Player,'name'|'score'|'avatar'>&{winner?:boolean})[]
     quiz?:{
       question:string;choices:string[];correct?:number;fact?:string
       years?:number[];period?:string;percentages?:number[]
@@ -325,6 +328,7 @@ export type Room = {
   canWrapUp?:boolean
   pausedMs?:number
   waitingCount?:number
+  joiningCount?:number
   returning?:{id:string;name:string;avatar:number}[]
   lateJoin?:boolean // new players get in from the next round
   featured?:string

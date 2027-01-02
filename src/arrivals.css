@@ -10,11 +10,9 @@
 .arrival-count{justify-content:center;color:var(--lime);font-size:15px;font-weight:560;margin:17px auto 0}
 .arrival-count svg{width:18px}
 .results .arrival-count + .result-actions{margin-top:16px}
-.reserved{max-width:418px}
-.reserved .in-label{margin:19px auto 22px}
-.reserved>p{margin:19px auto 30px;text-wrap:pretty}
+.reserved>p{text-wrap:pretty}
 .reserved .text-button{color:var(--text);margin-top:18px}
-.reserved .running-rules{margin:16px 2px 0;font-size:15px;line-height:1.5;text-align:left;color:var(--text)}
+.reserved .running-rules{font-size:15px;line-height:1.5;text-align:left;color:var(--text);text-wrap:pretty}
 .running-now{gap:16px;padding:12px;background:var(--panel);border-radius:16px;border:1px solid var(--line);text-align:left}
 .running-now img{width:98px;height:66px;object-fit:cover;border-radius:11px}
 .running-now small{font-weight:490;color:var(--text);font-size:14px}
@@ -58,19 +56,32 @@
 .pass-on .pass-now{width:100%;margin-top:12px;padding:8px 14px}
 .room.reserved{max-width:460px;margin:auto;text-align:center;padding:clamp(10px,4vh,42px) 0}
 .room.reserved>p{margin:12px auto 24px;font-size:16px;line-height:1.55;max-width:360px}
-.room.reserved>.in-label{display:flex;justify-content:center;gap:8px;align-items:center;margin:0 auto 15px}
+.room.reserved>.in-label{display:flex;justify-content:center;gap:8px;align-items:center;margin:0 auto 15px;overflow-wrap:anywhere}
 .watch-live{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:15px;text-align:left;width:100%}
 .watch-live .running-now{padding:0;border:none;gap:14px}
 .watch-live .running-now img{width:80px;height:53px}
 .watch-live .running-now small{color:var(--lime);font-weight:550;display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .watch-live .running-now small svg{width:16px;height:16px}
-.watch-live ol,.watch-live>p,.watch-quiz{padding:14px 0 0;margin:0;border-top:1px solid var(--line)}
-.watch-live ol{display:grid;gap:10px;list-style:none}
-.watch-live li{display:flex;gap:9px;align-items:center;font-size:15px}
-.watch-live li>span:first-child:not(.avatar){width:21px;text-align:center;color:var(--text);font-variant-numeric:tabular-nums}
+.watch-scores,.watch-live>p,.watch-quiz{padding:14px 0 0;margin:0;border-top:1px solid var(--line)}
+.watch-scores h3{font-size:17px;font-weight:630;letter-spacing:-.02em;line-height:1.3;text-wrap:pretty}
+.watch-scores small{display:block;margin-top:5px;font-size:14px;color:var(--text);line-height:1.45;text-wrap:pretty}
+.watch-scores ol{display:grid;gap:8px;list-style:none;padding:0;margin:13px 0 0}
+.watch-scores li,.watch-scores li button{display:flex;gap:9px;align-items:center;font-size:15px}
+.watch-scores li button{min-height:46px;flex:auto;justify-content:flex-start;text-align:left;padding:7px 10px;border-radius:11px;background:#ffffff06;border:1px solid var(--line-hi)}
+.watch-scores li button[aria-pressed=true]{background:#ba94ff1a;color:#cab5ff;border-color:#bc9bff}
+.watch-scores li>svg,.watch-scores button>svg{width:18px;height:18px;flex:none;color:#cab5ff}
+.watch-scores li b{font-weight:560;overflow-wrap:anywhere}
+.watch-scores .watch-rank{min-width:18px;text-align:center;color:var(--text);font-variant-numeric:tabular-nums}
+.watch-rank svg{width:18px;height:18px;color:var(--lime)}
+.watch-scores li strong{font-variant-numeric:tabular-nums;margin-left:auto}
+.watch-scores .watch-more{display:flex;min-height:44px;gap:6px;font-size:14px;font-weight:550;color:var(--text);margin:5px auto -6px}
+.watch-scores .watch-more svg{width:16px;height:16px}
+.watch-scores .watch-more[aria-expanded=true] svg{transform:rotate(180deg)}
+@media(hover:hover){
+  .watch-scores li button:enabled:hover{border-color:#bc9bff}
+  .watch-scores .watch-more:hover{color:var(--light)}
+}
 .in-room:has(.reserved) .topbar :is(.mute,.head-help,.head-exit){min-width:44px;min-height:44px}
-.watch-live li>b{font-weight:560;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.watch-live li strong{font-variant-numeric:tabular-nums;margin-left:auto}
 .watch-quiz h3{font-size:clamp(17px,4.7vw,21px);line-height:1.4;margin:0 0 12px;text-wrap:pretty;letter-spacing:-.03em}
 .watch-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:9px}
 .watch-options.short{grid-template-columns:repeat(2,minmax(0,1fr))}
